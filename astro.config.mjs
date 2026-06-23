@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import starlightLinksValidator from 'starlight-links-validator';
+import starlightSidebarTopics from 'starlight-sidebar-topics';
 
 // https://astro.build/config
 export default defineConfig({
@@ -22,13 +23,32 @@ export default defineConfig({
       locales: {
         root: { label: 'English', lang: 'en' },
       },
-      // Starlight 0.39+ requires label+items wrapper around autogenerate.
-      // One top-level group per product; each autogenerates admin/user/reference.
-      sidebar: [
-        { label: 'Inventorix', items: [{ autogenerate: { directory: 'inventorix' } }] },
-        { label: 'Marketix', items: [{ autogenerate: { directory: 'marketix' } }] },
+      // No site-wide `sidebar` here on purpose: each product is a self-contained
+      // "topic" with its own scoped sidebar (see starlightSidebarTopics below).
+      // When you're in Inventorix you see only Inventorix's tree; same for
+      // Marketix. A topic switcher at the top of the sidebar moves between them.
+      plugins: [
+        starlightSidebarTopics(
+          [
+            {
+              label: 'Inventorix',
+              link: '/inventorix/admin/introduction/',
+              items: [{ autogenerate: { directory: 'inventorix' } }],
+            },
+            {
+              label: 'Marketix',
+              link: '/marketix/admin/introduction/',
+              items: [{ autogenerate: { directory: 'marketix' } }],
+            },
+          ],
+          {
+            // The splash landing page (index.mdx) is not part of any product
+            // topic; exclude it so it isn't forced under a topic sidebar.
+            exclude: ['/'],
+          },
+        ),
+        starlightLinksValidator(),
       ],
-      plugins: [starlightLinksValidator()],
     }),
   ],
 });
