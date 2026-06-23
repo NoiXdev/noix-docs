@@ -1,0 +1,15 @@
+/* NoiX brand theming for Starlight.
+   Brand tokens mirror ~/PhpstormProjects/noix.dev/src/styles/global.css. */
+:root {
+  /* Light theme accent — darker cyan for AA contrast on light backgrounds. */
+  --sl-color-accent-low: #c2eef4;
+  --sl-color-accent: #009cb2;
+  --sl-color-accent-high: #06414c;
+}
+
+:root[data-theme='dark'] {
+  /* Dark theme accent — brighter cyan. */
+  --sl-color-accent-low: #00343d;
+  --sl-color-accent: #00bcd8;
+  --sl-color-accent-high: #9beaf5;
+}
