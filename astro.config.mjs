@@ -18,6 +18,12 @@ export default defineConfig({
       social: [
         { icon: 'github', label: 'GitHub', href: 'https://github.com/NoiXdev' },
       ],
+      // Render the product switcher as a dropdown at the top of the sidebar.
+      // This Sidebar override wins over the topics plugin's own (the plugin
+      // spreads the user `components` after its default).
+      components: {
+        Sidebar: './src/components/Sidebar.astro',
+      },
       // English-only now; i18n-ready. Add locales here later without restructuring.
       defaultLocale: 'root',
       locales: {

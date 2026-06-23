@@ -1,0 +1,16 @@
+---
+// Custom Sidebar override: render the product switcher as a DROPDOWN at the top
+// of the sidebar (via starlight-sidebar-topics-dropdown) instead of the default
+// topic list, then render Starlight's default sidebar (scoped to the current
+// topic by the starlight-sidebar-topics plugin).
+import Default from '@astrojs/starlight/components/Sidebar.astro';
+import { TopicsDropdown } from 'starlight-sidebar-topics-dropdown';
+
+// On pages that don't belong to a topic (e.g. the splash landing page), there
+// is no current topic — skip the dropdown so it can't dereference undefined.
+const topicsState = Astro.locals.starlightSidebarTopics;
+const hasCurrentTopic = topicsState?.topics?.some((topic) => topic.isCurrent);
+---
+
+{hasCurrentTopic && <TopicsDropdown />}
+<Default><slot /></Default>
