@@ -22,6 +22,7 @@ See [Environment configuration](/inventorix/admin/installation/environment/) for
 | `APP_FALLBACK_LOCALE` | `en` | Locale used when a translation key is missing. |
 | `APP_FAKER_LOCALE` | `en_US` | Locale for Faker (seeder only). |
 | `APP_MAINTENANCE_DRIVER` | `file` | Driver for maintenance mode state (`file` or `database`). |
+| `APP_MAINTENANCE_STORE` | `database` | Storage driver for maintenance-mode state (commented out by default in `.env.example`). |
 | `PHP_CLI_SERVER_WORKERS` | `4` | Worker count for the built-in PHP CLI server (local dev only). |
 | `BCRYPT_ROUNDS` | `12` | Bcrypt cost factor for password hashing. |
 
@@ -63,8 +64,9 @@ The `.env.example` ships with `DB_CONNECTION=sqlite` and the MySQL/PostgreSQL va
 
 | Variable | Default | Description |
 |---|---|---|
-| `CACHE_STORE` | `database` | Default cache store (`database`, `redis`, `file`, `array`). |
+| `CACHE_STORE` | `database` | Default cache store (`database`, `redis`, `file`, `array`, `memcached`). |
 | `CACHE_PREFIX` | _(empty)_ | Optional prefix for cache keys (useful when sharing a Redis instance). |
+| `MEMCACHED_HOST` | `127.0.0.1` | Memcached server hostname (applies when `CACHE_STORE=memcached`). |
 
 ## Queue
 
@@ -92,7 +94,6 @@ The `.env.example` ships with `DB_CONNECTION=sqlite` and the MySQL/PostgreSQL va
 | `REDIS_HOST` | `127.0.0.1` | Redis server hostname. |
 | `REDIS_PASSWORD` | `null` | Redis authentication password. |
 | `REDIS_PORT` | `6379` | Redis server port. |
-| `MEMCACHED_HOST` | `127.0.0.1` | Memcached host (only used if `CACHE_STORE=memcached`). |
 
 ## Mail
 
