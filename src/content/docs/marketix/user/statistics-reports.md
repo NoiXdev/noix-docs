@@ -17,10 +17,10 @@ Use the **7d / 30d / 90d** buttons in the top-right area to switch between the l
 
 ### Summary cards
 
-Two summary cards show project-wide totals for the selected period:
+Two summary cards show all-time project-wide totals — they are **not** affected by the date-range selector:
 
-- **Total clicks** — every redirect event recorded across all links in the project.
-- **Unique clicks** — deduplicated click count (one per visitor per link per day).
+- **Total clicks** — every redirect event recorded across all links in the project since the project was created.
+- **Unique clicks** — deduplicated click count (one per visitor per link per day) across all time.
 
 ### Clicks over time
 
@@ -41,7 +41,7 @@ Four breakdown tables appear below the chart, showing the distribution of clicks
 | OS | Operating system detected from the User-Agent |
 | Referrers | Referring domain |
 
-Each row shows the label, raw count, and a percentage bar relative to the top entry in that table. Up to the top results are shown for each dimension.
+Each row shows the label, raw count, and a percentage bar relative to the top entry in that table. Up to 8 results are shown for each dimension.
 
 :::note
 Country detection depends on the GeoIP database configured for the installation. If the database is not installed or out of date, country data will be absent. See the [Operations](/marketix/admin/operations/) guide for setup instructions.

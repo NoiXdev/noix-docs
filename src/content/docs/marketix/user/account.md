@@ -66,13 +66,13 @@ After a successful registration, the passkey appears in the list with its name, 
 
 On the login page, choose the passkey option (or proceed through the 2FA challenge page — if you have passkeys registered, a link to use a passkey is shown there). Your browser will prompt you to authenticate with the registered credential.
 
-### Renaming a passkey
-
-Click the passkey's name in the list to edit it inline, or use the rename action if available. The name is stored server-side and updated immediately.
-
 ### Removing a passkey
 
 Click **Remove** next to the passkey and confirm. The passkey is deleted from the server. If it was the only passkey registered, you will need to use your password to log in again.
+
+:::note
+Renaming a passkey is not available from the UI; the name you enter during registration is fixed.
+:::
 
 ## Interface language
 

@@ -22,7 +22,7 @@ Click a row or the pencil icon to edit the QR code. The trash icon deletes it af
 
 ## Creating a QR code
 
-Click **Create QR code**. You can also create a QR code directly from a link's action menu — in that case, the QR code is automatically attached to the existing short link.
+Click **Create QR code**. You can also create a QR code directly from a link's action menu — in that case, the QR code is automatically attached to the existing short link. If the link already has a QR code, you are redirected to that QR code's edit page instead of the creator.
 
 ### Name
 

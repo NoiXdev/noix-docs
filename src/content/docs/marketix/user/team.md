@@ -5,7 +5,7 @@ sidebar:
   order: 8
 ---
 
-The Team page lets project admins invite new members, change member roles, and remove members. Only users with the **Admin** role in the project can access this page.
+The Team page lets project admins invite new members, change member roles, and remove members. Only users with the **Admin** role in the project can access this page (super-admins can also access team management regardless of their project role).
 
 :::note
 Super-admins can also manage project membership from the administration panel. See [User and project management](/marketix/admin/user-and-project-management/).
