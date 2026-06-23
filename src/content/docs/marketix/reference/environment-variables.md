@@ -12,7 +12,7 @@ This page documents every environment variable Marketix reads, grouped by concer
 | Variable | Default | Description |
 |---|---|---|
 | `APP_NAME` | `Laravel` | Application name shown in the UI and emails. |
-| `APP_ENV` | `local` | Runtime environment (`local`, `production`, `staging`). |
+| `APP_ENV` | `local` | Runtime environment (`local`, `production`, `staging`). The `.env.example` default is `local`; if APP_ENV is unset, the code-level fallback in `config/app.php` is `production`. |
 | `APP_KEY` | _(empty)_ | 32-byte application encryption key. Generate with `php artisan key:generate`. |
 | `APP_DEBUG` | `true` | Enable detailed error pages. Set to `false` in production. |
 | `APP_URL` | `http://localhost` | Full public URL of the app, including scheme. Used to generate absolute URLs. |
@@ -29,10 +29,12 @@ This page documents every environment variable Marketix reads, grouped by concer
 
 ## Database
 
+The `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD` variables are commented out in `.env.example`. The listed default values are the Laravel framework configuration defaults; uncomment these variables in `.env` when not using SQLite.
+
 | Variable | Default | Description |
 |---|---|---|
 | `DB_CONNECTION` | `sqlite` | Database driver (`sqlite`, `mysql`, `pgsql`). |
-| `DB_HOST` | `127.0.0.1` | Database server hostname. Uncomment in `.env` when not using SQLite. |
+| `DB_HOST` | `127.0.0.1` | Database server hostname. |
 | `DB_PORT` | `3306` | Database server port. |
 | `DB_DATABASE` | `laravel` | Database name (or path for SQLite). |
 | `DB_USERNAME` | `root` | Database user. |
@@ -48,6 +50,7 @@ This page documents every environment variable Marketix reads, grouped by concer
 | `SESSION_PATH` | `/` | Cookie path scope. |
 | `SESSION_DOMAIN` | `null` | Cookie domain scope; `null` means the current hostname. |
 | `CACHE_STORE` | `database` | Default cache store (`database`, `redis`, `file`, etc.). |
+| `MEMCACHED_HOST` | `127.0.0.1` | Memcached server hostname. Only used if `CACHE_STORE` is set to `memcached` (Laravel scaffolding default; Marketix defaults to `database` or Redis). |
 | `QUEUE_CONNECTION` | `database` | Default queue connection (`database`, `redis`, `sync`). |
 | `BROADCAST_CONNECTION` | `log` | Default broadcast driver. |
 | `FILESYSTEM_DISK` | `local` | Default filesystem disk (`local`, `s3`). |

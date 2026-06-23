@@ -104,7 +104,7 @@ php artisan marketix:demo:setup [--force]
 
 | Option | Description |
 |---|---|
-| `--force` | Skip the "Are you sure?" confirmation prompt. |
+| `--force` | Skip the interactive "Are you sure?" prompt (which otherwise requires typing `yes`). |
 
 :::danger
 This command drops all data. Never run it on a production instance.
