@@ -13,14 +13,13 @@ Open **Links** from the sidebar to see every short link in the project, ordered 
 
 | Column | Description |
 |--------|-------------|
-| Slug | The short path component (e.g. `summer-sale`) |
+| Slug | The short path component (e.g. `summer-sale`). If an expiry date was set, it appears as a secondary line beneath the slug. |
 | Target URL | The destination the visitor is sent to |
 | Status | **Active** or **Inactive** badge |
 | Clicks | Total all-time click count |
-| Expiry | Expiry date if one was set, otherwise blank |
-| Actions | View stats, toggle status, edit, delete |
+| Actions | Icon buttons (stats, toggle status, edit, delete) visible on hover |
 
-Clicking **View stats** opens the per-link detail page. The toggle button flips the link between Active and Inactive without opening the edit form. The delete action removes the link immediately.
+Clicking anywhere on a row opens the per-link statistics page. The row also has icon-only action buttons that appear on hover: a bar-chart icon to open the stats page, a power icon to toggle the link between Active and Inactive without opening the edit form, a pencil icon to edit, and a trash icon to delete the link immediately.
 
 ## Creating a short link
 
@@ -34,9 +33,9 @@ Click **Create link** (or the equivalent button in the top-right area of the lis
 
 **Destination URL** — The full URL visitors are sent to.
 
-**Redirect type** — Currently the only option is **Redirect** (a standard HTTP 302 redirect).
-
 **Status** — Set to **Active** or **Inactive**. An inactive link returns an error to visitors rather than redirecting.
+
+All links use a standard HTTP 302 redirect. There is no user-facing option to change the redirect type.
 
 ### Advanced fields
 
@@ -96,7 +95,7 @@ When a visitor clicks a short link:
 
 ## Per-link statistics
 
-Click **View stats** on any row in the links list to open the detail page for that link.
+Click anywhere on a row in the links list, or use the bar-chart icon button in the actions column, to open the detail page for that link.
 
 ### Summary cards
 
