@@ -1,0 +1,37 @@
+---
+title: NoiX Documentation
+description: Centralized documentation for NoiX products — Inventorix and Marketix.
+template: splash
+hero:
+  tagline: Documentation for every NoiX product, in one place.
+  actions:
+    - text: Inventorix
+      link: /inventorix/admin/introduction/
+      icon: right-arrow
+      variant: primary
+    - text: Marketix
+      link: /marketix/admin/introduction/
+      icon: right-arrow
+      variant: secondary
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+<CardGrid stagger>
+  <Card title="Inventorix" icon="document">
+    Self-hostable inventory management on Laravel 13 and Filament 5 — install,
+    configure, and operate it, plus the day-to-day user manual.
+
+    [Administration](/inventorix/admin/introduction/) ·
+    [User Manual](/inventorix/user/getting-started/) ·
+    [Reference](/inventorix/reference/environment-variables/)
+  </Card>
+  <Card title="Marketix" icon="rocket">
+    Multi-tenant short-link and QR management on Laravel 13 and React/Inertia —
+    deploy and administer it, plus the user manual for links, QR codes and stats.
+
+    [Administration](/marketix/admin/introduction/) ·
+    [User Manual](/marketix/user/getting-started/) ·
+    [Reference](/marketix/reference/environment-variables/)
+  </Card>
+</CardGrid>

@@ -1,5 +1,0 @@
----
-title: NoiX Docs
----
-
-Placeholder.
