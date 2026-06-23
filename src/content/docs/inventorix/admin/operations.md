@@ -90,7 +90,7 @@ Laravel logging is configured in `config/logging.php`. The active channel is con
 |---------|---------|-------------|
 | `LOG_CHANNEL` | `stack` | Top-level channel (`stack`, `single`, `daily`, `stderr`, `syslog`, `slack`, …) |
 | `LOG_STACK` | `single` | Comma-separated list of channels used by the `stack` driver |
-| `LOG_LEVEL` | `debug` | Minimum log level to record (`debug`, `info`, `notice`, `warning`, `error`, `critical`, `alert`, `emergency`) |
+| `LOG_LEVEL` | `debug` | Minimum log level to record (`debug`, `info`, `notice`, `warning`, `error`, `critical`, `alert`, `emergency`); `debug` is the development default, but production deployments should use `warning` or `error` |
 | `LOG_DAILY_DAYS` | `14` | Retention days when using the `daily` channel |
 | `LOG_SLACK_WEBHOOK_URL` | — | Webhook URL for the `slack` channel |
 
@@ -146,6 +146,8 @@ scheduler:
   command: ["php", "artisan", "schedule:work"]
   env_file: .env
 ```
+
+The `schedule:work` command is a long-running process that triggers due scheduled tasks every minute, providing a container-friendly alternative to a per-minute `* * * * * php artisan schedule:run` cron entry on bare metal.
 
 **Bare-metal / VM:** Add the following to the `www-data` (or app-user) crontab:
 

@@ -98,7 +98,7 @@ See [Authentication configuration](/inventorix/admin/configuration/authenticatio
 
 ### Per-user login access
 
-Individual user accounts have a `login_enabled` flag. Disable this flag to block a user's access without deleting their records — for example when offboarding a staff member. Manage this in the admin user panel.
+Individual user accounts have a `login_enabled` flag. Disabling this per-user flag immediately revokes the user's admin panel access by gating the `canAccessPanel` check, without requiring you to delete the user or change roles. Manage this in the admin user panel.
 
 ## Audit trail
 
@@ -133,4 +133,4 @@ Include a description of the issue, its potential impact, reproduction steps or 
 
 Only the latest minor release receives security fixes. Upgrade before filing a report against an older version.
 
-The full security policy is published at [https://github.com/NoiXdev/inventorix/blob/main/SECURITY.md](https://github.com/NoiXdev/inventorix/blob/main/SECURITY.md).
+The full security policy is published at [https://github.com/NoiXdev/inventorix/blob/main/SECURITY.md](https://github.com/NoiXdev/inventorix/blob/main/SECURITY.md). That policy also defines in-scope and out-of-scope vulnerability categories, so please consult the full SECURITY.md for scope details before reporting.
