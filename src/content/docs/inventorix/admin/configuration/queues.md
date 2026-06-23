@@ -20,7 +20,7 @@ Inventorix uses **Redis** as the queue backend for Horizon. The default queue co
 | `REDIS_CLIENT` | `phpredis` | PHP Redis client (`phpredis` or `predis`) |
 
 :::caution[Redis required for Horizon]
-Laravel Horizon only works with the `redis` queue connection. Set `QUEUE_CONNECTION=redis` and ensure a Redis server is reachable before starting Horizon. The development default of `database` runs jobs synchronously without Horizon.
+Laravel Horizon only works with the `redis` queue connection. Set `QUEUE_CONNECTION=redis` and ensure a Redis server is reachable before starting Horizon. The development default of `database` queues jobs to a database table and processes them asynchronously via `php artisan queue:work`; it cannot use Horizon (Horizon is Redis-only).
 :::
 
 ## Laravel Horizon
@@ -56,8 +56,14 @@ php artisan horizon:terminate
 
 The dashboard is available at `/horizon` (e.g. `https://your-domain.com/horizon`). It shows queued, processing, completed, and failed jobs, along with throughput metrics.
 
-:::note[Dashboard access]
-By default the Horizon dashboard is restricted by the `HorizonServiceProvider` authorization gate. Review `app/Providers/HorizonServiceProvider.php` to configure which users can access it.
+:::caution[Dashboard access — tighten before production]
+The current `HorizonServiceProvider` gate (`viewHorizon`) grants access to **any authenticated user**. Before going to production, restrict the gate to administrators only. For example, in `app/Providers/HorizonServiceProvider.php`:
+
+```php
+Gate::define('viewHorizon', function ($user) {
+    return $user->is_admin; // or whatever admin check your app uses
+});
+```
 :::
 
 ### Supervisors and queues

@@ -42,7 +42,7 @@ The admin panel exposes a **Settings** section in the sidebar. It hosts four pag
 
 | Setting | Purpose |
 |---------|---------|
-| Application name | Overrides `APP_NAME` at runtime. Shown in the panel brand and used as the default mail "from name". |
+| Application name | Overrides `config('app.name')` at runtime. Used as the default mail "from name". The Filament panel brand name is hardcoded to `Inventorix` in `AppPanelProvider` and is not affected by this setting. |
 
 ### Authentication
 

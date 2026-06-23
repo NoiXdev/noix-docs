@@ -33,10 +33,9 @@ The mail transport can be bootstrapped with environment variables. These values 
 | `MAIL_PASSWORD` | _(null)_ | SMTP password |
 | `MAIL_FROM_ADDRESS` | `hello@example.com` | Envelope sender address |
 | `MAIL_FROM_NAME` | `${APP_NAME}` | Envelope sender name |
-| `POSTMARK_API_KEY` | _(null)_ | Postmark server token |
-| `RESEND_API_KEY` | _(null)_ | Resend API key |
+`POSTMARK_API_KEY` and `RESEND_API_KEY` are not in `.env.example` — these transport credentials are managed exclusively through the admin Mail settings UI and stored encrypted in the database.
 
-For SES, the shared `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_DEFAULT_REGION` keys are used (see [File storage](/inventorix/admin/configuration/storage/) for the full AWS env var table).
+For SES, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_DEFAULT_REGION` may be used to bootstrap the initial database row, but at runtime the admin **Settings → Mail** screen stores dedicated SES credential fields (`ses_key`, `ses_secret`, `ses_region`). `ApplySettings` applies those dedicated fields to `services.ses.{key,secret,region}`; the shared storage `AWS_*` keys are not used for SES at runtime.
 
 :::caution[Production default]
 The default mailer is `log`, which writes emails to the application log instead of sending them. Set `MAIL_MAILER` to a real transport before going live.
