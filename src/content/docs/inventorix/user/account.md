@@ -22,7 +22,7 @@ On the same profile page, scroll to the password section. Enter your new passwor
 
 ## Multi-factor authentication (MFA)
 
-Inventorix supports authenticator-app MFA (TOTP). Whether MFA is available — and whether it is required — depends on how the administrator has configured the instance (via `AUTH_MULTIFACTOR_AUTH_ENABLED` and `AUTH_MULTIFACTOR_AUTH_FORCE`).
+Inventorix supports authenticator-app MFA (TOTP). Whether MFA is available — and whether it is required — depends on how your administrator has configured the instance.
 
 :::note
 If MFA is not shown on your profile page, it has been disabled for this instance. Contact your administrator.
@@ -40,7 +40,7 @@ From this point on, you are prompted for a TOTP code each time you log in.
 
 ### Recovery codes
 
-If the administrator has enabled recovery codes (`AUTH_MULTIFACTOR_AUTH_RECOVERABLE`), a set of one-time recovery codes is shown immediately after you enable MFA.
+If your administrator has enabled recovery codes, a set of one-time recovery codes is shown immediately after you enable MFA.
 
 :::caution
 Copy and store your recovery codes securely before closing the dialog. Each code can only be used once, and they cannot be retrieved again. If you lose both your authenticator app and your recovery codes, you will be locked out of your account.
@@ -52,7 +52,7 @@ You can regenerate recovery codes from the profile page at any time. Regeneratin
 
 If MFA is not enforced by the administrator, you can disable it from the profile page by clicking **Disable** in the two-factor authentication section.
 
-If MFA is enforced (`AUTH_MULTIFACTOR_AUTH_FORCE = true`), the disable option is not available and MFA is mandatory for all users.
+If MFA is enforced by your administrator, the disable option is not available and MFA is mandatory for all users.
 
 ## Administrator account management
 

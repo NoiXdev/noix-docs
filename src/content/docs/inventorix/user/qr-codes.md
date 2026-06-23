@@ -18,7 +18,7 @@ The QR Code Generator lets you produce a batch of fresh UUIDs before the physica
 ### Downloading a UUID list (TXT)
 
 1. Enter the **Anzahl** (quantity) — how many unique UUIDs to generate.
-2. Leave **Output Type** set to **Text File**.
+2. Leave **Output Type** set to **Text File** (currently the only available output type).
 3. Click **TXT herunterladen**.
 
 The browser downloads a `generated.txt` file containing one UUID per line. Each UUID is guaranteed not to match any existing asset. You can use this list to pre-print labels, then import the assets later with the matching IDs (see [Import & Export](/inventorix/user/import-export/)).

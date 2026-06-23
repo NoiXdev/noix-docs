@@ -60,9 +60,7 @@ Go to **Settings → Warranty** (requires administrator access). The page provid
 Click **Send test digest now** in the page header to immediately run the warranty scan against live data and send the digest to the current recipients. This saves the settings first. If there are no assets at a milestone today, a warning notification is shown instead.
 
 :::note
-The test digest does **not** write to the notification ledger, so the same milestones will fire again on the next scheduled run.
-
-Wait — the test **does** save settings before scanning; it does **not** mark milestones as sent (only the scheduled command writes ledger rows on successful send).
+The test/preview digest sends a sample email to the current recipients but does **not** write to the warranty notification ledger — so it will not suppress the real scheduled digest, and the same milestones will fire again on the next scheduled run.
 :::
 
 :::caution

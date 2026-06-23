@@ -18,7 +18,7 @@ Navigate to **Assets** in the main navigation. In the page header (above the tab
 - **Importieren** — upload a CSV to create new assets.
 - **Exportieren** — download the current (filtered) asset list as CSV or XLSX.
 
-A **QR drucken / Exportieren** bulk-action is also available in the toolbar when rows are selected — this exports only the selected rows.
+Two bulk actions are also available in the toolbar when rows are selected: **QR drucken** (opens the print modal for the selected assets) and **Exportieren** (downloads only the selected rows).
 
 ## Exporting assets
 

@@ -19,7 +19,7 @@ A **Scanner benutzen** button appears in the top bar, to the left of the global 
    - If the UUID is already registered in the system, you land on the **Edit asset** page.
    - If the UUID is not yet registered (a pre-printed blank label), you land on the **Create asset** page with the UUID pre-filled in the ID field.
 
-You can also type or paste a UUID directly into the text input inside the modal and press Enter — the same lookup runs.
+You can also type or paste a UUID directly into the text input inside the modal — the lookup runs automatically a short moment after you stop typing or pasting (debounced), with no need to press Enter.
 
 ## Mobile usage
 
@@ -33,7 +33,7 @@ For the fastest workflow on a shared mobile device, keep the Inventorix URL book
 
 ### Permission denied
 
-If you see the message "Kein Kamerazugriff. Bitte erlaube den Kamerazugriff in deinen Browser-Einstellungen." the browser has blocked camera access.
+If you see the message "Kein Kamerazugriff. Bitte erlaube den Kamerazugriff in deinen Browser-Einstellungen und versuche es erneut." the browser has blocked camera access.
 
 - **Chrome / Edge (desktop):** click the camera icon in the address bar and select **Allow**, then reload the page.
 - **Chrome (Android):** go to **Settings → Site Settings → Camera** and allow the Inventorix origin.
