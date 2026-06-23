@@ -46,7 +46,7 @@ Both options open the same four-step wizard.
 ### Step 2 — Empfänger (Recipient)
 
 1. Choose the recipient kind:
-   - **Interner Mitarbeiter** — an existing user in the system. Selecting a user auto-fills the name and e-mail fields.
+   - **Interner Mitarbeiter** — an existing user in the system. Selecting a user auto-fills the name and e-mail fields. Only users with login enabled appear in the dropdown — users whose login has been disabled are not listed.
    - **Externe Person** — an external person not in the system.
 2. Fill in the recipient's **Name** (required) and **E-Mail** (optional).
 

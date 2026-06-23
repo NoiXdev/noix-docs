@@ -104,7 +104,7 @@ Click the **Filters** button to narrow the list:
 
 ## Asset detail view
 
-Clicking an asset row opens its detail (infolist) view, which shows:
+Clicking an asset row opens the asset on the edit page. The top of the edit page shows a read-only summary (infolist) with:
 
 - ID, State, Asset type, Owner, Place, Model, Serial number
 - Purchase date, Purchase type, Purchase price
@@ -112,18 +112,18 @@ Clicking an asset row opens its detail (infolist) view, which shows:
 - Invoice (link)
 - Created at, Last modified at
 
-The detail view also shows the **Incidents** and **History** relation manager tabs below the infolist.
+The **Incidents** and **History** tabs are available below the form on the same page (the Incidents tab is hidden on the create form and only appears after the asset has been saved).
 
 ## Incidents
 
-The **Incidents** tab (visible on the edit form and on the asset's relation managers panel) lets you log problems against an asset.
+The **Incidents** tab is a form tab that is hidden on the create form and becomes visible once the asset has been saved. It appears on the asset edit page alongside the **History** tab, both of which are rendered as relation manager tabs below the edit form. There is no separate view/detail page for assets — the edit page is the single place where both tabs are accessible.
 
 Each incident has:
 
 | Field | Required | Description |
 |-------|----------|-------------|
 | Title | Yes | Short label for the incident |
-| Incident date | No | When the problem occurred (`open_date`) |
+| Incident date | Yes | When the problem occurred (`open_date`) |
 | Resolution date | No | When the problem was resolved (`closed_date`) |
 | Notes | No | Free-text details |
 
@@ -155,12 +155,12 @@ Click **Add note** in the history tab header to attach a free-text note to the a
 
 ## Printing QR codes
 
-From the asset list, open the action menu for any asset and choose **QR drucken** (Print QR). A print dialog opens pre-loaded with a QR code for that asset's UUID. If the asset has a model name and serial number, those are shown as metadata on the label.
+From the asset list, open the action menu for any asset and choose **QR drucken** (Print QR). A print dialog opens pre-loaded with a QR code for that asset's UUID. Model name and serial number are shown as metadata on the label only when both are present and the serial number is non-empty.
 
 You can also select multiple assets with the row checkboxes and use the bulk action **QR drucken** to print labels for all selected assets at once.
 
 :::note
-The QR code encodes the asset's UUID. Scanning it from the panel's scanner widget navigates directly to the asset record. See the Getting Started page for how to access the scanner.
+The QR code encodes the asset's UUID. Scanning it from the panel's built-in camera scanner navigates directly to the asset record. Camera scanning is covered in the Scanning section of the user manual.
 :::
 
 ## Replicating an asset

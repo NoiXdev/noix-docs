@@ -22,6 +22,10 @@ All four sections are under the **Inventar Organisation** sidebar group.
 
 A manufacturer represents a brand or vendor (e.g. Apple, Lenovo, Cisco).
 
+:::caution
+The manufacturer form requires at least one model to be added before the record can be saved. You cannot create a manufacturer without a model — instead, add the first model directly in the **Models** field on the manufacturer form using the inline **Create and select** option. The manufacturer and its first model are saved together in one step.
+:::
+
 ### Manufacturer form fields
 
 | Field | Required | Description |
