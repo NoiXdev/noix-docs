@@ -1,0 +1,25 @@
+# ─── docs.noix.dev deployment ───────────────────────────────────────────
+# Single-service compose for the static docs site. Auto-updates are handled
+# by the host-level watchtower; this stack opts in via the label below.
+#
+# Setup once on the server:
+#   docker login harbor.cloud.noidee.dev   # if not already logged in
+#   docker compose up -d
+
+services:
+  noix-docs-web:
+    image: harbor.cloud.noidee.dev/noixdev/noix-docs-web:latest
+    container_name: noix-docs-web
+    restart: unless-stopped
+    # Bind to loopback only — a reverse proxy (traefik/caddy/nginx) in front
+    # terminates TLS for docs.noix.dev. Change to "80:8080" to serve directly.
+    ports:
+      - "127.0.0.1:8080:8080"
+    labels:
+      com.centurylinklabs.watchtower.enable: "true"
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "--quiet", "--tries=1", "http://localhost:8080/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
