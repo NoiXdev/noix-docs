@@ -13,3 +13,11 @@
   --sl-color-accent: #00bcd8;
   --sl-color-accent-high: #9beaf5;
 }
+
+/* Sidebar group labels are auto-generated from folder names (admin, user,
+   reference, installation, configuration) and come through lowercase. Capitalize
+   the first letter for display only — folders and URLs stay lowercase. Page-link
+   labels are <a> elements (not .group-label) and keep their author-written case. */
+.group-label {
+  text-transform: capitalize;
+}
