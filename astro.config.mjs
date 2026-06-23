@@ -39,12 +39,39 @@ export default defineConfig({
             {
               label: 'Inventorix',
               link: '/inventorix/admin/introduction/',
-              items: [{ autogenerate: { directory: 'inventorix' } }],
+              items: [
+                {
+                  label: 'admin',
+                  items: [
+                    { slug: 'inventorix/admin/introduction' },
+                    { label: 'installation', items: [{ autogenerate: { directory: 'inventorix/admin/installation' } }] },
+                    { label: 'configuration', items: [{ autogenerate: { directory: 'inventorix/admin/configuration' } }] },
+                    { slug: 'inventorix/admin/operations' },
+                    { slug: 'inventorix/admin/security' },
+                  ],
+                },
+                { label: 'user', items: [{ autogenerate: { directory: 'inventorix/user' } }] },
+                { label: 'reference', items: [{ autogenerate: { directory: 'inventorix/reference' } }] },
+              ],
             },
             {
               label: 'Marketix',
               link: '/marketix/admin/introduction/',
-              items: [{ autogenerate: { directory: 'marketix' } }],
+              items: [
+                {
+                  label: 'admin',
+                  items: [
+                    { slug: 'marketix/admin/introduction' },
+                    { label: 'installation', items: [{ autogenerate: { directory: 'marketix/admin/installation' } }] },
+                    { label: 'configuration', items: [{ autogenerate: { directory: 'marketix/admin/configuration' } }] },
+                    { slug: 'marketix/admin/user-and-project-management' },
+                    { slug: 'marketix/admin/operations' },
+                    { slug: 'marketix/admin/security' },
+                  ],
+                },
+                { label: 'user', items: [{ autogenerate: { directory: 'marketix/user' } }] },
+                { label: 'reference', items: [{ autogenerate: { directory: 'marketix/reference' } }] },
+              ],
             },
           ],
           {

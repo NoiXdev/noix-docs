@@ -118,11 +118,7 @@ Follow the conventions in the authoring style guide (`.superpowers/sdd/authoring
 
 ## Submitting changes
 
-1. Create a branch from `develop`.
+1. Create a branch.
 2. Write or edit content.
-3. Run `npm run build` and confirm it passes (zero broken internal links for `/inventorix/...` paths).
-4. Open a pull request against `develop`.
-
-:::note
-`npm run build` may report broken links for `/marketix/...` pages while the Marketix documentation is still being authored. This is expected. Every `/inventorix/...` link must resolve cleanly.
-:::
+3. Run `npm run build` and confirm it passes (zero broken internal links).
+4. Open a pull request against `main`.
