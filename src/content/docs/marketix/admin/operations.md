@@ -42,8 +42,8 @@ Horizon is configured in `config/horizon.php`. Key defaults:
 
 The Horizon UI is available at the path configured by `HORIZON_PATH` (default: `horizon`), optionally on a subdomain configured by `HORIZON_DOMAIN`. By default it is at `https://<APP_DOMAIN>/horizon`.
 
-:::caution
-The Horizon dashboard is protected by Laravel's default gate (`HorizonServiceProvider`). In a production deployment you should restrict access — Horizon ships with a gate that you can customise in `App\Providers\HorizonServiceProvider` to allow only super-admin users.
+:::note
+The Horizon dashboard is restricted to super-admins. The `viewHorizon` gate is defined in `App\Providers\HorizonServiceProvider` and returns `true` only when `$user->super_admin === true`. No additional configuration is required.
 :::
 
 ### Manual queue management
@@ -55,7 +55,7 @@ docker compose exec horizon php artisan horizon:terminate
 # Check Horizon status
 docker compose exec horizon php artisan horizon:status
 
-# Retry all failed jobs
+# Delete all pending jobs from the queue (does not retry — use queue:retry to retry failed jobs)
 docker compose exec horizon php artisan horizon:clear
 ```
 

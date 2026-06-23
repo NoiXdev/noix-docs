@@ -28,7 +28,7 @@ Each image field accepts an upload and shows the currently stored file as a prev
 | Logo (light mode) | `logo_light_path` | Navigation bar and other UI surfaces on light backgrounds. |
 | Logo (dark mode) | `logo_dark_path` | Navigation bar and other UI surfaces on dark backgrounds. |
 | Email / PDF logo | `logo_email_path` | Transactional emails and PDF report headers. |
-| Favicon | `favicon_path` | Browser tab icon. Accepted formats: `.ico`, `.png`, `.jpg`. |
+| Favicon | `favicon_path` | Browser tab icon. Accepted formats: `.ico`, `.png`, `.jpg`, `.jpeg`. |
 
 :::note
 The light and dark logos are served independently. If you only need one logo variant, upload it to both fields.

@@ -134,20 +134,11 @@ The following routes have explicit throttle middleware:
 
 ### Horizon dashboard
 
-The Horizon dashboard at `/horizon` is accessible to any authenticated user by default. Restrict it to super-admins by customising the gate in `App\Providers\HorizonServiceProvider`:
-
-```php
-protected function gate(): void
-{
-    Gate::define('viewHorizon', function ($user) {
-        return $user->super_admin;
-    });
-}
-```
+The Horizon dashboard at `/horizon` is already restricted to super-admins. The `viewHorizon` gate is defined in `App\Providers\HorizonServiceProvider` and returns `true` only when `$user->super_admin === true`. No additional hardening is needed.
 
 ### Session
 
-- Set `SESSION_ENCRYPT=true` to encrypt session data at rest (requires a valid `APP_KEY`).
+- Set `SESSION_ENCRYPT=true` to encrypt session data at rest (requires a valid `APP_KEY`). The Docker Compose stack ships with `SESSION_ENCRYPT: false`; change this to `true` for production.
 - `SESSION_LIFETIME=120` (120 minutes). Reduce for high-security environments.
 - `SESSION_DRIVER=database` is the default in Docker deployments; it is safer than file-based sessions in a multi-container setup.
 
