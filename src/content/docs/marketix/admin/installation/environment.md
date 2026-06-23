@@ -11,7 +11,7 @@ For a complete, searchable table of every variable, see [Environment variables r
 
 ## Application identity (`APP_*`)
 
-```env
+```ini
 APP_NAME=Laravel
 APP_ENV=production
 APP_KEY=
@@ -39,7 +39,7 @@ APP_FALLBACK_LOCALE=en
 
 ## Database (`DB_*`)
 
-```env
+```ini
 DB_CONNECTION=mariadb
 DB_HOST=db
 DB_PORT=3306
@@ -63,7 +63,7 @@ In the Docker Compose stack, the database credentials are set to `db` / `db` / `
 
 ## Session, cache, and queue
 
-```env
+```ini
 SESSION_DRIVER=database
 SESSION_LIFETIME=120
 CACHE_STORE=database
@@ -79,7 +79,7 @@ QUEUE_CONNECTION=redis
 
 ## Redis (`REDIS_*`)
 
-```env
+```ini
 REDIS_CLIENT=phpredis
 REDIS_HOST=127.0.0.1
 REDIS_PASSWORD=null
@@ -95,7 +95,7 @@ REDIS_PORT=6379
 
 ## Mail (`MAIL_*`)
 
-```env
+```ini
 MAIL_MAILER=smtp
 MAIL_HOST=smtp.example.com
 MAIL_PORT=587
@@ -119,7 +119,7 @@ Mail is required for team invitations and password reset emails.
 
 ## Object storage (`AWS_*`)
 
-```env
+```ini
 FILESYSTEM_DISK=local
 AWS_ACCESS_KEY_ID=
 AWS_SECRET_ACCESS_KEY=
@@ -139,7 +139,7 @@ AWS_USE_PATH_STYLE_ENDPOINT=false
 
 ## Octane server
 
-```env
+```ini
 OCTANE_SERVER=frankenphp
 ```
 
@@ -147,7 +147,7 @@ The official Docker image is built with FrankenPHP. This variable must stay `fra
 
 ## Frontend branding
 
-```env
+```ini
 VITE_APP_NAME="${APP_NAME}"
 ```
 
@@ -157,7 +157,7 @@ VITE_APP_NAME="${APP_NAME}"
 
 These variables are read by `docker-compose.yml` on the **host** (not inside containers) for service bootstrapping.
 
-```env
+```ini
 LETSENCRYPT_EMAIL=admin@example.com
 MYSQL_ROOT_PASSWORD=change-me-strong-password
 REDIS_PASSWORD=change-me-strong-password

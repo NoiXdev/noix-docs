@@ -108,7 +108,7 @@ Follow the conventions in the authoring style guide (`.superpowers/sdd/authoring
 - **Links:** use absolute site paths starting with the product namespace, e.g. `/inventorix/admin/operations/`. Never use root-relative `/admin/...` paths. Never link to a page that does not exist yet.
 - **Callouts:** use Starlight asides — `:::note`, `:::tip`, `:::caution`, `:::danger`.
 - **Tables:** prefer tables for reference data (env vars, command options).
-- **Code blocks:** always include a language identifier (` ```bash `, ` ```yaml `, ` ```env `).
+- **Code blocks:** always include a language identifier (` ```bash `, ` ```yaml `, ` ```ini `).
 - **No screenshots** — none are available for this project.
 - **Reference pages** (this section): terse, table-first, minimal prose.
 - **Admin pages:** thorough, with real commands and examples.

@@ -17,7 +17,7 @@ Everything runs inside a Docker Compose stack with no external cloud service dep
 
 | Layer | Technology |
 |---|---|
-| Application framework | Laravel 13 / PHP 8.3 |
+| Application framework | Laravel 13 / PHP 8.3+ (Docker image ships 8.4) |
 | Frontend | React 19 + TypeScript via Inertia.js (custom UI — no Filament) |
 | HTTP server | Laravel Octane on FrankenPHP |
 | Queue worker | Laravel Horizon (Redis-backed) |

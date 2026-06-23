@@ -119,7 +119,7 @@ Click statistics include geographic data (city, country, coordinates) resolved f
 
 You need a free MaxMind account and a license key. Sign up at [maxmind.com](https://www.maxmind.com) and generate a license key in your account settings. Add it to `.env`:
 
-```env
+```ini
 MAXMIND_LICENSE_KEY=your_license_key_here
 ```
 
