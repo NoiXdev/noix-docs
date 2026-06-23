@@ -45,10 +45,10 @@ base64:$(openssl rand -base64 32)
 | Variable | Default | Notes |
 |---|---|---|
 | `DB_CONNECTION` | `sqlite` | Set to `mysql` or `mariadb` for production |
-| `DB_HOST` | — | Hostname of your MySQL/MariaDB server |
+| `DB_HOST` | `127.0.0.1` | Hostname of your MySQL/MariaDB server |
 | `DB_PORT` | `3306` | MySQL port |
-| `DB_DATABASE` | — | Database name |
-| `DB_USERNAME` | — | Database user |
+| `DB_DATABASE` | `laravel` | Database name |
+| `DB_USERNAME` | `root` | Database user |
 | `DB_PASSWORD` | — | Database password |
 
 The entrypoint waits for the database to be reachable on `DB_HOST:DB_PORT` before running migrations or starting the server. If `DB_HOST` is not set, the wait is skipped (useful for local SQLite development).

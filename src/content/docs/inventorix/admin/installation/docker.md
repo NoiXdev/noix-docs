@@ -81,7 +81,7 @@ services:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/up"]
       interval: 30s
       timeout: 5s
-      start_period: 30s
+      start_period: 20s
       retries: 3
 
   db:
@@ -125,13 +125,15 @@ When the container starts, the entrypoint script (`docker/entrypoint.sh`) runs t
 
 2. **Waits for the database** — if `DB_HOST` is set, the entrypoint polls the MySQL port every two seconds for up to 120 seconds (60 attempts). It aborts if the database never becomes reachable.
 
-3. **Warms caches** — runs `php artisan config:cache`, `php artisan event:cache`, and `php artisan view:cache`. Route caching is intentionally skipped because the application uses route macros with closures.
+3. **Discovers packages and upgrades Filament** — runs `php artisan package:discover --ansi` to register any newly added package service providers, then `php artisan filament:upgrade --ansi` to apply pending Filament upgrade steps.
 
-4. **Publishes assets** — runs `php artisan filament:assets` and publishes Livewire assets.
+4. **Warms caches** — runs `php artisan config:cache`, `php artisan event:cache`, and `php artisan view:cache`. Route caching is intentionally skipped because the application uses route macros with closures.
 
-5. **Runs migrations** — if `RUN_MIGRATIONS=true` (the default), runs `php artisan migrate --force`.
+5. **Publishes assets** — runs `php artisan filament:assets` and publishes Livewire assets.
 
-6. **Starts Octane** — the default `CMD` is:
+6. **Runs migrations** — if `RUN_MIGRATIONS=true` (the default), runs `php artisan migrate --force`.
+
+7. **Starts Octane** — the default `CMD` is:
    ```bash
    php artisan octane:start --server=frankenphp --host=0.0.0.0 --port=8000
    ```

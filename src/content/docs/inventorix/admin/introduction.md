@@ -37,7 +37,7 @@ Key highlights from the project:
 | Tags | Filament Spatie Tags plugin |
 | SSO | socialiteproviders/microsoft-azure via Laravel Socialite |
 
-The application exposes a single Filament panel (`App`) on port 8000. Horizon runs as a supervised queue worker within the same container and publishes its dashboard at `/horizon`.
+The application exposes a single Filament panel (`App`) on port 8000. Horizon is not started by the entrypoint; it must be run as a separate container or process (see the [Docker deployment](/inventorix/admin/installation/docker/) page). The Horizon dashboard is available at `/horizon` on the app container.
 
 ## Feature tour
 
@@ -119,7 +119,7 @@ A **Settings** cluster in the panel groups the following configuration pages:
 |---|---|
 | [Requirements](/inventorix/admin/installation/requirements/) | PHP, database, Redis, storage prerequisites |
 | [Docker deployment](/inventorix/admin/installation/docker/) | Quickstart, compose example, entrypoint behaviour |
-| Environment configuration | All env-var groups explained |
-| First run | Migrations, creating the first admin user |
+| [Environment configuration](/inventorix/admin/installation/environment/) | All env-var groups explained |
+| [First run](/inventorix/admin/installation/first-run/) | Migrations, creating the first admin user |
 
 The user manual (navigating the panel as a day-to-day operator) and the reference section (complete env-var table, CLI command reference) are covered in their respective parts of this documentation site.
