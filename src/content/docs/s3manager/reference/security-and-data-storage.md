@@ -23,7 +23,7 @@ Secret access keys are encrypted with **Electron `safeStorage`** before being wr
 |---|---|
 | macOS | Keychain Services |
 | Windows | DPAPI (Data Protection API) |
-| Linux | libsecret / KWallet (falls back to plain if unavailable) |
+| Linux | libsecret / KWallet (saving is refused if unavailable — no plaintext fallback) |
 
 The ciphertext blob is stored in the `account_secrets` table of the local SQLite database. The plaintext key is never written to disk unencrypted. If `safeStorage` is unavailable on a given system, S3 Manager refuses to save the secret and raises an error.
 

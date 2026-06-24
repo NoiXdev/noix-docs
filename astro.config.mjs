@@ -13,7 +13,7 @@ export default defineConfig({
     starlight({
       title: 'NoiX Docs',
       description:
-        'Centralized documentation for NoiX products — Inventorix and Marketix.',
+        'Centralized documentation for NoiX products — Inventorix, Marketix, and S3Manager.',
       customCss: ['./src/styles/noix.css'],
       social: [
         { icon: 'github', label: 'GitHub', href: 'https://github.com/NoiXdev' },
