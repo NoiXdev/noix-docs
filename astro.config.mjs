@@ -18,6 +18,9 @@ export default defineConfig({
       social: [
         { icon: 'github', label: 'GitHub', href: 'https://github.com/NoiXdev' },
       ],
+      // Insert the product name into the <title> (e.g. "Requirements |
+      // Inventorix | NoiX Docs") so same-named pages across products differ.
+      routeMiddleware: './src/starlightRouteData.ts',
       // Render the product switcher as a dropdown at the top of the sidebar.
       // This Sidebar override wins over the topics plugin's own (the plugin
       // spreads the user `components` after its default).
