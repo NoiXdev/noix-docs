@@ -26,7 +26,7 @@ For **Custom (S3-compatible)** — MinIO, Garage, Wasabi, Backblaze B2, etc. —
 ## Adding an account
 
 1. Open the **Files** view. The account selector is in the top bar.
-2. Click **+ Add account** in the selector dropdown to open the *Add account* dialog (the same form appears in the **Accounts** settings page).
+2. Click **+ Add account** in the selector dropdown to open the *Add account* dialog (the same form appears in the **Accounts** view).
 3. Fill in the fields:
    - **Label** — a name you choose to identify this account.
    - **Provider** — pick Amazon S3, Hetzner Object Storage, or Custom (S3-compatible).

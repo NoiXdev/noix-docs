@@ -24,7 +24,7 @@ After you select a bucket, the file browser lists the contents of the current pr
 - **Folders** — prefixes that act as virtual directories. Shown with a folder icon. Clicking a folder row navigates into it.
 - **Files (objects)** — individual objects. Shown with a file icon. Each row displays the object name, its size (formatted as KB, MB, etc.), and its last-modified timestamp.
 
-Clicking a file row opens the **Details panel** on the right, where you can download, rename, move, copy a presigned URL, edit metadata, manage permissions, and delete the object. See [Object operations](/s3manager/guide/object-operations/) for the full list.
+Clicking a file row opens the **Details panel** on the right, where you can download, rename, move, copy a presigned URL, edit metadata, manage permissions (visibility/ACL — covered in the Visibility & ACLs section of the guide), and delete the object. See [Object operations](/s3manager/guide/object-operations/) for details on the operations covered there.
 
 ## Breadcrumb navigation
 
@@ -54,7 +54,7 @@ S3 returns object listings in pages. If the current folder has more objects than
 
 ## Refreshing
 
-Navigating to a different prefix or switching the bucket reloads the listing automatically. To refresh the current view, navigate away and back using the breadcrumb (click the current segment to re-enter it), or switch accounts and back.
+Navigating to a different prefix or switching the bucket reloads the listing automatically. There is no dedicated refresh button. To force a reload of the current view, navigate to the parent prefix using the breadcrumb and then click the folder to re-enter it, or switch to a different bucket and back.
 
 ## Toolbar buttons
 

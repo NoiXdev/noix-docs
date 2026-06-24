@@ -1,6 +1,6 @@
 ---
 title: Object Operations
-description: Upload, download, delete, move, rename, and create folders in S3 Manager.
+description: Upload, download, delete, move, rename, create folders, and copy presigned URLs in S3 Manager.
 sidebar:
   order: 3
 ---

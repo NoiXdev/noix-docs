@@ -51,7 +51,7 @@ Below the system headers is a **Custom metadata** section. Each row has a **key*
 Click **Save metadata**. S3 Manager issues a server-side copy of the object to itself with `MetadataDirective: REPLACE`, which atomically replaces all metadata headers with the new values while keeping the object data unchanged.
 
 :::note
-Because metadata is updated via a copy-to-self operation, the object's **ETag** and **Last modified** timestamp change after saving — even if only one header was edited. Storage class and content encoding are preserved from the original object.
+Because metadata is updated via a copy-to-self operation, the object's **ETag** and **Last modified** timestamp change after saving — even if only one header was edited. Storage class, content encoding, and content language are preserved from the original object.
 :::
 
 ## Clearing a header
