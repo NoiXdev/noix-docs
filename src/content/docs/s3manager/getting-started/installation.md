@@ -23,14 +23,14 @@ Download the `.dmg` file from the release page.
 2. Drag **s3manager** into **Applications**.
 3. Eject the disk image.
 
-**Signing and notarization:** releases built by CI are code-signed with a Developer ID certificate and notarized by Apple. This means macOS will open the app without a Gatekeeper warning on first launch. You can verify a release build yourself:
+**Signing and notarization:** macOS releases are code-signed with a Developer ID certificate and notarized by Apple when the signing credentials are configured in CI. When those credentials are present, macOS opens the app without a Gatekeeper warning on first launch. If they are not configured (or if you are running a locally compiled build), the app will be unsigned — right-click the app and choose **Open** to allow it the first time. You can verify a signed release build yourself:
 
 ```bash
 spctl -a -vvv -t install /Applications/s3manager.app
 xcrun stapler validate /Applications/s3manager.app
 ```
 
-Both commands should report acceptance. If you are running a build you compiled locally, it will be unsigned and Gatekeeper may block it — right-click the app and choose **Open** to allow it the first time.
+Both commands should report acceptance on a signed and notarized build.
 
 ## Windows
 
@@ -63,7 +63,7 @@ After installation the app appears in your application launcher.
 
 S3Manager runs on any reasonably modern desktop:
 
-- **macOS** — Apple Silicon (current builds); Intel support may vary by release.
+- **macOS** — Apple Silicon (current builds); Intel macOS is not currently a CI build target.
 - **Windows** — Windows 10 or later, x64.
 - **Linux** — A desktop environment with a secret service (for keychain support); x64.
 

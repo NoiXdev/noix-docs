@@ -11,7 +11,7 @@ When you launch S3Manager for the first time you will see an empty accounts list
 
 Open the **Accounts** view from the left navigation (the icon labelled **Accounts**). This screen lists all your saved connections. When no accounts exist yet, it shows a prompt to add one.
 
-Click **+ Add account** in the top-right corner to open the account form.
+Click **+ Add account** to open the account form.
 
 ## Account form fields
 
@@ -50,8 +50,8 @@ Nothing is sent to any cloud service. For details see [Introduction](/s3manager/
 
 Once an account is saved, open the **Files** view. Select your account from the account picker at the top, then select a bucket from the bucket picker. S3Manager loads the bucket contents and you can start browsing objects.
 
-The **Dashboard** view gives you a click-through overview of all your accounts and their buckets without triggering additional storage reads.
+The **Dashboard** view gives you a scan-free, click-through overview of all your accounts and their buckets.
 
 ## Import and export
 
-If you want to move accounts between machines, or share a set of connections with a colleague, S3Manager supports exporting and importing accounts. The export can optionally be encrypted with a password so the secret keys are protected in transit. Both actions are available from the Accounts screen via the **Export all** and **Import** buttons. Full details are covered in the account management guide.
+If you want to move accounts between machines, or share a set of connections with a colleague, S3Manager supports exporting and importing accounts. The export can optionally be encrypted with a password so the secret keys are protected in transit. Both actions are available from the Accounts screen via the **Export all** and **Import** buttons. Importing and exporting accounts is covered later in the guide.
