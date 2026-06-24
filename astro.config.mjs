@@ -78,7 +78,8 @@ export default defineConfig({
               link: '/s3manager/getting-started/introduction/',
               items: [
                 { label: 'getting-started', items: [{ autogenerate: { directory: 's3manager/getting-started' } }] },
-                // guide/ and reference/ groups are added as those sections are authored.
+                { label: 'guide', items: [{ autogenerate: { directory: 's3manager/guide' } }] },
+                // reference/ group is added when that section is authored.
               ],
             },
           ],
