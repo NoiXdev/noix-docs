@@ -91,7 +91,7 @@ export default defineConfig({
               items: [
                 { label: 'getting-started', items: [{ autogenerate: { directory: 'nfc-keyboard-emulator/getting-started' } }] },
                 { label: 'guide', items: [{ autogenerate: { directory: 'nfc-keyboard-emulator/guide' } }] },
-                // reference/ group is added when that section is authored.
+                { label: 'reference', items: [{ autogenerate: { directory: 'nfc-keyboard-emulator/reference' } }] },
               ],
             },
           ],
