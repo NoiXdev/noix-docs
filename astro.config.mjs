@@ -73,6 +73,14 @@ export default defineConfig({
                 { label: 'reference', items: [{ autogenerate: { directory: 'marketix/reference' } }] },
               ],
             },
+            {
+              label: 'S3Manager',
+              link: '/s3manager/getting-started/introduction/',
+              items: [
+                { label: 'getting-started', items: [{ autogenerate: { directory: 's3manager/getting-started' } }] },
+                // guide/ and reference/ groups are added as those sections are authored.
+              ],
+            },
           ],
           {
             // The splash landing page (index.mdx) is not part of any product
