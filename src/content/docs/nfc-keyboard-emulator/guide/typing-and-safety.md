@@ -24,9 +24,9 @@ Keep the app disarmed when you are not actively scanning. This prevents a card t
 
 The toggle state is applied immediately and does not require you to reselect a reader.
 
-## Start with typing enabled
+## Start-armed persistence
 
-By default the app starts disarmed (`typing_enabled_on_start = false`). If you always arm the app on launch you can enable **start with typing enabled** — toggling typing on also writes the current armed state to `typing_enabled_on_start` in configuration, so the app restores it on next start.
+By default the app starts disarmed (`typing_enabled_on_start = false`). Every time you toggle typing — whether arming or disarming — the app immediately writes that state to `typing_enabled_on_start` in configuration. On next launch the app restores whichever state you left it in. There is no separate "start with typing enabled" switch; the start-up state simply mirrors the last toggle.
 
 :::note
 Even with start-armed enabled, on macOS nothing will be typed if the Accessibility permission is not yet granted. The scan is still recorded in the log with status **No accessibility**.

@@ -32,7 +32,7 @@ Enable **Launch at login** to have the operating system start the app automatica
 | Platform | Mechanism |
 |---|---|
 | macOS | A LaunchAgent plist is installed in `~/Library/LaunchAgents`. The app starts at login under your user session. |
-| Windows | A registry entry is added under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. |
+| Windows | The standard autostart mechanism for the current user is used (via the `tauri-plugin-autostart` plugin). |
 
 This setting is saved to `autostart` in configuration.
 
