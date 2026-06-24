@@ -85,6 +85,14 @@ export default defineConfig({
                 { label: 'reference', items: [{ autogenerate: { directory: 's3manager/reference' } }] },
               ],
             },
+            {
+              label: 'NFC Keyboard Emulator',
+              link: '/nfc-keyboard-emulator/getting-started/introduction/',
+              items: [
+                { label: 'getting-started', items: [{ autogenerate: { directory: 'nfc-keyboard-emulator/getting-started' } }] },
+                // guide/ and reference/ groups are added as those sections are authored.
+              ],
+            },
           ],
           {
             // The splash landing page (index.mdx) is not part of any product

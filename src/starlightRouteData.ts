@@ -11,6 +11,7 @@ const PRODUCTS: Record<string, string> = {
   inventorix: 'Inventorix',
   marketix: 'Marketix',
   s3manager: 'S3Manager',
+  'nfc-keyboard-emulator': 'NFC Keyboard Emulator',
 };
 
 const SITE_TITLE = 'NoiX Docs';
