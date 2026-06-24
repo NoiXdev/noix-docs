@@ -47,7 +47,7 @@ Per-object settings appear in the **Retention & legal hold** section of the file
 
 The panel shows the current retention mode and retain-until date for the selected object.
 
-- If the object has **Governance** retention and the retain-until date is in the future, you can pick a new (later) date and click **Apply retention**. A confirmation dialog warns you that the change is irreversible here.
+- If the object has **Governance** retention and the retain-until date is in the future, you can pick a new (later) date — the earliest selectable date is the later of tomorrow or the current retain-until date — and click **Apply retention**. A confirmation dialog warns you that the change is irreversible here.
 - If the object has **Compliance** retention, the date field is hidden — the retain-until date cannot be shortened or removed through the UI.
 
 :::note

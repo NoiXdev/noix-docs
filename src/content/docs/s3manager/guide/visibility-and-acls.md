@@ -1,6 +1,6 @@
 ---
 title: Visibility and ACLs
-description: Make objects public or private and edit per-grantee ACL grants in S3 Manager using the Permissions dialog.
+description: View and edit per-object ACL grants — including granting public-read access — from the Permissions dialog in S3 Manager.
 sidebar:
   order: 8
 ---

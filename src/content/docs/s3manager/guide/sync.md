@@ -5,7 +5,7 @@ sidebar:
   order: 10
 ---
 
-The **Sync** screen lets you copy objects from a source to a destination in one direction. There are two modes: **Bucket → Bucket** (copy between two S3 endpoints) and **Local ↔ Bucket** (copy between a local folder and an S3 bucket).
+The **Sync** screen lets you copy objects from a source to a destination in one direction. There are two modes: **Bucket → Bucket** (copy between two S3 endpoints) and **Local ↔ Bucket** (upload local→bucket or download bucket→local — choose a direction).
 
 :::note
 Sync is additive and one-way. It copies objects that are missing on the destination or differ in size. It does not delete objects that exist only on the destination, and it does not synchronise in both directions simultaneously.
