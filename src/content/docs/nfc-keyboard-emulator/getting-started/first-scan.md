@@ -42,7 +42,8 @@ Click **Log** in the left sidebar. Every scan is listed here with:
 - the reader that detected it
 - the formatted UID
 - the length in bytes
-- the status (for example, **Typed** or **Typing off**)
+- whether it was typed (**Yes** or **No**)
+- the status (**OK**, **Read error**, **Typing off**, **No accessibility**, or **Type error**)
 
 You can export the full log to a CSV file with the **Export CSV** button at the top of the log view.
 

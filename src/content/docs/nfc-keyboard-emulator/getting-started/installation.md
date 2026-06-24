@@ -33,7 +33,7 @@ To send keystrokes to other applications, macOS requires the **Accessibility** p
 2. Unlock the list (click the lock icon and authenticate).
 3. Enable **NFC Keyboard Emulator** in the list.
 
-If the permission is missing when the app starts, the **Accessibility** panel (accessible from the left sidebar) shows a warning banner and an **Open settings & re-check** button. Clicking it opens the Privacy & Security pane directly and re-checks the permission when you return to the app. You may need to restart the app after granting access.
+If the permission is missing when the app starts, the **Accessibility** panel (accessible from the left sidebar) shows a warning banner and an **Open settings & re-check** button. Clicking it opens the Accessibility settings and immediately re-checks the permission. If the app still shows the warning after granting access, restart it.
 
 :::caution
 Typing will not work on macOS until this permission is granted. If you arm typing and place a card but nothing is typed, check the Accessibility panel first.
