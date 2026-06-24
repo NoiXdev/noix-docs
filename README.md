@@ -1,8 +1,12 @@
 # NoiX Docs
 
-Centralized documentation for NoiX products — **Inventorix** and **Marketix** —
-built with [Astro Starlight](https://starlight.astro.build/) and served at
+Centralized documentation for NoiX products — **Inventorix**, **Marketix**,
+**S3Manager**, and **NFC Keyboard Emulator** — built with
+[Astro Starlight](https://starlight.astro.build/) and served at
 [docs.noix.dev](https://docs.noix.dev).
+
+Each product is a self-contained "topic" (its own scoped sidebar, reachable from
+the dropdown switcher at the top of the sidebar).
 
 ## Local development
 
@@ -17,13 +21,17 @@ npm run check    # astro type/diagnostics check
 
 ```
 src/content/docs/
-├── index.mdx          # documentation hub
-├── inventorix/        # admin/ · user/ · reference/
-└── marketix/          # admin/ · user/ · reference/
+├── index.mdx                 # documentation hub
+├── inventorix/               # admin/ · user/ · reference/
+├── marketix/                 # admin/ · user/ · reference/
+├── s3manager/                # getting-started/ · guide/ · reference/
+└── nfc-keyboard-emulator/    # getting-started/ · guide/ · reference/
 ```
 
-Add a new product by creating `src/content/docs/<product>/` and a matching
-sidebar group in `astro.config.mjs`.
+Add a new product by creating `src/content/docs/<product>/`, adding a matching
+topic in `astro.config.mjs`, mapping its slug → display name in
+`src/starlightRouteData.ts` (for the page `<title>`), and adding a card to
+`src/content/docs/index.mdx`.
 
 ## Deployment
 

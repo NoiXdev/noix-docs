@@ -1,6 +1,6 @@
 ---
 title: NoiX Documentation
-description: Centralized documentation for NoiX products — Inventorix, Marketix, and S3Manager.
+description: Centralized documentation for NoiX products — Inventorix, Marketix, S3Manager, and NFC Keyboard Emulator.
 template: splash
 hero:
   tagline: Documentation for every NoiX product, in one place.
@@ -15,6 +15,10 @@ hero:
       variant: secondary
     - text: S3Manager
       link: /s3manager/getting-started/introduction/
+      icon: right-arrow
+      variant: minimal
+    - text: NFC Keyboard Emulator
+      link: /nfc-keyboard-emulator/getting-started/introduction/
       icon: right-arrow
       variant: minimal
 ---
@@ -45,5 +49,13 @@ import { Card, CardGrid } from '@astrojs/starlight/components';
     [Getting Started](/s3manager/getting-started/introduction/) ·
     [User Guide](/s3manager/guide/accounts-and-providers/) ·
     [Reference](/s3manager/reference/security-and-data-storage/)
+  </Card>
+  <Card title="NFC Keyboard Emulator" icon="laptop">
+    A Tauri desktop app that turns a PC/SC NFC reader into a keyboard — scan a
+    card and its UID is typed into the focused field. macOS and Windows.
+
+    [Getting Started](/nfc-keyboard-emulator/getting-started/introduction/) ·
+    [User Guide](/nfc-keyboard-emulator/guide/readers/) ·
+    [Reference](/nfc-keyboard-emulator/reference/supported-hardware/)
   </Card>
 </CardGrid>
