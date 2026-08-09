@@ -122,6 +122,7 @@ These variables are read via `config/*.php` but are intentionally absent from `.
 |---|---|---|
 | `MAXMIND_LICENSE_KEY` | `config/services.php` | Free MaxMind license key used by `marketix:geoip:update` to download the GeoLite2-City database. Obtain from [maxmind.com](https://www.maxmind.com). Required for geographic click statistics. See [Operations](/marketix/admin/operations/). |
 | `PASSKEYS_USER_HANDLE_SECRET` | `config/passkeys.php` | Secret used to derive a stable WebAuthn user handle from each user. Defaults to `APP_KEY`. Set explicitly if you ever rotate `APP_KEY` to prevent passkeys from breaking. |
+| `REPORTS_SEND_HOUR` | `config/reports.php` | Hour of day (0–23, in the app timezone) at which due scheduled reports are dispatched by the hourly `reports:dispatch-due` task. Default `8`. See [Scheduled Reports](/marketix/user/scheduled-reports/). |
 
 :::tip
 After adding `MAXMIND_LICENSE_KEY` to your `.env`, run `php artisan marketix:geoip:update` to download the database. See [CLI Commands](/marketix/reference/cli-commands/) for details.
