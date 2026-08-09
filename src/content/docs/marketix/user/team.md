@@ -2,7 +2,7 @@
 title: Team
 description: Invite members, manage roles, and control access to your Marketix project.
 sidebar:
-  order: 8
+  order: 9
 ---
 
 The Team page lets project admins invite new members, change member roles, and remove members. Only users with the **Admin** role in the project can access this page (super-admins can also access team management regardless of their project role).

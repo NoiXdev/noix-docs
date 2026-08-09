@@ -1,8 +1,8 @@
 ---
 title: Account
-description: Manage your profile, password, two-factor authentication, passkeys, and language settings in Marketix.
+description: Manage your profile, password, two-factor authentication, passkeys, API tokens, and language settings in Marketix.
 sidebar:
-  order: 9
+  order: 10
 ---
 
 The Account page (accessible from your user menu) lets you manage your personal settings: password, two-factor authentication (2FA), passkeys, and interface language.
@@ -73,6 +73,18 @@ Click **Remove** next to the passkey and confirm. The passkey is deleted from th
 :::note
 Renaming a passkey is not available from the UI; the name you enter during registration is fixed.
 :::
+
+## API tokens
+
+The **API tokens** section lets you create personal tokens that connect an MCP-compatible AI client (Claude, Cursor, and others) to your projects.
+
+1. Enter a descriptive name (e.g. "Claude Desktop") and click **Create token**.
+2. The plaintext token is shown **once** — copy it immediately, as it is never displayed again.
+3. Configure your client with the shown endpoint URL and `Authorization: Bearer <token>` header.
+
+Existing tokens are listed with their name, creation date, and last-used time, each with a **Revoke** action that immediately cuts off any client using it. A token grants exactly the access your own account has.
+
+See [MCP Server & API Tokens](/marketix/user/mcp-server/) for the full setup, client configuration examples, and the list of available tools.
 
 ## Interface language
 

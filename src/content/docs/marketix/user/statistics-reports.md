@@ -51,6 +51,10 @@ Country detection depends on the GeoIP database configured for the installation.
 
 Click **Download PDF** (top-right, next to the date range selector) to open the report download panel.
 
+:::tip
+This downloads a report on demand. To have reports emailed to you (or others) automatically on a schedule — with optional CSV and PDF attachments — use [Scheduled Reports](/marketix/user/scheduled-reports/).
+:::
+
 ### Choosing a date range for the report
 
 The panel offers two ways to specify the range:

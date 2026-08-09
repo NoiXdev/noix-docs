@@ -35,7 +35,7 @@ The dashboard gives you a live overview of your project's activity. It shows fou
 | Total clicks | Sum of all clicks across every link |
 | Unique clicks | Sum of unique-visitor clicks across every link |
 
-Below the cards, a bar chart plots **daily clicks** (indigo) and **daily unique clicks** (violet) over the selected time window. Use the range buttons — **7d**, **30d**, **90d**, **180d**, **365d** — to change the window. The chart is zero-filled so gaps always render.
+Below the cards, a bar chart plots **daily clicks** and **daily unique clicks** over the selected time window. Use the range buttons — **7d**, **30d**, **90d**, **180d**, **365d** — to change the window. The chart is zero-filled so gaps always render.
 
 ## Switching the interface language
 
@@ -52,7 +52,8 @@ The sidebar is your main navigation. Items visible to every user:
 | **Domains** | Add and verify custom short-link domains |
 | **QR Codes** | Generate QR codes linked to your short links |
 | **Pixels** | Manage tracking pixels attached to links |
-| **Statistics** | Aggregate reports across all links in the project |
+| **Statistics** | Aggregate click analytics across all links in the project |
+| **Reports** | Schedule recurring email reports of your project's data |
 | **Activity** | Audit log of changes made in the project |
 | **Team** | Manage project members (visible to admins only) |
 

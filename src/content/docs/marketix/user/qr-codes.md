@@ -68,41 +68,63 @@ If you open the QR code creator from an existing link (via that link's action me
 
 ### Style editor
 
-Switch to the **Style** tab (or stay on it if the QR is attached to an existing link) to customise the appearance:
+Switch to the **Style** tab (or stay on it if the QR is attached to an existing link) to customise the appearance. Marketix renders QR codes with its own styling engine, so shapes, colors, gradients, and rounding are all adjustable while staying scannable.
 
-**Colors**
-- **Foreground** — the color of the QR dots and corner elements (default: `#000000`).
-- **Background** — the color of the QR background (default: `#ffffff`).
-Both fields accept a hex color picker and a text input.
+**Colors** — foreground (dots) and background, each set as either a solid color or a gradient:
+- **Foreground** — color of the data dots (default: `#000000`).
+- **Background** — color behind the code (default: `#ffffff`). Tick **Transparent background** to omit the fill entirely.
+- **Gradient** — for either color, switch from *Solid* to *Linear* or *Radial*. A linear gradient adds an **angle** control; both offer two color stops (from / to).
 
-**Matrix style** — shape of the data dots:
+**Modules** — the data dots. Pick a shape mode, then fine-tune the rounding:
 
-| Option | Shape |
-|--------|-------|
-| Square | Filled squares |
-| Dots | Circles |
-| Rounded | Squares with moderate rounding |
-| Classy | Diamond shapes |
-| Classy Rnd | Rounded diamonds |
-| Extra Rnd | Circles with heavy rounding |
+| Mode | Shape |
+|------|-------|
+| Square | Sharp filled squares |
+| Dots | Separated circles |
+| Rounded | Connected modules with rounded outer corners |
+| Classy | Connected modules with one rounded corner pair |
 
-**Eye frame** — shape of the outer corner squares (the three large squares that help scanners orient the code): Square, Dot, or Rounded.
+A **Rounding** slider (0–100 %) controls how strongly *Rounded* and *Classy* modules are rounded. The rounding is neighbour-aware: only the corners that do not touch an adjacent dark module are rounded, so shapes flow together cleanly instead of looking speckled.
 
-**Eye ball** — shape of the inner corner dot: Square or Dot.
+**Eyes** — the three large corner markers that help scanners orient the code:
+- **Eye frame** — the outer ring: Square, Rounded, or Dots, with its own rounding slider.
+- **Eye ball** — the inner dot: Square, Rounded, or Dot, with its own rounding slider.
+- **Eye color** — leave **Match foreground** on to inherit the foreground color, or set a distinct color for the eyes.
 
 **Logo / Icon** — three tabs:
 - **None** — no logo overlay.
 - **Predefined** — pick from a built-in icon library.
 - **Custom** — upload any image file as the logo.
 
-When a logo is active, an **Icon size** slider controls the logo's size from 10 % to 60 % of the QR canvas (default: 30 %).
+When a logo is active:
+- **Icon size** slider — logo size from 10 % to 60 % of the canvas (default: 30 %).
+- **Logo margin** slider — clear space around the logo.
+- **Clear modules behind logo** — knock out the dots beneath the logo so it sits in a clean area (on by default). The code stays scannable as long as the logo isn't too large for the chosen error-correction level (see the scannability meter below).
+
+**Frame / Call-to-action** — an optional frame drawn around the code:
+- **Style** — None, Simple, Rounded, or Badge (bottom).
+- **Text** — a call-to-action such as "Scan me" (shown on the Badge style).
+- **Colors** — text, frame, and frame-background colors.
+
+**Robustness**
+- **Error correction** — L, M, Q, or H. Higher levels stay scannable with a logo or minor damage but make the code denser (default: Q).
+- **Quiet zone** — the blank margin around the code, in modules.
+
+### Scannability meter
+
+As you style the code, a live **scannability** indicator shows whether the current design is likely to scan — good, warning, or poor. It checks foreground/background contrast, the logo size against the chosen error-correction level, and the quiet-zone margin, and explains any problem so you can fix it before printing. It is advisory only and never blocks saving.
+
+### Brand templates
+
+Save a finished style as a reusable **template** for the project, then apply it to other QR codes for a consistent brand look. The template panel lets you save the current style under a name, apply any saved template, and delete templates you no longer need. Templates are shared across the project.
 
 ### Preview and download
 
-A live preview renders on the right side of the form as you change content or style. Two download buttons appear beneath the preview:
+A live preview renders on the right side of the form as you change content or style. Three download buttons appear beneath the preview:
 
-- **PNG** — raster image, suitable for most print and digital uses.
-- **SVG** — vector image, best for high-resolution print.
+- **PNG** — high-resolution raster image, suitable for most print and digital uses.
+- **SVG** — vector image, best for scaling and professional print.
+- **PDF** — a print-ready document.
 
 Downloads use the QR code's name as the filename.
 

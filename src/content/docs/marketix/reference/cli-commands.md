@@ -112,6 +112,18 @@ This command drops all data. Never run it on a production instance.
 
 ---
 
+### `reports:dispatch-due`
+
+Sends every scheduled report that is due. Selects active reports whose next run time has passed, queues each one for delivery, and advances its schedule.
+
+```bash
+php artisan reports:dispatch-due
+```
+
+This command runs automatically via the scheduler every hour — you normally never invoke it by hand. See [Scheduled Reports](/marketix/user/scheduled-reports/) for the user-facing feature.
+
+---
+
 ## Standard Laravel / Horizon / Octane commands
 
 These are standard framework commands operators commonly need. Refer to the [Laravel](https://laravel.com/docs), [Horizon](https://laravel.com/docs/horizon), and [Octane](https://laravel.com/docs/octane) documentation for full option references.
@@ -158,6 +170,7 @@ The following tasks are scheduled automatically:
 |---|---|
 | `marketix:geoip:update` | Daily |
 | `activitylog:clean` | Daily |
+| `reports:dispatch-due` (scheduled reports) | Hourly |
 | Domain status check | Every 15 minutes |
 
 ### Octane
