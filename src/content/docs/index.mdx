@@ -1,6 +1,6 @@
 ---
 title: NoiX Documentation
-description: Centralized documentation for NoiX products — Inventorix, Marketix, S3Manager, and NFC Keyboard Emulator.
+description: Centralized documentation for NoiX products — Inventorix, Marketix, Pulsix, S3Manager, and NFC Keyboard Emulator.
 template: splash
 hero:
   tagline: Documentation for every NoiX product, in one place.
@@ -13,6 +13,10 @@ hero:
       link: /marketix/admin/introduction/
       icon: right-arrow
       variant: secondary
+    - text: Pulsix
+      link: /pulsix/admin/introduction/
+      icon: right-arrow
+      variant: minimal
     - text: S3Manager
       link: /s3manager/getting-started/introduction/
       icon: right-arrow
@@ -41,6 +45,14 @@ import { Card, CardGrid } from '@astrojs/starlight/components';
     [Administration](/marketix/admin/introduction/) ·
     [User Manual](/marketix/user/getting-started/) ·
     [Reference](/marketix/reference/environment-variables/)
+  </Card>
+  <Card title="Pulsix" icon="pulse">
+    Self-hostable server management and monitoring — inventory and playbooks,
+    agents and checks, alerting, and public status pages for many organizations.
+
+    [Administration](/pulsix/admin/introduction/) ·
+    [User Manual](/pulsix/user/getting-started/) ·
+    [Reference](/pulsix/reference/agent-configuration/)
   </Card>
   <Card title="S3Manager" icon="laptop">
     A cross-platform desktop app (Electron) for managing S3-compatible object

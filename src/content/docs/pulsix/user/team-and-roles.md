@@ -1,0 +1,40 @@
+---
+title: Team and roles
+description: Invite members, assign roles, and review the activity feed.
+sidebar:
+  order: 8
+---
+
+## Roles
+
+| Role | Can |
+|---|---|
+| **Viewer** | See hosts, groups, jobs, monitoring, alerts and activity |
+| **Operator** | Everything a viewer can, plus change hosts, groups and variables, run playbooks, acknowledge alerts |
+| **Admin** | Everything an operator can, plus manage members, tokens, channels, status pages and organization settings |
+| **Owner** | Everything, including deleting the organization and granting the owner role |
+
+An organization always keeps at least one owner. Only owners can grant or revoke the
+owner role.
+
+## Inviting members
+
+*Members → Invite*: e-mail address and role. The invitee receives a link that is
+valid for seven days, chooses a display name and password, and is asked to enrol a
+second factor. People who already have a Pulsix account in another organization join
+with their existing login.
+
+Admins can change a member's role or remove them. Removing a member closes their
+sessions for this organization immediately.
+
+## Activity feed
+
+*Activity* lists every change made in the organization: who did what to which
+object, when, with a short summary. Filter by person, object type or time. Your own
+actions across all organizations are under *Account → Activity*.
+
+## Instance administrators
+
+The person running the installation can create organizations, deactivate user
+accounts instance-wide, and configure mail. Instance administrators do not see the
+data of organizations they are not members of.

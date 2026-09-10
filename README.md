@@ -1,7 +1,7 @@
 # NoiX Docs
 
 Centralized documentation for NoiX products — **Inventorix**, **Marketix**,
-**S3Manager**, and **NFC Keyboard Emulator** — built with
+**Pulsix**, **S3Manager**, and **NFC Keyboard Emulator** — built with
 [Astro Starlight](https://starlight.astro.build/) and served at
 [docs.noix.dev](https://docs.noix.dev).
 
@@ -24,6 +24,7 @@ src/content/docs/
 ├── index.mdx                 # documentation hub
 ├── inventorix/               # admin/ · user/ · reference/
 ├── marketix/                 # admin/ · user/ · reference/
+├── pulsix/                   # admin/ · user/ · reference/
 ├── s3manager/                # getting-started/ · guide/ · reference/
 └── nfc-keyboard-emulator/    # getting-started/ · guide/ · reference/
 ```

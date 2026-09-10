@@ -13,7 +13,7 @@ export default defineConfig({
     starlight({
       title: 'NoiX Docs',
       description:
-        'Centralized documentation for NoiX products — Inventorix, Marketix, S3Manager, and NFC Keyboard Emulator.',
+        'Centralized documentation for NoiX products — Inventorix, Marketix, Pulsix, S3Manager, and NFC Keyboard Emulator.',
       customCss: ['./src/styles/noix.css'],
       social: [
         { icon: 'github', label: 'GitHub', href: 'https://github.com/NoiXdev' },
@@ -74,6 +74,24 @@ export default defineConfig({
                 },
                 { label: 'user', items: [{ autogenerate: { directory: 'marketix/user' } }] },
                 { label: 'reference', items: [{ autogenerate: { directory: 'marketix/reference' } }] },
+              ],
+            },
+            {
+              label: 'Pulsix',
+              link: '/pulsix/admin/introduction/',
+              items: [
+                {
+                  label: 'admin',
+                  items: [
+                    { slug: 'pulsix/admin/introduction' },
+                    { label: 'installation', items: [{ autogenerate: { directory: 'pulsix/admin/installation' } }] },
+                    { label: 'configuration', items: [{ autogenerate: { directory: 'pulsix/admin/configuration' } }] },
+                    { slug: 'pulsix/admin/operations' },
+                    { slug: 'pulsix/admin/security' },
+                  ],
+                },
+                { label: 'user', items: [{ autogenerate: { directory: 'pulsix/user' } }] },
+                { label: 'reference', items: [{ autogenerate: { directory: 'pulsix/reference' } }] },
               ],
             },
             {

@@ -10,6 +10,7 @@ import { defineRouteMiddleware } from '@astrojs/starlight/route-data';
 const PRODUCTS: Record<string, string> = {
   inventorix: 'Inventorix',
   marketix: 'Marketix',
+  pulsix: 'Pulsix',
   s3manager: 'S3Manager',
   'nfc-keyboard-emulator': 'NFC Keyboard Emulator',
 };
