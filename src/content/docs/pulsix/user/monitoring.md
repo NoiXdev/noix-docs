@@ -39,16 +39,87 @@ value, duration, severity, an optional *clear below* value against flapping).
 `avg(disk.used_pct, 5m) >= 90 or disk.days_until_full < 7`. Both produce the same
 rule; you can switch back and forth.
 
+## Web and port monitoring
+
+Checks that talk to a service over the network are **synthetic checks**: HTTP and
+HTTPS, TCP ports, TLS certificates, DNS and ping. They work for anything reachable,
+whether or not the target runs an agent.
+
+### Where a check runs
+
+Each synthetic check has one or more **probes**, and every probe reports its own
+result:
+
+| Probe | Point of view |
+|---|---|
+| Manager | from the public internet |
+| Zone worker | from that zone's network |
+| Agent group | from the hosts of a monitoring group, one vantage point each |
+
+The probe is part of every agent, so any monitored host can act as a vantage point
+without installing anything else. That is how you tell "the site is down" apart from
+"our office line is down".
+
+Because several probes can disagree, each check has a **fail policy**: raise an alert
+when any probe fails, when the majority fails, or only when all of them fail. An
+optional confirmation step waits for a second probe to agree before opening an alert.
+
+### What an HTTP check can assert
+
+The request side takes the method, URL, headers (including references to stored
+secrets), body, redirect handling, timeout and TLS verification. On the response side
+you add as many **assertions** as you like, each with its own severity:
+
+| Assertion | Example |
+|---|---|
+| Status code | equals `200`, or is in `200–299` |
+| Response time | under 800 ms warning, under 2 s critical |
+| Body text | contains "Willkommen", does not contain "Database error" |
+| Regular expression | matches `order-\d{6}` |
+| HTML selector | `form#login input[name=email]` exists |
+| JSON path | `$.status` equals `ok`, `$.queue.depth` below 100 |
+| Response header | `content-type` matches `^text/html` |
+| Redirects and size | at most 2 redirects, body under 2 MB |
+| TLS certificate | at least 21 days left, expected issuer, hostname matches |
+
+Response time is recorded broken down into DNS lookup, connection, TLS handshake,
+time to first byte and transfer, so a slow page can be traced to its cause. When an
+alert opens it lists exactly which assertions failed and the values that were seen.
+
+A **port check** verifies that a TCP port accepts connections and can optionally match
+the banner the service sends, for example `^220 ` for SMTP.
+
 ## Monitoring groups
 
 A monitoring group collects hosts by a **tag selector** (`role = db and env = prod
-and zone in (fra, hel)`) plus manually added members, and carries check definitions,
-rules, notification routes, maintenance windows and a status-page mapping. New hosts
-with matching tags join automatically. Monitoring groups are independent of inventory
-groups; use whichever fits, or both.
+and zone in (fra, hel)`) plus manually added members and explicit exclusions, and
+carries check definitions, rules, notification routes, maintenance windows and a
+status-page mapping. New hosts with matching tags join automatically. Monitoring
+groups are independent of inventory groups; use whichever fits, or both.
 
 The selector syntax is documented in the
 [reference](/pulsix/reference/selector-syntax/).
+
+### Several groups per host, and nested groups
+
+A host belongs to **as many groups as apply to it**. That is the normal case: a web
+server can be in `production`, in `prod-web` and in `office-hours-paging` at once.
+
+Groups can also have a **parent**, which is about inheritance, not exclusivity. A
+child either selects within its parent's members (the usual case, `production` →
+`prod-web`) or selects independently across the whole organization.
+
+What inheritance does depends on the setting, and the difference matters:
+
+| Setting | Behaviour |
+|---|---|
+| Alert rules | **Override.** The deepest group wins. Two groups at the same depth are decided by their priority; a tie that cannot be decided is flagged rather than resolved silently. |
+| Check definitions | **Add up.** A host runs the checks of every group it belongs to. |
+| Notification routes | **Add up**, deduplicated per channel, so a host never loses a notification by joining another group. |
+| Maintenance windows | **Add up.** A window on a parent silences its children too. |
+
+Every host page shows its **effective rules** with the group each one comes from, and
+the full list of routes that would notify for it.
 
 ## Graphs
 

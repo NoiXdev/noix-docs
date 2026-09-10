@@ -5,7 +5,11 @@ sidebar:
   order: 2
 ---
 
-Plugins run either on the host (**agent**) or from the zone's worker (**remote**).
+Plugins run either on the host (**agent**) or as a synthetic check from one or more
+**probes** — the manager, a zone worker, or the agents of a monitoring group. Every
+agent binary contains the probe, so no separate component has to be installed to
+monitor a website or a port from a given location. See
+[Web and port monitoring](/pulsix/user/monitoring/#web-and-port-monitoring).
 
 ## Agent plugins
 
@@ -29,16 +33,26 @@ Plugins run either on the host (**agent**) or from the zone's worker (**remote**
 | `phpfpm` | pools | `active_processes`, `slow_requests`, `listen_queue` | status URL |
 | `script` | from output | as reported | command, args, timeout, secret |
 
-## Remote plugins
+## Synthetic plugins
+
+These run from every probe configured on the check, and each probe records its own
+metrics.
 
 | Plugin | Key metrics | Parameters |
 |---|---|---|
 | `icmp` | `rtt_ms`, `loss_pct` | count, timeout |
-| `tcp` | `connect_ms`, `state` | port, timeout |
-| `http` | `status`, `response_ms`, extracted value | URL, method, expected status, body match, JSONPath, headers, secret |
-| `tls` | `days_until_expiry`, `chain_ok` | host, port, SNI |
+| `tcp` | `connect_ms`, `state` | port, timeout, banner match |
+| `http` | `status`, `response_ms` plus `dns_ms`, `connect_ms`, `tls_ms`, `ttfb_ms`, `transfer_ms`, `size_bytes`, `redirects` | URL, method, headers, body, secret, redirect handling, timeout, HTTP version, assertions |
+| `tls` | `days_until_expiry`, `chain_ok`, `hostname_ok`, `tls_version` | host, port, SNI, expected issuer |
 | `dns` | `resolve_ms`, `answers` | name, type, expected answer, resolver |
 | `snmp` | as configured | OIDs, community or v3 credentials (secret) |
+
+### HTTP assertion subjects
+
+`status`, `response_time`, `body_contains`, `body_not_contains`, `body_regex`,
+`html_selector`, `json_path`, `header`, `redirect_count`, `content_size`,
+`tls_days_until_expiry`, `tls_issuer`. Each assertion carries its own severity, and a
+failing one is shown on the alert with the value that was actually seen.
 
 ## Default rules
 
