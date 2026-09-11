@@ -27,8 +27,12 @@ sidebar:
 
 ## Secrets
 
-- SSH keys, notification tokens, mail credentials and variables of type *secret* are
-  encrypted at rest with the master key.
+- SSH keys, notification tokens, mail credentials and inventory variables of type
+  *secret* are encrypted at rest with the instance master key, each value bound to
+  the exact record it belongs to — a credential, a group's values or a host's
+  assignment — so it can never be decrypted as part of a different record. None of
+  these values are ever returned by the interface or the API once stored; only that
+  a value is set.
 - Credentials for local checks (database passwords, service accounts) stay on the
   host in the agent's configuration file and are referenced by name; the manager
   only sees the names. See

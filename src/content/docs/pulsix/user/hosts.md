@@ -36,11 +36,20 @@ TLS expiry, DNS, SNMP) performed by the zone's worker.
 
 ### SSH access and jump hosts
 
-For managed hosts enter the SSH user, port and a credential (key or password stored
-under *Settings → Credentials*). If the host sits behind a bastion, pick a **jump
-host**. Jump hosts are defined once under *Settings → Jump hosts* and can be set as
-the default for a zone, on an inventory group, or on a single host; the most specific
-setting wins.
+A managed host's page has an **SSH access** card: the login user, port, and a
+credential (an SSH key or password stored under
+[*Settings → Credentials*](/pulsix/user/credentials-and-jump-hosts/)). Below that,
+choose how the host reaches its jump host — inherit it (from the host's inventory
+group, then the zone default), use a specific jump host, or connect directly. The
+card then shows the **effective route**: which of those actually applies and, if a
+jump host is involved, the chain it passes through. If the credential is an SSH key,
+the card also shows its public key and the install snippets, so you always have what
+you need to authorize the connection right there.
+
+Testing the connection, pinning the host's SSH key on first use, and the one-time
+bootstrap that installs a login on a brand-new host all arrive with the job runner;
+for now, Pulsix stores the settings and shows you what it resolves to, but does not
+yet connect.
 
 ## Host page
 

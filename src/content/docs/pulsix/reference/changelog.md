@@ -7,6 +7,25 @@ sidebar:
 
 ## Unreleased
 
+Shipped so far towards v0.2 (inventory groups, credentials and jump hosts):
+
+- Inventory groups with a variable schema builder: string, int, float, bool, enum,
+  secret, list, repeater and nested sub-schema fields, each scoped to the group or
+  asked per host.
+- Assigning a host to a group opens a form generated from that group's schema,
+  validated as you fill it in.
+- Group values, host overrides, and a *Preview inventory* that shows exactly what a
+  playbook run would receive, with secrets masked.
+- Credentials & secrets: SSH keys (Pulsix-generated or imported) with the public key
+  and ready-made install snippets, SSH passwords, Git deploy keys and tokens, with
+  usage and expiry shown per credential.
+- SSH jump hosts, chainable through each other, resolved host → inventory group →
+  zone.
+- A per-host SSH access card showing the resolved jump host route and the key to
+  install.
+
+Running playbooks against this inventory arrives with the job runner.
+
 Pulsix is in development. Planned milestones:
 
 | Version | Contents |

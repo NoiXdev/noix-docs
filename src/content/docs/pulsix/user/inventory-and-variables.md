@@ -2,13 +2,16 @@
 title: Inventory groups and variables
 description: Build the Ansible inventory in the browser, with typed variable schemas per group.
 sidebar:
-  order: 3
+  order: 4
 ---
 
 Inventory groups are the groups Ansible sees. They form a tree (`production →
 webserver → …`), hosts can belong to several groups, and every group can carry
 variables. What sets Pulsix apart is that a group defines a **schema** for its
 variables, and the interface generates forms from it.
+
+Group names use lowercase letters, digits and underscores, and must be unique in the
+organization; `all` and `ungrouped` are reserved, since Ansible already uses them.
 
 ## Variable schema
 
@@ -24,12 +27,19 @@ scope:
 | repeater | `vhosts` — a list of objects with their own sub-schema |
 | object | `basic_auth` — a single nested object |
 
+A field name must not start with `ansible_` or `pulsix_`, so a schema can never
+shadow a connection variable or the facts Pulsix reports. A list or repeater's item
+count is bounded by *min items* / *max items*; a string's length by *min* / *max*.
+
 **Scope** decides where the value is entered:
 
 - **group**: set once on the group's *Group values* tab and applied to every member.
-- **host**: asked for every host when it is assigned to the group, and stored as that
-  host's variable. Use this for anything that differs per host, such as the virtual
-  hosts a web server serves.
+- **host**: asked only when a host is assigned **directly** to that group, and stored
+  as that host's variable. A host assigned to a child group inherits its ancestors'
+  group-scoped values through Ansible's own group inheritance, but it does not answer
+  an ancestor's host-scoped fields unless it is also a direct member of that ancestor.
+  Use host scope for anything that differs per host, such as the virtual hosts a web
+  server serves.
 
 A group-scoped field can be marked *overridable*, letting a host replace the group
 value.
@@ -42,13 +52,18 @@ with *add row* buttons, validation as defined in the schema. A host cannot be sa
 into a group with missing required values; incomplete assignments are listed on the
 group's *Members* tab.
 
+A secret value, once saved, shows only as "stored" — it is never displayed again, and
+reordering the entries of a repeater keeps each secret attached to its own row.
+
 ## What Ansible receives
 
 Before a playbook runs, Pulsix renders the inventory: the group tree with
-`children`, each group's values as `group_vars`, and for each host the merged result
-of its groups (root to leaf), its overrides and its assignment values as `host_vars`.
-Host facts are available as `pulsix_facts`. Secrets are decrypted only for the run.
-Use *Preview inventory* on a group to see the exact result.
+`children`, each group's own values as that group's `vars`, and for each host its
+assignment values and overrides as its host `vars`. When a host belongs to several
+groups, values are merged shallowest group first, then by group name; if two groups
+disagree on a value, the preview shows a warning. Host facts are available as
+`pulsix_facts`. Secrets are decrypted only for the run. Use *Preview inventory* on a
+group to see the exact result.
 
 ## Changing a schema later
 
@@ -56,6 +71,13 @@ Adding an optional field needs nothing else. Adding a required field marks affec
 members as incomplete until someone fills it in. Removing a field keeps stored values
 until the next save of that assignment; nothing is deleted silently.
 
+## Concurrent edits
+
+If someone else saved a schema, the group's values or a host's assignment while you
+had it open, your own save is refused and you are asked to reload before trying
+again — so two people editing the same group never silently overwrite each other.
+
 :::note[Availability]
-Inventory groups and the schema builder ship with v0.2.
+Groups, schemas, group and host values, and the inventory preview ship now.
+Running playbooks against this inventory arrives with the job runner.
 :::
