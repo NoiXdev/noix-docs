@@ -11,7 +11,7 @@ variables. What sets Pulsix apart is that a group defines a **schema** for its
 variables, and the interface generates forms from it.
 
 Group names use lowercase letters, digits and underscores, and must be unique in the
-organization; `all` and `ungrouped` are reserved, since Ansible already uses them.
+organization; `all`, `ungrouped` and `_meta` are reserved, since Ansible already uses them.
 
 ## Variable schema
 
