@@ -46,7 +46,9 @@ value.
 
 ## Assigning hosts
 
-When you add a host to a group, Pulsix shows a form generated from the schema:
+Only managed hosts can join a group. When you add one, pick it from the managed hosts
+that are not yet members; with many hosts, type part of its name to search. Pulsix then
+shows a form generated from the schema:
 group-scoped values read-only for context, host-scoped fields to fill in, repeaters
 with *add row* buttons, validation as defined in the schema. A host cannot be saved
 into a group with missing required values; incomplete assignments are listed on the
