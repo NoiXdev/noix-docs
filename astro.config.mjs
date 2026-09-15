@@ -13,7 +13,7 @@ export default defineConfig({
     starlight({
       title: 'NoiX Docs',
       description:
-        'Centralized documentation for NoiX products — Inventorix, Marketix, S3Manager, and NFC Keyboard Emulator.',
+        'Centralized documentation for NoiX products — Inventorix, Marketix, macSCP, S3Manager, and NFC Keyboard Emulator.',
       customCss: ['./src/styles/noix.css'],
       social: [
         { icon: 'github', label: 'GitHub', href: 'https://github.com/NoiXdev' },
@@ -74,6 +74,15 @@ export default defineConfig({
                 },
                 { label: 'user', items: [{ autogenerate: { directory: 'marketix/user' } }] },
                 { label: 'reference', items: [{ autogenerate: { directory: 'marketix/reference' } }] },
+              ],
+            },
+            {
+              label: 'macSCP',
+              link: '/macscp/getting-started/introduction/',
+              items: [
+                { label: 'getting-started', items: [{ autogenerate: { directory: 'macscp/getting-started' } }] },
+                { label: 'guide', items: [{ autogenerate: { directory: 'macscp/guide' } }] },
+                { label: 'reference', items: [{ autogenerate: { directory: 'macscp/reference' } }] },
               ],
             },
             {
