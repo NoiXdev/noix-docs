@@ -44,6 +44,22 @@ An SSH password, Git token, or a key you gave an expiry date shows a warning 30 
 before it expires, and an "expired" badge once it has. Renew it from the credential's
 own dialog; nothing else about it changes.
 
+## Rotating an SSH key
+
+**Rotate key** on an SSH key credential replaces the key without a visit to every
+host: Pulsix generates a new key pair and schedules one job per host and jump host
+that references the credential. Each job logs in with the *old* key — still valid —
+and installs the new public key. When every job of the rotation has finished, the new
+private key is sealed onto the credential and its fingerprint on the credential page
+changes; if any job failed, nothing is replaced — the credential keeps the old key
+until you fix the failing host and rotate again. The pending new key travels only
+inside the sealed job payloads; it never rests in the clear anywhere else.
+
+A credential that nothing references yet re-keys immediately — no jobs.
+
+Rotation keeps the usage links intact: hosts and jump hosts keep pointing at the
+credential, and deleting it still requires clearing those references first.
+
 ## Usage and deletion
 
 Each credential's row shows what uses it — how many hosts and how many jump hosts.

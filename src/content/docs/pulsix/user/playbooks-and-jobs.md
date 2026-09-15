@@ -9,7 +9,11 @@ sidebar:
 
 - **Repositories**: connect a Git repository under *Playbooks → Repositories* with an
   SSH key or access token. Pulsix lists its playbooks and installs the collections
-  and roles from `requirements.yml` before each run.
+  and roles from `requirements.yml` before each run — the sync job fetches the
+  repository (clone, or update an existing checkout) into the worker's cache and
+  runs the requirements install; a repository's own page shows when it last synced
+  and why it failed, if it did. The requirements install also lands in the repo's
+  own cache path, so a re-sync finds the already-installed roles.
 - **Editor**: small ad-hoc playbooks can be written directly in the browser. They are
   versioned inside Pulsix and suit one-off tasks; anything substantial belongs in a
   repository.

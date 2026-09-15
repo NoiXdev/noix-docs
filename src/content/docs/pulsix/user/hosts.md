@@ -46,10 +46,18 @@ jump host is involved, the chain it passes through. If the credential is an SSH 
 the card also shows its public key and the install snippets, so you always have what
 you need to authorize the connection right there.
 
-Testing the connection, pinning the host's SSH key on first use, and the one-time
-bootstrap that installs a login on a brand-new host all arrive with the job runner;
-for now, Pulsix stores the settings and shows you what it resolves to, but does not
-yet connect.
+Testing the connection and pinning the host's SSH key on first use run from the SSH
+access card: a connection test is a real job — it checks reachability, captures the
+host key, logs in and verifies passwordless sudo and Python presence, and records the
+outcome in the host's test history. You can only pin a fingerprint a test actually
+observed, and a run against a host whose key no longer matches its pin is blocked
+until you re-pin.
+
+The one-time **bootstrap** installs that login on a brand-new host: it needs the
+operator login you use exactly once (a password or a private key) and replaces
+nothing — it creates the credential's account, installs its public key and grants
+passwordless sudo. The one-time login is sealed into the job and used once; it is
+never stored, logged or shown anywhere.
 
 ## Host page
 
