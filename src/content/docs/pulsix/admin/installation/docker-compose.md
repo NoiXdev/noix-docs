@@ -80,6 +80,10 @@ the existing enrollment; it does not register another worker.
 
 To enroll it for a different zone or organization, set `PULSIX_WORKER_ZONE`,
 `PULSIX_WORKER_ORG` or `PULSIX_WORKER_NAME` in `.env` before the first start.
+If more than one organization exists when the worker is enrolled, `PULSIX_WORKER_ORG`
+is required: every organization has its own `default` zone, so the enrollment step
+stops with a message asking for it. Set it and run `docker compose up -d` again. An
+already enrolled worker is not affected by organizations created later.
 
 ## Additional workers
 
