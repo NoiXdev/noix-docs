@@ -7,7 +7,8 @@ sidebar:
 
 ## Unreleased
 
-Shipped so far towards v0.2 (inventory groups, credentials and jump hosts):
+Shipped so far towards v0.2 (inventory groups, credentials, jump hosts, connection
+testing, and playbook runs):
 
 - Inventory groups with a variable schema builder: string, int, float, bool, enum,
   secret, list, repeater and nested sub-schema fields, each scoped to the group or
@@ -19,12 +20,26 @@ Shipped so far towards v0.2 (inventory groups, credentials and jump hosts):
 - Credentials & secrets: SSH keys (Pulsix-generated or imported) with the public key
   and ready-made install snippets, SSH passwords, Git deploy keys and tokens, with
   usage and expiry shown per credential.
+- Rotating an SSH key credential without a visit to every host: Pulsix installs the
+  new key through the old one, host by host, and only replaces the credential once
+  every host succeeded.
 - SSH jump hosts, chainable through each other, resolved host → inventory group →
   zone.
 - A per-host SSH access card showing the resolved jump host route and the key to
   install.
+- Connection testing with trust-on-first-use host key pinning, and an automatic
+  daily re-test for every managed host.
+- One-time bootstrap: install a host's managed-access credential using a login you
+  provide once, never stored.
+- Playbook repositories (with `requirements.yml` collections and roles) and an
+  in-browser editor for one-off playbooks.
+- Job templates, run with live progress, a colour-coded log, per-host results,
+  retry-failed and cancel.
+- Ad-hoc shell commands against a selection of hosts, without a template.
+- Enrolling additional workers for other zones, alongside the manager's own
+  built-in worker for the default zone.
 
-Running playbooks against this inventory arrives with the job runner.
+Schedules and triggering a run from an incoming webhook are next.
 
 Pulsix is in development. Planned milestones:
 

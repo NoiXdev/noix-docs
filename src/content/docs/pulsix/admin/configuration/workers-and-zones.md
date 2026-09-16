@@ -19,24 +19,54 @@ worker when
 
 ## Adding a worker
 
-1. In the organization, open *Workers* and create a zone if needed.
-2. Click *Add worker*, pick the zone and copy the registration token.
-3. On the worker machine:
+Enrolling a worker is a command run once on the manager, not a form in the browser —
+it prints a certificate that only that command run ever shows, so treat the terminal
+output like a password.
+
+1. Create the zone first, if it does not exist yet — under *Workers* in the
+   organization, or let a host's zone picker create it inline.
+2. On the manager (or anywhere that can reach the same database), run:
+
+```bash
+docker compose run --rm manager /pulsix-manager worker add --zone <slug> --name <name>
+```
+
+   `--zone` takes the zone's slug (`default` is the one every organization already
+   has); add `--org <org-slug>` if more than one organization uses that same zone
+   slug. This prints a certificate, a private key and the instance's own certificate
+   authority, followed by a short usage note — save the three blocks as files.
+3. On the worker machine, point it at the manager and the three files:
 
 ```bash
 docker run -d --name pulsix-worker \
-  -e PULSIX_MANAGER_ADDR=pulsix.example.com:8443 \
-  -e PULSIX_ZONE=hel \
-  -e PULSIX_WORKER_TOKEN=<token> \
-  -p 8443:8443 \
-  -v pulsix-worker:/var/lib/pulsix \
+  -e PULSIX_MANAGER_ADDR=pulsix.example.com:8444 \
+  -e PULSIX_WORKER_CERT=/etc/pulsix-worker/cert.pem \
+  -e PULSIX_WORKER_KEY=/etc/pulsix-worker/key.pem \
+  -e PULSIX_CA_CERT=/etc/pulsix-worker/ca.pem \
+  -v ./worker-certs:/etc/pulsix-worker:ro \
+  -v pulsix-worker-data:/var/lib/pulsix-worker \
   noixdev/pulsix-worker:latest
 ```
 
-The worker connects to the manager, exchanges the token for a client certificate and
-appears as *connected* under *Workers*. Several workers per zone share the work
-automatically; if one disappears, its agents reconnect to another worker of the zone
-and its remote checks are taken over.
+The worker authenticates with its certificate and appears in *Workers* once it has
+claimed its first job (its *last seen* time updates on every claim, whether or not
+there was a job waiting). Several workers per zone share the work automatically; a
+worker you no longer want removes itself from the list once you delete its row —
+that revokes its certificate too, so a decommissioned worker machine cannot come
+back on its own.
+
+See [Docker Compose installation](/pulsix/admin/installation/docker-compose/#additional-workers)
+for the equivalent steps in a Compose deployment, including a ready-made service for
+the additional worker.
+
+### The built-in worker
+
+Every manager also runs a worker in-process for the organization's default zone —
+this is what lets a brand-new installation run playbooks with nothing else to set
+up. It enrolls itself automatically a few seconds after the first organization
+exists and appears in *Workers* as "embedded". It only ever serves the *default*
+zone of one organization; add a real worker (above) for any other zone, or for a
+second organization, or simply for more throughput.
 
 ## Jump hosts
 

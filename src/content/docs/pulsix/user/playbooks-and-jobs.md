@@ -22,9 +22,9 @@ sidebar:
 
 A job template combines a playbook with everything a run needs: the inventory scope
 (whole organization, a group, a host list), an optional `limit`, extra variables
-(with their own schema, so they are entered in a form), the SSH credential and an
-optional schedule. Templates appear as *Run* buttons on dashboard, host and group
-pages.
+(with their own schema, so they are entered in a form) and a default SSH credential
+for hosts that do not carry their own. Templates appear as *Run* buttons on
+dashboard, host and group pages.
 
 ## Running and following a job
 
@@ -39,12 +39,20 @@ pages.
 Runs are kept for the configured [retention](/pulsix/admin/configuration/retention/)
 period and searchable under *Jobs*.
 
+## Ad-hoc commands
+
+*Hosts → select hosts → Run command* runs a single shell command against the
+selected hosts without a playbook or a template — useful for a one-off check or
+fix. It streams to the same run page as a template run, with the same per-host
+results.
+
 ## Where a job runs
 
 A job runs on a worker of the zone the target hosts belong to. A template that spans
 zones is split into one job per zone automatically.
 
 :::note[Availability]
-Repositories, templates and live runs ship with v0.2; schedules and the ad-hoc
-command runner follow in the same milestone.
+Repositories, templates, live runs and ad-hoc commands ship with v0.2. Schedules and
+triggering a run from an incoming webhook are planned for a later v0.2 update — for
+now, every run starts from *Run* or *Run command*.
 :::

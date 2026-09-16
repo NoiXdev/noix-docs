@@ -51,7 +51,10 @@ access card: a connection test is a real job — it checks reachability, capture
 host key, logs in and verifies passwordless sudo and Python presence, and records the
 outcome in the host's test history. You can only pin a fingerprint a test actually
 observed, and a run against a host whose key no longer matches its pin is blocked
-until you re-pin.
+until you re-pin. Pulsix also runs one connection test per managed host automatically every day
+(staggered through the day, not all at once), so the test history on the SSH access
+card stays current without you having to trigger it yourself — and again right after
+a key rotation finishes.
 
 The one-time **bootstrap** installs that login on a brand-new host: it needs the
 operator login you use exactly once (a password or a private key) and replaces
