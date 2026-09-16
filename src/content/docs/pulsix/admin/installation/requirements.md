@@ -23,7 +23,7 @@ compatible runtime) and a reverse proxy that terminates TLS (Traefik, Caddy, ngi
 ## Network
 
 - Browsers and the API reach the manager over HTTPS (port 443 on your proxy).
-- Workers connect **to** the manager on the worker port (default 8443). Nothing
+- Workers connect **to** the manager on the worker port (default 8444). Nothing
   connects to a worker from the outside.
 - Agents connect **to** a worker of their zone on the agent port (default 8443).
   Hosts need no inbound port and work behind NAT.

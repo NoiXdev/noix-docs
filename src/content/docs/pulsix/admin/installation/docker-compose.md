@@ -5,10 +5,10 @@ sidebar:
   order: 2
 ---
 
-The single-node installation runs two containers: the manager (with its built-in
-worker for the default zone) and the database. It is the right starting point for
-most installations and can grow into a multi-worker setup later without
-reinstalling.
+The single-node installation runs the manager, the database and one worker in its
+own container, plus a short-lived enrollment step for that worker. It is the right
+starting point for most installations and can grow into a multi-worker setup later
+without reinstalling.
 
 ## 1. Create the project directory
 
@@ -66,27 +66,54 @@ Schema changes are applied automatically and are always backwards compatible wit
 a major version. See [Operations](/pulsix/admin/operations/) for backups before
 upgrades.
 
+## The worker
+
+Playbooks, ad-hoc commands, connection tests and repository syncs run on the
+`worker` container, never in the manager. The worker has no access to the database
+and does not hold the master key.
+
+It is enrolled automatically by the `worker-enroll` step: once the first setup has
+created your organization, that step registers the worker for the organization's
+`default` zone, hands it its certificate and exits. Until then the worker waits
+(`docker compose logs worker` shows it waiting). Restarting the installation reuses
+the existing enrollment; it does not register another worker.
+
+To enroll it for a different zone or organization, set `PULSIX_WORKER_ZONE`,
+`PULSIX_WORKER_ORG` or `PULSIX_WORKER_NAME` in `.env` before the first start.
+
 ## Additional workers
 
-The manager container's built-in worker only ever serves one organization's
-*default* zone. For any other zone — or a second worker for more throughput — start
-the optional `worker` service:
+For any other zone, or a second worker for more throughput, enroll another worker:
 
 ```bash
-# 1. Enroll it (prints a certificate, a key and the instance's certificate
-#    authority; save the three blocks as files):
-docker compose run --rm manager /pulsix-manager worker add --zone <slug> --name <name>
-mkdir -p worker-certs
-# save the blocks as worker-certs/cert.pem, worker-certs/key.pem, worker-certs/ca.pem
-
-# 2. Start it:
-docker compose --profile worker up -d worker
+docker compose run --rm --no-deps manager worker add --zone <slug> --name <name>
 ```
 
-Run the `worker add` step again, with a different `--name`, for each additional
-worker. See [Workers and zones](/pulsix/admin/configuration/workers-and-zones/) for
-what a zone is and when to add one.
+Pass only `worker add …` after the service name. The command prints a certificate,
+a key and the instance's certificate authority; save the three blocks as
+`cert.pem`, `key.pem` and `ca.pem` and start the worker as shown in
+[Workers and zones](/pulsix/admin/configuration/workers-and-zones/#adding-a-worker).
+Run the command again, with a different `--name`, for each additional worker.
 
-The built-in worker can be turned off entirely (`PULSIX_EMBEDDED_WORKER=0` in
-`.env`) once you only want dedicated workers — useful on a manager host you would
-rather keep to just serving the browser and the API.
+### Workers on other machines
+
+The manager's worker port (8444) is not published by default, because the bundled
+worker reaches the manager inside the installation. To serve a worker on another
+machine, publish it with a `docker-compose.override.yml` next to
+`docker-compose.yml`:
+
+```yaml
+services:
+  manager:
+    ports:
+      - "8444:8444"
+```
+
+The port only accepts workers presenting a certificate this installation issued.
+
+## The built-in worker
+
+`PULSIX_EMBEDDED_WORKER=1` runs a worker inside the manager container instead. It is
+off by default and meant only for trusted single-tenant setups — see
+[Workers and zones](/pulsix/admin/configuration/workers-and-zones/#the-built-in-worker-trusted-single-tenant-setups-only)
+for why and for its limits.

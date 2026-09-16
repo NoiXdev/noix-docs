@@ -31,9 +31,9 @@ configuration files, check plugins and the API.
 | Worker | One or more per zone (site, network, region) | Runs playbooks, performs remote checks, terminates agent connections |
 | Agent | On every monitored host | Collects metrics and runs local checks, connects outbound only |
 
-The manager image includes a built-in worker for the `default` zone, so a single
-container plus a database is a complete installation. Add workers when you need to
-reach hosts in other networks or spread load.
+The standard installation runs the manager, the database and one worker for the
+`default` zone, which enrolls itself after the first setup. Add workers when you
+need to reach hosts in other networks or spread load.
 
 :::note[Availability]
 Pulsix is under active development. Pages in this manual state the version in which

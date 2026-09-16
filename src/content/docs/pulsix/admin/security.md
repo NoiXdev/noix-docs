@@ -38,6 +38,10 @@ sidebar:
   only sees the names. See
   [Agent configuration](/pulsix/reference/agent-configuration/).
 - Playbook runs receive secrets in memory only; nothing is written to a worker's disk.
+- Playbooks run on workers, which hold neither the master key nor database access.
+  The optional built-in worker inside the manager is the exception, which is why it
+  is off by default and meant only for trusted single-tenant setups.
+- A worker receives only jobs of the zone, of the organization, it was enrolled for.
 
 ## Public status pages
 

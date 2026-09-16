@@ -36,8 +36,9 @@ testing, and playbook runs):
 - Job templates, run with live progress, a colour-coded log, per-host results,
   retry-failed and cancel.
 - Ad-hoc shell commands against a selection of hosts, without a template.
-- Enrolling additional workers for other zones, alongside the manager's own
-  built-in worker for the default zone.
+- A worker in its own container for the default zone, enrolled automatically after
+  the first setup, and enrolling additional workers for other zones. A worker only
+  takes jobs of the zone it was enrolled for.
 
 Schedules and triggering a run from an incoming webhook are next.
 
