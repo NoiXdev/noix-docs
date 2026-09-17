@@ -90,6 +90,14 @@ Hosts without a pinned key, and jump hosts, are trusted on first use for the len
 of one job only; nothing about them is remembered between jobs. A pinned host behind
 a jump host is still verified end to end.
 
+The Ansible variables that decide how a connection is secured — host key checking,
+SSH arguments, the SSH program, the connection type and the `pulsix_` variables —
+are set by Pulsix for every run with the highest priority. Job templates cannot
+contain them (saving such a template is refused), and inventory variables cannot use
+the `ansible_` or `pulsix_` prefix. A playbook can still change its own connection
+settings in its own code; like any playbook code, that is in the hands of the people
+allowed to run jobs (see above).
+
 ## Public status pages
 
 Status pages show component names and states only. Hostnames, addresses, metric

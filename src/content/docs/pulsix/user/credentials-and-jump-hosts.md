@@ -67,6 +67,11 @@ sealed jobs; it never rests in the clear anywhere else.
 A credential can have only one rotation at a time: *Rotate key* is refused while a
 rotation of it is still running, removals included.
 
+The old key is removed from the hosts and jump hosts that use the credential when the
+rotation has been verified. A host you detach from the credential while a rotation is
+running keeps the old key; if you rotate because a key was exposed, remove it from
+such hosts yourself.
+
 A credential that nothing references yet re-keys immediately — no jobs.
 
 Rotation keeps the usage links intact: hosts and jump hosts keep pointing at the
