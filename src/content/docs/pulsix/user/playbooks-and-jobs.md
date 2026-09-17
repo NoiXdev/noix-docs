@@ -31,10 +31,19 @@ dashboard, host and group pages.
 *Run* shows a confirmation with the resolved host list, then the run page:
 
 - progress by play and task, the state of each host,
-- the live log, colour-coded for ok, changed, failed and skipped,
+- the live log, colour-coded for ok, changed, failed and skipped, with every secret the
+  run used replaced by `[redacted]`
+  ([details](/pulsix/admin/security/#run-logs)),
 - a card for every failed task with the error and, where Pulsix can tell, a hint
   such as a missing host variable,
 - *Retry failed hosts* and *Cancel*.
+
+If the worker running a job disappears, Pulsix hands the job to a worker again; the
+log shows each attempt separately. After the configured number of attempts the job
+fails with an explanation instead of being retried forever.
+
+Template variables of type *secret* are stored encrypted and shown only as *set*;
+leaving such a field unchanged when you edit the template keeps the stored value.
 
 Runs are kept for the configured [retention](/pulsix/admin/configuration/retention/)
 period and searchable under *Jobs*.

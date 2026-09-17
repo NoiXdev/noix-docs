@@ -47,13 +47,25 @@ own dialog; nothing else about it changes.
 ## Rotating an SSH key
 
 **Rotate key** on an SSH key credential replaces the key without a visit to every
-host: Pulsix generates a new key pair and schedules one job per host and jump host
-that references the credential. Each job logs in with the *old* key — still valid —
-and installs the new public key. When every job of the rotation has finished, the new
-private key is sealed onto the credential and its fingerprint on the credential page
-changes; if any job failed, nothing is replaced — the credential keeps the old key
-until you fix the failing host and rotate again. The pending new key travels only
-inside the sealed job payloads; it never rests in the clear anywhere else.
+host. Pulsix generates a new key pair and runs the rotation in three steps:
+
+1. One job per host and jump host that references the credential logs in with the
+   *old* key — still valid — and installs the new public key.
+2. For each host, a connection test logs in with the *new* key. It starts only after
+   that host's installation succeeded; if the installation failed, the test is
+   cancelled.
+3. When every installation and every test succeeded, the new private key is sealed
+   onto the credential (its fingerprint on the credential page changes), and one job
+   per host and jump host logs in with the new key and removes the old public key.
+
+If anything in steps 1 or 2 failed, nothing is replaced and no old key is removed —
+every host keeps working with the old key until you fix the failing host and rotate
+again. A failed removal in step 3 leaves the old key installed on that host; the
+credential already uses the new key. The pending new key travels only inside the
+sealed jobs; it never rests in the clear anywhere else.
+
+A credential can have only one rotation at a time: *Rotate key* is refused while a
+rotation of it is still running, removals included.
 
 A credential that nothing references yet re-keys immediately — no jobs.
 

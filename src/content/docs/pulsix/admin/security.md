@@ -37,11 +37,58 @@ sidebar:
   host in the agent's configuration file and are referenced by name; the manager
   only sees the names. See
   [Agent configuration](/pulsix/reference/agent-configuration/).
-- Playbook runs receive secrets in memory only; nothing is written to a worker's disk.
+- Playbook runs receive secrets in memory; for the duration of a run, the files a
+  run needs (its inventory, key files, variables) exist only in a private, owner-only
+  directory that is wiped when the run ends.
 - Playbooks run on workers, which hold neither the master key nor database access.
   The optional built-in worker inside the manager is the exception, which is why it
   is off by default and meant only for trusted single-tenant setups.
 - A worker receives only jobs of the zone, of the organization, it was enrolled for.
+
+## Who can run what on a worker
+
+Running a job means running code on a worker. Anyone allowed to run jobs in an
+organization (operators and above) can, with a playbook task aimed at the worker
+itself, read what the worker can read while a job runs: that job's secrets, the
+repositories of the organization, and the worker's own certificate — which lets them
+act as that worker and receive further jobs of the same organization and zone,
+including their credentials. They cannot reach another organization, the database or
+the master key: a worker only ever receives jobs of the zone and organization it was
+enrolled for, and holds no database access.
+
+What this means for you:
+
+- Give the permission to run jobs only to people you would trust with every
+  credential the organization's hosts use.
+- Keep separate trust domains in separate organizations, or at least in separate
+  zones with their own workers.
+
+## Run logs
+
+Run logs are visible to everyone who can see jobs, including viewers. Before a log
+line leaves the worker, Pulsix removes every secret the job used from it — SSH keys,
+passwords and tokens of credentials, become passwords, template variables of type
+*secret*, inventory variables of type *secret* and one-time bootstrap logins — and
+shows `[redacted]` in their place. Two limits remain:
+
+- values shorter than four characters are not removed, and
+- a secret a task transforms before printing it (encoded, hashed, cut apart) cannot be
+  recognized.
+
+Mark tasks that handle secrets with `no_log: true` in your playbooks.
+
+## Host keys
+
+The first connection test of a host shows the host key's fingerprint so you can
+compare it with the host; pinning it stores the key. From then on every job that
+connects to the host — runs, commands, bootstrap, key rotation — checks the key
+strictly on the very connection it uses, including through jump hosts. A different
+key fails the connection, and once a connection test reports the change, such jobs
+are refused until a new connection test confirms a pinned key again.
+
+Hosts without a pinned key, and jump hosts, are trusted on first use for the length
+of one job only; nothing about them is remembered between jobs. A pinned host behind
+a jump host is still verified end to end.
 
 ## Public status pages
 

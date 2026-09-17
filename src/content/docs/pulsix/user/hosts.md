@@ -49,9 +49,16 @@ you need to authorize the connection right there.
 Testing the connection and pinning the host's SSH key on first use run from the SSH
 access card: a connection test is a real job — it checks reachability, captures the
 host key, logs in and verifies passwordless sudo and Python presence, and records the
-outcome in the host's test history. You can only pin a fingerprint a test actually
-observed, and a run against a host whose key no longer matches its pin is blocked
-until you re-pin. Pulsix also runs one connection test per managed host automatically every day
+outcome in the host's test history. You can only pin a key a test actually observed.
+Every job that connects to a pinned host checks its key strictly, through jump hosts
+too; if the host presents a different key, the job fails for that host instead of
+connecting. Once a connection test reports the change, runs, commands, bootstrap and
+key rotation for the host are refused until you pin the new key and a new connection
+test confirms it.
+
+A key pinned with an earlier Pulsix version is stored as a fingerprint only. Jobs for
+such a host fail with a message asking for a connection test; the next test that sees
+the pinned key completes the pin automatically (the daily test does so within a day). Pulsix also runs one connection test per managed host automatically every day
 (staggered through the day, not all at once), so the test history on the SSH access
 card stays current without you having to trigger it yourself — and again right after
 a key rotation finishes.
