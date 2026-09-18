@@ -56,6 +56,47 @@ triggering a template manually.
 
 Secret override values never come back in a response; they read as `{"$secret": "set"}`.
 
+## Webhook endpoints
+
+A trigger created under a job template's or a repository's *Triggers* panel gives you a
+URL that starts a run — or, for a repository, a sync — the moment your source sends a
+request to it:
+
+- `POST /api/v1/hooks/jobs/{id}` — runs a job template.
+- `POST /api/v1/hooks/repos/{id}` — syncs a git repository.
+
+Neither needs a login. Instead, every request is authenticated with the secret shown once
+when the trigger is created or its secret is rotated — never put it in the URL's query
+string, only in the header your source signs the request with. Which header, and how,
+depends on the trigger's preset:
+
+| Preset | Header | Credential |
+|---|---|---|
+| Pulsix | `X-Pulsix-Signature-256` | `sha256=<hex HMAC-SHA256 of the body>` |
+| GitHub | `X-Hub-Signature-256` | `sha256=<hex HMAC-SHA256 of the body>` |
+| Gitea | `X-Gitea-Signature` | `<hex HMAC-SHA256 of the body>` |
+| GitLab | `X-Gitlab-Token` | the secret itself |
+| Bearer token | `Authorization` | `Bearer <secret>` |
+
+A trigger can also require a timestamp header (Pulsix preset only); when it does, the
+signature covers `<timestamp>.<body>` instead of the body alone, and a request more than
+five minutes off the current time is refused — this closes the window for someone to
+replay a captured request later.
+
+Only a JSON body is read for its mapped values (job template triggers can map fields of
+the payload onto extra vars and the run's limit); a request body over 1&nbsp;MiB is
+refused outright, and the raw body itself is never stored or shown anywhere.
+
+| Response | Meaning |
+|---|---|
+| 202 `{"run_id": "…"}` | A run was started; `run_id` is its first job. |
+| 202 `{"status": "skipped"}` | The trigger's "while active" setting is *skip*, and a run was already in progress. |
+| 404 | The trigger does not exist, is disabled, the request came from an address outside its allowlist, or the signature did not check out. These all look identical on purpose — a 404 never tells you which one it was. |
+| 429 | The trigger's own rate limit was reached; retry after the given `Retry-After` seconds. |
+| 422 | The body could not be mapped onto the template's fields. |
+| 409 | The run could not be started right now (for example, the template's scope resolves to no host). |
+| 413 | The body was over 1&nbsp;MiB. |
+
 ## Example
 
 ```bash
