@@ -43,7 +43,7 @@ docker run -d --name pulsix-worker-hel-1 --restart unless-stopped \
   -e PULSIX_MANAGER_SERVER_NAME=pulsix-manager \
   -e PULSIX_ENROLL_TOKEN=pxw1.… \
   -v pulsix-worker-hel-1:/var/lib/pulsix-worker \
-  noixdev/pulsix-worker:latest
+  noixdev/pulsix-worker:<version>
 ```
 
    `PULSIX_MANAGER_SERVER_NAME` must be the manager's `PULSIX_GRPC_SERVER_NAME`
@@ -60,9 +60,10 @@ and issue a fresh token from the Workers page.
 
 ### Adding a worker with a certificate bundle
 
-On a machine with no route back to the manager to redeem a token (an air-gapped
-site), enroll it from the manager host instead and carry the three files over by
-hand:
+If you cannot redeem a token within its one-hour window right now — no one is
+watching a browser session, or you are scripting bulk enrollment — enroll from the
+manager host instead and carry the three files over by hand. This has no time
+limit:
 
 1. On the manager host, in the installation directory, run:
 
@@ -106,14 +107,18 @@ token or a new certificate bundle from you.
 
 Revoking a worker on the Workers page cuts it off immediately: the manager refuses
 every request it makes from that point on, including its next certificate renewal.
-A job it was already running is handed to another worker once its attempts are
-exhausted, and any job still queued for it moves on normally.
+A job it was already running moves to another worker of the same zone and retries
+there; only once a job has already used up its retries does it end as failed instead,
+the same as if the worker had simply gone offline mid-job. Nothing already queued for
+the zone is lost.
 
 The worker itself keeps trying and logging that its certificate was refused; it does
-not need to be stopped by hand, but it will not do anything useful again until you
-either delete it or bring it back. To bring a revoked worker back, remove its data
-volume on that machine and enroll it again with a fresh token or certificate bundle,
-exactly as for a new worker.
+not need to be stopped by hand, but it will not do anything useful again. A revoked
+worker's entry is kept (so the activity around it stays on record) and it blocks its
+own name from being reused — **delete it on the Workers page before enrolling a
+replacement under the same name**. To bring the machine back, delete the old worker
+entry first, then enroll it again with a fresh token or certificate bundle, exactly
+as for a new worker.
 
 ### Listing and removing workers
 
