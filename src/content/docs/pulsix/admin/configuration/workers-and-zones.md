@@ -78,7 +78,18 @@ docker compose run --rm --no-deps manager worker add --zone <slug> --name <name>
    private key and the instance's own certificate authority, followed by a short
    usage note. Save the three blocks as `cert.pem`, `key.pem` and `ca.pem`, and treat
    them like a password — this is the only time they are shown.
-2. Carry the three files to the worker machine and point the worker at them:
+2. The worker container does not run as root (uid 65532), and it renews its own
+   certificate back into this same directory later — not just reads it once — so make
+   the directory writable by that uid before the first start:
+
+```bash
+mkdir -p worker-certs
+mv cert.pem key.pem ca.pem worker-certs/
+sudo chown -R 65532:65532 worker-certs
+```
+
+3. Carry the directory to the worker machine (or do the above on it directly) and
+   point the worker at it:
 
 ```bash
 docker run -d --name pulsix-worker \
@@ -89,7 +100,7 @@ docker run -d --name pulsix-worker \
   -e PULSIX_CA_CERT=/etc/pulsix-worker/ca.pem \
   -v ./worker-certs:/etc/pulsix-worker \
   -v pulsix-worker-data:/var/lib/pulsix-worker \
-  noixdev/pulsix-worker:latest
+  noixdev/pulsix-worker:<version>
 ```
 
 The worker is registered from the moment `worker add` runs, and it reports in every
@@ -99,9 +110,21 @@ time it asks for a job.
 
 A worker's certificate is valid for 90 days. The worker checks it at startup and
 every six hours afterwards, and renews it on its own well before it would expire —
-once a third of its lifetime is left. There is nothing to configure or watch: as
-long as the worker keeps running and can reach the manager, it never needs a new
-token or a new certificate bundle from you.
+once a third of its lifetime is left, so normally you never need to hand it a new
+token or certificate bundle.
+
+**The one requirement: the identity directory (the token flow's named volume, or the
+certificate-bundle directory above) must stay writable by the worker's user, uid
+65532**, because renewal replaces the certificate file in place. A named Docker
+volume, as the token flow's `docker run` command above uses, already gets this right
+on its own. A bind-mounted host directory does not — fix it once with
+`chown -R 65532:65532` as shown above, or point `PULSIX_WORKER_IDENTITY_DIR` at a
+named volume instead.
+
+If the directory is not writable, the worker still renews and keeps working — it
+just cannot save the new certificate, so it logs an error saying so on every renewal
+attempt and, if it is ever restarted before the directory is fixed, it will fail to
+start once the certificate on disk has expired.
 
 ### If a worker was revoked
 
