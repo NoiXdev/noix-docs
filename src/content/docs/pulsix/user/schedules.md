@@ -80,6 +80,7 @@ Anyone who can see the organization's job templates can also see its schedules. 
 ## Deleting a job template
 
 Deleting a job template also deletes every schedule and incoming-webhook trigger
-built on it, along with their run history. There is no separate confirmation for
-this beyond the usual "delete template" prompt, so check a template's *Schedules*
-list before removing it if it has automation attached.
+built on it, along with their run history. Template deletion is not yet available
+from the Pulsix interface itself — it is only reachable through the API — so check
+a template's *Schedules* list before deleting it that way if it has automation
+attached.
