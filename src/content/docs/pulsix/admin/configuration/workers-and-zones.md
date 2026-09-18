@@ -27,14 +27,44 @@ A worker only ever takes jobs of the one zone, of the one organization, it was
 enrolled for. Several workers enrolled for the same zone share its jobs
 automatically.
 
-## Adding a worker
+## Adding a worker with a token
 
-Enrolling a worker is a command run once on the manager, not a form in the browser.
-It prints a certificate that only that command run ever shows, so treat the terminal
-output like a password.
+This is the normal way to add a worker on a machine that can reach the manager.
 
 1. Make sure the zone exists.
-2. On the manager host, in the installation directory, run:
+2. On the Workers page, choose **Add worker**, pick the zone and give the worker a
+   name, then copy the command it shows you. The token inside it is single use and
+   valid for one hour, so run the command soon after copying it.
+3. On the worker machine, run the copied command:
+
+```bash
+docker run -d --name pulsix-worker-hel-1 --restart unless-stopped \
+  -e PULSIX_MANAGER_ADDR=pulsix.example.com:8444 \
+  -e PULSIX_MANAGER_SERVER_NAME=pulsix-manager \
+  -e PULSIX_ENROLL_TOKEN=pxw1.… \
+  -v pulsix-worker-hel-1:/var/lib/pulsix-worker \
+  noixdev/pulsix-worker:latest
+```
+
+   `PULSIX_MANAGER_SERVER_NAME` must be the manager's `PULSIX_GRPC_SERVER_NAME`
+   (`pulsix-manager` unless you changed it): the manager's certificate carries that
+   name, not your public hostname, so the connection is refused without it.
+4. Make the manager's worker port reachable from the worker machine, if it is not
+   already. It is not published by default; see
+   [Workers on other machines](/pulsix/admin/installation/docker-compose/#workers-on-other-machines).
+
+The worker stores its own certificate the first time it starts and never needs the
+token again; the token itself is spent on that first successful start. To re-enroll a
+worker from scratch (a new machine, a lost data volume), remove its old data volume
+and issue a fresh token from the Workers page.
+
+### Adding a worker with a certificate bundle
+
+On a machine with no route back to the manager to redeem a token (an air-gapped
+site), enroll it from the manager host instead and carry the three files over by
+hand:
+
+1. On the manager host, in the installation directory, run:
 
 ```bash
 docker compose run --rm --no-deps manager worker add --zone <slug> --name <name>
@@ -45,11 +75,9 @@ docker compose run --rm --no-deps manager worker add --zone <slug> --name <name>
    every organization already has); add `--org <org-slug>` if more than one
    organization uses that same zone slug. The command prints a certificate, a
    private key and the instance's own certificate authority, followed by a short
-   usage note. Save the three blocks as `cert.pem`, `key.pem` and `ca.pem`.
-3. Make the manager's worker port reachable from the worker machine. It is not
-   published by default; see
-   [Workers on other machines](/pulsix/admin/installation/docker-compose/#workers-on-other-machines).
-4. On the worker machine, point the worker at the manager and the three files:
+   usage note. Save the three blocks as `cert.pem`, `key.pem` and `ca.pem`, and treat
+   them like a password — this is the only time they are shown.
+2. Carry the three files to the worker machine and point the worker at them:
 
 ```bash
 docker run -d --name pulsix-worker \
@@ -58,25 +86,39 @@ docker run -d --name pulsix-worker \
   -e PULSIX_WORKER_CERT=/etc/pulsix-worker/cert.pem \
   -e PULSIX_WORKER_KEY=/etc/pulsix-worker/key.pem \
   -e PULSIX_CA_CERT=/etc/pulsix-worker/ca.pem \
-  -v ./worker-certs:/etc/pulsix-worker:ro \
+  -v ./worker-certs:/etc/pulsix-worker \
   -v pulsix-worker-data:/var/lib/pulsix-worker \
   noixdev/pulsix-worker:latest
 ```
 
-`PULSIX_MANAGER_SERVER_NAME` must be the manager's `PULSIX_GRPC_SERVER_NAME`
-(`pulsix-manager` unless you changed it): the manager's worker certificate carries
-that name, not your public hostname, so the connection is refused without it. The
-usage note printed in step 2 names the exact value.
-
 The worker is registered from the moment `worker add` runs, and it reports in every
 time it asks for a job.
 
+### Certificates renew themselves
+
+A worker's certificate is valid for 90 days. The worker checks it at startup and
+every six hours afterwards, and renews it on its own well before it would expire —
+once a third of its lifetime is left. There is nothing to configure or watch: as
+long as the worker keeps running and can reach the manager, it never needs a new
+token or a new certificate bundle from you.
+
+### If a worker was revoked
+
+Revoking a worker on the Workers page cuts it off immediately: the manager refuses
+every request it makes from that point on, including its next certificate renewal.
+A job it was already running is handed to another worker once its attempts are
+exhausted, and any job still queued for it moves on normally.
+
+The worker itself keeps trying and logging that its certificate was refused; it does
+not need to be stopped by hand, but it will not do anything useful again until you
+either delete it or bring it back. To bring a revoked worker back, remove its data
+volume on that machine and enroll it again with a fresh token or certificate bundle,
+exactly as for a new worker.
+
 ### Listing and removing workers
 
-Listing enrolled workers and revoking one from the web interface is not available
-yet; it is planned for the next release. Until then, a worker you no longer want is
-revoked by an administrator removing its entry from the database — its certificate
-stops working immediately.
+The Workers page lists every worker, its zone and when it was last seen, and is
+where you add and revoke workers.
 
 ## The built-in worker (trusted single-tenant setups only)
 
@@ -98,7 +140,7 @@ defined per organization and assigned as a zone default, per inventory group, or
 host. See [Hosts](/pulsix/user/hosts/#ssh-access-and-jump-hosts).
 
 :::note[Availability]
-Separate workers ship with v0.2; a workers page with revocation is planned next;
-agent connections through workers with v0.3; automatic takeover between workers
-with v0.6.
+Separate workers ship with v0.2; token enrollment, self-renewing certificates and
+the Workers page (adding and revoking workers) ship with v0.2c; agent connections
+through workers with v0.3; automatic takeover between workers with v0.6.
 :::

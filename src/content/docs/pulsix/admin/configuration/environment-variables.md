@@ -35,10 +35,12 @@ values below for you to set.
 | Variable | Required | Default | Purpose |
 |---|---|---|---|
 | `PULSIX_MANAGER_ADDR` | yes | — | `host:port` of the manager's worker endpoint |
-| `PULSIX_WORKER_CERT` | yes | — | Path to this worker's certificate (from enrollment) |
-| `PULSIX_WORKER_KEY` | yes | — | Path to this worker's private key (from enrollment) |
-| `PULSIX_CA_CERT` | yes | — | Path to the manager's own certificate authority (from enrollment) |
+| `PULSIX_ENROLL_TOKEN` | one of this or the three below | — | One-time token from the Workers page's "Add worker". Ignored once the worker already holds a valid certificate |
+| `PULSIX_WORKER_CERT` | one of this set or the token | — | Path to this worker's certificate (from `worker add`); set together with the two below, never alone |
+| `PULSIX_WORKER_KEY` | one of this set or the token | — | Path to this worker's private key (from `worker add`); set together with the two above, never alone |
+| `PULSIX_CA_CERT` | one of this set or the token | — | Path to the manager's own certificate authority (from `worker add`); set together with the two above, never alone |
 | `PULSIX_MANAGER_SERVER_NAME` | usually | derived from `PULSIX_MANAGER_ADDR` | The name to verify the manager's certificate against: the manager's `PULSIX_GRPC_SERVER_NAME` (`pulsix-manager` by default). Required whenever the host part of `PULSIX_MANAGER_ADDR` is anything else, which is the normal case |
+| `PULSIX_WORKER_IDENTITY_DIR` | no | `<PULSIX_WORKER_DATA_DIR>/identity` | Where a token-enrolled worker stores and renews its certificate. Only used without `PULSIX_WORKER_CERT`/`KEY`/`CA_CERT` |
 | `PULSIX_WORKER_DATA_DIR` | no | `/var/lib/pulsix-worker` | Repository cache and job workspaces |
 | `PULSIX_WORKER_ZONES` | no | the zone from enrollment | Leave unset. A worker only ever takes jobs of the zone it was enrolled for; naming any other zone makes the manager refuse its requests |
 | `PULSIX_ANSIBLE_RUNNER_BIN` | no | `ansible-runner` | Path to the Ansible runner binary, if not on `PATH` |
