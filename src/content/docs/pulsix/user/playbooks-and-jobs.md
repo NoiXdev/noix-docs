@@ -13,7 +13,9 @@ sidebar:
   repository (clone, or update an existing checkout) into the worker's cache and
   runs the requirements install; a repository's own page shows when it last synced
   and why it failed, if it did. The requirements install also lands in the repo's
-  own cache path, so a re-sync finds the already-installed roles.
+  own cache path, so a re-sync finds the already-installed roles. Besides the manual
+  *Sync* button, a repository's *Triggers* action sets up a webhook that syncs it on
+  every push from your Git host — see [Webhook triggers](/pulsix/user/webhook-triggers/).
 - **Editor**: small ad-hoc playbooks can be written directly in the browser. They are
   versioned inside Pulsix and suit one-off tasks; anything substantial belongs in a
   repository.
@@ -63,11 +65,12 @@ zones is split into one job per zone automatically.
 ## Automating a run
 
 Besides starting a run by hand, a job template can run on its own timetable — see
-[Schedules](/pulsix/user/schedules/). The run page names what started a run
-(*Manual*, *Schedule* or *Webhook*), and a scheduled run links back to the schedule
-that fired it.
+[Schedules](/pulsix/user/schedules/) — or on an incoming webhook from your Git host
+or another tool — see [Webhook triggers](/pulsix/user/webhook-triggers/). The run
+page names what started a run (*Manual*, *Schedule* or *Webhook*), and a scheduled
+or webhook-triggered run links back to what fired it.
 
 :::note[Availability]
-Repositories, templates, live runs, ad-hoc commands and schedules ship with v0.2.
-Triggering a run from an incoming webhook is planned for a later v0.2 update.
+Repositories, templates, live runs, ad-hoc commands, schedules and webhook triggers
+ship with v0.2.
 :::
