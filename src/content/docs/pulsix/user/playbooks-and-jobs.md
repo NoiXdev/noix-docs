@@ -60,8 +60,14 @@ results.
 A job runs on a worker of the zone the target hosts belong to. A template that spans
 zones is split into one job per zone automatically.
 
+## Automating a run
+
+Besides starting a run by hand, a job template can run on its own timetable — see
+[Schedules](/pulsix/user/schedules/). The run page names what started a run
+(*Manual*, *Schedule* or *Webhook*), and a scheduled run links back to the schedule
+that fired it.
+
 :::note[Availability]
-Repositories, templates, live runs and ad-hoc commands ship with v0.2. Schedules and
-triggering a run from an incoming webhook are planned for a later v0.2 update — for
-now, every run starts from *Run* or *Run command*.
+Repositories, templates, live runs, ad-hoc commands and schedules ship with v0.2.
+Triggering a run from an incoming webhook is planned for a later v0.2 update.
 :::

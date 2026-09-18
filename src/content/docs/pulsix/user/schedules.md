@@ -1,0 +1,85 @@
+---
+title: Schedules
+description: Run job templates on a timetable
+sidebar:
+  order: 4.5
+---
+
+*Schedules* runs a job template automatically, on a timetable you define once. Each
+schedule belongs to one job template and appears both on the *Schedules* page and,
+filtered to just that template, from the template's own *Schedules* action.
+
+## Simple and cron mode
+
+A schedule fires either on a **simple** timetable or on a **cron expression**.
+
+Simple mode covers the timetables most schedules need, without learning cron syntax:
+
+- **Every N minutes** — every 1, 2, 3, 4, 5, 6, 10, 12, 15, 20 or 30 minutes (the
+  values that divide an hour evenly).
+- **Every N hours** — every 1, 2, 3, 4, 6, 8 or 12 hours.
+- **Daily** at a time of day.
+- **Weekly** on one or more weekdays, at a time of day.
+- **Monthly** on a day of the month (1–31), at a time of day. A month without that
+  day — day 31 in a 30-day month — simply skips it.
+
+Cron mode accepts a standard five-field expression (minute, hour, day of month,
+month, day of week) plus the shorthands `@hourly`, `@daily`, `@weekly` and
+`@monthly`. When both a day of month and a day of week are restricted, either one
+matching is enough to fire — the usual crontab meaning. Whichever mode you choose,
+the editor shows the next five times the schedule will run before you save, so you
+can check it does what you expect.
+
+## Time zones and daylight saving
+
+Every schedule has its own time zone, independent of your own or the server's. A
+time that falls in the spring-forward gap runs at the first valid minute after the
+gap; a time that occurs twice during the autumn fall-back runs once, at its first
+occurrence.
+
+## Guards
+
+- **Overlap**: by default, a schedule **skips** a run that is due while an earlier
+  run of the same template is still active, and records why. Switch this to
+  **queue** to let runs of the same template stack up instead.
+- **Catch-up**: if Pulsix was unable to fire a schedule on time — during an
+  upgrade or an outage — enabling catch-up runs the most recent missed occurrence
+  once things are back, as long as it is within a configurable window (1 minute to
+  24 hours). Beyond that window, or with catch-up off, the missed occurrence is
+  simply recorded as missed and the schedule resumes at its next regular time.
+
+## Overrides
+
+A schedule can override the template's `limit` pattern and extra variables for its
+own runs, without changing the template itself. A *secret*-typed extra variable is
+stored encrypted, exactly like on the template, and is shown only as *set* — leaving
+it unchanged when you edit the schedule keeps the stored value. Running a schedule
+manually with *Run now*, and any automatic retry of a failed run, both use the
+schedule's own overrides; retrying a run that had no override falls back to the
+template's own values.
+
+## Pause, pause all, run now
+
+- **Pause** stops one schedule from firing without deleting it; **Resume** picks it
+  back up at its next regular time.
+- **Pause all** stops every schedule in the organization at once — useful right
+  before planned maintenance.
+- **Run now** fires a schedule immediately, outside its timetable, the same way its
+  regular runs work (including its guards and overrides), and takes you straight to
+  the run.
+
+Each schedule keeps a history of its most recent decisions — fired, skipped,
+missed or failed, and why — up to the newest 500 entries.
+
+## Who may do what
+
+Anyone who can see the organization's job templates can also see its schedules. An
+**operator** (or higher) can create, edit, pause, resume, delete and run schedules; a
+**viewer** can only read them.
+
+## Deleting a job template
+
+Deleting a job template also deletes every schedule and incoming-webhook trigger
+built on it, along with their run history. There is no separate confirmation for
+this beyond the usual "delete template" prompt, so check a template's *Schedules*
+list before removing it if it has automation attached.
