@@ -33,6 +33,29 @@ try requests with your session or a token. The machine-readable description is a
 - Live data (job logs, alert feed, host states) is available as server-sent events
   under `/api/v1/orgs/{slug}/events`.
 
+## Schedules
+
+Job templates can run on a timetable through `/api/v1/orgs/{slug}/schedules`. Viewers can
+read schedules and their run history; operators (and above) create, edit, pause, resume or
+delete a schedule. Running one now additionally needs permission to run jobs, the same as
+triggering a template manually.
+
+| Method | Path | Success |
+|---|---|---|
+| GET | `/schedules?template_id=` | 200 `{schedules: [...]}` |
+| POST | `/schedules` | 201 `{schedule}` + `ETag` |
+| POST | `/schedules/preview` | 200 `{cron, description, next}` — the next five occurrences of a timetable you are still editing |
+| POST | `/schedules/pause-all` | 200 `{paused: n}` |
+| GET | `/schedules/{id}` | 200 `{schedule}` + `ETag` |
+| PUT | `/schedules/{id}` | 200 + `ETag` — requires `If-Match` with the `ETag` you last read |
+| DELETE | `/schedules/{id}` | 200 `{}` |
+| POST | `/schedules/{id}/pause` | 200 `{schedule}` |
+| POST | `/schedules/{id}/resume` | 200 `{schedule}` |
+| POST | `/schedules/{id}/run` | 202 `{jobs: [...]}` — runs it once, right now, outside its timetable |
+| GET | `/schedules/{id}/runs?limit=` | 200 `{runs: [...]}` — most recent first, `limit` 1–100 (default 50) |
+
+Secret override values never come back in a response; they read as `{"$secret": "set"}`.
+
 ## Example
 
 ```bash
