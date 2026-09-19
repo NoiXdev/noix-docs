@@ -1,6 +1,6 @@
 ---
 title: NoiX Documentation
-description: Centralized documentation for NoiX products — Inventorix, Marketix, macSCP, S3Manager, and NFC Keyboard Emulator.
+description: Centralized documentation for NoiX products — Inventorix, Marketix, macSCP, S3Manager, NFC Keyboard Emulator, and dotfix.
 template: splash
 hero:
   tagline: Documentation for every NoiX product, in one place.
@@ -23,6 +23,10 @@ hero:
       variant: minimal
     - text: NFC Keyboard Emulator
       link: /nfc-keyboard-emulator/getting-started/introduction/
+      icon: right-arrow
+      variant: minimal
+    - text: dotfix
+      link: /dotfix/getting-started/introduction/
       icon: right-arrow
       variant: minimal
 ---
@@ -70,5 +74,14 @@ import { Card, CardGrid } from '@astrojs/starlight/components';
     [Getting Started](/nfc-keyboard-emulator/getting-started/introduction/) ·
     [User Guide](/nfc-keyboard-emulator/guide/readers/) ·
     [Reference](/nfc-keyboard-emulator/reference/supported-hardware/)
+  </Card>
+  <Card title="dotfix" icon="setting">
+    Keep several Macs in sync — Homebrew packages, shell configuration, and
+    config files, grouped into sets that each machine activates as it needs
+    them. macOS, with a command-line tool and a menubar app.
+
+    [Getting Started](/dotfix/getting-started/introduction/) ·
+    [User Guide](/dotfix/guide/sets/) ·
+    [Reference](/dotfix/reference/cli-commands/)
   </Card>
 </CardGrid>

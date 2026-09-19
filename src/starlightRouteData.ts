@@ -13,6 +13,7 @@ const PRODUCTS: Record<string, string> = {
   macscp: 'macSCP',
   s3manager: 'S3Manager',
   'nfc-keyboard-emulator': 'NFC Keyboard Emulator',
+  dotfix: 'dotfix',
 };
 
 const SITE_TITLE = 'NoiX Docs';
