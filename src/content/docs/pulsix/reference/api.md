@@ -76,6 +76,23 @@ the URL as scheme and host and header names only; leaving them out of a `PUT` ke
 the stored values. Creating an e-mail channel on an instance without outgoing mail
 answers `409`.
 
+## Maintenance windows
+
+Windows live under `/api/v1/orgs/{slug}/maintenance-windows`. Everyone can read
+them; operators (and above) change them.
+
+| Method | Path | Success |
+|---|---|---|
+| GET | `/maintenance-windows` | 200 `{windows: [...]}` — each with `active_now` |
+| POST | `/maintenance-windows` | 201 `{window}` + `ETag` |
+| GET | `/maintenance-windows/{id}` | 200 `{window}` + `ETag` |
+| PUT | `/maintenance-windows/{id}` | 200 + `ETag` — requires `If-Match` |
+| DELETE | `/maintenance-windows/{id}` | 200 `{}` |
+
+A body names `target_kind` (`host`, `inventory_group`, `org`) and, except for `org`, a
+`target_id`, then either `starts_at` and `ends_at`, or `cron`, `duration` (for example
+`"90m"`) and `timezone`.
+
 ## Workers
 
 The Workers page is backed by `/api/v1/orgs/{slug}/workers` and
