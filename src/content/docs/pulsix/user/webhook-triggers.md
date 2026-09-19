@@ -35,11 +35,13 @@ other side, plus a ready-to-run `curl` command for testing from a terminal.
 
 ## Replay protection
 
-For the signed presets, you may add a timestamp header. When set, the signature
-covers `<timestamp>.<request body>` instead of just the body, and a request whose
-timestamp is more than **five minutes** away from the current time (in either
-direction) is rejected — so a captured request cannot be replayed later, even with
-a valid signature. Leave it unset if your sender does not support it.
+For a **Pulsix signature** trigger, you may add a timestamp header. When set, the
+signature covers `<timestamp>.<request body>` instead of just the body, and a
+request whose timestamp is more than **five minutes** away from the current time
+(in either direction) is rejected — so a captured request cannot be replayed later,
+even with a valid signature. The other presets sign requests the way your Git host
+does and cannot add a timestamp to that signature, so this option is only offered
+for the Pulsix signature preset.
 
 ## Allowed sources
 

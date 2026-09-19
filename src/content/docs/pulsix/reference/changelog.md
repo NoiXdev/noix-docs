@@ -40,7 +40,21 @@ testing, and playbook runs):
   the first setup, and enrolling additional workers for other zones. A worker only
   takes jobs of the zone it was enrolled for.
 
-Schedules and triggering a run from an incoming webhook are next.
+- Schedules for job templates: a cron expression or a simple rhythm (every few
+  minutes or hours, daily, weekly, monthly) in your own time zone, correct when the
+  clocks change, with overlap and catch-up rules, per-schedule limit and variable
+  overrides, pause, run now and a history of every decision.
+- Incoming webhooks that start a job template run or sync a repository on push,
+  with ready-made settings for GitHub, Gitea and GitLab, signature or token checks,
+  replay protection, allowed sources, payload-to-variable mapping, rate limits, a
+  test call and a delivery log.
+- A Workers page: add a worker with a one-time token and a copy-ready snippet, see
+  which workers are online and when their certificates expire, and revoke a worker
+  at once. Its running jobs move to another worker of the same zone.
+- Worker certificates now renew themselves before they expire.
+
+Notifications for schedules, maintenance windows and a calendar of scheduled runs
+are next.
 
 Pulsix is in development. Planned milestones:
 

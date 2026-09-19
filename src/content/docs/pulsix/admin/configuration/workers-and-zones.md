@@ -33,7 +33,8 @@ This is the normal way to add a worker on a machine that can reach the manager.
 
 1. Make sure the zone exists.
 2. On the Workers page, choose **Add worker**, pick the zone, give the worker a
-   name and select **Create token**. The dialog then shows the token once, with a
+   name (`embedded` is reserved for the built-in worker and refused here) and
+   select **Create token**. The dialog then shows the token once, with a
    **Docker** and a **Compose service** tab above it — pick whichever matches how
    you run the worker and copy its snippet. The token itself is single use and
    valid for one hour, so start the worker soon after copying it.
