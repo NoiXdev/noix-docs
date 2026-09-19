@@ -27,6 +27,15 @@ Mail settings are stored in the instance settings (set during first setup or und
 *Instance settings → Mail*) rather than in environment variables, so they can be
 changed without a restart.
 
+`PULSIX_TRUSTED_PROXIES` also decides which address a new worker's own enrollment
+request is rate-limited by. List only the actual reverse proxies in front of
+Pulsix, as narrowly as you can (a single address is better than a whole network).
+If every worker container reaches the manager through one shared internal gateway
+address, and you list that address as trusted, workers end up sharing a single
+enrollment rate-limit bucket — one noisy worker can then block the others — and a
+misbehaving client on that same network could claim a bucket of its own by
+forging the forwarded-for address it presents.
+
 ## Worker
 
 A worker's connection details are not something you choose freely — enrolling it
