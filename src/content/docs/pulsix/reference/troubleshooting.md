@@ -32,3 +32,17 @@ tries an SSH login from the zone's worker and shows the exact error.
 ## Mails are not delivered
 
 *Instance settings → Mail → Send test mail* shows the SMTP server's response.
+
+## A worker's certificate is about to expire
+
+Worker certificates renew themselves automatically, so this is normally nothing to
+act on. If the Workers page keeps showing the amber expiry warning while the worker
+stays online, its identity directory is most likely not writable by the worker's
+user (uid 65532) — check the worker's log for a renewal error and see
+[Certificates renew themselves](/pulsix/admin/configuration/workers-and-zones/#certificates-renew-themselves)
+for the fix.
+
+If the certificate has already expired, the worker cannot renew any more and drops
+offline. Recovering it needs a fresh enrollment: revoke and delete the worker on the
+Workers page first (its name is otherwise still taken), then enroll it again — with
+a new token or certificate bundle — or give the replacement a different name.

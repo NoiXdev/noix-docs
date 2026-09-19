@@ -32,10 +32,13 @@ automatically.
 This is the normal way to add a worker on a machine that can reach the manager.
 
 1. Make sure the zone exists.
-2. On the Workers page, choose **Add worker**, pick the zone and give the worker a
-   name, then copy the command it shows you. The token inside it is single use and
-   valid for one hour, so run the command soon after copying it.
-3. On the worker machine, run the copied command:
+2. On the Workers page, choose **Add worker**, pick the zone, give the worker a
+   name and select **Create token**. The dialog then shows the token once, with a
+   **Docker** and a **Compose service** tab above it — pick whichever matches how
+   you run the worker and copy its snippet. The token itself is single use and
+   valid for one hour, so start the worker soon after copying it.
+3. On the worker machine, run the copied snippet. The **Docker** tab gives a
+   `docker run` command:
 
 ```bash
 docker run -d --name pulsix-worker-hel-1 --restart unless-stopped \
@@ -44,6 +47,24 @@ docker run -d --name pulsix-worker-hel-1 --restart unless-stopped \
   -e PULSIX_ENROLL_TOKEN=pxw1.… \
   -v pulsix-worker-hel-1:/var/lib/pulsix-worker \
   noixdev/pulsix-worker:<version>
+```
+
+   The **Compose service** tab gives the same worker as a service block to paste
+   into an existing `docker-compose.yaml`:
+
+```yaml
+services:
+  pulsix-worker-hel-1:
+    image: noixdev/pulsix-worker:<version>
+    restart: unless-stopped
+    environment:
+      PULSIX_MANAGER_ADDR: pulsix.example.com:8444
+      PULSIX_MANAGER_SERVER_NAME: pulsix-manager
+      PULSIX_ENROLL_TOKEN: pxw1.…
+    volumes:
+      - pulsix-worker-hel-1:/var/lib/pulsix-worker
+volumes:
+  pulsix-worker-hel-1:
 ```
 
    `PULSIX_MANAGER_SERVER_NAME` must be the manager's `PULSIX_GRPC_SERVER_NAME`
@@ -55,8 +76,11 @@ docker run -d --name pulsix-worker-hel-1 --restart unless-stopped \
 
 The worker stores its own certificate the first time it starts and never needs the
 token again; the token itself is spent on that first successful start. To re-enroll a
-worker from scratch (a new machine, a lost data volume), remove its old data volume
-and issue a fresh token from the Workers page.
+worker from scratch (a new machine, a lost data volume), a fresh token under the SAME
+name is refused — the name stays taken by its existing entry until that entry is
+revoked and deleted. **Revoke and delete the old worker on the Workers page**, then
+issue a fresh token and start the worker with an empty data volume, or skip that and
+enroll the replacement under a new name right away.
 
 ### Adding a worker with a certificate bundle
 
@@ -130,8 +154,12 @@ every check (not only when it renews) until it can. Fix the directory at any tim
 afterwards and no restart is needed: the worker saves the pending certificate on its
 very next check, at most six hours later. A restart also saves it immediately,
 **as long as the certificate still on disk has not itself expired yet** — a restart
-loads whatever is actually on disk, so one after that point needs a fresh token or
-bundle instead, the same as any other expired worker.
+loads whatever is actually on disk, so one after that point can no longer renew.
+
+Recovering an expired worker is a fresh enrollment, not a fresh token on top of the
+old entry: its name is already taken, so redeeming a new token or bundle for it fails
+until you **revoke and delete the worker on the Workers page first**, or enroll the
+replacement under a different name.
 
 ### If a worker was revoked
 
@@ -150,13 +178,27 @@ replacement under the same name**. To bring the machine back, delete the old wor
 entry first, then enroll it again with a fresh token or certificate bundle, exactly
 as for a new worker.
 
-### Listing and removing workers
+### The Workers page
 
-The Workers page lists every worker with its zone, whether it is online (seen within
-the last two minutes), offline or revoked, when its current certificate expires and
-which job it is running right now. It is where you add and revoke workers, and where
-you withdraw an enrollment token that has not been used yet. Only owners and admins
-see the page. A worker can only be deleted once it has been revoked.
+The Workers page lists every worker with its zone, status, last seen time,
+version, certificate expiry and the job it is running right now, if any. Status is
+online (a sign of life within the last two minutes), offline or revoked. The
+certificate column turns amber starting 14 days before it expires, so a renewal
+that is about to be needed stands out before it becomes a problem. A certificate
+that nears expiry although the worker still shows online means the worker cannot
+renew on its own; see
+[Troubleshooting](/pulsix/reference/troubleshooting/#a-workers-certificate-is-about-to-expire).
+
+**Add worker** opens the token dialog described above: pick a zone and a name, and
+the token — valid for one hour, usable once — is shown only there, together with
+the Docker and Compose snippets. A name that is not yet redeemed appears further
+down as a pending enrollment, with a **Withdraw** action that cancels it before it
+is ever used.
+
+**Revoke** cuts a worker off at once and asks for confirmation first, since it ends
+its running jobs and requeues them. **Delete** only appears once a worker has been
+revoked; deleting removes it from the list, but its history stays in the activity
+log. Only owners and admins see the page.
 
 ## The built-in worker (trusted single-tenant setups only)
 
@@ -168,8 +210,11 @@ master key and the database credentials, and a playbook can read them. The manag
 logs a warning at startup whenever it is on.
 
 It also has narrow limits: in the standard manager image it can run connection tests
-only, it serves only the `default` zone, it only works on an instance with a single
-organization, and every manager restart registers it as a new worker.
+only, it serves only the `default` zone, and it only works on an instance with a
+single organization. It reuses the same worker entry across restarts rather than
+registering a new one each time; if the zone it was enrolled for no longer matches
+the one it is configured for, it stays down and logs why instead of taking jobs for
+the wrong zone.
 
 ## Jump hosts
 

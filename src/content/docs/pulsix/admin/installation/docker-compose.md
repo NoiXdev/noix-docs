@@ -96,7 +96,7 @@ docker compose run --rm --no-deps manager worker add --zone <slug> --name <name>
 Pass only `worker add …` after the service name. The command prints a certificate,
 a key and the instance's certificate authority; save the three blocks as
 `cert.pem`, `key.pem` and `ca.pem` and start the worker as shown in
-[Workers and zones](/pulsix/admin/configuration/workers-and-zones/#adding-a-worker).
+[Workers and zones](/pulsix/admin/configuration/workers-and-zones/#adding-a-worker-with-a-certificate-bundle).
 Run the command again, with a different `--name`, for each additional worker.
 
 ### Workers on other machines
