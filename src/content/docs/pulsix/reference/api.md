@@ -56,6 +56,26 @@ triggering a template manually.
 
 Secret override values never come back in a response; they read as `{"$secret": "set"}`.
 
+## Notification channels
+
+Channels live under `/api/v1/orgs/{slug}/notification-channels`. Operators can read
+them and their delivery log; admins create, edit, test and delete them.
+
+| Method | Path | Success |
+|---|---|---|
+| GET | `/notification-channels` | 200 `{channels: [...], mail_available}` |
+| POST | `/notification-channels` | 201 `{channel}` + `ETag` |
+| GET | `/notification-channels/{id}` | 200 `{channel}` + `ETag` |
+| PUT | `/notification-channels/{id}` | 200 + `ETag` — requires `If-Match` |
+| DELETE | `/notification-channels/{id}` | 200 `{}` |
+| POST | `/notification-channels/{id}/test` | 200 `{delivery}` — `status` is `sent` or `failed` with `last_error` |
+| GET | `/notification-channels/{id}/deliveries?limit=` | 200 `{deliveries: [...]}` — newest first, `limit` 1–100 |
+
+A webhook's `url`, header `value`s and `signing_secret` are write-only: responses show
+the URL as scheme and host and header names only; leaving them out of a `PUT` keeps
+the stored values. Creating an e-mail channel on an instance without outgoing mail
+answers `409`.
+
 ## Workers
 
 The Workers page is backed by `/api/v1/orgs/{slug}/workers` and
