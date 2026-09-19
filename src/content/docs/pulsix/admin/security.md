@@ -119,6 +119,11 @@ the `ansible_` or `pulsix_` prefix. A playbook can still change its own connecti
 settings in its own code; like any playbook code, that is in the hands of the people
 allowed to run jobs (see above).
 
+Variable names starting with `__ansible` are refused as well: Ansible reserves them
+for its own internal markers. Values sent to a
+[webhook trigger](/pulsix/user/webhook-triggers/#payload-values-are-plain-text) are
+always passed to playbooks as plain text, never as template expressions.
+
 ## Public status pages
 
 Status pages show component names and states only. Hostnames, addresses, metric

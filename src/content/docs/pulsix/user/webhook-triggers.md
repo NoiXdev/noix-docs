@@ -82,15 +82,22 @@ it: anyone who can push a branch or open a pull request chooses its name or titl
 Pulsix therefore treats every mapped value as plain text. A branch named
 `{{ lookup('pipe', 'id') }}` reaches your playbook as exactly those characters —
 Ansible never evaluates template expressions or lookups that came from a payload,
-at any depth of lists and objects. Your playbook's own `{{ … }}` expressions work as
-usual; they just see the payload's text as data.
+including text inside the lists and objects of a mapped value. Your playbook's own
+`{{ … }}` expressions work as usual; they just see the payload's text as data.
 
-To keep that guarantee, a mapped value may not contain an object key that starts
-with `__ansible` (such as `__ansible_unsafe` or `__ansible_vault`), at any depth —
-Ansible reserves those names for itself. A delivery that does is refused with `422`
-naming the mapped field, and no run starts. If the template's own variables contain
-such a key in a form Ansible cannot read, runs started by a webhook fail with a
-message naming the variable; fix the template to run them.
+To keep that guarantee, a mapped value must meet two limits:
+
+- It may nest at most **32 levels** of lists and objects (`{"a": ["x"]}` is two
+  levels). Real payload fields are far shallower.
+- It may not contain an object key that starts with `__ansible` (such as
+  `__ansible_unsafe` or `__ansible_vault`), at any level — Ansible reserves those
+  names for itself.
+
+A delivery that breaks either limit is refused with `422` naming the mapped field,
+and no run starts. No template, schedule or trigger may use a variable name that
+starts with `__ansible` either. If the template's own variables contain such a key
+in a form Ansible cannot read, runs started by a webhook fail with a message naming
+the variable; fix the template to run them.
 
 A mapped `limit` may only contain host and group names (letters, digits, `.`, `_`
 and `-`) joined by `,` or `:`, with `!` to exclude, `&` to intersect and `*` as a
