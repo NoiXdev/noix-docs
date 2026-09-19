@@ -82,7 +82,9 @@ If macSCP's list of managed keys (`managed_keys.json`) cannot be read, the conne
 
 One passphrase therefore lives in one place, and a passphrase saved for a jump host before the key was replaced can no longer keep that jump host from connecting.
 
-*(next version)* What you type into a jump host's passphrase field is saved for that jump host. It used to be discarded without a word whenever the key had a passphrase of its own, so there was no way to put a passphrase of your own back. Leaving the field as macSCP filled it in still saves no second copy of the key's passphrase.
+*(next version)* A passphrase you type into a jump host's passphrase field is kept — it used to be discarded without a word whenever the key had a passphrase of its own. It is used when the key has none. While the key has one, the key's passphrase wins, and macSCP offers no way to change a passphrase that was saved with a key: you would have to import or generate the key again.
+
+Leaving the field as macSCP filled it in saves no second copy of the key's passphrase, and changing a jump host's key clears the field along with it, so a passphrase belonging to one key is never saved for another.
 
 ## SSH agent
 
