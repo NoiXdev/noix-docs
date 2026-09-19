@@ -49,6 +49,14 @@ Restrict a trigger to specific IP addresses or ranges (CIDR notation). Leave it
 empty to accept a valid, correctly authenticated request from anywhere — the
 signature or token is still required either way.
 
+If Pulsix sits behind a reverse proxy, the address it checks is the one the proxy
+passes on — but only when the proxy is listed in `PULSIX_TRUSTED_PROXIES` (see
+[Environment variables](/pulsix/admin/configuration/environment-variables/)).
+Otherwise every delivery seems to come from the proxy itself: an allowlist never
+matches a real sender, and the delivery log shows the proxy's address. The bundled
+Docker Compose setup already trusts its own optional proxy; a proxy of your own has
+to be added.
+
 ## Mapping the payload (job template triggers)
 
 A job template trigger can pick values out of the incoming JSON body and feed them
@@ -66,6 +74,27 @@ unset for the run — it does not fail the trigger. Fields marked *secret* on th
 template, and the variables that control a connection's security (such as the SSH
 port or host key checking), can never be filled from a webhook payload — mapping
 one of those is refused when you save the trigger.
+
+### Payload values are plain text
+
+A valid signature proves which system sent a delivery, not who wrote the values in
+it: anyone who can push a branch or open a pull request chooses its name or title.
+Pulsix therefore treats every mapped value as plain text. A branch named
+`{{ lookup('pipe', 'id') }}` reaches your playbook as exactly those characters —
+Ansible never evaluates template expressions or lookups that came from a payload,
+at any depth of lists and objects. Your playbook's own `{{ … }}` expressions work as
+usual; they just see the payload's text as data.
+
+A mapped `limit` may only contain host and group names (letters, digits, `.`, `_`
+and `-`) joined by `,` or `:`, with `!` to exclude, `&` to intersect and `*` as a
+wildcard — for example `web*:!web-03` or `webservers:&staging`. Anything else, such
+as a pattern starting with `@` (which would read a list of hosts from a file),
+`~` regular expressions or `[0:2]` ranges, is refused with `422` naming the `limit`
+field, and no run starts.
+
+Limits and variable overrides you set yourself — on the template or on a
+[schedule](/pulsix/user/schedules/) — are not restricted this way: they come from
+people who can already change the playbook.
 
 ## Rate limit and concurrent runs
 
@@ -88,11 +117,37 @@ with the time, source address, outcome and a short reason. Repeated rejections o
 the same kind from a misconfigured sender are recorded at most once per minute, so
 a flood of bad requests does not drown out everything else.
 
-The endpoint itself answers plainly to whatever sent the request: `202` once a run
-or sync has started, `429` when the rate limit is hit (with a `Retry-After`
-header), `422` when the payload could not be mapped, `409` when the target cannot
-run right now, and `404` for anything it does not recognize — including a wrong
-secret, so a guess cannot distinguish "wrong secret" from "no such trigger".
+The endpoint itself answers plainly to whatever sent the request:
+
+- `202` when the delivery was accepted: with the started run's id, or with
+  `{"status": "skipped"}` when the trigger is set to *skip* and a run of the target
+  was still active — nothing new started then.
+- `422` when the payload could not be mapped; the answer names the field, never its
+  value.
+- `429` when the trigger's rate limit is hit, with a `Retry-After` header.
+- `409` when the target cannot run right now, for example because its scope has no
+  hosts.
+- `404` for every call Pulsix refuses without saying why: an unknown trigger, the
+  wrong endpoint for it, a **disabled** trigger, a sender **outside the allowed
+  sources**, and a wrong or missing signature or token. All of them look the same,
+  so a guess cannot tell "wrong secret" or "not allowed from here" apart from "no
+  such trigger". The delivery log on the card shows which one it was.
+
+Refused calls from one address are also counted: after a few hundred of them in a
+minute, further refused calls from that address answer `429` instead of `404` until
+the minute is over. Deliveries with a valid signature or token are never held back
+by this — only the trigger's own rate limit applies to them — so someone flooding
+the endpoint with guesses cannot block your real sender, even when both reach
+Pulsix through the same proxy.
+
+## Retrying a triggered run
+
+The variables and limit a webhook mapped into a run belong to that run only; they
+are discarded when it ends. *Retry failed* on such a run therefore runs the failed
+hosts with the **template's own** limit and extra variables, not with the values the
+payload carried, and the run view says so next to the button. To repeat a delivery
+with its values, send it again from the sender (most Git hosts offer *Redeliver*),
+or use *Test call* with the same payload.
 
 ## Rotating the secret
 

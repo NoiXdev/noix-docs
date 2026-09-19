@@ -21,7 +21,7 @@ sidebar:
 | `PULSIX_JOB_MAX_ATTEMPTS` | no | `3` | How often a job is handed to a worker before it fails, when its worker keeps disappearing without reporting a result |
 | `PULSIX_RETEST_INTERVAL` | no | `1h` | How often the daily connection re-test scheduler checks for hosts due a test (the 24-hour cadence itself does not change) |
 | `PULSIX_SCHEDULE_TICK` | no | `15s` | How often schedules are checked. The minimum is `5s` |
-| `PULSIX_TRUSTED_PROXIES` | no | — | Comma-separated list of the reverse proxies' addresses or networks. Only for requests from these is the forwarded client address believed. It is used for webhook allowlists, rate limits and the activity log. Leave it empty when Pulsix is reached directly |
+| `PULSIX_TRUSTED_PROXIES` | no | — (Docker Compose: the bundled proxy's address) | Comma-separated list of the reverse proxies' addresses or networks. Only for requests from these is the forwarded client address believed. It is used for webhook allowlists, rate limits and the activity log. **Behind a reverse proxy, set it** — otherwise every caller looks like the proxy and webhook allowlists never match. Leave it empty when Pulsix is reached directly |
 
 Mail settings are stored in the instance settings (set during first setup or under
 *Instance settings → Mail*) rather than in environment variables, so they can be

@@ -179,6 +179,16 @@ replacement under the same name**. To bring the machine back, delete the old wor
 entry first, then enroll it again with a fresh token or certificate bundle, exactly
 as for a new worker.
 
+**The Docker Compose worker** (`worker-1` unless you renamed it) is enrolled by the
+`worker-enroll` step. Once it is revoked, that step stops with a message naming the
+worker instead of enrolling it again on its own — which would undo the revocation.
+To bring it back, delete the revoked entry on the Workers page, then recreate both
+services; the running worker still holds its old certificate until it is recreated:
+
+```bash
+docker compose up -d --force-recreate worker-enroll worker
+```
+
 ### The Workers page
 
 The Workers page lists every worker with its zone, status, last seen time,

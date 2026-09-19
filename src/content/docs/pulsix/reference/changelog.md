@@ -52,6 +52,16 @@ testing, and playbook runs):
   which workers are online and when their certificates expire, and revoke a worker
   at once. Its running jobs move to another worker of the same zone.
 - Worker certificates now renew themselves before they expire.
+- Values taken from a webhook payload are always plain text for your playbooks, and
+  a limit taken from a payload may only name hosts and groups.
+- Refused webhook calls no longer hold back valid deliveries from the same address,
+  for example behind a shared proxy.
+- The Docker Compose setup trusts its bundled proxy, and `PULSIX_TRUSTED_PROXIES` can
+  be set in `.env` for a proxy of your own.
+- *Retry failed* on a scheduled or webhook run says that it uses the template's own
+  limit and variables.
+- The Workers entry in the sidebar is shown only to owners and admins, who can open
+  the page.
 
 Notifications for schedules, maintenance windows and a calendar of scheduled runs
 are next.

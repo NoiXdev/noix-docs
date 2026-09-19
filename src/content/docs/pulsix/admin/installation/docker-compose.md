@@ -50,6 +50,26 @@ pulsix.example.com {
 }
 ```
 
+### Tell Pulsix about your proxy
+
+Behind a reverse proxy, every request reaches the manager from the proxy's address.
+Pulsix only believes the real client address the proxy passes on when the proxy is
+listed in `PULSIX_TRUSTED_PROXIES` in `.env`. Without it, webhook allowlists never
+match a real sender, the activity log records the proxy for every action, and all
+webhook callers share one budget for refused calls.
+
+- **The bundled proxy** (`docker compose --profile proxy up -d`) is trusted
+  automatically: it gets the fixed address `10.213.73.254` on the installation's
+  own network, which no other container can receive.
+- **Your own proxy:** set `PULSIX_TRUSTED_PROXIES` to the address the manager sees it
+  connect from, as narrowly as possible (a single address rather than a network).
+  Never list a range that ordinary clients connect from: a trusted address can claim
+  to be any client.
+
+The installation's network uses the fixed range `10.213.73.0/24`. If that collides
+with a network you already use, change `PULSIX_NETWORK_SUBNET`,
+`PULSIX_NETWORK_RANGE` and `PULSIX_PROXY_ADDR` together (see `.env.example`).
+
 ## 4. First setup
 
 Open the public URL in a browser. Pulsix detects that no user exists and starts the
@@ -63,7 +83,10 @@ docker compose up -d
 ```
 
 Schema changes are applied automatically and are always backwards compatible within
-a major version. See [Operations](/pulsix/admin/operations/) for backups before
+a major version. The first `docker compose up -d` after updating to v0.2c recreates
+the installation's network with its new fixed range; if your Docker Compose version
+refuses to, run `docker compose down` first (your data stays) and then
+`docker compose up -d`. See [Operations](/pulsix/admin/operations/) for backups before
 upgrades.
 
 ## The worker
