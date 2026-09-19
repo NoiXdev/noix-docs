@@ -68,9 +68,11 @@ When a forwarding fails, the state names the cause, for example:
 
 *(next version)* Once **three connections in a row** have failed, with none succeeding in between, the forwarding stops being shown as a healthy one:
 
-- the forwarding mark on the session's sidebar row turns from green to orange,
-- the Dock badge shows **!** instead of counting this forwarding among the working ones,
+- the mark on the session's sidebar row turns orange **and changes shape**: a warning triangle instead of the forwarding arrows, with the number of connections that failed in a row beside it,
+- the Dock badge shows that number instead of counting this forwarding among the working ones — the longest run, when several forwardings are failing at once,
 - the state reads **Degraded · 3 connections failed in a row** — in the tunnels sheet, in the **Forwardings at launch** sheet, and as the tooltip on the Dock menu entry and on the sidebar mark, with **Last failure:** below it as before.
+
+A forwarding that has **failed** outright still shows **!** and the forwarding arrows, so the two are never told apart by colour alone.
 
 The very next connection that succeeds makes it green again. Nothing is stopped, restarted or reconnected on your behalf: the forwarding is still up and still listening on its port — only what you are shown changes, so a forwarding nobody can use no longer looks like one that works.
 
