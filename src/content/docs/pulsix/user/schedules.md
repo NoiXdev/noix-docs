@@ -48,6 +48,21 @@ occurrence.
   24 hours). Beyond that window, or with catch-up off, the missed occurrence is
   simply recorded as missed and the schedule resumes at its next regular time.
 
+## Maintenance windows
+
+A schedule decides what happens when a host it would run on is in a
+[maintenance window](/pulsix/user/maintenance-windows/) at the time the run is due:
+
+- **Run anyway** (the default): patch runs often belong inside a window.
+- **Skip the run**: when any targeted host is in a window, the run does not start and
+  is recorded as *skipped (maintenance)*.
+- **Leave those hosts out**: the run starts on the other hosts only, and the history
+  says how many were left out. When every targeted host is in a window, the run is
+  skipped.
+
+If Pulsix cannot check the windows at that moment, the run does not start and is
+recorded as failed — a guard that cannot be evaluated never lets a run through.
+
 ## Overrides
 
 A schedule can override the template's `limit` pattern and extra variables for its
@@ -65,12 +80,12 @@ run had overrides.
   back up at its next regular time.
 - **Pause all** stops every schedule in the organization at once — useful right
   before planned maintenance.
-- **Run now** fires a schedule immediately, outside its timetable, the same way its
-  regular runs work (including its guards and overrides), and takes you straight to
-  the run.
+- **Run now** fires a schedule immediately, outside its timetable, with the
+  schedule's overrides, and takes you straight to the run. Guards — overlap and
+  maintenance windows — do not apply to a run you start yourself.
 
-Each schedule keeps a history of its most recent decisions — fired, skipped,
-missed or failed, and why — up to the newest 500 entries.
+Each schedule keeps a history of its most recent decisions — fired, skipped (overlap
+or maintenance), missed or failed, and why — up to the newest 500 entries.
 
 ## Who may do what
 
