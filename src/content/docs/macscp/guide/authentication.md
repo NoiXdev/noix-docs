@@ -71,11 +71,18 @@ The count is taken at the moment the question appears, so a session added in the
 
 A key the key manager stores keeps its passphrase in the Keychain. *(next version)* macSCP now uses that passphrase wherever a key needs one and no other passphrase is saved:
 
-- for a jump host whose own saved passphrase is empty,
 - in the command-line tool, as the last place it looks (see [Secrets](/macscp/reference/command-line/#secrets)),
 - when you export sessions: a login whose key's passphrase is already in the Keychain no longer counts under "Exported without password". The export file still does not contain it.
 
 If macSCP's list of managed keys (`managed_keys.json`) cannot be read, the connection says so — "The SSH key is encrypted, and its saved passphrase could not be looked up…" — rather than reporting a missing passphrase. Enter the passphrase by hand, or check the file.
+
+### Jump hosts
+
+*(next version)* A jump host that logs in with a key the key manager stores uses that key's saved passphrase, in preference to any passphrase saved for the jump host itself. The jump host's own saved passphrase is used only when the key has none — because it is not one of the key manager's keys, because it is not passphrase-protected, or because no passphrase was saved with it.
+
+One passphrase therefore lives in one place, and a passphrase saved for a jump host before the key was replaced can no longer keep that jump host from connecting.
+
+*(next version)* What you type into a jump host's passphrase field is saved for that jump host. It used to be discarded without a word whenever the key had a passphrase of its own, so there was no way to put a passphrase of your own back. Leaving the field as macSCP filled it in still saves no second copy of the key's passphrase.
 
 ## SSH agent
 
