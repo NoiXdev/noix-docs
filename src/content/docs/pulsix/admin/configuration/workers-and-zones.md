@@ -118,13 +118,20 @@ certificate-bundle directory above) must stay writable by the worker's user, uid
 65532**, because renewal replaces the certificate file in place. A named Docker
 volume, as the token flow's `docker run` command above uses, already gets this right
 on its own. A bind-mounted host directory does not — fix it once with
-`chown -R 65532:65532` as shown above, or point `PULSIX_WORKER_IDENTITY_DIR` at a
-named volume instead.
+`chown -R 65532:65532` as shown above. (`PULSIX_WORKER_IDENTITY_DIR` is not an
+alternative here: it has no effect while `PULSIX_WORKER_CERT`/`KEY`/`CA_CERT` are
+set, which the certificate-bundle flow always sets. Switching to a named volume for
+this flow means switching to the token flow instead — drop those three variables and
+enroll with a token — not just pointing that one variable somewhere else.)
 
-If the directory is not writable, the worker still renews and keeps working — it
-just cannot save the new certificate, so it logs an error saying so on every renewal
-attempt and, if it is ever restarted before the directory is fixed, it will fail to
-start once the certificate on disk has expired.
+If the directory is not writable, the worker still renews and keeps working on the
+new certificate in memory — it just cannot save it, so it logs an error saying so on
+every check (not only when it renews) until it can. Fix the directory at any time
+afterwards and no restart is needed: the worker saves the pending certificate on its
+very next check, at most six hours later. A restart also saves it immediately,
+**as long as the certificate still on disk has not itself expired yet** — a restart
+loads whatever is actually on disk, so one after that point needs a fresh token or
+bundle instead, the same as any other expired worker.
 
 ### If a worker was revoked
 
