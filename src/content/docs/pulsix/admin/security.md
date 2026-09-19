@@ -131,10 +131,13 @@ they are checked before they are sent:
 
 - The receiver's name is looked up first, and Pulsix connects only to the address it
   checked — a second lookup cannot redirect the request.
-- The manager's own host, link-local addresses and cloud metadata services are never
-  contacted (and a name that resolves to one of them is refused as a whole), unless
-  an administrator allows the range with `PULSIX_NOTIFY_ALLOW_CIDRS`. Private networks
-  are allowed: self-hosted receivers are the normal case.
+- The manager's own loopback addresses (`127.0.0.0/8`, `::1`), link-local addresses
+  and cloud metadata services are never contacted (and a name that resolves to one of
+  them is refused as a whole), unless an administrator allows the range with
+  `PULSIX_NOTIFY_ALLOW_CIDRS`. This does not make the manager itself unreachable: its
+  LAN address, a container-network address, or its public address are reachable like
+  any other address, unless your own network blocks them. Private networks are
+  allowed in general: self-hosted receivers are the normal case.
 - Redirects are not followed, and every request gives up after 10 seconds.
 - A webhook's URL, its header values and its signing secret are stored encrypted and
   never shown again; the channel list shows only the URL's scheme and host.
