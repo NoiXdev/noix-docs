@@ -24,6 +24,10 @@ Items marked *(next version)* are finished but not yet in a release. The current
 
 Run the [connection diagnostics](/macscp/guide/diagnostics/) — from the tab's toolbar, the session's context menu, or the failed connection's error message. They tell you whether the name resolved, whether the host was reachable, whether the route got through, and where exactly the attempt broke. Copy the report as plain text or Markdown if you need to ask about it.
 
+## A connection is lost
+
+A tab whose server stops answering shows **Connection lost**. *(next version)* The view now adds one sentence about the cause — the checks got no answer in time, the connection was closed by the server or by the network, or the last check ended in an error — and the diagnostic log records the same for every failed check, the moment the tab is given up on, and when each of a session's connections closed, including whether macSCP closed it itself. Turn the log on in **Settings → General → Diagnostic log** before reproducing the drop, then read it as described under [Reporting a bug](#reporting-a-bug).
+
 ## A PEM key cannot be read
 
 *(next version)* The failed connection names what stops it — an encryption, a password scheme or a key type macSCP does not read, or a PuTTY file. Press **Convert key…** to let macSCP convert a copy, or **Copy command** for the `ssh-keygen -p` command that converts the original file in place. See [PEM private keys](/macscp/guide/authentication/#pem-private-keys).
