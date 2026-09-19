@@ -124,6 +124,23 @@ for its own internal markers. Values sent to a
 [webhook trigger](/pulsix/user/webhook-triggers/#payload-values-are-plain-text) are
 always passed to playbooks as plain text, never as template expressions.
 
+## Outgoing notifications
+
+Notification webhooks are requests Pulsix makes to addresses your team enters, so
+they are checked before they are sent:
+
+- The receiver's name is looked up first, and Pulsix connects only to the address it
+  checked — a second lookup cannot redirect the request.
+- The manager's own host, link-local addresses and cloud metadata services are never
+  contacted (and a name that resolves to one of them is refused as a whole), unless
+  an administrator allows the range with `PULSIX_NOTIFY_ALLOW_CIDRS`. Private networks
+  are allowed: self-hosted receivers are the normal case.
+- Redirects are not followed, and every request gives up after 10 seconds.
+- A webhook's URL, its header values and its signing secret are stored encrypted and
+  never shown again; the channel list shows only the URL's scheme and host.
+- Messages carry names, results, counts, durations and links — never run output,
+  variables or secrets.
+
 ## Public status pages
 
 Status pages show component names and states only. Hostnames, addresses, metric

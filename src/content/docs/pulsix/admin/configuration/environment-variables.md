@@ -22,6 +22,7 @@ sidebar:
 | `PULSIX_RETEST_INTERVAL` | no | `1h` | How often the daily connection re-test scheduler checks for hosts due a test (the 24-hour cadence itself does not change) |
 | `PULSIX_SCHEDULE_TICK` | no | `15s` | How often schedules are checked. The minimum is `5s` |
 | `PULSIX_TRUSTED_PROXIES` | no | — (Docker Compose: the bundled proxy's address) | Comma-separated list of the reverse proxies' addresses or networks. Only for requests from these is the forwarded client address believed. It is used for webhook allowlists, rate limits and the activity log. **Behind a reverse proxy, set it** — otherwise every caller looks like the proxy and webhook allowlists never match. Leave it empty when Pulsix is reached directly |
+| `PULSIX_NOTIFY_ALLOW_CIDRS` | no | — | Comma-separated addresses or networks that notification webhooks may reach although they are normally refused: the manager itself (`127.0.0.0/8`, `::1`), link-local and cloud metadata addresses. Private networks such as `10.0.0.0/8` or `192.168.0.0/16` need no entry. Leave it empty unless a webhook receiver runs on the manager's own host |
 
 Mail settings are stored in the instance settings (set during first setup or under
 *Instance settings → Mail*) rather than in environment variables, so they can be
