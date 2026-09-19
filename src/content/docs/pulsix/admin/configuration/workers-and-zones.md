@@ -152,8 +152,11 @@ as for a new worker.
 
 ### Listing and removing workers
 
-The Workers page lists every worker, its zone and when it was last seen, and is
-where you add and revoke workers.
+The Workers page lists every worker with its zone, whether it is online (seen within
+the last two minutes), offline or revoked, when its current certificate expires and
+which job it is running right now. It is where you add and revoke workers, and where
+you withdraw an enrollment token that has not been used yet. Only owners and admins
+see the page. A worker can only be deleted once it has been revoked.
 
 ## The built-in worker (trusted single-tenant setups only)
 

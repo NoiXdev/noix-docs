@@ -11,7 +11,7 @@ sidebar:
 |---|---|
 | **Viewer** | See hosts, inventory groups and variables, jump hosts, jobs, monitoring, alerts and activity |
 | **Operator** | Everything a viewer can, plus change hosts, inventory groups and variables, run playbooks, acknowledge alerts, and see which credentials exist |
-| **Admin** | Everything an operator can, plus manage credentials, jump hosts, members, tokens, channels, status pages and organization settings |
+| **Admin** | Everything an operator can, plus manage credentials, jump hosts, workers, members, tokens, channels, status pages and organization settings |
 | **Owner** | Everything, including deleting the organization and granting the owner role |
 
 An organization always keeps at least one owner. Only owners can grant or revoke the

@@ -25,6 +25,27 @@ sidebar:
 - Enrolment tokens are single-purpose, expire, and are bound to an organization and
   a zone.
 
+## Revoking a worker
+
+*Workers → Revoke* cuts a worker off immediately, without waiting for its certificate
+to expire:
+
+- Every certificate the worker holds is revoked, and the manager refuses its very next
+  request. A revoked worker can never authenticate again — not even if a new worker
+  with the same name is added later, because the new one gets certificates of its own.
+- Runs it has open are cut off on the spot, and its jobs are handed to another worker
+  of the same zone, which runs them again. A job that has already used up its retries
+  (`PULSIX_JOB_MAX_ATTEMPTS`) ends as an error with the reason "worker revoked"; a job
+  that was being cancelled ends as cancelled.
+- A command the revoked machine had already started cannot be stopped from the manager.
+  Its output and result are refused, so nothing it reports afterwards is recorded.
+- The worker's entry stays on the Workers page, marked revoked, so the activity around
+  it stays on record. Delete it there once it is no longer needed; only a revoked
+  worker can be deleted.
+
+Revoking and deleting workers, and creating or withdrawing enrollment tokens, are
+recorded in the activity feed; the tokens themselves never are.
+
 ## Secrets
 
 - SSH keys, notification tokens, mail credentials and inventory variables of type

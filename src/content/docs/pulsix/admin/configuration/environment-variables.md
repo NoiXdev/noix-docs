@@ -16,6 +16,7 @@ sidebar:
 | `PULSIX_STATUS_DOMAIN` | no | — | Base domain for public status pages (`<slug>.<domain>`) |
 | `PULSIX_GRPC_LISTEN` | no | disabled (`:8444` in the Compose file) | Listen address for worker connections. Set this (e.g. `:8444`) to accept any worker at all |
 | `PULSIX_GRPC_SERVER_NAME` | no | `pulsix-manager` | The name the worker connection's certificate is issued for when `PULSIX_GRPC_LISTEN` binds every interface (the usual case). Every worker must set its `PULSIX_MANAGER_SERVER_NAME` to this value |
+| `PULSIX_GRPC_PUBLIC_ADDR` | no | the host of `PULSIX_PUBLIC_URL` with the port of `PULSIX_GRPC_LISTEN` | `host:port` remote workers connect to, as printed in the Workers page's "Add worker" snippets. Set it when workers reach the manager under another name or port than the browser does (for example through a separate load balancer). Only used with `PULSIX_GRPC_LISTEN` |
 | `PULSIX_EMBEDDED_WORKER` | no | `0` | Run a built-in worker inside the manager for the `default` zone. Only for trusted single-tenant setups: its playbooks run next to the master key and database credentials. Connection tests only in the standard image. Requires `PULSIX_GRPC_LISTEN` |
 | `PULSIX_JOB_MAX_ATTEMPTS` | no | `3` | How often a job is handed to a worker before it fails, when its worker keeps disappearing without reporting a result |
 | `PULSIX_RETEST_INTERVAL` | no | `1h` | How often the daily connection re-test scheduler checks for hosts due a test (the 24-hour cadence itself does not change) |

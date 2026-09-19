@@ -56,6 +56,29 @@ triggering a template manually.
 
 Secret override values never come back in a response; they read as `{"$secret": "set"}`.
 
+## Workers
+
+The Workers page is backed by `/api/v1/orgs/{slug}/workers` and
+`/api/v1/orgs/{slug}/worker-enrollments`. Workers are infrastructure: only owners and
+admins can see or change them.
+
+| Method | Path | Success |
+|---|---|---|
+| GET | `/workers` | 200 `{workers: [...]}` — each with `status` (`online` when seen within the last two minutes, `offline`, or `revoked`), its zone, the expiry of its current certificate and the job it is running right now |
+| POST | `/workers/{id}/revoke` | 200 `{worker, streams_closed, jobs_requeued, jobs_ended}` |
+| DELETE | `/workers/{id}` | 200 `{}` — only a revoked worker can be deleted; an active one answers 409 |
+| GET | `/worker-enrollments` | 200 `{enrollments: [...]}` — pending tokens only (not yet used, not expired) |
+| POST | `/worker-enrollments` `{zone_id, name}` | 201 `{enrollment, token, docker_snippet, compose_snippet}` |
+| DELETE | `/worker-enrollments/{id}` | 200 `{}` — withdraws a token before it is used |
+
+The token is valid for one hour and one enrollment, and it is shown **once**, in the
+response that creates it (and inside the two ready-to-paste snippets next to it). It
+never appears in the list of pending enrollments or in the activity feed. Creating an
+enrollment answers 409 while the manager does not accept worker connections
+(`PULSIX_GRPC_LISTEN` is not set).
+
+Revoking takes effect at once; see [Security](/pulsix/admin/security/#revoking-a-worker).
+
 ## Webhook endpoints
 
 A trigger created under a job template's or a repository's *Triggers* panel gives you a
