@@ -123,7 +123,7 @@ One JSON object per step, then one summary object:
 
 ## `tunnels start` output
 
-`tunnels start` prints one line per state change: `connecting`, `active`, `reconnecting attempt=N`, `needs confirmation`, `stopped`, or `failed`. The `active` line adds `port=P` and `connections=N`. *(next version)* It also adds `failed=N` once connections through the running forwarding have failed; the forwarding stays up, and the count starts again at zero with the next connection that opens. A `failed` line is followed by `Error: <reason>` on stderr, and the command exits 13 (or 10–12 for a login or host-key failure).
+`tunnels start` prints one line per state change: `connecting`, `active`, `reconnecting attempt=N`, `needs confirmation`, `stopped`, or `failed`. The `active` line adds `port=P` and `connections=N`. *(next version)* It also adds `failed=N` once connections through the running forwarding have failed, and `degraded` once three of them in a row have failed; the forwarding stays up, and both start again at zero with the next connection that opens. A `failed` line is followed by `Error: <reason>` on stderr, and the command exits 13 (or 10–12 for a login or host-key failure).
 
 With `--json`, each line is one object with sorted keys:
 
@@ -133,6 +133,7 @@ With `--json`, each line is one object with sorted keys:
 | `connections` | `active` | Open connections through the forwarding. |
 | `port` | `active` | The bound port, once known. |
 | `failedConnections` | `active` | *(next version)* Connections that failed while the forwarding stayed up; left out when 0. |
+| `degraded` | `active` | *(next version)* `true` once the last three connections in a row failed — the forwarding is up and carrying nothing; left out otherwise. |
 | `attempt` | `reconnecting` | The reconnect attempt's number. |
 | `reason` | `failed` | Why the forwarding failed, in English. |
 | `reasonIsGeneric` | `failed` | *(next version)* `true` when no specific cause was known and `reason` is the general sentence for that kind of failure; `false` when `reason` names the specific cause. |

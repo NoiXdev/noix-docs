@@ -62,7 +62,17 @@ When a forwarding fails, the state names the cause, for example:
 
 ### Failed connections while the tunnel is up
 
-*(next version)* A forwarding stays up when a single connection through it fails — the target refuses it, for example. The state then reads **Active · 3 connections failed**, and the tooltip adds **Last failure:** with the cause of the most recent one. The count starts again at zero with the next connection that opens, and after every reconnect. A SOCKS5 client that gives up on its own, or connections lost because the SSH connection itself dropped, are not counted.
+*(next version)* A forwarding stays up when a single connection through it fails — the target refuses it, for example. The state then reads **Active · 2 connections failed**, and the tooltip adds **Last failure:** with the cause of the most recent one. The count starts again at zero with the next connection that opens, and after every reconnect. A SOCKS5 client that gives up on its own, or connections lost because the SSH connection itself dropped, are not counted.
+
+### When a forwarding stops looking healthy
+
+*(next version)* Once **three connections in a row** have failed, with none succeeding in between, the forwarding stops being shown as a healthy one:
+
+- the forwarding mark on the session's sidebar row turns from green to orange,
+- the Dock badge shows **!** instead of counting this forwarding among the working ones,
+- the state reads **Degraded · 3 connections failed in a row** — in the tunnels sheet, in the **Forwardings at launch** sheet, and as the tooltip on the Dock menu entry and on the sidebar mark, with **Last failure:** below it as before.
+
+The very next connection that succeeds makes it green again. Nothing is stopped, restarted or reconnected on your behalf: the forwarding is still up and still listening on its port — only what you are shown changes, so a forwarding nobody can use no longer looks like one that works.
 
 ### Notification
 
