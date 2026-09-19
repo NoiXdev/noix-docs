@@ -29,6 +29,20 @@ Numbering the fragments is what gives you control over order. Small, separately 
 
 Because the result is assembled, there is no single file to write an edited `.zshrc` back to. dotfix says so rather than guessing — edit the fragment instead.
 
+## Anything that should never be shared
+
+The generated `.zshrc` ends by sourcing `~/.zshrc.local` if that file exists:
+
+```bash
+[[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
+```
+
+That file is yours alone — it is not in the repository and dotfix never reads
+or writes it. Put the things that belong to this machine and nowhere else
+there: a work-only proxy, a path to a client's toolchain, an experiment you
+have not decided about. Because it is sourced last, it also wins over anything
+a set contributed.
+
 ## Bringing an existing .zshrc in
 
 On a Mac you have been using, your `.zshrc` already exists and dotfix did not write it. It shows up as a local edit and is left alone:
