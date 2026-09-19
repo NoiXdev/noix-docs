@@ -1,11 +1,15 @@
 ---
 title: Authentication
-description: Passwords, SSH keys, the SSH agent, the key manager, and host-key pinning.
+description: Passwords, SSH keys including PEM files, login sets, the SSH agent, the key manager, and host-key pinning.
 sidebar:
   order: 3
 ---
 
 macSCP authenticates over SSH with a password, a key from a file, or your SSH agent. S3 and WebDAV sessions authenticate with credentials (access key/secret key, or user name and password with Basic, Digest, or TLS authentication).
+
+:::note
+Items marked *(next version)* are finished but not yet in a release. The current release, v1.5.0, does not have them.
+:::
 
 ## Passwords
 
@@ -17,8 +21,61 @@ macSCP authenticates with:
 
 - **ed25519, RSA, and ECDSA** keys, with or without a passphrase.
 - Keys **from a file** or from **your SSH agent**.
-- **PEM-format private keys** (PKCS#1, SEC1, PKCS#8, plain or passphrase-protected) open directly.
-- The **key manager** converts a PEM file to OpenSSH format on import.
+- **PEM-format private keys** *(next version)* — see below.
+
+## PEM private keys
+
+*(next version)* A private key in PEM format connects the same way an OpenSSH-format key does, in the app and in the command-line tool:
+
+| File starts with | Key types read |
+|---|---|
+| `-----BEGIN RSA PRIVATE KEY-----` (PKCS#1) | RSA |
+| `-----BEGIN EC PRIVATE KEY-----` (SEC1) | ECDSA on P-256, P-384, P-521 |
+| `-----BEGIN PRIVATE KEY-----` (PKCS#8) | RSA, ECDSA (the same three curves), ed25519 |
+| `-----BEGIN ENCRYPTED PRIVATE KEY-----` (PKCS#8, encrypted) | the same as above |
+
+Passphrase-protected PEM keys are read when they use AES-128, AES-192 or AES-256 encryption, either the older OpenSSL header style or the PKCS#8 password scheme. A wrong passphrase is reported as a wrong passphrase, not as a broken file.
+
+### When a PEM key cannot be read
+
+Some PEM files use a feature macSCP does not read — DES or 3DES encryption, the scrypt password scheme, a DSA key, or a PuTTY key file. The failed connection then says what stops it, for example "its DES-EDE3-CBC encryption is not supported", and offers two buttons:
+
+- **Copy command** — copies an `ssh-keygen -p -f '<your key file>'` command. Run it in a terminal and it rewrites **your original file** in place, in OpenSSH format.
+- **Convert key…** — opens the key manager's **Import SSH Key** sheet for that file. macSCP converts **a copy** and leaves your original file untouched. The copy is stored in macSCP's own key folder, readable by you alone, and keeps the passphrase it had. A passphrase you type in the sheet is saved in the Keychain with the new key.
+
+After **Convert key…** finishes, macSCP points the session at the converted copy and connects again. For a session that uses a [login set](#login-sets), it asks first — see below. For a connection that was never saved, the converted key goes into the form, and you connect yourself.
+
+You can also load the key into your SSH agent and choose the agent as the login.
+
+## The key manager
+
+**Sessions → SSH Keys…** opens the key manager. **Generate…** creates a new key; **Import…** sits in the **More actions** menu (the ⋯ button).
+
+- *(next version)* Importing a PEM file converts it to OpenSSH format on the way in, so every key the manager stores is in the same format and can be exported.
+- *(next version)* Generating, reading or converting a key stops after 10 minutes and says so — "Generating the key took too long and was stopped. Nothing was saved." — instead of waiting forever. Only very heavily protected keys come near that limit.
+
+## Login sets
+
+A login set is a saved login — user name and key or password — that several sessions share. Manage them under **Sessions → Logins…** (⇧⌘L); in the connection form, choose **Login set** instead of **Manual**.
+
+*(next version)* When you convert a PEM key for a session that uses a login set, macSCP asks **Update the login set "…"?** and tells you how many sessions use that set, directly or as their jump host:
+
+| Button | What it does |
+|---|---|
+| **Update login set** | Points the login set at the converted key, for every session that uses it, and connects again. If the set cannot be saved, nothing else changes. |
+| **This attempt only** | Changes nothing that is saved. The converted key goes into this tab's form, and you connect from there. |
+
+The count is taken at the moment the question appears, so a session added in the meantime is included.
+
+## Managed key passphrases
+
+A key the key manager stores keeps its passphrase in the Keychain. *(next version)* macSCP now uses that passphrase wherever a key needs one and no other passphrase is saved:
+
+- for a jump host whose own saved passphrase is empty,
+- in the command-line tool, as the last place it looks (see [Secrets](/macscp/reference/command-line/#secrets)),
+- when you export sessions: a login whose key's passphrase is already in the Keychain no longer counts under "Exported without password". The export file still does not contain it.
+
+If macSCP's list of managed keys (`managed_keys.json`) cannot be read, the connection says so — "The SSH key is encrypted, and its saved passphrase could not be looked up…" — rather than reporting a missing passphrase. Enter the passphrase by hand, or check the file.
 
 ## SSH agent
 
@@ -39,6 +96,8 @@ Host keys are pinned per connection:
 - The **first connect** shows the fingerprint and asks you to confirm it.
 - An **unknown** key is refused unless you explicitly consent.
 - A **changed** key is a **hard stop** — the user decider is never consulted, and no setting or CLI flag can wave it through. Verify the change out of band, then update the entry in **Sessions → Known Hosts** (⌘⇧K).
+
+*(next version)* The host-key question is never hidden: while it waits for your answer, the tab shows it on the connection form, even when a session is selected in the sidebar.
 
 :::note
 macSCP signs and verifies RSA keys with the SHA-512 variant. A server that accepts only the SHA-256 signature still refuses RSA keys, whether the key comes from a file or an agent — see [Troubleshooting](/macscp/reference/troubleshooting/).

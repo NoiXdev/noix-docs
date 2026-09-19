@@ -5,6 +5,10 @@ sidebar:
   order: 4
 ---
 
+:::note
+Items marked *(next version)* are finished but not yet in a release. The current release, v1.5.0, does not have them.
+:::
+
 ## Known limitations
 
 - **RSA keys against a server that accepts only SHA-256 signatures.** macSCP signs and verifies RSA keys with the SHA-512 variant; a server restricted to the SHA-256 one still refuses them, whether the key comes from a file or an agent.
@@ -13,10 +17,38 @@ sidebar:
 - **No FTP or SMB/AFP support yet.** SFTP, S3-compatible storage, and WebDAV are the three protocols macSCP speaks today.
 - **Cyberduck import does not yet cover WebDAV bookmarks.** SFTP and S3-compatible bookmarks import; WebDAV ones are not recognised.
 - **The network route trace covers IPv4 only.** An IPv6 route is not traced.
+- **Port forwarding needs a session with its own login.** A session that uses a login set or a jump host cannot carry a forwarding.
+- **The CLI's file commands do not go through a jump host.** `ls`, `get`, `put`, `rm` and `mkdir` refuse such a session with exit code 10; `diagnose` goes through it *(next version)*.
 
 ## A connection fails
 
 Run the [connection diagnostics](/macscp/guide/diagnostics/) — from the tab's toolbar, the session's context menu, or the failed connection's error message. They tell you whether the name resolved, whether the host was reachable, whether the route got through, and where exactly the attempt broke. Copy the report as plain text or Markdown if you need to ask about it.
+
+## A PEM key cannot be read
+
+*(next version)* The failed connection names what stops it — an encryption, a password scheme or a key type macSCP does not read, or a PuTTY file. Press **Convert key…** to let macSCP convert a copy, or **Copy command** for the `ssh-keygen -p` command that converts the original file in place. See [PEM private keys](/macscp/guide/authentication/#pem-private-keys).
+
+## "managed_keys.json could not be read"
+
+*(next version)* macSCP could not read its list of managed keys, so it could not look up a key's saved passphrase. Enter the passphrase by hand to connect, and check the file in `~/Library/Application Support/macSCP/`.
+
+## The server did not start SFTP
+
+*(next version)* The SSH login worked, but the server offers no SFTP — common on jump boxes and locked-down hosts. The attempt ends after the connect timeout, and **Details…** says "This server did not start SFTP. It may not offer SFTP at all." Port forwarding does not need SFTP and still works on such a server; the CLI exits with code 14.
+
+## The S3 endpoint is refused
+
+*(next version)* "Enter the endpoint as a server address…" means the endpoint has an `@` after the server name. Enter only the server address, such as `https://s3.example.com`, and put the access key and secret key in their own fields. See [Credentials in a server address](/macscp/reference/security/#credentials-in-a-server-address).
+
+## A port forwarding fails
+
+The tunnels sheet's **State** column names the cause *(next version)* — for example "Port 8080 is already in use" — and the Dock menu and the sidebar symbol show the same text as a tooltip. **Active · N connections failed** means the forwarding is up, but connections through it fail at the target; hover for the **Last failure**. See [State and failures](/macscp/guide/tunnels/#state-and-failures).
+
+*(next version)* "The forwarding list could not be read, so it was not changed" means `tunnels.json` is damaged or was written by a newer version. macSCP leaves the file alone; check or restore it.
+
+## The throughput test left a file behind
+
+*(next version)* If the throughput test could not delete its test file, the row says so and the details name it — a hidden file starting with `.macscp-throughput-` in the session's start folder. The next throughput test tries to remove it again; if the server refuses, delete it by hand.
 
 ## The host key changed
 
@@ -25,6 +57,8 @@ This is a hard stop by design — a changed host key is exactly what a man-in-th
 ## A transfer stalls
 
 Open the transfer row: its tooltip or right-click menu shows the full source and destination path (a setting shows them permanently in every row). Cancel the row or the whole queue and reconnect — the queue keeps the remaining transfers after a connection loss and resumes when the tab reconnects.
+
+*(next version)* An S3 download that fails with "S3 did not answer with the byte range asked for, so the download was not resumed" came from a server that sent the whole file, or the wrong part, when macSCP asked for the rest. The partial file is left as it was; start the download again from the beginning.
 
 ## The CLI cannot find `~/.local/bin`
 

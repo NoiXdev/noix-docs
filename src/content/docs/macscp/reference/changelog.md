@@ -10,6 +10,24 @@ The canonical changelog is maintained in the macSCP repository with [Conventiona
 **View the full changelog on GitHub:**
 [CHANGELOG.md](https://github.com/NoiXdev/macSCP/blob/main/CHANGELOG.md)
 
+## Unreleased
+
+These changes are finished on the development branch and will ship in the next version. Throughout these docs they are marked *(next version)*.
+
+| Area | Highlights |
+|---|---|
+| Keys | [PEM private keys](/macscp/guide/authentication/#pem-private-keys) connect directly; an unreadable one offers **Convert key…** (a converted copy) or **Copy command**; the key manager converts PEM files on import; converting a key for a login-set session offers to [update the login set](/macscp/guide/authentication/#login-sets). |
+| Port forwarding | A [failed forwarding names its cause](/macscp/guide/tunnels/#state-and-failures) in the app's language; failed connections through a running forwarding are counted (**Active · N connections failed**, **Last failure**); forwardings work on servers without SFTP; a damaged forwarding list is never overwritten. |
+| Notifications | [macOS notifications](/macscp/guide/notifications/) for a lost connection, a failed transfer and a failed port forwarding, switchable under Settings → General. |
+| Windows | The main window [remembers its size](/macscp/guide/windows-and-tabs/#window-size); the Settings window can be resized; [tabs are titled](/macscp/guide/windows-and-tabs/#tab-titles) by the session they show or edit. |
+| Connecting | The host-key question and failures you must read are never hidden behind the session overview and stay until dismissed; [Resolve…](/macscp/getting-started/first-connection/#resolving-a-host-name) swaps a host name for one of its addresses; a server without SFTP ends the attempt instead of hanging. |
+| Transfers | The toolbar's Upload and Download [ask first](/macscp/guide/transfers/#the-toolbar-asks-first) for several items or a folder; a cancelled S3 or WebDAV transfer reads as cancelled; a resumed S3 download is refused when the server ignores the requested range. |
+| Terminal | [Copy on select and paste on right-click](/macscp/guide/terminal/#copy-and-paste-with-the-mouse), snippets on Option-right-click; the [terminal type](/macscp/guide/terminal/#terminal-type) as a setting with a per-session override. |
+| Groups | [New group](/macscp/guide/sessions/#groups) inside a folder and in the session editor; group pickers show the full path. |
+| Diagnostics | Sessions behind a jump host are [diagnosed through the jump host](/macscp/guide/diagnostics/#sessions-behind-a-jump-host); [address names](/macscp/guide/diagnostics/#address-names) with a resolve-back check; a [throughput test](/macscp/guide/diagnostics/#the-throughput-test); a changed host key is reported without fingerprints. |
+| Command line | [`diagnose --scope throughput`](/macscp/reference/command-line/#diagnose) with `--payload-mib`, jump-host rows and new JSON keys; `tunnels start` reports `failed=N` / `failedConnections` and [`reasonIsGeneric`](/macscp/reference/command-line/#tunnels-start-output); PEM keys and managed key passphrases. |
+| Security | [Credentials typed into an endpoint address](/macscp/reference/security/#credentials-in-a-server-address) are never shown, logged or put into share links; an S3 endpoint with an `@` after the server name is refused. |
+
 ## Current release
 
 The latest release is **v1.5.0** (2026-09-10). Key additions in recent releases:

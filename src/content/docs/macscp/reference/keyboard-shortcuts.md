@@ -38,6 +38,18 @@ The **Settings → Shortcuts** pane lists the same catalog. Only the first three
 |---|---|
 | ⌃⌘1–3 | Insert snippet 1–3 |
 
+## Terminal mouse
+
+*(next version)* These depend on **Settings → Terminal → Paste on right-click** (off by default); see [Copy and paste with the mouse](/macscp/guide/terminal/#copy-and-paste-with-the-mouse).
+
+| Click | Paste on right-click off | Paste on right-click on |
+|---|---|---|
+| Right-click | Snippet menu | Paste |
+| ⌃-click | Snippet menu | Paste |
+| ⌥-right-click | Snippet menu | Snippet menu |
+
+The snippet menu opens only when the session has snippets.
+
 ## File browser
 
 | Shortcut | Action |

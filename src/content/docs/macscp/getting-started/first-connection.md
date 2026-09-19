@@ -7,6 +7,10 @@ sidebar:
 
 This page walks you through creating a session, connecting to the server, and trusting its host key the first time.
 
+:::note
+Items marked *(next version)* are finished but not yet in a release. The current release, v1.5.0, does not have them.
+:::
+
 ## Create a session
 
 macSCP starts with a session sidebar on the left of the window. To create your first connection:
@@ -16,8 +20,19 @@ macSCP starts with a session sidebar on the left of the window. To create your f
 3. Fill in the connection details:
    - **SSH** — host, port (22 unless your server says otherwise), user name, and a password, a key file, or your SSH agent as the login. Entries from `~/.ssh/config` appear automatically.
    - **S3** — access key, secret key, endpoint and region. Hetzner Object Storage has one preset per location, and an S3 session can start at the account's bucket list instead of one fixed bucket.
+     *(next version)* Enter the endpoint as a server address, such as `https://s3.example.com`. The access key and secret key have fields of their own; an endpoint with an `@` anywhere after the server name is refused.
    - **WebDAV** — the server URL, user name and password, the authentication method (Basic, Digest, or TLS), or the one-click Nextcloud/ownCloud preset.
 4. Save the session. Its password or key passphrase lives only in the macOS Keychain — see [Security](/macscp/reference/security/).
+
+## Resolving a host name
+
+*(next version)* For an SSH session, **Resolve…** beside the host field looks the name up and offers its addresses in a **Use address** menu — IPv4 first, then IPv6. Choosing one replaces the host name in the field with that address. The button is greyed out while the field is empty or already holds an address; a name that does not answer within 5 seconds reads "The name did not resolve in time."
+
+:::caution
+Connecting to an address instead of the name asks you to confirm the server's host key again, and the name is not kept.
+:::
+
+## Organizing sessions
 
 Saved sessions are organized in the sidebar with groups, tags, and an inline rename. Clicking a session shows its details before you connect: connection facts, recent connections, and its snippets with a one-click Run.
 
@@ -25,7 +40,11 @@ Saved sessions are organized in the sidebar with groups, tags, and an inline ren
 
 Double-click the session, or click **Connect** in its overview. The tab opens with the two-pane browser: your Mac on the left, the server on the right.
 
-If the connection fails, the tab stays open and offers the way forward — edit the connection, or run the [connection diagnostics](/macscp/guide/diagnostics/) straight from the error message.
+If the connection fails, the tab stays open and offers the way forward — edit the connection, or run the [connection diagnostics](/macscp/guide/diagnostics/) straight from the error message. **Details…** shows the full reason.
+
+*(next version)* A failure you need to read — a rejected key, a missing passphrase — appears in a **Connection failed** alert on the connection form, with **Diagnose…** and **OK**. It stays until you dismiss it, even when you select another session in the sidebar; after that, the session's overview returns. Error messages never show a user name or password that was typed into a server address.
+
+*(next version)* A server that does not start SFTP no longer leaves the tab waiting: the attempt ends after the connect timeout, and **Details…** says "This server did not start SFTP. It may not offer SFTP at all."
 
 ## Confirm the host key on first connect
 
