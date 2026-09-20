@@ -1,6 +1,6 @@
 ---
 title: Connection diagnostics
-description: Measure the path to a server step by step — resolve, reachability, ping, dial, trace, protocol checks, jump hosts, and throughput.
+description: Measure the path to a server step by step — resolve, reachability, ping, dial, trace, protocol checks, jump hosts, throughput, and internet speed.
 sidebar:
   order: 8
 ---
@@ -30,6 +30,7 @@ Choose **Diagnose…**:
 | **Route trace** | Follows the IPv4 route hop by hop, on unprivileged sockets. |
 | **Protocol-specific** | S3 and WebDAV get their own checks — for example the server's claims and an S3 key's access level, as contributions to the report. |
 | **Throughput** *(next version)* | Uploads and downloads a test file — only when you choose it; see [The throughput test](#the-throughput-test). |
+| **Internet speed** *(next version)* | Measures this Mac’s own internet line, not your server — only when you choose it; see [The internet speed test](#the-internet-speed-test). |
 
 Run **everything at once** or **just one step**. Rows appear as steps finish, and the running line names the step in flight; the route trace renders as a table.
 
@@ -84,6 +85,35 @@ The result is a table with **Direction** (Upload, Download), **Bytes**, **Time**
 - An S3 session that starts at the bucket list has no folder to write to, so the test is not available there.
 - If the file could not be deleted, the row says "The test file may have been left on the server — its name is in the details." The next throughput test tries to remove it again; if that fails too, delete it by hand.
 
+## The internet speed test
+
+*(next version)* **Internet speed** is a separate choice in the list of what to run, and it is the only one that measures nothing about your server. It measures the line between this Mac and a speed test service, so it is useful when you want to know whether a slow transfer is your connection or the server.
+
+**Everything** does not include it, because it contacts a company that is not you and not your server.
+
+It downloads 10 MiB from the chosen service and then uploads 1 MiB to it, and reports a rate for each direction:
+
+| Column | Shows |
+|---|---|
+| **Direction** | Download, Upload. |
+| **Bytes** | How many bytes crossed. |
+| **Time** | How long that direction took. |
+| **Rate** | Bytes over time. Reported, never judged. |
+
+**What is sent.** Generated data and nothing else. No server name, no user name, no password, no folder, no cookie — nothing about the connection the panel was opened from travels to the service, and the report does not name your server either. The row itself says which service was used and what each request was, so you can check it.
+
+**Choosing the service.** **Settings → Transfers → Internet speed test → Speed test service**:
+
+| Choice | Measures against |
+|---|---|
+| **Cloudflare** (default) | `speed.cloudflare.com`. |
+| **Apple** | `mensura.cdn-apple.com`, the same endpoint macOS uses for its own network quality measurement. |
+| **Off** | Nobody. The step still runs and its row says the test is switched off — nothing is sent. |
+
+The list is fixed: there is no field to type an address into, so nothing an imported file or a web page hands you can decide where this app sends a request.
+
+**When it does not finish.** Each direction is given 45 seconds. A service that refuses, or a line too slow to finish a direction in that time, reads **not available** with the reason — never **failed**, because a busy speed test service is not a finding about your server. The test stops at the first direction that did not finish, so a broken line costs one wait, not two.
+
 ## The report
 
 A diagnosis ends with its sheet or its tab, and a cancelled report says it was cancelled. Copy the report as **plain text or Markdown**. A report names no credentials: no password, no key, no session secret reaches the text. *(next version)* A changed host key is reported as "host key MISMATCH for …: the presented key differs from the recorded one" — the host's name, without the fingerprints — in the report and in the diagnostic log.
@@ -93,5 +123,5 @@ A diagnosis ends with its sheet or its tab, and a cancelled report says it was c
 For bug reports, macSCP can write a **diagnostic log**: choose the level in **Settings → General**, and the app writes it off the caller's path — listings, connects, SFTP requests and transfers included. The settings show the folder and a way to find it.
 
 :::tip
-The CLI can run the same measurement from a terminal: `macscp-cli diagnose <session>`, narrowed with `--scope ping|trace|dial|contributions`, or `--scope throughput` *(next version)*. See [Command line](/macscp/reference/command-line/#diagnose).
+The CLI can run the same measurement from a terminal: `macscp-cli diagnose <session>`, narrowed with `--scope ping|trace|dial|contributions`, or `--scope throughput` *(next version)*. `--scope internet` *(next version)* takes no session at all. See [Command line](/macscp/reference/command-line/#diagnose).
 :::

@@ -58,6 +58,7 @@ Paste it into your shell's startup file (`~/.zshrc`, `~/.bashrc`, or `~/.config/
 | `rm <session>:<path> [--recursive]` | Delete a remote file, or a whole directory with `--recursive`. |
 | `mkdir <session>:<path>` | Create a remote directory. |
 | `diagnose <session> [--scope <s>] [--payload-mib <n>]` | Measure the path to a saved session's server, step by step. See [Diagnose](#diagnose). |
+| `diagnose --scope internet [--speed-service <s>]` | *(next version)* Measure this Mac’s internet line against a speed test service. Takes no session and no `--host`. |
 | `diagnose --host <host> [--port <n>] [--kind <k>]` | The same measurement for a machine no session was saved for. |
 | `tunnels list/add/edit/rm [--session <s>]` | List, create, edit, or remove tunnel profiles over the app's store. |
 | `tunnels start <profile> --session <s>` | Hold a forwarding open in the foreground, the way `ssh -L` does. See [tunnels start output](#tunnels-start-output). |
@@ -80,14 +81,19 @@ The file commands (`ls`, `get`, `put`, `rm`, `mkdir`) do not connect through a j
 
 | `--scope` | Runs |
 |---|---|
-| `complete` (default) | Every step except `throughput`. |
+| `complete` (default) | Every step except `throughput` and `internet`. |
 | `ping` | The name lookup, the connection attempt and the echo. |
 | `trace` | The name lookup and the route to the server. |
 | `dial` | The name lookup and the app's own login. |
 | `contributions` | The name lookup and the S3 and WebDAV checks. |
 | `throughput` *(next version)* | The name lookup and the throughput test: uploads a test file to the session's start folder, downloads it, compares it and deletes it. Needs a saved session, not `--host`. |
+| `internet` *(next version)* | The internet speed test and nothing else — not even the name lookup. It measures no server, so it takes no session and no `--host`, and naming one is an error. |
 
 `--payload-mib <n>` *(next version)* sets the throughput test file's size, 1 to 256 MiB (default 8); it is accepted only with `--scope throughput`. The command line applies no bandwidth limit to the test.
+
+`--speed-service cloudflare|apple|off` *(next version)* picks the service `--scope internet` measures against; it is accepted only with that scope, and it defaults to `cloudflare`. The step downloads 10 MiB and uploads 1 MiB of generated data, gives each direction 45 seconds, and sends nothing about any session, login or host. A direction that is refused or too slow reads `unavailable`, which leaves the exit code at 0.
+
+The app’s own setting is not read here — the command line reads no settings file at all — so switching the test off in the app does not switch it off for this command. Pass `--speed-service off` when you want the command to contact nobody.
 
 *(next version)* For a session behind a jump host, the rows start with the jump host (`jump.resolve`, `jump.tcp`, `jump.icmp`, `jump.dial`, `jump.trace`) and then reach the target through it (`target.tcpViaJump`, `target.resolveOnJump`, `target.icmpFromJump`, `target.dialViaJump`, `target.traceFromJump`). The jump host's secret comes only from what the app saved for it; `--password-command` and `MACSCP_PASSWORD` apply to the target only. See [Sessions behind a jump host](/macscp/guide/diagnostics/#sessions-behind-a-jump-host).
 
@@ -116,8 +122,9 @@ One JSON object per step, then one summary object:
 | `hops` | step | The route trace: a list of `{hop, address, rtt, outcome}`. |
 | `names` | step | *(next version)* The name lookup: a list of `{address, name, check}`. |
 | `throughput` | step | *(next version)* The throughput test: a list of `{direction, bytes, duration, rate, limit}`, all strings. |
+| `internet` | step | *(next version)* The internet speed test: a list of `{direction, bytes, duration, rate}`, all strings. |
 | `completion` | summary | `complete`, `running` or `cancelled`. |
-| `endpoint` | summary | `{host, port}` of the target, or `null`. |
+| `endpoint` | summary | `{host, port}` of the target, or `null`. *(next version)* `null` for `--scope internet`, which measures no server and names none. |
 | `jump` | summary | *(next version)* `{host, port}` of the jump host, or `null`. |
 | `steps` | summary | Every step object again. |
 

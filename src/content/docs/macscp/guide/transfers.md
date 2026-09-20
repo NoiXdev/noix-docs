@@ -56,6 +56,7 @@ The queue keeps the transfers after a connection is lost, and macSCP offers the 
 | **Always show full paths** | off | Shows the source and destination path in every queue row. |
 | **Bandwidth limit upload/download** | 0 (unlimited) | Per-direction limits in KB/s. |
 | **Throughput test → Test file size** *(next version)* | 8 MiB | 1 to 256 MiB — the size of the file the [throughput test](/macscp/guide/diagnostics/#the-throughput-test) sends. |
+| **Internet speed test → Speed test service** *(next version)* | Cloudflare | Cloudflare, Apple or Off — which service the [internet speed test](/macscp/guide/diagnostics/#the-internet-speed-test) measures against. Off contacts nobody. |
 | **Checksums → Checksum algorithm** | SHA-256 | SHA-256, or SHA-1 and MD5 for comparison only. |
 
 ## Keep-alive
