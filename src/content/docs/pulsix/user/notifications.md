@@ -129,6 +129,30 @@ finished deliveries.
 
 For which addresses Pulsix contacts at all, see [Security → Outgoing notifications](/pulsix/admin/security/#outgoing-notifications).
 
+## Schedule notifications
+
+Each schedule decides which channels hear about its runs, in the *Notifications*
+part of the schedule's panel: a row per channel, a column per event.
+
+| Event | When |
+|---|---|
+| **on failure** | a run failed, errored or was cancelled — or the schedule could not start its run at all |
+| **on change** | at least one host reported a change |
+| **on success** | a run succeeded |
+| **skipped / missed** | the schedule skipped a run (a run was still active, or a maintenance window) or missed it (Pulsix was down) |
+
+A run that belongs to several events — it failed *and* changed hosts — sends **one**
+message per channel, listing every event it matched. A run that spans several zones
+is still one run: its message is sent once, when the last zone has finished, with the
+counts of all zones together.
+
+Messages carry the schedule and template names, the result, the host counts
+(targeted, ok, changed, failed), the duration and a link to the run — never run
+output, variables or secrets. *Run now* runs are reported like scheduled ones.
+
+Operators (and above) edit a schedule's notifications; everyone who can see the
+schedule sees them.
+
 ## Who may do what
 
 **Operators** see the channels and their delivery logs, and pick channels for their

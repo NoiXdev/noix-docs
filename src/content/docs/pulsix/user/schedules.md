@@ -87,6 +87,8 @@ run had overrides.
 Each schedule keeps a history of its most recent decisions — fired, skipped (overlap
 or maintenance), missed or failed, and why — up to the newest 500 entries.
 
+A schedule can also tell people about its runs — see [Notifications](/pulsix/user/notifications/#schedule-notifications).
+
 ## Who may do what
 
 Anyone who can see the organization's job templates can also see its schedules. An

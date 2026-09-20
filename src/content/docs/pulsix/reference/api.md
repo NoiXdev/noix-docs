@@ -56,6 +56,12 @@ triggering a template manually.
 
 Secret override values never come back in a response; they read as `{"$secret": "set"}`.
 
+A schedule's notifications are a sub-resource: `GET` and `PUT`
+`/schedules/{id}/notifications` read and replace
+`{rules: [{on: "failure" | "change" | "success" | "skipped", channels: [ids]}]}`.
+The response names each channel (`{id, name, kind}`). Reading needs the right to see
+schedules, replacing them the right to edit schedules.
+
 ## Notification channels
 
 Channels live under `/api/v1/orgs/{slug}/notification-channels`. Operators can read
