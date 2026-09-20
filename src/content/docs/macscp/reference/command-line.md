@@ -81,7 +81,7 @@ The file commands (`ls`, `get`, `put`, `rm`, `mkdir`) do not connect through a j
 
 | `--scope` | Runs |
 |---|---|
-| `complete` (default) | Every step except `throughput` and `internet`. |
+| `complete` (default) | Every step except `throughput`, and except `internet` *(next version)*. |
 | `ping` | The name lookup, the connection attempt and the echo. |
 | `trace` | The name lookup and the route to the server. |
 | `dial` | The name lookup and the app's own login. |

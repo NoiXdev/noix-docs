@@ -45,13 +45,13 @@ A change applies to the next shell that opens. A connection that was never saved
 
 | Theme | Looks like |
 |---|---|
-| **macSCP** | The dark blue-green console macSCP has always had. The default — nothing changes until you pick something else. |
-| **Midnight** | Near-black with plain grey text. |
-| **Paper** | Light: a warm white background with dark text, for a bright room or a screenshot. |
+| **macSCP (dark)** | The dark blue-green console macSCP has always had. The default — nothing changes until you pick something else. |
+| **Midnight (dark)** | Near-black with plain grey text. |
+| **Paper (light)** | Light: a warm white background with dark text, for a bright room or a screenshot. |
 
 ### Bringing your own colours
 
-If you already have a colour scheme you like, export it from iTerm2 — its colour presets save to a file ending in `.itermcolors` — and choose **Import iTerm2 Colors…**. macSCP reads the colours out of the file and keeps those — not the file, so moving or deleting it afterwards changes nothing. The imported scheme is applied straight away; it also joins the list under the file's name, so you can switch back to it after trying a preset, and **Remove Import** takes it out again.
+If you already have a colour scheme you like, export it from iTerm2 — its colour presets save to a file ending in `.itermcolors` — and choose **Import iTerm2 Colors…**. macSCP reads the colours out of the file and keeps those — not the file, so moving or deleting it afterwards changes nothing. The imported scheme is applied straight away; it also joins the list under the file's name — or under **Imported theme** when the file's name yields nothing usable — so you can switch back to it after trying a preset, and **Remove Import** takes it out again.
 
 macSCP uses the colour values as they stand, so a scheme that was saved in a wide-gamut colour space can look very slightly different here than in the app it came from. Greys and black-and-white are identical; the small difference is in the mid-strength colours.
 
