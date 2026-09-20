@@ -82,6 +82,11 @@ the URL as scheme and host and header names only; leaving them out of a `PUT` ke
 the stored values. Creating an e-mail channel on an instance without outgoing mail
 answers `409`.
 
+`GET` and `PUT` `/api/v1/orgs/{slug}/notification-digest` read and replace the weekly
+digest: `{enabled, weekday: "mon" … "sun", time: "HH:MM", timezone, channels: [ids]}`.
+The response adds each channel's name and `next_run_at`. An enabled digest needs at
+least one channel. Operators can read it; admins change it.
+
 ## Maintenance windows
 
 Windows live under `/api/v1/orgs/{slug}/maintenance-windows`. Everyone can read

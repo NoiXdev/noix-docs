@@ -153,6 +153,18 @@ output, variables or secrets. *Run now* runs are reported like scheduled ones.
 Operators (and above) edit a schedule's notifications; everyone who can see the
 schedule sees them.
 
+## Weekly digest
+
+The weekly digest summarizes the organization's schedules once a week: for every
+schedule, how many runs it started, how many failed (including occurrences that
+could not start) and how many were skipped or missed, plus the five slowest runs of
+the past seven days with links. Set it up at the bottom of *Settings →
+Notifications*: the day, the time and time zone, and the channels it goes to.
+
+If Pulsix was down at the digest's time, it sends the digest when it is back, as
+long as that is within a day; a digest more than a day late is skipped, and the next
+one follows on schedule. Admins change the digest; operators see it.
+
 ## Who may do what
 
 **Operators** see the channels and their delivery logs, and pick channels for their
