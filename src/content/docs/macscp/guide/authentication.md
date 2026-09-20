@@ -84,7 +84,7 @@ One passphrase therefore lives in one place, and a passphrase saved for a jump h
 
 *(next version)* A passphrase you type into a jump host's passphrase field is kept — it used to be discarded without a word whenever the key had a passphrase of its own. It is used when the key has none. While the key has one, the key's passphrase wins, and macSCP offers no way to change a passphrase that was saved with a key: you would have to import or generate the key again.
 
-Leaving the field as macSCP filled it in saves no second copy of the key's passphrase, and changing a jump host's key clears the field along with it, so a passphrase belonging to one key is never saved for another.
+*(next version)* Leaving the field as macSCP filled it in saves no second copy of the key's passphrase, and changing a jump host's key clears a passphrase macSCP filled in rather than carrying it to the new key. A passphrase you typed yourself is yours: it stays in the field across a key change, and is then saved for the key the jump host names. Clear it yourself if that is not what you want.
 
 ## SSH agent
 
