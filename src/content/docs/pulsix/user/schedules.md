@@ -89,6 +89,22 @@ or maintenance), missed or failed, and why — up to the newest 500 entries.
 
 A schedule can also tell people about its runs — see [Notifications](/pulsix/user/notifications/#schedule-notifications).
 
+## Calendar
+
+Below the list of schedules, the calendar shows what ran and what will run:
+
+- **Week** — seven days in three-hour rows, the way a wall planner shows them. A
+  schedule that fires several times in one block appears once with a count.
+- **Month** — six weeks at a glance, up to three schedules per day.
+- **List** — every occurrence and maintenance window in order.
+
+Upcoming runs are grey. Past runs are coloured by their result: green for succeeded,
+red for failed or not started, yellow for skipped, missed or cancelled, cyan while
+still running. Maintenance windows are violet bars. Click a past run to open it, or
+an upcoming one to open its schedule. A schedule that fires very often (every
+minute, say) is shown only in part, and the calendar says so. Times are shown in
+your browser's time zone.
+
 ## Who may do what
 
 Anyone who can see the organization's job templates can also see its schedules. An

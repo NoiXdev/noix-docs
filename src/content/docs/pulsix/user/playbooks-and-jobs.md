@@ -48,7 +48,8 @@ Template variables of type *secret* are stored encrypted and shown only as *set*
 leaving such a field unchanged when you edit the template keeps the stored value.
 
 Runs are kept for the configured [retention](/pulsix/admin/configuration/retention/)
-period and searchable under *Jobs*.
+period and listed under *Runs*, where you can filter them by status, kind and what
+started them — by hand, a schedule (and which one), a webhook or Pulsix itself.
 
 ## Ad-hoc commands
 

@@ -62,6 +62,18 @@ A schedule's notifications are a sub-resource: `GET` and `PUT`
 The response names each channel (`{id, name, kind}`). Reading needs the right to see
 schedules, replacing them the right to edit schedules.
 
+`GET /api/v1/orgs/{slug}/calendar?from=…&to=…` (RFC 3339 times, at most six weeks
+apart) returns `{entries, maintenance, truncated}`. Each entry is one occurrence of a
+schedule: `state` is `planned` for one still ahead, otherwise the recorded outcome
+(`triggered`, `skipped_overlap`, `skipped_maintenance`, `missed`, `failed`); a
+triggered one carries `job_id` (its run) and `job_status`. `maintenance` lists every
+window's stretches in the range. `truncated` is true when a very frequent schedule's
+occurrences were cut.
+
+The runs list `GET /api/v1/orgs/{slug}/jobs` also filters by `trigger` (`manual`,
+`schedule`, `webhook`, `system`) and by `trigger_ref`, the id of the schedule or
+webhook trigger that started the runs.
+
 ## Notification channels
 
 Channels live under `/api/v1/orgs/{slug}/notification-channels`. Operators can read
