@@ -114,6 +114,8 @@ The list is fixed: there is no field to type an address into, so nothing an impo
 
 **When it does not finish.** Each direction is given 45 seconds. A service that refuses, or a line too slow to finish a direction in that time, reads **not available** with the reason — never **failed**, because a busy speed test service is not a finding about your server. The test stops at the first direction that did not finish, so a broken line costs one wait, not two.
 
+**If the service tries to send the request somewhere else.** A speed test service that answers with a redirect to another server is refused, and nothing — including the uploaded data — is sent there. The row reads **not available** and the details name both addresses. A redirect that stays on the service’s own address is followed as usual.
+
 ## The report
 
 A diagnosis ends with its sheet or its tab, and a cancelled report says it was cancelled. Copy the report as **plain text or Markdown**. A report names no credentials: no password, no key, no session secret reaches the text. *(next version)* A changed host key is reported as "host key MISMATCH for …: the presented key differs from the recorded one" — the host's name, without the fingerprints — in the report and in the diagnostic log.
@@ -123,5 +125,5 @@ A diagnosis ends with its sheet or its tab, and a cancelled report says it was c
 For bug reports, macSCP can write a **diagnostic log**: choose the level in **Settings → General**, and the app writes it off the caller's path — listings, connects, SFTP requests and transfers included. The settings show the folder and a way to find it.
 
 :::tip
-The CLI can run the same measurement from a terminal: `macscp-cli diagnose <session>`, narrowed with `--scope ping|trace|dial|contributions`, or `--scope throughput` *(next version)*. `--scope internet` *(next version)* takes no session at all. See [Command line](/macscp/reference/command-line/#diagnose).
+The CLI can run the same measurement from a terminal: `macscp-cli diagnose <session>`, narrowed with `--scope ping|trace|dial|contributions`, or `--scope throughput` *(next version)*. `--scope internet` *(next version)* takes no session at all, and needs `--speed-service` to name the service — the command line does not read the setting above. See [Command line](/macscp/reference/command-line/#diagnose).
 :::

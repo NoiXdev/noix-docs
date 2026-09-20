@@ -58,7 +58,7 @@ Paste it into your shell's startup file (`~/.zshrc`, `~/.bashrc`, or `~/.config/
 | `rm <session>:<path> [--recursive]` | Delete a remote file, or a whole directory with `--recursive`. |
 | `mkdir <session>:<path>` | Create a remote directory. |
 | `diagnose <session> [--scope <s>] [--payload-mib <n>]` | Measure the path to a saved session's server, step by step. See [Diagnose](#diagnose). |
-| `diagnose --scope internet [--speed-service <s>]` | *(next version)* Measure this Mac’s internet line against a speed test service. Takes no session and no `--host`. |
+| `diagnose --scope internet --speed-service <s>` | *(next version)* Measure this Mac’s internet line against a speed test service. Takes no session and no `--host`. |
 | `diagnose --host <host> [--port <n>] [--kind <k>]` | The same measurement for a machine no session was saved for. |
 | `tunnels list/add/edit/rm [--session <s>]` | List, create, edit, or remove tunnel profiles over the app's store. |
 | `tunnels start <profile> --session <s>` | Hold a forwarding open in the foreground, the way `ssh -L` does. See [tunnels start output](#tunnels-start-output). |
@@ -91,9 +91,9 @@ The file commands (`ls`, `get`, `put`, `rm`, `mkdir`) do not connect through a j
 
 `--payload-mib <n>` *(next version)* sets the throughput test file's size, 1 to 256 MiB (default 8); it is accepted only with `--scope throughput`. The command line applies no bandwidth limit to the test.
 
-`--speed-service cloudflare|apple|off` *(next version)* picks the service `--scope internet` measures against; it is accepted only with that scope, and it defaults to `cloudflare`. The step downloads 10 MiB and uploads 1 MiB of generated data, gives each direction 45 seconds, and sends nothing about any session, login or host. A direction that is refused or too slow reads `unavailable`, which leaves the exit code at 0.
+`--speed-service cloudflare|apple|off` *(next version)* picks the service `--scope internet` measures against. It is **required** with that scope and refused with any other: the command line reads no settings file, so the service you chose in the app does not reach it, and the command asks you to name the service rather than picking one for you. `--speed-service off` contacts nobody.
 
-The app’s own setting is not read here — the command line reads no settings file at all — so switching the test off in the app does not switch it off for this command. Pass `--speed-service off` when you want the command to contact nobody.
+The step downloads 10 MiB and uploads 1 MiB of generated data, gives each direction 45 seconds, and sends nothing about any session, login or host. A direction that is refused, too slow, or answered with a redirect to another server reads `unavailable`, which leaves the exit code at 0.
 
 *(next version)* For a session behind a jump host, the rows start with the jump host (`jump.resolve`, `jump.tcp`, `jump.icmp`, `jump.dial`, `jump.trace`) and then reach the target through it (`target.tcpViaJump`, `target.resolveOnJump`, `target.icmpFromJump`, `target.dialViaJump`, `target.traceFromJump`). The jump host's secret comes only from what the app saved for it; `--password-command` and `MACSCP_PASSWORD` apply to the target only. See [Sessions behind a jump host](/macscp/guide/diagnostics/#sessions-behind-a-jump-host).
 
