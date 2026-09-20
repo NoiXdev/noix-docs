@@ -67,8 +67,9 @@ apart) returns `{entries, maintenance, truncated}`. Each entry is one occurrence
 schedule: `state` is `planned` for one still ahead, otherwise the recorded outcome
 (`triggered`, `skipped_overlap`, `skipped_maintenance`, `missed`, `failed`); a
 triggered one carries `job_id` (its run) and `job_status`. `maintenance` lists every
-window's stretches in the range. `truncated` is true when a very frequent schedule's
-occurrences were cut.
+window's stretches in the range. `truncated` is true when the answer is incomplete —
+because a very frequent schedule's occurrences were cut, or a very frequent
+maintenance window's stretches were.
 
 The runs list `GET /api/v1/orgs/{slug}/jobs` also filters by `trigger` (`manual`,
 `schedule`, `webhook`, `system`) and by `trigger_ref`, the id of the schedule or
