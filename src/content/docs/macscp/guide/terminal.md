@@ -51,7 +51,9 @@ A change applies to the next shell that opens. A connection that was never saved
 
 ### Bringing your own colours
 
-If you already have a colour scheme you like, export it from iTerm2 — its colour presets save to a file ending in `.itermcolors` — and choose **Import iTerm2 Colors…**. macSCP reads the colours out of the file and keeps those — not the file, so moving or deleting it afterwards changes nothing. The imported theme then appears in the list under the file's name, and **Remove Import** takes it out again.
+If you already have a colour scheme you like, export it from iTerm2 — its colour presets save to a file ending in `.itermcolors` — and choose **Import iTerm2 Colors…**. macSCP reads the colours out of the file and keeps those — not the file, so moving or deleting it afterwards changes nothing. The imported scheme is applied straight away; it also joins the list under the file's name, so you can switch back to it after trying a preset, and **Remove Import** takes it out again.
+
+macSCP uses the colour values as they stand, so a scheme that was saved in a wide-gamut colour space can look very slightly different here than in the app it came from. Greys and black-and-white are identical; the small difference is in the mid-strength colours.
 
 One import is kept at a time: importing a second file replaces the first.
 
