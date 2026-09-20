@@ -100,7 +100,7 @@ It downloads 10 MiB from the chosen service and then uploads 1 MiB to it, and re
 | **Time** | How long that direction took. |
 | **Rate** | Bytes over time. Reported, never judged. |
 
-**What is sent.** Generated data and nothing else. No server name, no user name, no password, no folder, no cookie — nothing about the connection the panel was opened from travels to the service, and the report does not name your server either. The row itself says which service was used and what each request was, so you can check it.
+**What is sent.** Generated data and nothing else. No server name, no user name, no password, no folder, no cookie, and not your language either — nothing about the connection the panel was opened from, and nothing about you, travels to the service, and the report does not name your server. The row itself says which service was used and what each request was, so you can check it.
 
 **Choosing the service.** **Settings → Transfers → Internet speed test → Speed test service**:
 
