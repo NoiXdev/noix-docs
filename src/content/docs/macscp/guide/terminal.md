@@ -1,6 +1,6 @@
 ---
 title: Terminal and snippets
-description: The integrated terminal, mouse settings, the terminal type, external terminals, and saving command sequences as snippets.
+description: The integrated terminal, mouse settings, the terminal type, colour themes, external terminals, and saving command sequences as snippets.
 sidebar:
   order: 6
 ---
@@ -38,6 +38,26 @@ The right-click normally opens the snippet menu. While **Paste on right-click** 
 | The session editor's **Terminal type** row | **Use the global setting (…)**, or one of the three types for this session only. Offered for SSH sessions that are saved. |
 
 A change applies to the next shell that opens. A connection that was never saved uses the global setting.
+
+## Colours
+
+*(next version)* A theme sets the terminal's background, its text, the cursor and the sixteen colours programs on the server ask for by number. Choose one under **Settings → Terminal → Colors**; the strip of swatches under the sample line shows those sixteen. The choice applies to every terminal at once, and takes effect straight away.
+
+| Theme | Looks like |
+|---|---|
+| **macSCP** | The dark blue-green console macSCP has always had. The default — nothing changes until you pick something else. |
+| **Midnight** | Near-black with plain grey text. |
+| **Paper** | Light: a warm white background with dark text, for a bright room or a screenshot. |
+
+### Bringing your own colours
+
+If you already have a colour scheme you like, export it from iTerm2 — its colour presets save to a file ending in `.itermcolors` — and choose **Import iTerm2 Colors…**. macSCP reads the colours out of the file and keeps those — not the file, so moving or deleting it afterwards changes nothing. The imported theme then appears in the list under the file's name, and **Remove Import** takes it out again.
+
+One import is kept at a time: importing a second file replaces the first.
+
+:::note
+A file macSCP cannot read as a colour scheme is refused, and nothing changes. Only the colour components are read — a file cannot set anything else about the terminal, or about macSCP.
+:::
 
 ## Snippets
 
