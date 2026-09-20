@@ -40,8 +40,11 @@ alert resolves.
 ## Channels
 
 E-mail, generic webhook (any HTTP endpoint with a body template), Telegram, Slack,
-Mattermost, ntfy, Pushover, SMS via Twilio and PagerDuty. Channels are configured
-under *Settings → Channels* with a *Send test* button.
+Mattermost, ntfy, Pushover, SMS via Twilio and PagerDuty. E-mail and webhook channels
+exist today under *Settings → Notifications*, with a *Send test* button, and already
+carry schedule notifications and the weekly digest (see
+[Notifications](/pulsix/user/notifications/)); the other kinds and alert routing
+arrive with alerting.
 
 ## Maintenance windows
 
@@ -54,3 +57,8 @@ the status pages you select.
 :::note[Availability]
 Alerting ships with v0.4.
 :::
+
+Maintenance windows on a host, an inventory group or the organization exist today
+(see [Maintenance windows](/pulsix/user/maintenance-windows/)) and already steer
+schedules; monitoring-group windows, alert silencing and public windows arrive with
+alerting and status pages.

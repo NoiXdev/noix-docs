@@ -63,8 +63,25 @@ testing, and playbook runs):
 - The Workers entry in the sidebar is shown only to owners and admins, who can open
   the page.
 
-Notifications for schedules, maintenance windows and a calendar of scheduled runs
-are next.
+- Notification channels: e-mail through the instance's outgoing mail, and webhooks
+  with your own headers, an optional body template and an optional signature, each
+  with *Send test* and a delivery log. Messages are retried for about three hours
+  and never contain run output, variables or secrets; the manager's own host, link-
+  local and cloud metadata addresses are never contacted unless an administrator
+  allows them.
+- Schedule notifications: tell channels when a scheduled run fails, changes hosts,
+  succeeds, or is skipped or missed — one message per run and channel, however many
+  rules name the channel.
+- A weekly digest of every schedule's runs, failures, skips and slowest runs.
+- Maintenance windows for a host, an inventory group or the whole organization, once
+  or on a recurring timetable. Schedules can skip their run during a window, or leave
+  the hosts in maintenance out.
+- A calendar of scheduled runs and maintenance windows on the Schedules page, by
+  week, month or as a list.
+- The runs list filters by what started a run and by schedule; the activity feed
+  filters by schedules, webhook triggers, workers, channels and maintenance windows.
+- Fixed: the schedules page said *Run now* applies a schedule's guards; it applies
+  its overrides only.
 
 Pulsix is in development. Planned milestones:
 
