@@ -72,6 +72,7 @@ as a chat tool. It is plain text with placeholders drawn from this list:
 | `decision.due_at` | a skipped or failed occurrence | when it was due |
 | `digest.from`, `digest.to`, `digest.timezone` | the weekly digest | the digest's period, its bounds and time zone |
 | `digest.period` | the weekly digest | the same period, formatted for reading (e.g. "15 Sep – 21 Sep 2026") |
+| `digest.schedules_note` | the weekly digest | "+N schedules without activity" when the organization has more schedules than a digest lists, otherwise empty |
 
 A bare placeholder such as `{{ schedule.name }}` inserts the value escaped for use
 inside a JSON string — in a body that is not itself JSON, quotes and line breaks in
@@ -160,6 +161,10 @@ schedule, how many runs it started, how many failed (including occurrences that
 could not start) and how many were skipped or missed, plus the five slowest runs of
 the past seven days with links. Set it up at the bottom of *Settings →
 Notifications*: the day, the time and time zone, and the channels it goes to.
+
+In very large organizations the digest lists the 200 most relevant schedules —
+those with runs in the week first, most runs first — and the message ends with
+a note of how many others had no activity.
 
 If Pulsix was down at the digest's time, it sends the digest when it is back, as
 long as that is within a day; a digest more than a day late is skipped, and the next
