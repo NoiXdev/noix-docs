@@ -4,10 +4,104 @@ import starlight from '@astrojs/starlight';
 import starlightLinksValidator from 'starlight-links-validator';
 import starlightSidebarTopics from 'starlight-sidebar-topics';
 
+/**
+ * One entry per product. Each `link` is the page the product switcher opens,
+ * i.e. that product's first page.
+ */
+const topics = [
+  {
+    label: 'Inventorix',
+    link: '/inventorix/admin/introduction/',
+    items: [
+      {
+        label: 'admin',
+        items: [
+          { slug: 'inventorix/admin/introduction' },
+          { label: 'installation', items: [{ autogenerate: { directory: 'inventorix/admin/installation' } }] },
+          { label: 'configuration', items: [{ autogenerate: { directory: 'inventorix/admin/configuration' } }] },
+          { slug: 'inventorix/admin/operations' },
+          { slug: 'inventorix/admin/security' },
+        ],
+      },
+      { label: 'user', items: [{ autogenerate: { directory: 'inventorix/user' } }] },
+      { label: 'reference', items: [{ autogenerate: { directory: 'inventorix/reference' } }] },
+    ],
+  },
+  {
+    label: 'Marketix',
+    link: '/marketix/admin/introduction/',
+    items: [
+      {
+        label: 'admin',
+        items: [
+          { slug: 'marketix/admin/introduction' },
+          { label: 'installation', items: [{ autogenerate: { directory: 'marketix/admin/installation' } }] },
+          { label: 'configuration', items: [{ autogenerate: { directory: 'marketix/admin/configuration' } }] },
+          { slug: 'marketix/admin/user-and-project-management' },
+          { slug: 'marketix/admin/operations' },
+          { slug: 'marketix/admin/security' },
+        ],
+      },
+      { label: 'user', items: [{ autogenerate: { directory: 'marketix/user' } }] },
+      { label: 'reference', items: [{ autogenerate: { directory: 'marketix/reference' } }] },
+    ],
+  },
+  {
+    label: 'macSCP',
+    link: '/macscp/getting-started/introduction/',
+    items: [
+      { label: 'getting-started', items: [{ autogenerate: { directory: 'macscp/getting-started' } }] },
+      { label: 'guide', items: [{ autogenerate: { directory: 'macscp/guide' } }] },
+      { label: 'reference', items: [{ autogenerate: { directory: 'macscp/reference' } }] },
+    ],
+  },
+  {
+    label: 'S3Manager',
+    link: '/s3manager/getting-started/introduction/',
+    items: [
+      { label: 'getting-started', items: [{ autogenerate: { directory: 's3manager/getting-started' } }] },
+      { label: 'guide', items: [{ autogenerate: { directory: 's3manager/guide' } }] },
+      { label: 'reference', items: [{ autogenerate: { directory: 's3manager/reference' } }] },
+    ],
+  },
+  {
+    label: 'dotfix',
+    link: '/dotfix/getting-started/introduction/',
+    items: [
+      { label: 'getting-started', items: [{ autogenerate: { directory: 'dotfix/getting-started' } }] },
+      { label: 'guide', items: [{ autogenerate: { directory: 'dotfix/guide' } }] },
+      { label: 'reference', items: [{ autogenerate: { directory: 'dotfix/reference' } }] },
+    ],
+  },
+  {
+    label: 'NFC Keyboard Emulator',
+    link: '/nfc-keyboard-emulator/getting-started/introduction/',
+    items: [
+      { label: 'getting-started', items: [{ autogenerate: { directory: 'nfc-keyboard-emulator/getting-started' } }] },
+      { label: 'guide', items: [{ autogenerate: { directory: 'nfc-keyboard-emulator/guide' } }] },
+      { label: 'reference', items: [{ autogenerate: { directory: 'nfc-keyboard-emulator/reference' } }] },
+    ],
+  },
+];
+
+/**
+ * A bare product path — /dotfix, /s3manager — has no page of its own, so it
+ * answered 404. Anyone who shortens a URL, or follows one from a README,
+ * landed on an error instead of the documentation they asked for.
+ *
+ * Derived from the topics rather than written out, so adding a product
+ * cannot leave its root broken.
+ */
+const productRoot = (link) => `/${link.split('/').filter(Boolean)[0]}`;
+const redirects = Object.fromEntries(
+  topics.map((topic) => [productRoot(topic.link), topic.link]),
+);
+
 // https://astro.build/config
 export default defineConfig({
   site: 'https://docs.noix.dev',
   output: 'static',
+  redirects,
   trailingSlash: 'ignore',
   integrations: [
     starlight({
@@ -38,81 +132,7 @@ export default defineConfig({
       // Marketix. A topic switcher at the top of the sidebar moves between them.
       plugins: [
         starlightSidebarTopics(
-          [
-            {
-              label: 'Inventorix',
-              link: '/inventorix/admin/introduction/',
-              items: [
-                {
-                  label: 'admin',
-                  items: [
-                    { slug: 'inventorix/admin/introduction' },
-                    { label: 'installation', items: [{ autogenerate: { directory: 'inventorix/admin/installation' } }] },
-                    { label: 'configuration', items: [{ autogenerate: { directory: 'inventorix/admin/configuration' } }] },
-                    { slug: 'inventorix/admin/operations' },
-                    { slug: 'inventorix/admin/security' },
-                  ],
-                },
-                { label: 'user', items: [{ autogenerate: { directory: 'inventorix/user' } }] },
-                { label: 'reference', items: [{ autogenerate: { directory: 'inventorix/reference' } }] },
-              ],
-            },
-            {
-              label: 'Marketix',
-              link: '/marketix/admin/introduction/',
-              items: [
-                {
-                  label: 'admin',
-                  items: [
-                    { slug: 'marketix/admin/introduction' },
-                    { label: 'installation', items: [{ autogenerate: { directory: 'marketix/admin/installation' } }] },
-                    { label: 'configuration', items: [{ autogenerate: { directory: 'marketix/admin/configuration' } }] },
-                    { slug: 'marketix/admin/user-and-project-management' },
-                    { slug: 'marketix/admin/operations' },
-                    { slug: 'marketix/admin/security' },
-                  ],
-                },
-                { label: 'user', items: [{ autogenerate: { directory: 'marketix/user' } }] },
-                { label: 'reference', items: [{ autogenerate: { directory: 'marketix/reference' } }] },
-              ],
-            },
-            {
-              label: 'macSCP',
-              link: '/macscp/getting-started/introduction/',
-              items: [
-                { label: 'getting-started', items: [{ autogenerate: { directory: 'macscp/getting-started' } }] },
-                { label: 'guide', items: [{ autogenerate: { directory: 'macscp/guide' } }] },
-                { label: 'reference', items: [{ autogenerate: { directory: 'macscp/reference' } }] },
-              ],
-            },
-            {
-              label: 'S3Manager',
-              link: '/s3manager/getting-started/introduction/',
-              items: [
-                { label: 'getting-started', items: [{ autogenerate: { directory: 's3manager/getting-started' } }] },
-                { label: 'guide', items: [{ autogenerate: { directory: 's3manager/guide' } }] },
-                { label: 'reference', items: [{ autogenerate: { directory: 's3manager/reference' } }] },
-              ],
-            },
-            {
-              label: 'dotfix',
-              link: '/dotfix/getting-started/introduction/',
-              items: [
-                { label: 'getting-started', items: [{ autogenerate: { directory: 'dotfix/getting-started' } }] },
-                { label: 'guide', items: [{ autogenerate: { directory: 'dotfix/guide' } }] },
-                { label: 'reference', items: [{ autogenerate: { directory: 'dotfix/reference' } }] },
-              ],
-            },
-            {
-              label: 'NFC Keyboard Emulator',
-              link: '/nfc-keyboard-emulator/getting-started/introduction/',
-              items: [
-                { label: 'getting-started', items: [{ autogenerate: { directory: 'nfc-keyboard-emulator/getting-started' } }] },
-                { label: 'guide', items: [{ autogenerate: { directory: 'nfc-keyboard-emulator/guide' } }] },
-                { label: 'reference', items: [{ autogenerate: { directory: 'nfc-keyboard-emulator/reference' } }] },
-              ],
-            },
-          ],
+          topics,
           {
             // The splash landing page (index.mdx) is not part of any product
             // topic; exclude it so it isn't forced under a topic sidebar.

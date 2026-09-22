@@ -16,45 +16,76 @@ dotfix ships as two pieces: the `dotfix` command-line tool and an optional menub
 | **Git** | Required. Your configuration is an ordinary Git repository. |
 | **GitHub CLI** (`gh`) | Optional. Only used to offer creating the remote repository for you during setup. |
 
-## Build from source
+## From the release page
 
-Until the first signed release is published, building from source is the way to install dotfix. You need a [Rust toolchain](https://rustup.rs/).
+While dotfix is in beta this is the way to install it. Betas are deliberately
+not published to Homebrew: `brew upgrade` has no notion of a pre-release, so
+anything in the tap is what every user gets.
+
+Find the current version on the [releases page](https://github.com/NoiXdev/dotfix/releases/latest)
+and set it once:
 
 ```bash
-git clone https://github.com/NoiXdev/dotfix.git
-cd dotfix
-cargo install --path crates/cli
+VERSION=1.0.0-beta.1
 ```
 
-This puts `dotfix` in `~/.cargo/bin`. Confirm it is on your `PATH`:
+### The command-line tool
 
 ```bash
+base="https://github.com/NoiXdev/dotfix/releases/download/v$VERSION"
+curl -fsSLO "$base/dotfix-v$VERSION-macos-universal.tar.gz"
+curl -fsSLO "$base/checksum.txt"
+shasum -a 256 -c checksum.txt
+
+tar -xzf "dotfix-v$VERSION-macos-universal.tar.gz"
+sudo mv dotfix /usr/local/bin/
 dotfix --version
 ```
 
-:::note
-The background check runs through a LaunchAgent, which does not inherit your interactive shell's `PATH`. dotfix records the `PATH` it was installed with, and `dotfix doctor` checks that the agent can still find everything it needs.
+:::caution
+Download it with `curl`, not through a browser. The binary carries only an
+ad-hoc signature, and macOS quarantines anything a browser downloads —
+Gatekeeper then refuses to run it. If you already have a quarantined copy,
+clear the flag with `xattr -d com.apple.quarantine dotfix`.
 :::
 
-## The menubar app
+### The menubar app
 
-The app is optional. Build and install it from the same checkout:
+Open `dotfix_<version>_universal.dmg` from the same release and drag dotfix
+into Applications. The app is signed with a Developer ID and notarized, so it
+opens without a warning.
+
+Run it from `/Applications` — it registers itself as a login item only from
+there, so a copy left in a build directory cannot claim your login item and
+then disappear on the next clean build.
+
+## With Homebrew
+
+From 1.0.0 onwards:
 
 ```bash
-cd app
-CI=true npm run tauri build
-cp -R ../target/release/bundle/macos/dotfix.app /Applications/
+brew tap NoiXdev/tap
+brew install dotfix
 ```
 
-:::caution
-`CI=true` is not optional here. Without it the packaging step runs an AppleScript to arrange the disk image's Finder window, which needs Automation permission and fails in a plain terminal session.
-:::
+The tap carries final releases only, so this will not offer you a beta.
 
-Run the app from `/Applications` — it registers itself as a login item only from there, so a copy left in a build directory cannot claim your login item and then disappear on the next clean build.
+## Build from source
+
+If you would rather compile it yourself, see
+[Build from source](/dotfix/reference/build-from-source/). The LaunchAgent
+note below applies either way.
+
+:::note
+The background check runs through a LaunchAgent, which does not inherit your
+interactive shell's `PATH`. dotfix records the `PATH` it was installed with,
+and `dotfix doctor` checks that the agent can still find everything it needs.
+:::
 
 ## Updating
 
-Pull and reinstall:
+From a release, download the new tarball and replace the binary the same way.
+With Homebrew, `brew upgrade dotfix`. From source:
 
 ```bash
 git pull
