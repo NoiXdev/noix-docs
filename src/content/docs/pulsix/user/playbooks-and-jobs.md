@@ -16,6 +16,19 @@ sidebar:
   own cache path, so a re-sync finds the already-installed roles. Besides the manual
   *Sync* button, a repository's *Triggers* action sets up a webhook that syncs it on
   every push from your Git host — see [Webhook triggers](/pulsix/user/webhook-triggers/).
+
+### Git server key pins
+
+A repository's Git server is pinned automatically: the first successful sync records
+the key the server presented, and from then on every fetch demands exactly that key.
+A server whose key **changes** refuses every fetch before anything is transferred —
+the sync fails with an error naming the repository and the fingerprint the server now
+presents. The repository read then shows *pin state: full* with the fingerprint, and
+**Unpin key** on the repository dialog clears the pin; the next successful sync pins
+whatever the server then presents (trust on first use). Changing a repository's URL
+clears the pin too — the pin belongs to the server the URL names. Repositories pulled
+over HTTPS have no server key to pin.
+
 - **Editor**: small ad-hoc playbooks can be written directly in the browser. They are
   versioned inside Pulsix and suit one-off tasks; anything substantial belongs in a
   repository.
