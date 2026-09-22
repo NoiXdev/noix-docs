@@ -101,3 +101,28 @@ Which jump host a managed host actually uses is resolved in this order:
 
 The resolved route — and the chain of jump hosts it passes through — is shown on the
 host's own SSH access card. See [Hosts](/pulsix/user/hosts/#ssh-access-and-jump-hosts).
+
+### Jump host key pins
+
+A connection test that runs through a jump host reports what that jump host's SSH
+server presented: its fingerprint shows up in the test result and on the jump hosts
+page (Settings → Jump hosts). Like a host key, the jump host's key is trusted on first
+use until you pin it — **Pin** stores exactly the fingerprint a test observed.
+
+A pinned jump host is verified on every connection through it:
+
+- A run, ad-hoc command, bootstrap or key rotation that dials the jump host demands the
+  pinned key before connecting.
+- A **changed** key (the server presents a different one than the pin) fails every
+  connection through the jump host. Run a connection test for a host routed through it
+  to see the change, pin the newly observed key, and run another connection test —
+  once a test confirms the new key, the block lifts. Re-pinning alone does not unblock
+  the jump host, the same rule a changed host key follows.
+- A pin that holds only a fingerprint (no full key yet — one made before full jump
+  host keys were kept) is marked **pin needs confirmation**; the next confirming
+  connection test completes it automatically, the same way the daily re-test completes
+  host pins.
+
+**Unpin** removes the pin; the jump host's key goes back to trust on first use until
+the next connection test is pinned. The newest observation stays visible on the jump
+host's row even without a pin.
