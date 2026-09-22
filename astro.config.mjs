@@ -92,6 +92,7 @@ const topics = [
  * Derived from the topics rather than written out, so adding a product
  * cannot leave its root broken.
  */
+/** @param {string} link */
 const productRoot = (link) => `/${link.split('/').filter(Boolean)[0]}`;
 const redirects = Object.fromEntries(
   topics.map((topic) => [productRoot(topic.link), topic.link]),
