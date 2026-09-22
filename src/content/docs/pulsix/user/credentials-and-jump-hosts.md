@@ -67,10 +67,14 @@ sealed jobs; it never rests in the clear anywhere else.
 A credential can have only one rotation at a time: *Rotate key* is refused while a
 rotation of it is still running, removals included.
 
-The old key is removed from the hosts and jump hosts that use the credential when the
-rotation has been verified. A host you detach from the credential while a rotation is
-running keeps the old key; if you rotate because a key was exposed, remove it from
-such hosts yourself.
+The old key is removed from exactly the hosts and jump hosts the rotation covered
+when it started — Pulsix takes that list at the start and keeps it. A host you
+detach from the credential while a rotation is running is still cleaned up: the old
+key sits in its authorized_keys and must go, even though it no longer logs in with
+the credential. (A host you delete outright while the rotation is running is skipped —
+there is nothing left to clean.) Rotations started before this behaviour keep the
+previous rule: they remove the old key from the hosts that use the credential when
+the rotation finishes.
 
 A credential that nothing references yet re-keys immediately — no jobs.
 
