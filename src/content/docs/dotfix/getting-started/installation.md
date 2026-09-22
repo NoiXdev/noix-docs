@@ -16,17 +16,27 @@ dotfix ships as two pieces: the `dotfix` command-line tool and an optional menub
 | **Git** | Required. Your configuration is an ordinary Git repository. |
 | **GitHub CLI** (`gh`) | Optional. Only used to offer creating the remote repository for you during setup. |
 
-## From the release page
+## With Homebrew
 
-While dotfix is in beta this is the way to install it. Betas are deliberately
-not published to Homebrew: `brew upgrade` has no notion of a pre-release, so
-anything in the tap is what every user gets.
-
-Find the current version on the [releases page](https://github.com/NoiXdev/dotfix/releases/latest)
-and set it once:
+The usual way:
 
 ```bash
-VERSION=1.0.0-beta.1
+brew tap NoiXdev/tap
+brew install dotfix
+```
+
+`brew upgrade dotfix` from then on. The tap carries final releases only, so
+this will never hand you a pre-release — which is also why a beta has to come
+from the release page below.
+
+## From the release page
+
+For a pre-release, or when you would rather not use Homebrew. Find the
+version you want on the
+[releases page](https://github.com/NoiXdev/dotfix/releases) and set it once:
+
+```bash
+VERSION=1.0.0
 ```
 
 ### The command-line tool
@@ -46,7 +56,8 @@ dotfix --version
 Download it with `curl`, not through a browser. The binary carries only an
 ad-hoc signature, and macOS quarantines anything a browser downloads —
 Gatekeeper then refuses to run it. If you already have a quarantined copy,
-clear the flag with `xattr -d com.apple.quarantine dotfix`.
+clear the flag with `xattr -d com.apple.quarantine dotfix`. Installing through
+Homebrew avoids this entirely.
 :::
 
 ### The menubar app
@@ -58,17 +69,6 @@ opens without a warning.
 Run it from `/Applications` — it registers itself as a login item only from
 there, so a copy left in a build directory cannot claim your login item and
 then disappear on the next clean build.
-
-## With Homebrew
-
-From 1.0.0 onwards:
-
-```bash
-brew tap NoiXdev/tap
-brew install dotfix
-```
-
-The tap carries final releases only, so this will not offer you a beta.
 
 ## Build from source
 
@@ -84,8 +84,9 @@ and `dotfix doctor` checks that the agent can still find everything it needs.
 
 ## Updating
 
-From a release, download the new tarball and replace the binary the same way.
-With Homebrew, `brew upgrade dotfix`. From source:
+`brew upgrade dotfix`, or download the new tarball and replace the binary the
+same way. `dotfix about` says whether a newer release exists — it asks only
+when you run it, never on a timer. From source:
 
 ```bash
 git pull
