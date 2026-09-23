@@ -1,6 +1,6 @@
 ---
 title: NoiX Documentation
-description: Centralized documentation for NoiX products — Inventorix, Marketix, macSCP, S3Manager, NFC Keyboard Emulator, and dotfix.
+description: Centralized documentation for NoiX products — Inventorix, Marketix, macSCP, S3Manager, NFC Keyboard Emulator, dotfix, and Printy.
 template: splash
 hero:
   tagline: Documentation for every NoiX product, in one place.
@@ -27,6 +27,10 @@ hero:
       variant: minimal
     - text: dotfix
       link: /dotfix/getting-started/introduction/
+      icon: right-arrow
+      variant: minimal
+    - text: Printy
+      link: /printy/getting-started/introduction/
       icon: right-arrow
       variant: minimal
 ---
@@ -83,5 +87,13 @@ import { Card, CardGrid } from '@astrojs/starlight/components';
     [Getting Started](/dotfix/getting-started/introduction/) ·
     [User Guide](/dotfix/guide/sets/) ·
     [Reference](/dotfix/reference/cli-commands/)
+  </Card>
+  <Card title="Printy" icon="document">
+    Watches folders and prints what lands in them — a scan, an export, a label —
+    with per-folder printer and settings. Windows and macOS.
+
+    [Getting Started](/printy/getting-started/introduction/) ·
+    [User Guide](/printy/guide/watched-folders/) ·
+    [Reference](/printy/reference/platform-differences/)
   </Card>
 </CardGrid>
