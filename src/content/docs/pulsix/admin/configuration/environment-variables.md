@@ -20,8 +20,9 @@ sidebar:
 | `PULSIX_EMBEDDED_WORKER` | no | `0` | Run a built-in worker inside the manager for the `default` zone. Only for trusted single-tenant setups: its playbooks run next to the master key and database credentials. Connection tests only in the standard image. Requires `PULSIX_GRPC_LISTEN` |
 | `PULSIX_JOB_MAX_ATTEMPTS` | no | `3` | How often a job is handed to a worker before it fails, when its worker keeps disappearing without reporting a result |
 | `PULSIX_RETEST_INTERVAL` | no | `1h` | How often the daily connection re-test scheduler checks for hosts due a test (the 24-hour cadence itself does not change) |
-| `PULSIX_SCHEDULE_TICK` | no | `15s` | How often schedules are checked. The minimum is `5s` |
-| `PULSIX_TRUSTED_PROXIES` | no | — (Docker Compose: the bundled proxy's address) | Comma-separated list of the reverse proxies' addresses or networks. Only for requests from these is the forwarded client address believed. It is used for webhook allowlists, rate limits and the activity log. **Behind a reverse proxy, set it** — otherwise every caller looks like the proxy and webhook allowlists never match. Leave it empty when Pulsix is reached directly |
+ | `PULSIX_SCHEDULE_TICK` | no | `15s` | How often schedules are checked. The minimum is `5s` |
+| `PULSIX_AUTH_RATE_LIMIT` | no | `20` | How often one client address may fail to sign in per minute on each of the public sign-in endpoints (password login, second-factor verify, passkey login, invite acceptance), before further attempts from that address are answered with "too many attempts" for the rest of the minute. Successful sign-ins are never counted, so normal use never trips this. `0` switches the limit off — a value meant for test setups, not production |
+ | `PULSIX_TRUSTED_PROXIES` | no | — (Docker Compose: the bundled proxy's address) | Comma-separated list of the reverse proxies' addresses or networks. Only for requests from these is the forwarded client address believed. It is used for webhook allowlists, rate limits and the activity log. **Behind a reverse proxy, set it** — otherwise every caller looks like the proxy and webhook allowlists never match. Leave it empty when Pulsix is reached directly |
 | `PULSIX_NOTIFY_ALLOW_CIDRS` | no | — | Comma-separated addresses or networks that notification webhooks may reach although they are normally refused: the manager's own loopback addresses (`127.0.0.0/8`, `::1`), link-local and cloud metadata addresses. Private networks such as `10.0.0.0/8` or `192.168.0.0/16` need no entry — they are reachable by default. Leave it empty unless a webhook receiver runs on the manager's own loopback interface |
 
 Mail settings are stored in the instance settings (set during first setup or under
@@ -29,7 +30,8 @@ Mail settings are stored in the instance settings (set during first setup or und
 changed without a restart.
 
 `PULSIX_TRUSTED_PROXIES` also decides which address a new worker's own enrollment
-request is rate-limited by. List only the actual reverse proxies in front of
+request and the public sign-in endpoints' rate limits are counted by. List only
+the actual reverse proxies in front of
 Pulsix, as narrowly as you can (a single address is better than a whole network).
 If every worker container reaches the manager through one shared internal gateway
 address, and you list that address as trusted, workers end up sharing a single
