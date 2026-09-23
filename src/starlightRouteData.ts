@@ -14,6 +14,7 @@ const PRODUCTS: Record<string, string> = {
   s3manager: 'S3Manager',
   'nfc-keyboard-emulator': 'NFC Keyboard Emulator',
   dotfix: 'dotfix',
+  printy: 'Printy',
 };
 
 const SITE_TITLE = 'NoiX Docs';

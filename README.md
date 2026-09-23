@@ -1,7 +1,8 @@
 # NoiX Docs
 
 Centralized documentation for NoiX products — **Inventorix**, **Marketix**,
-**S3Manager**, and **NFC Keyboard Emulator** — built with
+**macSCP**, **S3Manager**, **NFC Keyboard Emulator**, **dotfix**, and
+**Printy** — built with
 [Astro Starlight](https://starlight.astro.build/) and served at
 [docs.noix.dev](https://docs.noix.dev).
 
@@ -24,8 +25,11 @@ src/content/docs/
 ├── index.mdx                 # documentation hub
 ├── inventorix/               # admin/ · user/ · reference/
 ├── marketix/                 # admin/ · user/ · reference/
+├── macscp/                   # getting-started/ · guide/ · reference/
 ├── s3manager/                # getting-started/ · guide/ · reference/
-└── nfc-keyboard-emulator/    # getting-started/ · guide/ · reference/
+├── nfc-keyboard-emulator/    # getting-started/ · guide/ · reference/
+├── dotfix/                   # getting-started/ · guide/ · reference/
+└── printy/                   # getting-started/ · guide/ · reference/
 ```
 
 Add a new product by creating `src/content/docs/<product>/`, adding a matching
