@@ -60,6 +60,8 @@ When a forwarding fails, the state names the cause, for example:
 | Authentication failed / The key's passphrase is wrong / No SSH agent answered | The login did not succeed. |
 | Could not connect to the server | The SSH connection itself could not be made. |
 
+*(next version)* When the local port is refused for a reason this list does not name, the state shows the system's own wording with its short name in parentheses — for example "Invalid argument (EINVAL)" — rather than an internal code, so the cause can be looked up and quoted in a bug report.
+
 ### Failed connections while the tunnel is up
 
 *(next version)* A forwarding stays up when a single connection through it fails — the target refuses it, for example. The state then reads **Active · 2 connections failed**, and the tooltip adds **Last failure:** with the cause of the most recent one. The count starts again at zero with the next connection that opens, and after every reconnect. A SOCKS5 client that gives up on its own, or connections lost because the SSH connection itself dropped, are not counted.
