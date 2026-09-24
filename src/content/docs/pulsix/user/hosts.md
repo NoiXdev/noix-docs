@@ -25,11 +25,11 @@ from the host page.
 
 ### Installing the agent
 
-Copy the one-line command for the host's operating system and run it as an
-administrator. It downloads the agent, writes its configuration, requests a
-certificate with the single-use token and starts the service. The wizard shows live
-progress: connected, certificate issued, facts received, default checks applied,
-first metrics. Tokens expire after 24 hours.
+Copy the one-line command and run it as an administrator on the host. It downloads
+the agent from your own installation, verifies the download, requests a certificate
+with the enrolment token and starts the service; the host starts reporting within
+seconds. See [Agents](/pulsix/user/agents/) for the whole flow, the options and how
+to end an agent again.
 
 Hosts without an agent can still be monitored with remote checks (ping, TCP, HTTP,
 TLS expiry, DNS, SNMP) performed by the zone's worker.

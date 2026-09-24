@@ -26,6 +26,7 @@ second factor before anything else.
 2. Choose what Pulsix should do with the host: **Monitored** installs an agent and/or
    runs remote checks, **Managed** registers SSH access for playbooks. Both can be
    enabled independently.
-3. Follow the on-screen install command for the agent, or enter SSH details.
+3. Follow the on-screen install command for the agent (see
+   [Agents](/pulsix/user/agents/)), or enter SSH details.
 
 See [Hosts](/pulsix/user/hosts/) for details.
