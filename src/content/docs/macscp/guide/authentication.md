@@ -103,7 +103,7 @@ Both actions apply only to keys the key manager itself holds. A key elsewhere on
 
 ### Jump hosts
 
-*(next version)* A jump host that logs in with a key the key manager stores uses that key's saved passphrase, in preference to any passphrase saved for the jump host itself. The jump host's own saved passphrase is used only when the key has none — because it is not one of the key manager's keys, because it is not passphrase-protected, because no passphrase was saved with it, or because the list of managed keys could not be read at all — on a jump host that last case falls back to the jump host's own passphrase silently, where the connection's own key says so in words.
+*(next version)* A jump host that logs in with a key the key manager stores uses that key's saved passphrase, in preference to any passphrase saved for the jump host itself. The jump host's own saved passphrase is used only when the key has none — because it is not one of the key manager's keys, because it is not passphrase-protected, because no passphrase was saved with it, or because the list of managed keys could not be read at all — on a jump host that last case falls back to the jump host's own passphrase without a word while connecting, where the connection's own key says so in words. **Check connection** does name it for the jump host: see [Sessions behind a jump host](/macscp/guide/diagnostics/#sessions-behind-a-jump-host).
 
 One passphrase therefore lives in one place, and a passphrase saved for a jump host before the key was replaced can no longer keep that jump host from connecting.
 

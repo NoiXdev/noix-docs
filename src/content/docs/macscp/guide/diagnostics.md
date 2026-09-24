@@ -67,6 +67,8 @@ The steps that run on the jump host use its own tools — `getent`, `ping`, and 
 
 The jump host's saved login is used only to log in to the jump host, and the target's only for the target. When no login is saved for the jump host, the steps that need one say so: "No credential is saved for the jump host."
 
+When the jump host logs in with a key held by the key manager and that key's saved passphrase could not be looked up — because the list of managed keys could not be read — those steps say that instead: "The jump host's key passphrase could not be looked up…". Nothing is saved for you to find in that case, so the two are worth telling apart: the first asks you to save a credential, the second to check the file.
+
 ## The throughput test
 
 *(next version)* **Throughput** is a separate choice in the list of what to run. **Everything** does not include it, because it writes to your server.

@@ -36,6 +36,8 @@ A tab whose server stops answering shows **Connection lost**. *(next version)* T
 
 *(next version)* macSCP could not read its list of managed keys, so it could not look up a key's saved passphrase. Enter the passphrase by hand to connect, and check the file in `~/Library/Application Support/macSCP/`.
 
+For a jump host's key there is no field to type into while connecting, and the connection falls back to whatever is saved for the jump host itself. **Check connection** names the cause on the jump host's rows.
+
 ## The server did not start SFTP
 
 *(next version)* The SSH login worked, but the server offers no SFTP — common on jump boxes and locked-down hosts. The attempt ends after the connect timeout, and **Details…** says "This server did not start SFTP. It may not offer SFTP at all." Port forwarding does not need SFTP and still works on such a server; the CLI exits with code 14.
