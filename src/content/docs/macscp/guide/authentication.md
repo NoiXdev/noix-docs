@@ -85,13 +85,17 @@ If macSCP's list of managed keys (`managed_keys.json`) cannot be read, the conne
 | **Correct the stored passphrase…** | You know the passphrase that opens the key, but macSCP asks for it every time, or was saved with the wrong one. | Only what macSCP remembers. The key file is not changed. |
 | **Change the key's passphrase…** | You want the key itself protected by a different passphrase — for example because the old one was shared, or because the key has none yet. | The key file is rewritten, and macSCP's saved passphrase follows it. |
 
-**Correct the stored passphrase…** takes one field. macSCP tries the passphrase against the key before saving it: a passphrase that does not open the key is refused — "That passphrase doesn't open this key. Nothing was saved." — so a guess can never overwrite a passphrase that was right. Nothing on disk changes either way. The action is greyed out for a key that has no passphrase, because there is nothing to remember.
+**Correct the stored passphrase…** takes one field. macSCP tries the passphrase against the key before saving it: a passphrase that does not open the key is refused — "That passphrase doesn't open this key. Nothing was saved." — so a guess can never overwrite a passphrase that was right. Nothing on disk changes either way. The action is greyed out for a key that has no passphrase, because there is nothing to remember; and if it turns out that the key file is not protected at all, it refuses rather than saving something that would never be used.
 
 **Change the key's passphrase…** asks for the current passphrase, the new one, and the new one again. The current passphrase is checked first, so a typo is reported as a typo and the key file is left alone. A key that has no passphrase yet can be given one: leave the current passphrase empty. An empty *new* passphrase is not accepted — this action protects a key, it does not unprotect one.
 
 :::caution
 Changing a key's passphrase rewrites the key file, and it cannot be undone. Afterwards only the new passphrase opens that key — including anywhere else you have copied it, and for anyone else you have given it to.
 :::
+
+Before it rewrites anything, macSCP copies the key file aside, and puts the copy back if the rewrite is cancelled, stopped, or fails. Cancelling — with the button, with Escape, or by closing the window — therefore leaves the key exactly as it was. The copy is deleted as soon as the rewrite succeeds.
+
+If a rewrite is stopped or goes wrong, macSCP says so and asks you to check: "The key tool took too long and was stopped. Check that the current passphrase still opens this key before trying again." That wording is deliberate. Putting the copy back is the one step macSCP cannot promise — a disk that refuses to rename it will defeat it — so it tells you to look rather than telling you nothing happened. If you ever find neither passphrase opening a key, look in macSCP's key folder for a file whose name begins with `.macscp-rollback-`: that is the copy, and it is the key as it was before.
 
 If the key file is rewritten but macSCP cannot finish saving the new passphrase, it says so: "The key file now uses the new passphrase — from now on only that opens it. macSCP couldn't finish saving it, so it may be asked for on the next connection." The new passphrase is the real one from that moment; type it at the next connection, or use **Correct the stored passphrase…** to save it again.
 
