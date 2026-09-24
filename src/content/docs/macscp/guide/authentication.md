@@ -76,13 +76,34 @@ A key the key manager stores keeps its passphrase in the Keychain. *(next versio
 
 If macSCP's list of managed keys (`managed_keys.json`) cannot be read, the connection says so — "The SSH key is encrypted, and its saved passphrase could not be looked up…" — rather than reporting a missing passphrase. Enter the passphrase by hand, or check the file.
 
+### Correcting or changing a key's passphrase
+
+*(next version)* The key manager's context menu — right-click a key in **Sessions → SSH Keys…** — offers two actions for a key's passphrase. They do different things, and which one you want depends on whether the key file itself is right:
+
+| Action | Use it when | What it touches |
+|---|---|---|
+| **Correct the stored passphrase…** | You know the passphrase that opens the key, but macSCP asks for it every time, or was saved with the wrong one. | Only what macSCP remembers. The key file is not changed. |
+| **Change the key's passphrase…** | You want the key itself protected by a different passphrase — for example because the old one was shared, or because the key has none yet. | The key file is rewritten, and macSCP's saved passphrase follows it. |
+
+**Correct the stored passphrase…** takes one field. macSCP tries the passphrase against the key before saving it: a passphrase that does not open the key is refused — "That passphrase doesn't open this key. Nothing was saved." — so a guess can never overwrite a passphrase that was right. Nothing on disk changes either way. The action is greyed out for a key that has no passphrase, because there is nothing to remember.
+
+**Change the key's passphrase…** asks for the current passphrase, the new one, and the new one again. The current passphrase is checked first, so a typo is reported as a typo and the key file is left alone. A key that has no passphrase yet can be given one: leave the current passphrase empty. An empty *new* passphrase is not accepted — this action protects a key, it does not unprotect one.
+
+:::caution
+Changing a key's passphrase rewrites the key file, and it cannot be undone. Afterwards only the new passphrase opens that key — including anywhere else you have copied it, and for anyone else you have given it to.
+:::
+
+If the key file is rewritten but macSCP cannot finish saving the new passphrase, it says so: "The key file now uses the new passphrase — from now on only that opens it. macSCP couldn't finish saving it, so it may be asked for on the next connection." The new passphrase is the real one from that moment; type it at the next connection, or use **Correct the stored passphrase…** to save it again.
+
+Both actions apply only to keys the key manager itself holds. A key elsewhere on disk is changed with `ssh-keygen -p -f '<your key file>'` in a terminal.
+
 ### Jump hosts
 
 *(next version)* A jump host that logs in with a key the key manager stores uses that key's saved passphrase, in preference to any passphrase saved for the jump host itself. The jump host's own saved passphrase is used only when the key has none — because it is not one of the key manager's keys, because it is not passphrase-protected, because no passphrase was saved with it, or because the list of managed keys could not be read at all — on a jump host that last case falls back to the jump host's own passphrase silently, where the connection's own key says so in words.
 
 One passphrase therefore lives in one place, and a passphrase saved for a jump host before the key was replaced can no longer keep that jump host from connecting.
 
-*(next version)* A passphrase you type into a jump host's passphrase field is kept — it used to be discarded without a word whenever the key had a passphrase of its own. It is used when the key has none. While the key has one, the key's passphrase wins, and macSCP offers no way to change a passphrase that was saved with a key: you would have to import or generate the key again.
+*(next version)* A passphrase you type into a jump host's passphrase field is kept — it used to be discarded without a word whenever the key had a passphrase of its own. It is used when the key has none. While the key has one, the key's passphrase wins; to change what macSCP has saved for the key itself, use one of the two actions in [Correcting or changing a key's passphrase](#correcting-or-changing-a-keys-passphrase).
 
 *(next version)* Leaving the field as macSCP filled it in saves no second copy of the key's passphrase, and changing a jump host's key clears a passphrase macSCP filled in rather than carrying it to the new key. A passphrase you typed yourself is yours: it stays in the field across a key change, and is then saved for the key the jump host names. Clear it yourself if that is not what you want.
 
