@@ -64,7 +64,7 @@ This is a hard stop by design — a changed host key is exactly what a man-in-th
 
 Open the transfer row: its tooltip or right-click menu shows the full source and destination path (a setting shows them permanently in every row). Cancel the row or the whole queue and reconnect — the queue keeps the remaining transfers after a connection loss and resumes when the tab reconnects.
 
-*(next version)* An S3 download that fails with "S3 did not answer with the byte range asked for, so the download was not resumed" came from a server that sent the whole file, or the wrong part, when macSCP asked for the rest. The partial file is left as it was; start the download again from the beginning.
+*(next version)* An S3 download whose row names "S3 did not answer with the byte range asked for, so the download was not resumed" as its technical detail came from a server that sent the whole file, or the wrong part, when macSCP asked for the rest. The partial file is left as it was; start the download again from the beginning.
 
 ## The CLI cannot find `~/.local/bin`
 
