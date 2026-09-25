@@ -164,6 +164,8 @@ The CLI reads the very same keychain items the app writes, and macOS asks your p
 
 That standing permission is tied to the CLI's code signature, so it holds for the signed copy shipped inside the app bundle; a `macscp-cli` you rebuilt yourself is a different signature and has to be confirmed again. For a machine that must never prompt, use `--password-command` or an environment variable instead and skip the keychain entirely.
 
+*(next version)* **One run can need more than one item.** A session that logs in with a key the app's key manager stores has two places its passphrase could sit — the session's own entry and the key's — and the CLI asks for the second only when the first holds nothing. Each entry is its own permission: answering for one grants nothing for the other. So what you grant depends on what the run actually read. If the session's own entry answered, the key's entry was never touched, and nothing was granted for it; should that first entry later stop answering — you cleared the passphrase field and saved, or the app moved the passphrase onto the key itself — the next run reaches a second entry for the first time and asks again. `diagnose` on a session behind a jump host can reach further still: the bastion's login has entries of its own. Run the command by hand once after any such change, with someone there to answer, before leaving it to a schedule.
+
 ## Host keys
 
 The same first-connect trust-on-first-use rule as the app applies:
