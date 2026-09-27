@@ -44,11 +44,11 @@ If the connection fails, the tab stays open and offers the way forward — edit 
 
 *(next version)* A failure you need to read — a rejected key, a missing passphrase — appears in a **Connection failed** alert on the connection form, with **Diagnose…** and **OK**. It stays until you dismiss it, even when you select another session in the sidebar; after that, the session's overview returns. Error messages never show a user name or password that was typed into a server address.
 
-*(next version)* A server that does not start SFTP no longer leaves the tab waiting: the attempt ends when the second stage's connect timeout runs out, and **Details…** says "This server did not start SFTP. It may not offer SFTP at all."
+*(next version)* A server that does not start SFTP no longer leaves the tab waiting: the attempt ends when the wait for the file session times out, and **Details…** says "This server did not start SFTP. It may not offer SFTP at all."
 
 ### How long a connect waits
 
-*(next version)* **Settings → SSH → Connect Timeout** bounds each stage of a connection separately: first waiting for the server to answer, then waiting for it to open the file session. Both stages use the same number of seconds, so a connection that fails can take up to about twice that long before the tab gives up. Through a jump host, reaching the server from the jump host is not covered by this setting — that step runs through a fixed timeout instead.
+*(next version)* **Settings → SSH → Connect Timeout** bounds two stages of a connection separately: waiting for the server to answer, and waiting for it to open the file session. The number applies to each of them, and between them sits a fixed waiting period this setting does not cover — so a connection that fails takes noticeably longer than the seconds you set before the tab gives up. Through a jump host, reaching the server from the jump host is not covered either.
 
 ## Confirm the host key on first connect
 
