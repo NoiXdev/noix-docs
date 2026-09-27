@@ -34,6 +34,29 @@ Choose **Diagnose…**:
 
 Run **everything at once** or **just one step**. Rows appear as steps finish, and the running line names the step in flight; the route trace renders as a table.
 
+## What a row says
+
+Each row ends with one word, and the word says who the row is about:
+
+| Row reads | Means |
+|---|---|
+| **OK** | The step did what it set out to do. |
+| **Failed** | The server, or the path to it, gave an answer that is a finding. The details say what. |
+| **Timed out** | The step ran and did not finish inside its time. |
+| **Not available** | This build cannot run the step. |
+| **Skipped** | There was nothing to run — an earlier step left this one with no host, no address or no connection. |
+| **Not started** *(next version)* | This Mac was too busy to start the step at all. |
+
+Only the first three say anything about your server. The last three are about your own side, and they are kept apart on purpose: a row that measured nothing must never read as a server that is broken.
+
+### "Not started"
+
+*(next version)* **This one is about your Mac, not about the server.** Each step is given a time to answer in, and that time starts when the step is set up. If the machine is busy enough — a long build, an export, a big import, a batch of your own work — the step can still be waiting its turn when its time is up. Nothing was sent anywhere, so the row says so instead of blaming the far end.
+
+Before this, such a row read **Timed out**, which is a sentence about the server. A report pasted into a bug report could accuse a server the app had never contacted.
+
+What to do: run the diagnosis again when the Mac has less to do. If the rows come back normally, there was nothing wrong with the connection. On the command line the same row reads `notStarted`, and it does not set a failure exit code.
+
 ## Address names
 
 *(next version)* The name lookup shows a table with one line per address it found:
@@ -114,7 +137,7 @@ It downloads 10 MiB from the chosen service and then uploads 1 MiB to it, and re
 
 The list is fixed: there is no field to type an address into, so nothing an imported file or a web page hands you can decide where this app sends a request.
 
-**When it does not finish.** Each direction is given 45 seconds. A service that refuses, or a line too slow to finish a direction in that time, reads **not available** with the reason — never **failed**, because a busy speed test service is not a finding about your server. The test stops at the first direction that did not finish, so a broken line costs one wait, not two.
+**When it does not finish.** Each direction is given 45 seconds. A service that refuses, or a line too slow to finish a direction in that time, reads **not available** with the reason — never **failed**, because a busy speed test service is not a finding about your server. *(next version)* A direction this Mac was too busy to start reads **not started** instead, for the reason above: nothing was sent, so the service is not what the row is about. The test stops at the first direction that did not finish, so a broken line costs one wait, not two.
 
 **If the service tries to send the request somewhere else.** A speed test service that answers with a redirect to another server is refused, and nothing — including the uploaded data — is sent there. The row reads **not available** and the details name both addresses. A redirect that stays on the service’s own address is followed as usual.
 

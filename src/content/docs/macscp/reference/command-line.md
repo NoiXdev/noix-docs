@@ -93,7 +93,7 @@ The file commands (`ls`, `get`, `put`, `rm`, `mkdir`) do not connect through a j
 
 `--speed-service cloudflare|apple|off` *(next version)* picks the service `--scope internet` measures against. It is **required** with that scope and refused with any other: the command line reads no settings file, so the service you chose in the app does not reach it, and the command asks you to name the service rather than picking one for you. `--speed-service off` contacts nobody.
 
-The step downloads 10 MiB and uploads 1 MiB of generated data, gives each direction 45 seconds, and sends nothing about any session, login or host. A direction that is refused, too slow, or answered with a redirect to another server reads `unavailable`, which leaves the exit code at 0.
+The step downloads 10 MiB and uploads 1 MiB of generated data, gives each direction 45 seconds, and sends nothing about any session, login or host. A direction that is refused, too slow, or answered with a redirect to another server reads `unavailable`, and one this Mac was too busy to start reads `notStarted` *(next version)*; both leave the exit code at 0.
 
 *(next version)* For a session behind a jump host, the rows start with the jump host (`jump.resolve`, `jump.tcp`, `jump.icmp`, `jump.dial`, `jump.trace`) and then reach the target through it (`target.tcpViaJump`, `target.resolveOnJump`, `target.icmpFromJump`, `target.dialViaJump`, `target.traceFromJump`). The jump host's secret comes only from what the app saved for it; `--password-command` and `MACSCP_PASSWORD` apply to the target only. See [Sessions behind a jump host](/macscp/guide/diagnostics/#sessions-behind-a-jump-host).
 
@@ -115,7 +115,7 @@ One JSON object per step, then one summary object:
 | Key | In | Meaning |
 |---|---|---|
 | `id` | step | The step's id, for example `resolve` or `jump.dial`. |
-| `outcome` | step | `ok`, `failed`, `timedOut`, `unavailable` or `skipped`. |
+| `outcome` | step | `ok`, `failed`, `timedOut`, `unavailable`, `skipped` or *(next version)* `notStarted`. Added, never renamed: a script that switches on the five it knows keeps reading exactly the steps it read before. |
 | `reason` | step | Why the step did not pass; left out for `ok` and `timedOut`. |
 | `durationMs` | step | The step's duration in milliseconds. |
 | `detail` | step | Free text, may be empty. |
@@ -188,5 +188,5 @@ Stable and meant to be scripted against:
 | 13 | Connection failed. Also: `tunnels start` ended in `failed`; *(next version)* the forwarding list or the list of managed keys could not be read. |
 | 14 | The remote path was not found, or access to it was denied. *(next version)* Also: the server did not start SFTP. |
 | 15 | The destination already exists and `--on-conflict fail` (the default) was in effect. |
-| 16 | `diagnose` finished, and at least one step failed or ran out of time. *(next version)* Also: a throughput test left with a second Ctrl-C. |
+| 16 | `diagnose` finished, and at least one step failed or ran out of time. A `skipped`, `unavailable` or *(next version)* `notStarted` step does not set it: those measured nothing, and the last of them says only that this Mac was too busy to start the step. *(next version)* Also: a throughput test left with a second Ctrl-C. |
 | 64 | The arguments themselves are wrong: an unknown flag, a missing argument, a value out of range. |
