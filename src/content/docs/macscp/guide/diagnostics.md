@@ -86,7 +86,11 @@ The table is information only: it never changes whether the step counts as passe
 | Target via the jump host: SSH connect | on this Mac, through the jump host — the same way a tab connects |
 | Target via the jump host: route | on the jump host |
 
+*(next version)* Before you press Run, the panel describes the check it is about to make — and for a session with a jump host it describes this one: the jump host first, then the target through it.
+
 The steps that run on the jump host use its own tools — `getent`, `ping`, and `traceroute` or `tracepath`. When the jump host lacks one, or allows forwarding but no commands, the row says so, for example "The jump host has no ping." When the jump host is not reached, every target step reads "Not measured: the jump host was not reached."
+
+*(next version)* A jump host that allows forwarding and nothing else refuses the command outright, and the row now names which one it refused — "the jump host refused to run ping and gave no reason of its own" — instead of the technical message the connection library produced, which named neither the tool nor the reason.
 
 The jump host's saved login is used only to log in to the jump host, and the target's only for the target. When no login is saved for the jump host, the steps that need one say so: "No credential is saved for the jump host."
 
