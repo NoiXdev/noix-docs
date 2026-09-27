@@ -34,9 +34,9 @@ A tab whose server stops answering shows **Connection lost**. *(next version)* T
 
 ## "managed_keys.json could not be read"
 
-*(next version)* macSCP could not read its list of managed keys, so it could not look up a key's saved passphrase. The message names the file it could not read: `~/Library/Application Support/macSCP/managed_keys.json`. Enter the passphrase by hand to connect, and check that file.
+*(next version)* macSCP could not read its list of managed keys, so it could not look up a key's saved passphrase. Every message about it names the file it could not read: `~/Library/Application Support/macSCP/managed_keys.json`. Enter the passphrase by hand to connect, and check that file.
 
-For a jump host's key there is no field to type into while connecting, and the connection falls back to whatever is saved for the jump host itself. **Check connection** names the cause on the jump host's rows.
+For a jump host's key there is no field to type into while connecting, and the connection falls back to whatever is saved for the jump host itself. **Check connection** names the cause on the jump host's rows, and names the same file there.
 
 ## The server did not start SFTP
 
