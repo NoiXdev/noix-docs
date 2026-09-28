@@ -10,7 +10,7 @@ host has two independent capabilities:
 
 | Capability | Meaning | Needs |
 |---|---|---|
-| **Managed** | Ansible playbooks can run against it | SSH access |
+| **Managed** | Pulsix can run playbooks and commands on it | SSH access |
 | **Monitored** | Checks run on or against it | An agent and/or remote checks |
 
 A Kubernetes node may be managed only; a network switch may be monitored by remote

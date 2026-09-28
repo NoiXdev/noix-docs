@@ -5,6 +5,16 @@ sidebar:
   order: 6
 ---
 
+:::caution[None of this exists yet]
+This page describes alerting as it is designed, in the present tense, so you can see
+where it is going. **Nothing on it is built.** Pulsix measures and shows readings
+today — see [Monitoring and checks](/pulsix/user/monitoring/) — and nothing evaluates
+them, so no alert ever opens and no message is ever sent about one. The notification
+*channels* below do exist, and are in use for
+[schedules](/pulsix/user/notifications/); what does not exist is anything that would
+raise an alert to route through them.
+:::
+
 ## Alerts
 
 An alert opens when an item stays in *warning* or *critical* for the duration its
@@ -55,7 +65,7 @@ the target are silenced and shown as *in maintenance*. A window is either
 the status pages you select.
 
 :::note[Availability]
-Alerting ships with v0.4.
+Alerting ships with v0.4, and needs the rules and states of the release before it.
 :::
 
 Maintenance windows on a host, an inventory group or the organization exist today
