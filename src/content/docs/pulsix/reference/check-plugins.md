@@ -20,7 +20,7 @@ state, no severity, no verdict.
 | `cpu` | the host | `cpu.load1`, `cpu.load5`, `cpu.load15`, `cpu.used_pct` | none |
 | `memory` | the host | `mem.used_pct`, `mem.available_bytes`, `swap.used_pct` | none |
 | `disk` | each mount | `disk.used_pct`, `disk.free_bytes`, `disk.inodes_used_pct` | **mounts** — a list of mount points, one per line. Empty means every real filesystem the host has mounted; temporary and virtual filesystems are left out |
-| `service` | each unit | `service.state`, one of `active`, `inactive`, `failed`, `activating`, or `unknown` when the host does not know the unit | **units** — the unit names to watch, one per line. Required |
+| `service` | each unit | `service.state`, one of `active`, `inactive`, `failed`, `activating`, or `unknown` — which covers both a unit the host does not know and one in any other state, a unit shutting down included | **units** — the unit names to watch, one per line. Required |
 
 Every check also has an **interval** (10 seconds to 24 hours) and can be switched off
 without being deleted.

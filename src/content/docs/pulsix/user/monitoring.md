@@ -26,7 +26,7 @@ Every new organization starts with four checks, applied to every monitored host:
 | `cpu` | Load average over 1, 5 and 15 minutes, and processor usage in percent | every minute |
 | `memory` | Memory used in percent, memory still available in bytes, swap used in percent | every minute |
 | `disk` | Per mount: space used in percent, free bytes, and inodes used in percent | every 5 minutes |
-| `service` | Per unit: whether it is `active`, `inactive`, `failed` or `activating` — and `unknown` for a unit the host does not know | every minute |
+| `service` | Per unit: whether it is `active`, `inactive`, `failed` or `activating`, and `unknown` for anything else — a unit the host does not know, and also one that is shutting down, which is reported as unknown rather than as a state of its own | every minute |
 
 The `service` check starts with a single unit, `sshd` — the one service every host
 Pulsix reaches over SSH must be running. Which services matter beyond that differs

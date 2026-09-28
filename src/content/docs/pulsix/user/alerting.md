@@ -7,12 +7,12 @@ sidebar:
 
 :::caution[None of this exists yet]
 This page describes alerting as it is designed, in the present tense, so you can see
-where it is going. **Nothing on it is built.** Pulsix measures and shows readings
+where it is going. **No part of alerting itself is built.** Pulsix measures and shows readings
 today — see [Monitoring and checks](/pulsix/user/monitoring/) — and nothing evaluates
-them, so no alert ever opens and no message is ever sent about one. The notification
-*channels* below do exist, and are in use for
-[schedules](/pulsix/user/notifications/); what does not exist is anything that would
-raise an alert to route through them.
+them, so no alert ever opens and no message is ever sent about one. Two of the nine
+channels below — **e-mail and webhook** — do exist and are in use for
+[schedules](/pulsix/user/notifications/); the other seven do not, and neither does
+anything that would raise an alert to route through any of them.
 :::
 
 ## Alerts
