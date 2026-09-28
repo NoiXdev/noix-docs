@@ -71,6 +71,8 @@ The file commands (`ls`, `get`, `put`, `rm`, `mkdir`) do not connect through a j
 
 *(next version)* `sessions` never prints a user name or password that was typed into an S3 or WebDAV address; error lines leave them out, too.
 
+*(next version)* Error lines stay in English — all command-line output does — but a named failure now prints one fixed sentence instead of an internal description, and it is the same sentence the diagnostic log records. A line you copy out of the terminal and a line you find in the log say the same thing, which makes them worth quoting together in a bug report.
+
 ### `sessions rm` and forwardings
 
 `sessions rm` also deletes the session's forwardings. On a terminal it asks `Delete session prod and 2 forwardings? [y/N]` first; `--yes` skips the question. *(next version)* When the forwarding list cannot be read, it says so instead of counting zero — `Delete session prod? Its forwardings could not be read and will be left in the forwarding list. [y/N]` — deletes the session, and warns that the list was not changed.

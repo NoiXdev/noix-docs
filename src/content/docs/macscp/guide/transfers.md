@@ -31,7 +31,8 @@ Drag between the panes, drag into the Finder, press **␣**, use the toolbar's *
 - **Cancel** a single transfer from its row, or **cancel all** at once — cancelAll leaves no orphaned shells or half-updated transfers behind.
 - *(next version)* A transfer you cancel on S3 or WebDAV reads **cancelled**, not "Connection lost".
 - *(next version)* A failed transfer shows a readable sentence, never an internal error dump, and never a user name or password that was typed into a server address.
-- *(next version)* That sentence is in the language macSCP is running in. A shorter diagnostic line can follow it, marked as a technical detail — that part stays in English, and it is what to quote when you report a problem.
+- *(next version)* That sentence is in the language macSCP is running in. For most failures it is now the whole message — one sentence, with nothing appended. The remaining ones still add a short line marked as a technical detail; that part stays in English, and it is what to quote when you report a problem.
+- *(next version)* Several of these messages are worded differently than in v1.5.0. A server that answers with a code macSCP has no reading for now says so the same way whatever kind of server it is, instead of three nearly identical sentences; a folder listing that could not be read no longer repeats the reader's own complaint after it; and a request the server sent on to another address, which macSCP declined to follow, ends in a plain sentence instead of a system message in whatever language the system wrote it in.
 
 ## Conflicts
 
@@ -41,9 +42,11 @@ When the destination already exists, macSCP asks what to do: **overwrite**, **sk
 
 The queue keeps the transfers after a connection is lost, and macSCP offers the way back — reconnect and the remaining transfers resume.
 
-*(next version)* An S3 download resumes from where it stopped only when the server sends exactly the part that was asked for. A server that ignores the request and sends the whole file, or starts at the wrong place, is refused: the row says the answer could not be used, with "S3 did not answer with the byte range asked for, so the download was not resumed" behind it as the technical detail, and the partial file is left as it was.
+*(next version)* The two messages quoted below are the English wording. macSCP shows them in the language it is running in, so what you see may read differently — quote the English when you report a problem.
 
-*(next version)* When a download from S3 or WebDAV picks up where it stopped, macSCP first checks that the file on the server is still the one the partial download came from. If it was replaced or changed in the meantime, the resume is refused rather than joining two different files together: the row says the answer could not be used, with "The file changed on the server since the interrupted download, so nothing was added to the partial file" behind it as the technical detail, and the partial file is left as it was. To get the new version, start the download again and choose **overwrite** when macSCP asks.
+*(next version)* An S3 download resumes from where it stopped only when the server sends exactly the part that was asked for. A server that ignores the request and sends the whole file, or starts at the wrong place, is refused: the row reads "S3 did not answer with the byte range asked for, so the download was not resumed" — the whole message, with nothing appended — and the partial file is left as it was.
+
+*(next version)* When a download from S3 or WebDAV picks up where it stopped, macSCP first checks that the file on the server is still the one the partial download came from. If it was replaced or changed in the meantime, the resume is refused rather than joining two different files together: the row reads "The file changed on the server since the interrupted download, so nothing was added to the partial file" — the whole message, with nothing appended — and the partial file is left as it was. To get the new version, start the download again and choose **overwrite** when macSCP asks.
 
 *(next version)* When you cancel an S3 upload that was sent in parts, macSCP asks the server to discard the parts in the background, for up to 30 seconds, so the cancel, a closed tab or a quit does not wait for it.
 

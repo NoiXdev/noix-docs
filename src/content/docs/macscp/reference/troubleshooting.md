@@ -64,7 +64,16 @@ This is a hard stop by design — a changed host key is exactly what a man-in-th
 
 Open the transfer row: its tooltip or right-click menu shows the full source and destination path (a setting shows them permanently in every row). Cancel the row or the whole queue and reconnect — the queue keeps the remaining transfers after a connection loss and resumes when the tab reconnects.
 
-*(next version)* An S3 download whose row names "S3 did not answer with the byte range asked for, so the download was not resumed" as its technical detail came from a server that sent the whole file, or the wrong part, when macSCP asked for the rest. The partial file is left as it was; start the download again from the beginning.
+*(next version)* An S3 download whose row reads "S3 did not answer with the byte range asked for, so the download was not resumed" came from a server that sent the whole file, or the wrong part, when macSCP asked for the rest. The partial file is left as it was; start the download again from the beginning. The quoted wording is the English one, and it is the whole message — not a technical note appended to one.
+
+## A failed transfer reads differently than it used to
+
+*(next version)* Most failed transfers now show one sentence in the language macSCP is running in, with no English line after it. In v1.5.0 the same failures showed a general sentence followed by an English phrase marked as a technical detail. Nothing about the failure changed — only how it is written.
+
+- The ending marked as a technical detail still appears for the failures that have no message of their own yet. When it does, quote it as it stands — it is in English.
+- Where a message has changed wording, the meaning is the same one. A handful of near-identical sentences were merged into one, and two of them no longer end in text that came from elsewhere.
+- The message above a folder listing that could not be opened is now a single sentence too, with no category in front of it.
+- `macscp-cli` still prints its errors in English. For a named failure it now prints one fixed sentence, the same one the diagnostic log records, so a line copied from the terminal and a line found in the log match.
 
 ## The CLI cannot find `~/.local/bin`
 
