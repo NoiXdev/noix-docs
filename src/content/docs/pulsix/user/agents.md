@@ -93,9 +93,17 @@ keeps trying to reconnect, without success — remove the service there as well
 (`systemctl disable --now pulsix-agent`) when the host is being retired. To
 bring the host back later, enrol it again with a new token.
 
-## What the agent does not do yet
+## What the agent measures
 
-The agent currently reports its heartbeat and the host's facts. Checks, their
-thresholds and the metric graphs are the next step and arrive with the
-monitoring release; see [Monitoring and checks](/pulsix/user/monitoring/) for
-what that will look like.
+Besides the heartbeat and the facts, an enrolled agent runs the host's
+[checks](/pulsix/user/monitoring/): processor, memory, disks and the services you
+name. It receives them from Pulsix when it connects, applies a change within seconds
+of you making it, and keeps measuring through a lost connection — up to 15 minutes of
+readings are sent once it reconnects.
+
+Nothing on the host is configured for this: which checks run, how often, and on which
+hosts is decided entirely in Pulsix.
+
+What the agent does **not** do yet: judge what it measures. There are no thresholds
+and no alerts, so a full disk shows as a number, not as a warning — that arrives with
+the alerting release.

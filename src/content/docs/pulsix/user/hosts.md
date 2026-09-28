@@ -31,8 +31,9 @@ with the enrolment token and starts the service; the host starts reporting withi
 seconds. See [Agents](/pulsix/user/agents/) for the whole flow, the options and how
 to end an agent again.
 
-Hosts without an agent can still be monitored with remote checks (ping, TCP, HTTP,
-TLS expiry, DNS, SNMP) performed by the zone's worker.
+Monitoring a host without an agent — ping, TCP, HTTP, TLS expiry, DNS, SNMP, checked
+from elsewhere rather than on the host — is planned and not built yet. Today a host is
+measured only if it runs an agent.
 
 ### SSH access and jump hosts
 
@@ -71,11 +72,17 @@ never stored, logged or shown anywhere.
 
 ## Host page
 
-- **Overview**: metric graphs, the check table with current values and thresholds,
-  facts (OS, CPU, memory, addresses, agent version), inventory groups with their
-  variables, and the names of local secrets the agent reports.
-- **Checks**, **Metrics**, **Variables**, **Groups**, **Jobs**, **Alerts**, **Agent**
-  tabs go deeper into each area. Tabs appear only for enabled capabilities.
+A host's page is a stack of cards, each for one area, and only the ones the host's
+capabilities call for:
+
+- **Agent** — whether an agent reports, since when, its version and certificate.
+- **Monitoring** — the checks that apply to this host, where each comes from, their
+  current readings, and a graph per numeric reading. See
+  [Monitoring and checks](/pulsix/user/monitoring/).
+- **Inventory** — the groups the host is in and the variables they give it.
+- **SSH access** and **Connection test** — for managed hosts: the login, the
+  credential, the jump-host route and the last test.
+- Facts and tags round it off.
 
 ## Tags
 

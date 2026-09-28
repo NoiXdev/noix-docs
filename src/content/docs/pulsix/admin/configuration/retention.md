@@ -7,6 +7,13 @@ sidebar:
 
 Retention is set per organization under *Settings → Retention*.
 
+:::note[What is in place today]
+Metric readings are kept **90 days** for the whole installation, and every graph is
+drawn from those readings directly. The per-organization settings and the coarser
+long-term tiers in the table below are the plan, not the current behaviour; job logs,
+alert history and audit events are unaffected by this and keep their own rules.
+:::
+
 | Data | Default | Range |
 |---|---|---|
 | Raw metric samples | 30 days | 7–90 days |
@@ -23,5 +30,5 @@ Expired data is removed by a nightly job. Reducing retention frees space at the 
 run; increasing it only affects data collected from then on.
 
 :::note[Availability]
-Metric retention ships with v0.3.
+Per-organization retention and the aggregate tiers ship with a later v0.3 release.
 :::

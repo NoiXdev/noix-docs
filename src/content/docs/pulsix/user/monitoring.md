@@ -1,140 +1,200 @@
 ---
 title: Monitoring and checks
-description: Checks, the rule engine, discovery, monitoring groups and graphs.
+description: What Pulsix measures on a host, how to change it, and how to read the values and graphs.
 sidebar:
   order: 5
 ---
 
-## How monitoring is organized
+A **check** is one measurement Pulsix takes on a host at a fixed interval — how busy
+the processor is, how full a disk is, whether a service is running. A host measures
+its checks itself, through the [agent](/pulsix/user/agents/), and sends the readings
+to Pulsix, which stores them and shows them as current values and as graphs.
 
-1. **Check plugins** are built in: CPU, memory, disks, services, processes, SMART,
-   containers, database servers, web servers, scripts, and remote checks (ping, TCP,
-   HTTP, TLS, DNS, SNMP). See the
-   [plugin reference](/pulsix/reference/check-plugins/).
-2. **Check definitions** say which plugin runs with which parameters and how often,
-   and are bound to a host, a monitoring group or the whole organization. Pulsix
-   ships default sets (*Linux base*, *Windows base*, *macOS base*, *PostgreSQL*,
-   *Web server*, …) that you can edit, copy or disable.
-3. **Discovery** finds items automatically: mounts, services, interfaces, containers,
-   databases. Each becomes its own line in the check table with inherited rules; you
-   can ignore items or adjust them individually.
-4. **Rules** turn metrics into states.
+:::note[What monitoring does today]
+Pulsix **measures and shows**. It does not yet **judge**: there are no thresholds, no
+*warning* or *critical* states, and nothing raises an alert or notifies anyone when a
+disk fills up. Reading the values is your job for now. Rules, states and alerting are
+the next releases — see [What is not here yet](#what-is-not-here-yet).
+:::
 
-## Rules and states
+## What is measured
 
-States are *ok*, *warning*, *critical* and *unknown* (no data). A rule says: this
-metric, this operator, this value, for this long, gives this state. Rules are
-inherited along a fixed order, and the most specific wins:
+Every new organization starts with four checks, applied to every monitored host:
+
+| Check | What it reports | How often |
+|---|---|---|
+| `cpu` | Load average over 1, 5 and 15 minutes, and processor usage in percent | every minute |
+| `memory` | Memory used in percent, memory still available in bytes, swap used in percent | every minute |
+| `disk` | Per mount: space used in percent, free bytes, and inodes used in percent | every 5 minutes |
+| `service` | Per unit: whether it is `active`, `inactive`, `failed` or `activating` — and `unknown` for a unit the host does not know | every minute |
+
+The `service` check starts with a single unit, `sshd` — the one service every host
+Pulsix reaches over SSH must be running. Which services matter beyond that differs
+from fleet to fleet, so add yours (see [Changing what is
+measured](#changing-what-is-measured)).
+
+These four are a starting point, not a limit on what Pulsix will ever measure; the
+[plugin reference](/pulsix/reference/check-plugins/) lists what each one takes and
+what is planned.
+
+## Reading a host
+
+Open a host and look at its **Monitoring** card. Each check is one block:
+
+- the check's **name**, what it measures, **where it comes from** (the organization,
+  a monitoring group by name, or this host) and how often it runs;
+- one line per reading. A whole-host reading is named by the metric alone
+  (`cpu.used_pct`); a reading that belongs to a mount or a unit is named by both
+  (`/var disk.used_pct`, `sshd service.state`).
+
+Three things a reading can say instead of a number:
+
+| Marker | Meaning |
+|---|---|
+| **stale** | No new reading for more than three of the check's own intervals. The number beside it is the last one that arrived — treat it as old, not as current. |
+| **collection failed** | The host tried and could not measure this, and says why. The last known number is deliberately *not* shown in its place. |
+| **No reading yet** | The check is known but has not reported for the first time — normal for the first minutes after an agent is installed, and for a disk check for its first five minutes. |
+
+If the host is not **monitored**, the card lists the checks that *would* apply and
+measures none of them. Turn the Monitored capability on, install an agent, and the
+readings start arriving.
+
+### Graphs
+
+Every numeric reading has a **Graph** button. It opens a chart over the **last
+hour**, the **last 24 hours** or the **last 7 days**, and it keeps updating while
+open. Discrete readings such as a service's state have no graph — there is no line to
+draw through `active` and `failed`.
+
+Graphs are per host and per reading. A fleet-wide overview is not built yet.
+
+## Changing what is measured
+
+Open **Checks**. The list shows every check definition in the organization, what it
+binds to, how often it runs and whether it is on. **New check**, and the *Edit*
+dialog, take:
+
+| Field | What it decides |
+|---|---|
+| **Plugin** | What is measured: `cpu`, `memory`, `disk` or `service` |
+| **Key** | The name the check appears under. Defaults to the plugin's name, and this is what makes overriding work — see below |
+| **Parameters** | `disk` takes a list of mounts (empty means every real filesystem); `service` takes the list of units, one per line; `cpu` and `memory` take none |
+| **Interval** | How often, from 10 seconds to 24 hours |
+| **Binds to** | The whole organization, a monitoring group, or one host |
+| **Enabled** | Off keeps the definition but stops measuring it wherever it applies |
+
+A change reaches the hosts it affects within seconds; a host whose agent is offline
+picks it up when it reconnects.
+
+### Which definition wins
+
+A host can be covered by several definitions with the same key — one for the whole
+organization, one from a group it is in, one written for it alone. **The narrowest
+one wins:**
 
 ```
-item  >  host  >  monitoring group  >  organization default  >  plugin default
+this host  >  monitoring group  >  the whole organization
 ```
 
-Every host page has an *Effective rules* view that shows, per item, which rule
-applies and where it comes from.
+Between two groups, the one with the higher **priority** wins; if the priority is the
+same, the older group does. Only one definition per key ever runs on a host, and the
+host's Monitoring card names the one that did.
 
-The rule editor has two modes. **Form** covers the usual case (metric, operator,
-value, duration, severity, an optional *clear below* value against flapping).
-**Expression** is for combined conditions, for example
-`avg(disk.used_pct, 5m) >= 90 or disk.days_until_full < 7`. Both produce the same
-rule; you can switch back and forth.
+That is how you retune a single machine without touching the rest: leave the
+organization-wide `cpu` check at a minute and add a `cpu` check bound to that host at
+fifteen seconds. Give the narrower one a *different* key and you get a second,
+independent check instead of an override — both run.
 
-## Web and port monitoring
+### The starting set
 
-Checks that talk to a service over the network are **synthetic checks**: HTTP and
-HTTPS, TCP ports, TLS certificates, DNS and ping. They work for anything reachable,
-whether or not the target runs an agent.
+The four checks every organization starts with are tagged **seed** in the list. You
+can change their interval, their parameters and whether they are enabled, and you can
+override them per group or per host — but not rename them or change which plugin they
+use, because that is what the whole organization's hosts already report under.
+**Copy** beside a seeded check opens the same dialog on a fresh definition, which is
+the way to make a variant with its own name.
 
-### Where a check runs
-
-Each synthetic check has one or more **probes**, and every probe reports its own
-result:
-
-| Probe | Point of view |
-|---|---|
-| Manager | from the public internet |
-| Zone worker | from that zone's network |
-| Agent group | from the hosts of a monitoring group, one vantage point each |
-
-The probe is part of every agent, so any monitored host can act as a vantage point
-without installing anything else. That is how you tell "the site is down" apart from
-"our office line is down".
-
-Because several probes can disagree, each check has a **fail policy**: raise an alert
-when any probe fails, when the majority fails, or only when all of them fail. An
-optional confirmation step waits for a second probe to agree before opening an alert.
-
-### What an HTTP check can assert
-
-The request side takes the method, URL, headers (including references to stored
-secrets), body, redirect handling, timeout and TLS verification. On the response side
-you add as many **assertions** as you like, each with its own severity:
-
-| Assertion | Example |
-|---|---|
-| Status code | equals `200`, or is in `200–299` |
-| Response time | under 800 ms warning, under 2 s critical |
-| Body text | contains "Willkommen", does not contain "Database error" |
-| Regular expression | matches `order-\d{6}` |
-| HTML selector | `form#login input[name=email]` exists |
-| JSON path | `$.status` equals `ok`, `$.queue.depth` below 100 |
-| Response header | `content-type` matches `^text/html` |
-| Redirects and size | at most 2 redirects, body under 2 MB |
-| TLS certificate | at least 21 days left, expected issuer, hostname matches |
-
-Response time is recorded broken down into DNS lookup, connection, TLS handshake,
-time to first byte and transfer, so a slow page can be traced to its cause. When an
-alert opens it lists exactly which assertions failed and the values that were seen.
-
-A **port check** verifies that a TCP port accepts connections and can optionally match
-the banner the service sends, for example `^220 ` for SMTP.
+*Delete* works on a seeded check like any other, and it does not come back on its
+own. Turning it off with **Enabled** is usually what you want instead: the definition
+stays visible, so the next person can see the check exists and was switched off
+deliberately.
 
 ## Monitoring groups
 
-A monitoring group collects hosts by a **tag selector** (`role = db and env = prod
-and zone in (fra, hel)`) plus manually added members and explicit exclusions, and
-carries check definitions, rules, notification routes, maintenance windows and a
-status-page mapping. New hosts with matching tags join automatically. Monitoring
-groups are independent of inventory groups; use whichever fits, or both.
+A **monitoring group** is a saved name for a [tag
+selector](/pulsix/reference/selector-syntax/), plus a priority. Its whole job today
+is to be something checks can bind to: "every host tagged `role=db` measures these
+disks every 30 seconds".
 
-The selector syntax is documented in the
-[reference](/pulsix/reference/selector-syntax/).
+Open **Checks → Monitoring groups**, give the group a name, write the selector, and
+the page tells you immediately how many hosts it currently matches and which ones.
+Membership is never manual — a host joins the moment its tags match and leaves when
+they stop, so a newly enrolled machine is covered as soon as it is tagged.
 
-### Several groups per host, and nested groups
+**Priority** matters only when two groups bind a check with the same key to the same
+host: the higher priority wins, and between equals the older group does. Leave it at
+zero until you actually have overlapping groups.
 
-A host belongs to **as many groups as apply to it**. That is the normal case: a web
-server can be in `production`, in `prod-web` and in `office-hours-paging` at once.
+Monitoring groups are separate from inventory groups. Inventory groups organize what
+playbooks do; monitoring groups organize what is measured.
 
-Groups can also have a **parent**, which is about inheritance, not exclusivity. A
-child either selects within its parent's members (the usual case, `production` →
-`prod-web`) or selects independently across the whole organization.
+## When a host goes quiet
 
-What inheritance does depends on the setting, and the difference matters:
+An agent that loses its connection **keeps measuring**. It holds the last 15 minutes
+of readings and sends them when it gets back, with the times they were actually
+taken — so a short outage of the Pulsix server, or of the host's network, leaves a
+gap in the graph of at most that window, not a gap for the whole outage.
 
-| Setting | Behaviour |
+Readings older than three of the check's intervals are marked *stale*. A host that
+never returns keeps its history and stops gaining new points.
+
+## How long readings are kept
+
+Readings are kept for **90 days** for the whole installation. Graphs cover the last
+hour, day or week. Per-organization retention and longer, coarser history are
+planned, not built — the [retention
+page](/pulsix/admin/configuration/retention/) describes the plan.
+
+## Who can see and change this
+
+| Role | Monitoring |
 |---|---|
-| Alert rules | **Override.** The deepest group wins. Two groups at the same depth are decided by their priority; a tie that cannot be decided is flagged rather than resolved silently. |
-| Check definitions | **Add up.** A host runs the checks of every group it belongs to. |
-| Notification routes | **Add up**, deduplicated per channel, so a host never loses a notification by joining another group. |
-| Maintenance windows | **Add up.** A window on a parent silences its children too. |
+| Viewer | Sees the Checks page, the monitoring groups, and every host's readings and graphs |
+| Operator and above | Also creates, edits and deletes check definitions and monitoring groups |
 
-Every host page shows its **effective rules** with the group each one comes from, and
-the full list of routes that would notify for it.
+What is measured on a host is part of seeing the fleet, so reading it needs nothing
+special. Changing it is the same bar as changing a host.
 
-## Graphs
+## What is not here yet
 
-Every metric is stored as a time series. Host pages show CPU, memory, disk and
-network for the last 24 hours by default, with any range up to the retention limit.
-Dashboards show fleet-wide load and a state heat map of all hosts.
+Everything below is designed and planned, and none of it exists today.
 
-## Custom checks
+### Rules and states
 
-The *script* plugin runs a command on the host and reads either the classic
-plugin protocol (exit code 0/1/2/3 plus performance data, compatible with existing
-`check_*` plugins) or a JSON document with several items and metrics. Scripts are
-configured in the interface or in the agent's local configuration; credentials are
-referenced by name from the local secrets file.
+A rule will turn readings into states — *ok*, *warning*, *critical*, and *unknown*
+when data stops arriving — with a threshold, a duration before it counts, and a
+severity. Rules will be inherited along the same narrowest-wins order that check
+definitions already follow, with an *effective rules* view per host that names where
+each one came from, a form mode and an expression mode for combined conditions, and a
+separate clear value so a reading hovering at the line does not flap. Only once that
+exists can anything [alert](/pulsix/user/alerting/).
 
-:::note[Availability]
-Agent, checks, discovery, rules and graphs ship with v0.3.
-:::
+### Discovery and per-item overrides
+
+Mounts, units, interfaces and containers will become items you can manage
+individually — ignore a mount, give one unit its own rule. Today a check reports
+every item it finds and they are all treated alike.
+
+### Web and port monitoring
+
+Checks that talk to a service over the network — HTTP and HTTPS with assertions on
+status, response time, body and certificate, plus TCP ports, TLS, DNS and ping — will
+run from one or more vantage points instead of on the host itself, so "the site is
+down" can be told apart from "our line to it is down". Nothing of this is built:
+today every check runs on the host's own agent, and a host without an agent is not
+measured at all.
+
+### Custom checks
+
+A *script* check will run a command you provide on the host and read its exit code
+and output, so an existing check script keeps working.

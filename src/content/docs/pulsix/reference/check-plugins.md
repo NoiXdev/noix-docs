@@ -1,61 +1,63 @@
 ---
 title: Check plugins
-description: Built-in check plugins, their parameters and the metrics they produce.
+description: The check plugins that exist today, their parameters and the readings they produce — and the ones still to come.
 sidebar:
   order: 2
 ---
 
-Plugins run either on the host (**agent**) or as a synthetic check from one or more
-**probes** — the manager, a zone worker, or the agents of a monitoring group. Every
-agent binary contains the probe, so no separate component has to be installed to
-monitor a website or a port from a given location. See
-[Web and port monitoring](/pulsix/user/monitoring/#web-and-port-monitoring).
+A **plugin** is the code behind a check: what it measures and what it reports. You do
+not install plugins — every agent binary carries the ones it supports, and a [check
+definition](/pulsix/user/monitoring/#changing-what-is-measured) says which one runs,
+with which parameters, how often, and on which hosts.
 
-## Agent plugins
+## Available today
 
-| Plugin | Discovers | Key metrics | Parameters |
+These four run on the host's own agent. They report readings and nothing else — no
+state, no severity, no verdict.
+
+| Plugin | Reported per | Readings | Parameters |
 |---|---|---|---|
-| `cpu` | — | `usage_pct`, `load1/5/15`, `cores` | interval |
-| `memory` | — | `used_pct`, `available_bytes`, `swap_used_pct` | interval |
-| `disk` | mounts | `used_pct`, `free_bytes`, `days_until_full` | include/exclude patterns |
-| `inodes` | mounts | `used_pct` | include/exclude |
-| `network` | interfaces | `rx_bytes_s`, `tx_bytes_s`, `errors` | include/exclude |
-| `process` | — | `count`, `cpu_pct`, `rss_bytes` | name or pattern, min/max count |
-| `service` | units / services | `state` | names or pattern |
-| `heartbeat` | — | `last_seen_s` | — |
-| `smart` | disks | `health`, `temperature_c`, `reallocated_sectors` | — |
-| `docker` | containers | `state`, `restarts`, `cpu_pct`, `mem_bytes` | include/exclude |
-| `postgres` | databases | `connections`, `max_connections`, `replication_lag_s`, `slow_queries` | secret |
-| `mysql` | databases | `connections`, `slow_queries`, `replication_lag_s` | secret |
-| `redis` | — | `connected_clients`, `used_memory_bytes`, `keyspace_hits_pct` | secret |
-| `nginx` | — | `active_connections`, `requests_s` | status URL (secret) |
-| `apache` | — | `busy_workers`, `requests_s` | status URL (secret) |
-| `phpfpm` | pools | `active_processes`, `slow_requests`, `listen_queue` | status URL |
-| `script` | from output | as reported | command, args, timeout, secret |
+| `cpu` | the host | `cpu.load1`, `cpu.load5`, `cpu.load15`, `cpu.used_pct` | none |
+| `memory` | the host | `mem.used_pct`, `mem.available_bytes`, `swap.used_pct` | none |
+| `disk` | each mount | `disk.used_pct`, `disk.free_bytes`, `disk.inodes_used_pct` | **mounts** — a list of mount points, one per line. Empty means every real filesystem the host has mounted; temporary and virtual filesystems are left out |
+| `service` | each unit | `service.state`, one of `active`, `inactive`, `failed`, `activating`, or `unknown` when the host does not know the unit | **units** — the unit names to watch, one per line. Required |
 
-## Synthetic plugins
+Every check also has an **interval** (10 seconds to 24 hours) and can be switched off
+without being deleted.
 
-These run from every probe configured on the check, and each probe records its own
-metrics.
+Two things to know about the readings:
 
-| Plugin | Key metrics | Parameters |
-|---|---|---|
-| `icmp` | `rtt_ms`, `loss_pct` | count, timeout |
-| `tcp` | `connect_ms`, `state` | port, timeout, banner match |
-| `http` | `status`, `response_ms` plus `dns_ms`, `connect_ms`, `tls_ms`, `ttfb_ms`, `transfer_ms`, `size_bytes`, `redirects` | URL, method, headers, body, secret, redirect handling, timeout, HTTP version, assertions |
-| `tls` | `days_until_expiry`, `chain_ok`, `hostname_ok`, `tls_version` | host, port, SNI, expected issuer |
-| `dns` | `resolve_ms`, `answers` | name, type, expected answer, resolver |
-| `snmp` | as configured | OIDs, community or v3 credentials (secret) |
+- A reading is either a **number** or a **word**. Numbers have graphs; `service.state`
+  does not, because there is no line to draw through `active` and `failed`.
+- A plugin that cannot measure one thing still reports the rest. A disk that has
+  disappeared shows *collection failed* for its own mount while every other mount
+  keeps reporting; the `service` plugin asks the host about all its units in one go,
+  so if that one question fails, every unit in the check reports the failure.
 
-### HTTP assertion subjects
+### Platforms
 
-`status`, `response_time`, `body_contains`, `body_not_contains`, `body_regex`,
-`html_selector`, `json_path`, `header`, `redirect_count`, `content_size`,
-`tls_days_until_expiry`, `tls_issuer`. Each assertion carries its own severity, and a
-failing one is shown on the alert with the value that was actually seen.
+The four plugins run on Linux. `service` reads the host's own service manager, which
+means systemd today — an agent on another platform answers "not supported on this
+platform" for every unit rather than guessing. Windows and macOS agents are a later
+release; see [Agents](/pulsix/user/agents/).
 
-## Default rules
+## Planned
 
-Each plugin ships default rules (for example `disk.used_pct >= 85` warning,
-`>= 95` critical for 10 minutes). Organization defaults, group and host rules
-override them; see [Monitoring](/pulsix/user/monitoring/#rules-and-states).
+None of the following exists yet. It is listed so you can see where checks are going,
+and so a plugin you are waiting for is not a surprise.
+
+**On the host:** `inodes` as its own check, `network` per interface, `process` by name
+or pattern, `heartbeat`, `smart` for disk health and temperature, `docker` per
+container, `postgres`, `mysql` and `redis`, `nginx`, `apache` and `phpfpm`, and
+`script` for a command of your own (classic exit-code-plus-performance-data output, or
+a JSON document).
+
+**From a vantage point instead of on the host:** `icmp`, `tcp` (with an optional
+banner match), `http` with assertions on status, response time, body, headers and
+certificate, `tls`, `dns` and `snmp`. These are the ones that can watch something with
+no agent on it at all; see [Web and port
+monitoring](/pulsix/user/monitoring/#web-and-port-monitoring).
+
+Plugins will also ship **default rules** (for example, disk usage at or above 85 %
+counts as a warning) once rules exist at all; see [Rules and
+states](/pulsix/user/monitoring/#rules-and-states).
