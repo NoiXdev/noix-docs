@@ -7,6 +7,10 @@ sidebar:
 
 macSCP is a document-style app with real macOS windows and tabs. Each connection lives in a tab; each tab carries its own connection.
 
+:::note
+Items marked *(next version)* are finished but not yet in a release. The current release, v1.5.0, does not have them.
+:::
+
 ## Tabs and windows
 
 - **⌘N** opens a new tab, **⌘W** closes the current one, **⌘1–9** selects a tab by number.
@@ -15,6 +19,16 @@ macSCP is a document-style app with real macOS windows and tabs. Each connection
 - The tab strip has a context menu offering both panes, not just the terminal.
 - Closing several tabs asks once.
 - Every window keeps its session: connection and session state belong to the window, never to the app as a whole.
+
+## Tab titles
+
+*(next version)* A tab is named after what it shows: the saved session it is connected to, connecting to, or editing, or the session whose overview it shows. A connection that was never saved shows its address, and an empty tab reads **New Connection**. The window title follows the tab: "macSCP — prod".
+
+## Window size
+
+*(next version)* The main window remembers the size you give it while it shows a connection: the next time you connect — also after quitting and relaunching — it comes back at that size, on the same display, and never smaller than a connected window needs. When a tab disconnects and only an empty tab is left, the window shrinks to a compact size until the next connect. Nothing is remembered while the window is in full screen. Windows you opened by moving a tab out keep their size only while macSCP runs.
+
+*(next version)* The **Settings** window can be resized, too, and remembers its size and position.
 
 ## Keep on Top
 
