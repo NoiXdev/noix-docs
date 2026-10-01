@@ -83,6 +83,20 @@ testing, and playbook runs):
 - Fixed: the schedules page said *Run now* applies a schedule's guards; it applies
   its overrides only.
 
+- Rules: judge a metric in a form editor or as an expression, each with its own
+  severity (*warn* or *crit*), an optional duration before a worsening value counts,
+  and an optional clear value for hysteresis. States — *ok*, *warn*, *crit* and
+  *unknown* — now show next to every reading on the host page.
+- Rules bind to the organization, a monitoring group, a host or a single item
+  (one mount, one service unit), with the narrowest binding winning; a host's
+  effective-rules view names which rule decided each state and which rules it
+  outranked, including a rule whose item the host no longer reports.
+- A starter rule set per organization: disk at 85 % and 95 % with clear values,
+  memory at 90 % and 97 % over a duration, processor at 90 % over a duration —
+  deliberately nothing on the seeded `sshd` check.
+- A Fleet overview listing every host worst state first, with counts per severity and
+  filters by zone, monitoring group and tag.
+
 Pulsix is in development. Planned milestones:
 
 | Version | Contents |
