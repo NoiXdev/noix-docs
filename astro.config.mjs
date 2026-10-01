@@ -74,6 +74,15 @@ const topics = [
     ],
   },
   {
+    label: 'Printy',
+    link: '/printy/getting-started/introduction/',
+    items: [
+      { label: 'getting-started', items: [{ autogenerate: { directory: 'printy/getting-started' } }] },
+      { label: 'guide', items: [{ autogenerate: { directory: 'printy/guide' } }] },
+      { label: 'reference', items: [{ autogenerate: { directory: 'printy/reference' } }] },
+    ],
+  },
+  {
     label: 'NFC Keyboard Emulator',
     link: '/nfc-keyboard-emulator/getting-started/introduction/',
     items: [
@@ -108,7 +117,7 @@ export default defineConfig({
     starlight({
       title: 'NoiX Docs',
       description:
-        'Centralized documentation for NoiX products — Inventorix, Marketix, macSCP, S3Manager, NFC Keyboard Emulator, and dotfix.',
+        'Centralized documentation for NoiX products — Inventorix, Marketix, macSCP, S3Manager, NFC Keyboard Emulator, dotfix, and Printy.',
       customCss: ['./src/styles/noix.css'],
       social: [
         { icon: 'github', label: 'GitHub', href: 'https://github.com/NoiXdev' },
