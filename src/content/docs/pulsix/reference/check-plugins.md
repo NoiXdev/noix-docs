@@ -13,7 +13,9 @@ with which parameters, how often, and on which hosts.
 ## Available today
 
 These four run on the host's own agent. They report readings and nothing else — no
-state, no severity, no verdict.
+state, no severity, no verdict of their own. [Rules](/pulsix/user/rules-and-states/)
+are what turn a reading into *ok*, *warn*, *crit* or *unknown*; a plugin only ever
+produces the number or word underneath.
 
 | Plugin | Reported per | Readings | Parameters |
 |---|---|---|---|
@@ -58,6 +60,8 @@ certificate, `tls`, `dns` and `snmp`. These are the ones that can watch somethin
 no agent on it at all; see [Web and port
 monitoring](/pulsix/user/monitoring/#web-and-port-monitoring).
 
-Plugins will also ship **default rules** (for example, disk usage at or above 85 %
-counts as a warning) once rules exist at all; see [Rules and
-states](/pulsix/user/monitoring/#rules-and-states).
+Rules now exist (see [Rules and states](/pulsix/user/rules-and-states/)), and every
+new organization starts with a starter rule set covering `cpu`, `memory` and `disk` —
+but that set is seeded, editable rows, not a default built into the plugin itself.
+`service.state` has none on purpose. A future plugin shipping its own starter rule
+the same way is planned but not a feature of the plugin mechanism today.

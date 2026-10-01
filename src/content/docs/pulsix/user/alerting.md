@@ -7,12 +7,14 @@ sidebar:
 
 :::caution[None of this exists yet]
 This page describes alerting as it is designed, in the present tense, so you can see
-where it is going. **No part of alerting itself is built.** Pulsix measures and shows readings
-today — see [Monitoring and checks](/pulsix/user/monitoring/) — and nothing evaluates
-them, so no alert ever opens and no message is ever sent about one. Two of the nine
-channels below — **e-mail and webhook** — do exist and are in use for
-[schedules](/pulsix/user/notifications/); the other seven do not, and neither does
-anything that would raise an alert to route through any of them.
+where it is going. **No part of alerting itself is built.** Pulsix measures readings
+and now judges them too — see [Monitoring and checks](/pulsix/user/monitoring/) and
+[Rules and states](/pulsix/user/rules-and-states/) — so a reading does turn *warn* or
+*crit* today. What still does not exist is anything that acts on that: no alert opens,
+no acknowledgement, snooze or silence, and no message is ever sent about a state
+change. Two of the nine channels below — **e-mail and webhook** — do exist and are in
+use for [schedules](/pulsix/user/notifications/); the other seven do not, and neither
+does anything that would raise an alert to route through any of them.
 :::
 
 ## Alerts
@@ -20,6 +22,12 @@ anything that would raise an alert to route through any of them.
 An alert opens when an item stays in *warning* or *critical* for the duration its
 rule defines, records every state change, and closes when the item returns to *ok*.
 Open alerts appear on the dashboard and under *Alerts*, sorted by severity.
+
+The state and the duration already happen — see [Rules and
+states](/pulsix/user/rules-and-states/) — but today a state change only changes a
+colour and a row on the host page and the fleet overview. Nothing below this point
+exists: no alert row, no dashboard entry, no acknowledgement, and nothing to route a
+state change through any channel.
 
 Actions on an alert:
 

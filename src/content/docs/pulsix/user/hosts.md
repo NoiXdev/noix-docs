@@ -77,8 +77,9 @@ capabilities call for:
 
 - **Agent** — whether an agent reports, since when, its version and certificate.
 - **Monitoring** — the checks that apply to this host, where each comes from, their
-  current readings, and a graph per numeric reading. See
-  [Monitoring and checks](/pulsix/user/monitoring/).
+  current readings and state, and a graph per numeric reading. See
+  [Monitoring and checks](/pulsix/user/monitoring/) and
+  [Rules and states](/pulsix/user/rules-and-states/).
 - **Inventory** — the groups the host is in and the variables they give it.
 - **SSH access** and **Connection test** — for managed hosts: the login, the
   credential, the jump-host route and the last test.

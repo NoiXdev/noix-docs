@@ -11,10 +11,12 @@ its checks itself, through the [agent](/pulsix/user/agents/), and sends the read
 to Pulsix, which stores them and shows them as current values and as graphs.
 
 :::note[What monitoring does today]
-Pulsix **measures and shows**. It does not yet **judge**: there are no thresholds, no
-*warning* or *critical* states, and nothing raises an alert or notifies anyone when a
-disk fills up. Reading the values is your job for now. Rules, states and alerting are
-the next releases — see [What is not here yet](#what-is-not-here-yet).
+Pulsix **measures, judges and shows**. [Rules](/pulsix/user/rules-and-states/) turn a
+reading into *ok*, *warn*, *crit* or *unknown*, and that state is shown next to every
+value below. What still does not exist is anything that acts on a state: no alert
+opens, no message is sent, nobody is notified — see
+[Alerting](/pulsix/user/alerting/) and [What is not here
+yet](#what-is-not-here-yet).
 :::
 
 ## What is measured
@@ -46,6 +48,12 @@ Open a host and look at its **Monitoring** card. Each check is one block:
 - one line per reading. A whole-host reading is named by the metric alone
   (`cpu.used_pct`); a reading that belongs to a mount or a unit is named by both
   (`/var disk.used_pct`, `sshd service.state`).
+
+Each reading also carries a state — *ok*, *warn*, *crit* or *unknown* — decided by
+whichever [rule](/pulsix/user/rules-and-states/) applies to it. A reading no rule has
+judged yet reads **not yet evaluated**; a host with nothing measured at all reads **no
+data**. Opening a reading shows the *effective rules* behind its state: which rule
+decided it, where that rule came from, and the rules it outranked.
 
 Three things a reading can say instead of a number:
 
@@ -167,17 +175,10 @@ special. Changing it is the same bar as changing a host.
 
 ## What is not here yet
 
-Everything below is designed and planned, and none of it exists today.
-
-### Rules and states
-
-A rule will turn readings into states — *ok*, *warning*, *critical*, and *unknown*
-when data stops arriving — with a threshold, a duration before it counts, and a
-severity. Rules will be inherited along the same narrowest-wins order that check
-definitions already follow, with an *effective rules* view per host that names where
-each one came from, a form mode and an expression mode for combined conditions, and a
-separate clear value so a reading hovering at the line does not flap. Only once that
-exists can anything [alert](/pulsix/user/alerting/).
+Everything below is designed and planned, and none of it exists today. Rules and
+states, once planned here, now exist — see [Rules and
+states](/pulsix/user/rules-and-states/). What rules still do not do is notify
+anyone; that is [alerting](/pulsix/user/alerting/), and it is not built either.
 
 ### Discovery and per-item overrides
 

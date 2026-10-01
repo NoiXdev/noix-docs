@@ -14,8 +14,8 @@ second factor before anything else.
 
 ## The interface
 
-- **Sidebar**: the organization switcher at the top, then Dashboard, Hosts, Groups,
-  Playbooks, Jobs, Monitoring, Alerts, Workers, API Explorer and Settings.
+- **Sidebar**: the organization switcher at the top, then Dashboard, Hosts, Fleet,
+  Groups, Playbooks, Jobs, Monitoring, Alerts, Workers, API Explorer and Settings.
 - **Top bar**: global search (`⌘K` / `Ctrl+K`), the zone filter that narrows every
   list to one location, and notifications.
 - **Dashboard**: host states, open alerts, recent jobs and the health of every zone.
