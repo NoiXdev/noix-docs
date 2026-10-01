@@ -40,7 +40,7 @@ The **Settings → Shortcuts** pane lists the same catalog. Only the first three
 
 ## Terminal mouse
 
-*(next version)* These depend on **Settings → Terminal → Paste on right-click** (off by default); see [Copy and paste with the mouse](/macscp/guide/terminal/#copy-and-paste-with-the-mouse).
+These depend on **Settings → Terminal → Paste on right-click** (off by default); see [Copy and paste with the mouse](/macscp/guide/terminal/#copy-and-paste-with-the-mouse).
 
 | Click | Paste on right-click off | Paste on right-click on |
 |---|---|---|

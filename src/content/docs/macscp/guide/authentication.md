@@ -7,10 +7,6 @@ sidebar:
 
 macSCP authenticates over SSH with a password, a key from a file, or your SSH agent. S3 and WebDAV sessions authenticate with credentials (access key/secret key, or user name and password with Basic, Digest, or TLS authentication).
 
-:::note
-Items marked *(next version)* are finished but not yet in a release. The current release, v1.5.0, does not have them.
-:::
-
 ## Passwords
 
 A saved session stores its password in the macOS Keychain — never in a file. The CLI looks it up in a defined order; see [Command line](/macscp/reference/command-line/#secrets).
@@ -21,11 +17,11 @@ macSCP authenticates with:
 
 - **ed25519, RSA, and ECDSA** keys, with or without a passphrase.
 - Keys **from a file** or from **your SSH agent**.
-- **PEM-format private keys** *(next version)* — see below.
+- **PEM-format private keys** — see below.
 
 ## PEM private keys
 
-*(next version)* A private key in PEM format connects the same way an OpenSSH-format key does, in the app and in the command-line tool:
+A private key in PEM format connects the same way an OpenSSH-format key does, in the app and in the command-line tool:
 
 | File starts with | Key types read |
 |---|---|
@@ -51,14 +47,14 @@ You can also load the key into your SSH agent and choose the agent as the login.
 
 **Sessions → SSH Keys…** opens the key manager. **Generate…** creates a new key; **Import…** sits in the **More actions** menu (the ⋯ button).
 
-- *(next version)* Importing a PEM file converts it to OpenSSH format on the way in, so every key the manager stores is in the same format and can be exported.
-- *(next version)* Generating, reading or converting a key stops after 10 minutes and says so — "Generating the key took too long and was stopped. Nothing was saved." — instead of waiting forever. Only very heavily protected keys come near that limit.
+- Importing a PEM file converts it to OpenSSH format on the way in, so every key the manager stores is in the same format and can be exported.
+- Generating, reading or converting a key stops after 10 minutes and says so — "Generating the key took too long and was stopped. Nothing was saved." — instead of waiting forever. Only very heavily protected keys come near that limit.
 
 ## Login sets
 
 A login set is a saved login — user name and key or password — that several sessions share. Manage them under **Sessions → Logins…** (⇧⌘L); in the connection form, choose **Login set** instead of **Manual**.
 
-*(next version)* When you convert a PEM key for a session that uses a login set, macSCP asks **Update the login set "…"?** and tells you how many sessions use that set, directly or as their jump host:
+When you convert a PEM key for a session that uses a login set, macSCP asks **Update the login set "…"?** and tells you how many sessions use that set, directly or as their jump host:
 
 | Button | What it does |
 |---|---|
@@ -69,7 +65,7 @@ The count is taken at the moment the question appears, so a session added in the
 
 ## Managed key passphrases
 
-A key the key manager stores keeps its passphrase in the Keychain. *(next version)* macSCP now uses that passphrase wherever a key needs one and no other passphrase is saved:
+A key the key manager stores keeps its passphrase in the Keychain. macSCP now uses that passphrase wherever a key needs one and no other passphrase is saved:
 
 - in the command-line tool, as the last place it looks (see [Secrets](/macscp/reference/command-line/#secrets)),
 - when you export sessions: a login whose key's passphrase is already in the Keychain no longer counts under "Exported without password". The export file still does not contain it.
@@ -78,7 +74,7 @@ If macSCP's list of managed keys (`managed_keys.json`) cannot be read, the conne
 
 ### Correcting or changing a key's passphrase
 
-*(next version)* The key manager's context menu — right-click a key in **Sessions → SSH Keys…** — offers two actions for a key's passphrase. They do different things, and which one you want depends on whether the key file itself is right:
+The key manager's context menu — right-click a key in **Sessions → SSH Keys…** — offers two actions for a key's passphrase. They do different things, and which one you want depends on whether the key file itself is right:
 
 | Action | Use it when | What it touches |
 |---|---|---|
@@ -103,13 +99,13 @@ Both actions apply only to keys the key manager itself holds. A key elsewhere on
 
 ### Jump hosts
 
-*(next version)* A jump host that logs in with a key the key manager stores uses that key's saved passphrase, in preference to any passphrase saved for the jump host itself. The jump host's own saved passphrase is used only when the key has none — because it is not one of the key manager's keys, because it is not passphrase-protected, because no passphrase was saved with it, or because the list of managed keys could not be read at all — on a jump host that last case falls back to the jump host's own passphrase without a word while connecting, where the connection's own key says so in words. **Check connection** does name it for the jump host: see [Sessions behind a jump host](/macscp/guide/diagnostics/#sessions-behind-a-jump-host).
+A jump host that logs in with a key the key manager stores uses that key's saved passphrase, in preference to any passphrase saved for the jump host itself. The jump host's own saved passphrase is used only when the key has none — because it is not one of the key manager's keys, because it is not passphrase-protected, because no passphrase was saved with it, or because the list of managed keys could not be read at all — on a jump host that last case falls back to the jump host's own passphrase without a word while connecting, where the connection's own key says so in words. **Check connection** does name it for the jump host: see [Sessions behind a jump host](/macscp/guide/diagnostics/#sessions-behind-a-jump-host).
 
 One passphrase therefore lives in one place, and a passphrase saved for a jump host before the key was replaced can no longer keep that jump host from connecting.
 
-*(next version)* A passphrase you type into a jump host's passphrase field is kept — it used to be discarded without a word whenever the key had a passphrase of its own. It is used when the key has none. While the key has one, the key's passphrase wins; to change what macSCP has saved for the key itself, use one of the two actions in [Correcting or changing a key's passphrase](#correcting-or-changing-a-keys-passphrase).
+A passphrase you type into a jump host's passphrase field is kept — it used to be discarded without a word whenever the key had a passphrase of its own. It is used when the key has none. While the key has one, the key's passphrase wins; to change what macSCP has saved for the key itself, use one of the two actions in [Correcting or changing a key's passphrase](#correcting-or-changing-a-keys-passphrase).
 
-*(next version)* Leaving the field as macSCP filled it in saves no second copy of the key's passphrase, and changing a jump host's key clears a passphrase macSCP filled in rather than carrying it to the new key. A passphrase you typed yourself is yours: it stays in the field across a key change, and is then saved for the key the jump host names. Clear it yourself if that is not what you want.
+Leaving the field as macSCP filled it in saves no second copy of the key's passphrase, and changing a jump host's key clears a passphrase macSCP filled in rather than carrying it to the new key. A passphrase you typed yourself is yours: it stays in the field across a key change, and is then saved for the key the jump host names. Clear it yourself if that is not what you want.
 
 ## SSH agent
 
@@ -131,7 +127,7 @@ Host keys are pinned per connection:
 - An **unknown** key is refused unless you explicitly consent.
 - A **changed** key is a **hard stop** — the user decider is never consulted, and no setting or CLI flag can wave it through. Verify the change out of band, then update the entry in **Sessions → Known Hosts** (⌘⇧K).
 
-*(next version)* The host-key question is never hidden: while it waits for your answer, the tab shows it on the connection form, even when a session is selected in the sidebar.
+The host-key question is never hidden: while it waits for your answer, the tab shows it on the connection form, even when a session is selected in the sidebar.
 
 :::note
 macSCP signs and verifies RSA keys with the SHA-512 variant. A server that accepts only the SHA-256 signature still refuses RSA keys, whether the key comes from a file or an agent — see [Troubleshooting](/macscp/reference/troubleshooting/).

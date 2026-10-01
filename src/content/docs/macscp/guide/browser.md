@@ -7,10 +7,6 @@ sidebar:
 
 Every connected tab shows the two-pane browser: your Mac on the left, the server on the right. Both panes work the same way, whichever protocol the remote side speaks.
 
-:::note
-Items marked *(next version)* are finished but not yet in a release. The current release, v1.5.0, does not have them.
-:::
-
 ## Navigating folders
 
 - Double-click a folder to open it.
@@ -38,7 +34,7 @@ Columns can be sorted by clicking their header. The **Type column** shows what e
 
 ## When a folder cannot be opened
 
-*(next version)* The message above the pane is one sentence in the language macSCP is running in — for example that the folder listing the server sent could not be read, or that the connection starts at the bucket list and the path has to name a bucket. In v1.5.0 the same failures were shown as a category and a sentence after it, in English; the category is gone and the sentence says what happened.
+The message above the pane is one sentence in the language macSCP is running in — for example that the folder listing the server sent could not be read, or that the connection starts at the bucket list and the path has to name a bucket. In v1.5.0 the same failures were shown as a category and a sentence after it, in English; the category is gone and the sentence says what happened.
 
 ## Info and permissions
 

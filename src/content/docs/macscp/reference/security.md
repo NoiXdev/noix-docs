@@ -7,23 +7,19 @@ sidebar:
 
 macSCP is built so that nothing about your connections leaves the machine unless you send it there yourself.
 
-:::note
-Items marked *(next version)* are finished but not yet in a release. The current release, v1.5.0, does not have them.
-:::
-
 ## Secrets live in the macOS Keychain
 
 Passwords and passphrases live only in the macOS Keychain. JSON stores on disk — sessions, tunnels, settings — never contain them. Duplicating a session carries a reference to the keychain entry, not a copied secret. The CLI reads the very same keychain items; see [the keychain prompt](/macscp/reference/command-line/#the-keychain-prompt) for how macOS handles a second program reading them.
 
 ## Credentials in a server address
 
-*(next version)* A user name and password typed into an S3 endpoint or a WebDAV address (`https://user:secret@host`) are kept out of everything macSCP shows or writes: the session overview, the sidebar, error messages, the transfer queue, the connection log, the import preview, the `macscp-cli sessions` list, and S3 share links. The address field in the session editor still shows what you typed.
+A user name and password typed into an S3 endpoint or a WebDAV address (`https://user:secret@host`) are kept out of everything macSCP shows or writes: the session overview, the sidebar, error messages, the transfer queue, the connection log, the import preview, the `macscp-cli sessions` list, and S3 share links. The address field in the session editor still shows what you typed.
 
 For S3, such a user name and password are never sent either — the access key and secret key have fields of their own. An S3 endpoint with an `@` after the server name, for example in its path, is refused with "Enter the endpoint as a server address, such as https://s3.example.com…", also for a session saved before this rule.
 
 ## Key files
 
-*(next version)* Converting a PEM key — with **Convert key…** or on import in the key manager — never writes to your original file. macSCP converts a copy, stores it in its own key folder readable by you alone, and removes the copy if the conversion fails. See [PEM private keys](/macscp/guide/authentication/#pem-private-keys).
+Converting a PEM key — with **Convert key…** or on import in the key manager — never writes to your original file. macSCP converts a copy, stores it in its own key folder readable by you alone, and removes the copy if the conversion fails. See [PEM private keys](/macscp/guide/authentication/#pem-private-keys).
 
 ## Host-key pinning
 
@@ -35,11 +31,11 @@ Host keys follow a strict trust-on-first-use rule, and the rules are security-cr
 
 The CLI applies the same rules — see [Host keys](/macscp/reference/command-line/#host-keys).
 
-*(next version)* The fingerprints of a changed host key are shown in the warning itself, but not written anywhere else: the diagnostic log, the diagnostics report and a forwarding's failure reason name only the host.
+The fingerprints of a changed host key are shown in the warning itself, but not written anywhere else: the diagnostic log, the diagnostics report and a forwarding's failure reason name only the host.
 
 ## Jump hosts in diagnostics
 
-*(next version)* When the [connection diagnostics](/macscp/guide/diagnostics/#sessions-behind-a-jump-host) go through a jump host, the jump host's saved login is sent only to the jump host and the target's only to the target.
+When the [connection diagnostics](/macscp/guide/diagnostics/#sessions-behind-a-jump-host) go through a jump host, the jump host's saved login is sent only to the jump host and the target's only to the target.
 
 ## Audit logs
 
@@ -61,7 +57,7 @@ The automatic update check asks `api.github.com` at most once a day and sends no
 
 ## Notifications
 
-*(next version)* A [notification](/macscp/guide/notifications/) names only the session or the forwarding — no host, path or error text.
+A [notification](/macscp/guide/notifications/) names only the session or the forwarding — no host, path or error text.
 
 ## What is never sent
 

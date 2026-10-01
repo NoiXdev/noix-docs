@@ -10,9 +10,9 @@ The canonical changelog is maintained in the macSCP repository with [Conventiona
 **View the full changelog on GitHub:**
 [CHANGELOG.md](https://github.com/NoiXdev/macSCP/blob/main/CHANGELOG.md)
 
-## Unreleased
+## v1.6.0 (2026-10-01)
 
-These changes are finished on the development branch and will ship in the next version. Throughout these docs they are marked *(next version)*.
+What this release added, by area. Every page in these docs now describes the released app.
 
 | Area | Highlights |
 |---|---|
@@ -30,10 +30,11 @@ These changes are finished on the development branch and will ship in the next v
 
 ## Current release
 
-The latest release is **v1.5.0** (2026-09-10). Key additions in recent releases:
+The latest release is **v1.6.0** (2026-10-01). Key additions in recent releases:
 
 | Version | Highlights |
 |---|---|
+| 1.6.0 | Port forwarding, macOS notifications, diagnostics through a jump host, terminal themes and emulation types, an internet speed test, PEM private keys, resumed downloads tied to the object they started on, and failure messages in German, French and Polish |
 | 1.5.0 | Shell completion for the command-line tool, one copyable line per shell |
 | 1.4.0 | Connection diagnostics (resolve, reachability, ping, dial, route trace, protocol checks), `macscp-cli` (sessions, tunnels, diagnose, shell completion), Cyberduck import, checksum column, Type column, tunnels with autostart, multiple windows with tab moves, session overview, snippets with variables and Run, What's new pane |
 | 1.3.0 | Multi-line snippets with declared variables and dry run, tab reordering and context menu, session groups with nesting, liveness probing with reconnect offer, remote checksums, tag filter |

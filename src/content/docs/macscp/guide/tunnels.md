@@ -7,10 +7,6 @@ sidebar:
 
 Tunnels are saved forwarding profiles per session. Each tunnel has its own SSH connection and an explicit lifecycle — started from the session's context menu or a menu in the sidebar, stopped by you or at quit.
 
-:::note
-Items marked *(next version)* are finished but not yet in a release. The current release, v1.5.0, does not have them.
-:::
-
 ## The three kinds
 
 | Kind | What it does | Spec |
@@ -21,26 +17,26 @@ Items marked *(next version)* are finished but not yet in a release. The current
 
 A forwarding needs an SSH session that logs in with its own login: a session that uses a login set or a jump host, or one that is not SSH, cannot carry one.
 
-*(next version)* A forwarding no longer needs the server to offer SFTP, so it also works on an SSH server with SFTP turned off, such as a jump box.
+A forwarding no longer needs the server to offer SFTP, so it also works on an SSH server with SFTP turned off, such as a jump box.
 
-*(next version)* A dynamic (SOCKS5) forwarding gives each client 30 seconds to say where it wants to go, and holds at most 64 such clients waiting at once; a client past either limit is disconnected. This keeps stalled clients from piling up.
+A dynamic (SOCKS5) forwarding gives each client 30 seconds to say where it wants to go, and holds at most 64 such clients waiting at once; a client past either limit is disconnected. This keeps stalled clients from piling up.
 
 ## Managing profiles
 
 Create, edit, and remove profiles in the session's context menu (or the tunnels sheet). Profiles are stored per session; deleting a session stops its forwardings.
 
-*(next version)* If macSCP cannot read its list of forwardings (`tunnels.json` — damaged, or written by a newer version), a save or delete is refused with "The forwarding list could not be read, so it was not changed. Check …", naming the file. The file is left as it is, and a running tunnel keeps running.
+If macSCP cannot read its list of forwardings (`tunnels.json` — damaged, or written by a newer version), a save or delete is refused with "The forwarding list could not be read, so it was not changed. Check …", naming the file. The file is left as it is, and a running tunnel keeps running.
 
 ## Starting and stopping
 
 - Start a profile from the session's context menu.
 - A running tunnel **reconnects with backoff** when the underlying connection breaks.
 - The state is visible in the sidebar; when a start cannot proceed, there is a row with the reason behind the alarm.
-- Stop a tunnel from the same menu. Tunnels are stopped at quit, before the windows are torn down. *(next version)* Stopping a tunnel is never reported as a failure.
+- Stop a tunnel from the same menu. Tunnels are stopped at quit, before the windows are torn down. Stopping a tunnel is never reported as a failure.
 
 ## State and failures
 
-*(next version)* A forwarding's state and its failure cause are shown, in the app's language, in four places:
+A forwarding's state and its failure cause are shown, in the app's language, in four places:
 
 - the **State** column of the tunnels sheet (**Port forwarding**),
 - the **State** column of the **Forwardings at launch** sheet,
@@ -60,15 +56,15 @@ When a forwarding fails, the state names the cause, for example:
 | Authentication failed / The key's passphrase is wrong / No SSH agent answered | The login did not succeed. |
 | Could not connect to the server | The SSH connection itself could not be made. |
 
-*(next version)* When the local port is refused for a reason this list does not name, the state shows the system's own wording with its short name in parentheses — for example "Invalid argument (EINVAL)" — rather than an internal code, so the cause can be looked up and quoted in a bug report.
+When the local port is refused for a reason this list does not name, the state shows the system's own wording with its short name in parentheses — for example "Invalid argument (EINVAL)" — rather than an internal code, so the cause can be looked up and quoted in a bug report.
 
 ### Failed connections while the tunnel is up
 
-*(next version)* A forwarding stays up when a single connection through it fails — the target refuses it, for example. The state then reads **Active · 2 connections failed**, and the tooltip adds **Last failure:** with the cause of the most recent one. The count starts again at zero with the next connection that opens, and after every reconnect. A SOCKS5 client that gives up on its own, or connections lost because the SSH connection itself dropped, are not counted.
+A forwarding stays up when a single connection through it fails — the target refuses it, for example. The state then reads **Active · 2 connections failed**, and the tooltip adds **Last failure:** with the cause of the most recent one. The count starts again at zero with the next connection that opens, and after every reconnect. A SOCKS5 client that gives up on its own, or connections lost because the SSH connection itself dropped, are not counted.
 
 ### When a forwarding stops looking healthy
 
-*(next version)* Once **three connections in a row** have failed, with none succeeding in between, the forwarding stops being shown as a healthy one:
+Once **three connections in a row** have failed, with none succeeding in between, the forwarding stops being shown as a healthy one:
 
 - the mark on the session's sidebar row turns orange **and changes shape**: a warning triangle instead of the forwarding arrows, with **3!** beside it — the number of connections that failed in a row, with an exclamation mark on it,
 - the Dock badge shows the same **3!** instead of counting this forwarding among the working ones, so it cannot be read as "three forwardings are up"; with several forwardings failing at once it shows the longest run,
@@ -80,7 +76,7 @@ The very next connection that opens makes it green again — the same event that
 
 ### Notification
 
-*(next version)* When a forwarding fails while macSCP is in the background, macOS shows a **Port forwarding failed** notification with the forwarding's name — see [Notifications](/macscp/guide/notifications/).
+When a forwarding fails while macSCP is in the background, macOS shows a **Port forwarding failed** notification with the forwarding's name — see [Notifications](/macscp/guide/notifications/).
 
 ## Automatic start
 

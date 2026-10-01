@@ -5,10 +5,6 @@ sidebar:
   order: 6
 ---
 
-:::note
-Items marked *(next version)* are finished but not yet in a release. The current release, v1.5.0, does not have them.
-:::
-
 ## The integrated terminal
 
 Press **⌘T** to open a terminal in the connected tab. It is a real shell on the same SSH connection the browser already uses — no second login, no second password. The shell is sized to match its panel whenever it opens or reopens, so lines do not wrap against the wrong width. Press **⌘T** again to hide it.
@@ -19,7 +15,7 @@ The terminal needs a shell, so it is offered only where one exists. A WebDAV or 
 
 ## Copy and paste with the mouse
 
-*(next version)* Two switches under **Settings → Terminal**, both off by default:
+Two switches under **Settings → Terminal**, both off by default:
 
 | Setting | What it does |
 |---|---|
@@ -30,7 +26,7 @@ The right-click normally opens the snippet menu. While **Paste on right-click** 
 
 ## Terminal type
 
-*(next version)* The terminal type is the name the server is told for your terminal (the `TERM` variable). It decides which features programs on the server use — colours, for example. The terminal in macSCP itself does not change.
+The terminal type is the name the server is told for your terminal (the `TERM` variable). It decides which features programs on the server use — colours, for example. The terminal in macSCP itself does not change.
 
 | Where | Choice |
 |---|---|
@@ -41,7 +37,7 @@ A change applies to the next shell that opens. A connection that was never saved
 
 ## Colours
 
-*(next version)* A theme sets the terminal's background, its text, the cursor and the sixteen colours programs on the server ask for by number. Choose one under **Settings → Terminal → Colors**; the strip of swatches under the sample line shows those sixteen. The choice applies to every terminal at once, and takes effect straight away.
+A theme sets the terminal's background, its text, the cursor and the sixteen colours programs on the server ask for by number. Choose one under **Settings → Terminal → Colors**; the strip of swatches under the sample line shows those sixteen. The choice applies to every terminal at once, and takes effect straight away.
 
 | Theme | Looks like |
 |---|---|

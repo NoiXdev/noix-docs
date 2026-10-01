@@ -5,8 +5,6 @@ sidebar:
   order: 11
 ---
 
-*(next version)* This page describes a feature that is finished but not yet in a release. The current release, v1.5.0, does not have it.
-
 macSCP can tell you through macOS notifications when something goes wrong in a window you are not looking at.
 
 ## What notifies
