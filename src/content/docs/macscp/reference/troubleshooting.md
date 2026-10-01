@@ -71,6 +71,19 @@ Most failed transfers now show one sentence in the language macSCP is running in
 - The message above a folder listing that could not be opened is now a single sentence too, with no category in front of it.
 - `macscp-cli` still prints its errors in English. For a named failure it now prints one fixed sentence, the same one the diagnostic log records, so a line copied from the terminal and a line found in the log match.
 
+## "could not be read" — an answer macSCP cannot use
+
+*Coming in the next release. v1.6.0 shows the second message for both cases.*
+
+Two messages say an answer could not be read, and they name different things.
+
+- **"The information the server sent about this item could not be read"** — macSCP asked about one single file or folder, and the answer about it was damaged. Up to and including v1.6.0 this read as though the folder listing had failed, which pointed you at the wrong thing. The item is still there; only the answer describing it was unusable.
+- **"The folder listing the server sent could not be read"** — the same kind of damaged answer, but for the contents of a folder. On S3-compatible storage it can also appear while deleting or renaming a folder, because both read the listing first.
+
+Either way it is the server's answer that is at fault, not the file. Both sentences are the whole message, in the language macSCP is running in, with nothing appended.
+
+`macscp-cli` prints the same two sentences in English. It no longer appends the raw text the server or the system produced, so if you need that for a report, switch the diagnostic log on and capture it there — see [Reporting a bug](#reporting-a-bug).
+
 ## The CLI cannot find `~/.local/bin`
 
 `macscp-cli` is only on your `PATH` if that folder is in it. See [Installing the shortcut](/macscp/reference/command-line/#installing-the-shortcut) — and use **Settings → Command Line → Repair** if the shortcut points at an old app copy.

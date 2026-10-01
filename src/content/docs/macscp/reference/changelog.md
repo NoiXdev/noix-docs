@@ -10,9 +10,17 @@ The canonical changelog is maintained in the macSCP repository with [Conventiona
 **View the full changelog on GitHub:**
 [CHANGELOG.md](https://github.com/NoiXdev/macSCP/blob/main/CHANGELOG.md)
 
+## Unreleased
+
+Finished and merged, but not in a release yet. One page marks a passage this way: [Troubleshooting](/macscp/reference/troubleshooting/).
+
+| Area | Change |
+|---|---|
+| Messages | A damaged answer about **one** file or folder now says so, instead of reporting that the folder listing could not be read — up to and including v1.6.0 both cases shared the folder-listing sentence. On S3-compatible storage, a damaged folder listing met while deleting or renaming now reads as that same plain sentence in your language rather than as a general protocol error, and `macscp-cli` prints the identical sentence. |
+
 ## v1.6.0 (2026-10-01)
 
-What this release added, by area. Every page in these docs now describes the released app.
+What this release added, by area. Every page in these docs describes the released app, except where a passage is marked as coming in the next release.
 
 | Area | Highlights |
 |---|---|
