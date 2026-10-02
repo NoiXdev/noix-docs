@@ -16,6 +16,7 @@ Finished and merged, but not in a release yet. One page marks a passage this way
 
 | Area | Change |
 |---|---|
+| Renames | A refused rename or move no longer claims the destination already exists. The server does not say which of its conditions failed, so the message says that instead of naming a cause — up to and including v1.6.0 it pointed at the destination, which is often free. |
 | Messages | A damaged answer about **one** file or folder now says so, instead of reporting that the folder listing could not be read — up to and including v1.6.0 both cases shared the folder-listing sentence. On S3-compatible storage, a damaged folder listing met while deleting or renaming now reads as that same plain sentence in your language rather than as a general protocol error, and `macscp-cli` prints the identical sentence. |
 
 ## v1.6.0 (2026-10-01)

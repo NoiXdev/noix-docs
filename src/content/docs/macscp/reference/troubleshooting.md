@@ -84,6 +84,20 @@ Either way it is the server's answer that is at fault, not the file. Both senten
 
 `macscp-cli` prints the same two sentences in English. It no longer appends the raw text the server or the system produced, so if you need that for a report, switch the diagnostic log on and capture it there — see [Reporting a bug](#reporting-a-bug).
 
+## A rename or move is refused
+
+*Coming in the next release. v1.6.0 names the destination instead.*
+
+**"The server refused the move because a condition on the request was not met"** appears when a rename or move on a WebDAV server is turned down. Up to and including v1.6.0 the same refusal read "The destination already exists", which pointed you at the wrong place: the server does not say *which* of its conditions failed, and the new name is often perfectly free.
+
+What to check, in this order:
+
+- Whether something really is already at the new name. That is the common cause, and the one you can fix yourself — pick a different name, or remove what is there.
+- Whether the item is open or held somewhere else. Some servers refuse to move a file another program is still working on.
+- Whether it keeps happening for the same file while other renames on the same server succeed. Servers can also attach conditions of their own that macSCP never asked for, and those are worth reporting — switch the diagnostic log on, repeat the rename, and send the entry as described under [Reporting a bug](#reporting-a-bug).
+
+`macscp-cli` prints the same sentence in English, with nothing appended.
+
 ## The CLI cannot find `~/.local/bin`
 
 `macscp-cli` is only on your `PATH` if that folder is in it. See [Installing the shortcut](/macscp/reference/command-line/#installing-the-shortcut) — and use **Settings → Command Line → Repair** if the shortcut points at an old app copy.
