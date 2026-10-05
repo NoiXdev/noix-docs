@@ -11,7 +11,9 @@ It replaces the sequence most teams otherwise repeat by hand: dump the remote da
 
 ## Status
 
-**ddev-sync is not yet installable as a DDEV add-on.** The engine, the profiles and the container image exist and are tested; the packaging that turns them into a `ddev sync` command is still being built. Until that lands, you can run it from a checkout — see [Your first sync](/ddev-sync/guide/first-sync/) — but there is no one-line install yet.
+**ddev-sync installs as a DDEV add-on from a checkout of its repository; there is no published release yet.** The engine, the profiles, the container image and the add-on packaging that turns them into a `ddev sync` command all exist and are tested. What does not exist is a published image or a tagged release, so there is no one-line `ddev add-on get` from a registry: you clone the repository, build the image once and install from the clone. [Installation](/ddev-sync/getting-started/installation/) gives the commands, in the order that works.
+
+How far the add-on has been tried is limited. Installing it, `ddev sync doctor` and removing it have been run on macOS with Docker Desktop and DDEV 1.25.4, and nowhere else. No real sync against a real remote host has been run through the add-on yet.
 
 ## What it syncs
 
@@ -41,4 +43,4 @@ Profiles ship for **TYPO3** (9 through 13), **Laravel**, **Symfony**, **WordPres
 
 ## What it is built on
 
-The sync runs against DDEV's own containers and reaches the remote over your existing SSH agent — the same keys `ddev auth ssh` already knows. There is no account to create, no credentials stored by the tool itself, and no telemetry.
+The sync runs against DDEV's own containers and reaches the remote over your existing SSH agent — the same keys `ddev auth ssh` loads into DDEV's agent. There is no account to create, no credentials stored by the tool itself, and no telemetry.

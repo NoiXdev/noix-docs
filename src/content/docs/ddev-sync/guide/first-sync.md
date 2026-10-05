@@ -11,7 +11,7 @@ Work through these three in order. Each tells you something the next one depends
 
 ## Before you start
 
-ddev-sync reaches the remote over your SSH agent, so make sure DDEV knows your key:
+This guide assumes ddev-sync is [installed](/ddev-sync/getting-started/installation/) in your project. It reaches the remote over your SSH agent, so make sure DDEV knows your key:
 
 ```bash
 ddev auth ssh
@@ -20,17 +20,17 @@ ddev auth ssh
 Define a target as described in [Configuration](/ddev-sync/getting-started/configuration/), then check it is there:
 
 ```bash
-ddev-sync targets
+ddev sync targets
 ```
 
 :::note
-Until the DDEV add-on ships, run the commands below from a checkout of the repository — `uv run ddev-sync …` — and point `--project-root` at your project. Once the add-on lands, the same commands become `ddev sync …` inside the project.
+Run from a checkout of the repository, `uv run ddev-sync …` with `--project-root` pointing at your project still works and is how the tool is developed. The commands below use the add-on's form.
 :::
 
 ## 1. A dry run, which touches nothing
 
 ```bash
-ddev-sync --target production --steps db,files,sanitize,setup --dry-run
+ddev sync --target production --steps db,files,sanitize,setup --dry-run
 ```
 
 This builds the whole plan and prints it without executing anything, without connecting to the remote and without writing a file:
@@ -60,7 +60,7 @@ Read three things here:
 ## 2. `doctor`, which connects but only reads
 
 ```bash
-ddev-sync --target production doctor
+ddev sync --target production doctor
 ```
 
 ```
@@ -70,22 +70,24 @@ ddev-sync --target production doctor
   OK     deploy path       /srv/app/
   OK     disk space        184 GB free
   OK     sanitize tables   3 required tables present
+  OK     web container     ddev-acme-web answers
+  OK     ssh agent         /home/.ssh-agent/proxy-socket
 ```
 
-This is the step that catches the failures worth catching before gigabytes move: an unreachable host, a wrong deploy path, too little disk space, and — the one that only shows up here — a sanitize rule that requires a table the remote database does not have. A rule that cannot run is a rule that leaves production data in place, so `doctor` refuses to call that fine.
+This is the step that catches the failures worth catching before gigabytes move: an unreachable host, a wrong deploy path, too little disk space, and — the one that only shows up here — a sanitize rule that requires a table the remote database does not have. The last two rows are about your own machine rather than the remote: whether commands can reach the project's web container, and whether DDEV's forwarded ssh agent is usable. A rule that cannot run is a rule that leaves production data in place, so `doctor` refuses to call that fine.
 
 ## 3. The real thing
 
 Start with the database only, on a project you can afford to break:
 
 ```bash
-ddev-sync --target production --steps db
+ddev sync --target production --steps db
 ```
 
 You will be asked to confirm before the local database is dropped. When that looks right, add the rest:
 
 ```bash
-ddev-sync --target production --steps db,files,sanitize
+ddev sync --target production --steps db,files,sanitize
 ```
 
 `setup` is deliberately not in that list. Add it when you want `composer install`, migrations and frontend builds to run too — it is usually the slowest part by far.
@@ -105,3 +107,4 @@ Addresses should be unreachable ones, and password hashes should all be identica
 - **It hangs with no output.** You are in a terminal-less context (a script, CI) and a prompt is waiting for an answer that cannot come. Pass `--steps` and `--target` explicitly. Recent versions fail with a message instead.
 - **`no environment file found in the project`.** The profile expected a `.env` your project does not have. For TYPO3 that is the default and the step is off; see [Configuration](/ddev-sync/getting-started/configuration/#rewriting-the-local-environment).
 - **A setup command fails.** The sync stops there, after the database has been imported and sanitised. Fix the command, then re-run with `--steps setup` only.
+- **`Host key verification failed`.** The first connection to a remote host has to be confirmed, and ddev-sync sets no host-key policy of its own, so ssh asks you to accept an unknown host. A script or CI job cannot answer, so the first sync from it fails. Connect once interactively from a terminal and accept the host, for example with `ddev exec -s sync ssh deploy@web01.example` from the project, then run the sync again. The answer is remembered in `.ddev/ddev-sync/home` and survives restarts, but `ddev add-on remove ddev-sync` deletes it, so a reinstall asks again.

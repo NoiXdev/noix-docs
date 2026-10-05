@@ -6,7 +6,7 @@ sidebar:
 ---
 
 :::note
-Until the DDEV add-on ships, the executable is `ddev-sync` run from a checkout. Afterwards the same surface is reached as `ddev sync` inside a project, and `--project-root` becomes unnecessary.
+The tool is reached as `ddev sync` inside a project where the [add-on is installed](/ddev-sync/getting-started/installation/), and the examples below use that form. Run from a checkout as `ddev-sync` (for development), it is the same surface. `--project-root` is unnecessary under the add-on: the companion container's working directory already is the project.
 :::
 
 ## Running a sync
@@ -14,7 +14,7 @@ Until the DDEV add-on ships, the executable is `ddev-sync` run from a checkout. 
 With no subcommand, ddev-sync plans and runs a sync:
 
 ```bash
-ddev-sync --target production --steps db,files,sanitize
+ddev sync --target production --steps db,files,sanitize
 ```
 
 Leaving out `--target` or `--steps` makes it ask, provided you are in a terminal. In a script or a CI job there is nothing to ask, so pass both — the run tells you so rather than waiting.
@@ -23,7 +23,7 @@ Leaving out `--target` or `--steps` makes it ask, provided you are in a terminal
 
 | Command | What it does |
 |---|---|
-| `doctor` | Checks a target without changing anything: SSH, the deploy path, local disk space, and whether the tables your sanitize rules require exist on the remote. Exits non-zero when a check fails. |
+| `doctor` | Checks a target without changing anything: SSH, the deploy path, local disk space, and whether the tables your sanitize rules require exist on the remote. Under the add-on it also checks that the project's web container answers (which covers the Docker socket) and that DDEV's forwarded ssh agent is usable. Exits non-zero when a check fails. |
 | `targets` | Lists every target you have defined and which configuration layer defined it. |
 | `build` | Runs only the setup work a detected feature contributed — a frontend build, typically — without the rest of a sync. |
 
@@ -57,7 +57,7 @@ Leaving out `--target` or `--steps` makes it ask, provided you are in a terminal
 
 | Option | Effect |
 |---|---|
-| `--project-root PATH` | The project to sync. Defaults to `/var/www/html`, where DDEV mounts it. |
+| `--project-root PATH` | The project to sync. Defaults to `/var/www/html`, where DDEV mounts it, which is also the working directory under the add-on, so you will not normally set it. |
 | `--home PATH` | Where to look for the global configuration, for testing a different one. |
 | `--profile-root PATH`, `--feature-root PATH` | Where the shipped profiles and features live. You will not normally set these. |
 
@@ -66,7 +66,7 @@ Leaving out `--target` or `--steps` makes it ask, provided you are in a terminal
 | Option | Effect |
 |---|---|
 | `--version` | Print the version and exit. |
-| `-h`, `--help` | Help for the whole tool, or for a subcommand: `ddev-sync doctor --help`. |
+| `-h`, `--help` | Help for the whole tool, or for a subcommand: `ddev sync doctor --help`. |
 
 ## Exit codes
 
@@ -76,13 +76,15 @@ Leaving out `--target` or `--steps` makes it ask, provided you are in a terminal
 | `1` | A step failed, a check failed, or something needed was not configured. The message says which. |
 | `2` | The command line itself was wrong — an unknown option, or one placed after the subcommand when it belongs before it. |
 
+These are the engine's own codes. **`ddev sync` collapses them to `0` or `1`**: whatever non-zero code the engine returned, the shell sees `1`. The real code is visible only in DDEV's own message, `exit status 2`, so read that message rather than `$?` when you need to tell a wrong command line from a failed step.
+
 ## Where options go
 
 All options belong to the tool, not to its subcommands, so they go **before** the subcommand name:
 
 ```bash
-ddev-sync --target production doctor      # right
-ddev-sync doctor --target production      # wrong — "no such option"
+ddev sync --target production doctor      # right
+ddev sync doctor --target production      # wrong — "no such option"
 ```
 
 The error for the second form says so explicitly, because the difference is easy to miss.

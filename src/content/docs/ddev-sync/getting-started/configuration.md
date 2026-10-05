@@ -2,7 +2,7 @@
 title: Configuration
 description: Where the configuration lives, how the layers combine, and how to define a sync target.
 sidebar:
-  order: 2
+  order: 3
 ---
 
 Configuration is read from several files that merge into one document. You rarely need all of them: a single target in the global file is enough to start.
