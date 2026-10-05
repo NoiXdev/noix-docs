@@ -1,0 +1,88 @@
+---
+title: Commands and options
+description: Every subcommand and flag, and what each one is for.
+sidebar:
+  order: 2
+---
+
+:::note
+Until the DDEV add-on ships, the executable is `ddev-sync` run from a checkout. Afterwards the same surface is reached as `ddev sync` inside a project, and `--project-root` becomes unnecessary.
+:::
+
+## Running a sync
+
+With no subcommand, ddev-sync plans and runs a sync:
+
+```bash
+ddev-sync --target production --steps db,files,sanitize
+```
+
+Leaving out `--target` or `--steps` makes it ask, provided you are in a terminal. In a script or a CI job there is nothing to ask, so pass both — the run tells you so rather than waiting.
+
+## Subcommands
+
+| Command | What it does |
+|---|---|
+| `doctor` | Checks a target without changing anything: SSH, the deploy path, local disk space, and whether the tables your sanitize rules require exist on the remote. Exits non-zero when a check fails. |
+| `targets` | Lists every target you have defined and which configuration layer defined it. |
+| `build` | Runs only the setup work a detected feature contributed — a frontend build, typically — without the rest of a sync. |
+
+## Options
+
+### Choosing what runs
+
+| Option | Effect |
+|---|---|
+| `--target NAME` | Which target to pull from. Asked interactively when omitted, and skipped entirely when you have only one. |
+| `--steps LIST` | Comma-separated: `db`, `files`, `s3`, `sanitize`, `setup`. Asked interactively when omitted. |
+| `--dry-run` | Print the plan and execute nothing. Touches no file and does not connect to the remote. |
+| `--yes` | Assume every default and skip the prompts, including the confirmation before the local database is dropped. |
+
+### Features
+
+| Option | Effect |
+|---|---|
+| `--features LIST` | Use exactly these features, instead of detecting them. |
+| `--no-features` | Detect nothing for this run. |
+| `--only-feature-setup` | Restrict the setup step to commands that came from features, leaving the profile's own out. |
+
+### Overriding what was detected
+
+| Option | Effect |
+|---|---|
+| `--type NAME` | Override the project type from `.ddev/config.yaml`. |
+| `--framework-version N` | Override the detected major version, which is what picks a profile variant such as `typo3@12`. |
+
+### Paths
+
+| Option | Effect |
+|---|---|
+| `--project-root PATH` | The project to sync. Defaults to `/var/www/html`, where DDEV mounts it. |
+| `--home PATH` | Where to look for the global configuration, for testing a different one. |
+| `--profile-root PATH`, `--feature-root PATH` | Where the shipped profiles and features live. You will not normally set these. |
+
+### Everything else
+
+| Option | Effect |
+|---|---|
+| `--version` | Print the version and exit. |
+| `-h`, `--help` | Help for the whole tool, or for a subcommand: `ddev-sync doctor --help`. |
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| `0` | Everything selected ran, or `doctor` found nothing wrong. |
+| `1` | A step failed, a check failed, or something needed was not configured. The message says which. |
+| `2` | The command line itself was wrong — an unknown option, or one placed after the subcommand when it belongs before it. |
+
+## Where options go
+
+All options belong to the tool, not to its subcommands, so they go **before** the subcommand name:
+
+```bash
+ddev-sync --target production doctor      # right
+ddev-sync doctor --target production      # wrong — "no such option"
+```
+
+The error for the second form says so explicitly, because the difference is easy to miss.

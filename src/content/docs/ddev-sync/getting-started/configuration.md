@@ -1,0 +1,134 @@
+---
+title: Configuration
+description: Where the configuration lives, how the layers combine, and how to define a sync target.
+sidebar:
+  order: 2
+---
+
+Configuration is read from several files that merge into one document. You rarely need all of them: a single target in the global file is enough to start.
+
+## Where the files live
+
+| File | What belongs here |
+|---|---|
+| `~/.ddev/ddev-sync/config.yaml` | Your targets — hosts, users, paths. Personal, never committed. |
+| `<project>/.ddev/ddev-sync.yaml` | Project settings the whole team shares. Committed. |
+| `<project>/.ddev/ddev-sync.local.yaml` | Your overrides for this project. Not committed. |
+
+Above those sit the layers ddev-sync brings itself: the built-in defaults, the profile for your project type, the profile's version variant, and any features that detected something. Your files always win over those.
+
+Every line of a dry run names the layer it came from, which is the quickest way to find out why something is in your plan:
+
+```
+   5  env           local   patch_keys: 9 key(s) -> .env.local, .env   [~/.ddev/ddev-sync/config.yaml]
+```
+
+## Defining a target
+
+A target describes one remote you pull from.
+
+```yaml
+version: 1
+targets:
+  production:
+    host: web01.example
+    user: deploy
+    port: 22
+    path: /srv/app/
+    stage: production
+```
+
+| Key | Meaning |
+|---|---|
+| `host` | The remote host. Use `ssh_alias` instead to take a host from your `~/.ssh/config`. |
+| `user` | The SSH user. Omit it when `ssh_alias` already carries one. |
+| `port` | Defaults to `22`. |
+| `path` | The project's directory on the remote, where its code and files live. |
+| `stage` | `production`, `staging`, `testing` or `dev`. A run that skips sanitising warns you about the stage it pulled from. |
+| `layout` | `plain` (default) or `deployer`, when the remote uses Deployer's `releases/current` and `shared` directories. |
+| `extends` | Inherit another target's connection details and change only what differs. |
+| `jump_host`, `jump_host_user`, `jump_host_port` | For a remote only reachable through a bastion. |
+
+Several targets can share connection details:
+
+```yaml
+targets:
+  production:
+    host: web01.example
+    user: deploy
+    path: /srv/app/
+    stage: production
+  staging:
+    extends: production
+    path: /srv/staging/
+    stage: staging
+```
+
+## Database credentials on the remote
+
+To dump the remote database, ddev-sync needs its credentials. Where it reads them from is a setting, not a guess:
+
+```yaml
+database:
+  remote_credentials: env     # env (default) | explicit | wp_cli
+```
+
+**`env`** reads them from the remote's own `.env` file. The keys default to `DATABASE_NAME`, `DATABASE_USER`, `DATABASE_PASSWORD`, `DATABASE_HOST` and `DATABASE_PORT`, and a project whose variables are named differently maps them:
+
+```yaml
+database:
+  remote_credentials: env
+  env_map:
+    name: DB_DATABASE
+    user: DB_USERNAME
+    password: DB_PASSWORD
+    host: DB_HOST
+    port: DB_PORT
+```
+
+**`wp_cli`** asks the remote's WP-CLI for them, which is also how WordPress's table prefix is read — a site with a prefix other than `wp_` needs this source, or an explicit `database.wp_table_prefix`.
+
+**`explicit`** takes them from your configuration. Put these in the **local** file rather than the committed one:
+
+```yaml
+database:
+  remote_credentials: explicit
+  credentials:
+    name: acme_prod
+    user: acme
+    password: s3cret
+    host: 127.0.0.1
+    port: "3306"
+```
+
+Drupal projects generally need `explicit`, because Drupal keeps its credentials in `settings.php` rather than in a file this tool can parse.
+
+## Rewriting the local environment
+
+After the import, the local application has to point at the local database. For Laravel and Symfony that means patching `.env`, and the profile does it automatically.
+
+**TYPO3 is different, and deliberately so.** A composer-installed TYPO3 ships no `.env` — it reads `config/system/additional.php`, which DDEV writes itself — so the TYPO3 profile does not touch an environment file at all. Earlier versions tried, and a sync against a stock TYPO3 aborted *after* importing the production database and *before* sanitising it, which is the worst possible place to stop.
+
+If your TYPO3 project does use a `.env` (with `helhum/dotenv-connector`, for instance), switch it back on in one line:
+
+```yaml
+env:
+  strategy: patch_keys
+```
+
+You inherit the profile's keys and file candidates; only the strategy changes. A `.env` is never required.
+
+## Adding to a profile's lists
+
+Mappings merge key by key, so overriding a single setting works as you would expect. **Lists do not**: by default a list in your file is *appended* to the profile's. Replace one instead of extending it when that is what you mean:
+
+```yaml
+sanitize:
+  rules:
+    mode: replace
+    values:
+      - name: anonymize-users
+        sql: "UPDATE users SET email = CONCAT('user', id, '@example.invalid')"
+```
+
+This matters most for WordPress, whose shipped URL-rewriting rule carries a placeholder production URL that only your project can fill in. Appending a corrected rule leaves the placeholder one running alongside it.

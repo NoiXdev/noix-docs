@@ -1,0 +1,107 @@
+---
+title: Your first sync
+description: Three steps of increasing commitment, from a plan that touches nothing to a real pull.
+sidebar:
+  order: 1
+---
+
+A sync drops and recreates your local database. That is the point of it, and it is also why the first run against a new target should be the one that changes nothing.
+
+Work through these three in order. Each tells you something the next one depends on.
+
+## Before you start
+
+ddev-sync reaches the remote over your SSH agent, so make sure DDEV knows your key:
+
+```bash
+ddev auth ssh
+```
+
+Define a target as described in [Configuration](/ddev-sync/getting-started/configuration/), then check it is there:
+
+```bash
+ddev-sync targets
+```
+
+:::note
+Until the DDEV add-on ships, run the commands below from a checkout of the repository — `uv run ddev-sync …` — and point `--project-root` at your project. Once the add-on lands, the same commands become `ddev sync …` inside the project.
+:::
+
+## 1. A dry run, which touches nothing
+
+```bash
+ddev-sync --target production --steps db,files,sanitize,setup --dry-run
+```
+
+This builds the whole plan and prints it without executing anything, without connecting to the remote and without writing a file:
+
+```
+  Plan for target 'production'        typo3@13
+  acme  -  deploy@web01.example:22  /srv/app/
+  Nothing will be executed.
+
+  Features  node-build  detected: all of: file package.json, npm script build
+
+   1  preflight     remote  ssh -p 22 deploy@web01.example
+   2  db.dump       remote  mysqldump --single-transaction $TYPO3_DB_NAME
+   3  db.download   -       streamed as part of db.dump into .ddev/.downloads/dump.sql
+   4  db.import     local   mysql -h ddev-acme-db db < .ddev/.downloads/dump.sql
+   5  files.sync    rsync   rsync -a ... :/srv/app/public/fileadmin/ ...
+   7  sanitize      sql     10 rules: clear-be-sessions, ...
+   8  setup         web     composer install --no-interaction
+```
+
+Read three things here:
+
+- **The profile label** in the header — `typo3@13` above. If that is not the variant you expected, the rest of the plan is for the wrong framework version, and nothing else you read matters.
+- **The detected features.** A frontend build that you did not want adds minutes; `--no-features` turns detection off for a run.
+- **Which rules the sanitize step will apply**, by name.
+
+## 2. `doctor`, which connects but only reads
+
+```bash
+ddev-sync --target production doctor
+```
+
+```
+  Doctor for target 'production'
+
+  OK     ssh connection    web01.example
+  OK     deploy path       /srv/app/
+  OK     disk space        184 GB free
+  OK     sanitize tables   3 required tables present
+```
+
+This is the step that catches the failures worth catching before gigabytes move: an unreachable host, a wrong deploy path, too little disk space, and — the one that only shows up here — a sanitize rule that requires a table the remote database does not have. A rule that cannot run is a rule that leaves production data in place, so `doctor` refuses to call that fine.
+
+## 3. The real thing
+
+Start with the database only, on a project you can afford to break:
+
+```bash
+ddev-sync --target production --steps db
+```
+
+You will be asked to confirm before the local database is dropped. When that looks right, add the rest:
+
+```bash
+ddev-sync --target production --steps db,files,sanitize
+```
+
+`setup` is deliberately not in that list. Add it when you want `composer install`, migrations and frontend builds to run too — it is usually the slowest part by far.
+
+## Afterwards
+
+Check that sanitising did what you expect, in whatever way suits your project — a look at the user table is enough:
+
+```sql
+SELECT email FROM users LIMIT 5;
+```
+
+Addresses should be unreachable ones, and password hashes should all be identical and useless. If they are not, the rules for your project type did not run or did not match your schema: see [the profiles reference](/ddev-sync/reference/profiles/) for what has been verified for your framework, and treat the copy as production data until you have sorted it out.
+
+## When something goes wrong
+
+- **It hangs with no output.** You are in a terminal-less context (a script, CI) and a prompt is waiting for an answer that cannot come. Pass `--steps` and `--target` explicitly. Recent versions fail with a message instead.
+- **`no environment file found in the project`.** The profile expected a `.env` your project does not have. For TYPO3 that is the default and the step is off; see [Configuration](/ddev-sync/getting-started/configuration/#rewriting-the-local-environment).
+- **A setup command fails.** The sync stops there, after the database has been imported and sanitised. Fix the command, then re-run with `--steps setup` only.
