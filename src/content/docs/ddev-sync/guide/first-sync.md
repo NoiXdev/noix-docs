@@ -25,6 +25,8 @@ ddev sync targets
 
 :::note
 Run from a checkout of the repository, `uv run ddev-sync …` with `--project-root` pointing at your project still works and is how the tool is developed. The commands below use the add-on's form.
+
+The add-on has been installed and checked with `ddev sync doctor` on macOS with Docker Desktop and DDEV 1.25.4, but no real sync against a real remote host has been run through it yet. Treat the first real pull as the first test, and see [what has and has not been tried](/ddev-sync/getting-started/installation/#what-has-and-has-not-been-tried).
 :::
 
 ## 1. A dry run, which touches nothing
@@ -74,7 +76,7 @@ ddev sync --target production doctor
   OK     ssh agent         /home/.ssh-agent/proxy-socket
 ```
 
-This is the step that catches the failures worth catching before gigabytes move: an unreachable host, a wrong deploy path, too little disk space, and — the one that only shows up here — a sanitize rule that requires a table the remote database does not have. The last two rows are about your own machine rather than the remote: whether commands can reach the project's web container, and whether DDEV's forwarded ssh agent is usable. A rule that cannot run is a rule that leaves production data in place, so `doctor` refuses to call that fine.
+This is the step that catches the failures worth catching before gigabytes move: an unreachable host, a wrong deploy path, too little disk space, and — the one that only shows up here — a sanitize rule that requires a table the remote database does not have. The last three rows are about your own machine rather than the remote: your free disk space, whether commands can reach the project's web container, and whether DDEV's forwarded ssh agent socket is there. A rule that cannot run is a rule that leaves production data in place, so `doctor` refuses to call that fine.
 
 ## 3. The real thing
 
@@ -107,4 +109,10 @@ Addresses should be unreachable ones, and password hashes should all be identica
 - **It hangs with no output.** You are in a terminal-less context (a script, CI) and a prompt is waiting for an answer that cannot come. Pass `--steps` and `--target` explicitly. Recent versions fail with a message instead.
 - **`no environment file found in the project`.** The profile expected a `.env` your project does not have. For TYPO3 that is the default and the step is off; see [Configuration](/ddev-sync/getting-started/configuration/#rewriting-the-local-environment).
 - **A setup command fails.** The sync stops there, after the database has been imported and sanitised. Fix the command, then re-run with `--steps setup` only.
-- **`Host key verification failed`.** The first connection to a remote host has to be confirmed, and ddev-sync sets no host-key policy of its own, so ssh asks you to accept an unknown host. A script or CI job cannot answer, so the first sync from it fails. Connect once interactively from a terminal and accept the host, for example with `ddev exec -s sync ssh deploy@web01.example` from the project, then run the sync again. The answer is remembered in `.ddev/ddev-sync/home` and survives restarts, but `ddev add-on remove ddev-sync` deletes it, so a reinstall asks again.
+- **`Host key verification failed`.** The first connection to a remote host has to be confirmed, and ddev-sync sets no host-key policy of its own, so ssh asks you to accept an unknown host. From a terminal that works: `ddev sync doctor` stops with ssh's "Are you sure you want to continue connecting" question and you answer it. A script or CI job cannot answer, so the first sync from one fails with this message, and the line above it, "Run 'ddev auth ssh' and try again", is not the fix. Connect once from a terminal and accept the host, then run the sync again:
+
+  ```bash
+  ddev exec -s sync ssh deploy@web01.example
+  ```
+
+  Use the target's own user and host, and add `-p PORT` when the target does not use port 22, because ssh remembers a host on another port separately. That session may then fail for other reasons, such as the remote offering no shell; it does not matter, the host is remembered once you have answered. The answer is kept in `.ddev/ddev-sync/home/.ssh/known_hosts` and survives restarts, but `ddev add-on remove ddev-sync` deletes it, so a reinstall asks again.

@@ -11,7 +11,7 @@ It replaces the sequence most teams otherwise repeat by hand: dump the remote da
 
 ## Status
 
-**ddev-sync installs as a DDEV add-on from a checkout of its repository; there is no published release yet.** The engine, the profiles, the container image and the add-on packaging that turns them into a `ddev sync` command all exist and are tested. What does not exist is a published image or a tagged release, so there is no one-line `ddev add-on get` from a registry: you clone the repository, build the image once and install from the clone. [Installation](/ddev-sync/getting-started/installation/) gives the commands, in the order that works.
+**ddev-sync installs as a DDEV add-on from a checkout of its repository; there is no published release yet.** The engine, the profiles, the container image and the add-on packaging that turns them into a `ddev sync` command all exist. The engine, the profiles and the image are tested; the add-on packaging has been exercised by hand on one setup (see below), and the CI workflow that tests it has not run yet. What does not exist is a published image or a tagged release, so there is no one-line `ddev add-on get` from a registry: you clone the repository, build the image once and install from the clone. [Installation](/ddev-sync/getting-started/installation/) gives the commands, in the order that works.
 
 How far the add-on has been tried is limited. Installing it, `ddev sync doctor` and removing it have been run on macOS with Docker Desktop and DDEV 1.25.4, and nowhere else. No real sync against a real remote host has been run through the add-on yet.
 

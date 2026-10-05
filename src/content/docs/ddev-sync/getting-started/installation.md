@@ -50,11 +50,13 @@ The first restart also pulls DDEV's small `ddev-utilities` image if it is not th
 
 ## Check that it worked
 
-`ddev sync doctor` is the proof. It needs a target to check, so define one first — the install wrote a commented template to `.ddev/ddev-sync.yaml`, and [Configuration](/ddev-sync/getting-started/configuration/) explains the keys. Then:
+`ddev sync doctor` is the proof. It needs a target to check, so define one first: the install wrote a commented template to `.ddev/ddev-sync.yaml`, and [Configuration](/ddev-sync/getting-started/configuration/) explains the keys. Then:
 
 ```bash
 ddev sync --target production doctor
 ```
+
+The options go before the subcommand; see [Commands and options](/ddev-sync/reference/commands/#where-options-go). The output looks like this. The values are illustrative, and the `ssh connection` and `deploy path` rows have so far only been seen failing, because no successful connection to a real remote host has been made through the add-on:
 
 ```
   Doctor for target 'production'
@@ -66,14 +68,18 @@ ddev sync --target production doctor
   OK    ssh agent         /home/.ssh-agent/proxy-socket
 ```
 
-The options go before the subcommand; see [Commands and options](/ddev-sync/reference/commands/#where-options-go). A `sanitize tables` row joins the list when a sanitize rule requires a table that can be checked on the remote.
+A `sanitize tables` row joins the list when a sanitize rule requires a table that can be checked on the remote. `doctor` does not stop at the first failing row, so you always see all of them.
 
-Three of the rows are about the remote and your key, and two are about the installation itself:
+Two of the rows are about the installation itself, and they are the ones that prove it worked:
 
 - **`web container`** shows that the sidecar can reach your project's own web container, which is where framework commands run. The probe goes through the Docker socket, so an `OK` here covers the socket too; there is no row of its own for it.
-- **`ssh agent`** shows that the sidecar can open DDEV's forwarded agent. It does not show that a key is loaded: a missing key shows up as a failing `ssh connection`.
+- **`ssh agent`** shows that the sidecar finds DDEV's forwarded agent socket. It does not show that a key is loaded.
 
-If `web container` and `ssh agent` are `OK`, the add-on is installed and wired up. If `ssh connection` fails while they are, the problem is the target or the key, not the installation. Then continue with [Your first sync](/ddev-sync/guide/first-sync/).
+The other rows are about the remote and your key, except **`disk space`**, which is the free space on your own machine.
+
+If `web container` and `ssh agent` are `OK`, the add-on is installed and wired up, **even when `ssh connection` fails**. That is how a first run looks when the target is not reachable yet, and it is what you should expect before you have a real target. If `ssh connection` fails with the installation rows `OK`, the problem is the target, the key, or a host that ssh has not been told to trust yet: **the first connection to any remote host is interactive**, and `doctor` asks you to confirm the host's fingerprint when you run it from a terminal. A run that has no terminal (a script, CI) fails instead; [Your first sync](/ddev-sync/guide/first-sync/#when-something-goes-wrong) says how to deal with that.
+
+When it works, continue with [Your first sync](/ddev-sync/guide/first-sync/).
 
 ## What the install adds to your project
 
@@ -83,14 +89,14 @@ All of it lives under `.ddev/`:
 - `.ddev/ddev-sync.yaml`, the configuration template, written only if the project does not have one already. It is yours and is meant to be committed;
 - `.ddev/ddev-sync/home`, where the sidecar keeps its `known_hosts`, and a generated `passwd` file beside it. Both belong to your machine and are ignored by git.
 
-The hook also writes a `DDEV_SYNC_DOCKER_GID` line into `.ddev/.env` on **every** start. It records which group owns the Docker socket on *your* machine, which differs from machine to machine, so do not commit that line. Expect to see it show up in `git status`. The `DDEV_SYNC_IMAGE` and `DDEV_SYNC_VERSION` lines you added point at an image built on your machine too; a teammate needs the same two lines and their own build.
+The hook also writes a `DDEV_SYNC_DOCKER_GID` line into `.ddev/.env` on **every** start. It records which group owns the Docker socket on *your* machine, which differs from machine to machine. DDEV does not ignore `.ddev/.env`, so the line will show up in `git status`. Nothing breaks if it gets committed, because every start overwrites it with the local value, but it makes noise in diffs: either leave it out when you stage, or add `.ddev/.env` to your repository's `.gitignore` if nothing else in that file is shared. The `DDEV_SYNC_IMAGE` and `DDEV_SYNC_VERSION` lines you added point at an image built on your machine too; a teammate needs the same two lines and their own build.
 
 ## If the project will not start
 
 - **`ddev-ssh-agent` is in `omit_containers`.** With DDEV's ssh agent switched off, no project that has this add-on installed can start. The hook prints why and what to change. Remove `ddev-ssh-agent` from the list wherever it appears: the global config (`~/.ddev/global_config.yaml`), `.ddev/config.yaml`, or a `.ddev/config.*.yaml` file. Edit the list rather than clearing it with `ddev config global --omit-containers=`, which would also switch back on anything else you omitted globally, such as `ddev-router`.
 
   This matters in CI too: DDEV's own GitHub setup action omits the ssh agent by default, so a workflow that installs this add-on has to switch it back on.
-- **The hook cannot read the image.** The message names the image and says what to do: build it with `docker build -t ddev-sync:dev .` in the clone and set `DDEV_SYNC_IMAGE` and `DDEV_SYNC_VERSION` in `.ddev/.env`. It is the order above, found out the hard way.
+- **The hook cannot read the image.** The message names the image and says what to do: build it with `docker build -t ddev-sync:dev .` in the clone and set `DDEV_SYNC_IMAGE` and `DDEV_SYNC_VERSION` in `.ddev/.env`. It is the order above, arrived at from the other end.
 - **The hook cannot read the Docker socket's group.** It asks Docker, from inside a container, which group owns the socket, and the message includes what Docker answered. Docker not running is one way for that to fail.
 
 ## Removing it
@@ -99,7 +105,7 @@ The hook also writes a `DDEV_SYNC_DOCKER_GID` line into `.ddev/.env` on **every*
 ddev add-on remove ddev-sync
 ```
 
-This removes the add-on's own files and the `DDEV_SYNC_DOCKER_GID` line. It **leaves `.ddev/ddev-sync.yaml` alone**, because that file is the project's configuration, not the add-on's. It does delete `.ddev/ddev-sync/home`, and with it the sidecar's `known_hosts`, so after a reinstall the first connection to each remote host is interactive again. Some empty directories stay behind: that is how DDEV removes add-ons, not something specific to this one. The `DDEV_SYNC_IMAGE` and `DDEV_SYNC_VERSION` lines you added are yours to delete.
+This removes the add-on's own files and the `DDEV_SYNC_DOCKER_GID` line. It **leaves `.ddev/ddev-sync.yaml` alone**, because that file is the project's configuration, not the add-on's. It does delete `.ddev/ddev-sync/home`, and with it the sidecar's `known_hosts`, so after a reinstall the first connection to each remote host is interactive again. Some empty directories stay behind, which is DDEV's behaviour and not a defect of this add-on. The `DDEV_SYNC_IMAGE` and `DDEV_SYNC_VERSION` lines you added are yours to delete.
 
 ## What has and has not been tried
 

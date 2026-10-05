@@ -7,6 +7,8 @@ sidebar:
 
 :::note
 The tool is reached as `ddev sync` inside a project where the [add-on is installed](/ddev-sync/getting-started/installation/), and the examples below use that form. Run from a checkout as `ddev-sync` (for development), it is the same surface. `--project-root` is unnecessary under the add-on: the companion container's working directory already is the project.
+
+The add-on has been tried on one setup only, and no real sync against a real remote host has been run through it yet; see [what has and has not been tried](/ddev-sync/getting-started/installation/#what-has-and-has-not-been-tried).
 :::
 
 ## Running a sync
@@ -17,7 +19,7 @@ With no subcommand, ddev-sync plans and runs a sync:
 ddev sync --target production --steps db,files,sanitize
 ```
 
-Leaving out `--target` or `--steps` makes it ask, provided you are in a terminal. In a script or a CI job there is nothing to ask, so pass both — the run tells you so rather than waiting.
+Leaving out `--target` or `--steps` makes it ask, provided you are in a terminal; `ddev sync` passes the terminal through, so the pickers appear. In a script or a CI job there is nothing to ask, so pass both — the run tells you so rather than waiting.
 
 ## Subcommands
 
