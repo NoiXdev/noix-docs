@@ -92,6 +92,11 @@ other rule it outranked. A rule bound to an item the host no longer reports — 
 that was removed, a unit that was renamed — still shows up here, marked **no longer
 observed**, rather than silently disappearing.
 
+An item an operator has decided to ignore shows here too, marked **ignored** instead
+of a state — a rule can still be bound to it, it just produces nothing while the item
+stays ignored. See [Items and decisions](/pulsix/user/items/) for ignoring, patterns,
+and where a decision applies.
+
 ## Duration and clear values
 
 A rule with a **duration** only takes effect once its condition has held for that

@@ -1,0 +1,98 @@
+---
+title: Items and decisions
+description: Items Pulsix discovers on a host — mounts, service units and anything else a check reports — and deciding that one of them should not be judged.
+sidebar:
+  order: 5.6
+---
+
+A check reports against things with names: a mount like `/var`, a service unit like
+`sshd`. Pulsix keeps each of those as an **item** in its own right, not just a label
+on a reading — when it was first seen, on which host, by which check, and whether an
+operator has decided it should be judged or left alone.
+
+:::note[What this does not do]
+A decision changes whether an item has a state. It never stops measuring the item —
+readings and graphs keep arriving either way — and nothing here sends a notification;
+see [Alerting](/pulsix/user/alerting/) for what is still planned on top of a state.
+:::
+
+## Discovery
+
+Pulsix records every item a check reports the first time it sees it, together with
+the date. A host's **Items** card lists every item it has — every mount the `disk`
+check found, every unit the `service` check watches. The organization-wide **Items
+tab** lists the same thing across the whole fleet and answers questions a single host
+can't, such as "which hosts have a `/backup` mount".
+
+An item is never forgotten. One that stops being reported — a mount that was
+unmounted, a unit that was removed — stays listed, with the date it was last seen,
+because nothing announces that it is gone: the readings for it simply stop arriving.
+
+## Ignoring an item
+
+Deciding to ignore an item does not stop measuring it. A backup volume that is
+deliberately kept at 95 % full still has a growth curve worth reading; what you don't
+want is the verdict. So an ignored item keeps producing readings and graphs, and
+simply has no state: its row reads **ignored** instead of a colour, it is not counted
+in the fleet overview, and it cannot turn a host red.
+
+Switching it back on — a **watch** decision — gives it a state again from that moment
+on. It does not retroactively claim to have been healthy while nobody was judging it.
+
+Ignoring is independent of [rules](/pulsix/user/rules-and-states/): a rule can still
+be bound to an item that is ignored, it simply produces no state while the item stays
+ignored.
+
+## Decisions
+
+A **decision** is either **ignore** or **watch**, naming one item exactly or a
+[pattern](/pulsix/reference/item-pattern-syntax/) that can match several, and always
+carries a **note** — the only place the reason lives, and what the next person reads
+before they dare switch something back on.
+
+A decision belongs to the whole organization or to a single host, and **the host
+wins**: a host-level decision governs over an organization-level one for the same
+item. Within the same scope, **an exact name beats a pattern**.
+
+This is what lets an organization ignore `/mnt/scratch-*` across the fleet while one
+host says "watch `/mnt/scratch-db` anyway" — the host's decision outranks the
+organization's. The host page shows which decision decided a given row and where it
+came from, so you never have to guess whether something was silenced here or
+fleet-wide.
+
+## Patterns
+
+A pattern uses `*` for any run of characters; every other character means itself, and
+it must match an item's whole name, not just the start — see the [pattern syntax
+reference](/pulsix/reference/item-pattern-syntax/) for the full rules and more
+examples.
+
+Before a pattern decision is saved, Pulsix shows how many items it would match today.
+A pattern that catches more than you meant silently stops watching things somebody
+wanted watched, so above a couple of hundred matches the save asks for a second,
+explicit confirmation.
+
+## Two places to decide
+
+- **From the row on the host page**, where you already are when you notice something
+  — this creates a decision for that one item on that one host.
+- **From the Items tab**, for tidying a whole fleet at once — this is also where
+  patterns are written.
+
+## What gets refused
+
+- A decision marked as an exact name but containing `*` is refused: you almost
+  certainly meant a pattern, and silently matching nothing would be unkind.
+- An organization-wide **watch** decision is refused. Watching is already what
+  happens by default, so it would have no effect — **watch** exists only to overrule
+  an organization's **ignore** on a single host.
+
+## Who can see and change this
+
+| Role | Items and decisions |
+|---|---|
+| Viewer | Sees every item, every decision, and which decision governs each row |
+| Operator and above | Also creates, edits and deletes decisions |
+
+This is the same bar as rules: reading the fleet needs nothing special, changing what
+counts as a problem does.

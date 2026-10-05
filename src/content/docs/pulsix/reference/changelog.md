@@ -97,6 +97,19 @@ testing, and playbook runs):
 - A Fleet overview listing every host worst state first, with counts per severity and
   filters by zone, monitoring group and tag.
 
+- Items: every mount and service unit a check reports is now tracked on first sight,
+  with the date it was first seen and, once it stops reporting, the date it was last
+  seen. A host's Items card and an organization-wide Items tab list them.
+- Decisions: ignore an item, or watch one an organization ignores, by exact name or
+  by a pattern (`*` for any run of characters). An ignored item keeps producing
+  readings and graphs but carries no state, is not counted in the fleet overview, and
+  cannot turn a host red. A decision belongs to the organization or to one host, the
+  host wins, an exact name beats a pattern, and every decision carries a note.
+- Saving a pattern decision previews how many items it matches today, with a second
+  confirmation above a couple of hundred. An organization-wide *watch* decision is
+  refused, since watching is already the default and the decision would have no
+  effect.
+
 Pulsix is in development. Planned milestones:
 
 | Version | Contents |

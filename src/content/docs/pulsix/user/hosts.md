@@ -80,6 +80,9 @@ capabilities call for:
   current readings and state, and a graph per numeric reading. See
   [Monitoring and checks](/pulsix/user/monitoring/) and
   [Rules and states](/pulsix/user/rules-and-states/).
+- **Items** — every mount, unit and other item this host has reported, when each was
+  first and last seen, and the decision governing it, if any. See [Items and
+  decisions](/pulsix/user/items/).
 - **Inventory** — the groups the host is in and the variables they give it.
 - **SSH access** and **Connection test** — for managed hosts: the login, the
   credential, the jump-host route and the last test.

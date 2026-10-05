@@ -35,6 +35,9 @@ Two things to know about the readings:
   disappeared shows *collection failed* for its own mount while every other mount
   keeps reporting; the `service` plugin asks the host about all its units in one go,
   so if that one question fails, every unit in the check reports the failure.
+- Every mount and unit a check reports is also tracked as a discovered item, which
+  can be ignored without stopping its readings — see [Items and
+  decisions](/pulsix/user/items/).
 
 ### Platforms
 

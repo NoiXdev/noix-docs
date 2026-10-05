@@ -47,7 +47,8 @@ Open a host and look at its **Monitoring** card. Each check is one block:
   a monitoring group by name, or this host) and how often it runs;
 - one line per reading. A whole-host reading is named by the metric alone
   (`cpu.used_pct`); a reading that belongs to a mount or a unit is named by both
-  (`/var disk.used_pct`, `sshd service.state`).
+  (`/var disk.used_pct`, `sshd service.state`). Every mount or unit a check names
+  this way is also a discovered [item](/pulsix/user/items/), which can be ignored.
 
 Each reading also carries a state — *ok*, *warn*, *crit* or *unknown* — decided by
 whichever [rule](/pulsix/user/rules-and-states/) applies to it. A reading no rule has
@@ -177,14 +178,10 @@ special. Changing it is the same bar as changing a host.
 
 Everything below is designed and planned, and none of it exists today. Rules and
 states, once planned here, now exist — see [Rules and
-states](/pulsix/user/rules-and-states/). What rules still do not do is notify
-anyone; that is [alerting](/pulsix/user/alerting/), and it is not built either.
-
-### Discovery and per-item overrides
-
-Mounts, units, interfaces and containers will become items you can manage
-individually — ignore a mount, give one unit its own rule. Today a check reports
-every item it finds and they are all treated alike.
+states](/pulsix/user/rules-and-states/) — and so does discovery and per-item
+ignoring, see [Items and decisions](/pulsix/user/items/). What rules still do not do
+is notify anyone; that is [alerting](/pulsix/user/alerting/), and it is not built
+either.
 
 ### Web and port monitoring
 
