@@ -9,7 +9,7 @@ ddev-sync is a DDEV add-on: installing it gives a project a `ddev sync` command 
 
 ## What you need
 
-- **DDEV** and a running Docker. The add-on declares DDEV 1.24.0 as its floor, but only DDEV 1.25.4 on macOS with Docker Desktop has been tried. Linux, Colima, OrbStack, rootless Docker and DDEV 1.24.x have not.
+- **DDEV 1.25.0 or newer** and a running Docker. That is the floor the add-on declares, and it is close to what has actually been tried: only DDEV 1.25.4 on macOS with Docker Desktop. Linux, Colima, OrbStack and rootless Docker have not been tried.
 - **DDEV's ssh agent switched on.** It is on by default. The sync authenticates to the remote through the agent DDEV forwards, so with the agent switched off there is nothing to authenticate with, and the project will not start. See [If the project will not start](#if-the-project-will-not-start).
 - **A key the agent knows**, loaded with `ddev auth ssh`.
 - **Docker, to build one image** from the clone.
