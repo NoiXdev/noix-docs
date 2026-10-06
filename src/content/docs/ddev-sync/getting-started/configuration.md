@@ -50,7 +50,7 @@ targets:
 | `stage` | `production`, `staging`, `testing` or `dev`. A run that skips sanitising warns you about the stage it pulled from. |
 | `layout` | `plain` (default) or `deployer`, when the remote uses Deployer's `releases/current` and `shared` directories. |
 | `extends` | Inherit another target's connection details and change only what differs. |
-| `jump_host`, `jump_host_user`, `jump_host_port` | For a remote only reachable through a bastion. |
+| `jump_host`, `jump_host_user`, `jump_host_port` | For a remote only reachable through a bastion. ddev-sync does not trust the bastion's key on first use the way it does the remote's, so tell ssh about the bastion once: see [`Host key verification failed`](/ddev-sync/guide/first-sync/#when-something-goes-wrong). |
 
 ### `ssh_alias` and the add-on
 

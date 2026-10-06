@@ -119,7 +119,7 @@ Addresses should be unreachable ones, and password hashes should all be identica
     ddev exec -s sync ssh-keygen -R web01.example
     ```
 
-    Use the target's own host, and write it as `'[web01.example]:2222'` when the target does not use port 22, because ssh remembers a host on another port separately.
+    Use the host that ssh's message names, which for a target with a `jump_host` is the bastion's, not the target's, and write it as `'[web01.example]:2222'` when that host does not use port 22, because ssh remembers a host on another port separately.
 
   - **`Host key verification failed.` on its own, for a target with a `jump_host`.** ddev-sync's trust-on-first-use covers the host you are syncing from, not the bastion in front of it, so the bastion's key is unknown and, with no terminal to ask on, refused. Tell ssh about the bastion once. Either connect to it from a terminal and answer the question:
 
