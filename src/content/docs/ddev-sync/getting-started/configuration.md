@@ -49,6 +49,7 @@ targets:
 | `path` | The project's directory on the remote, where its code and files live. |
 | `stage` | `production`, `staging`, `testing` or `dev`. A run that skips sanitising warns you about the stage it pulled from. |
 | `layout` | `plain` (default) or `deployer`, when the remote uses Deployer's `releases/current` and `shared` directories. |
+| `deployer` | Take `host`, `user`, `port`, `path` and `layout` from the project's own Deployer configuration instead of writing them down. See [Taking the connection from Deployer](#taking-the-connection-from-deployer). |
 | `extends` | Inherit another target's connection details and change only what differs. |
 | `jump_host`, `jump_host_user`, `jump_host_port` | For a remote only reachable through a bastion. ddev-sync does not trust the bastion's key on first use the way it does the remote's, so tell ssh about the bastion once: see [`Host key verification failed`](/ddev-sync/guide/first-sync/#when-something-goes-wrong). |
 
@@ -74,6 +75,37 @@ targets:
     path: /srv/staging/
     stage: staging
 ```
+
+### Taking the connection from Deployer
+
+A project that is deployed with [Deployer](https://deployer.org/) already states where it deploys: the host, the user and the directory. A target can ask for those instead of repeating them, so they cannot drift apart.
+
+```yaml
+targets:
+  production:
+    deployer:
+      host: web01.example     # Deployer's host alias; omit it when there is only one
+    stage: production
+```
+
+`host` here is Deployer's *host alias*, the name its `host()` call was given. That is often a hostname, but not necessarily: a project whose hosts are called `production` and `staging` has aliases that are not hostnames. When Deployer knows exactly one host you can leave `host` out, and the block is just `deployer: {}`.
+
+**Where the values come from.** ddev-sync runs `dep config --format=json` in the project's web container, using `vendor/bin/dep` or a `dep` on the container's `PATH`, and reads the host, user, port and deploy path from the answer. The layout is worked out from the same output: if Deployer's `current_path` is its `deploy_path` plus `current`, the remote uses Deployer's `releases/current` layout, and otherwise it is a plain one. It asks once per sync, and that one answer serves every target.
+
+**It is strict, and there is no fallback.** The block is the only source for `host`, `user`, `port` and `path`. Setting any of them beside it is a configuration error, not an override, and so is `layout`, which is derived rather than chosen, and `ssh_alias`, which would be a second way to say where to connect. If resolving fails, the run fails with the reason; ddev-sync never quietly substitutes a value from somewhere else. A stale fallback would be right on the machine where it was written and wrong on the next one, in a tool that replaces your local database.
+
+Two things stay yours:
+
+- **`stage` is still required.** It is not a connection detail, and a host alias is not a stage name.
+- **`jump_host`, `jump_host_user` and `jump_host_port` may be combined with the block.** Deployer has no canonical field for a bastion, so there is nothing for the block to supply and nothing to conflict with.
+
+**The project has to be running.** The `dep` command runs inside the web container, so a stopped project cannot resolve its target. The error for that can be misleading: a stopped container makes `docker exec` exit with status 1, which looks exactly like a recipe that failed. The message carries the underlying error output, so read it before concluding that your `deploy.php` is broken. Listing targets does not need the project running, because `ddev sync targets` shows the block as you wrote it rather than what it resolves to.
+
+**A dry run of such a target is not entirely inert.** It contacts no remote and writes no file, and it shows the real endpoint in its header, which is what you want it for. But `dep config` evaluates the project's own `deploy.php`, so the PHP in that file runs inside the web container, even in a dry run.
+
+**Deployer does not carry database credentials.** A recipe may ask for them interactively, but there is no value to read. Credentials still come from the source you configure under [Database credentials on the remote](#database-credentials-on-the-remote), and this block does not change that.
+
+With `extends`, the block is one of three ways of saying where to connect, alongside `host` and `ssh_alias`. Whichever the stronger target sets wins and the others are dropped, so a target can extend a literal one and switch to Deployer, or the reverse. Within a single target, or across files that define the same target name, combining them is an error. The one place that is not symmetric: when the block wins, the base target's `user`, `port`, `path` and `layout` are dropped with its `host`, and a literal set by the target that extends it is rejected, because it contradicts the block.
 
 ## Database credentials on the remote
 
