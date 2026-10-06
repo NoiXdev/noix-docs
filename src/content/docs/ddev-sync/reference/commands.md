@@ -37,7 +37,7 @@ Leaving out `--target` or `--steps` makes it ask, provided you are in a terminal
 |---|---|
 | `--target NAME` | Which target to pull from. Asked interactively when omitted, and skipped entirely when you have only one. |
 | `--steps LIST` | Comma-separated: `db`, `files`, `s3`, `sanitize`, `setup`. Asked interactively when omitted. |
-| `--dry-run` | Print the plan and execute nothing. Touches no file and does not connect to the remote. |
+| `--dry-run` | Print the plan and execute nothing. Touches no file and does not connect to the remote. A target that [takes its connection from Deployer](/ddev-sync/getting-started/configuration/#taking-the-connection-from-deployer) is the one exception: it is resolved first, which runs `dep config` in the web container. |
 | `--yes` | Assume every default and skip the prompts, including the confirmation before the local database is dropped. |
 
 ### Features

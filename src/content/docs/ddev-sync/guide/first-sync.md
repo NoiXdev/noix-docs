@@ -35,7 +35,7 @@ The add-on has been installed and checked with `ddev sync doctor` on macOS with 
 ddev sync --target production --steps db,files,sanitize,setup --dry-run
 ```
 
-This builds the whole plan and prints it without executing anything, without connecting to the remote and without writing a file:
+This builds the whole plan and prints it without executing it, without connecting to the remote and without writing a file. One exception: a target whose connection comes from [Deployer](/ddev-sync/getting-started/configuration/#taking-the-connection-from-deployer) is resolved first, which runs `dep config` in the web container and so evaluates the project's own `deploy.php`.
 
 ```
   Plan for target 'production'        typo3@13
