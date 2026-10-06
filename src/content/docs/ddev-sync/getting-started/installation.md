@@ -107,7 +107,9 @@ The hook also writes two lines into `.ddev/.env` on **every** start: `DDEV_SYNC_
 ddev add-on remove ddev-sync
 ```
 
-This removes the add-on's own files and the `DDEV_SYNC_DOCKER_GID` line. It **leaves `.ddev/ddev-sync.yaml` alone**, because that file is the project's configuration, not the add-on's. It does delete `.ddev/ddev-sync/home`, and with it the sidecar's `known_hosts`, so after a reinstall the first connection to each remote host is interactive again. Some empty directories stay behind, which is DDEV's behaviour and not a defect of this add-on. The `DDEV_SYNC_IMAGE` and `DDEV_SYNC_VERSION` lines you added are yours to delete.
+This removes the add-on's own files and both the `DDEV_SYNC_DOCKER_GID` and `DDEV_SYNC_HOST_HOME` lines. It **leaves `.ddev/ddev-sync.yaml` alone**, because that file is the project's configuration, not the add-on's, and it does not touch `~/.ddev/ddev-sync/config.yaml` either — your targets are yours and are shared with your other projects. It does delete `.ddev/ddev-sync/home`, and with it the sidecar's `known_hosts`, so after a reinstall the first connection to each remote host is interactive again. Some empty directories stay behind, which is DDEV's behaviour and not a defect of this add-on. The `DDEV_SYNC_IMAGE` and `DDEV_SYNC_VERSION` lines you added are yours to delete.
+
+**The sync container keeps running until the next `ddev restart`.** Removal deletes the service definition, but a container that is already up outlives the file that described it; DDEV only notices on the next start. Run `ddev restart` to see it go.
 
 ## What has and has not been tried
 
