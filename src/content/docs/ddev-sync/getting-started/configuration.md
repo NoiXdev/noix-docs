@@ -42,14 +42,23 @@ targets:
 
 | Key | Meaning |
 |---|---|
-| `host` | The remote host. Use `ssh_alias` instead to take a host from your `~/.ssh/config`. |
-| `user` | The SSH user. Omit it when `ssh_alias` already carries one. |
+| `host` | The remote host. |
+| `user` | The SSH user. |
+| `ssh_alias` | A host taken from your `~/.ssh/config`, instead of `host` and `user`. **Not available through the add-on** — see [`ssh_alias` and the add-on](#ssh_alias-and-the-add-on). |
 | `port` | Defaults to `22`. |
 | `path` | The project's directory on the remote, where its code and files live. |
 | `stage` | `production`, `staging`, `testing` or `dev`. A run that skips sanitising warns you about the stage it pulled from. |
 | `layout` | `plain` (default) or `deployer`, when the remote uses Deployer's `releases/current` and `shared` directories. |
 | `extends` | Inherit another target's connection details and change only what differs. |
 | `jump_host`, `jump_host_user`, `jump_host_port` | For a remote only reachable through a bastion. |
+
+### `ssh_alias` and the add-on
+
+`ssh_alias` takes a host from your `~/.ssh/config` instead of spelling out `host`, `user` and `port`. **It does not work when ddev-sync runs through the DDEV add-on**, which is how it normally runs: the sync happens in a small container of its own, and your `~/.ssh/config` is not mounted into it.
+
+That is deliberate rather than an omission. A real `~/.ssh/config` names identity files, `Include`s other files and sets control paths — all of them paths on your machine that do not exist inside the container. Mounting the file alone would make `ssh_alias` appear to work and then fail on whichever of those the entry happens to depend on, which is a worse answer than not offering it.
+
+Name `host`, `user` and `port` on the target instead. Keys themselves are not affected: the sync authenticates through the ssh agent DDEV forwards, so `ddev auth ssh` is all a key needs.
 
 Several targets can share connection details:
 
