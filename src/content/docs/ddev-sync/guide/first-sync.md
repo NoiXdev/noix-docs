@@ -65,15 +65,17 @@ Read three things here:
 ddev sync --target production doctor
 ```
 
+The output below is illustrative — an all-`OK` run is what you are aiming at, not something that has been observed through the add-on. The `ssh connection` and `deploy path` rows have so far only been seen failing, because no successful connection to a real remote host has been made through the add-on yet:
+
 ```
   Doctor for target 'production'
 
-  OK     ssh connection    web01.example
-  OK     deploy path       /srv/app/
-  OK     disk space        184 GB free
-  OK     sanitize tables   3 required tables present
-  OK     web container     ddev-acme-web answers
-  OK     ssh agent         /home/.ssh-agent/proxy-socket
+  OK    ssh connection    web01.example
+  OK    deploy path       /srv/app/
+  OK    disk space        184 GB free
+  OK    sanitize tables   3 required tables present
+  OK    web container     ddev-acme-web answers
+  OK    ssh agent         /home/.ssh-agent/proxy-socket
 ```
 
 This is the step that catches the failures worth catching before gigabytes move: an unreachable host, a wrong deploy path, too little disk space, and — the one that only shows up here — a sanitize rule that requires a table the remote database does not have. The last three rows are about your own machine rather than the remote: your free disk space, whether commands can reach the project's web container, and whether DDEV's forwarded ssh agent socket is there. A rule that cannot run is a rule that leaves production data in place, so `doctor` refuses to call that fine.
