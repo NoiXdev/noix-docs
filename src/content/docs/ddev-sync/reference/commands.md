@@ -28,6 +28,7 @@ Leaving out `--target` or `--steps` makes it ask, provided you are in a terminal
 | `doctor` | Checks a target without changing anything: SSH, the deploy path, local disk space, and whether the tables your sanitize rules require exist on the remote. Under the add-on it also checks that the project's web container answers (which covers the Docker socket) and that DDEV's forwarded ssh agent is usable. Exits non-zero when a check fails. |
 | `targets` | Lists every target you have defined and which configuration layer defined it. |
 | `build` | Runs only the setup work a detected feature contributed — a frontend build, typically — without the rest of a sync. |
+| `help` | Prints exactly what `ddev sync --help` prints. |
 
 ## Options
 
@@ -36,9 +37,19 @@ Leaving out `--target` or `--steps` makes it ask, provided you are in a terminal
 | Option | Effect |
 |---|---|
 | `--target NAME` | Which target to pull from. Asked interactively when omitted, and skipped entirely when you have only one. |
-| `--steps LIST` | Comma-separated: `db`, `files`, `s3`, `sanitize`, `setup`. Asked interactively when omitted. |
+| `--steps LIST` | Comma-separated: `db`, `files`, `s3`, `sanitize`, `setup`. Only the steps your project has work for are accepted; see [which steps are offered](#which-steps-are-offered). Asked interactively when omitted. |
 | `--dry-run` | Print the plan and execute nothing. Touches no file and does not connect to the remote. A target that [takes its connection from Deployer](/ddev-sync/getting-started/configuration/#taking-the-connection-from-deployer) is the one exception: it is resolved first, which runs `dep config` in the web container. |
 | `--yes` | Assume every default and skip the prompts, including the confirmation before the local database is dropped. |
+
+#### Which steps are offered
+
+A step is offered when it would contribute at least one entry to the plan, and the planner itself answers that, rather than a separate rule about what a project contains. A project with no S3 configuration is therefore not asked about `s3`, and `--yes` does not select it.
+
+Naming a step that is not available is an **error**, and the message lists what is available. A sync that reports success having done nothing is worse than one that refuses. An empty `--steps ""` is refused for the same reason.
+
+A misspelled step name is a different problem and gets a different message, which says the step is unknown. If you see that one, check the spelling; if you see the list of available steps, the name was right and the project has nothing for it.
+
+A group whose configuration is **broken** still counts as available: it is configured, just wrongly. It appears in the menu, and its error appears when that group is actually planned, not when you asked for an unrelated one.
 
 ### Features
 
@@ -68,7 +79,7 @@ Leaving out `--target` or `--steps` makes it ask, provided you are in a terminal
 | Option | Effect |
 |---|---|
 | `--version` | Print the version and exit. |
-| `-h`, `--help` | Help for the whole tool, or for a subcommand: `ddev sync doctor --help`. |
+| `-h`, `--help` | Help for the whole tool, or for a subcommand: `ddev sync doctor --help`. For the whole tool, `ddev sync help` prints the same text. |
 
 ## Colour
 
@@ -83,8 +94,9 @@ Under the add-on, colour follows the terminal and nothing else: `NO_COLOR` and `
 | `0` | Everything selected ran, or `doctor` found nothing wrong. |
 | `1` | A step failed, a check failed, or something needed was not configured. The message says which. |
 | `2` | The command line itself was wrong — an unknown option, or one placed after the subcommand when it belongs before it. |
+| `130` | You interrupted the sync with Ctrl-C, at a prompt or while it ran. 130 is the conventional code for a process ended by SIGINT. The message says where it stopped and what that leaves behind; see [When something goes wrong](/ddev-sync/guide/first-sync/#when-something-goes-wrong). Cancelling an interactive picker with Ctrl-C also exits `130`, saying "Interrupted." |
 
-These are the engine's own codes. **`ddev sync` collapses them to `0` or `1`**: whatever non-zero code the engine returned, the shell sees `1`. The real code is visible only in DDEV's own message, `exit status 2`, so read that message rather than `$?` when you need to tell a wrong command line from a failed step.
+These are the engine's own codes. **`ddev sync` collapses them to `0` or `1`**: whatever non-zero code the engine returned, the shell sees `1`. The real code is visible only in DDEV's own message, `exit status 2`, so read that message rather than `$?` when you need to tell a wrong command line from a failed step. By that rule, `130` is what the engine returns for an interrupt, and under the add-on your shell sees `1`.
 
 ## Where options go
 

@@ -109,8 +109,19 @@ Addresses should be unreachable ones, and password hashes should all be identica
 ## When something goes wrong
 
 - **It hangs with no output.** You are in a terminal-less context (a script, CI) and a prompt is waiting for an answer that cannot come. Pass `--steps` and `--target` explicitly. Recent versions fail with a message instead.
+- **`--steps` refuses a step you named.** The step is not available for this project, because it would contribute nothing to the plan, and the message lists what is. A project with no S3 configuration, for example, is not offered `s3`. A step name that is simply misspelled gets a different message, saying it is unknown. See [which steps are offered](/ddev-sync/reference/commands/#which-steps-are-offered).
 - **`no environment file found in the project`.** The profile expected a `.env` your project does not have. For TYPO3 that is the default and the step is off; see [Configuration](/ddev-sync/getting-started/configuration/#rewriting-the-local-environment).
 - **A setup command fails.** The sync stops there, after the database has been imported and sanitised. Fix the command, then re-run with `--steps setup` only.
+- **You pressed Ctrl-C.** The sync ends with a sentence rather than a traceback, and exits `130`. The sentence names the step it was in and says what state that leaves things in. It does not undo or clean up anything, so read it before you do the next thing. What it tells you depends on where you were:
+
+  - **At a confirmation prompt**, including "This will drop the local database … Continue?". That step was waiting for an answer and so changed nothing. The message still reports what earlier, finished steps left behind.
+  - **Before anything touched the database.** The message says where it stopped and makes no claim about your data.
+  - **During the import, once the drop has begun.** The local database *may be* partly replaced with production data, and it is not sanitized.
+  - **After the import, before sanitizing.** The local database has been replaced with production data and was not sanitized. Either re-run with `--steps sanitize`, or treat the copy as production data until you have.
+  - **During sanitizing.** The database is "not fully sanitized": some rules may already have applied.
+  - **In the `post_sync` hooks.** They "may not have finished". The state of the database is still reported.
+
+  Stopping between the import and sanitizing leaves production data on your machine; that is what the message is there to tell you.
 - **`Host key verification failed`.** ddev-sync accepts a host it has never connected to without asking and remembers its key, so a first connection needs nothing from you, whether you run it from a terminal or from a script. The one exception is a [jump host](/ddev-sync/getting-started/configuration/): its key is not covered, see below. `doctor` shows ssh's own words on the `ssh connection` row, and a failed sync prints them in full, with the fingerprint, below "Run 'ddev auth ssh' and try again". For this message that advice is not the fix: your key is not the problem. Which of two things it is shows in the words before it:
 
   - **`Host key for web01.example has changed and you have requested strict checking.`** The host presented a different key from the one remembered, and ssh refuses it. This is the one case that needs a person, because it has two very different explanations. Either the server was rebuilt or its keys were regenerated, which is harmless, or something else is answering in its place, which is not. Find out which before you make the message go away: ask whoever runs the server, or compare the fingerprint from the full output of a failed sync with one they give you. Once you know the new key is the right one, forget the old one, and the next run remembers the new one:
