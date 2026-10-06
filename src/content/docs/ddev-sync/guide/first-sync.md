@@ -111,12 +111,27 @@ Addresses should be unreachable ones, and password hashes should all be identica
 - **It hangs with no output.** You are in a terminal-less context (a script, CI) and a prompt is waiting for an answer that cannot come. Pass `--steps` and `--target` explicitly. Recent versions fail with a message instead.
 - **`no environment file found in the project`.** The profile expected a `.env` your project does not have. For TYPO3 that is the default and the step is off; see [Configuration](/ddev-sync/getting-started/configuration/#rewriting-the-local-environment).
 - **A setup command fails.** The sync stops there, after the database has been imported and sanitised. Fix the command, then re-run with `--steps setup` only.
-- **`Host key verification failed`.** ddev-sync accepts a host it has never connected to without asking and remembers its key, so a first connection needs nothing from you, whether you run it from a terminal or from a script. What this message means now is that the host presented a **different key** from the one remembered, and ssh refuses it. `doctor` shows ssh's own words on the `ssh connection` row, ending in `Host key for web01.example has changed and you have requested strict checking. Host key verification failed.`, and a failed sync prints the same thing below "Run 'ddev auth ssh' and try again". For this message that advice is not the fix: your key is not the problem.
+- **`Host key verification failed`.** ddev-sync accepts a host it has never connected to without asking and remembers its key, so a first connection needs nothing from you, whether you run it from a terminal or from a script. The one exception is a [jump host](/ddev-sync/getting-started/configuration/): its key is not covered, see below. `doctor` shows ssh's own words on the `ssh connection` row, and a failed sync prints them in full, with the fingerprint, below "Run 'ddev auth ssh' and try again". For this message that advice is not the fix: your key is not the problem. Which of two things it is shows in the words before it:
 
-  This is the one case that needs a person, because it has two very different explanations. Either the server was rebuilt or its keys were regenerated, which is harmless, or something else is answering in its place, which is not. Find out which before you make the message go away: ask whoever runs the server, or compare the fingerprint ssh printed with one they give you. Once you know the new key is the right one, forget the old one, and the next run remembers the new one:
+  - **`Host key for web01.example has changed and you have requested strict checking.`** The host presented a different key from the one remembered, and ssh refuses it. This is the one case that needs a person, because it has two very different explanations. Either the server was rebuilt or its keys were regenerated, which is harmless, or something else is answering in its place, which is not. Find out which before you make the message go away: ask whoever runs the server, or compare the fingerprint from the full output of a failed sync with one they give you. Once you know the new key is the right one, forget the old one, and the next run remembers the new one:
 
-  ```bash
-  ddev exec -s sync ssh-keygen -R web01.example
-  ```
+    ```bash
+    ddev exec -s sync ssh-keygen -R web01.example
+    ```
 
-  Use the target's own host, and write it as `'[web01.example]:2222'` when the target does not use port 22, because ssh remembers a host on another port separately. Remembered keys are kept in `.ddev/ddev-sync/home/.ssh/known_hosts` and survive restarts, but `ddev add-on remove ddev-sync` deletes them, so after a reinstall each host is accepted again on first contact.
+    Use the target's own host, and write it as `'[web01.example]:2222'` when the target does not use port 22, because ssh remembers a host on another port separately.
+
+  - **`Host key verification failed.` on its own, for a target with a `jump_host`.** ddev-sync's trust-on-first-use covers the host you are syncing from, not the bastion in front of it, so the bastion's key is unknown and, with no terminal to ask on, refused. Tell ssh about the bastion once. Either connect to it from a terminal and answer the question:
+
+    ```bash
+    ddev exec -s sync ssh -p 22 tim@bastion.example
+    ```
+
+    or give it an entry in `.ddev/ddev-sync/home/.ssh/config`, which ssh reads for the bastion too:
+
+    ```
+    Host bastion.example
+        StrictHostKeyChecking accept-new
+    ```
+
+  Remembered keys are kept in `.ddev/ddev-sync/home/.ssh/known_hosts` and survive restarts, but `ddev add-on remove ddev-sync` deletes them, so after a reinstall each host is accepted again on first contact.

@@ -77,7 +77,7 @@ Two of the rows are about the installation itself, and they are the ones that pr
 
 The other rows are about the remote and your key, except **`disk space`**, which is the free space on your own machine.
 
-If `web container` and `ssh agent` are `OK`, the add-on is installed and wired up, **even when `ssh connection` fails**. That is how a first run looks when the target is not reachable yet, and it is what you should expect before you have a real target. If `ssh connection` fails with the installation rows `OK`, the problem is the target, the key, or a remote host whose key has changed. A host that ssh has never seen is not a problem: ddev-sync accepts it on first contact and remembers it. The row says in ssh's own words why it failed, and [Your first sync](/ddev-sync/guide/first-sync/#when-something-goes-wrong) covers the changed-key case, which is the one that needs you.
+If `web container` and `ssh agent` are `OK`, the add-on is installed and wired up, **even when `ssh connection` fails**. That is how a first run looks when the target is not reachable yet, and it is what you should expect before you have a real target. If `ssh connection` fails with the installation rows `OK`, the problem is the target, the key, or a remote host whose key has changed. A host that ssh has never seen is not a problem: ddev-sync accepts it on first contact and remembers it. The exception is a jump host, whose own key is not covered. The row says in ssh's own words why it failed, and [Your first sync](/ddev-sync/guide/first-sync/#when-something-goes-wrong) covers the changed-key case, which is the one that needs you, and the jump host.
 
 When it works, continue with [Your first sync](/ddev-sync/guide/first-sync/).
 
