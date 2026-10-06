@@ -70,6 +70,12 @@ Leaving out `--target` or `--steps` makes it ask, provided you are in a terminal
 | `--version` | Print the version and exit. |
 | `-h`, `--help` | Help for the whole tool, or for a subcommand: `ddev sync doctor --help`. |
 
+## Colour
+
+`ddev sync doctor` shows `OK` in green and `FAIL` in red, and only when its output goes to a terminal. Piped into a file or another command, it stays plain text.
+
+Under the add-on, colour follows the terminal and nothing else: `NO_COLOR` and `FORCE_COLOR` set in your own shell are not passed through to `ddev sync`. Run from a checkout as `ddev-sync`, both are honoured: a non-empty `NO_COLOR` turns colour off, `FORCE_COLOR` turns it on without a terminal (`FORCE_COLOR=0` turns it off), and `TERM=dumb` turns it off.
+
 ## Exit codes
 
 | Code | Meaning |
