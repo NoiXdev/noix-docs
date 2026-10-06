@@ -28,7 +28,7 @@ Leaving out `--target` or `--steps` makes it ask, provided you are in a terminal
 | `doctor` | Checks a target without changing anything: SSH, the deploy path, local disk space, and whether the tables your sanitize rules require exist on the remote. Under the add-on it also checks that the project's web container answers (which covers the Docker socket) and that DDEV's forwarded ssh agent is usable. Exits non-zero when a check fails. |
 | `targets` | Lists every target you have defined and which configuration layer defined it. |
 | `build` | Runs only the setup work a detected feature contributed — a frontend build, typically — without the rest of a sync. |
-| `help` | Prints exactly what `ddev sync --help` prints. |
+| `help` | Prints exactly what `ddev sync --help` prints. Given a command name — `ddev sync help doctor` — it prints that command's help instead. A name that is not a command says so and then prints the full help. |
 
 ## Options
 
@@ -45,7 +45,9 @@ Leaving out `--target` or `--steps` makes it ask, provided you are in a terminal
 
 A step is offered when it would contribute at least one entry to the plan, and the planner itself answers that, rather than a separate rule about what a project contains. A project with no S3 configuration is therefore not asked about `s3`, and `--yes` does not select it.
 
-Naming a step that is not available is an **error**, and the message lists what is available. An empty `--steps ""` is refused for the same reason.
+Naming a step that is not available is an **error**, and the message lists what is available. An empty `--steps ""` is refused for the same reason, and so is pressing Enter at the interactive picker with nothing ticked: a selection of no steps would plan nothing but the preflight check and then report a successful sync, which is the one outcome worse than an error.
+
+One consequence of filtering is worth knowing before it looks like a bug. `--yes` selects what is available, so on a project with **no sanitize rules** it no longer selects `sanitize` — it never had anything to do there — and the run therefore ends with `data from production is on your machine and was not sanitized`. Earlier versions selected `sanitize`, ran it against nothing, and said nothing. The warning is the honest answer: the copy really is unsanitized. Either configure sanitize rules for the project (see [Configuration](/ddev-sync/getting-started/configuration/)) or treat the copy as production data.
 
 A misspelled step name is a different problem and gets a different message, which says the step is unknown. If you see that one, check the spelling; if you see the list of available steps, the name was right and the project has nothing for it.
 
@@ -79,7 +81,7 @@ A group whose configuration is **broken** still counts as available: it is confi
 | Option | Effect |
 |---|---|
 | `--version` | Print the version and exit. |
-| `-h`, `--help` | Help for the whole tool, or for a subcommand: `ddev sync doctor --help`. For the whole tool, `ddev sync help` prints the same text. |
+| `-h`, `--help` | Help for the whole tool, or for a subcommand: `ddev sync doctor --help`. `ddev sync help` and `ddev sync help doctor` print the same two texts. |
 
 ## Colour
 

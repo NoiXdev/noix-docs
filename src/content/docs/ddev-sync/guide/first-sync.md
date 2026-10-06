@@ -118,7 +118,8 @@ Addresses should be unreachable ones, and password hashes should all be identica
   - **Before anything touched the database.** The message says where it stopped and makes no claim about your data.
   - **During the import, once the drop has begun.** The local database *may be* partly replaced with production data, and it is not sanitized. Re-run with `--steps db,sanitize`, or treat the copy as production data.
   - **After the import, before sanitizing.** The local database has been replaced with production data and was not sanitized. Either re-run with `--steps sanitize`, or treat the copy as production data until you have.
-  - **During sanitizing.** The database holds production data and is "not fully sanitized": some rules may already have applied. Re-run with `--steps sanitize`, or treat the copy as production data.
+  - **During sanitizing, in a run that imported the database too.** It holds production data and was "not fully sanitized": some rules may already have applied. Re-run with `--steps sanitize`, or treat the copy as production data.
+  - **During sanitizing, in a `--steps sanitize` re-run.** The run has no import of its own to reason from, so it cannot see what an earlier one left and does not pretend to: "sanitizing did not finish, so **if** the local database holds production data it may be only partly sanitized". The remedy is the same — re-run `--steps sanitize`, or treat the copy as production data. Only you can tell which of the two it is.
   - **In the `post_sync` hooks.** They "may not have finished". The state of the database is still reported.
   - **At any earlier step.** The `post_sync` hooks do not run, and the message says so. If you keep cleanup in `post_sync`, it has not happened.
 
