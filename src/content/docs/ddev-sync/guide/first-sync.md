@@ -44,7 +44,7 @@ This builds the whole plan and prints it without executing anything, without con
 
   Features  node-build  detected: all of: file package.json, npm script build
 
-   1  preflight     remote  ssh -p 22 deploy@web01.example
+   1  preflight     remote  ssh -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -p 22 deploy@web01.example
    2  db.dump       remote  mysqldump --single-transaction $TYPO3_DB_NAME
    3  db.download   -       streamed as part of db.dump into .ddev/.downloads/dump.sql
    4  db.import     local   mysql -h ddev-acme-db db < .ddev/.downloads/dump.sql
@@ -111,10 +111,12 @@ Addresses should be unreachable ones, and password hashes should all be identica
 - **It hangs with no output.** You are in a terminal-less context (a script, CI) and a prompt is waiting for an answer that cannot come. Pass `--steps` and `--target` explicitly. Recent versions fail with a message instead.
 - **`no environment file found in the project`.** The profile expected a `.env` your project does not have. For TYPO3 that is the default and the step is off; see [Configuration](/ddev-sync/getting-started/configuration/#rewriting-the-local-environment).
 - **A setup command fails.** The sync stops there, after the database has been imported and sanitised. Fix the command, then re-run with `--steps setup` only.
-- **`Host key verification failed`.** The first connection to a remote host has to be confirmed, and ddev-sync sets no host-key policy of its own, so ssh asks you to accept an unknown host. From a terminal that works: `ddev sync doctor` stops with ssh's "Are you sure you want to continue connecting" question and you answer it. A script or CI job cannot answer, so the first sync from one fails with this message, and the line above it, "Run 'ddev auth ssh' and try again", is not the fix. Connect once from a terminal and accept the host, then run the sync again:
+- **`Host key verification failed`.** ddev-sync accepts a host it has never connected to without asking and remembers its key, so a first connection needs nothing from you, whether you run it from a terminal or from a script. What this message means now is that the host presented a **different key** from the one remembered, and ssh refuses it. `doctor` shows ssh's own words on the `ssh connection` row, ending in `Host key for web01.example has changed and you have requested strict checking. Host key verification failed.`, and a failed sync prints the same thing below "Run 'ddev auth ssh' and try again". For this message that advice is not the fix: your key is not the problem.
+
+  This is the one case that needs a person, because it has two very different explanations. Either the server was rebuilt or its keys were regenerated, which is harmless, or something else is answering in its place, which is not. Find out which before you make the message go away: ask whoever runs the server, or compare the fingerprint ssh printed with one they give you. Once you know the new key is the right one, forget the old one, and the next run remembers the new one:
 
   ```bash
-  ddev exec -s sync ssh deploy@web01.example
+  ddev exec -s sync ssh-keygen -R web01.example
   ```
 
-  Use the target's own user and host, and add `-p PORT` when the target does not use port 22, because ssh remembers a host on another port separately. That session may then fail for other reasons, such as the remote offering no shell; it does not matter, the host is remembered once you have answered. The answer is kept in `.ddev/ddev-sync/home/.ssh/known_hosts` and survives restarts, but `ddev add-on remove ddev-sync` deletes it, so a reinstall asks again.
+  Use the target's own host, and write it as `'[web01.example]:2222'` when the target does not use port 22, because ssh remembers a host on another port separately. Remembered keys are kept in `.ddev/ddev-sync/home/.ssh/known_hosts` and survive restarts, but `ddev add-on remove ddev-sync` deletes them, so after a reinstall each host is accepted again on first contact.

@@ -77,7 +77,7 @@ Two of the rows are about the installation itself, and they are the ones that pr
 
 The other rows are about the remote and your key, except **`disk space`**, which is the free space on your own machine.
 
-If `web container` and `ssh agent` are `OK`, the add-on is installed and wired up, **even when `ssh connection` fails**. That is how a first run looks when the target is not reachable yet, and it is what you should expect before you have a real target. If `ssh connection` fails with the installation rows `OK`, the problem is the target, the key, or a host that ssh has not been told to trust yet: **the first connection to any remote host is interactive**, and `doctor` asks you to confirm the host's fingerprint when you run it from a terminal. A run that has no terminal (a script, CI) fails instead; [Your first sync](/ddev-sync/guide/first-sync/#when-something-goes-wrong) says how to deal with that.
+If `web container` and `ssh agent` are `OK`, the add-on is installed and wired up, **even when `ssh connection` fails**. That is how a first run looks when the target is not reachable yet, and it is what you should expect before you have a real target. If `ssh connection` fails with the installation rows `OK`, the problem is the target, the key, or a remote host whose key has changed. A host that ssh has never seen is not a problem: ddev-sync accepts it on first contact and remembers it. The row says in ssh's own words why it failed, and [Your first sync](/ddev-sync/guide/first-sync/#when-something-goes-wrong) covers the changed-key case, which is the one that needs you.
 
 When it works, continue with [Your first sync](/ddev-sync/guide/first-sync/).
 
@@ -107,7 +107,7 @@ The hook also writes two lines into `.ddev/.env` on **every** start: `DDEV_SYNC_
 ddev add-on remove ddev-sync
 ```
 
-This removes the add-on's own files and both the `DDEV_SYNC_DOCKER_GID` and `DDEV_SYNC_HOST_HOME` lines. It **leaves `.ddev/ddev-sync.yaml` alone**, because that file is the project's configuration, not the add-on's, and it does not touch `~/.ddev/ddev-sync/config.yaml` either — your targets are yours and are shared with your other projects. It does delete `.ddev/ddev-sync/home`, and with it the sidecar's `known_hosts`, so after a reinstall the first connection to each remote host is interactive again. Some empty directories stay behind, which is DDEV's behaviour and not a defect of this add-on. The `DDEV_SYNC_IMAGE` and `DDEV_SYNC_VERSION` lines you added are yours to delete.
+This removes the add-on's own files and both the `DDEV_SYNC_DOCKER_GID` and `DDEV_SYNC_HOST_HOME` lines. It **leaves `.ddev/ddev-sync.yaml` alone**, because that file is the project's configuration, not the add-on's, and it does not touch `~/.ddev/ddev-sync/config.yaml` either — your targets are yours and are shared with your other projects. It does delete `.ddev/ddev-sync/home`, and with it the sidecar's `known_hosts`, so after a reinstall each remote host is accepted again on first contact. Some empty directories stay behind, which is DDEV's behaviour and not a defect of this add-on. The `DDEV_SYNC_IMAGE` and `DDEV_SYNC_VERSION` lines you added are yours to delete.
 
 **The sync container keeps running until the next `ddev restart`.** Removal deletes the service definition, but a container that is already up outlives the file that described it; DDEV only notices on the next start. Run `ddev restart` to see it go.
 
