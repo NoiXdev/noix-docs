@@ -50,7 +50,7 @@ The first restart also pulls DDEV's small `ddev-utilities` image if it is not th
 
 ## Check that it worked
 
-`ddev sync doctor` is the proof. It needs a target to check, so define one first: the install wrote a commented template to `.ddev/ddev-sync.yaml`, and [Configuration](/ddev-sync/getting-started/configuration/) explains the keys. Then:
+`ddev sync doctor` is the proof. It needs a target to check, so define one first — in `~/.ddev/ddev-sync/config.yaml`, which is where targets belong so that production hosts and users are not committed with the project. The install also wrote a commented template to `.ddev/ddev-sync.yaml` for whatever the team shares. [Configuration](/ddev-sync/getting-started/configuration/) explains the keys and which file takes what. Then:
 
 ```bash
 ddev sync --target production doctor
@@ -89,7 +89,9 @@ All of it lives under `.ddev/`:
 - `.ddev/ddev-sync.yaml`, the configuration template, written only if the project does not have one already. It is yours and is meant to be committed;
 - `.ddev/ddev-sync/home`, where the sidecar keeps its `known_hosts`, and a generated `passwd` file beside it. Both belong to your machine and are ignored by git.
 
-The hook also writes a `DDEV_SYNC_DOCKER_GID` line into `.ddev/.env` on **every** start. It records which group owns the Docker socket on *your* machine, which differs from machine to machine. DDEV does not ignore `.ddev/.env`, so the line will show up in `git status`. Nothing breaks if it gets committed, because every start overwrites it with the local value, but it makes noise in diffs: either leave it out when you stage, or add `.ddev/.env` to your repository's `.gitignore` if nothing else in that file is shared. The `DDEV_SYNC_IMAGE` and `DDEV_SYNC_VERSION` lines you added point at an image built on your machine too; a teammate needs the same two lines and their own build.
+Outside the project, the first start creates `~/.ddev/ddev-sync` in your own home if it is not there. That is where your targets go; the sync container gets it mounted read-only, so a sync can read your targets and never write to them.
+
+The hook also writes two lines into `.ddev/.env` on **every** start: `DDEV_SYNC_DOCKER_GID`, which records which group owns the Docker socket on *your* machine, and `DDEV_SYNC_HOST_HOME`, which records where your home directory is so that the mount above can find it. Both differ from machine to machine. DDEV does not ignore `.ddev/.env`, so the lines will show up in `git status`. Nothing breaks if they get committed, because every start overwrites them with the local values, but they make noise in diffs: either leave them out when you stage, or add `.ddev/.env` to your repository's `.gitignore` if nothing else in that file is shared. The `DDEV_SYNC_IMAGE` and `DDEV_SYNC_VERSION` lines you added point at an image built on your machine too; a teammate needs the same two lines and their own build.
 
 ## If the project will not start
 

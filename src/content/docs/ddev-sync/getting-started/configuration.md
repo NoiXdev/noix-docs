@@ -11,11 +11,13 @@ Configuration is read from several files that merge into one document. You rarel
 
 | File | What belongs here |
 |---|---|
-| `~/.ddev/ddev-sync/config.yaml` | Your targets — hosts, users, paths. Personal, never committed. |
+| `~/.ddev/ddev-sync/config.yaml` | Your targets — hosts, users, paths. Personal, never committed. One file for every project you install the add-on into. |
 | `<project>/.ddev/ddev-sync.yaml` | Project settings the whole team shares. Committed. |
 | `<project>/.ddev/ddev-sync.local.yaml` | Your overrides for this project. Not committed. |
 
-Above those sit the layers ddev-sync brings itself: the built-in defaults, the profile for your project type, the profile's version variant, and any features that detected something. Your files always win over those.
+The global file is read from your own home directory on your own machine. The add-on mounts `~/.ddev/ddev-sync` into its container read-only, which is what makes the file reachable from a sync — and also means a sync can never write to it. The directory itself is created on the first start of a project that has the add-on; the `config.yaml` inside it is yours to create.
+
+Later files win over earlier ones: the project file overrides the global one, the local file overrides both. Above all three sit the layers ddev-sync brings itself: the built-in defaults, the profile for your project type, the profile's version variant, and any features that detected something. Your files always win over those.
 
 Every line of a dry run names the layer it came from, which is the quickest way to find out why something is in your plan:
 
