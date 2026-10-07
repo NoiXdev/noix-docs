@@ -50,7 +50,13 @@ The first restart also pulls DDEV's small `ddev-utilities` image if it is not th
 
 ## Check that it worked
 
-`ddev sync doctor` is the proof. It needs a target to check, so define one first — in `~/.ddev/ddev-sync/config.yaml`, which is where targets belong so that production hosts and users are not committed with the project. The install also wrote a commented template to `.ddev/ddev-sync.yaml` for whatever the team shares. [Configuration](/ddev-sync/getting-started/configuration/) explains the keys and which file takes what. Then:
+`ddev sync doctor` is the proof, and it needs a target to check. `ddev sync init` creates one and then runs `doctor` itself:
+
+```bash
+ddev sync init
+```
+
+It asks for a name, where the remote is and which stage it is, and writes that one target to `.ddev/ddev-sync.yaml` — the commented template the install put there. That file is committed with the project, so `init` ends by saying what to do about it: move the target to `~/.ddev/ddev-sync/config.yaml` to keep the host and user out of the repository. That is where targets belong, and `init` cannot write them there itself, because the add-on mounts that directory into its container read-only. [Configuration](/ddev-sync/getting-started/configuration/) explains the keys and which file takes what; to write a target by hand instead, check it with:
 
 ```bash
 ddev sync --target production doctor

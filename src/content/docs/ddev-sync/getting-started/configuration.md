@@ -13,7 +13,7 @@ Configuration is read from several files that merge into one document. You rarel
 |---|---|
 | `~/.ddev/ddev-sync/config.yaml` | Your targets — hosts, users, paths. Personal, never committed. One file for every project you install the add-on into. |
 | `<project>/.ddev/ddev-sync.yaml` | Project settings the whole team shares. Committed. |
-| `<project>/.ddev/ddev-sync.local.yaml` | Your overrides for this project. Not committed. |
+| `<project>/.ddev/ddev-sync.local.yaml` | Your overrides for this project, and the place for secrets. Meant to stay out of the repository — but **nothing ignores it for you**, so add `.ddev/ddev-sync.local.yaml` to your `.gitignore` yourself. |
 
 The global file is read from your own home directory on your own machine. The add-on mounts `~/.ddev/ddev-sync` into its container read-only, which is what makes the file reachable from a sync — and also means a sync can never write to it. The directory itself is created on the first start of a project that has the add-on; the `config.yaml` inside it is yours to create.
 
@@ -27,7 +27,9 @@ Every line of a dry run names the layer it came from, which is the quickest way 
 
 ## Defining a target
 
-A target describes one remote you pull from.
+A target describes one remote you pull from. `ddev sync init` writes the first one for you: it asks for a name, where the remote is and which stage it is, writes that one target, and then runs `doctor` against it. It only ever writes `<project>/.ddev/ddev-sync.yaml` — the global file is mounted read-only into the add-on's container, so no sync can write there — and it says so afterwards, because that file is committed: move the block to the global file to keep the host and user out of the repository. It reads the answers from a terminal and has no flags to supply them with, so a scripted setup writes the file directly.
+
+Written by hand, a target looks like this.
 
 ```yaml
 version: 1
@@ -131,7 +133,7 @@ database:
 
 **`wp_cli`** asks the remote's WP-CLI for them, which is also how WordPress's table prefix is read — a site with a prefix other than `wp_` needs this source, or an explicit `database.wp_table_prefix`.
 
-**`explicit`** takes them from your configuration. Put these in the **local** file rather than the committed one:
+**`explicit`** takes them from your configuration. These are production credentials: put them in the **local** file, `.ddev/ddev-sync.local.yaml`, and make sure your `.gitignore` covers it — neither ddev-sync nor DDEV ignores that file for you.
 
 ```yaml
 database:

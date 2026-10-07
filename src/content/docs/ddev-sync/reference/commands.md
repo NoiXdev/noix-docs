@@ -25,6 +25,7 @@ Leaving out `--target` or `--steps` makes it ask, provided you are in a terminal
 
 | Command | What it does |
 |---|---|
+| `init` | Asks for one target — name, connection, stage — writes it to the project's `.ddev/ddev-sync.yaml` and runs `doctor` against it. Writes nothing anywhere else. Needs a terminal: there are no flags that answer its questions. |
 | `doctor` | Checks a target without changing anything: SSH, the deploy path, local disk space, and whether the tables your sanitize rules require exist on the remote. Under the add-on it also checks that the project's web container answers (which covers the Docker socket) and that DDEV's forwarded ssh agent is usable. Exits non-zero when a check fails. |
 | `targets` | Lists every target you have defined and which configuration layer defined it. |
 | `build` | Runs only the setup work a detected feature contributed — a frontend build, typically — without the rest of a sync. |
