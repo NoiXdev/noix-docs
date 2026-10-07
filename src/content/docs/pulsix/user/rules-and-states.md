@@ -10,9 +10,9 @@ metric and decides whether it is fine, a warning, or critical. Every reading now
 carries a state next to its number, on the host page and across the fleet.
 
 :::note[What this does not do]
-A rule changes a colour and a row. Nothing here sends a message, opens an alert, or
-pages anyone — see [Alerting](/pulsix/user/alerting/) for what is still planned on
-top of this.
+A rule decides a colour and a row; a sustained *warn* or *crit* also opens an
+[alert](/pulsix/user/alerting/). Nothing here sends a message or pages anyone — that
+is still planned, as alerting's own next step.
 :::
 
 ## The four states

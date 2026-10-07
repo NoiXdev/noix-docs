@@ -110,6 +110,22 @@ testing, and playbook runs):
   refused, since watching is already the default and the decision would have no
   effect.
 
+- Alerts: a check (or a whole host) that stays in *warn* or *crit* now opens a durable
+  alert, visible on the new *Alerts* page and on the host page, with a full timeline of
+  every severity change and every action taken on it. A check that runs *warn → crit →
+  warn* is one alert that peaked at critical, not three.
+- Acknowledge an alert with a note. A worsening severity voids the acknowledgement —
+  the alert counts as unacknowledged again — while an improvement never does.
+- Snooze an open alert until a time you choose, or until its severity next changes.
+- Silence a host, an inventory group or the whole organization: a maintenance window
+  whose reason is set to *Silence* instead of *Maintenance*, muting alerts without
+  pausing scheduled runs.
+- An alert closes *resolved* once its check is back to *ok*, or *stale* if the thing it
+  watched stopped existing first — the check was removed, the item was ignored, or the
+  host was removed. A flapping check keeps its alert open until it settles, so one
+  unstable disk does not open a new alert every hour. A host that stops reporting
+  altogether opens one alert for the host, not one per check.
+
 Pulsix is in development. Planned milestones:
 
 | Version | Contents |

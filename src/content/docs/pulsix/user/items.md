@@ -13,7 +13,7 @@ operator has decided it should be judged or left alone.
 :::note[What this does not do]
 A decision changes whether an item has a state. It never stops measuring the item —
 readings and graphs keep arriving either way — and nothing here sends a notification;
-see [Alerting](/pulsix/user/alerting/) for what is still planned on top of a state.
+see [Alerting](/pulsix/user/alerting/) for what happens once a state opens an alert.
 :::
 
 ## Discovery

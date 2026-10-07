@@ -1,82 +1,159 @@
 ---
 title: Alerting
-description: Alerts, notification routing, escalation, acknowledgement and maintenance windows.
+description: Alerts open automatically on a sustained warning or critical, and can be acknowledged, snoozed and silenced, each with its own timeline.
 sidebar:
   order: 6
 ---
 
-:::caution[None of this exists yet]
-This page describes alerting as it is designed, in the present tense, so you can see
-where it is going. **No part of alerting itself is built.** Pulsix measures readings
-and now judges them too — see [Monitoring and checks](/pulsix/user/monitoring/) and
-[Rules and states](/pulsix/user/rules-and-states/) — so a reading does turn *warn* or
-*crit* today. What still does not exist is anything that acts on that: no alert opens,
-no acknowledgement, snooze or silence, and no message is ever sent about a state
-change. Two of the nine channels below — **e-mail and webhook** — do exist and are in
-use for [schedules](/pulsix/user/notifications/); the other seven do not, and neither
-does anything that would raise an alert to route through any of them.
+An **alert** is the durable record of one episode — a check, or a whole host, that
+stayed in *warn* or *crit* long enough to matter, from the moment it started to the
+moment it was fixed. Where a reading's [state](/pulsix/user/rules-and-states/) is only
+ever "right now", an alert is something you can look back on later and ask when it
+started, how bad it got, and who knew about it.
+
+:::note[What this does not do]
+Nothing here sends a message. Alerts open, can be acknowledged, snoozed and silenced,
+and keep a full timeline — all visible in Pulsix itself — but nobody is paged,
+e-mailed or pinged when any of that happens. Routing alerts to a channel, on-call
+schedules and escalation are planned for a later release; see [What is not here
+yet](#what-is-not-here-yet).
 :::
 
-## Alerts
+## One episode, one alert
 
-An alert opens when an item stays in *warning* or *critical* for the duration its
-rule defines, records every state change, and closes when the item returns to *ok*.
-Open alerts appear on the dashboard and under *Alerts*, sorted by severity.
+A check that goes *ok → warn → crit → warn → ok* produces exactly **one** alert, not
+three. Rising or falling severity while the alert is open updates that same row
+instead of opening a new one. Three facts about it are shown separately, because they
+answer three different questions:
 
-The state and the duration already happen — see [Rules and
-states](/pulsix/user/rules-and-states/) — but today a state change only changes a
-colour and a row on the host page and the fleet overview. Nothing below this point
-exists: no alert row, no dashboard entry, no acknowledgement, and nothing to route a
-state change through any channel.
-
-Actions on an alert:
-
-- **Acknowledge** with a note: notifications stop, the alert stays open.
-- **Snooze** until a time or until the state changes.
-- **Silence** a host, group or item for a duration.
-- **Create incident** publishes it to a status page with the affected components
-  pre-filled.
-
-## Notification routing
-
-Routes live on monitoring groups (or as the organization default) and answer "who is
-told, when, through what":
-
-| Part | Example |
+| | Answers |
 |---|---|
-| Schedule | Business hours, Mon–Fri 08:00–18:00, Europe/Berlin |
-| Minimum severity | warning and above |
-| Channels | Slack `#ops-db`, e-mail `ops@example.com` |
+| **Open / Closed** | Is this still going on? |
+| **Peak severity** | How bad did it get, at the worst moment? |
+| **Current severity** | How does it read right now? |
 
-Several routes per group cover nights and weekends differently from office hours. A
-route can collect warnings into a **digest** sent at a fixed time.
+Peak severity only ever rises for the life of an alert: a critical alert that calms
+down to a warning is still shown as one that peaked at critical, because that is the
+fact worth triaging on. If a check keeps flipping between *ok* and a worse state,
+Pulsix marks it **flapping** while that is still happening and **flapped** once the
+alert has closed — and while it is flapping, the alert's current severity holds at the
+last non-*ok* value rather than chasing the check down to *ok* on every dip. That is
+also why an alert can show **Open** with a severity next to it even though the check
+happens to read *ok* at the exact moment you look.
 
-**Escalation**: if a critical alert stays unacknowledged for N minutes, further
-channels are notified and reminded every M minutes until someone acknowledges or the
-alert resolves.
+## Where to find alerts
 
-## Channels
+**Alerts** in the sidebar lists every alert in the organization, newest first, with
+filters for:
 
-E-mail, generic webhook (any HTTP endpoint with a body template), Telegram, Slack,
-Mattermost, ntfy, Pushover, SMS via Twilio and PagerDuty. E-mail and webhook channels
-exist today under *Settings → Notifications*, with a *Send test* button, and already
-carry schedule notifications and the weekly digest (see
-[Notifications](/pulsix/user/notifications/)); the other kinds and alert routing
-arrive with alerting.
+| Filter | Narrows to |
+|---|---|
+| **State** | Open or closed alerts |
+| **Severity** | The alert's current severity — *warn*, *crit*, or *unknown* (which only ever appears on a host-wide alert, see [below](#when-a-host-goes-silent)) |
+| **Scope** | One specific check reading (the filter calls this *Tuple*) versus a whole host that has gone silent (*Host*) |
+| **Acknowledged** | Whether a human has acknowledged it |
+| **Muted** | Whether it is currently snoozed, silenced, or inside a maintenance window |
 
-## Maintenance windows
+A host's own page has an **Alerts** card listing its currently open alerts; a link
+beside it opens the full history for that host, including closed alerts, on the
+Alerts page.
 
-Create a maintenance window on a host, a monitoring group or the organization, or
-from the central list under *Monitoring → Maintenance*. During the window alerts on
-the target are silenced and shown as *in maintenance*. A window is either
-*internal* or *public*; public windows carry a title and text and are announced on
-the status pages you select.
+## Acknowledging
 
-:::note[Availability]
-Alerting ships with v0.4, and needs the rules and states of the release before it.
+**Acknowledge**, with an optional note, says a human has seen this — nothing more. It
+does not stop anything, and nothing is suppressed because of it; see
+[Muting](#muting-snooze-and-silence) for what does.
+
+An acknowledgement covers the severity it was given at, and anything calmer. If the
+alert then gets *worse*, the acknowledgement no longer covers it: the alert counts as
+unacknowledged again, and its timeline records the moment that happened. That is
+deliberate — nodding off a warning must not quietly wave through the critical that
+follows it. Getting *better* never does that: an alert acknowledged at critical that
+eases back to warning stays acknowledged, and if it later climbs past what you
+acknowledged and then drops back to or below that level, it is treated as
+acknowledged again.
+
+**Unacknowledge** reverses it by hand, if it was given by mistake.
+
+## Muting: snooze and silence
+
+Two different ways to stop an alert bothering you, shown the same way on the list —
+**Muted**, with the reason and until when:
+
+- **Snooze** applies to one open alert. Pick a time, or choose "until the alert's
+  severity next changes" for a snooze that lifts itself the moment anything does.
+  **Unsnooze** lifts it early.
+- **Silence** is wider: it mutes every alert matching a host, an [inventory
+  group](/pulsix/user/inventory-and-variables/) or the whole organization, for as long
+  as a window is active. A silence *is* a [maintenance
+  window](/pulsix/user/maintenance-windows/) — create one and set its reason to
+  *Silence* instead of *Maintenance* — so it has a start and end, or a recurring
+  schedule, like any other window, and is managed by the same people. The two reasons
+  are independent: a maintenance window does not silence alerts, and a silence does
+  not pause scheduled runs.
+
+:::note[Not yet]
+A silence can target a host, an inventory group or the whole organization — not yet a
+[monitoring group](/pulsix/user/monitoring/#monitoring-groups); that needs a
+membership lookup Pulsix does not do for this purpose yet.
 :::
 
-Maintenance windows on a host, an inventory group or the organization exist today
-(see [Maintenance windows](/pulsix/user/maintenance-windows/)) and already steer
-schedules; monitoring-group windows, alert silencing and public windows arrive with
-alerting and status pages.
+If more than one of a snooze, a silence and a maintenance window covers the same
+alert at once, Pulsix shows whichever one lasts the longest — the fact that matters is
+when you will hear about it again, not which mechanism got there first.
+
+## When an alert closes
+
+An open alert closes one of two ways, and the timeline says which:
+
+- **Resolved** — the check is back to *ok* and, for one that was flapping, has settled
+  down. Deleting the rule that was judging a check also closes its alert resolved:
+  with no rule left, the check reads *ok*.
+- **Stale** — the thing the alert was about stopped existing while the alert was still
+  open: the check was removed or disabled, the item it watched was [ignored by
+  decision](/pulsix/user/items/#ignoring-an-item), or the host was removed. Pulsix does
+  not call that resolved — nobody fixed anything, the question just stopped being
+  asked.
+
+## When a host goes silent
+
+If a host stops reporting altogether, Pulsix opens **one** alert for the host, not one
+for every check that was running on it — a dead agent should not read as forty
+separate alerts. This host-wide alert names no check, item or metric of its own, and
+its timeline shows only what people did to it (acknowledge, snooze, close): there is
+no per-check history behind a host-wide alert the way there is for a single check.
+
+One gap this leaves on purpose: a single check reading *unknown* while the rest of the
+host is fine raises no alert of its own — only the host-wide roll-up does. It still
+shows as *unknown* on the host's own page and in the fleet overview; it simply does
+not open an alert by itself.
+
+## The timeline
+
+Opening an alert shows its timeline: every severity change the check went through,
+interleaved with everything a person did to the alert — acknowledged, overtaken by a
+worse severity, snoozed, unsnoozed, closed — in the order it actually happened. It is
+the answer to "what happened, and when did someone notice", for one episode start to
+finish.
+
+## Who can see and change this
+
+| Role | Alerts |
+|---|---|
+| Viewer | Sees every alert, its timeline, and whether and why it is muted |
+| Operator and above | Also acknowledges, unacknowledges, snoozes and unsnoozes |
+
+Silencing is a maintenance window, so the same rule applies there: operators and above
+create, edit and delete them — see [Maintenance windows → Who may do
+what](/pulsix/user/maintenance-windows/#who-may-do-what).
+
+## What is not here yet
+
+- **Notification of any kind.** Nothing is sent anywhere when an alert opens, worsens
+  or closes — no e-mail, no webhook, no chat message. Routing alerts to channels,
+  on-call schedules and escalation are planned for the next release.
+- **Bulk acknowledge.** Each alert is acknowledged on its own.
+- **Silencing a monitoring group.** Today a silence targets a host, an inventory group
+  or the whole organization.
+- **Creating an incident from an alert**, and announcing a silence on a status page —
+  both arrive with [status pages](/pulsix/user/status-pages/).

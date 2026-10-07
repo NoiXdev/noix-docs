@@ -23,6 +23,18 @@ active right now.
 
 Deleting a host or a group deletes its maintenance windows.
 
+## Why: maintenance or silence
+
+Every window has a reason, shown as a label in the list:
+
+| Reason | Means |
+|---|---|
+| **Maintenance** | Work is happening. Scheduled runs can skip the hosts in the window (see [Schedules → Maintenance windows](/pulsix/user/schedules/#maintenance-windows)); alerts are not affected. |
+| **Silence** | Do not raise alerts for the hosts in the window — see [Alerting → Muting](/pulsix/user/alerting/#muting-snooze-and-silence). Scheduled runs are not affected. |
+
+The two are independent: a maintenance window does not silence alerts, and a silence
+does not pause scheduled runs. If you need both at once, create two windows.
+
 ## When
 
 - **Once**: from a start to an end time (at most a year apart), entered in your
@@ -41,6 +53,6 @@ Everyone in the organization sees maintenance windows; **operators** (and above)
 create, edit and delete them.
 
 :::note[Coming later]
-Silencing alerts during a window and announcing windows on status pages arrive with
-alerting and status pages.
+Announcing a window on a status page arrives with [status
+pages](/pulsix/user/status-pages/).
 :::

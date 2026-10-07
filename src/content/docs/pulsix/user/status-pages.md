@@ -40,7 +40,7 @@ page. One incident can be published to several pages.
 
 ## Scheduled maintenance
 
-Public [maintenance windows](/pulsix/user/alerting/#maintenance-windows) appear
+Public [maintenance windows](/pulsix/user/maintenance-windows/) appear
 under *Scheduled maintenance* with the title and text you entered.
 
 ## Subscribers

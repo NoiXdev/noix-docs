@@ -11,12 +11,11 @@ its checks itself, through the [agent](/pulsix/user/agents/), and sends the read
 to Pulsix, which stores them and shows them as current values and as graphs.
 
 :::note[What monitoring does today]
-Pulsix **measures, judges and shows**. [Rules](/pulsix/user/rules-and-states/) turn a
-reading into *ok*, *warn*, *crit* or *unknown*, and that state is shown next to every
-value below. What still does not exist is anything that acts on a state: no alert
-opens, no message is sent, nobody is notified — see
-[Alerting](/pulsix/user/alerting/) and [What is not here
-yet](#what-is-not-here-yet).
+Pulsix **measures, judges and acts**. [Rules](/pulsix/user/rules-and-states/) turn a
+reading into *ok*, *warn*, *crit* or *unknown*, and a sustained *warn* or *crit* opens
+an [alert](/pulsix/user/alerting/), which can be acknowledged, snoozed and silenced.
+What still does not exist is notification: nothing is sent anywhere when any of that
+happens — see [What is not here yet](#what-is-not-here-yet).
 :::
 
 ## What is measured
@@ -177,11 +176,10 @@ special. Changing it is the same bar as changing a host.
 ## What is not here yet
 
 Everything below is designed and planned, and none of it exists today. Rules and
-states, once planned here, now exist — see [Rules and
-states](/pulsix/user/rules-and-states/) — and so does discovery and per-item
-ignoring, see [Items and decisions](/pulsix/user/items/). What rules still do not do
-is notify anyone; that is [alerting](/pulsix/user/alerting/), and it is not built
-either.
+states, discovery and per-item ignoring, and alerts with acknowledging, snoozing and
+silencing all now exist — see [Rules and states](/pulsix/user/rules-and-states/),
+[Items and decisions](/pulsix/user/items/) and [Alerting](/pulsix/user/alerting/).
+What none of that does yet is notify anyone outside Pulsix; that is still planned.
 
 ### Web and port monitoring
 

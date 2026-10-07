@@ -104,6 +104,7 @@ readings are sent once it reconnects.
 Nothing on the host is configured for this: which checks run, how often, and on which
 hosts is decided entirely in Pulsix.
 
-What the agent does **not** do yet: judge what it measures. There are no thresholds
-and no alerts, so a full disk shows as a number, not as a warning — that arrives with
-the alerting release.
+The agent itself does not judge what it measures — it only reports a number.
+[Rules](/pulsix/user/rules-and-states/) turn that into *ok*, *warn*, *crit* or
+*unknown*, and a sustained *warn* or *crit* opens an
+[alert](/pulsix/user/alerting/).
