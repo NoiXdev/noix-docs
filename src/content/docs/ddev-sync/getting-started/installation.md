@@ -98,7 +98,9 @@ All of it lives under `.ddev/`:
 
 Outside the project, the first start creates `~/.ddev/ddev-sync` in your own home if it is not there. That is where your targets go; the sync container gets it mounted read-only, so a sync can read your targets and never write to them.
 
-The hook also writes two lines into `.ddev/.env` on **every** start: `DDEV_SYNC_DOCKER_GID`, which records which group owns the Docker socket on *your* machine, and `DDEV_SYNC_HOST_HOME`, which records where your home directory is so that the mount above can find it. Both differ from machine to machine. DDEV does not ignore `.ddev/.env`, so the lines will show up in `git status`. Nothing breaks if they get committed, because every start overwrites them with the local values, but they make noise in diffs: either leave them out when you stage, or add `.ddev/.env` to your repository's `.gitignore` if nothing else in that file is shared. The `DDEV_SYNC_IMAGE` and `DDEV_SYNC_VERSION` lines you added point at an image built on your machine too; a teammate needs the same two lines and their own build.
+The hook also writes two lines into `.ddev/.env.local` on **every** start: `DDEV_SYNC_DOCKER_GID`, which records which group owns the Docker socket on *your* machine, and `DDEV_SYNC_HOST_HOME`, which records where your home directory is so that the mount above can find it. Both differ from machine to machine, and both stay out of your repository without your doing anything: DDEV's own generated `.ddev/.gitignore` covers `/.env.local`, and DDEV reads compose variables from that file in preference to `.ddev/.env`.
+
+If your project was set up before this changed, the two lines are in `.ddev/.env`, which is **not** ignored. The next start moves them for you and says so once. The `DDEV_SYNC_IMAGE` and `DDEV_SYNC_VERSION` lines you added stay where you put them; they point at an image built on your machine, so a teammate needs the same two lines and their own build.
 
 ## If the project will not start
 
@@ -114,7 +116,7 @@ The hook also writes two lines into `.ddev/.env` on **every** start: `DDEV_SYNC_
 ddev add-on remove ddev-sync
 ```
 
-This removes the add-on's own files and both the `DDEV_SYNC_DOCKER_GID` and `DDEV_SYNC_HOST_HOME` lines. It **leaves `.ddev/ddev-sync.yaml` alone**, because that file is the project's configuration, not the add-on's, and it does not touch `~/.ddev/ddev-sync/config.yaml` either — your targets are yours and are shared with your other projects. It does delete `.ddev/ddev-sync/home`, and with it the sidecar's `known_hosts`, so after a reinstall each remote host is accepted again on first contact. Some empty directories stay behind, which is DDEV's behaviour and not a defect of this add-on. The `DDEV_SYNC_IMAGE` and `DDEV_SYNC_VERSION` lines you added are yours to delete.
+This removes the add-on's own files and both the `DDEV_SYNC_DOCKER_GID` and `DDEV_SYNC_HOST_HOME` lines, from `.ddev/.env.local` and from `.ddev/.env` alike, so a project that predates the move is left clean too. It **leaves `.ddev/ddev-sync.yaml` alone**, because that file is the project's configuration, not the add-on's, and it does not touch `~/.ddev/ddev-sync/config.yaml` either — your targets are yours and are shared with your other projects. It does delete `.ddev/ddev-sync/home`, and with it the sidecar's `known_hosts`, so after a reinstall each remote host is accepted again on first contact. Some empty directories stay behind, which is DDEV's behaviour and not a defect of this add-on. The `DDEV_SYNC_IMAGE` and `DDEV_SYNC_VERSION` lines you added are yours to delete.
 
 **The sync container keeps running until the next `ddev restart`.** Removal deletes the service definition, but a container that is already up outlives the file that described it; DDEV only notices on the next start. Run `ddev restart` to see it go.
 
