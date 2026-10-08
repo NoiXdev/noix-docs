@@ -56,7 +56,7 @@ The first restart also pulls DDEV's small `ddev-utilities` image if it is not th
 ddev sync init
 ```
 
-It asks for a name, where the remote is and which stage it is, and writes that one target to `.ddev/ddev-sync.yaml` — the commented template the install put there. That file is committed with the project, so `init` ends by saying what to do about it: move the target to `~/.ddev/ddev-sync/config.yaml` to keep the host and user out of the repository. That is where targets belong, and `init` cannot write them there itself, because the add-on mounts that directory into its container read-only. [Configuration](/ddev-sync/getting-started/configuration/) explains the keys and which file takes what; to write a target by hand instead, check it with:
+It asks what it needs to set the project up — the detected project type, the production URL a sanitize rule rewrites to, where the remote keeps its environment file, which detected features to keep, and then the target's name, connection and stage — and writes that one target to `.ddev/ddev-sync.yaml`, the commented template the install put there. If the credentials do not resolve, it asks for those too and writes them to `.ddev/ddev-sync/local.yaml`, which the add-on's `.gitignore` covers, rather than to the committed file. Nothing is written until every question has an answer, so stopping part-way leaves both files as they were. `.ddev/ddev-sync.yaml` is committed with the project, so `init` ends by saying what to do about that: move the target to `~/.ddev/ddev-sync/config.yaml` to keep the host and user out of the repository. That is where targets belong, and `init` cannot write them there itself, because the add-on mounts that directory into its container read-only. [Configuration](/ddev-sync/getting-started/configuration/) explains the keys and which file takes what; to write a target by hand instead, check it with:
 
 ```bash
 ddev sync --target production doctor
@@ -70,11 +70,12 @@ The options go before the subcommand; see [Commands and options](/ddev-sync/refe
   OK    ssh connection    web01.example
   OK    deploy path       /srv/app/
   OK    disk space        184 GB free
+  OK    credentials       env: acme@db.internal:3306/acme_prod
   OK    web container     ddev-acme-web answers
   OK    ssh agent         /home/.ssh-agent/proxy-socket
 ```
 
-A `sanitize tables` row joins the list when a sanitize rule requires a table that can be checked on the remote. `doctor` does not stop at the first failing row, so you always see all of them.
+The `credentials` row says whether the source you configured actually yields credentials — it names the database a sync would dump, and never the password. It appears for every project type, which is the point: a profile with no sanitize rules has no table to probe, so without it such a project could pass `doctor` and still fail at the dump. It is skipped only when the connection itself failed, because then there is no remote left to ask. A `sanitize tables` row joins the list when a sanitize rule requires a table that can be checked on the remote. `doctor` does not stop at the first failing row, so you always see all of them.
 
 Two of the rows are about the installation itself, and they are the ones that prove it worked:
 

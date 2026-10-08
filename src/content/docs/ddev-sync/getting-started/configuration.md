@@ -13,9 +13,11 @@ Configuration is read from several files that merge into one document. You rarel
 |---|---|
 | `~/.ddev/ddev-sync/config.yaml` | Your targets — hosts, users, paths. Personal, never committed. One file for every project you install the add-on into. |
 | `<project>/.ddev/ddev-sync.yaml` | Project settings the whole team shares. Committed. |
-| `<project>/.ddev/ddev-sync.local.yaml` | Your overrides for this project, and the place for secrets. Meant to stay out of the repository — but **nothing ignores it for you**, so add `.ddev/ddev-sync.local.yaml` to your `.gitignore` yourself. |
+| `<project>/.ddev/ddev-sync/local.yaml` | Your overrides for this project, and the place for secrets. It sits inside the directory the add-on's own `.gitignore` covers, so it stays out of the repository without your doing anything. |
 
 The global file is read from your own home directory on your own machine. The add-on mounts `~/.ddev/ddev-sync` into its container read-only, which is what makes the file reachable from a sync — and also means a sync can never write to it. The directory itself is created on the first start of a project that has the add-on; the `config.yaml` inside it is yours to create.
+
+The local file used to live at `<project>/.ddev/ddev-sync.local.yaml`, one level further up. **That path still works** — it is still read, and nothing will move your file for you — but it sits outside the directory the add-on's `.gitignore` covers, so a project still using it has its secrets one `git add` away from the repository. Move the file to `.ddev/ddev-sync/local.yaml` when you get the chance. `ddev sync init` says so, once, if it writes credentials to the old path.
 
 Later files win over earlier ones: the project file overrides the global one, the local file overrides both. Above all three sit the layers ddev-sync brings itself: the built-in defaults, the profile for your project type, the profile's version variant, and any features that detected something. Your files always win over those.
 
@@ -118,11 +120,12 @@ database:
   remote_credentials: env     # env (default) | explicit | wp_cli
 ```
 
-**`env`** reads them from the remote's own `.env` file. The keys default to `DATABASE_NAME`, `DATABASE_USER`, `DATABASE_PASSWORD`, `DATABASE_HOST` and `DATABASE_PORT`, and a project whose variables are named differently maps them:
+**`env`** reads them from the remote's own environment file. It looks for `.env.local` and then `.env` in the project's data directory on the target. The keys default to `DATABASE_NAME`, `DATABASE_USER`, `DATABASE_PASSWORD`, `DATABASE_HOST` and `DATABASE_PORT`, and a project whose variables are named differently maps them:
 
 ```yaml
 database:
   remote_credentials: env
+  env_file: .env.production   # when the remote's file is named otherwise
   env_map:
     name: DB_DATABASE
     user: DB_USERNAME
@@ -131,9 +134,11 @@ database:
     port: DB_PORT
 ```
 
+`database.env_file` is the file **on the target**, which is not always the one your own project uses: `env.file` names the local project's file, and setting that alone still steers this lookup too, so a project that was already using it keeps working. Only a project whose local and remote files have different names needs the separate key. `ddev sync init` asks for this only when its own credentials check came back red and this is the source you configured — it lists the names it looked for and what is actually in that directory on the target — and it writes your answer here.
+
 **`wp_cli`** asks the remote's WP-CLI for them, which is also how WordPress's table prefix is read — a site with a prefix other than `wp_` needs this source, or an explicit `database.wp_table_prefix`.
 
-**`explicit`** takes them from your configuration. These are production credentials: put them in the **local** file, `.ddev/ddev-sync.local.yaml`, and make sure your `.gitignore` covers it — neither ddev-sync nor DDEV ignores that file for you.
+**`explicit`** takes them from your configuration. These are production credentials, so they belong in the **local** file, `.ddev/ddev-sync/local.yaml`, not in the project file that is committed. `ddev sync init` writes them there for you when it has to ask for them, and the add-on's shipped `.gitignore` already covers that path.
 
 ```yaml
 database:
