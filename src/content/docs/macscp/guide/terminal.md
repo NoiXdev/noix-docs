@@ -13,6 +13,28 @@ Press **⌘T** to open a terminal in the connected tab. It is a real shell on th
 The terminal needs a shell, so it is offered only where one exists. A WebDAV or S3 session has no terminal.
 :::
 
+### The Option key
+
+:::note[Coming in the next version]
+The switch described here is not in the current release. It arrives with the next version of macSCP; this section describes how it will work.
+:::
+
+On many keyboards — German, French and Polish among them — the Option key is how you type `@`, the vertical bar, the braces and the brackets. In a terminal, Option can instead act as the **Meta key**: it sends an `Esc` ahead of the character, and programs such as Emacs read that as Meta. It cannot do both at once.
+
+One switch under **Settings → Terminal** decides which it does:
+
+| Setting | What it does |
+|---|---|
+| **Use Option as the Meta key** | Off, the default: Option composes characters, so `@`, the vertical bar, the braces and the brackets reach the shell. On: Option sends an `Esc` first, and programs on the server read it as Meta. |
+
+Up to and including v1.6.0 there was no switch and Option always acted as the Meta key, which is why those characters never arrived — a shell would show something like `(arg: 7)` instead of the vertical bar.
+
+With the switch off, Meta is still within reach: press **Esc**, release it, then press the key.
+
+**⌥⌘O** switches it for the terminal you are looking at, without changing the setting — handy for one quick Meta shortcut. It affects that one terminal and lasts until you change the setting or reopen the tab. The setting always wins: change it and every terminal follows.
+
+The switch applies to both Option keys together; left and right cannot be set apart.
+
 ## Copy and paste with the mouse
 
 Two switches under **Settings → Terminal**, both off by default:
