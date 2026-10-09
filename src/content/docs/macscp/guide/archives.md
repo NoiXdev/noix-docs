@@ -38,13 +38,15 @@ A sheet asks where to put the contents:
 - **Into this folder** unpacks next to the archive.
 - **Into a new folder** unpacks into a folder you name. The sheet suggests a free name, taken from the archive's name.
 
-A compressed `.gz` file always unpacks into the current folder, because it holds a single file.
+A compressed `.gz` file always unpacks into the current folder, because it holds a single file. If a file with the name the result would get already exists, for example `notes.txt` beside `notes.txt.gz`, the sheet says so before you can press **Extract**, and nothing is extracted.
 
 The sheet also tells you how many entries the archive holds and how many names from it already exist in the destination.
 
+A ZIP archive whose name contains `*`, `?` or `[` is refused. Those characters can stand for other characters in a file name, so acting on such a name could unpack a different archive that happens to match it: with `b*.zip` and `bb.zip` in the same folder, both would be unpacked. Rename the archive to leave those characters out, and extract it again.
+
 ## Nothing is overwritten
 
-Extraction never replaces a file that is already there. If a name from the archive exists in the destination, the existing file stays as it is and the rest of the archive is still unpacked. The sheet shows the number of such names before you confirm, so you can pick a new folder instead.
+Extraction never replaces a file that is already there. If a name from the archive exists in the destination, the existing file stays as it is and the rest of the archive is still unpacked. A compressed `.gz` file holds only one file, so there is nothing else to unpack: if its result would replace an existing file, macSCP refuses it instead. The sheet shows the number of such names before you confirm, so you can pick a new folder instead.
 
 ## Progress and cancelling
 
@@ -56,7 +58,11 @@ A run that you cancel, or that fails part way, leaves behind whatever it had alr
 
 ## When a server does not have the tool
 
-Packing and unpacking use the archive tools that are installed on the server. If a server does not have one, macSCP says which tool is missing instead of failing silently. Connections that cannot run commands on a server at all, such as S3 and WebDAV, do not show the **Compress** and **Extract…** entries in their file menu; the entries are still available in the pane that shows your Mac.
+Packing and unpacking use the archive tools that are installed on the server. If a server does not have one, macSCP says which tool is missing instead of failing silently.
+
+Some servers carry only a minimal set of tools, which has no way to leave an existing file alone. On such a server macSCP refuses to extract a `.tar` or `.tar.gz` archive instead of starting, because the run would stop partway and leave the rest of the archive unextracted. This is refused before you choose where to put the contents, so picking a new folder does not help. If you can, use a ZIP archive instead, or extract on the server itself. Compressing is not affected, and neither are ZIP archives and single compressed files.
+
+Connections that cannot run commands on a server at all, such as S3 and WebDAV, do not show the **Compress** and **Extract…** entries in their file menu; the entries are still available in the pane that shows your Mac.
 
 Other messages you may see:
 
