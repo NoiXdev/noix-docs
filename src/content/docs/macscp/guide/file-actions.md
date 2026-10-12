@@ -53,7 +53,7 @@ Never put a password, token or key into a command. An action is stored and expor
 An action declares where it may run, and it only appears in the menu of a pane it declared.
 
 - **Remote pane** — the command is typed into this connection's shell, the way you would type it yourself, and you watch it run in the [terminal](/macscp/guide/terminal/). A connection without a shell — WebDAV or S3 storage — cannot run one, and macSCP says so instead of running it.
-- **Local pane** — the command is run directly on your Mac. There is no shell on this side, so nothing interprets pipes, redirections, quotes or a second line, and the editor refuses an action that uses them while the local pane is switched on. Take them out, or switch the local pane off.
+- **Local pane** — the command is run directly on your Mac. There is no shell on this side, so nothing interprets pipes, redirections or quotes, and the editor refuses an action that uses them while the local pane is switched on. Take them out, or switch the local pane off. A command of more than one line is refused whichever panes it declares, because a line break is one of the characters described under [Names that are not what they look like](#names-that-are-not-what-they-look-like) — write one command, or make a second action.
 
 An action can declare both. It is then offered in both panes, and the confirmation sheet says which of the two it is about each time.
 
@@ -71,12 +71,12 @@ This sheet is the point of the whole feature, and it is worth being deliberate a
 
 ## Names that are not what they look like
 
-A file name can contain characters that do not draw as themselves — a character that reverses the direction of the text, a zero-width character that takes no space at all, or an invisible control character. A name like that can make a command look harmless when it is not.
+A file name can contain characters that take no visible space of their own — a character that reverses the direction of the text, a zero-width character, a line break, or an invisible control character. A name like that can make a command look harmless when it is not.
 
 macSCP does two things about it:
 
-- **It shows them.** Anywhere a file name or an action name appears — the confirmation sheet, the menu entry, the messages — such a character is drawn as a marker like `<U+200E>` instead of being left invisible. The sheet highlights the markers, so they stand out from the rest of the line.
-- **It refuses some of them.** A name holding a control character cannot be put into a command that is typed into the server's shell, because such a character would act on the input line whatever quotes are around it. macSCP will not run the action on that file, and the file has to be renamed on the server before the action can reach it.
+- **It shows them.** Anywhere a file name or an action name appears — the confirmation sheet, the menu entry, the messages — a character of those kinds is drawn as a marker like `<U+200E>` instead of being left invisible. The sheet highlights the markers, so they stand out from the rest of the line. What is marked is the invisible ones: control characters, the text-direction and zero-width formatting characters, and line and paragraph breaks. The characters that join an emoji together are not marked, because an ordinary name carries them and markers you learn to ignore are worse than none. A character that draws as *something else* — a letter from another script that looks like a Latin one, an accent stacked on top of its neighbour — is not marked either: it is visible, so you are reading it, and the sheet shows the name exactly as it is.
+- **It refuses some of them.** A name holding an ASCII control character — every code point below a space, which includes tab and line break, plus delete: 33 in all — cannot be put into a command that is typed into the server's shell, because such a character would act on the input line whatever quotes are around it. macSCP will not run the action on that file, and the file has to be renamed on the server before the action can reach it. The refusal is that range and no wider; for anything else, the confirmation sheet is where you check what your command became. The same range is refused in the command you write, so an action — your own or one you imported — cannot carry one either.
 
 Spaces, quotes and brackets are ordinary here: macSCP quotes them, so a name such as `my file 'draft'.txt` reaches the command as one single name.
 
