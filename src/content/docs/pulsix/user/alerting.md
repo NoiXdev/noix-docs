@@ -11,12 +11,13 @@ moment it was fixed. Where a reading's [state](/pulsix/user/rules-and-states/) i
 ever "right now", an alert is something you can look back on later and ask when it
 started, how bad it got, and who knew about it.
 
-:::note[What this does not do]
-Nothing here sends a message. Alerts open, can be acknowledged, snoozed and silenced,
-and keep a full timeline — all visible in Pulsix itself — but nobody is paged,
-e-mailed or pinged when any of that happens. Routing alerts to a channel, on-call
-schedules and escalation are planned for a later release; see [What is not here
-yet](#what-is-not-here-yet).
+:::note[Who gets told]
+Opening, closing or changing an alert can reach a notification channel — an e-mail
+list, a chat tool, anywhere else Pulsix can send a message — but only if an **alert
+route** says so. Nothing is sent by default; see [Notifications → Alert
+routes](/pulsix/user/notifications/#alert-routes) for what a route decides and how
+several of them combine. On-call schedules and escalation chains are planned for a
+later release; see [What is not here yet](#what-is-not-here-yet).
 :::
 
 ## One episode, one alert
@@ -149,9 +150,13 @@ what](/pulsix/user/maintenance-windows/#who-may-do-what).
 
 ## What is not here yet
 
-- **Notification of any kind.** Nothing is sent anywhere when an alert opens, worsens
-  or closes — no e-mail, no webhook, no chat message. Routing alerts to channels,
-  on-call schedules and escalation are planned for the next release.
+- **Limiting notifications to certain hours or an on-call rotation.** An alert route
+  sends whenever it matches, at any hour; time windows, weekdays and on-call
+  rotations are planned for a later release.
+- **Escalation.** Nothing currently moves on to a different channel if an alert goes
+  unacknowledged for a while — that is planned too.
+- **A notification inbox inside Pulsix itself**, separate from the channels an alert
+  route sends to.
 - **Bulk acknowledge.** Each alert is acknowledged on its own.
 - **Silencing a monitoring group.** Today a silence targets a host, an inventory group
   or the whole organization.

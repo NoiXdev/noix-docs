@@ -7,8 +7,9 @@ sidebar:
 
 A *channel* is where Pulsix sends a message: an e-mail list or any HTTP endpoint
 that accepts a webhook. Channels are shared by the whole organization and managed
-under *Settings → Notifications*. Schedules decide what goes to which channel (see
-[Schedule notifications](#schedule-notifications)).
+under *Settings → Notifications*. Schedules decide what goes to which channel for
+job runs (see [Schedule notifications](#schedule-notifications)); [alert
+routes](#alert-routes) decide it for alerts.
 
 ## Channels
 
@@ -154,6 +155,52 @@ output, variables or secrets. *Run now* runs are reported like scheduled ones.
 Operators (and above) edit a schedule's notifications; everyone who can see the
 schedule sees them.
 
+## Alert routes
+
+An **alert route**, managed under *Settings → Alert routes*, says which channels
+hear about which [alerts](/pulsix/user/alerting/). Each route picks:
+
+- **What it applies to** — the whole organization, one monitoring group, or one
+  host.
+- **Which severities** it fires on — Warning, Critical or Unknown.
+- **Which moments** in an alert's life it fires on — opened, worsened or closed, or
+  something a person did to it (acknowledged, acknowledgement voided, snoozed,
+  unsnoozed).
+- **Which channels** hear about it.
+
+A host's own page lists every route that currently covers it, so "why did nobody
+hear about this?" and "why did three channels?" both have a visible answer right
+there.
+
+### Routes add up
+
+A host can be covered by more than one route at the same time — its own, its
+monitoring group's, and the whole organization's — and every matching route
+contributes its channels. There is no single route that wins or overrides the
+others: if an organization-wide route sends critical alerts to one channel and a
+route for the host's own monitoring group sends the same alert to a second channel,
+both channels hear about it.
+
+A channel reached by more than one matching route for the same alert still only
+hears about it once. Pulsix combines every matching route's channels before
+sending, so pointing two routes at the same channel never produces two messages
+for the same thing.
+
+### One message, not one per alert
+
+Rather than a message the instant each alert fires, Pulsix briefly collects what
+happened and sends **one** message per channel listing everything that matched
+during that short window. A moment when several alerts open together — a host
+losing its network, say, taking several checks down with it — reaches a channel as
+one message naming all of them, not a flood of separate ones.
+
+### Muting still applies
+
+An alert route never works around [muting](/pulsix/user/alerting/#muting-snooze-and-silence):
+nothing is sent for an alert while it is snoozed, or while its host is covered by a
+silence or a maintenance window. If the alert is still open once that mute ends, it
+is reported then — delayed until there is someone to usefully tell, not lost.
+
 ## Weekly digest
 
 The weekly digest summarizes the organization's schedules once a week: for every
@@ -172,5 +219,7 @@ one follows on schedule. Admins change the digest; operators see it.
 
 ## Who may do what
 
-**Operators** see the channels and their delivery logs, and pick channels for their
-schedules. **Admins** add, edit, test and delete channels.
+**Operators** see the channels and their delivery logs, pick channels for their
+schedules, and see alert routes. **Admins** add, edit, test and delete channels, and
+add, edit, enable, disable and delete alert routes — a route decides where alert
+data leaves the organization, which carries the same weight as the channel itself.
