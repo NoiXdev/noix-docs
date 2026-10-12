@@ -126,6 +126,15 @@ testing, and playbook runs):
   unstable disk does not open a new alert every hour. A host that stops reporting
   altogether opens one alert for the host, not one per check.
 
+- Alert routes: pick which notification channels hear about which alerts, by
+  severity and by what happened to the alert, scoped to the whole organization, a
+  monitoring group, or one host. Routes add up rather than override, so a host
+  covered by several of them is heard by every one of their channels; a channel
+  named more than once still only hears about a given alert once. Matching alerts
+  are briefly collected and reach a channel as one message, not one per alert, and
+  nothing is sent while an alert is muted — it is reported once the mute ends if it
+  is still open. A host's own page lists every route that covers it.
+
 Pulsix is in development. Planned milestones:
 
 | Version | Contents |
