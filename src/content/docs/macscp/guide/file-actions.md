@@ -76,9 +76,11 @@ A file name can contain characters that do not draw as themselves — a characte
 macSCP does two things about it:
 
 - **It shows them.** Anywhere a file name or an action name appears — the confirmation sheet, the menu entry, the messages — such a character is drawn as a marker like `<U+200E>` instead of being left invisible. The sheet highlights the markers, so they stand out from the rest of the line.
-- **It refuses some of them.** A name holding a control character cannot be put into a command that is typed into the server's shell, because such a character would act on the input line whatever quotes are around it. macSCP will not run the action on that file; rename the file, or use the local pane.
+- **It refuses some of them.** A name holding a control character cannot be put into a command that is typed into the server's shell, because such a character would act on the input line whatever quotes are around it. macSCP will not run the action on that file, and the file has to be renamed on the server before the action can reach it.
 
-Everything else — spaces, quotes, brackets, accents, emoji — is quoted properly and works.
+Spaces, quotes and brackets are ordinary here: macSCP quotes them, so a name such as `my file 'draft'.txt` reaches the command as one single name.
+
+A name that is not plain ASCII — accents, other scripts, emoji — is quoted the same way and passed through unchanged, with nothing added and nothing removed. How a particular server's shell reads such a character is not something macSCP can promise for every server, so the confirmation sheet is again the place to look: what it shows is what will be sent.
 
 ## Sharing actions
 
