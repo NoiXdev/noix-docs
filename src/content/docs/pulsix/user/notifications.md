@@ -173,7 +173,9 @@ hear about which [alerts](/pulsix/user/alerting/). Each route picks:
 - **Which moments** in an alert's life it fires on — opened, worsened or closed, or
   something a person did to it (acknowledged, acknowledgement voided, snoozed,
   unsnoozed).
-- **Which channels** hear about it.
+- **Which channels** hear about it — either a fixed list, or an on-call rotation
+  that picks the channel by the clock. The list names whichever of the two a route
+  uses.
 
 A host's own page lists every route that currently covers it, together with what
 each one fires on, so "why did nobody hear about this?" and "why did three
@@ -183,12 +185,14 @@ this alert never reached.
 
 ### A route that reaches nobody says so
 
-A route needs at least one channel, and Pulsix refuses to create one without. But
-deleting a channel does not delete the routes that pointed at it: they survive,
-with one destination fewer. A route whose last channel is gone is still listed —
-in *Settings → Alert routes* and on the host page — and marked **Reaches nobody**,
-because a route that quietly stopped telling anyone is the one kind of breakage
-nobody would otherwise notice.
+A route needs somewhere to deliver — a channel or an on-call rotation — and Pulsix
+refuses to create one without. But deleting a channel does not delete the routes
+that pointed at it: they survive, with one destination fewer. A route whose last
+channel is gone is still listed — in *Settings → Alert routes* and on the host page
+— and marked **Reaches nobody**, because a route that quietly stopped telling
+anyone is the one kind of breakage nobody would otherwise notice. A route that
+delivers through an on-call rotation is marked the same way once that rotation has
+no channel left to hand over to.
 
 ### Routes add up
 
