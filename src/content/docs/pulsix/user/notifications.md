@@ -219,6 +219,53 @@ nothing is sent for an alert while it is snoozed, or while its host is covered b
 silence or a maintenance window. If the alert is still open once that mute ends, it
 is reported then — delayed until there is someone to usefully tell, not lost.
 
+### Delivery windows
+
+A route can also be limited to a **delivery window** — the hours and days it is
+allowed to send at all, for example business hours only, or every night from 22:00
+to 07:00. An alert that matches the route outside its window is not dropped: it
+waits, and is sent the moment the window next opens, as long as the alert is still
+open by then.
+
+A route can name certain severities that are let through **even outside the
+window** — Critical, say, while Warning still waits. Muting still comes first,
+though: a silence or a maintenance window silences a route completely, including a
+severity it would otherwise let through. A maintenance window is a promise that
+nothing arrives during it, not a request that most things don't.
+
+Because a host can be covered by more than one route, a window only holds back the
+route it belongs to. What Pulsix remembers is whether an alert has been reported at
+all, not which route reported it — so once *any* matching route has told its
+channel about an alert, a different route whose own window opens later does not
+also tell its channel about that same alert. A route with a window only ever
+catches up on an alert that nothing has delivered yet. In practice this means a
+round-the-clock route and an hours-limited route covering the same alerts are not
+fully independent: whatever the round-the-clock route has already sent, the
+hours-limited route will not repeat once its own window opens.
+
+### On-call rotations
+
+Instead of — or alongside — a fixed list of channels, a route can draw its channel
+from an **on-call rotation**: an ordered list of channels that hands over to the
+next one after a set number of days, starting from a date and time you choose. The
+rotation page shows who is on call now and over the coming weeks.
+
+Which channel is on call is worked out at the moment a message is actually about to
+be sent, not at the moment the alert first appeared. An alert raised just before a
+handover, and held by a closed delivery window, reaches whoever is on call once the
+window opens and the message goes out — not whoever was on call when the alert
+first opened.
+
+A **stand-in** covers a chosen span with a different channel than the rotation
+would otherwise pick, for a planned swap without changing the rotation itself. If
+two stand-ins ever overlap the same moment, the one that starts later wins.
+
+A rotation that currently cannot name any channel at all — every channel removed
+from it, for example — behaves like a route with no channels: Pulsix marks it
+**Reaches nobody**, the same as [a route whose last fixed channel was
+deleted](#a-route-that-reaches-nobody-says-so), rather than sending nothing
+silently.
+
 ## Weekly digest
 
 The weekly digest summarizes the organization's schedules once a week: for every
@@ -238,6 +285,7 @@ one follows on schedule. Admins change the digest; operators see it.
 ## Who may do what
 
 **Operators** see the channels and their delivery logs, pick channels for their
-schedules, and see alert routes. **Admins** add, edit, test and delete channels, and
-add, edit, enable, disable and delete alert routes — a route decides where alert
-data leaves the organization, which carries the same weight as the channel itself.
+schedules, and see alert routes and on-call rotations. **Admins** add, edit, test and
+delete channels, and add, edit, enable, disable and delete alert routes and on-call
+rotations — a route or a rotation decides where alert data leaves the organization,
+which carries the same weight as the channel itself.

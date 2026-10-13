@@ -15,9 +15,11 @@ started, how bad it got, and who knew about it.
 Opening, closing or changing an alert can reach a notification channel — an e-mail
 list, a chat tool, anywhere else Pulsix can send a message — but only if an **alert
 route** says so. Nothing is sent by default; see [Notifications → Alert
-routes](/pulsix/user/notifications/#alert-routes) for what a route decides and how
-several of them combine. On-call schedules and escalation chains are planned for a
-later release; see [What is not here yet](#what-is-not-here-yet).
+routes](/pulsix/user/notifications/#alert-routes) for what a route decides, how
+several of them combine, how a route can be limited to certain hours, and how a
+route can hand delivery off to an on-call rotation instead of a fixed list of
+channels. Escalation chains are planned for a later release; see [What is not here
+yet](#what-is-not-here-yet).
 :::
 
 ## One episode, one alert
@@ -103,6 +105,14 @@ If more than one of a snooze, a silence and a maintenance window covers the same
 alert at once, Pulsix shows whichever one lasts the longest — the fact that matters is
 when you will hear about it again, not which mechanism got there first.
 
+:::note[Muting is not the same as a delivery window]
+An alert route can also be limited to certain hours (see [Notifications → Alert
+routes](/pulsix/user/notifications/#delivery-windows)); outside those hours the alert
+still shows here exactly as usual, open and unmuted, only the *notification* waits. A
+silence or a maintenance window is different: it always wins, even over a severity a
+route is set to deliver at any hour.
+:::
+
 ## When an alert closes
 
 An open alert closes one of two ways, and the timeline says which:
@@ -150,11 +160,8 @@ what](/pulsix/user/maintenance-windows/#who-may-do-what).
 
 ## What is not here yet
 
-- **Limiting notifications to certain hours or an on-call rotation.** An alert route
-  sends whenever it matches, at any hour; time windows, weekdays and on-call
-  rotations are planned for a later release.
 - **Escalation.** Nothing currently moves on to a different channel if an alert goes
-  unacknowledged for a while — that is planned too.
+  unacknowledged for a while — that is planned for a later release.
 - **A notification inbox inside Pulsix itself**, separate from the channels an alert
   route sends to.
 - **Bulk acknowledge.** Each alert is acknowledged on its own.
