@@ -17,9 +17,31 @@ never shown again.
 | SSH password | Hosts without key login (Windows over SSH, appliances) |
 | Git deploy key | Pulling a private playbook repository |
 | Git token | Pulling a private playbook repository over HTTPS |
+| Vault password | Reading a repository's encrypted files |
 
 Each credential has a name and, for SSH kinds, a username — the account it logs in
 as, unless a host or jump host names a different one.
+
+## Encrypted files in a repository
+
+If your playbook repository keeps some of its values encrypted — passwords, API
+keys, anything you would not commit in the clear — Pulsix needs the passphrase that
+opens them, or the run fails on the first encrypted file it reads.
+
+Store the passphrase as a **Vault password** credential, then open
+*Settings → Repositories*, edit the repository, and choose it under **Vault
+password**. The field sits beside the credential the checkout itself uses, and the
+two are deliberately separate: one gets Pulsix *to* the repository, the other gets it
+*into* the repository's encrypted files. A deploy key cannot serve as both, and only
+Vault password credentials are offered in that field.
+
+Each repository has one such passphrase. If different parts of one repository are
+encrypted with different passphrases, that is not expressible today — split them into
+separate repositories, or use one passphrase for all of them.
+
+Nothing you store here is written anywhere a run can leave behind: the passphrase is
+handed to the run while it works and removed with the run's own working directory,
+and it is stripped out of everything the run reports.
 
 ## Adding an SSH key
 
