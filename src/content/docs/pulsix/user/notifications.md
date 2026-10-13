@@ -175,9 +175,20 @@ hear about which [alerts](/pulsix/user/alerting/). Each route picks:
   unsnoozed).
 - **Which channels** hear about it.
 
-A host's own page lists every route that currently covers it, so "why did nobody
-hear about this?" and "why did three channels?" both have a visible answer right
-there.
+A host's own page lists every route that currently covers it, together with what
+each one fires on, so "why did nobody hear about this?" and "why did three
+channels?" both have a visible answer right there — including the common answer,
+which is that a route does cover the host but only fires on a severity or a moment
+this alert never reached.
+
+### A route that reaches nobody says so
+
+A route needs at least one channel, and Pulsix refuses to create one without. But
+deleting a channel does not delete the routes that pointed at it: they survive,
+with one destination fewer. A route whose last channel is gone is still listed —
+in *Settings → Alert routes* and on the host page — and marked **Reaches nobody**,
+because a route that quietly stopped telling anyone is the one kind of breakage
+nobody would otherwise notice.
 
 ### Routes add up
 
