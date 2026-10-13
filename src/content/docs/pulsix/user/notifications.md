@@ -47,17 +47,21 @@ Without a body template, the body is the message as JSON:
 }
 ```
 
-`kind` is `run.finished`, `schedule.skipped`, `schedule.failed`, `digest.weekly` or
-`test`. Only the sections that belong to the kind are present: `run` for a finished
-run, `decision` (`outcome`, `reason`, `due_at`) for a skipped or failed occurrence,
-and `digest` for the weekly digest.
+`kind` is `run.finished`, `schedule.skipped`, `schedule.failed`, `digest.weekly`,
+`alert.batch` or `test`. Only the sections that belong to the kind are present: `run`
+for a finished run, `decision` (`outcome`, `reason`, `due_at`) for a skipped or failed
+occurrence, `digest` for the weekly digest, and `alerts` for a batch of alerts an
+alert route sent here. An `alerts` section carries `count` — how many alerts the batch
+is about — and `items`, one entry per alert with its host, check, severity and what
+happened. A very large batch lists only the first fifty alerts; `count` is still the
+full number, so a template can say how many were left out.
 
 A **body template** shapes the body for a receiver that expects its own format, such
 as a chat tool. It is plain text with placeholders drawn from this list:
 
 | Placeholder | Present for | Value |
 |---|---|---|
-| `event.kind` | every message | `run.finished`, `schedule.skipped`, `schedule.failed`, `digest.weekly` or `test` |
+| `event.kind` | every message | `run.finished`, `schedule.skipped`, `schedule.failed`, `digest.weekly`, `alert.batch` or `test` |
 | `event.at` | every message | when the message was created |
 | `event.url` | every message that links back into Pulsix | that link |
 | `org.id`, `org.slug`, `org.name` | every message | the organization the message is about |
@@ -74,6 +78,9 @@ as a chat tool. It is plain text with placeholders drawn from this list:
 | `digest.from`, `digest.to`, `digest.timezone` | the weekly digest | the digest's period, its bounds and time zone |
 | `digest.period` | the weekly digest | the same period, formatted for reading (e.g. "15 Sep – 21 Sep 2026") |
 | `digest.schedules_note` | the weekly digest | "+N schedules without activity" when the organization has more schedules than a digest lists, otherwise empty |
+| `alerts.count` | a batch of alerts | how many alerts the batch is about, before any shortening of the list |
+| `alerts.items` | a batch of alerts | the alerts themselves — one readable line each, or the full structured list with `\| json` |
+| `alerts.items_note` | a batch of alerts | "… and N more" when the batch lists fewer alerts than it counts, otherwise empty |
 
 A bare placeholder such as `{{ schedule.name }}` inserts the value escaped for use
 inside a JSON string — in a body that is not itself JSON, quotes and line breaks in
