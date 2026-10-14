@@ -39,7 +39,7 @@ measured only if it runs an agent.
 
 A managed host's page has an **SSH access** card: the login user, port, and a
 credential (an SSH key or password stored under
-[*Settings → Credentials*](/pulsix/user/credentials-and-jump-hosts/)). Below that,
+[*Credentials*](/pulsix/user/credentials-and-jump-hosts/)). Below that,
 choose how the host reaches its jump host — inherit it (from the host's inventory
 group, then the zone default), use a specific jump host, or connect directly. The
 card then shows the **effective route**: which of those actually applies and, if a

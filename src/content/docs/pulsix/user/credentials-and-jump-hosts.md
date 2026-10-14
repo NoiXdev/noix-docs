@@ -5,8 +5,8 @@ sidebar:
   order: 2.5
 ---
 
-*Settings → Credentials* is where Pulsix keeps the secrets it uses to reach your
-hosts and your Git repositories. Every value is encrypted; once stored, a secret is
+*Credentials*, in the sidebar under Infrastructure, is where Pulsix keeps the
+secrets it uses to reach your hosts and your Git repositories. Every value is encrypted; once stored, a secret is
 never shown again.
 
 ## Credential kinds
@@ -122,7 +122,7 @@ Which jump host a managed host actually uses is resolved in this order:
 2. **Its inventory group** — the nearest ancestor group (walking up from the groups
    the host directly belongs to) that has a jump host set, on that group's *Settings*
    tab.
-3. **The zone default** — set once per zone under *Settings → Jump hosts*.
+3. **The zone default** — set once per zone under *Jump hosts*.
 4. Otherwise the host connects directly.
 
 The resolved route — and the chain of jump hosts it passes through — is shown on the
@@ -131,8 +131,8 @@ host's own SSH access card. See [Hosts](/pulsix/user/hosts/#ssh-access-and-jump-
 ### Jump host key pins
 
 A connection test that runs through a jump host reports what that jump host's SSH
-server presented: its fingerprint shows up in the test result and on the jump hosts
-page (Settings → Jump hosts). Like a host key, the jump host's key is trusted on first
+server presented: its fingerprint shows up in the test result and on the *Jump
+hosts* page. Like a host key, the jump host's key is trusted on first
 use until you pin it — **Pin** stores exactly the fingerprint a test observed.
 
 A pinned jump host is verified on every connection through it:
