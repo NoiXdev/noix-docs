@@ -8,14 +8,51 @@ sidebar:
 Most problems here share a trait: the symptom does not name the cause. This page
 is ordered by what you see, not by what is wrong.
 
+## The container restarts in a loop, with a 404 on "Obtaining the token"
+
+```
+Obtaining the token of the runner
+curl: (22) The requested URL returned error: 404
+...
+Invalid configuration provided for token. Terminating unattended configuration.
+```
+
+**The registration token is in the wrong variable.** It belongs in
+`RUNNER_TOKEN`. In `RUNNER_PAT` it is sent as a personal access token — the
+image uses that to *call the API* for a registration token — and GitHub answers
+404 for a credential it does not accept. The message points at a URL; the
+problem is a variable.
+
+If the same log also contains `ORG_NAME required for org runners`, read on.
+
+## "ORG_NAME required for org runners", and then it carries on
+
+Exactly what it says, except for the "and then it carries on": the image's exit
+runs in a subshell, so the script continues with an empty organisation and
+requests `/orgs//actions/runners/registration-token`. That is a **second** 404,
+unrelated to the first, from the same log.
+
+Either set `RUNNER_SCOPE=repo` (with `REPO_URL`), or set `RUNNER_ORG_NAME`
+alongside `RUNNER_SCOPE=org`.
+
+If you did set `RUNNER_SCOPE=repo` and still see this, check what Portainer
+actually passed. Its environment editor parses every line as `KEY=VALUE`, and a
+comment line containing an `=` can arrive as a variable of its own — which is
+why the paste block in `stack.env.example` has no comments in it.
+
+## "Ephemeral option is enabled" when you set it to false
+
+`RUNNER_EPHEMERAL=false` turns ephemeral mode **on**. The image tests the
+variable for presence, not truth, so any non-empty value enables it — `false`
+included.
+
+Off means empty: `RUNNER_EPHEMERAL=`
+
 ## The runner never appears under Settings → Actions → Runners
 
-The registration token expired — it is valid for one hour and single-use. Fetch
-a fresh one and set `RUNNER_TOKEN` again. Nothing else is lost.
-
-Check the `runner` container's log in Portainer; a registration failure says so
-plainly, which makes this the one failure on this page that is honest about
-itself.
+If the log shows a plain registration failure rather than the 404 above, the
+token expired — it is valid for one hour and single-use. Fetch a fresh one and
+set `RUNNER_TOKEN` again. Nothing else is lost.
 
 ## The job queues and nothing happens, then fails a day later
 

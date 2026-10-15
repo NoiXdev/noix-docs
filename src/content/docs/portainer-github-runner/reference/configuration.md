@@ -42,11 +42,46 @@ lands here — including jobs this host cannot serve.
 
 ### `RUNNER_TOKEN`
 
-From Settings → Actions → Runners → New self-hosted runner. Valid one hour,
-single-use; the runner holds its own credentials afterwards.
+The **registration token**, from Settings → Actions → Runners → New self-hosted
+runner. Valid one hour, single-use; the runner holds its own credentials
+afterwards.
+
+:::danger
+It goes here and not in `RUNNER_PAT`. Those are two different credentials: the
+image hands `RUNNER_TOKEN` straight to `config.sh --token`, but treats
+`RUNNER_PAT` as a personal access token and uses it to *call the API* for a
+registration token itself.
+
+A registration token placed in `RUNNER_PAT` is therefore sent as a PAT, and
+GitHub answers **404**. The container crash-loops on `Obtaining the token of
+the runner` followed by `curl: (22) ... 404`, which reads like a wrong URL
+rather than a wrong variable.
+:::
 
 **If the deploy fails with a registration error**, the token expired. Fetch a
 fresh one and set it again — nothing else is lost.
+
+### `RUNNER_PAT`
+
+Optional, and an alternative to `RUNNER_TOKEN` rather than a companion to it: a
+personal access token with `repo` scope (or `admin:org` for an org runner),
+which the image uses to fetch a registration token whenever it needs one. That
+saves refreshing a short-lived token by hand; the trade is a credential that
+lives as long as you let it.
+
+Fill one or the other. If both are set, this one wins.
+
+### `RUNNER_ORG_NAME`
+
+Only read when `RUNNER_SCOPE` is `org` or `enterprise`. Leave it empty for a
+repository runner.
+
+:::caution
+With scope `org` and no org name, the image prints `ORG_NAME required for org
+runners` **and then carries on anyway** — its exit runs in a subshell. The
+failure you actually see is a second 404, from an API URL with an empty
+organisation in it.
+:::
 
 ### `RUNNER_WORK_ROOT`
 
@@ -85,13 +120,24 @@ migration silently.
 
 ### `RUNNER_EPHEMERAL`
 
-Default `false`: the container is kept between jobs, so pulled images, package
-stores and browser downloads stay warm. The cost is that state leaks from one
-job to the next.
+Default **empty**, which means off.
 
-`true` gives a clean container per job. Correct for a public repository or one
-that takes fork pull requests, at the price of re-downloading everything each
-run.
+:::danger
+The image tests this variable for **presence, not truth**:
+`[ -n "$EPHEMERAL" ]`. Any non-empty value turns ephemeral mode on — including
+the word `false`. Setting `RUNNER_EPHEMERAL=false` to disable it does the
+opposite, and the only sign is one line in the container log: `Ephemeral option
+is enabled`.
+
+Off means empty. On means any value; `true` reads best.
+:::
+
+Empty keeps the container between jobs, so pulled images, package stores and
+browser downloads stay warm. The cost is that state leaks from one job to the
+next.
+
+On gives a clean container per job. Correct for a public repository or one that
+takes fork pull requests, at the price of re-downloading everything each run.
 
 :::note
 `true` does not solve the leftover-database problem — that lives in a Docker
