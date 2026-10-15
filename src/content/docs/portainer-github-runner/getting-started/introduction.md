@@ -8,6 +8,26 @@ sidebar:
 **portainer-github-runner** is a self-hosted GitHub Actions runner packaged as
 one Portainer stack: two services, one environment block, no build step.
 
+:::caution[Active development — not proven in production yet]
+This is in use and being shaped by that use. **No job has run end to end on it
+yet**, and the first real deploy crash-looped on three configuration bugs that
+have since been fixed.
+
+What is specifically unproven, worst first:
+
+- **actions that install tooling.** They are written for GitHub's images — a
+  known Ubuntu, `sudo`, a predictable `PATH`. Some work inside a runner
+  container and some do not, and the failure is usually an installer exiting
+  without a reason. Baking the tool into a derived image is the way out.
+- **a complete job.** The identical-paths rule is reasoned from how the Docker
+  socket resolves paths, not yet demonstrated by a passing suite.
+- **long-run behaviour.** Whether a 24-hour prune window is the right trade
+  over weeks, on a disk shared with other stacks, is still a guess.
+
+Pin a commit rather than tracking `main` if a surprise would cost you
+something.
+:::
+
 ## When this pays off
 
 GitHub bills hosted runner minutes. Self-hosted minutes are free, so moving a
