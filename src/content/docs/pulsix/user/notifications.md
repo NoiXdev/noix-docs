@@ -270,6 +270,54 @@ from it, for example — behaves like a route with no channels: Pulsix marks it
 deleted](#a-route-that-reaches-nobody-says-so), rather than sending nothing
 silently.
 
+### Escalation chains
+
+A route's channels, and any on-call rotation it draws from, are only the *first*
+word. Beyond that, a route can carry an **escalation ladder**: one or more further
+**steps**, each naming its own channel or on-call rotation and a **delay** — how
+long to wait before trying it.
+
+That delay is counted from one place only: the moment the **previous step actually
+went out**, not from when the alert first opened. A route held back by a closed
+delivery window, or paused by a mute, does not have its later steps catch up all at
+once the moment it resumes — each step still gets its own full wait, counted from
+whenever it actually becomes the next one due. A chain that has gone quiet for a
+while never arrives as a sudden burst of messages once it resumes.
+
+Each step fires once. Earlier steps are not told again when a later one fires — they
+already said their piece at their own moment — and a step that has already fired
+never fires a second time, however the alert moves afterwards.
+
+#### What stops a chain, and what only pauses it
+
+A chain stops for good — nothing more is ever sent for it — once the alert is
+**acknowledged** or **closes**.
+
+Everything else that interrupts a chain only **pauses** it, and it picks back up
+once the interruption ends:
+
+- the alert's severity moves outside what the route fires on, and later moves back
+  in;
+- the route itself is turned off, and later turned back on;
+- the alert is [muted](/pulsix/user/alerting/#muting-snooze-and-silence) — snoozed,
+  covered by a silence, or inside a maintenance window — and the mute later ends.
+
+A step that was paused gets its full delay again once the pause ends, counted from
+the moment the alert became urgent once more, not from wherever the clock would
+otherwise have reached. One case is not treated as a pause at all: a severity that
+dips to something calmer the route still fires on, and climbs straight back, was
+never actually quiet, so the next step keeps the schedule it already had.
+
+#### A voided acknowledgement has to be given again
+
+An acknowledgement only covers the severity it was given at, and anything calmer
+(see [Acknowledging](/pulsix/user/alerting/#acknowledging)). If the alert then gets
+*worse*, the acknowledgement stops counting — and that is permanent: even if the
+alert later calms back down to, or below, the severity it was acknowledged at, it
+still needs to be acknowledged again. This is what lets an escalation chain keep
+climbing after a worse severity, instead of a stale nod from before the alert got
+worse quietly covering what came after it.
+
 ## Weekly digest
 
 The weekly digest summarizes the organization's schedules once a week: for every

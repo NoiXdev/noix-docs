@@ -16,10 +16,10 @@ Opening, closing or changing an alert can reach a notification channel — an e-
 list, a chat tool, anywhere else Pulsix can send a message — but only if an **alert
 route** says so. Nothing is sent by default; see [Notifications → Alert
 routes](/pulsix/user/notifications/#alert-routes) for what a route decides, how
-several of them combine, how a route can be limited to certain hours, and how a
-route can hand delivery off to an on-call rotation instead of a fixed list of
-channels. Escalation chains are planned for a later release; see [What is not here
-yet](#what-is-not-here-yet).
+several of them combine, how a route can be limited to certain hours, how a route can
+hand delivery off to an on-call rotation instead of a fixed list of channels, and how
+a route can [escalate to further channels](/pulsix/user/notifications/#escalation-chains)
+when nobody acknowledges it in time.
 :::
 
 ## One episode, one alert
@@ -72,9 +72,13 @@ alert then gets *worse*, the acknowledgement no longer covers it: the alert coun
 unacknowledged again, and its timeline records the moment that happened. That is
 deliberate — nodding off a warning must not quietly wave through the critical that
 follows it. Getting *better* never does that: an alert acknowledged at critical that
-eases back to warning stays acknowledged, and if it later climbs past what you
-acknowledged and then drops back to or below that level, it is treated as
-acknowledged again.
+eases back to warning stays acknowledged. But once a worse severity has voided an
+acknowledgement, it stays voided — even if the alert later calms back down to, or
+below, the severity it was acknowledged at, it still needs to be acknowledged again.
+The alert got worse since a human last looked at it, so asking that human to look
+again is the point, not an inconvenience — and it is also what lets [an escalation
+chain](/pulsix/user/notifications/#escalation-chains) keep climbing instead of
+reading the old nod as still covering what came after it.
 
 **Unacknowledge** reverses it by hand, if it was given by mistake.
 
@@ -160,8 +164,6 @@ what](/pulsix/user/maintenance-windows/#who-may-do-what).
 
 ## What is not here yet
 
-- **Escalation.** Nothing currently moves on to a different channel if an alert goes
-  unacknowledged for a while — that is planned for a later release.
 - **A notification inbox inside Pulsix itself**, separate from the channels an alert
   route sends to.
 - **Bulk acknowledge.** Each alert is acknowledged on its own.
