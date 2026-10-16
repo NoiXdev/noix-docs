@@ -294,19 +294,25 @@ A chain stops for good — nothing more is ever sent for it — once the alert i
 **acknowledged** or **closes**.
 
 Everything else that interrupts a chain only **pauses** it, and it picks back up
-once the interruption ends:
+once the interruption ends — but not every pause costs the same wait:
 
-- the alert's severity moves outside what the route fires on, and later moves back
-  in;
-- the route itself is turned off, and later turned back on;
-- the alert is [muted](/pulsix/user/alerting/#muting-snooze-and-silence) — snoozed,
-  covered by a silence, or inside a maintenance window — and the mute later ends.
+- The alert is [muted](/pulsix/user/alerting/#muting-snooze-and-silence) — snoozed,
+  covered by a silence, or inside a maintenance window. This is real silence: nobody
+  was told anything while it lasted. The next step gets its full delay again once
+  the mute actually ends, counted from that moment, not from wherever the clock
+  would otherwise have reached.
+- The alert's severity moves outside what the route fires on, and later moves back
+  in; or the route itself is turned off, and later turned back on (the same also
+  holds for a route that is edited in any other way while a chain is running on
+  it). Neither of these is silence in the same way a mute is: other routes may well
+  have kept talking the whole time, and turning a route back on — or editing it —
+  is very often done precisely *because* nobody has answered yet. The next step is
+  due as soon as its normal wait has already passed by the time the pause ends; it
+  does not get a fresh wait just for having been paused.
 
-A step that was paused gets its full delay again once the pause ends, counted from
-the moment the alert became urgent once more, not from wherever the clock would
-otherwise have reached. One case is not treated as a pause at all: a severity that
-dips to something calmer the route still fires on, and climbs straight back, was
-never actually quiet, so the next step keeps the schedule it already had.
+One case is not treated as a pause at all: a severity that dips to something calmer
+the route still fires on, and climbs straight back, was never actually quiet, so the
+next step keeps the schedule it already had.
 
 #### A voided acknowledgement has to be given again
 

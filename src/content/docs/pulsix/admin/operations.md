@@ -26,8 +26,12 @@ without the CA forces every agent and worker to enrol again.
 
 Pull the new image and restart. Schema migrations run automatically at start and are
 additive. Read the [changelog](/pulsix/reference/changelog/) for notes on a release.
-Agents update themselves from the worker once agent self-update is enabled
-(v0.3 later item); until then, re-run the install script.
+Some releases briefly take a write lock on alert history while migrating; on a large,
+long-running installation this can make the first start after an upgrade take
+noticeably longer, with alerting paused for its duration, so budget a few extra
+minutes rather than assuming a hang. Agents update themselves from the worker once
+agent self-update is enabled (v0.3 later item); until then, re-run the install
+script.
 
 ## High availability
 
