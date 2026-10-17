@@ -55,6 +55,8 @@ targets:
 | `layout` | `plain` (default) or `deployer`, when the remote uses Deployer's `releases/current` and `shared` directories. |
 | `deployer` | Take `host`, `user`, `port`, `path` and `layout` from the project's own Deployer configuration instead of writing them down. See [Taking the connection from Deployer](#taking-the-connection-from-deployer). |
 | `extends` | Inherit another target's connection details and change only what differs. |
+| `provider` | `server` (default) or `docker`, when production runs in Docker and the stack publishes a sync endpoint. See [Syncing from production in Docker](/ddev-sync/guide/docker-endpoint/). |
+| `sync_port` | Where the Docker host publishes that endpoint. Only with `provider: docker`, and required by it. |
 | `jump_host`, `jump_host_user`, `jump_host_port` | For a remote only reachable through a bastion. ddev-sync does not trust the bastion's key on first use the way it does the remote's, so tell ssh about the bastion once: see [`Host key verification failed`](/ddev-sync/guide/first-sync/#when-something-goes-wrong). |
 
 ### `ssh_alias` and the add-on
@@ -79,6 +81,23 @@ targets:
     path: /srv/staging/
     stage: staging
 ```
+
+### When production runs in Docker
+
+A target can name a **sync endpoint** instead of a directory on a host: a small container the production stack publishes on the host's own loopback address, which ddev-sync reaches through the host with an ordinary SSH login. Developers then need no Docker rights on the production host at all.
+
+```yaml
+targets:
+  production:
+    provider: docker
+    host: prod.example        # the Docker host, as you connect to it today
+    user: deploy
+    sync_port: 2222           # where the stack publishes the endpoint
+    path: /data/              # the path inside the endpoint, not on the host
+    stage: production
+```
+
+`host` and `user` are the *first* hop here, and `path` is read inside the container. Placing the endpoint, distributing the keys and the three settings that have failure modes worth knowing are all in [Syncing from production in Docker](/ddev-sync/guide/docker-endpoint/); WordPress is not supported under this provider in this version, and the reason is there too.
 
 ### Taking the connection from Deployer
 
