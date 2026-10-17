@@ -100,6 +100,15 @@ const topics = [
       { label: 'reference', items: [{ autogenerate: { directory: 'nfc-keyboard-emulator/reference' } }] },
     ],
   },
+  {
+    label: 'ddev-sync',
+    link: '/ddev-sync/getting-started/introduction/',
+    items: [
+      { label: 'getting-started', items: [{ autogenerate: { directory: 'ddev-sync/getting-started' } }] },
+      { label: 'guide', items: [{ autogenerate: { directory: 'ddev-sync/guide' } }] },
+      { label: 'reference', items: [{ autogenerate: { directory: 'ddev-sync/reference' } }] },
+    ],
+  },
 ];
 
 /**
@@ -126,7 +135,7 @@ export default defineConfig({
     starlight({
       title: 'NoiX Docs',
       description:
-        'Centralized documentation for NoiX products — Inventorix, Marketix, macSCP, S3Manager, NFC Keyboard Emulator, dotfix, and Printy.',
+        'Centralized documentation for NoiX products — Inventorix, Marketix, macSCP, S3Manager, NFC Keyboard Emulator, dotfix, Printy, and ddev-sync.',
       customCss: ['./src/styles/noix.css'],
       social: [
         { icon: 'github', label: 'GitHub', href: 'https://github.com/NoiXdev' },
