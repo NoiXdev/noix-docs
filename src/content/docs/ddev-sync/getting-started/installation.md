@@ -1,52 +1,63 @@
 ---
 title: Installation
-description: Install ddev-sync into a DDEV project from a checkout, in the order that works, and check it with doctor.
+description: Install ddev-sync into a DDEV project from the published release, or from a clone, and check it with doctor.
 sidebar:
   order: 2
 ---
 
-ddev-sync is a DDEV add-on: installing it gives a project a `ddev sync` command and a small companion container that runs the sync. **There is no published release yet.** `ddev add-on get noixdev/ddev-sync` does not work and the container image is not on a registry, so for now you install from a clone of the repository and build the image yourself.
+ddev-sync is a DDEV add-on: installing it gives a project a `ddev sync` command and a small companion container that runs the sync. It installs in one command from its published release, and the container image is pulled for you.
+
+**The newest release is a release candidate.** A bare `ddev add-on get` installs it anyway, because DDEV asks GitHub for the release list and takes the newest entry without setting pre-releases aside. That is deliberate here rather than a surprise — it is the only way to install this yet — but it means you are installing a candidate, and that it will move when the next one is published. Pin a version if you would rather decide when that happens.
 
 ## What you need
 
 - **DDEV 1.25.0 or newer** and a running Docker. That is the floor the add-on declares, and it is close to what has actually been tried: only DDEV 1.25.4 on macOS with Docker Desktop. Linux, Colima, OrbStack and rootless Docker have not been tried.
 - **DDEV's ssh agent switched on.** It is on by default. The sync authenticates to the remote through the agent DDEV forwards, so with the agent switched off there is nothing to authenticate with, and the project will not start. See [If the project will not start](#if-the-project-will-not-start).
 - **A key the agent knows**, loaded with `ddev auth ssh`.
-- **Docker, to build one image** from the clone.
 
 ## Install
 
-The order is not a matter of taste. A hook runs before **every** start of the project and needs the container image to exist. The image is not published, so it has to be built, and `.ddev/.env` has to name it, *before* the first `ddev restart`. Skip that and the whole project refuses to start — not just the sync.
+```bash
+cd /your/project
+ddev add-on get NoiXdev/ddev-sync
+ddev auth ssh
+ddev restart
+```
 
-Build the image from a clone:
+That is all of it. The add-on carries the version it shipped with, so the sidecar's image reference already names a published tag and the pre-start hook pulls it on the first start — nothing to build and nothing to write into `.ddev/.env`. This path is checked on every change: the add-on's own test suite installs the newest release into a real DDEV project, restarts it with no image override anywhere, runs `ddev sync --version` and removes it again.
+
+To stay on one version rather than following the newest release, name it:
+
+```bash
+ddev add-on get NoiXdev/ddev-sync --version v0.1.0-rc.2
+```
+
+The first restart also pulls DDEV's small `ddev-utilities` image if it is not there already, which takes a moment.
+
+### Installing from a clone
+
+For working on ddev-sync itself, or for a change that is not released yet, install from a checkout and build the image yourself.
+
+Here the order is not a matter of taste. A hook runs before **every** start of the project and needs the container image to exist, so the image has to be built, and `.ddev/.env` has to name it, *before* the first `ddev restart`. Skip that and the whole project refuses to start — not just the sync.
 
 ```bash
 git clone https://github.com/NoiXdev/ddev-sync /path/to/ddev-sync
 docker build -t ddev-sync:dev /path/to/ddev-sync
-```
-
-Then, in your project, install the add-on from that clone:
-
-```bash
 cd /your/project
 ddev add-on get /path/to/ddev-sync
 ```
 
-Tell the project which image to use by adding these two lines to its `.ddev/.env`:
+Then add these two lines to the project's `.ddev/.env`, and only then restart:
 
 ```
 DDEV_SYNC_IMAGE=ddev-sync
 DDEV_SYNC_VERSION=dev
 ```
 
-Load your key, then restart:
-
 ```bash
 ddev auth ssh
 ddev restart
 ```
-
-The first restart also pulls DDEV's small `ddev-utilities` image if it is not there already, which takes a moment.
 
 ## Check that it worked
 

@@ -49,6 +49,8 @@ Running an unverified profile is not forbidden, and it may well work. But do the
 
 **TYPO3** does not touch an environment file. A composer-installed TYPO3 has no `.env`; DDEV writes `config/system/additional.php` itself. If your project does use a `.env`, switch the step back on — see [Configuration](/ddev-sync/getting-started/configuration/#rewriting-the-local-environment).
 
+**WordPress is not supported under [`provider: docker`](/ddev-sync/guide/docker-endpoint/)**, and a target that asks for both is refused with that said rather than failing later. Both its credentials and its table prefix come from WP-CLI, which needs PHP and a WordPress installation on the far side; a sync endpoint has neither and deliberately does not grow them. A WordPress project on a Docker host syncs the way it did before, with `provider: server`.
+
 **WordPress** reads its table prefix from production's own `wp-config.php`, so a site that does not use `wp_` works without being told. Its URL-rewriting rule ships with a placeholder that your project must replace, and because lists are appended rather than overridden by default, replacing it means `mode: replace` on the rule list — otherwise the placeholder rule keeps running alongside yours and your local site stays pointed at production.
 
 **Drupal** generally needs explicit database credentials, because it keeps them in `settings.php` rather than in a file this tool can parse.

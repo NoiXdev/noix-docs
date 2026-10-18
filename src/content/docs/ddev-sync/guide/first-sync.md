@@ -78,6 +78,16 @@ The output below is illustrative — an all-`OK` run is what you are aiming at, 
   OK    ssh agent         /home/.ssh-agent/proxy-socket
 ```
 
+Under [`provider: docker`](/ddev-sync/guide/docker-endpoint/) three of those rows read differently, because the far side is a container inside your production stack rather than the host you connected to:
+
+```
+  OK    sync endpoint     prod.example
+  OK    deploy path       /data/ (in the endpoint)
+  OK    path readable
+```
+
+`sync endpoint` says the endpoint answered — not that the Docker host did, which it may well have while the endpoint was down. `deploy path` spells out that the path was read *inside* the container, which is the one place intuition from a server target is wrong. And `path readable` is the row that catches the likeliest misconfiguration of that provider: a path that exists and that the endpoint's own user cannot read, which would otherwise surface in the middle of the file transfer.
+
 This is the step that catches the failures worth catching before gigabytes move: an unreachable host, a wrong deploy path, too little disk space, and — the one that only shows up here — a sanitize rule that requires a table the remote database does not have. The last three rows are about your own machine rather than the remote: your free disk space, whether commands can reach the project's web container, and whether DDEV's forwarded ssh agent socket is there. A rule that cannot run is a rule that leaves production data in place, so `doctor` refuses to call that fine.
 
 ## 3. The real thing
@@ -145,6 +155,12 @@ Addresses should be unreachable ones, and password hashes should all be identica
     ```
     Host bastion.example
         StrictHostKeyChecking accept-new
+    ```
+
+  - **`Host key for ddev-sync-endpoint-… has changed`, for a target with [`provider: docker`](/ddev-sync/guide/docker-endpoint/).** A sync endpoint is remembered under a name of its own — `ddev-sync-endpoint-<host>-<sync_port>` — rather than under the address it answers on, so that two stacks published on one Docker host do not look like one host changing its key. The overwhelmingly likely cause is a redeploy that dropped the endpoint's host-key volume, and the sync says so; whoever deploys the stack can confirm it. Then forget the old key by the alias, not by the host:
+
+    ```bash
+    ddev exec -s sync ssh-keygen -R ddev-sync-endpoint-prod.example-2222
     ```
 
   Remembered keys are kept in `.ddev/ddev-sync/home/.ssh/known_hosts` and survive restarts, but `ddev add-on remove ddev-sync` deletes them, so after a reinstall each host is accepted again on first contact.

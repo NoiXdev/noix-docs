@@ -86,13 +86,13 @@ looks exactly like this; check that the volume mounted at /etc/ssh/keys
 survived, then remove the stale known_hosts entry.
 ```
 
-Each developer then removes the stale entry once. It is recorded under a name of its own rather than under the host's address, so that two stacks on one Docker host do not collide:
+Each developer then removes the stale entry once. It is recorded under a name of its own rather than under the host's address, so that two stacks on one Docker host do not collide — and under the add-on the known-hosts file lives in the sidecar, so the command runs there:
 
 ```bash
-ssh-keygen -R ddev-sync-endpoint-prod.example-2222
+ddev exec -s sync ssh-keygen -R ddev-sync-endpoint-prod.example-2222
 ```
 
-The name is `ddev-sync-endpoint-<host>-<sync_port>`, with the values from the target.
+The name is `ddev-sync-endpoint-<host>-<sync_port>`, with the values from the target. [Your first sync](/ddev-sync/guide/first-sync/#when-something-goes-wrong) has this beside the other two ways a host key can refuse a connection.
 
 ### The host's own sshd
 
