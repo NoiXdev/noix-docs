@@ -41,6 +41,15 @@ A job template combines a playbook with everything a run needs: the inventory sc
 for hosts that do not carry their own. Templates appear as *Run* buttons on
 dashboard, host and group pages.
 
+If the playbook's repository has [vault identities](/pulsix/user/credentials-and-jump-hosts/#encrypted-files-in-a-repository),
+a template gets that whole set automatically. Under **Vault identities** on the
+template itself you can add more, labelled passwords this template needs on top —
+useful when one template's extra variables pull in files the repository's own set
+does not cover. A label the template adds that matches one of the repository's own
+resolves to the template's password, not the repository's; give a template's own
+vault identity a label no other repository or template is using unless you mean to
+override it this way.
+
 ## Running and following a job
 
 *Run* shows a confirmation with the resolved host list, then the run page:
@@ -51,6 +60,10 @@ dashboard, host and group pages.
   ([details](/pulsix/admin/security/#run-logs)),
 - a card for every failed task with the error and, where Pulsix can tell, a hint
   such as a missing host variable,
+- when the playbook's repository or template carries any, a **Vault identities**
+  card listing every label the run received and whether it came from the
+  repository or the template — the place to check first when a run fails to
+  decrypt a file, since Ansible's own error never says which label it was missing,
 - *Retry failed hosts* and *Cancel*.
 
 If the worker running a job disappears, Pulsix hands the job to a worker again; the
