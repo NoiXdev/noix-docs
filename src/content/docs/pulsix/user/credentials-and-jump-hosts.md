@@ -41,10 +41,14 @@ A repository can hold more than one vault passphrase, each under its own **label
 This is Ansible's own concept — the same `--vault-id` label you used when you
 encrypted the file (`ansible-vault encrypt --vault-id production@prompt
 vars/prod.yml`) — so Pulsix can open a repository whose production and staging
-variables (say) are encrypted with two different passphrases. A label has to be
-exactly what the file was encrypted with; a typo there fails a run the same way a
-wrong passphrase would, and the error names the label it could not find a password
-for.
+variables (say) are encrypted with two different passphrases. A label should match
+what the file was encrypted with, but a typo there usually does *not* fail the run:
+Ansible falls back to trying every password it was given until one opens the file,
+so a mislabelled passphrase still decrypts it, just slower and without telling
+anyone the label was wrong. That silence is exactly why it goes unnoticed, and why
+the run page lists the labels a run actually received — see the **Vault
+identities** card at [Playbooks and jobs](/pulsix/user/playbooks-and-jobs/#running-and-following-a-job),
+the place to check whether a label landed where you meant it to.
 
 Add a row per passphrase: the label, and the **Vault password** credential that
 opens it. A repository with only one passphrase needs only one row. The run and
