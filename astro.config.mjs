@@ -88,6 +88,7 @@ export default defineConfig({
                     { label: 'configuration', items: [{ autogenerate: { directory: 'pulsix/admin/configuration' } }] },
                     { slug: 'pulsix/admin/operations' },
                     { slug: 'pulsix/admin/security' },
+                    { slug: 'pulsix/admin/shared-resources' },
                   ],
                 },
                 { label: 'user', items: [{ autogenerate: { directory: 'pulsix/user' } }] },

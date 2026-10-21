@@ -127,6 +127,23 @@ own. Turning it off with **Enabled** is usually what you want instead: the defin
 stays visible, so the next person can see the check exists and was switched off
 deliberately.
 
+### Checks shared by the installation
+
+If your installation is run by a service provider, some checks in the list may
+be marked as managed by the installation instead of **seed** or your own. What
+is measured, its key, its parameters and its interval are theirs to maintain,
+and a change they make reaches every organization on the installation —
+including yours — the same way a change to your own check reaches your hosts.
+
+What stays yours is **where it applies and whether it is on**: rebind it to a
+group or a host, or switch it off for your organization, exactly as you would
+for any other check. None of that affects any other organization, and nothing
+you do here can be undone from outside your organization — the installation
+can change what the check measures, never where you have put it or whether
+you have it on. *Copy* works on a shared check the same way it does on a
+seeded one, for building your own variant with its own key. *Delete* does not:
+removing it entirely is the installation's call.
+
 ## Monitoring groups
 
 A **monitoring group** is a saved name for a [tag

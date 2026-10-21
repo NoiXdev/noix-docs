@@ -1,0 +1,104 @@
+---
+title: Shared resources
+description: Define a repository, job template or check once for every organization.
+sidebar:
+  order: 5
+---
+
+If you run Pulsix for more than one customer, you usually maintain the same
+playbook repository, the same job templates and the same checks in each of their
+organizations — and repeat every later correction in each one. **Shared
+resources** remove that duplication for the three things that are genuinely
+yours to maintain centrally: repositories, job templates and checks. Credentials
+and jump hosts are never part of this — see [Credentials and access](#credentials-and-access)
+below for why.
+
+## Creating one
+
+Under *Instance settings → Shared resources* you define a repository, a job
+template or a check the same way you would inside an organization. The moment
+you save it, it appears in **every** organization on this installation,
+automatically — nobody has to ask for it, and no organization has to go
+looking for it. Any organization you create afterwards starts with it already
+there too.
+
+Inside an organization, a shared resource is marked so nobody mistakes it for
+a local one and goes looking for an edit button that isn't there. It behaves
+like any other resource everywhere else: it runs playbooks, appears on
+dashboards, and is picked up by schedules and webhook triggers exactly like
+one an organization built itself.
+
+## What stays yours to manage, and what belongs to the organization
+
+A shared resource is split down the middle, and the split is the same idea
+for all three kinds: whatever is identical for every customer is yours to
+manage centrally; whatever names a particular customer's own world is theirs.
+
+| | You manage centrally | Each organization fills in |
+|---|---|---|
+| **Repository** | Name, URL, branch, subfolder | Its own credential |
+| **Job template** | The playbook, the file path, the default limit, the extra variables and their form | The inventory scope and the SSH credential |
+| **Check** | The key, what is measured, its parameters, how often it runs | Where it applies (organization, group or host) and whether it is switched on |
+
+Inside an organization, the fields you manage show up disabled rather than
+hidden — they still describe the resource, this is simply not the place to
+change them. The fields each organization fills in stay fully editable,
+because the resource does not work at all without them: a repository needs a
+credential before anything can be cloned from it, a job template needs a
+scope and a credential before it can run, and a check needs somewhere to
+apply before it means anything.
+
+An organization can turn a shared check off for its own fleet, or narrow a
+shared job template's scope down to one group — doing so never affects any
+other organization, and never changes the definition you manage.
+
+## Credentials and access
+
+**A shared resource never stores a credential of its own, by design — not by
+a rule someone has to remember to follow.** A repository definition carries
+only its name, URL, branch and subfolder; nothing about *how* to reach it.
+Each organization supplies its own credential, the same way it would for a
+repository it created itself, and that credential is never visible from any
+other organization — not in a repository's details, not on a run, not
+anywhere. Reusing the SAME credential across every one of your customers
+would hand each of them a key able to reach every other customer's systems,
+which defeats the entire point of separating them into organizations in the
+first place. Because a shared definition simply has no field to put a
+credential in, that mistake cannot happen by omission.
+
+The same reasoning is why jump hosts are never shared: they name a
+customer's own network path and have no meaning outside it.
+
+## Editing and renaming
+
+Changing one of the fields you manage — a repository's branch, a job
+template's extra variables, a check's interval — updates it in every
+organization immediately. Credentials, scopes and bindings each organization
+has set up are never touched by this.
+
+Renaming a shared resource to a name one of your organizations is already
+using for something of its own is refused, and the message names which
+organization. That message is shown only to you, as the instance
+administrator — an organization never learns that another one exists, let
+alone its name.
+
+## Deleting
+
+Deleting a shared resource is refused while any organization still depends on
+it — through a schedule, a webhook trigger or a run configuration that names
+it — and the message says which organization and what it is using. This
+keeps your own cleanup from silently breaking a customer's automation; remove
+or reassign what depends on it first, in that organization, then delete the
+shared resource.
+
+An organization cannot delete its own copy of a shared resource — only you
+can, by deleting the definition itself. An organization that does not want to
+use a shared check can switch it off; wanting a shared resource not to exist
+in one particular organization at all is a request to bring to you.
+
+## What your organizations see
+
+From inside an organization, a shared repository behaves exactly like the
+ones described in [Playbooks and jobs](/pulsix/user/playbooks-and-jobs/#shared-with-you-by-the-installation),
+and a shared check like the ones described in
+[Monitoring](/pulsix/user/monitoring/#checks-shared-by-the-installation).

@@ -33,6 +33,24 @@ over HTTPS have no server key to pin.
   versioned inside Pulsix and suit one-off tasks; anything substantial belongs in a
   repository.
 
+### Shared with you by the installation
+
+If your installation is run by a service provider, a repository can also be one
+they maintain centrally for every customer — marked in the list and on its own
+page so you always know which is which. Its name, URL, branch and subfolder are
+managed by the installation and shown disabled: they still describe the
+repository, this is just not the place to change them. What is yours is the
+credential: add your own under **Credential** the same way you would for a
+repository you created yourself, and *Sync*, runs and everything else work
+exactly as they do for a repository you own outright.
+
+A shared repository never comes with a credential already attached — not even
+one the installation controls. Nobody can clone from it on your behalf until
+you supply your own, and nothing about the credential you add is ever visible
+from any other organization on the installation, or to the installation's own
+administrators. If the repository's branch or path changes, you see the
+update immediately; your own credential is never touched by it.
+
 ## Job templates
 
 A job template combines a playbook with everything a run needs: the inventory scope
@@ -49,6 +67,12 @@ does not cover. A label the template adds that matches one of the repository's o
 resolves to the template's password, not the repository's; give a template's own
 vault identity a label no other repository or template is using unless you mean to
 override it this way.
+
+A job template can be shared by the installation too, the same way a
+repository can be: the playbook, its path, the default limit and the extra
+variables are managed centrally and shown disabled, while the **scope** and
+the **SSH credential** are yours to set — a template does nothing without
+them, so they stay yours to fill in and change at any time.
 
 ## Running and following a job
 
