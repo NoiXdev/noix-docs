@@ -87,7 +87,12 @@ them, so they stay yours to fill in and change at any time.
 - when the playbook's repository or template carries any, a **Vault identities**
   card listing every label the run received and whether it came from the
   repository or the template — the place to check first when a run fails to
-  decrypt a file, since Ansible's own error never says which label it was missing,
+  decrypt a file, since Ansible's own error never says which label it was
+  missing. The card also says *recorded at claim time* once the run has
+  started: that is exactly what the run was given, unaffected by any later
+  edit to the repository or template. A run that has not started yet shows
+  *computed from current configuration* instead, since there is nothing to
+  record until it does,
 - *Retry failed hosts* and *Cancel*.
 
 If the worker running a job disappears, Pulsix hands the job to a worker again; the
