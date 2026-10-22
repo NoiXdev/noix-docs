@@ -45,7 +45,7 @@ macSCP writes a per-session audit log: one file per saved connection under
 ~/Library/Application Support/macSCP/audit/
 ```
 
-Deleting a saved connection deletes its log. The log records what the session did — listings, connects, transfers — as a record, and it is where you look after the fact rather than while it happens.
+Deleting a saved connection deletes its log. The log records what the session did — listings, connects, transfers — as a record, and it is where you look after the fact rather than while it happens. How to open a log, and what S3 bucket changes add to it, is on [The audit log](/macscp/guide/audit-log/).
 
 ## Diagnostic log
 
