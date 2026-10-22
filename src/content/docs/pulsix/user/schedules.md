@@ -88,6 +88,9 @@ Each schedule keeps a history of its most recent decisions — fired, skipped (o
 or maintenance), missed or failed, and why — up to the newest 500 entries.
 
 A schedule can also tell people about its runs — see [Notifications](/pulsix/user/notifications/#schedule-notifications).
+The schedules list itself has a **Notify** column showing which categories
+(failure, change, success, skipped) each schedule is configured to report on, so
+you can spot one with no notifications set up without opening it.
 
 ## Calendar
 
@@ -114,7 +117,5 @@ Anyone who can see the organization's job templates can also see its schedules. 
 ## Deleting a job template
 
 Deleting a job template also deletes every schedule and incoming-webhook trigger
-built on it, along with their run history. Template deletion is not yet available
-from the Pulsix interface itself — it is only reachable through the API — so check
-a template's *Schedules* list before deleting it that way if it has automation
-attached.
+built on it, along with their run history. Check a template's *Schedules* list
+before deleting it if it has automation attached.

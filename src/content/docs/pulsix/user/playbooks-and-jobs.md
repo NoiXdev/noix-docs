@@ -74,6 +74,13 @@ variables are managed centrally and shown disabled, while the **scope** and
 the **SSH credential** are yours to set — a template does nothing without
 them, so they stay yours to fill in and change at any time.
 
+**Delete**, on the template's own dialog, removes it along with every schedule
+and incoming-webhook trigger built on it — see
+[Deleting a job template](/pulsix/user/schedules/#deleting-a-job-template). A
+template shared by the installation cannot be deleted from inside an
+organization; only the **scope** and **SSH credential** you added are yours to
+remove.
+
 ## Running and following a job
 
 *Run* shows a confirmation with the resolved host list, then the run page:
