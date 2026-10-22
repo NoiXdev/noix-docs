@@ -40,12 +40,19 @@ Without a body template, the body is the message as JSON:
   "template": { "id": "…", "name": "patch-all" },
   "run": {
     "id": "…", "result": "failed", "hosts": 12, "hosts_ok": 11,
-    "hosts_changed": 9, "hosts_failed": 1,
+    "hosts_changed": 9, "hosts_failed": 1, "hosts_no_result": 0,
     "started_at": "…", "finished_at": "…", "duration_seconds": 252
   },
   "url": "https://pulsix.example.com/o/acme/runs/…"
 }
 ```
+
+The host counts of a finished run always add up: `hosts_ok` + `hosts_failed` +
+`hosts_no_result` equals `hosts`. A host is counted under `hosts_no_result` when the
+run never learned how it fared — the part of the run covering it stopped before it
+could report, so the host was neither confirmed fine nor seen to fail. A run that
+ends this way is worth looking at even when nothing is listed as failed. The e-mail
+mentions these hosts only when there are any.
 
 `kind` is `run.finished`, `schedule.skipped`, `schedule.failed`, `digest.weekly`,
 `alert.batch` or `test`. Only the sections that belong to the kind are present: `run`
@@ -70,7 +77,7 @@ as a chat tool. It is plain text with placeholders drawn from this list:
 | `run.id` | a finished run | the run |
 | `run.result` | a finished run | `succeeded`, `failed` or `cancelled` |
 | `run.url` | a finished run | the link to it |
-| `run.hosts`, `run.hosts_ok`, `run.hosts_changed`, `run.hosts_failed` | a finished run | host counts |
+| `run.hosts`, `run.hosts_ok`, `run.hosts_changed`, `run.hosts_failed`, `run.hosts_no_result` | a finished run | host counts |
 | `run.started_at`, `run.finished_at`, `run.duration_seconds` | a finished run | timing |
 | `decision.outcome` | a skipped or failed occurrence | why no run started |
 | `decision.reason` | a skipped or failed occurrence | detail, when there is one |
