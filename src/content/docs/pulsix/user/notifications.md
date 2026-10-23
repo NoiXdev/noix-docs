@@ -15,7 +15,7 @@ routes](#alert-routes) decide it for alerts.
 
 | Kind | What it sends |
 |---|---|
-| **E-mail** | One plain-text message to every recipient of the channel (up to 20 addresses), through the instance's outgoing mail settings. |
+| **E-mail** | A plain-text message to each recipient of the channel (up to 20 addresses), through the instance's outgoing mail settings. Everyone gets their own copy addressed only to them, so recipients of the same channel do not see each other's addresses. If the mail server refuses one address, the others are still delivered, and only the address that was refused is tried again. |
 | **Webhook** | An HTTP `POST` (or `PUT`) to a URL of your choice, with your own headers and an optional signature. |
 
 E-mail channels need the instance's outgoing mail settings. Without them the e-mail
