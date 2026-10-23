@@ -82,12 +82,19 @@ as a chat tool. It is plain text with placeholders drawn from this list:
 | `decision.outcome` | a skipped or failed occurrence | why no run started |
 | `decision.reason` | a skipped or failed occurrence | detail, when there is one |
 | `decision.due_at` | a skipped or failed occurrence | when it was due |
-| `digest.from`, `digest.to`, `digest.timezone` | the weekly digest | the digest's period, its bounds and time zone |
+| `digest.from`, `digest.to`, `digest.timezone` | the weekly digest | when the digest's period starts and ends, and the time zone it is counted in |
 | `digest.period` | the weekly digest | the same period, formatted for reading (e.g. "15 Sep – 21 Sep 2026") |
 | `digest.schedules_note` | the weekly digest | "+N schedules without activity" when the organization has more schedules than a digest lists, otherwise empty |
 | `alerts.count` | a batch of alerts | how many alerts the batch is about, before any shortening of the list |
 | `alerts.items` | a batch of alerts | the alerts themselves — one readable line each, or the full structured list with `\| json` |
 | `alerts.items_note` | a batch of alerts | "… and N more" when the batch lists fewer alerts than it counts, otherwise empty |
+
+Every placeholder that is a point in time is written in the usual machine-readable
+form, so a receiver can parse it directly. Times that belong to a particular
+organization — the weekly digest's `from` and `to` — are written with that
+organization's own offset, so the date you read off them is the same date
+`digest.period` names. Times that belong to no particular place, such as a run's
+start and finish, are written in UTC.
 
 A bare placeholder such as `{{ schedule.name }}` inserts the value escaped for use
 inside a JSON string — in a body that is not itself JSON, quotes and line breaks in
