@@ -150,6 +150,17 @@ repeated `X-Pulsix-Delivery` id.
 how often it was tried, and the last error. Each channel keeps its newest 500
 finished deliveries.
 
+*Show message* on a delivery opens the event the message was built from — the same
+values a [custom webhook body](#webhook-body) would have been filled with, whatever
+the channel finally sent. Operators and above can read it.
+
+*Send again* puts a delivery that gave up back in the queue with a fresh set of
+attempts, for when the receiver was down and is back. It is offered only on a
+delivery that failed: one still being tried is already on its way, and one that
+arrived would reach the receiver twice. For an e-mail delivery that only some
+recipients received, sending it again goes to the ones still missing it, not to
+everyone. Admins can do this, and it is recorded in the activity log.
+
 For which addresses Pulsix contacts at all, see [Security → Outgoing notifications](/pulsix/admin/security/#outgoing-notifications).
 
 ## Schedule notifications
