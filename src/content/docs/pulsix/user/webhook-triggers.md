@@ -95,9 +95,9 @@ To keep that guarantee, a mapped value must meet two limits:
 
 A delivery that breaks either limit is refused with `422` naming the mapped field,
 and no run starts. No template, schedule or trigger may use a variable name that
-starts with `__ansible` either. If the template's own variables contain such a key
-in a form Ansible cannot read, runs started by a webhook fail with a message naming
-the variable; fix the template to run them.
+starts with `__ansible` either, and saving a template whose variables contain such a
+key in a form Ansible cannot read is refused outright, naming the variable — so the
+mistake is caught where it is made rather than at the next run.
 
 A mapped `limit` may only contain host and group names (letters, digits, `.`, `_`
 and `-`) joined by `,` or `:`, with `!` to exclude, `&` to intersect and `*` as a

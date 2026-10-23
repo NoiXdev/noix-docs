@@ -120,7 +120,11 @@ settings in its own code; like any playbook code, that is in the hands of the pe
 allowed to run jobs (see above).
 
 Variable names starting with `__ansible` are refused as well: Ansible reserves them
-for its own internal markers. Values sent to a
+for its own internal markers. The same holds inside a variable's value, at any
+depth — an object with an `__ansible` key is accepted only in the exact form Ansible
+reads it, and a template carrying any other form is refused when you save it. Were
+one to reach a run, the run is stopped and reported as extra variables Ansible could
+not load, rather than being run with the values read a second, less careful way. Values sent to a
 [webhook trigger](/pulsix/user/webhook-triggers/#payload-values-are-plain-text) are
 always passed to playbooks as plain text, never as template expressions.
 
