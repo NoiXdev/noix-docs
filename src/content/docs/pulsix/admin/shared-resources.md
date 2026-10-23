@@ -69,6 +69,14 @@ credential in, that mistake cannot happen by omission.
 The same reasoning is why jump hosts are never shared: they name a
 customer's own network path and have no meaning outside it.
 
+A shared job template's extra variables follow the same rule. You give them a
+form the same way you would inside an organization, but that form cannot
+declare a **secret** field: a shared definition's values are written into every
+organization as ordinary variables, so there is nowhere for a secret to be kept
+secret. The editor does not offer the type, and a definition that tries to use
+one is refused. A value that must stay hidden belongs in the organization that
+owns it, as a credential.
+
 ## Editing and renaming
 
 Changing one of the fields you manage — a repository's branch, a job
