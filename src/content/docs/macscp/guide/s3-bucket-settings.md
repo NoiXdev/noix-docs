@@ -47,7 +47,7 @@ Open the remote pane's bucket list, then choose **Connection Actions → Create 
 
 1. Type a **bucket name**. The name has 3 to 63 characters, made of lowercase letters, digits, hyphens or dots; it starts and ends with a letter or a digit, and cannot look like an IP address. **A bucket cannot be renamed later.** The sheet names the first rule your text breaks as you type.
 2. Decide on the two switches, **Versioning** and **Object Lock**. Both are covered below. Leave both off for a plain bucket.
-3. Press **Create**. The sheet says "The bucket “…” was created." and the list refreshes, so the new bucket appears in it. **Close** ends the sheet.
+3. Press **Create**. macSCP creates the bucket and then **reads it back** to see what it really has. Only when that matches what you chose does the sheet say "The bucket “…” was created." Otherwise it tells you what it found, in red; see [After you press Create](#after-you-press-create). Either way the list refreshes, so the bucket appears in it. **Close** ends the sheet.
 
 ### The two switches
 
@@ -66,10 +66,40 @@ The sheet compares your name with the buckets in the list the remote pane is sho
 
 A name can still be refused by the service: "That bucket name is already taken by another account" (bucket names are shared by everyone using the service), or "You already own a bucket with that name" when the bucket exists but your list was out of date.
 
-### When creating does not finish
+### After you press Create
 
-If creating the bucket with versioning or Object Lock fails after the bucket itself was made, the sheet says so instead of just "failed": the bucket exists, but it may not have the settings you chose. Do not create it again. Open **Versioning…** and **Object Lock…** for it to see what it actually has. If a request was interrupted in a way that does not say whether the bucket was made, the sheet says the bucket may exist now; refresh the list and check.
+A store accepting the request is not proof that the bucket is what you asked for, so macSCP checks. It reads the bucket's versioning and Object Lock, and, when the bucket has Object Lock, whether it carries a default retention. What it finds decides which sentence you see:
+
+| You see | What it means |
+|---|---|
+| "The bucket “…” was created." | The bucket has what you chose and nothing else. |
+| "A bucket named “…” exists now, and it does not have the settings you chose. Open Versioning and Object Lock for it to see what it has, and do not create it again." | The bucket is there but has less than you asked for, for example no versioning. |
+| "A bucket named “…” exists now, but macSCP could not check whether it has the settings you chose. Open Versioning and Object Lock for it to see what it has, and do not create it again." | The bucket is there, and what it has was **not established**. Open the two sheets and look. |
+| "A bucket named “…” already existed, and it carries protection you did not choose. …" | See below. |
+| "A bucket named “…” already existed, and it has a default retention that was not set here. …" | See below. |
+
+Every one of these except the first is shown in red and counts as a problem in the [audit log](/macscp/guide/audit-log/), even though the bucket exists. In each, the name is treated as taken from then on, so **Create** stays off for it and you cannot send the same request twice.
+
+#### A bucket that already existed with protection you did not choose
+
+If a bucket of that name was already there, for example because your list was out of date, macSCP finds the bucket as it already is. When that is more than you asked for, the sheet says:
+
+> A bucket named “…” already existed, and it carries protection you did not choose. Object Lock, once a bucket has it, can never be switched off. Open Versioning and Object Lock for it to see what it has, and do not create it again.
+
+This is not an error to retry. Object Lock cannot be switched off, and versioning, once on, can only be suspended. Open **Versioning…** and **Object Lock…** for the bucket to see exactly what it has.
+
+#### A bucket that already had a default retention
+
+This is the one to read twice. When the bucket has Object Lock and a default retention, every file you put into it is locked under that retention. The sheet says:
+
+> A bucket named “…” already existed, and it has a default retention that was not set here. Every file you add to it is kept under that retention and cannot be deleted until its date passes; a COMPLIANCE retention cannot be lifted by anyone, not even the account owner. Open Versioning and Object Lock for it to see what it has, and do not create it again.
+
+Before you upload anything to that bucket, open **Object Lock…** and read the default: its mode and its number of days. A Compliance default means the files you add cannot be removed by anyone until their dates pass. See [Object Lock](/macscp/guide/s3-object-lock/#governance-and-compliance).
+
+### When the request itself does not finish
+
+If creating the bucket with versioning or Object Lock fails after the bucket itself was made, the sheet says so instead of just "failed": "A bucket named “…” exists now, but the request to create it with the settings you chose did not complete. It may not have those settings. Open Versioning and Object Lock for it to see what it has, and do not create it again." If a request was interrupted in a way that does not say whether the bucket was made, the sheet says the bucket may exist now; refresh the list and check.
 
 ## An account with no buckets
 
-An account that has no buckets yet can now be opened. Up to and including v1.6.0, connecting with the bucket list as the starting point stopped with "This key can list buckets, but the account has none." Now the connection opens on an empty list, and **Create Bucket…** is live, so the first bucket is made from inside macSCP. A key that is not allowed to list buckets at all is still turned away, as before.
+An account that has no buckets yet can now be opened. Up to and including v1.6.0, connecting with the bucket list as the starting point stopped with "This key can list buckets, but the account has none." Now the connection opens, and the remote pane says so itself instead of staying blank: **No buckets yet** — "This account has no buckets. Create one to start keeping files here." Under it is a **Create Bucket** button, which opens the same sheet as the menu row (**Create Bucket…** is live in the Connection Actions menu, too). The first bucket is made from inside macSCP. A key that is not allowed to list buckets at all is still turned away, as before.

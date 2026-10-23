@@ -24,12 +24,12 @@ Every change made from the [S3 connection actions](/macscp/guide/s3-bucket-setti
 
 | Event | Written when |
 |---|---|
-| **Bucket created** | You create a bucket. The detail names it and says whether it was created with versioning, or with versioning and Object Lock. |
+| **Bucket created** | You create a bucket. The detail names it and says what macSCP **read back** from the bucket: nothing extra, "with versioning", or "with versioning and Object Lock". If the bucket already had a default retention, the detail adds that, naming the mode and the number of days. |
 | **Versioning changed** | You turn [versioning](/macscp/guide/s3-versioning/) on or suspend it. The detail names the bucket and the new state. |
 | **CORS rules changed** | You save [CORS rules](/macscp/guide/s3-cors/). The detail gives the bucket and the number of rules, or says the configuration was cleared. The rules themselves are not recorded. |
 | **Object Lock changed** | You change [Object Lock](/macscp/guide/s3-object-lock/): a file's retention, a file's legal hold, or a bucket's default. A retention's detail names the mode and the date. |
 
-The entry is written at the moment the service accepts the change. An attempt the service **refused or that failed** is logged too, as an error: it appears in red and under **Errors**, and its detail says what was attempted. Something macSCP rules out itself before sending anything, such as a bucket name that is already in your list or a retention date that has passed, is not an attempt and leaves no entry.
+The entry is written at the moment the service accepts the change. For a new bucket it is written after macSCP has read the bucket back, and it records what the bucket turned out to have, which can differ from what you asked for. If the bucket could not be checked, the detail names what you asked for, since nothing was read. An attempt the service **refused or that failed** is logged too, as an error, and so is a bucket that was created but is not what you chose (see [After you press Create](/macscp/guide/s3-bucket-settings/#after-you-press-create)): it appears in red and under **Errors**, and its detail says what was attempted. Something macSCP rules out itself before sending anything, such as a bucket name that is already in your list or a retention date that has passed, is not an attempt and leaves no entry.
 
 :::tip
 A Compliance retention cannot be undone. Its **Object Lock changed** entry is the place to find out afterwards which file it was set on, in which mode and until when.

@@ -33,7 +33,7 @@ A retention is a lock that runs until a date. It has one of two modes:
 
 | Mode | What it means |
 |---|---|
-| **Governance** | "Someone with the right permission can shorten or remove a governance retention, but not from macSCP." You can set one and later extend it in macSCP; to shorten or remove it, use a tool and an account that has the permission. |
+| **Governance** | "Someone with the right permission can shorten or remove a governance retention, but not from macSCP." In macSCP you can extend a Governance retention but not shorten it; to shorten or remove one, use a tool and an account that has the permission. |
 | **Compliance** | Cannot be shortened or removed by anybody until the date has passed. See the box above. |
 
 macSCP has no action that removes a retention or shortens one that is in force. If you try to shorten one, the store refuses and the sheet says: "The change was refused. Either a retention that is already in force cannot be shortened from macSCP, or your access key is not allowed to change it."
@@ -75,7 +75,7 @@ Choose **Connection Actions → Object Lock…** while the remote pane is inside
 2. Enter the **Retention period in days**, from 1 to 36500.
 3. Press **Save Default**.
 
-"The default applies to files added after it is set. Files already in the bucket are not changed." Each file added later is locked for that many days.
+"The default applies to files added after it is set. Files already in the bucket are not changed." Each file added later is locked for that many days. A bucket you did not set up yourself may already have a default: if [creating a bucket](/macscp/guide/s3-bucket-settings/#a-bucket-that-already-had-a-default-retention) finds one, macSCP says so.
 
 For Compliance the same rule holds as for a file, with a larger reach: it applies to **every file added to this bucket from now on**, and nobody can erase one or shorten its retention until its days are up. The sheet shows the warning in red and asks for a tick: "I understand that nobody, including me, can erase the stored data of any file added to this bucket from now on for the number of days set above, and that this cannot be undone. A file added now stays locked until *the date*." If the day changes while the sheet is open, the tick is no longer valid for the new date and the sheet asks you to untick and tick it again.
 
