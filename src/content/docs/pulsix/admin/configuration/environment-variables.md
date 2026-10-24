@@ -30,15 +30,18 @@ Mail settings are stored in the instance settings (set during first setup or und
 *Instance settings → Mail*) rather than in environment variables, so they can be
 changed without a restart.
 
-`PULSIX_TRUSTED_PROXIES` also decides which address a new worker's own enrollment
-request and the public sign-in endpoints' rate limits are counted by. List only
-the actual reverse proxies in front of
+`PULSIX_TRUSTED_PROXIES` also decides which address the public sign-in endpoints'
+rate limits are counted by. List only the actual reverse proxies in front of
 Pulsix, as narrowly as you can (a single address is better than a whole network).
-If every worker container reaches the manager through one shared internal gateway
-address, and you list that address as trusted, workers end up sharing a single
-enrollment rate-limit bucket — one noisy worker can then block the others — and a
-misbehaving client on that same network could claim a bucket of its own by
-forging the forwarded-for address it presents.
+
+It does **not** apply to worker and agent enrolment. Those arrive on the
+manager's own secure port, which nothing rewrites on the way, so a forwarded
+address there would be whatever the caller chose to claim — and the whole point
+of an enrolment rate limit is that an unidentified caller cannot choose how much
+of it to spend. Enrolment is counted strictly by the address the connection
+comes from. Where several workers reach the manager through one shared gateway
+they share that address's budget; a worker that runs into it waits and tries
+again on its own, so a group of them starting together sorts itself out.
 
 ## Worker
 
