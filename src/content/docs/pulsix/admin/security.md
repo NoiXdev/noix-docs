@@ -21,7 +21,9 @@ sidebar:
   inbound port.
 - All connections use TLS with mutual authentication. Pulsix runs an internal
   certificate authority; workers and agents receive a client certificate during
-  enrolment and renew it automatically.
+  enrolment and renew it automatically. A renewal keeps the key it started with:
+  the request has to be for the same key the connection is already authenticated
+  with, so a renewal can extend an identity but never move it to a different one.
 - Enrolment tokens are single-purpose, expire, and are bound to an organization and
   a zone.
 
