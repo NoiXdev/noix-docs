@@ -41,7 +41,11 @@ occurrence.
 
 - **Overlap**: by default, a schedule **skips** a run that is due while an earlier
   run of the same template is still active, and records why. Switch this to
-  **queue** to let runs of the same template stack up instead.
+  **queue** to let runs of the same template stack up instead. The guard is there
+  to stop runs piling up, and it does; it is not an exclusive lock, so two starts
+  landing in the very same instant — a scheduled one and a webhook for the same
+  template, say — can both find nothing running and both go ahead. A playbook that
+  must never run twice at once should say so itself.
 - **Catch-up**: if Pulsix was unable to fire a schedule on time — during an
   upgrade or an outage — enabling catch-up runs the most recent missed occurrence
   once things are back, as long as it is within a configurable window (1 minute to
