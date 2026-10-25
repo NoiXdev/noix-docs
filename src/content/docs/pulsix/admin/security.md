@@ -92,11 +92,21 @@ Run logs are visible to everyone who can see jobs, including viewers. Before a l
 line leaves the worker, Pulsix removes every secret the job used from it — SSH keys,
 passwords and tokens of credentials, become passwords, template variables of type
 *secret*, inventory variables of type *secret* and one-time bootstrap logins — and
-shows `[redacted]` in their place. Two limits remain:
+shows `[redacted]` in their place.
 
-- values shorter than four characters are not removed, and
-- a secret a task transforms before printing it (encoded, hashed, cut apart) cannot be
-  recognized.
+A secret does not always reach the log as itself. Base64 is the common case — reading
+a file with `slurp`, or passing a value through `b64encode`, prints it encoded — so
+Pulsix removes the base64 spelling of every secret as well, in all four alphabets,
+padded or not.
+
+Two limits remain:
+
+- values shorter than four characters are not removed: they are too short to tell
+  apart from ordinary text, and removing them would cut up the log itself, and
+- any other transformation — a hash, a value cut apart or re-encoded some other way —
+  is not recognized. A hash in particular is deliberately left alone: it is not the
+  secret, and removing text on the chance that it might be derived from one costs more
+  of the log than it protects.
 
 Mark tasks that handle secrets with `no_log: true` in your playbooks.
 
