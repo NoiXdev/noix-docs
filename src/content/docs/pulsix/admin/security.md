@@ -84,7 +84,24 @@ What this means for you:
 - Give the permission to run jobs only to people you would trust with every
   credential the organization's hosts use.
 - Keep separate trust domains in separate organizations, or at least in separate
-  zones with their own workers.
+  zones with their own workers. This stays the stronger answer even with the
+  separation below: it narrows what one trust domain's own playbook can do to
+  its own worker, not what it can do to its own job.
+
+### Playbook uid separation
+
+A standard installation already runs playbooks under a second, unprivileged
+account rather than the worker's own, so a `localhost` task cannot read the
+worker's certificate and key. It cannot act as the worker, claim further jobs,
+or reach another job's credentials. See
+[`PULSIX_WORKER_PLAY_UID`](/pulsix/admin/configuration/environment-variables/#worker)
+for how to turn this on for a worker you run yourself.
+
+This narrows the exposure above, it does not close it. It does **not** stop a
+play from reading what its own job legitimately received — the job's own
+credentials are what it was dispatched with — and it does not stop a play from
+reaching the worker's network. Keeping trust domains in separate organizations
+or zones, as above, remains the stronger answer.
 
 ## Run logs
 
