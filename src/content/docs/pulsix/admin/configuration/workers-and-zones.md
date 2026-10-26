@@ -153,9 +153,15 @@ If the directory is not writable, the worker still renews and keeps working on t
 new certificate in memory — it just cannot save it, so it logs an error saying so on
 every check (not only when it renews) until it can. Fix the directory at any time
 afterwards and no restart is needed: the worker saves the pending certificate on its
-very next check, at most six hours later. A restart also saves it immediately,
-**as long as the certificate still on disk has not itself expired yet** — a restart
-loads whatever is actually on disk, so one after that point can no longer renew.
+very next check, at most six hours later.
+
+A restart gets you there sooner, but not by saving that certificate. The unsaved one
+only ever existed in memory and is gone; the worker starts again from whatever is on
+disk, finds it due for renewal and renews straight away, so what ends up saved is a
+new certificate rather than the one that was waiting. The result is the same for you,
+and it holds **only as long as the certificate still on disk has not itself expired
+yet** — after that point a restart has nothing valid left to renew from, and waiting
+for the next check would have been the safer choice.
 
 Recovering an expired worker is a fresh enrollment, not a fresh token on top of the
 old entry: its name is already taken, so redeeming a new token or bundle for it fails
