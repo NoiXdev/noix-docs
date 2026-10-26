@@ -64,7 +64,7 @@ values below for you to set.
 | `PULSIX_ANSIBLE_BIN` | no | `ansible-playbook` | Path to the `ansible-playbook` binary, if not on `PATH` |
 | `PULSIX_CLAIM_INTERVAL` | no | `3s` | How often an idle worker checks for a new job |
 | `PULSIX_MAX_CONCURRENT` | no | `1` | Jobs run at once (v0.2 supports exactly one) |
-| `PULSIX_WORKER_PLAY_UID` | no | unset (off) | Uid playbooks run under, separate from the worker's own; see [Security](/pulsix/admin/security/#playbook-uid-separation). The shipped worker image sets this to `65533`, so a standard deployment is already separated. `0` and the worker's own uid are both refused — neither is a real separation |
+| `PULSIX_WORKER_PLAY_UID` | no | unset (off) | Uid playbooks run under, separate from the worker's own; see [Security](/pulsix/admin/security/#playbook-uid-separation). The Compose stack sets it to `65533` for you, so a standard installation is separated; the worker image itself leaves it unset, so an upgrade never turns it on behind your back. Setting it to nothing (`PULSIX_WORKER_PLAY_UID=`) is the same as not setting it: playbooks run as the worker, exactly as they did before this variable existed. `0` and the worker's own uid are both refused — neither is a real separation |
 | `PULSIX_WORKER_SETUID_HELPER` | no | `/usr/local/bin/pulsix-setuid-exec` | Path to the setuid-root helper that performs the drop to `PULSIX_WORKER_PLAY_UID`; only read when that variable is set. **Must be an absolute path** — a relative value is refused when the worker starts, so it never comes up per job |
 
 The shipped worker image's helper only ever drops to uid `65533`: if you set
@@ -79,13 +79,20 @@ accounts of. The account needs:
 - its own setuid-root helper at `PULSIX_WORKER_SETUID_HELPER` (or at the
   default path), compiled for that uid — there is no helper that works for an
   arbitrary uid, since the uid it may become is fixed in at compile time;
-- a passwd entry, because OpenSSH (used for every non-`localhost` task too,
-  since the separation applies to the whole run, not only `localhost`) refuses
-  to start without one for the uid it runs as; and
+- a passwd entry **with a home directory that exists**. OpenSSH (used for
+  every non-`localhost` task too, since the separation applies to the whole
+  run, not only `localhost`) refuses to start without a passwd entry for the
+  uid it runs as, and Ansible builds its temporary directory from that
+  entry's home rather than from `HOME` — without it every task fails as
+  unreachable with "Failed to create temporary directory";
 - the worker's own gid as its *primary* group, which is what lets the play
-  read and write the run's files without any extra privilege.
+  read and write the run's files without any extra privilege; and
+- an **absolute** `PULSIX_ANSIBLE_RUNNER_BIN` if `ansible-runner` is not on
+  the worker's `PATH`. The helper starts the run with no path search of its
+  own, so the worker has to resolve the binary first; it does that through
+  `PATH`, and a job fails naming this variable when it cannot.
 
-Provide all three before setting the variable. If you run the worker outside
+Provide all of these before setting the variable. If you run the worker outside
 the Pulsix image and have not done this, leave `PULSIX_WORKER_PLAY_UID` unset;
 playbooks then run as the worker, exactly as before this variable existed.
 
@@ -98,6 +105,7 @@ These are read by `docker-compose.yml` itself, in addition to the variables abov
 | `PULSIX_WORKER_ZONE` | `default` | Zone slug the bundled worker is enrolled for |
 | `PULSIX_WORKER_ORG` | — | Organization slug, only needed when several organizations use that zone slug |
 | `PULSIX_WORKER_NAME` | `worker-1` | Name the bundled worker is registered under |
+| `PULSIX_WORKER_PLAY_UID` | `65533` | Uid the bundled worker runs playbooks under (see [Security](/pulsix/admin/security/#playbook-uid-separation)). Set it to nothing (`PULSIX_WORKER_PLAY_UID=` in your `.env`) to run playbooks as the worker instead |
 
 :::note[Availability]
 Worker variables apply from v0.2 (playbook runs); agent-related variables arrive with

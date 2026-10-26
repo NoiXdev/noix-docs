@@ -108,6 +108,13 @@ is required: every organization has its own `default` zone, so the enrollment st
 stops with a message asking for it. Set it and run `docker compose up -d` again. An
 already enrolled worker is not affected by organizations created later.
 
+The bundled worker runs playbooks under a second, unprivileged account
+rather than its own, so that a playbook aimed at the worker itself cannot
+read the worker's certificate and key — see
+[Playbook uid separation](/pulsix/admin/security/#playbook-uid-separation).
+`docker-compose.yml` sets this with `PULSIX_WORKER_PLAY_UID`; put
+`PULSIX_WORKER_PLAY_UID=` (empty) in `.env` to turn it off.
+
 ## Additional workers
 
 For any other zone, or a second worker for more throughput, enroll another worker:

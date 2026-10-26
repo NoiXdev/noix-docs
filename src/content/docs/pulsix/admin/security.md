@@ -90,12 +90,22 @@ What this means for you:
 
 ### Playbook uid separation
 
-A standard installation already runs playbooks under a second, unprivileged
-account rather than the worker's own, so a `localhost` task cannot read the
-worker's certificate and key. It cannot act as the worker, claim further jobs,
-or reach another job's credentials. See
+Playbooks can run under a second, unprivileged account rather than the
+worker's own, so that a `localhost` task cannot read the worker's certificate
+and key. It then cannot act as the worker, claim further jobs, or reach
+another job's credentials.
+
+The bundled Compose stack turns this on: its `docker-compose.yml` sets
+`PULSIX_WORKER_PLAY_UID` to the worker image's second account. It is set
+there and not in the image itself, so upgrading an existing installation
+never changes how your playbooks run until you take the new file — and so
+you can see it and remove it. To turn it off again, put
+`PULSIX_WORKER_PLAY_UID=` (empty) in your `.env`.
+
+A worker you run yourself — your own image, your own host — needs the second
+account to exist there first. See
 [`PULSIX_WORKER_PLAY_UID`](/pulsix/admin/configuration/environment-variables/#worker)
-for how to turn this on for a worker you run yourself.
+for what that account needs and how to turn it on.
 
 This narrows the exposure above, it does not close it. It does **not** stop a
 play from reading what its own job legitimately received — the job's own
