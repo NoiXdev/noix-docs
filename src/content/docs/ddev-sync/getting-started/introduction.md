@@ -46,7 +46,7 @@ ddev-sync runs in Docker beside your project, so there is nothing to install on 
 - **`noixdev/ddev-sync`** is the engine. The add-on starts it as a `sync` service next to your web and database containers, and `ddev sync` runs inside it. It carries SSH, rsync, the MariaDB client and rclone.
 - **`noixdev/ddev-sync-endpoint`** is the far side of the optional Docker provider, for production hosts that run in Docker themselves. You only need it if your target is set up that way.
 
-Both images have versioned tags only and no `latest`. The add-on names the engine version it was released with, so you never choose a tag by hand unless you are [building a local image](/ddev-sync/getting-started/updating/).
+Both images have versioned tags only and no `latest`; the [Docker images reference](/ddev-sync/reference/docker-images/) lists them. The add-on names the engine version it was released with, so you never choose a tag by hand unless you are [building a local image](/ddev-sync/getting-started/updating/).
 
 ## Where to go next
 
@@ -54,4 +54,4 @@ Both images have versioned tags only and no `latest`. The add-on names the engin
 2. [Your first sync](/ddev-sync/getting-started/first-sync/): create a target, check it, run it.
 3. [Updating](/ddev-sync/getting-started/updating/): move to a newer version.
 
-When you need an exact key, option or error, the reference has it: [configuration](/ddev-sync/reference/configuration/), [command line](/ddev-sync/reference/cli/), [troubleshooting](/ddev-sync/reference/troubleshooting/) and [security](/ddev-sync/reference/security/).
+When you need an exact key, option or error, the reference has it: [configuration](/ddev-sync/reference/configuration/), [command line](/ddev-sync/reference/cli/), [troubleshooting](/ddev-sync/reference/troubleshooting/), [security](/ddev-sync/reference/security/) and [Docker images](/ddev-sync/reference/docker-images/).

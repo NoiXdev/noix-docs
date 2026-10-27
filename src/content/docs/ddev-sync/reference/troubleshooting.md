@@ -385,7 +385,7 @@ Other init messages:
 
 **What you see:** at `ddev start`, `ddev-sync: could not read /etc/passwd from the image <image>`, with Docker's message.
 
-**Why:** the image name or version is wrong, or it cannot be pulled. See the Docker images reference.
+**Why:** the image name or version is wrong, or it cannot be pulled. See the [Docker images reference](/ddev-sync/reference/docker-images/).
 
 **Fix:** check `DDEV_SYNC_IMAGE` and `DDEV_SYNC_VERSION` in `.ddev/.env.local`, or reinstall the add-on.
 
