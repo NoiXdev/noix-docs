@@ -41,6 +41,13 @@ Where the credentials come from is set by `database.remote_credentials`: `env` r
 
 **Verified:** TYPO3 12 and 13 on stock installations (2026-10-27).
 
+**Environment file:** none. A composer-installed TYPO3 ships no `.env`, because DDEV writes `config/system/additional.php` itself, so the profile does not rewrite one. If your project does use a `.env`, switch the rewrite on again in one line; you keep the profile's file candidates and keys:
+
+```yaml
+env:
+  strategy: patch_keys
+```
+
 Older versions behave differently:
 
 - **TYPO3 11** has no command in core for creating a backend user, so its profile leaves out `local-admin`. After a sync, `reset-be-passwords` has made every backend password unusable, and **nobody can log in**. `vendor/bin/typo3 backend:resetpassword` is the way back in. Only the command list was checked against a real 11 installation; no sync was run.
@@ -115,13 +122,28 @@ The fallback for any DDEV type without a profile. It syncs **the database only**
 
 ## What is verified
 
-"Verified" means the profile's own commands were run against a real installation by the project's test matrix, and the notes in `VERIFIED.md` say what kind of evidence there is for each. As of 2026-10-27:
+"Verified" means the profile's own commands were run against a real installation by the project's test matrix. Each is installed from scratch, given a production-shaped database and synced with all steps, and `VERIFIED.md` records per rule what kind of evidence there is: whether a command exists and exits cleanly, whether a truncate emptied a seeded table, whether anonymisation removed real addresses, whether the local admin was created. A rule that could only be exercised through its *tolerance*, because its table does not exist in a stock install, is recorded as such and not called verified.
 
-| Verified | Not verified |
+A rule that has never run against a real installation can silently do nothing, so an unverified profile deserves a careful first run: use a target you can afford to get wrong, and check afterwards that the user table really was anonymised.
+
+As of 2026-10-27:
+
+| Profile | Verified against |
 |---|---|
-| TYPO3 12, TYPO3 13, Laravel, Symfony, WordPress, Drupal 11 | TYPO3 9, TYPO3 10, TYPO3 11 (command list checked only), Shopware |
+| TYPO3 13 | TYPO3 13.4.37, stock `cms-base-distribution`, PHP 8.3 |
+| TYPO3 12 | TYPO3 12.4.45, stock `cms-base-distribution`, PHP 8.2 |
+| Laravel | `laravel/framework` 13.38.0, PHP 8.3 |
+| Symfony | `symfony/framework-bundle` 7.4.21 with `orm-pack`, PHP 8.3 |
+| WordPress | WordPress 7.1.3 with WP-CLI 2.12.0, PHP 8.3 |
+| Drupal | Drupal 11.4.11, `recommended-project`, standard install profile, PHP 8.3 |
 
-The table at the end of `VERIFIED.md` also covers the features, and lists the known limitations: the database password is visible in the remote's process list for the duration of the dump, and the engine image is built for amd64 and arm64 but only amd64 is covered by the matrix. DDEV projects on MariaDB are supported; MySQL 8.0 projects are not.
+| Not verified | What that means for you |
+|---|---|
+| TYPO3 9, TYPO3 10 | Never run against a real installation. Their backend user rules in particular are untested. |
+| TYPO3 11 | Only the command list was checked, and its local-admin rule is absent. |
+| Shopware | Never run. The customer rules name columns nobody has checked. |
+
+The features `node-build`, `filament`, `livewire`, `inertia`, `horizon`, `typo3-processedfiles` and `symfony-search` have each been run against a real installation as well. `VERIFIED.md` also lists the known limitations: the database password is visible in the remote's process list for the duration of the dump, and the engine image is built for amd64 and arm64 but only amd64 is covered by the matrix. DDEV projects on MariaDB are supported; MySQL 8.0 projects are not.
 
 ## Next
 

@@ -22,11 +22,24 @@ DDEV splits arguments at spaces, so a value with a space in it, such as `--targe
 | `ddev sync doctor` | Probes a target read-only and prints a checklist. Exits 0 only if every row passes. |
 | `ddev sync targets` | Lists every target from all layers with its endpoint and the file that defines it. A `deployer:` target is not resolved. |
 | `ddev sync build` | Rebuilds the frontend only. Shorthand for `--steps=setup --features=node-build --only-feature-setup`, and refused when combined with `--steps`, `--features`, `--no-features` or `--only-feature-setup`. |
-| `ddev sync help [COMMAND]` | The same as `--help`; `ddev sync help doctor` shows one command. |
+| `ddev sync help [COMMAND]` | The same as `--help`; `ddev sync help doctor` shows one command. A name that is not a command says so, then prints the full help. |
 
 ### The doctor checklist
 
-Rows whose probe cannot run are left out. `ssh connection` (labelled `sync endpoint` for a Docker endpoint), `deploy path`, `disk space` (fails under 2 GB free), `path readable`, `credentials`, `sanitize tables` (also checks columns named by `fake` rules), `web container` and `ssh agent`. Without a reachable remote only `ssh connection` fails; that says nothing about the installation. Each failing row links to its entry in [Troubleshooting](/ddev-sync/reference/troubleshooting/).
+`doctor` does not stop at the first failing row, so you always see all of them. A row whose probe cannot run is left out.
+
+| Row | What it says |
+|---|---|
+| `ssh connection` | The remote answers over SSH. Labelled `sync endpoint` for a Docker endpoint. When it fails, the row shows ssh's own words. |
+| `deploy path` | The target's `path` exists. For a Docker endpoint it reads `(in the endpoint)`, because the path is read inside the container. |
+| `disk space` | The free space on **your own machine**; it fails under 2 GB. |
+| `path readable` | The path can be listed by the user the sync runs as. Under `provider: docker` this catches a wrong `DDEV_SYNC_UID`. |
+| `credentials` | The configured credential source really yields credentials. The row names the database a sync would dump, as `source: user@host:port/name`, and never the password. It appears for every project type, because a profile with no sanitize rules has no table to probe, and without this row such a project could pass `doctor` and still fail at the dump. |
+| `sanitize tables` | Every table a rule requires exists on the remote, and so does every column a `fake` rule names. |
+| `web container` | The sync container can reach your project's web container, where framework commands run. The probe goes through the Docker socket, so an `OK` covers the socket too. |
+| `ssh agent` | The sync container finds DDEV's forwarded agent socket. It does not show that a key is loaded. |
+
+`web container` and `ssh agent` are the two rows that prove the installation. If both are `OK`, the add-on is wired up even when `ssh connection` fails. Without a reachable remote only `ssh connection` fails, and that says nothing about the installation. If it fails with the installation rows `OK`, the problem is the target, the key, or a remote host whose key has changed. A host ssh has never seen is not a problem: ddev-sync accepts it on first contact and remembers it. Each failing row links to its entry in [Troubleshooting](/ddev-sync/reference/troubleshooting/).
 
 ## Options
 
@@ -65,7 +78,9 @@ Each step shows `..` while running, then `OK`, `FAIL` or `--` for skipped. After
 | `0` | Success. |
 | `1` | A failed step, a failing `doctor` row, or any other error. |
 | `2` | A usage error, such as an unknown or misplaced option. |
-| `130` | Interrupted with Ctrl-C. The message says what state the local database is in and what to re-run. |
+| `130` | Interrupted with Ctrl-C, at a prompt or while a step ran. The message says where it stopped, what state the local database is in and what to re-run, see [Ctrl-C](/ddev-sync/guide/syncing/#ctrl-c). Cancelling a picker with Ctrl-C, or interrupting while the configuration is read or the plan is built, also exits `130` and prints "Interrupted.". |
+
+These are the engine's own codes. `ddev sync` itself may report a non-zero code to your shell as `1`, whatever the engine returned, and DDEV's message then reads `exit status 2` or similar. When you need to tell a wrong command line from a failed step, read that message rather than `$?`.
 
 ## Colour
 
@@ -76,6 +91,8 @@ Each step shows `..` while running, then `OK`, `FAIL` or `--` for skipped. After
 | `TERM=dumb` | Colour and the progress spinner are off. |
 
 Otherwise colour is on when the output is a terminal. There is no command-line option for colour.
+
+Under the add-on, colour follows the terminal and nothing else: DDEV does not pass `NO_COLOR` or `FORCE_COLOR` from your own shell into the sync container, so setting them before `ddev sync` has no effect. They are honoured when the engine runs directly, for example from a checkout. `doctor` shows `OK` in green and `FAIL` in red only when its output goes to a terminal; piped into a file or another command it stays plain text.
 
 ## Next
 

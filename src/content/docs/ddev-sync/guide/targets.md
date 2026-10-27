@@ -19,9 +19,15 @@ ddev-sync builds its configuration from several files and merges them. Later lay
 4. **Project:** `.ddev/ddev-sync.yaml`, committed with the project.
 5. **Local:** `.ddev/ddev-sync/local.yaml`, this machine and this project only, git-ignored.
 
+The global directory `~/.ddev/ddev-sync` is created on the first start of a project that has the add-on. The `config.yaml` inside it is yours to create. The sync container mounts the directory read-only, which is what makes the file reachable from a sync and also means a sync can never write to it.
+
 Every file you write starts with `version: 1`. Mappings are merged key by key, a scalar in a later layer replaces the earlier one, and lists are extended by default. `ddev sync --dry-run` shows which layer contributed each step, so you can see the result of a merge instead of working it out.
 
 Profiles and features cannot define targets. Targets come only from the three files you own.
+
+:::caution
+The local file used to live at `.ddev/ddev-sync.local.yaml`, one level further up. That path is still read, and nothing moves your file for you, but it sits outside the directory the add-on's `.gitignore` covers, so a project still using it has its secrets one `git add` away from the repository. Move the file to `.ddev/ddev-sync/local.yaml`. Having both files is an error, because ddev-sync will not guess which one you edit. `ddev sync init` says so, once, when it writes credentials to the old path.
+:::
 
 ### Where things belong
 
@@ -118,7 +124,7 @@ targets:
     jump_host_port: 22
 ```
 
-The jump host needs `AllowTcpForwarding yes` in its `sshd_config`; `doctor` says so when it is refused. A jump host cannot be combined with `provider: docker`, which has its own way of going through the Docker host.
+The jump host is held to the same SSH rules as the target (see below): a bastion seen for the first time is trusted and remembered, and one whose key has changed is refused. It needs `AllowTcpForwarding yes` in its `sshd_config`; `doctor` says so when it is refused. A jump host cannot be combined with `provider: docker`, which has its own way of going through the Docker host.
 
 ## How ddev-sync uses SSH
 
@@ -133,7 +139,27 @@ There is no agent forwarding. The sync container uses DDEV's agent, which is why
 
 ### Where known hosts are kept
 
-The remembered host keys are in `.ddev/ddev-sync/home/.ssh/known_hosts`. The folder survives `ddev stop` and is deleted by `ddev add-on remove`. If a host key was legitimately changed, remove its line from that file. To trust a host before the first connection, add its key there yourself.
+The remembered host keys are in `.ddev/ddev-sync/home/.ssh/known_hosts`. The folder survives `ddev stop` and is deleted by `ddev add-on remove`, so after a reinstall each host is accepted again on first contact. To trust a host before the first connection, add its key there yourself.
+
+### A changed host key
+
+A host seen for the first time needs nothing from you. A host that presents a different key from the one remembered is refused with ssh's own `Host key for web01.example has changed and you have requested strict checking.` This is the one connection failure that needs a person, because it has two very different explanations. Either the server was rebuilt or its keys were regenerated, which is harmless, or something else is answering in its place, which is not. Find out which before you make the message go away: ask whoever runs the server, or compare the fingerprint in the full output of the failed sync with one they give you. `doctor` shows ssh's words on the `ssh connection` row.
+
+Once you know the new key is the right one, forget the old one and the next run remembers the new one:
+
+```bash
+ddev exec -s sync ssh-keygen -R web01.example
+```
+
+Use the host that ssh's message names. For a target with a `jump_host` that is the bastion's name, not the target's. Write it as `'[web01.example]:2222'` when the host does not use port 22, because ssh remembers a host on another port separately. Deleting the line from `known_hosts` by hand does the same.
+
+A Docker endpoint is remembered under a name of its own, `ddev-sync-endpoint-<host>-<sync_port>`, and not under the address it answers on, so that two stacks published on one Docker host do not look like one host changing its key. Forget it by that name:
+
+```bash
+ddev exec -s sync ssh-keygen -R ddev-sync-endpoint-prod.example-2222
+```
+
+The usual cause there is a redeploy that dropped the endpoint's host-key volume, see [Docker endpoint](/ddev-sync/guide/docker-endpoint/#what-goes-into-the-endpoint).
 
 ## Next
 

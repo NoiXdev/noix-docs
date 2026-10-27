@@ -90,10 +90,41 @@ A target name must be text; quote `yes`, `no`, `on`, `off`, numbers and dates.
 | `env_map` | `DATABASE_NAME`, `DATABASE_USER`, `DATABASE_PASSWORD`, `DATABASE_HOST`, `DATABASE_PORT` | The variable names to read for `name`, `user`, `password`, `host`, `port`. Profiles override them. |
 | `target_database` | `db` | The local database that is dropped, recreated and imported into. |
 | `verify_server_cert` | verify | `false` stops the remote `mysql` and `mysqldump` verifying the server's TLS certificate. Only `true` or `false`. Use it for a self-signed certificate on a server you trust. |
-| `wp_table_prefix` | read from production's `wp-config.php` | Letters, digits and underscores. The value of `${WP_TABLE_PREFIX}`. |
+| `wp_table_prefix` | read from production's `wp-config.php` | Letters, digits and underscores. The value of `${WP_TABLE_PREFIX}`. Only `wp_cli` can read the prefix. With `env` or `explicit` credentials a site whose prefix is not `wp_` must set it here. |
 | `symfony_user_table` | `user` | Letters, digits and underscores. The value of `${SYMFONY_USER_TABLE}`. |
 
 The dump runs with `--single-transaction --quick`, and `DEFINER=` clauses are removed before the import.
+
+A project whose remote variables are named differently maps them, and a remote file with another name is named separately:
+
+```yaml
+database:
+  remote_credentials: env
+  env_file: .env.production   # the file on the remote, when it is named otherwise
+  env_map:
+    name: DB_DATABASE
+    user: DB_USERNAME
+    password: DB_PASSWORD
+    host: DB_HOST
+    port: DB_PORT
+```
+
+`env_file` is the file **on the target**, which is not always the one your own project uses. `env.file` names the local project's file, and setting that alone still steers the remote lookup too, so a project that already used it keeps working. Only a project whose local and remote files have different names needs the separate key. `ddev sync init` asks about it only when its own credentials check came back red.
+
+Production credentials are secrets. With `explicit`, put them in the **local** file, `.ddev/ddev-sync/local.yaml`, never in the committed project file. `ddev sync init` writes them there for you when it has to ask:
+
+```yaml
+database:
+  remote_credentials: explicit
+  credentials:
+    name: acme_prod
+    user: acme
+    password: s3cret
+    host: 127.0.0.1
+    port: "3306"
+```
+
+Drupal projects generally need `explicit`, because Drupal keeps its credentials in `settings.php`, which this tool does not parse.
 
 ## files
 
@@ -136,6 +167,15 @@ Rewrites the local environment file after the import.
 | `file` | `.env.local`, `.env` | A name or a list. The first that exists is written. |
 | `set` | the profile's | Keys imposed on every sync. An empty string blanks the key. |
 | `default` | | Keys written only when no candidate file declares them. A mapping; not with `append_block`. |
+
+You inherit the profile's `file` and `set` when you change only the strategy. A TYPO3 project that does use a `.env`, with `helhum/dotenv-connector` for instance, switches the rewrite back on in one line:
+
+```yaml
+env:
+  strategy: patch_keys
+```
+
+A composer-installed TYPO3 ships no `.env`, since DDEV writes `config/system/additional.php` itself, which is why its profile uses `none` and an environment file is never required.
 
 Unless `--yes` is passed, the change is shown as a diff and confirmed first. A missing file is an error raised after the import; `ddev sync init` asks about it beforehand.
 

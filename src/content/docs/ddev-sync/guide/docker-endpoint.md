@@ -25,6 +25,13 @@ The [security page](/ddev-sync/reference/security/) records this as an accepted 
 
 The endpoint publishes SSH on a port of the Docker host's own loopback address, `127.0.0.1`. ddev-sync reaches it with a jump through the host: it connects to your Docker host with the `host` and `user` you already use, and from there to `127.0.0.1:<sync_port>`, logging in as the endpoint's `sync` account. Nothing is exposed on a public interface, and no new firewall rule is needed.
 
+The Docker host's own SSH server has to allow forwarding, because the last hop is a forward opened on it. Many hardened images ship `AllowTcpForwarding no`, and ddev-sync names it when that is the refusal:
+
+```
+the host in between refused to forward the connection. A jump host needs
+'AllowTcpForwarding yes' in its sshd_config; many hardened images ship 'no'.
+```
+
 Everything the endpoint serves is mounted into it, usually under `/data/`. The target's `path` is a path **inside the endpoint**, so it names those mount points, not directories on the host.
 
 ## What goes into the endpoint
@@ -37,9 +44,11 @@ Everything the endpoint serves is mounted into it, usually under `/data/`. The t
 | `DDEV_SYNC_GID` | `33` | The same for the group id. |
 | `DDEV_SYNC_AUTHORIZED_KEYS` | | The public keys that may log in, one per line. |
 
-Use `DDEV_SYNC_UID` and `DDEV_SYNC_GID`, not compose's `user:`. An SSH server cannot serve a uid that has no account entry, so a `user:` the image was not built for exits at once. These two variables are written into the account at start, which works for any id. If the ids do not match the files, the sync fails halfway through an rsync, and `ddev sync doctor` says so.
+Use `DDEV_SYNC_UID` and `DDEV_SYNC_GID`, not compose's `user:`. An SSH server cannot serve a uid that has no account entry, so a `user:` the image was not built for exits at once. These two variables are written into the account at start, which works for any id. If the ids do not match the files, the sync fails halfway through an rsync, and `ddev sync doctor` says so. The application's ids are usually `33` on a Debian-based image and often `82` on an Alpine-based one.
 
 Keys can come from the variable, from a mounted file, or from both, in which case the endpoint reads their union. With neither it **refuses to start**, and it also refuses lines that are not valid public keys (for instance a key pasted with Windows line endings). There is no mode in which it accepts anyone: it takes keys only, and no passwords.
+
+To revoke someone, remove their key and redeploy or restart the endpoint, which reads the keys when it starts. Nothing else holds their access.
 
 ### Mounts
 
@@ -54,6 +63,23 @@ Keys can come from the variable, from a mounted file, or from both, in which cas
 Keep `/etc/ssh/keys` on a volume. The endpoint creates its host key on first start and reuses it afterwards. ddev-sync trusts a host key the first time it sees it and refuses a *changed* one. Without the volume, the first redeploy changes the key and every developer is refused at once, with a message that reads like an attack. The endpoint's log says whether it generated a key or reused the one from the volume.
 :::
 
+If it does happen, the sync says what to look at:
+
+```
+the sync endpoint's host key is not the one recorded for it. Under
+provider: docker a redeploy that dropped the endpoint's host-key volume
+looks exactly like this; check that the volume mounted at /etc/ssh/keys
+survived, then remove the stale known_hosts entry.
+```
+
+Each developer then removes the stale entry once. It is recorded under the name `ddev-sync-endpoint-<host>-<sync_port>`, with the values from the target, and under the add-on the known-hosts file lives in the sync container, so the command runs there:
+
+```bash
+ddev exec -s sync ssh-keygen -R ddev-sync-endpoint-prod.example-2222
+```
+
+[Targets](/ddev-sync/guide/targets/#a-changed-host-key) has this beside the other ways a host key can refuse a connection.
+
 ### Port
 
 Publish the SSH port on the loopback address only, and keep the `127.0.0.1:` prefix:
@@ -64,6 +90,10 @@ ports:
 ```
 
 The number on the left is what your target calls `sync_port`.
+
+### What the image carries
+
+The endpoint carries an SSH server, `rsync` and a MariaDB client, and deliberately nothing else: no Docker client, so it has nothing to say to the Docker daemon; no `rclone`, because object storage is pulled from the developer's side; no PHP; and no SSH *client*, so it cannot hop onwards. It reports its own health, so a stack whose SSH server died stops showing as `Up`.
 
 ## The target
 
@@ -414,6 +444,10 @@ Both endpoints answer at `127.0.0.1` of the same Docker host, so ddev-sync gives
 ## Checking it
 
 `ddev sync doctor` checks the connection to the endpoint, reports the path it reads there as "in the endpoint", and tells you when the files cannot be read because the uid is wrong. If it reports a changed host key, the host-key volume was dropped or replaced by a redeploy; see [Targets](/ddev-sync/guide/targets/#where-known-hosts-are-kept) for where the remembered keys live.
+
+## Other shapes
+
+A bastion in front of the Docker host would be a second hop, and `provider: docker` does not support it yet: a target that sets `jump_host` together with it is refused. Swarm, Kubernetes and a Docker host without SSH access are not covered either; the endpoint expects an SSH login on a plain Docker host.
 
 ## Next
 

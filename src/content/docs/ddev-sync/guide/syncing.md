@@ -34,6 +34,16 @@ ddev sync --steps=db,sanitize
 
 A comma-separated list of `db`, `files`, `s3`, `sanitize` and `setup`. An empty list, an unknown name or an unavailable group is an error. Only the groups you name run, plus `preflight`.
 
+#### Which groups are offered
+
+A group is offered when it would put at least one step into the plan. A project with no S3 configuration is not asked about `s3`, and `--yes` does not select it. Naming a group that is not offered is an error that lists the ones that are. An empty `--steps ""` is refused for the same reason, and so is pressing Enter at the picker with nothing ticked: a selection of nothing would plan only the preflight check and then report a successful sync, which is worse than an error.
+
+Three consequences are worth knowing before they look like a bug:
+
+- A misspelled group name gets a different message, which says the name is unknown. If you see the list of available groups instead, the name was right and the project has nothing for it.
+- On a project with **no sanitize rules**, `--yes` does not select `sanitize`, because there is nothing for it to do. The run therefore ends with `data from production is on your machine and was not sanitized`, and that is the honest answer: the copy really is unsanitized. Either configure rules for the project (see [Sanitizing](/ddev-sync/guide/sanitizing/)) or treat the copy as production data.
+- A group whose configuration is *broken* still counts as offered, because it is configured, just wrongly. Its error appears when that group is planned, not when you asked for an unrelated one.
+
 ### --yes
 
 `--yes` assumes every default and asks nothing:
@@ -43,6 +53,8 @@ A comma-separated list of `db`, `files`, `s3`, `sanitize` and `setup`. An empty 
 - it skips the diff confirmation before the environment file is changed.
 
 Use `--steps` when you want less. `--yes` is refused together with `init`.
+
+`setup` is not ticked in the picker because it runs `composer install`, migrations and frontend builds that can take minutes, and someone who only wants fresh data should not have to wait for them.
 
 ### The interactive picker
 
@@ -101,9 +113,24 @@ A **feature** is a small add-on layer that contributes setup commands, and somet
 
 The order of precedence is `--no-features`, then `--features`, then the `features:` key, then `defaults.detect_features`, then detection. Feature layers sit between the profile and your files, so your configuration can override them.
 
+## When a step fails
+
+A failed step ends the run, and the steps after it print `--`. The most common case is a failing `setup` command: it runs after the database has been imported and sanitized, so the data is already in the state you want. Fix the command, then re-run with `--steps=setup` alone. A command that is allowed to fail has `allow_failure: true`, see [Configuration](/ddev-sync/reference/configuration/#setup-and-hooks).
+
 ## Ctrl-C
 
-Pressing Ctrl-C stops the run at the current step and exits with 130. The message says where it stopped. If the database import had begun, the message also says that the local database may be partly replaced with production data and is **not sanitized**, and suggests re-running with `--steps db,sanitize` or `--steps sanitize`. `post_sync` hooks do not run after Ctrl-C.
+Pressing Ctrl-C stops the run and exits with `130`. The run ends with a message instead of a traceback. It names where it stopped and the last step that finished, and says what state that leaves the local database in. It does not undo or clean up anything, so read it before you do the next thing. What it says depends on where you were:
+
+- **At a confirmation prompt**, such as "This will drop the local database … Continue?". The step was waiting for an answer and changed nothing. The message still reports what earlier, finished steps left behind.
+- **Before anything touched the database.** The message says where it stopped and makes no claim about your data.
+- **During the import, once the drop has begun.** The local database *may be* partly replaced with production data, and it is not sanitized. Re-run with `--steps db,sanitize`, or treat the copy as production data.
+- **After the import, before sanitizing.** The local database has been replaced with production data and was not sanitized. Re-run with `--steps sanitize`, or treat the copy as production data until you have.
+- **During sanitizing, in a run that imported the database too.** The database holds production data and is "not fully sanitized": some rules may already have applied. Re-run with `--steps sanitize`, or treat the copy as production data.
+- **During sanitizing, in a `--steps sanitize` re-run.** This run has no import of its own to reason from, so it cannot see what an earlier one left and does not pretend to. It says that *if* the local database holds production data it may be only partly sanitized. The remedy is the same, and only you can tell which case it is.
+- **In a `pre_` or `post_` hook of a step.** The message names the hook as a hook. The state of the database is still reported from the steps that finished.
+- **In the `post_sync` hooks.** They "may not have finished", and the state of the database is still reported.
+
+`post_sync` hooks do not run after Ctrl-C at any earlier point, and when you have such hooks the message says so. If you keep cleanup in `post_sync`, it has not happened. Stopping between the import and the end of sanitizing leaves production data on your machine, which is what the message is there to tell you.
 
 ## The warning after a run
 
