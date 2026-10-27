@@ -85,7 +85,7 @@ The optional `typo3-processedfiles` feature adds a rule `clear-processed-files`.
 
 **Sanitize rules:** `rewrite-site-url`, `anonymize-users`, `reset-user-passwords` and `local-admin`. The table prefix is read from production; `database.wp_table_prefix` overrides it.
 
-**Setup:** `wp cache flush`. WordPress is not supported with the Docker provider, because the endpoint carries no PHP or WP-CLI.
+**Setup:** `wp cache flush`. WP-CLI credentials are not available with the Docker provider, because the endpoint carries no PHP or WP-CLI; `remote_credentials: wp_cli` is refused there. Explicit credentials plus `database.wp_table_prefix` are not refused, but they are untested.
 
 **Verified:** WordPress 7.1 with WP-CLI 2.12 (2026-10-27), including the table prefix read from a production host over SSH.
 

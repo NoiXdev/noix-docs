@@ -172,7 +172,10 @@ Other preflight messages:
 
 ### TLS certificate verification fails
 
-**What you see:** `the remote dump failed (exit N): … certificate …`, then `If the server's certificate is self-signed, set 'database.verify_server_cert: false' in .ddev/ddev-sync.yaml`.
+**What you see:** one of these, wherever the remote database is queried (the dump, the preflight table and column checks, and the credentials check), followed by `If the server's certificate is self-signed, set 'database.verify_server_cert: false' in .ddev/ddev-sync.yaml`:
+
+- `the remote dump failed (exit N): … certificate …`
+- `could not list tables on the remote database to verify sanitize rules before the dump: … certificate …`
 
 **Why:** the database client on the remote verifies the server's TLS certificate and a self-signed one fails. This shows with a MariaDB client 11.4 or newer against a MySQL server, which includes the Docker endpoint.
 

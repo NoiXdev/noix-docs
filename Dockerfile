@@ -10,7 +10,11 @@ RUN --mount=type=cache,target=/root/.npm \
 
 # Build the static site
 COPY . .
-RUN npm run build
+# Pages such as the Docker tag tables are fetched at build time. A new value
+# invalidates the cached build layer, so a scheduled rebuild really refreshes
+# them; the dependency install above stays cached.
+ARG BUILD_DATE=unset
+RUN echo "build date: $BUILD_DATE" && npm run build
 
 # ─── Runtime stage ──────────────────────────────────────────────────────
 # nginxinc/nginx-unprivileged runs as uid 101 on :8080 with cache/run dirs

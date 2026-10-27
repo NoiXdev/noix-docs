@@ -11,6 +11,11 @@ on:
     branches: [main]
     tags: ['v*']
   workflow_dispatch:
+  # Daily rebuild: the docs fetch the Docker Hub tag tables at build time, so
+  # without it they stay as old as the last push. A schedule always runs on the
+  # default branch, so it builds that branch's code.
+  schedule:
+    - cron: "17 5 * * *"
 
 concurrency:
   group: docker-${{ github.ref }}
@@ -55,6 +60,10 @@ jobs:
             org.opencontainers.image.vendor=NoiXdev
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
 
+      - name: Date stamp for the build layer
+        id: date
+        run: echo "today=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+
       - name: Build & push
         uses: docker/build-push-action@v6
         with:
@@ -65,6 +74,10 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          # Changes daily, so only the build layer (and what follows) is
+          # rebuilt; the dependency install stays cached.
+          build-args: |
+            BUILD_DATE=${{ steps.date.outputs.today }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
           provenance: false

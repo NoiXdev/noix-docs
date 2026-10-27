@@ -33,7 +33,7 @@ Everything the endpoint serves is mounted into it, usually under `/data/`. The t
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `DDEV_SYNC_UID` | `33` | The numeric user id the session runs as. Set it to the id that owns the files you mount, normally the application's. A name, an empty value or `0` stops the endpoint. |
+| `DDEV_SYNC_UID` | `33` | The numeric user id the session runs as. Set it to the id that owns the files you mount, normally the application's. An unset or empty value means `33`; a name, a non-integer or `0` stops the endpoint. |
 | `DDEV_SYNC_GID` | `33` | The same for the group id. |
 | `DDEV_SYNC_AUTHORIZED_KEYS` | | The public keys that may log in, one per line. |
 
@@ -86,7 +86,7 @@ A Docker target has these restrictions:
 
 - **No Deployer.** `layout: deployer` and a `deployer:` block are refused, because the endpoint has no `releases/current` structure to resolve. See [Deployer](/ddev-sync/guide/deployer/).
 - **No `jump_host`.** The connection already goes through the Docker host.
-- **No `wp_cli` credentials.** `database.remote_credentials: wp_cli` is refused, so WordPress is not supported with this provider: its credentials and table prefix come from WP-CLI, which needs a PHP the endpoint deliberately does not carry. See [Frameworks](/ddev-sync/guide/frameworks/#wordpress).
+- **No `wp_cli` credentials.** `database.remote_credentials: wp_cli` is refused, because WP-CLI needs a PHP the endpoint deliberately does not carry. Explicit credentials together with `database.wp_table_prefix` are not refused, but they are untested with WordPress. See [Frameworks](/ddev-sync/guide/frameworks/#wordpress).
 - **`sync_port` goes with `provider: docker`.** It is required there, and refused without it.
 
 ### A self-signed database certificate

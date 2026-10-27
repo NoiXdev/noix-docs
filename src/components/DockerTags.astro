@@ -21,12 +21,13 @@ let tags: Tag[] | null = null;
 try {
   const found: Tag[] = [];
   let url: string | null = `${api}/repositories/${image}/tags?page_size=100`;
-  while (url) {
+  // Capped so a misbehaving API cannot keep the build paging forever.
+  for (let pages = 0; url && pages < 20; pages++) {
     const response: Response = await fetch(url, { signal: AbortSignal.timeout(10000) });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const page: { next: string | null; results: { name: string; last_updated: string }[] } = await response.json();
+    const page: { next: string | null; results: { name: string; tag_last_pushed?: string; last_updated: string }[] } = await response.json();
     for (const entry of page.results) {
-      found.push({ name: String(entry.name), pushed: String(entry.last_updated).slice(0, 10) });
+      found.push({ name: String(entry.name), pushed: String(entry.tag_last_pushed ?? entry.last_updated).slice(0, 10) });
     }
     url = page.next ?? null;
   }
@@ -39,10 +40,12 @@ try {
 ---
 
 {
-  tags === null || tags.length === 0 ? (
+  tags === null ? (
     <p>
       Could not read the tags at build time - see <a href={`https://hub.docker.com/r/${image}/tags`}>Docker Hub</a>.
     </p>
+  ) : tags.length === 0 ? (
+    <p>No tags published yet.</p>
   ) : (
     <table>
       <thead>
