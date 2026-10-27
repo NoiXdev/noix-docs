@@ -5,13 +5,13 @@ sidebar:
   order: 3
 ---
 
-Every error ddev-sync prints ends with a `More:` link to its entry on this page. Entries below show the message abbreviated, in its own words, then why it happens and the fix. Messages that have no entry of their own link to the section of the area they belong to.
+Most errors ddev-sync prints end with a `More:` link to its entry on this page. Entries below show the message abbreviated, in its own words, then why it happens and the fix. Messages that have no entry of their own link to the section of the area they belong to.
 
 Add `-v` to see each step's plan and `-vv` to see command output. See [Command line](/ddev-sync/reference/cli/).
 
 ## Command line
 
-Options are checked before anything runs.
+Options are checked before anything runs. These usage errors (an unknown or misplaced option, a refused combination of options, an unknown step name) print without a `More:` link.
 
 - **`No such option: --target`** with a hint that it must precede the subcommand: you wrote the option after the subcommand. Move it before: `ddev sync --target=production doctor`.
 - **`--features and --no-features cannot be used together`**, **`--features named no features`**: use one of the two. An empty `--features=` is often an unset shell variable.
@@ -214,9 +214,9 @@ Other preflight messages:
 
 **What you see:** `the dump is incomplete (N bytes, no completion marker) - the connection probably dropped. Nothing was imported; run the sync again.`
 
-**Why:** the dump ended without the marker `mysqldump` writes last, so the connection broke or the remote command was cut off.
+**Why:** the dump ended without the marker `mysqldump` writes last, so the connection broke or the remote command was cut off. The import checks the same thing and reports `<dump> is incomplete; delete it and run the sync again` when a leftover or partial `dump.sql` is found.
 
-**Fix:** run the sync again. If it repeats, check the remote's connection limits, see [Connection closed by the remote host](#connection-closed-by-the-remote-host).
+**Fix:** delete `.ddev/.downloads/dump.sql` if the import reports it, then run the sync again. If it repeats, check the remote's connection limits, see [Connection closed by the remote host](#connection-closed-by-the-remote-host).
 
 Other database messages:
 
@@ -334,9 +334,9 @@ Other Deployer messages:
 
 **What you see:** in the endpoint container's log, `ddev-sync-endpoint: DDEV_SYNC_UID=x: the endpoint runs its sessions as this uid and will not run them as root or under a name.` The container exits.
 
-**Why:** `DDEV_SYNC_UID` or `DDEV_SYNC_GID` is missing, not numeric, or `0`.
+**Why:** an unset or empty `DDEV_SYNC_UID` or `DDEV_SYNC_GID` defaults to `33` and never triggers this error. It appears when a value is set but is not a positive number: a name, a float, or `0`. The same entry covers `could not give sync uid N and gid N`, when the account could not be changed to those ids.
 
-**Fix:** set both to the ids that own the application files the stack mounts. Read the message with `docker logs`.
+**Fix:** set both to the numeric ids that own the application files the stack mounts, or leave them unset to get `33`. Read the message with `docker logs`.
 
 ### No authorized keys
 
@@ -394,4 +394,4 @@ Other add-on messages, all at `ddev start` and all prefixed `ddev-sync:`:
 - **`could not read the group of /var/run/docker.sock - is Docker running?`**: start Docker.
 - **`HOME is not set`**: DDEV's hook ran without a home directory.
 - **`<path> is a directory, which Docker creates when the service starts before this script has run`**: remove that directory (it may need `sudo`) and start again.
-- **`DDEV_SYNC_DOCKER_GID … not set`**: run `ddev restart`, or reinstall the add-on if the file `prepare-sidecar.sh` is missing.
+- **`DDEV_SYNC_DOCKER_GID … not set`** (Docker Compose's own message, without the `ddev-sync:` prefix): run `ddev restart`, or reinstall the add-on if the file `prepare-sidecar.sh` is missing.

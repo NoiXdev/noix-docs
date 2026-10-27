@@ -18,7 +18,7 @@ The local database calls speak MariaDB's client protocol.
 - Connections have been measured against DDEV's MariaDB 10.8, 10.11 and 11.8.
 - A DDEV project that uses MySQL 8.0 as its local database is refused: its accounts use an authentication plugin the sync container's client cannot load.
 - MySQL 5.x connects but is otherwise not covered.
-- PostgreSQL is not supported.
+- PostgreSQL is not covered.
 
 ddev-sync does not check the project's database type up front, so an unsupported project fails at the first local database call.
 

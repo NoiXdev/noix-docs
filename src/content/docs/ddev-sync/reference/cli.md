@@ -56,7 +56,7 @@ The step picker pre-ticks `db`, `files` and `sanitize`; `s3` and `setup` are off
 
 ## Output
 
-Each step shows `..` while running, then `OK`, `FAIL` or `--` for skipped. After a failing step the later ones are skipped. Every error ends with a `More:` link to its entry in [Troubleshooting](/ddev-sync/reference/troubleshooting/).
+Each step shows `..` while running, then `OK`, `FAIL` or `--` for skipped. After a failing step the later ones are skipped. Most errors end with a `More:` link to its entry in [Troubleshooting](/ddev-sync/reference/troubleshooting/).
 
 ## Exit codes
 
