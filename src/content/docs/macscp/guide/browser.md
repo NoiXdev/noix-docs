@@ -32,6 +32,10 @@ Columns can be sorted by clicking their header. The **Type column** shows what e
 - Press **␣** (space) to transfer the selection to the other pane.
 - The file actions sit under a three-dot menu; **⌘⌫** deletes the selection.
 
+## When a folder cannot be opened
+
+The message above the pane is one sentence in the language macSCP is running in — for example that the folder listing the server sent could not be read, or that the connection starts at the bucket list and the path has to name a bucket. In v1.5.0 the same failures were shown as a category and a sentence after it, in English; the category is gone and the sentence says what happened.
+
 ## Info and permissions
 
 **⌘I** opens the info sheet for the selection, with sizes, dates, and — where the protocol supports it — a permissions editor. On S3, the editor follows what the store's capability actually allows and says so where there is none.

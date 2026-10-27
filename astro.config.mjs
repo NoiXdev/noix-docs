@@ -92,6 +92,15 @@ const topics = [
     ],
   },
   {
+    label: 'Portainer GitHub Runner',
+    link: '/portainer-github-runner/getting-started/introduction/',
+    items: [
+      { label: 'getting-started', items: [{ autogenerate: { directory: 'portainer-github-runner/getting-started' } }] },
+      { label: 'guide', items: [{ autogenerate: { directory: 'portainer-github-runner/guide' } }] },
+      { label: 'reference', items: [{ autogenerate: { directory: 'portainer-github-runner/reference' } }] },
+    ],
+  },
+  {
     label: 'NFC Keyboard Emulator',
     link: '/nfc-keyboard-emulator/getting-started/introduction/',
     items: [

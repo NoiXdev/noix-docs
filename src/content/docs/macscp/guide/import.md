@@ -10,7 +10,7 @@ macSCP reads Cyberduck's bookmarks so you do not have to rebuild your collection
 ## How it works
 
 1. **Preview** — a preview lists every Cyberduck bookmark with a checkbox; you pick what comes over.
-2. **New or update** — sessions already imported are **recognised and updated** instead of duplicated, so you can re-run the import after changes in Cyberduck without growing duplicates.
+2. **New or update** — sessions already imported are **recognised and updated** instead of duplicated, so you can re-run the import after changes in Cyberduck without growing duplicates. The group you import into is shown with its full path, for example `Work / Prod`.
 3. **Passwords** — macSCP can copy passwords over from **Cyberduck's own keychain entries** on request. Without that, the imported sessions simply have no password yet.
 
 ## What is supported

@@ -100,11 +100,14 @@ import { Card, CardGrid } from '@astrojs/starlight/components';
     [User Guide](/printy/guide/watched-folders/) ·
     [Reference](/printy/reference/platform-differences/)
   </Card>
-  <Card title="ddev-sync" icon="random">
-    Pulls a project's production database and files into a local DDEV
-    environment, sanitizes the data on the way, and runs the framework's own
-    setup commands.
+  <Card title="ddev-sync" icon="seti:db">
+    Pulls a project's production database, files and setup commands into a
+    local DDEV environment — and anonymises the data on the way in. Profiles
+    for TYPO3, Laravel, Symfony, Drupal, Shopware and WordPress; production in
+    Docker syncs through an endpoint that needs no Docker rights on the host.
 
-    [Getting Started](/ddev-sync/getting-started/introduction/)
+    [Getting Started](/ddev-sync/getting-started/introduction/) ·
+    [User Guide](/ddev-sync/guide/syncing/) ·
+    [Reference](/ddev-sync/reference/configuration/)
   </Card>
 </CardGrid>
