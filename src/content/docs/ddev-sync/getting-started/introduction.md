@@ -12,7 +12,7 @@ One command replaces the sequence every developer otherwise repeats by hand: dum
 Which commands those are depends on the project type. ddev-sync ships a **profile** for each of TYPO3, Laravel, Symfony, WordPress, Drupal and Shopware, so it knows that TYPO3 wants `vendor/bin/typo3 cache:flush` where Laravel wants `php artisan optimize:clear`. Projects of any other DDEV type fall back to a `generic` profile. It syncs the database only, with credentials you enter yourself. No file paths are synced and no sanitize rule runs until you configure them, so production data arrives unanonymised. Configuring your own rules is covered in a guide that is still to come.
 
 :::caution
-`db.import` **drops and recreates** the local database, and the sanitize step rewrites user tables in place. Both are the point of the tool and neither can be undone locally. [Your first sync](/ddev-sync/getting-started/first-sync/) shows how to check a setup with `doctor` and `--dry-run` before anything moves.
+`db.import` **drops and recreates** the local database, and the sanitize step rewrites user tables in place. Both are the point of the tool and neither can be undone locally, so take a DDEV snapshot (`ddev snapshot`) first if the local data matters. [Your first sync](/ddev-sync/getting-started/first-sync/) shows how to check a setup with `doctor` and `--dry-run` before anything moves.
 :::
 
 ## The remote is only ever read
@@ -53,3 +53,5 @@ Both images have versioned tags only and no `latest`. The add-on names the engin
 1. [Installation](/ddev-sync/getting-started/installation/): add the add-on to a project.
 2. [Your first sync](/ddev-sync/getting-started/first-sync/): create a target, check it, run it.
 3. [Updating](/ddev-sync/getting-started/updating/): move to a newer version.
+
+When you need an exact key, option or error, the reference has it: [configuration](/ddev-sync/reference/configuration/), [command line](/ddev-sync/reference/cli/), [troubleshooting](/ddev-sync/reference/troubleshooting/) and [security](/ddev-sync/reference/security/).

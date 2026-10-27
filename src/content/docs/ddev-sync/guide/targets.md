@@ -139,3 +139,4 @@ The remembered host keys are in `.ddev/ddev-sync/home/.ssh/known_hosts`. The fol
 
 - [Deployer](/ddev-sync/guide/deployer/): read the connection from `deploy.php`.
 - [Syncing](/ddev-sync/guide/syncing/): choose what a run does.
+- [Configuration](/ddev-sync/reference/configuration/): every key and its default.

@@ -111,7 +111,7 @@ The optional `typo3-processedfiles` feature adds a rule `clear-processed-files`.
 
 ## generic
 
-The fallback for any DDEV type without a profile. It syncs **the database only**. It needs explicit credentials. It declares no file paths, so no files are synced, it has no sanitize rules, so **production data arrives unanonymised**, and it runs no setup commands. Add your own `files.paths`, `sanitize.rules` and `setup.commands`; those are covered in the configuration reference, which is still to come.
+The fallback for any DDEV type without a profile. It syncs **the database only**. It needs explicit credentials. It declares no file paths, so no files are synced, it has no sanitize rules, so **production data arrives unanonymised**, and it runs no setup commands. Add your own `files.paths`, `sanitize.rules` and `setup.commands`; those keys are listed in the [configuration reference](/ddev-sync/reference/configuration/).
 
 ## What is verified
 

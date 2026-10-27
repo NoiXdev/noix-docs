@@ -9,7 +9,7 @@
     "start": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check",
+    "check": "node scripts/check-ddev-sync-anchors.mjs && astro check",
     "astro": "astro"
   },
   "dependencies": {

@@ -120,4 +120,6 @@ A run without the `sanitize` step ends with `! data from production is on your m
 
 ## Next
 
+Every option is listed in the [command line reference](/ddev-sync/reference/cli/), and every error is explained in [troubleshooting](/ddev-sync/reference/troubleshooting/).
+
 [Frameworks](/ddev-sync/guide/frameworks/) lists what each profile does and how far it has been verified.

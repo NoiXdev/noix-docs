@@ -18,7 +18,7 @@ What the design removes is the privilege that was needed to sync from a Docker h
 - There is one account, `sync`, for every developer. The only record of who synced is the key fingerprint in the endpoint's SSH log. Revoking a key still works per developer.
 - Rate limiting is off on purpose. Every developer arrives from the same Docker host, so per-address penalties would let one stale key lock out the whole team. Keys and a loopback-only port protect the endpoint.
 
-The repository's [security policy](https://github.com/NoiXdev/ddev-sync/blob/main/SECURITY.md) records this as an accepted exposure.
+The [security page](/ddev-sync/reference/security/) records this as an accepted exposure.
 :::
 
 ## How it works
