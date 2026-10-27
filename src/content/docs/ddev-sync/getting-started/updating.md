@@ -14,7 +14,7 @@ ddev add-on get NoiXdev/ddev-sync --version vX
 ddev restart
 ```
 
-Replace `vX` with the release you want; releases are listed on [GitHub](https://github.com/NoiXdev/ddev-sync/releases). Leave out `--version` to take the latest one.
+Replace `vX` with the release you want; releases are listed on [GitHub](https://github.com/NoiXdev/ddev-sync/releases). While ddev-sync is in release candidates, always give an explicit version, for example `ddev add-on get NoiXdev/ddev-sync --version v0.1.0-rc.4`. Once a final release exists, leaving out `--version` takes the latest one.
 
 The update replaces the files the add-on owns, the ones marked `#ddev-generated`. Your `.ddev/ddev-sync.yaml` and `.ddev/ddev-sync/local.yaml` are not touched. See [Installation](/ddev-sync/getting-started/installation/) for the full ownership table.
 
@@ -48,7 +48,7 @@ printf 'DDEV_SYNC_IMAGE=ddev-sync\nDDEV_SYNC_VERSION=dev\n' >> .ddev/.env.local
 The order matters. A pre-start hook runs on every project start and reads the image. Build the image and write `.ddev/.env.local` **before** the first `ddev restart`. Get it wrong and the whole project refuses to start, not just the sync container.
 :::
 
-To return to a published release, delete those two lines from `.ddev/.env.local` and run `ddev add-on get NoiXdev/ddev-sync` again.
+To return to a published release, delete those two lines from `.ddev/.env.local` and run `ddev add-on get NoiXdev/ddev-sync --version <release>` again.
 
 ## Next
 

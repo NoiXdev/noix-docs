@@ -68,7 +68,7 @@ ddev sync --dry-run
 
 This prints the plan and runs nothing: every step, where it runs, the exact command, and which layer, a profile or a built-in default, contributed it. It is the same plan the real run executes, so what you read is what would happen.
 
-Add `-v` to see more detail for each step. One caveat: if the target is read from Deployer, even a dry run asks Deployer where it deploys, which evaluates your `deploy.php`.
+Add `-v` to show each step's plan detail. One caveat: if the target is read from Deployer, even a dry run asks Deployer where it deploys, which evaluates your `deploy.php`.
 
 ## 4. Run the first sync
 
