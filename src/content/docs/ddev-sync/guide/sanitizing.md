@@ -11,7 +11,7 @@ It is the `sanitize` step of a run (see [Syncing](/ddev-sync/guide/syncing/#step
 
 ## Rules
 
-Sanitizing is a list of **rules**, run in order. Each profile ships its own, so a Laravel project gets rules for the `users` table and a TYPO3 project gets rules for its backend and frontend users. [Frameworks](/ddev-sync/guide/frameworks/) lists them per project type. `ddev sync --dry-run` prints the merged list, with the file each rule came from.
+Sanitizing is a list of **rules**, run in order. Each profile ships its own, so a Laravel project gets rules for the `users` table and a TYPO3 project gets rules for its backend and frontend users. [Frameworks](/ddev-sync/guide/frameworks/) lists them per project type. `ddev sync --dry-run` shows a single `sanitize` row with the number of rules that will run and their names.
 
 A rule is one of two things:
 
@@ -89,7 +89,7 @@ sanitize:
         comment: text
 ```
 
-`columns` maps each column to a kind. The rule is checked before the dump is downloaded: an unknown kind, an unknown setting or a column that the table lacks stops the sync early.
+`columns` maps each column to a kind. The rule is checked before the dump is downloaded: an unknown kind or an unknown setting is refused at once, and a column the table lacks is found by a check against the production database, which only covers tables that exist. A missing table is a separate check (see `requires_table`).
 
 ### Kinds
 
@@ -204,14 +204,14 @@ Empty and `NULL` still stay as they are. Masked values are still stable per row.
 A switch is a standing line of configuration that is easy to forget about months later. So when `disable_sanitize` or `disable_sanitize_all` is set and the run includes the `sanitize` step, the run says so, and names both the setting and the file it was set in. For example:
 
 ```text
-! sanitize.disable_sanitize is set in <file>: personal-data rules did not run, protective rules still did
+!  sanitize.disable_sanitize is set in .ddev/ddev-sync/local.yaml: personal-data rules did not run, protective rules still did
 ```
 
-For `disable_sanitize_all` it says that no rule ran, protective ones such as password resets and clearing the mail configuration included. A run without the `sanitize` step has the separate warning described under [Syncing](/ddev-sync/guide/syncing/#the-warning-after-a-run).
+The file is `~/.ddev/ddev-sync/config.yaml`, `.ddev/ddev-sync.yaml` or `.ddev/ddev-sync/local.yaml`. For `disable_sanitize_all` the line ends with `: no sanitize rule ran, protective ones (password resets, mail-config clearing) included`. A run without the `sanitize` step has the separate warning described under [Syncing](/ddev-sync/guide/syncing/#the-warning-after-a-run).
 
 ## A dry run shows it first
 
-`ddev sync --dry-run` prints the sanitize entry with the rules that will run, and says which were skipped by a switch, for example `(personal-data rules skipped: disable_sanitize)`. It also checks the switches' values, so a malformed one is found without importing anything.
+`ddev sync --dry-run` prints the same warning line before the plan when the sanitize step is selected. The plan's `sanitize` row lists the rules that will run, and says which were skipped by a switch, for example `(personal-data rules skipped: disable_sanitize)`. It also checks the switches' values, so a malformed one is found without importing anything.
 
 ## The local admin
 
@@ -229,7 +229,7 @@ Sanitize rules keep production data from living on a laptop, but they are only a
 
 - **Rules are declared per project type**, and a rule that was never run against a real installation can silently do nothing: a `requires_table` that names a table which does not exist, or a command that was never a command. [`profiles/VERIFIED.md`](https://github.com/NoiXdev/ddev-sync/blob/main/profiles/VERIFIED.md) records, per profile variant and per rule, what has been exercised against a real installation and what has not. **Read it before you trust a profile with a production database.** A profile whose rules are listed as unverified is not a security guarantee. [Frameworks](/ddev-sync/guide/frameworks/#what-is-verified) summarises it.
 - **Rules only touch what they name.** A column that no rule lists is copied unchanged. Free text, custom tables, logs and any plugin's own data are yours to cover with rules of your own. The `generic` profile has no rules at all.
-- **Rules act on the database.** They do not look at the files a sync copies.
+- **Rules act on the database.** They act on the database, or run a command in the web container (`flush_cache`, `create_admin`). They never read the files a sync copies.
 - **The switches trade protection for convenience**, on purpose, and `disable_sanitize_all` removes all of it.
 - **Fake values are not encryption.** They replace data rather than scramble it, and they are derived from the row's key, so they are stable by design.
 

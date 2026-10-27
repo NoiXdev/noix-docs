@@ -215,6 +215,10 @@ docker compose -f docker-compose.ddev-sync.yml up -d
 
 The endpoint must come up after the stack has created its network and volume, since both have to exist. The target is the same as in example 1.
 
+:::caution
+`docker compose -f docker-compose.ddev-sync.yml down -v` deletes this project's host-key volume. The next start generates a new host key, and every developer then sees a changed host key. Use `down` without `-v`.
+:::
+
 ### 3. Behind a reverse proxy
 
 A reverse proxy routes HTTP by host name. The endpoint is SSH, which the proxy never routes, so the proxy plays no part in reaching it. What matters is that the endpoint stays off the proxy:
