@@ -1,6 +1,6 @@
 ---
 title: NoiX Documentation
-description: Centralized documentation for NoiX products — Inventorix, Marketix, macSCP, S3Manager, NFC Keyboard Emulator, dotfix, and Printy.
+description: Centralized documentation for NoiX products — Inventorix, Marketix, macSCP, S3Manager, NFC Keyboard Emulator, dotfix, Printy, and ddev-sync.
 template: splash
 hero:
   tagline: Documentation for every NoiX product, in one place.
@@ -31,6 +31,10 @@ hero:
       variant: minimal
     - text: Printy
       link: /printy/getting-started/introduction/
+      icon: right-arrow
+      variant: minimal
+    - text: ddev-sync
+      link: /ddev-sync/getting-started/introduction/
       icon: right-arrow
       variant: minimal
 ---
@@ -95,5 +99,12 @@ import { Card, CardGrid } from '@astrojs/starlight/components';
     [Getting Started](/printy/getting-started/introduction/) ·
     [User Guide](/printy/guide/watched-folders/) ·
     [Reference](/printy/reference/platform-differences/)
+  </Card>
+  <Card title="ddev-sync" icon="random">
+    Pulls a project's production database and files into a local DDEV
+    environment, sanitizes the data on the way, and runs the framework's own
+    setup commands.
+
+    [Getting Started](/ddev-sync/getting-started/introduction/)
   </Card>
 </CardGrid>

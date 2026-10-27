@@ -1,0 +1,55 @@
+---
+title: Introduction
+description: What ddev-sync is, the steps a sync runs through, and the two Docker images behind it.
+sidebar:
+  order: 1
+---
+
+ddev-sync pulls a project's production database, files and setup commands into a local DDEV environment, and leaves the production data behind while doing it. It is a DDEV add-on, and you drive it with `ddev sync`.
+
+One command replaces the sequence every developer otherwise repeats by hand: dump the remote database over SSH, import it, rsync the uploads, point the local environment file at the local database, anonymise what came across, and run the framework's own post-import commands.
+
+Which commands those are depends on the project type. ddev-sync ships a **profile** for each of TYPO3, Laravel, Symfony, WordPress, Drupal and Shopware, so it knows that TYPO3 wants `vendor/bin/typo3 cache:flush` where Laravel wants `php artisan optimize:clear`. Projects of any other DDEV type fall back to a `generic` profile that syncs the database and files and leaves the framework-specific work alone.
+
+:::caution
+`db.import` **drops and recreates** the local database, and the sanitize step rewrites user tables in place. Both are the point of the tool and neither can be undone locally. [Your first sync](/ddev-sync/getting-started/first-sync/) shows how to check a setup with `doctor` and `--dry-run` before anything moves.
+:::
+
+## The remote is only ever read
+
+ddev-sync never writes to the production host. It runs `mysqldump` and reads files with rsync; it pushes nothing, ever. All the writing happens in your local DDEV project.
+
+## What a run does
+
+A sync is an ordered list of steps. You can run all of them or pick groups:
+
+| Step | What happens |
+|---|---|
+| `preflight` | Checks that the remote is reachable and the credentials work. Always runs. |
+| `db` | Streams a `mysqldump` over SSH, drops and recreates the local database, imports the dump. |
+| `env` | Rewrites the local environment file so the project talks to the local database. Part of the `db` group. |
+| `files` | Runs rsync for the paths the profile declares: uploads, `fileadmin`, `storage/app/public`. |
+| `s3` | Copies between two S3 endpoints, for projects that keep media in a bucket. |
+| `sanitize` | Truncates sessions and queues, anonymises user tables, resets passwords and creates a local admin. |
+| `setup` | Runs the framework's own commands: `composer install`, migrations, cache rebuilds. |
+
+The order is fixed: preflight, db, env, files, s3, sanitize, setup. `--steps` limits a run to some of the groups `db`, `files`, `s3`, `sanitize` and `setup`.
+
+:::note
+Sanitize is what keeps production data from living on a laptop. If a run finishes without it, ddev-sync prints a warning saying so. Do not ignore it.
+:::
+
+## Two Docker images
+
+ddev-sync runs in Docker beside your project, so there is nothing to install on your machine besides the add-on.
+
+- **`noixdev/ddev-sync`** is the engine. The add-on starts it as a `sync` service next to your web and database containers, and `ddev sync` runs inside it. It carries SSH, rsync, the MariaDB client and rclone.
+- **`noixdev/ddev-sync-endpoint`** is the far side of the optional Docker provider, for production hosts that run in Docker themselves. You only need it if your target is set up that way.
+
+Both images have versioned tags only and no `latest`. The add-on names the engine version it was released with, so you never choose a tag by hand unless you are [building a local image](/ddev-sync/getting-started/updating/).
+
+## Where to go next
+
+1. [Installation](/ddev-sync/getting-started/installation/): add the add-on to a project.
+2. [Your first sync](/ddev-sync/getting-started/first-sync/): create a target, check it, run it.
+3. [Updating](/ddev-sync/getting-started/updating/): move to a newer version.

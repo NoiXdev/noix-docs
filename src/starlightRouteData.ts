@@ -15,6 +15,7 @@ const PRODUCTS: Record<string, string> = {
   'nfc-keyboard-emulator': 'NFC Keyboard Emulator',
   dotfix: 'dotfix',
   printy: 'Printy',
+  'ddev-sync': 'ddev-sync',
 };
 
 const SITE_TITLE = 'NoiX Docs';
