@@ -115,7 +115,7 @@ A run without the `sanitize` step ends with `! data from production is on your m
 |---|---|
 | `0` | Success. For `doctor`: every row passed. |
 | `1` | A failed step, a failed `doctor` row, or any error ddev-sync reports. |
-| `2` | The command line was wrong: an unknown option, or one placed after the subcommand. |
+| `2` | The command line was wrong: a usage error, such as an unknown option, one placed after the subcommand, or a refused combination of options. |
 | `130` | Interrupted with Ctrl-C. |
 
 ## Next

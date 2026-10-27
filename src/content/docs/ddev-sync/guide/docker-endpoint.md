@@ -1,0 +1,417 @@
+---
+title: Docker endpoint
+description: Sync from a production stack that runs in Docker with plain SSH to its host, by adding a small sync endpoint to the stack. Includes four complete compose examples.
+sidebar:
+  order: 4
+---
+
+When production runs in Docker, a developer usually has an SSH login on the Docker host and nothing else: no rights on the Docker daemon, and no way to reach the database that lives on the stack's private network. The **sync endpoint** is a small container that whoever deploys the stack adds to it. It runs an SSH server, carries the tools a sync needs on the far side (`rsync` and a MariaDB client), and reads the stack's own `.env` for the database credentials. A developer then syncs through ordinary SSH to the Docker host and never needs Docker rights.
+
+The image is `noixdev/ddev-sync-endpoint`. It has versioned tags only and no `latest`: pin the tag, for example `noixdev/ddev-sync-endpoint:0.1.0-rc.4`, so a redeploy cannot change what listens in your stack.
+
+:::caution[Read this before you deploy one]
+Whoever holds a key in the endpoint's `authorized_keys` gets a shell **beside production**, on the stack's network, with a MariaDB client and the database credentials. "May sync" therefore means "may change the production database", not only "may read it". The read-only mounts stop the *files* being written, and nothing more. The limit is the list of keys, not the container.
+
+What the design removes is the privilege that was needed to sync from a Docker host at all: no Docker socket, no `docker` group, no root on the host. That privilege is spent once, at deploy time, by whoever already has it. Three more facts follow from the design:
+
+- The container runs as root inside itself, because an SSH server can only serve a uid that has an account entry. It has no Docker socket and no added capabilities, its payload mounts are read-only, and its port is published on the host's loopback address only. Drop capabilities in your own compose file if your environment expects it.
+- There is one account, `sync`, for every developer. The only record of who synced is the key fingerprint in the endpoint's SSH log. Revoking a key still works per developer.
+- Rate limiting is off on purpose. Every developer arrives from the same Docker host, so per-address penalties would let one stale key lock out the whole team. Keys and a loopback-only port protect the endpoint.
+
+The repository's [security policy](https://github.com/NoiXdev/ddev-sync/blob/main/SECURITY.md) records this as an accepted exposure.
+:::
+
+## How it works
+
+The endpoint publishes SSH on a port of the Docker host's own loopback address, `127.0.0.1`. ddev-sync reaches it with a jump through the host: it connects to your Docker host with the `host` and `user` you already use, and from there to `127.0.0.1:<sync_port>`, logging in as the endpoint's `sync` account. Nothing is exposed on a public interface, and no new firewall rule is needed.
+
+Everything the endpoint serves is mounted into it, usually under `/data/`. The target's `path` is a path **inside the endpoint**, so it names those mount points, not directories on the host.
+
+## What goes into the endpoint
+
+### Environment variables
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `DDEV_SYNC_UID` | `33` | The numeric user id the session runs as. Set it to the id that owns the files you mount, normally the application's. A name, an empty value or `0` stops the endpoint. |
+| `DDEV_SYNC_GID` | `33` | The same for the group id. |
+| `DDEV_SYNC_AUTHORIZED_KEYS` | | The public keys that may log in, one per line. |
+
+Use `DDEV_SYNC_UID` and `DDEV_SYNC_GID`, not compose's `user:`. An SSH server cannot serve a uid that has no account entry, so a `user:` the image was not built for exits at once. These two variables are written into the account at start, which works for any id. If the ids do not match the files, the sync fails halfway through an rsync, and `ddev sync doctor` says so.
+
+Keys can come from the variable, from a mounted file, or from both, in which case the endpoint reads their union. With neither it **refuses to start**, and it also refuses lines that are not valid public keys (for instance a key pasted with Windows line endings). There is no mode in which it accepts anyone: it takes keys only, and no passwords.
+
+### Mounts
+
+| Mount point in the endpoint | What | Notes |
+|---|---|---|
+| `/data/…` | What the sync pulls, such as `app_storage:/data/storage:ro` | Mount **read-only** (`:ro`). A sync only ever reads production. |
+| `/data/.env` | The stack's environment file, `./.env:/data/.env:ro` | The endpoint reads the database credentials from here. They resolve on the stack's network, so a host such as `db` works. |
+| `/etc/ddev-sync/authorized_keys` | Optional file with public keys | Alternative or addition to `DDEV_SYNC_AUTHORIZED_KEYS`. |
+| `/etc/ssh/keys` | A named volume for the host key | **Must persist.** See below. |
+
+:::danger
+Keep `/etc/ssh/keys` on a volume. The endpoint creates its host key on first start and reuses it afterwards. ddev-sync trusts a host key the first time it sees it and refuses a *changed* one. Without the volume, the first redeploy changes the key and every developer is refused at once, with a message that reads like an attack. The endpoint's log says whether it generated a key or reused the one from the volume.
+:::
+
+### Port
+
+Publish the SSH port on the loopback address only, and keep the `127.0.0.1:` prefix:
+
+```yaml
+ports:
+  - "127.0.0.1:2222:22"
+```
+
+The number on the left is what your target calls `sync_port`.
+
+## The target
+
+On the developer's side, the target says that production is a Docker stack and where its endpoint listens:
+
+```yaml
+targets:
+  production:
+    provider: docker
+    host: prod.example.com     # the Docker host, as you connect to it today
+    user: deploy               # your login on the Docker host
+    sync_port: 2222            # the port the stack publishes
+    path: /data/               # the path inside the endpoint
+    stage: production
+```
+
+`host` and `user` belong in your global file, as for any target (see [Targets](/ddev-sync/guide/targets/#where-things-belong)); `path`, `sync_port` and `stage` are what the team shares. ddev-sync supplies the endpoint's own account, `sync`, and the loopback address itself.
+
+A Docker target has these restrictions:
+
+- **No Deployer.** `layout: deployer` and a `deployer:` block are refused, because the endpoint has no `releases/current` structure to resolve. See [Deployer](/ddev-sync/guide/deployer/).
+- **No `jump_host`.** The connection already goes through the Docker host.
+- **No `wp_cli` credentials.** `database.remote_credentials: wp_cli` is refused, so WordPress is not supported with this provider: its credentials and table prefix come from WP-CLI, which needs a PHP the endpoint deliberately does not carry. See [Frameworks](/ddev-sync/guide/frameworks/#wordpress).
+- **`sync_port` goes with `provider: docker`.** It is required there, and refused without it.
+
+### A self-signed database certificate
+
+The endpoint's MariaDB client, from version 11.4 on, checks the database server's TLS certificate. Against MariaDB that works. Against a MySQL server with its own self-signed certificate it refuses with "self-signed certificate in certificate chain". If you see that, give up the check for this connection, on purpose:
+
+```yaml
+database:
+  verify_server_cert: false
+```
+
+Leave it out when your database does not need it.
+
+## Four compose examples
+
+All four use the image `noixdev/ddev-sync-endpoint:0.1.0-rc.4` and the names `app`, `storage` and `example.com`. Replace them with yours. In each, the application stores what the sync pulls in a volume called `storage`, and keeps its settings in the `.env` beside the compose file. The stack's `.env` must hold the database credentials the application uses, and be readable by the uid you set. The application's own variables are left out to keep the examples short.
+
+### 1. In the stack
+
+The most common setup: the endpoint is one more service of the production `docker-compose.yml`, switched off unless you ask for it with a compose profile. It shares the stack's network, so `db` resolves, and it mounts the application's `storage` volume.
+
+```yaml
+services:
+  app:
+    image: registry.example.com/example/app:1.4.0
+    restart: unless-stopped
+    volumes:
+      - storage:/var/www/html/storage
+
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: app
+      MARIADB_USER: app
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - dbdata:/var/lib/mysql
+
+  # The sync endpoint. Off unless the `sync` profile is enabled.
+  ddev-sync:
+    image: noixdev/ddev-sync-endpoint:0.1.0-rc.4
+    profiles: ["sync"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${DDEV_SYNC_PORT:-2222}:22"
+    environment:
+      # The uid and gid that own the storage volume's files.
+      DDEV_SYNC_UID: "33"
+      DDEV_SYNC_GID: "33"
+    volumes:
+      - storage:/data/storage:ro
+      - ${DDEV_SYNC_ENV_FILE:-./ddev-sync/.env}:/data/.env:ro
+      - ${DDEV_SYNC_KEYS_FILE:-./ddev-sync/authorized_keys}:/etc/ddev-sync/authorized_keys:ro
+      - ddev_sync_hostkeys:/etc/ssh/keys
+
+volumes:
+  storage:
+  dbdata:
+  ddev_sync_hostkeys:
+```
+
+Next to the compose file, create `ddev-sync/.env` with the database lines of the stack's environment (it must be readable by `DDEV_SYNC_UID`) and `ddev-sync/authorized_keys` with one public key per line. The paths come from `DDEV_SYNC_ENV_FILE` and `DDEV_SYNC_KEYS_FILE`, so a deployment tool can point them elsewhere. Start only the endpoint with:
+
+```sh
+COMPOSE_PROFILES=sync docker compose up -d ddev-sync
+```
+
+**Target**
+
+```yaml
+targets:
+  production:
+    provider: docker
+    host: example.com
+    user: deploy
+    sync_port: 2222
+    path: /data/
+    stage: production
+```
+
+With a Laravel project, `files.paths` in the profile pulls `storage/app/public/`, which this mount layout places at `/data/storage/app/public/`.
+
+### 2. A separate project
+
+When you would rather not touch the production stack's file, put the endpoint in a compose file of its own, beside it. It reaches the stack's volumes and network by their full names. Compose prefixes names with the project name, which is the directory name unless you set another, so a stack in `/srv/app` has a network `app_default` and a volume `app_storage`. Check with `docker volume ls` and `docker network ls`.
+
+```yaml
+# docker-compose.ddev-sync.yml
+name: app-sync
+
+services:
+  ddev-sync:
+    image: noixdev/ddev-sync-endpoint:0.1.0-rc.4
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:2222:22"
+    networks:
+      - stack
+    environment:
+      DDEV_SYNC_UID: "33"
+      DDEV_SYNC_GID: "33"
+    volumes:
+      - app_storage:/data/storage:ro
+      - ./.env:/data/.env:ro
+      - ./authorized_keys:/etc/ddev-sync/authorized_keys:ro
+      - hostkeys:/etc/ssh/keys
+
+networks:
+  stack:
+    external: true
+    name: app_default
+
+volumes:
+  app_storage:
+    external: true
+  hostkeys:
+```
+
+The stack's network is declared `external`, so `db` resolves exactly as it does for the application, and the stack's volume is `external` too, so the endpoint reads the same files the application writes. The host-key volume is new and belongs to this project. Start it separately from the stack:
+
+```sh
+docker compose -f docker-compose.ddev-sync.yml up -d
+```
+
+The endpoint must come up after the stack has created its network and volume, since both have to exist. The target is the same as in example 1.
+
+### 3. Behind a reverse proxy
+
+A reverse proxy routes HTTP by host name. The endpoint is SSH, which the proxy never routes, so the proxy plays no part in reaching it. What matters is that the endpoint stays off the proxy:
+
+- Under **Traefik**, label the endpoint with `traefik.enable=false`, and keep it off the proxy's network. If Traefik is configured to expose containers by default, the label is what keeps it out.
+- With a **proxy on the host** (nginx, Caddy, Apache), nothing changes: the proxy forwards the web ports and ignores the loopback SSH port.
+
+In both cases the port stays published on `127.0.0.1` only. Developers reach it through SSH to the Docker host, which is exactly what the target does.
+
+```yaml
+services:
+  app:
+    image: registry.example.com/example/app:1.4.0
+    restart: unless-stopped
+    networks:
+      - default
+      - traefik
+    volumes:
+      - storage:/var/www/html/storage
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: traefik
+      traefik.http.routers.app.rule: Host(`example.com`)
+      traefik.http.routers.app.entrypoints: websecure
+      traefik.http.routers.app.tls: "true"
+      traefik.http.services.app.loadbalancer.server.port: "8080"
+
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: app
+      MARIADB_USER: app
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - dbdata:/var/lib/mysql
+
+  ddev-sync:
+    image: noixdev/ddev-sync-endpoint:0.1.0-rc.4
+    profiles: ["sync"]
+    restart: unless-stopped
+    # SSH is not HTTP: the proxy must not see this container at all.
+    labels:
+      traefik.enable: "false"
+    ports:
+      - "127.0.0.1:${DDEV_SYNC_PORT:-2222}:22"
+    # Only the stack's own network, where `db` lives. Not `traefik`.
+    networks:
+      - default
+    environment:
+      DDEV_SYNC_UID: "33"
+      DDEV_SYNC_GID: "33"
+    volumes:
+      - storage:/data/storage:ro
+      - ${DDEV_SYNC_ENV_FILE:-./ddev-sync/.env}:/data/.env:ro
+      - ${DDEV_SYNC_KEYS_FILE:-./ddev-sync/authorized_keys}:/etc/ddev-sync/authorized_keys:ro
+      - ddev_sync_hostkeys:/etc/ssh/keys
+
+networks:
+  traefik:
+    external: true
+
+volumes:
+  storage:
+  dbdata:
+  ddev_sync_hostkeys:
+```
+
+**Target**
+
+```yaml
+targets:
+  production:
+    provider: docker
+    host: example.com
+    user: deploy
+    sync_port: 2222
+    path: /data/
+    stage: production
+```
+
+Note that `host` is the machine you SSH to. It may be the same name that the proxy serves the website on, but the sync does not go through the website.
+
+### 4. Several projects on one host
+
+Two stacks on the same Docker host each get their own endpoint, on their own loopback port. Each endpoint has its own keys, its own host-key volume and its own view of its own stack, so a key for one stack opens nothing in the other: the stack is the authorisation boundary.
+
+```yaml
+# /srv/shop/docker-compose.yml  (ports 2222)
+services:
+  app:
+    image: registry.example.com/example/shop:2.0.0
+    restart: unless-stopped
+    volumes:
+      - storage:/var/www/html/storage
+
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: shop
+      MARIADB_USER: shop
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - dbdata:/var/lib/mysql
+
+  ddev-sync:
+    image: noixdev/ddev-sync-endpoint:0.1.0-rc.4
+    profiles: ["sync"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:2222:22"
+    environment:
+      DDEV_SYNC_UID: "33"
+      DDEV_SYNC_GID: "33"
+    volumes:
+      - storage:/data/storage:ro
+      - ./ddev-sync/.env:/data/.env:ro
+      - ./ddev-sync/authorized_keys:/etc/ddev-sync/authorized_keys:ro
+      - ddev_sync_hostkeys:/etc/ssh/keys
+
+volumes:
+  storage:
+  dbdata:
+  ddev_sync_hostkeys:
+```
+
+```yaml
+# /srv/blog/docker-compose.yml  (ports 2223)
+services:
+  app:
+    image: registry.example.com/example/blog:5.2.0
+    restart: unless-stopped
+    volumes:
+      - storage:/var/www/html/storage
+
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: blog
+      MARIADB_USER: blog
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - dbdata:/var/lib/mysql
+
+  ddev-sync:
+    image: noixdev/ddev-sync-endpoint:0.1.0-rc.4
+    profiles: ["sync"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:2223:22"
+    environment:
+      DDEV_SYNC_UID: "33"
+      DDEV_SYNC_GID: "33"
+    volumes:
+      - storage:/data/storage:ro
+      - ./ddev-sync/.env:/data/.env:ro
+      - ./ddev-sync/authorized_keys:/etc/ddev-sync/authorized_keys:ro
+      - ddev_sync_hostkeys:/etc/ssh/keys
+
+volumes:
+  storage:
+  dbdata:
+  ddev_sync_hostkeys:
+```
+
+The directories give the two stacks different compose project names, so the `storage`, `dbdata` and `ddev_sync_hostkeys` volumes do not collide although they share names. Only the published ports must differ. The two targets, in the DDEV project of each site (shown together here):
+
+```yaml
+targets:
+  shop:
+    provider: docker
+    host: example.com
+    user: deploy
+    sync_port: 2222
+    path: /data/
+    stage: production
+  blog:
+    provider: docker
+    host: example.com
+    user: deploy
+    sync_port: 2223
+    path: /data/
+    stage: production
+```
+
+Both endpoints answer at `127.0.0.1` of the same Docker host, so ddev-sync gives each one its own name in `known_hosts`, built from the host and the port (`HostKeyAlias`). Two endpoints with two different host keys therefore never look like one host whose key changed.
+
+## Checking it
+
+`ddev sync doctor` checks the connection to the endpoint, reports the path it reads there as "in the endpoint", and tells you when the files cannot be read because the uid is wrong. If it reports a changed host key, the host-key volume was dropped or replaced by a redeploy; see [Targets](/ddev-sync/guide/targets/#where-known-hosts-are-kept) for where the remembered keys live.
+
+## Next
+
+- [Sanitizing](/ddev-sync/guide/sanitizing/): what happens to production data once it is on your machine.
+- [Syncing](/ddev-sync/guide/syncing/): choose what a run does.

@@ -19,7 +19,7 @@ ddev-sync builds its configuration from several files and merges them. Later lay
 4. **Project:** `.ddev/ddev-sync.yaml`, committed with the project.
 5. **Local:** `.ddev/ddev-sync/local.yaml`, this machine and this project only, git-ignored.
 
-Every file you write starts with `version: 1`. Mappings are merged key by key, a scalar in a later layer replaces the earlier one, and lists are extended. `ddev sync --dry-run` shows which layer contributed each step, so you can see the result of a merge instead of working it out.
+Every file you write starts with `version: 1`. Mappings are merged key by key, a scalar in a later layer replaces the earlier one, and lists are extended by default. `ddev sync --dry-run` shows which layer contributed each step, so you can see the result of a merge instead of working it out.
 
 Profiles and features cannot define targets. Targets come only from the three files you own.
 
@@ -39,7 +39,7 @@ S3 keys written to `.ddev/ddev-sync.yaml` are refused, because that file is comm
 
 ## Target keys
 
-Every key is optional in each single layer, which is what lets you split a target across files. The *resolved* target must end up with a host, a path and a stage, plus a user and a port unless it uses `ssh_alias`. Unknown keys are refused.
+Every key is optional in each single layer, which is what lets you split a target across files. The *resolved* target must end up with a host, a path and a stage, plus, for a direct connection, a user (`port` defaults to 22). A target that uses `ssh_alias` takes both from the alias. Unknown keys are refused.
 
 | Key | Default | Meaning |
 |---|---|---|
