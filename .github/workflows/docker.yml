@@ -29,7 +29,11 @@ jobs:
       contents: read
 
     steps:
+      # A schedule runs on the default branch (develop), but the image it must
+      # refresh is the published one, so a scheduled run builds main instead.
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'main' || '' }}
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
@@ -49,11 +53,14 @@ jobs:
         uses: docker/metadata-action@v5
         with:
           images: ${{ vars.HARBOR_REGISTRY }}/${{ vars.HARBOR_PROJECT }}/noix-docs-web
+          # A scheduled run only refreshes the `main` image: the event's ref
+          # and sha are develop's, so the usual tags would mislabel it.
           tags: |
-            type=ref,event=branch
-            type=sha,prefix=,format=short
+            type=ref,event=branch,enable=${{ github.event_name != 'schedule' }}
+            type=sha,prefix=,format=short,enable=${{ github.event_name != 'schedule' }}
             type=semver,pattern={{version}}
-            type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=latest,enable=${{ github.event_name != 'schedule' && github.ref_name == github.event.repository.default_branch }}
+            type=raw,value=main,enable=${{ github.event_name == 'schedule' }}
           labels: |
             org.opencontainers.image.title=noix-docs-web
             org.opencontainers.image.description=NoiX product documentation
