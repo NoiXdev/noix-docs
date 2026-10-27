@@ -52,4 +52,7 @@ To return to a published release, delete those two lines from `.ddev/.env.local`
 
 ## Next
 
-Guides for targets, syncing and sanitizing are being added to this section.
+- [Targets](/ddev-sync/guide/targets/): hosts, layers, SSH and jump hosts.
+- [Deployer](/ddev-sync/guide/deployer/): read the connection from a Deployer setup.
+- [Syncing](/ddev-sync/guide/syncing/): step groups, `--steps`, features and exit codes.
+- [Frameworks](/ddev-sync/guide/frameworks/): what each profile does and how far it is verified.
