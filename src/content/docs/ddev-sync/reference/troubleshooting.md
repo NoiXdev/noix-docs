@@ -80,11 +80,11 @@ Other target messages name the target and the key:
 
 ### Connection closed by the remote host
 
-**What you see:** `<host> closed the connection. The server's protection against repeated logins (for example fail2ban) may have banned this address for a while; waiting usually helps.` followed by ssh's `closed by remote host` or `Connection reset`.
+**What you see:** `<host> closed the connection. Typical causes are the server's limits on logins: sshd's MaxStartups or PerSourcePenalties, or fail2ban banning this address; waiting usually helps.` followed by ssh's `closed by remote host` or `Connection reset`. Under `provider: docker` the message adds that a reset can also mean the endpoint container is not running.
 
-**Why:** a server that accepts the connection and then drops it has most often banned your address for too many recent logins. ddev-sync already shares one connection per run, so a single sync does not trigger it; repeated `doctor` runs, failed attempts and other tools can.
+**Why:** a server that accepts the connection and then drops it is most often limiting recent logins: sshd's `MaxStartups` (too many unauthenticated connections at once), OpenSSH's `PerSourcePenalties` (a temporary block after failed or abandoned logins), or fail2ban banning the address. ddev-sync already reuses one connection per run, so a single sync does not trigger it; repeated `doctor` runs, failed attempts and other tools can. Under `provider: docker` a reset can also come from Docker's port forward when no endpoint is listening behind it.
 
-**Fix:** wait a few minutes and try again. If you keep hitting it, ask the host's operator to exempt your address.
+**Fix:** wait a few minutes and try again. If you keep hitting it, ask the host's operator to exempt your address. Under `provider: docker`, run `docker logs` on the endpoint container on the Docker host: an endpoint that refused to start explains its reason there (see [Endpoint UID or GID](#endpoint-uid-or-gid) and [No authorized keys](#no-authorized-keys)).
 
 ### Jump host refuses to forward
 
@@ -176,6 +176,8 @@ Other preflight messages:
 
 - `the remote dump failed (exit N): … certificate …`
 - `could not list tables on the remote database to verify sanitize rules before the dump: … certificate …`
+- `could not list columns on the remote database to verify sanitize rules before the dump: … certificate …`
+- `the database credentials did not authenticate on <host>: … certificate …`
 
 **Why:** the database client on the remote verifies the server's TLS certificate and a self-signed one fails. This shows with a MariaDB client 11.4 or newer against a MySQL server, which includes the Docker endpoint.
 
