@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://docs.noix.dev/nfc-keyboard-emulator/server-config.v1.schema.json",
+  "title": "NFC Keyboard Emulator server config",
+  "description": "Server connection settings for NFC Keyboard Emulator, imported as a file or through an nfc-keyboard-emulator://configure?config=<base64url(JSON)> link. Every key except format and version is optional: an absent key leaves that setting unchanged, and an explicit empty string clears it. Unknown keys are ignored.",
+  "type": "object",
+  "required": ["format", "version"],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "URL of this schema. Ignored by the app."
+    },
+    "format": {
+      "const": "nfc-keyboard-emulator/server-config"
+    },
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "deviceName": {
+      "type": "string",
+      "description": "Name sent with every message so stations can be told apart. The app trims surrounding whitespace. An absent key leaves the name unchanged; an empty string clears it, which means the OS host name."
+    },
+    "http": {
+      "type": "object",
+      "description": "HTTP push settings.",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Send every scan to the URL."
+        },
+        "url": {
+          "type": "string",
+          "description": "Empty, or a well-formed absolute URL. The scheme must be lowercase http or https and a host is required. The app trims surrounding whitespace before validating. An absent key leaves the setting unchanged; an empty string clears it.",
+          "pattern": "^(https?://([^\\s/\\\\?#@]*@)?(\\[[0-9A-Fa-f:.]+\\]|[^\\s\\x00-\\x20/\\\\?#:@\\[\\]<>^|%]+)(:([0-5]?[0-9]{1,4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5]))?([/?#]\\S*)?)?$"
+        },
+        "token": {
+          "type": "string",
+          "description": "Sent as Authorization: Bearer <token>. The app trims surrounding whitespace. An absent key leaves the token unchanged; an empty string clears it."
+        }
+      },
+      "additionalProperties": true
+    },
+    "ws": {
+      "type": "object",
+      "description": "WebSocket settings, shared by stream and request mode.",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "Empty, or a well-formed absolute URL. The scheme must be lowercase ws or wss and a host is required. The app trims surrounding whitespace before validating. An absent key leaves the setting unchanged; an empty string clears it.",
+          "pattern": "^(wss?://([^\\s/\\\\?#@]*@)?(\\[[0-9A-Fa-f:.]+\\]|[^\\s\\x00-\\x20/\\\\?#:@\\[\\]<>^|%]+)(:([0-5]?[0-9]{1,4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5]))?([/?#]\\S*)?)?$"
+        },
+        "token": {
+          "type": "string",
+          "description": "Sent as Authorization: Bearer <token> on the upgrade request. The app trims surrounding whitespace. An absent key leaves the token unchanged; an empty string clears it."
+        },
+        "stream": {
+          "type": "boolean",
+          "description": "Send every scan over the WebSocket."
+        },
+        "request": {
+          "type": "boolean",
+          "description": "Answer scan requests sent by the server."
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

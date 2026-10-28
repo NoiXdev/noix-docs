@@ -1,21 +1,35 @@
 ---
 title: Security & Privacy
-description: nfc-keyboard-emulator is entirely local — no network access, no telemetry, read-only card access — and how to report vulnerabilities.
+description: nfc-keyboard-emulator keeps scan data local unless you add a server — no telemetry, read-only card access, how tokens are stored — and how to report vulnerabilities.
 sidebar:
   order: 3
 ---
 
 This page covers what data the app accesses, where it stays, and how to report security issues.
 
-## Local-only operation
+## Local by default
 
-nfc-keyboard-emulator has no network access and sends no telemetry. It does not require an account. Everything the app does happens on your machine.
+Scan data stays on your machine unless you send it somewhere. nfc-keyboard-emulator sends no telemetry and does not require an account. A scan is sent to a server only if you enter that server's address in the **Server** view and switch a mode on. Until then, all server modes are off and no scan data leaves the computer.
 
 | Data | What happens to it |
 |---|---|
-| Card UID | Read from the reader; typed into the focused field; recorded in the in-memory scan log. Never sent off-device. |
-| Settings | Stored in a local settings file. Never synced or uploaded. |
+| Card UID | Read from the reader; typed into the focused field; recorded in the in-memory scan log. Sent only to servers you configure, and only for the server modes you switch on. |
+| Settings | Stored in a local settings file. Never synced or uploaded. This includes the server tokens you enter, which are saved in that file. |
 | Scan log | Held in memory while the app is running. Exported to a local CSV file only if you choose **Export CSV**. |
+| Update check | At startup the app asks GitHub whether a newer version exists. This request carries no scan data. |
+
+### Server connections
+
+When you switch on a server mode, scans go to the address you entered, over HTTP or a WebSocket. Keep these points in mind:
+
+- **Tokens are stored in the settings file.** The token for each server is saved in plain text in the app's local settings file. Anyone who can read your user profile can read it. Use a separate token per station and revoke it on the server if a computer is lost.
+- **Export files contain tokens.** The app warns you before it exports your server settings. Treat the file like a password.
+- **Tokens do not appear** in the scan log, the CSV export, notifications or error messages.
+- **Use `https://` and `wss://`.** The token is sent in clear text over `http://` and `ws://`.
+- **Settings arriving from a file or link are never applied silently.** You always see a preview and confirm first.
+- A server that is slow or unreachable never delays typing or the next card read, and failed deliveries are not stored or retried.
+
+See [Server Integration](/nfc-keyboard-emulator/guide/server-integration/) for setup.
 
 ## Read-only card access
 
