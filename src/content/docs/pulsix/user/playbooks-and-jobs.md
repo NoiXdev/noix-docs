@@ -106,6 +106,27 @@ If the worker running a job disappears, Pulsix hands the job to a worker again; 
 log shows each attempt separately. After the configured number of attempts the job
 fails with an explanation instead of being retried forever.
 
+### Cancelling a run
+
+*Cancel* ends Pulsix's side of the run: the job becomes **cancelled**, the live log
+stops, and Pulsix starts nothing further.
+
+It does not reach into the hosts. A command Ansible has already started on a host
+keeps running there until it finishes on its own, and the play itself may carry on
+for a while after the run page already says cancelled — dropping a connection does
+not undo or interrupt work that is under way on the other end.
+
+A cancelled run therefore shows, per host, what Pulsix last saw rather than a final
+account: *no task in flight* (the host was between tasks at that moment, which is
+not the same as having completed the playbook), *interrupted* together with the
+name of the task that was running, or *never started*. The page carries the same
+caution next to the list.
+
+Check the hosts before you re-run — including those listed as having no task in
+flight. Starting the playbook again while the first run is still finishing means two
+runs changing the same host at the same time, which is usually worse than the
+situation you cancelled.
+
 Template variables of type *secret* are stored encrypted and shown only as *set*;
 leaving such a field unchanged when you edit the template keeps the stored value.
 
