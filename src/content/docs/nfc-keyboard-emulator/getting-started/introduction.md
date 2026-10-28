@@ -31,7 +31,7 @@ Scan data stays on your computer by default. The app collects no telemetry and r
 
 ## UI languages
 
-The interface is available in English and German (Deutsch). The app starts in German; switch the language with the **Language** setting in the **Options** view.
+The interface is available in English and German (Deutsch). The app starts in German on first run; switch the language with the **Language** setting in the **Options** view. The app remembers the language you choose.
 
 ## Tech stack
 

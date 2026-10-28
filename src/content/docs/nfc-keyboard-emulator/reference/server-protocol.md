@@ -2,7 +2,7 @@
 title: Server Protocol
 description: Reference for building a server for nfc-keyboard-emulator — scan payload, HTTP push, WebSocket messages, config file, configuration link and JSON Schema.
 sidebar:
-  order: 7
+  order: 6
 ---
 
 This page is for developers who build the server side of the [server integration](/nfc-keyboard-emulator/guide/server-integration/). It describes everything the app sends and accepts. Protocol version: **1**.
@@ -21,7 +21,7 @@ All messages are JSON objects with a `type` field. Rules that apply everywhere:
 
 - **Ignore unknown fields.** New optional fields can be added within version 1 without changing `protocolVersion`.
 - Only successful reads are sent. A card that could not be read produces no message.
-- Every scan carries a `device` name (set per station) and a `scanId` (a new UUID per scan).
+- The device name (set per station) is sent with every `scan`, `scan_response`, `hello` and `test` message. Every scan carries a `scanId` (a new UUID per scan).
 - Failed deliveries are not queued or retried. If your server is down, the scan is lost.
 
 ## Messages from the app
@@ -49,12 +49,12 @@ Sent for every scan by HTTP push and WebSocket stream.
 | `type` | `"scan"`. |
 | `protocolVersion` | `1`. |
 | `scanId` | A new UUID for every scan. |
-| `device` | The device name from the station's settings, or the computer's host name if none is set. |
+| `device` | The device name from the station's settings, or the computer's host name if none is set. Also sent in `hello` and `test`. |
 | `reader` | The name of the reader that saw the card. |
 | `uid` | The card UID in canonical form: uppercase hex, no separators, in the order the reader returned it. It does **not** depend on the user's output format settings, so rely on this field. |
 | `uidFormatted` | The UID as the user's output format renders it (case, separator, byte order, prefix). Not meant for matching; use `uid`. |
 | `uidLength` | Length of the UID in bytes. |
-| `timestamp` | When the scan happened, ISO 8601 in UTC with milliseconds. |
+| `timestamp` | When the scan happened: RFC 3339 in UTC with millisecond precision and a `Z` suffix, as in `2026-10-28T13:45:21.123Z`. |
 
 ### hello
 
@@ -133,7 +133,7 @@ Asks for the next scan.
 | Field | Description |
 |---|---|
 | `requestId` | Required string. Echoed in `scan_response` and `scan_request_ended`. |
-| `timeoutMs` | Optional. How long the app waits for a card. Default 30 000 (30 s). Values are clamped to between 1 and 300 000 (5 minutes). |
+| `timeoutMs` | Optional. How long the app waits for a card. Default 30 000 (30 s). Values are clamped to between 1 and 300 000 (5 minutes). If `timeoutMs` is present but is not a non-negative integer, the app ignores the whole `scan_request`. |
 
 ### scan_request_cancel
 
@@ -154,7 +154,7 @@ Authorization: Bearer <token>
 User-Agent: nfc-keyboard-emulator/1.1.0
 ```
 
-with a `scan` message as the body. The `Authorization` header is left out if no token is set.
+with a `scan` message as the body. The request goes to the configured URL; the path `/api/scans` above is only an example. The `Authorization` header is left out if no token is set.
 
 How the app treats your answer:
 
@@ -227,7 +227,7 @@ Server settings can be exported and imported as a JSON file, so your server can 
 | `$schema` | string | Optional. Ignored by the app. |
 | `format` | string | **Required.** Must be `nfc-keyboard-emulator/server-config`. |
 | `version` | integer | **Required.** Must be `1`. A higher version is rejected with a message asking the user to update the app. |
-| `deviceName` | string | Name sent with every message. An empty string clears it, which means the computer's host name. |
+| `deviceName` | string | Name sent with every scan, `hello` and `test` message. An empty string clears it, which means the computer's host name. |
 | `http.enabled` | boolean | Switches HTTP push on or off. |
 | `http.url` | string | Empty, or an absolute `http://` or `https://` URL with a host. The scheme must be lowercase. |
 | `http.token` | string | Sent as `Authorization: Bearer <token>`. |
@@ -279,7 +279,7 @@ nfc-keyboard-emulator://configure?config=<base64url(JSON)>
 
 `<base64url(JSON)>` is the config file above, UTF-8 encoded and written in URL-safe Base64 (`-` and `_` instead of `+` and `/`) **without** `=` padding. The app also accepts the standard alphabet and padding, but generate the URL-safe form.
 
-Opening the link starts the app, or brings the running app to the front, and shows the same preview as a file import. Nothing is applied without the user's confirmation. The app must be installed for the link to work, and the browser may ask the user before opening it.
+Opening the link starts the app, or brings the running app to the front, and shows the same preview as a file import. Nothing is applied without the user's confirmation. If the link cannot be decoded, the app shows **This link is not a valid server configuration.** If it decodes but the configuration is invalid, the app shows the same errors as for a file import (wrong format, unsupported version, invalid URL). The app must be installed for the link to work, and the browser may ask the user before opening it.
 
 ```js
 // Builds a configuration link for one station.

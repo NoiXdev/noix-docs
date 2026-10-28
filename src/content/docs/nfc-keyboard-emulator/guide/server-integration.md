@@ -42,7 +42,7 @@ Use `https://` and `wss://` wherever you can. The token is sent in clear text ov
 
 ## Device name and tokens
 
-**Device name** is sent with every message, so your server can tell stations apart (for example `Reception` and `Warehouse`). If you leave it empty, the computer's host name is used.
+**Device name** is sent with every scan, and with the `hello` and `test` messages, so your server can tell stations apart (for example `Reception` and `Warehouse`). If you leave it empty, the computer's host name is used.
 
 The **token** is how your server knows which station is talking. It is sent as `Authorization: Bearer <token>` with every HTTP request and when the WebSocket connects. Your server issues the tokens, normally one per user or per station, for example from a settings page in your web app. The app does not create, change or check tokens; it only sends the one you entered.
 
@@ -50,7 +50,7 @@ Tokens are saved in the app's local settings file, so treat that file like a pas
 
 ## Test your settings
 
-Each card has a **Test** button. It uses the values currently in the form, so you can check a connection **before** you save or switch the mode on. A test is something you start yourself; it is the only traffic the app sends while a mode is off.
+Each card has a **Test** button. It uses the values currently in the form, so you can check a connection **before** you save or switch the mode on. A test is something you start yourself; it is the only server traffic the app sends while a mode is off.
 
 - **HTTP push** sends a small message of type `test` to the URL. Your server should answer with a 2xx status.
 - **WebSocket** connects, sends the `hello` message and disconnects again. It reports whether the connection and the token were accepted.
@@ -106,7 +106,7 @@ The file format is described in the [reference](/nfc-keyboard-emulator/reference
 
 A web app can also configure the app with a link that starts with `nfc-keyboard-emulator://configure`. Clicking it opens the app, or brings it to the front if it is already running, and shows the same **Apply server settings?** preview as a file import. Nothing is changed until you click **Apply**.
 
-If the preview shows a host you do not recognise, click **Cancel**. A link is just a way to deliver a configuration; it can contain a token, so only open links from sites you trust. If the link is damaged, the app shows **This link is not a valid server configuration.**
+If the preview shows a host you do not recognise, click **Cancel**. A link is just a way to deliver a configuration; it can contain a token, so only open links from sites you trust. If the link is damaged and cannot be decoded, the app shows **This link is not a valid server configuration.** If it can be decoded but the configuration inside is wrong, you get the same messages as for a file import (see above).
 
 ## Troubleshooting
 
@@ -115,14 +115,30 @@ The same messages appear next to the **Test** buttons, in the log badges, in the
 | Message | What it means | What to check |
 |---|---|---|
 | **Invalid server address** | The URL cannot be used. | The URL starts with `http://` or `https://` (HTTP) or `ws://` or `wss://` (WebSocket) and contains a host name. |
-| **Server unreachable: connection refused (host)** | Nothing is listening at that address and port. | The server is running, and the host and port are right. |
-| **Server unreachable: dns error (host)** | The host name could not be resolved. | Spelling of the host name, your network connection, VPN. |
-| **Server unreachable: tls error (host)** | The secure connection could not be set up. | The server's certificate is valid, not expired and issued for that host name. Try `http://` or `ws://` on a test server to confirm the rest works. |
-| **Server unreachable: connection failed (host)** or **connection closed (host)** | The connection could not be opened or was ended. | Firewalls, proxies and the server's own logs. |
+| **Server unreachable: *reason* (*origin*)** | The app could not talk to the server. *origin* is the address without path or query, such as `https://example.com:8443`. The *reason* is listed per transport below. | See the reason table. |
 | **Server did not answer in time** | No answer within 5 seconds (HTTP) or 10 seconds (opening the WebSocket). | The server is overloaded or blocked by a firewall; answer quickly and do slow work afterwards. |
 | **Token rejected (HTTP 401)** or **(HTTP 403)** | The server refused the token. | The token matches the one your server issued, was not revoked, and was pasted without extra characters. For the WebSocket, the app then stops reconnecting; fix the token or click **Reconnect**. |
 | **Server answered with HTTP *n*** | The server answered with a status other than 2xx, 401 or 403. | The URL path is right. A redirect (3xx) is not followed and is reported like this, so enter the final address. 404 usually means a wrong path; 5xx means an error on the server. |
 | **Not connected to the server** | A scan was due on the WebSocket, but the connection was not open. | The state in the status bar. The scan is not queued. |
+
+### Reasons for "Server unreachable"
+
+The text after the colon is a short reason followed by the origin in parentheses, for example **Server unreachable: connection refused (https://example.com:8443)**. Which reasons appear depends on the transport.
+
+| Reason | Transport | What to check |
+|---|---|---|
+| `connection refused` | HTTP, WebSocket | Nothing is listening at that host and port. Check that the server is running and the port is right. |
+| `dns error` | HTTP, WebSocket | The host name could not be resolved. Check the spelling, your network connection and any VPN. |
+| `connection failed` | HTTP, WebSocket | The connection could not be opened for another reason: firewalls, proxies, routing. Over `https://` it also covers certificate problems (expired, wrong host name, untrusted issuer). |
+| `tls error` | WebSocket | The secure connection to a `wss://` address could not be set up, for example because of a certificate problem. |
+| `request failed` | HTTP | The connection was made but the request failed afterwards, for example because the server closed it. Check the server logs. |
+| `connection closed` | WebSocket | The server closed the connection. The app reconnects by itself. |
+| `protocol error` | WebSocket | The server did not answer as a WebSocket server should. Check that the URL points to a WebSocket endpoint. |
+| `invalid token characters` | WebSocket | The token contains characters that cannot be sent in an HTTP header. Paste the token again without line breaks or special characters. |
+
+:::note
+Over HTTP, a certificate problem on an `https://` address is reported as `connection failed`, not `tls error`. If a certificate is the suspected cause, open the address in a browser to see the details.
+:::
 
 ### Other situations
 
