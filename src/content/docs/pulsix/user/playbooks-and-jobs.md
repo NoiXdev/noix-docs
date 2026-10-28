@@ -106,6 +106,13 @@ If the worker running a job disappears, Pulsix hands the job to a worker again; 
 log shows each attempt separately. After the configured number of attempts the job
 fails with an explanation instead of being retried forever.
 
+Template variables of type *secret* are stored encrypted and shown only as *set*;
+leaving such a field unchanged when you edit the template keeps the stored value.
+
+Runs are kept for the configured [retention](/pulsix/admin/configuration/retention/)
+period and listed under *Runs*, where you can filter them by status, kind and what
+started them — by hand, a schedule (and which one), a webhook or Pulsix itself.
+
 ### Cancelling a run
 
 *Cancel* ends Pulsix's side of the run: the job becomes **cancelled**, the live log
@@ -126,13 +133,6 @@ Check the hosts before you re-run — including those listed as having no task i
 flight. Starting the playbook again while the first run is still finishing means two
 runs changing the same host at the same time, which is usually worse than the
 situation you cancelled.
-
-Template variables of type *secret* are stored encrypted and shown only as *set*;
-leaving such a field unchanged when you edit the template keeps the stored value.
-
-Runs are kept for the configured [retention](/pulsix/admin/configuration/retention/)
-period and listed under *Runs*, where you can filter them by status, kind and what
-started them — by hand, a schedule (and which one), a webhook or Pulsix itself.
 
 ## Ad-hoc commands
 
