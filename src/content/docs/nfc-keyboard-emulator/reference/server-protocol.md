@@ -181,7 +181,8 @@ Answer quickly and do slow work after responding. Errors are reported to the use
 ### Keepalive and reconnecting
 
 - The app sends a WebSocket **ping every 30 seconds**. Answer with the usual pong (most WebSocket libraries do this on their own).
-- If the connection drops or cannot be opened, the app reconnects with exponential backoff: 1 second, doubling up to 60 seconds, each delay varied randomly by ±20 %. A successful connection resets the backoff.
+- If the app hears nothing from the server for more than **40 seconds** (one ping interval plus 10 seconds), not even a pong, it drops the connection at the next ping and reconnects. The same happens when a message cannot be written within **10 seconds**. The user sees the reason `no response`. This catches connections that died without being closed, for example after the computer slept or changed networks.
+- If the connection drops or cannot be opened, the app reconnects with exponential backoff: 1 second, doubling up to 60 seconds, each delay varied randomly by ±20 %. The backoff is only reset once a connection has stayed open for **30 seconds**. A server that accepts the upgrade and then closes the connection at once is therefore retried with growing delays, not every second.
 - If the upgrade is refused with **401 or 403**, the app **stops retrying** and shows **token rejected**. It only tries again when the user changes the URL or token, or clicks **Reconnect**. A revoked station therefore does not keep hitting your server. Other failures, including other HTTP statuses, are retried.
 
 ### Scan requests
@@ -230,13 +231,13 @@ Server settings can be exported and imported as a JSON file, so your server can 
 | `deviceName` | string | Name sent with every scan, `hello` and `test` message. An empty string clears it, which means the computer's host name. |
 | `http.enabled` | boolean | Switches HTTP push on or off. |
 | `http.url` | string | Empty, or an absolute `http://` or `https://` URL with a host. The scheme must be lowercase. |
-| `http.token` | string | Sent as `Authorization: Bearer <token>`. |
+| `http.token` | string | Sent as `Authorization: Bearer <token>`. Only visible ASCII characters (`!` to `~`): no spaces, line breaks, control characters or non-ASCII letters. |
 | `ws.url` | string | Empty, or an absolute `ws://` or `wss://` URL with a host. The scheme must be lowercase. Shared by stream and request mode. |
-| `ws.token` | string | Sent as `Authorization: Bearer <token>` on the upgrade request. |
+| `ws.token` | string | Sent as `Authorization: Bearer <token>` on the upgrade request. Same characters as `http.token`. |
 | `ws.stream` | boolean | Send every scan over the WebSocket. |
 | `ws.request` | boolean | Answer scan requests. |
 
-Strings are trimmed of surrounding whitespace. Unknown keys are ignored. A file that is not JSON, has another `format`, or contains an invalid URL is rejected as a whole.
+Strings are trimmed of surrounding whitespace. Unknown keys are ignored. A file that is not JSON, has another `format`, or contains an invalid URL or a token with other characters is rejected as a whole.
 
 ### Absent versus empty
 
@@ -255,7 +256,7 @@ To clear a value, send it explicitly, for example `"token": ""`. This lets you c
 }
 ```
 
-The user always sees a preview of the result and must confirm before anything is applied. Tokens are never shown in the preview, only whether they stay unchanged, are set, or are cleared.
+The user always sees a preview of the result and must confirm before anything is applied. Tokens are never shown in the preview, only whether they stay unchanged, are set, or are cleared. The preview shows each server address before and after the import, and warns when a stored token would be sent to a different address, or when `https://` or `wss://` would become `http://` or `ws://`. To move a station to a new server without that warning, send the new token along with the new URL.
 
 Export writes all keys, including the tokens.
 
