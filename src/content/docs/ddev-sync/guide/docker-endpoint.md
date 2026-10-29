@@ -150,6 +150,7 @@ List the variables the project's profile reads. They are the same ones a `.env` 
 | Laravel | `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` |
 | Symfony and Shopware | `DATABASE_NAME`, `DATABASE_USER`, `DATABASE_PASSWORD`, `DATABASE_HOST`, `DATABASE_PORT` |
 | TYPO3 | `TYPO3_DB_NAME`, `TYPO3_DB_USER`, `TYPO3_DB_PASSWORD`, `TYPO3_DB_HOST`, `TYPO3_DB_PORT` |
+| Any other (generic, Drupal), once the project reads credentials from the environment with `database.remote_credentials: env` and no `env_map` of its own | `DATABASE_NAME`, `DATABASE_USER`, `DATABASE_PASSWORD`, `DATABASE_HOST`, `DATABASE_PORT` |
 
 If your stack names them differently from that profile, or the project runs a different profile than the stack's naming suggests, list the names the stack uses and map them with `database.env_map` in the project file, as for any remote environment file.
 
@@ -157,7 +158,7 @@ If your stack names them differently from that profile, or the project runs a di
 
 - **A mounted `.env` wins.** The sync looks at the files under `/data/` first and uses the handover only when none of them exists. With both in place, the mounted file is the one read.
 - **The file.** The endpoint writes the variables to `/run/ddev-sync/app.env`, one `NAME=value` per line, readable only by the user the session runs as (`DDEV_SYNC_UID` and `DDEV_SYNC_GID`). It is rewritten at every start, and an endpoint restarted without the list leaves no file behind.
-- **The log.** The endpoint says how many variables it handed over, never their names or values: `handing over 4 variables to the sync session`.
+- **The log.** The endpoint says how many variables it handed over, never their names or values: `handing over 5 variables to the sync session`.
 - **What it refuses.** A name that is not a plain variable name (letters, digits and underscores, not starting with a digit, and not one of the endpoint's own `DDEV_SYNC_` settings), a listed variable that is not set on the endpoint, and a value that contains a line break each stop the endpoint with a message that says which. A listed variable that is set but empty does not stop it; the sync then reports it as missing, as for a `.env`.
 
 The credentials are as exposed as those in a mounted `.env`: anyone who holds a key in the endpoint's `authorized_keys` can reach them, which the box at the top of this page already assumes.
