@@ -29,13 +29,13 @@ A scan that answers a server request is **not typed**, even when typing is armed
 
 1. Open the **Server** view in the sidebar, under **Settings**.
 2. Optionally enter a **Device name** (see below).
-3. For **HTTP push**, enter the **URL** (it must start with `http://` or `https://`) and the **Token**, then switch on **Send every scan by HTTP**.
-4. For the **WebSocket**, enter the **URL** (it must start with `ws://` or `wss://`) and the **Token**, then switch on **Send every scan**, **Answer scan requests**, or both.
+3. For **HTTP push**, enter the **URL** (it must start with `http://` or `https://`) and the **Token** (labelled **Password** when you choose **Basic auth**, see below), then switch on **Send every scan by HTTP**.
+4. For the **WebSocket**, enter the **URL** (it must start with `ws://` or `wss://`) and the **Token** (labelled **Password** when you choose **Basic auth**), then switch on **Send every scan**, **Answer scan requests**, or both.
 5. If your server needs the token in another place, or expects its own JSON, open **Advanced** on that target (see [Advanced settings](#advanced-settings)).
 6. Click **Test** next to each target you set up (see [Test your settings](#test-your-settings)).
 7. Click **Save**. The button is only active while you have unsaved changes. Settings take effect straight away, without restarting the app.
 
-The token field is masked. Use **Show token** and **Hide token** to check what you entered. A token may only contain letters, digits and punctuation from the basic Latin alphabet: no spaces, line breaks or umlauts. Spaces and line breaks around it are removed when you save.
+The token field is masked. Use **Show token** and **Hide token** to check what you entered (**Show password** and **Hide password** with **Basic auth**). A token may only contain letters, digits and punctuation from the basic Latin alphabet: no spaces, line breaks or umlauts. Spaces and line breaks around it are removed when you save.
 
 :::tip
 Use `https://` and `wss://` wherever you can. The token is sent in clear text over plain `http://` and `ws://`.
@@ -79,7 +79,7 @@ With **URL parameter** the token is part of the address. Servers, proxies and lo
 
 ### Your own JSON format
 
-By default the app sends its [standard scan message](/nfc-keyboard-emulator/reference/server-protocol/#scan). If you already have a server or a webhook that expects another shape, set **Payload** to **Custom template** and write the JSON yourself. The **Template** field starts with an example that uses all placeholders. Under it, the buttons after **Insert** put a placeholder at the cursor, and **Preview** shows the result for an example scan as you type. If the template is not usable, the preview shows the reason instead, and **Save** is refused with the same message.
+By default the app sends its [standard scan message](/nfc-keyboard-emulator/reference/server-protocol/#scan). If you already have a server or a webhook that expects another shape, set **Payload** to **Custom template** and write the JSON yourself. Switching to **Custom template** fills in an example that uses all placeholders. Under it, the buttons after **Insert** put a placeholder at the cursor, and **Preview** shows the result for an example scan as you type. The preview uses example values: **Example values; if the device name is empty, the computer name is sent as the device.** If the template is not usable, the preview shows the reason instead, and **Save** is refused with the same message. That error starts with the target, such as **HTTP: Template is not valid JSON** or **WebSocket: Unknown placeholder: *name***.
 
 A placeholder is a name in double curly braces, such as `{{uid}}`. Spaces inside the braces are allowed, so `{{ uid }}` works too. The app replaces it in every text value of your template:
 
@@ -127,7 +127,7 @@ Rules for templates:
 On the **WebSocket**, the template applies to the scans that are streamed to your server (**Send every scan**). Answers to scan requests stay in the standard format, so your server can match them by `requestId`, and `hello` and `scan_request_ended` are not affected either. The app says so under the template: **Applies to streamed scans only. Replies to scan requests keep the default format.**
 :::
 
-If a template cannot be applied when a scan is sent, which can only happen after the settings file was edited by hand, the delivery fails with **Template could not be applied** and nothing is sent for that scan.
+If a template cannot be applied when a scan is sent, which can only happen after the settings file was edited by hand, the delivery fails with **Template could not be applied**. For HTTP push no request is made; on the WebSocket no stream frame is sent for that scan, while an answer to a scan request still goes out in the standard format.
 
 ## Test your settings
 
@@ -171,9 +171,10 @@ The **Import and export** card at the bottom of the Server view moves your serve
 - **Export …** saves the server settings to a JSON file. The app first warns you: **The exported file contains your tokens. Treat it like a password and don't share it.** Click **Export anyway** to continue.
 - **Import …** reads such a file. Before anything changes, a preview titled **Apply server settings?** shows the source, the device name, and for each mode whether it will be on or off and which server address it points to, such as `https://example.com`. If an address changes, the preview shows the old one crossed out next to the new one, and changed rows are in bold. Tokens are never shown, only whether they stay **unchanged**, **will be set** or **will be cleared**. If the file changes **Authentication** or **Payload** of a target, the preview lists the new option, for example **Custom header** or **Custom template**, in bold. The template itself is not shown. Click **Apply** to accept or **Cancel** to discard.
 
-A highlighted warning at the top of the preview points out two risky changes:
+A highlighted warning at the top of the preview points out three risky changes:
 
-- **The stored HTTP token (or WebSocket token) will be sent to *address*.** The import changes the server address but keeps the token you already have, or switches that target to **URL parameter** while keeping the token. Your token would then go to a server it was not issued for, or into the address, where logs can record it. Only apply if you trust that server.
+- **The stored HTTP token (or WebSocket token) will be sent to *address*.** The import changes the server address but keeps the token you already have, so your token would go to a server it was not issued for. Only apply if you trust that server. The warning does not appear when the target's **Authentication** is **None**, because then no token is sent.
+- **The stored HTTP token (or WebSocket token) will be sent as a URL parameter from now on and may end up in server or proxy logs.** The import switches that target to **URL parameter** while keeping the token you already have, so it moves into the address, where logs can record it.
 - **The HTTP connection (or WebSocket connection) will no longer be encrypted.** The address changes from `https://` to `http://`, or from `wss://` to `ws://`, so the token and the scans travel in clear text.
 
 Only server settings are part of the file. Output format, startup options and language are not.
@@ -190,12 +191,12 @@ If an import fails, the dialog **Import failed** tells you why:
 | The HTTP URL must start with http:// or https://. | The HTTP address has another scheme or is malformed. |
 | The WebSocket URL must start with ws:// or wss://. | The WebSocket address has another scheme or is malformed. |
 | The HTTP token (or WebSocket token) may only contain visible ASCII characters, without spaces or line breaks. | The token contains characters that cannot be sent in an HTTP header. The same message appears when you save such a token in the Server view. |
-| HTTP (or WebSocket): Invalid header name | The **Custom header** name is empty, contains characters a header name may not have, or is one of the headers the app sets itself. |
-| HTTP (or WebSocket): Username must not contain a colon | The **Basic auth** username contains a colon or a character that is not visible ASCII. |
+| HTTP (or WebSocket): Invalid or reserved header name (e.g. Host) | The **Custom header** name is empty, contains characters a header name may not have, or is one of the headers the app sets itself. |
+| The HTTP (or WebSocket) username may only contain visible ASCII characters, without spaces or colons. | The **Basic auth** username contains a colon, a space or another character that is not visible ASCII. |
 | HTTP (or WebSocket): Invalid parameter name | The **URL parameter** name is empty or contains a character other than letters, digits and `. _ ~ -`. |
 | HTTP (or WebSocket): Template is not valid JSON, Unknown placeholder: *name*, or Template is larger than 8 KB | The template in the file has the problem named. |
 
-The same messages appear when you click **Save** in the Server view with such a value.
+The same messages appear when you click **Save** in the Server view with such a value. The messages about the header name, parameter name and template then start with the target, as shown above.
 
 The file format is described in the [reference](/nfc-keyboard-emulator/reference/server-protocol/#config-file), together with a [JSON Schema](https://docs.noix.dev/nfc-keyboard-emulator/server-config.v1.schema.json) for tools that generate these files.
 
@@ -217,7 +218,8 @@ The same messages appear next to the **Test** buttons, in the log badges, in the
 | **Token rejected (HTTP 401)** or **(HTTP 403)** | The server refused the token. | The token matches the one your server issued, was not revoked, and was pasted without extra characters. For the WebSocket, the app then stops reconnecting; fix the token or click **Reconnect**. |
 | **Server answered with HTTP *n*** | The server answered with a status other than 2xx, 401 or 403. | The URL path is right. A redirect (3xx) is not followed and is reported like this, so enter the final address. 404 usually means a wrong path; 5xx means an error on the server. |
 | **Not connected to the server** | A scan was due on the WebSocket, but the connection was not open. | The state in the status bar. The scan is not queued. |
-| **Template could not be applied** | The custom template could not be filled for this scan, so nothing was sent. | Open **Advanced** for that target and check the template. |
+| **Invalid or reserved header name (e.g. Host)**, **The username may only contain visible ASCII characters, without spaces or colons.** or **Invalid parameter name** | Only the **Test** button shows these. The **Authentication** field of the selected option is not usable, so the test sent nothing. | Correct the **Header name**, **Username** or **Parameter name** in **Advanced** as described under [How the token is sent](#how-the-token-is-sent). |
+| **Template could not be applied** | The custom template could not be filled for this scan. HTTP push made no request; the WebSocket sent no stream frame (an answer to a scan request still goes out in the standard format). | Open **Advanced** for that target and check the template. |
 
 ### Reasons for "Server unreachable"
 

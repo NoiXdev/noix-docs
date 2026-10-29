@@ -199,7 +199,7 @@ Each target, HTTP push and WebSocket, sends its token in one of five ways. The d
 | `bearer` | `Authorization: Bearer <token>` | None. |
 | `header` | `<headerName>: <token>`, the token as the whole header value. | `headerName`, default `X-API-Key`. |
 | `basic` | `Authorization: Basic <base64(username:token)>`, the token being the password. | `username`, default empty. |
-| `query` | The token as a query parameter of the configured URL, percent-encoded. Existing query parameters and the fragment stay as they are. | `queryParam`, default `token`. |
+| `query` | The token as a query parameter of the configured URL, form-urlencoded. Existing query parameters and the fragment stay as they are. | `queryParam`, default `token`. |
 | `none` | No credential. | None. |
 
 Details:
