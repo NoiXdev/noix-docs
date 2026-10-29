@@ -120,6 +120,12 @@ seconds to finish what it is doing; whatever it has not ended by then is ended a
 with everything else the run started on the worker. The job becomes **cancelled**,
 the live log stops, and Pulsix starts nothing new on any host.
 
+This needs a worker of this release or newer (see the
+[changelog](/pulsix/reference/changelog/)). A worker you added from the Workers page
+keeps the image version it was started with when you upgrade Pulsix, and on an older
+worker *Cancel* marks the run cancelled while the playbook keeps running there, so
+update those workers' images after every upgrade.
+
 What it cannot take back is a command that was already running on a host. Dropping
 the connection does not interrupt work that is under way on the other end, so such a
 command may continue there until it finishes on its own.

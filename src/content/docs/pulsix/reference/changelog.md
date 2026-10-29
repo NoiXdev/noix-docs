@@ -58,6 +58,10 @@ testing, and playbook runs):
   for example behind a shared proxy.
 - The Docker Compose setup trusts its bundled proxy, and `PULSIX_TRUSTED_PROXIES` can
   be set in `.env` for a proxy of your own.
+- Cancelling a run stops the playbook on the worker, together with everything it
+  started there. It needs workers of this release: update the image of every worker
+  you added from the Workers page after upgrading. Workers need a host kernel from
+  late 2019 or newer; see [Requirements](/pulsix/admin/installation/requirements/#worker-host).
 - *Retry failed* on a scheduled or webhook run says that it uses the template's own
   limit and variables.
 - The Workers entry in the sidebar is shown only to owners and admins, who can open

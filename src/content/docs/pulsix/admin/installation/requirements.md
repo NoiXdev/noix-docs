@@ -20,6 +20,16 @@ and hourly aggregates for one year; see
 Software: a container runtime with Compose support (Docker Engine 24 or newer, or a
 compatible runtime) and a reverse proxy that terminates TLS (Traefik, Caddy, nginx).
 
+## Worker host
+
+Workers run as containers, with the same runtime requirement as the manager host;
+the default worker runs next to the manager. To stop a playbook run when it is
+cancelled or ends, a worker needs a host kernel from late 2019 or newer (version 5.3
+or later), and a runtime that lets containers use the system calls for it: Docker
+Engine 24 does by default, and a compatible runtime with a stricter security profile
+may not. On a host without them a worker still connects and shows as online, but
+every playbook run on it fails with an error that names the missing support.
+
 ## Network
 
 - Browsers and the API reach the manager over HTTPS (port 443 on your proxy).
