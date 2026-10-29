@@ -43,6 +43,7 @@ Everything the endpoint serves is mounted into it, usually under `/data/`. The t
 | `DDEV_SYNC_UID` | `33` | The numeric user id the session runs as. Set it to the id that owns the files you mount, normally the application's. An unset or empty value means `33`; a name, a non-integer or `0` stops the endpoint. |
 | `DDEV_SYNC_GID` | `33` | The same for the group id. |
 | `DDEV_SYNC_AUTHORIZED_KEYS` | | The public keys that may log in, one per line. |
+| `DDEV_SYNC_EXPORT_ENV` | | The names of environment variables to hand to the sync, for a stack with no `.env` to mount. See [Credentials from the stack's environment](#credentials-from-the-stacks-environment). |
 
 Use `DDEV_SYNC_UID` and `DDEV_SYNC_GID`, not compose's `user:`. An SSH server cannot serve a uid that has no account entry, so a `user:` the image was not built for exits at once. These two variables are written into the account at start, which works for any id. If the ids do not match the files, the sync fails halfway through an rsync, and `ddev sync doctor` says so. The application's ids are usually `33` on a Debian-based image and often `82` on an Alpine-based one.
 
@@ -55,7 +56,7 @@ To revoke someone, remove their key and redeploy or restart the endpoint, which 
 | Mount point in the endpoint | What | Notes |
 |---|---|---|
 | `/data/…` | What the sync pulls, such as `app_storage:/data/storage:ro` | Mount **read-only** (`:ro`). A sync only ever reads production. |
-| `/data/.env` | The stack's environment file, `./.env:/data/.env:ro` | The endpoint reads the database credentials from here. They resolve on the stack's network, so a host such as `db` works. |
+| `/data/.env` | The stack's environment file, `./.env:/data/.env:ro` | The endpoint reads the database credentials from here. They resolve on the stack's network, so a host such as `db` works. Without a `.env`, see [Credentials from the stack's environment](#credentials-from-the-stacks-environment). |
 | `/etc/ddev-sync/authorized_keys` | Optional file with public keys | Alternative or addition to `DDEV_SYNC_AUTHORIZED_KEYS`. |
 | `/etc/ssh/keys` | A named volume for the host key | **Must persist.** See below. |
 
@@ -94,6 +95,70 @@ The number on the left is what your target calls `sync_port`.
 ### What the image carries
 
 The endpoint carries an SSH server, `rsync` and a MariaDB client, and deliberately nothing else: no Docker client, so it has nothing to say to the Docker daemon; no `rclone`, because object storage is pulled from the developer's side; no PHP; and no SSH *client*, so it cannot hop onwards. It reports its own health, so a stack whose SSH server died stops showing as `Up`.
+
+## Credentials from the stack's environment
+
+Not every stack has a `.env` to mount. A stack deployed from Portainer, for one, usually holds its variables in the stack's own settings, and there is no file beside the compose file to point the endpoint at. The application gets its credentials as environment variables, and so can the endpoint, but there is a catch: the SSH server starts each session with a clean environment, so a variable set on the endpoint container is invisible to the sync unless the endpoint is told to pass it on.
+
+`DDEV_SYNC_EXPORT_ENV` does that. List the names of the variables, separated by commas or spaces, and the endpoint writes them to a file at start that the sync reads. Give the variables their values the way you would for any other service. In a Portainer stack, pass the stack's variables to the endpoint exactly as you do for the application, so both services get them:
+
+```yaml
+services:
+  app:
+    image: registry.example.com/example/app:1.4.0
+    environment:
+      DB_HOST: db
+      DB_DATABASE: ${DB_DATABASE}
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+
+  ddev-sync:
+    image: noixdev/ddev-sync-endpoint:0.1.0-rc.4
+    environment:
+      DDEV_SYNC_UID: "33"
+      DDEV_SYNC_GID: "33"
+      DDEV_SYNC_EXPORT_ENV: "DB_HOST,DB_DATABASE,DB_USERNAME,DB_PASSWORD"
+      DB_HOST: db
+      DB_DATABASE: ${DB_DATABASE}
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+```
+
+With a plain compose file whose variables live in a file that is not named `.env`, use `env_file:` on the endpoint and keep only the list:
+
+```yaml
+  ddev-sync:
+    image: noixdev/ddev-sync-endpoint:0.1.0-rc.4
+    env_file:
+      - ./app.env
+    environment:
+      DDEV_SYNC_UID: "33"
+      DDEV_SYNC_GID: "33"
+      DDEV_SYNC_EXPORT_ENV: "DB_HOST,DB_DATABASE,DB_USERNAME,DB_PASSWORD"
+```
+
+In both cases leave out the `/data/.env` mount. The target needs no change.
+
+### Which names to list
+
+List the variables your framework's profile reads. They are the same ones a `.env` would hold:
+
+| Framework | Variables |
+|---|---|
+| Laravel | `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` |
+| Symfony and Shopware | `DATABASE_NAME`, `DATABASE_USER`, `DATABASE_PASSWORD`, `DATABASE_HOST`, `DATABASE_PORT` |
+| TYPO3 | `TYPO3_DB_NAME`, `TYPO3_DB_USER`, `TYPO3_DB_PASSWORD`, `TYPO3_DB_HOST`, `TYPO3_DB_PORT` |
+
+If your stack names them differently, list the names it uses and map them with `database.env_map` in the project file, as for any remote environment file.
+
+### What the endpoint does with the list
+
+- **A mounted `.env` wins.** The sync looks at the files under `/data/` first and uses the handover only when none of them exists. With both in place, the mounted file is the one read.
+- **The file.** The endpoint writes the variables to `/run/ddev-sync/app.env`, one `NAME=value` per line, readable only by the user the session runs as (`DDEV_SYNC_UID` and `DDEV_SYNC_GID`). It is rewritten at every start, and an endpoint restarted without the list leaves no file behind.
+- **The log.** The endpoint says how many variables it handed over, never their names or values: `handing over 4 variables to the sync session`.
+- **What it refuses.** A name that is not a plain variable name (letters, digits and underscores, not starting with a digit, and not one of the endpoint's own `DDEV_SYNC_` settings), a listed variable that is not set on the endpoint, and a value that contains a line break each stop the endpoint with a message that says which. A listed variable that is set but empty does not stop it; the sync then reports it as missing, as for a `.env`.
+
+The credentials are as exposed as those in a mounted `.env`: anyone who holds a key in the endpoint's `authorized_keys` can reach them, which the box at the top of this page already assumes.
 
 ## The target
 
@@ -180,7 +245,7 @@ volumes:
   ddev_sync_hostkeys:
 ```
 
-Next to the compose file, create `ddev-sync/.env` with the database lines of the stack's environment (it must be readable by `DDEV_SYNC_UID`) and `ddev-sync/authorized_keys` with one public key per line. The paths come from `DDEV_SYNC_ENV_FILE` and `DDEV_SYNC_KEYS_FILE`, so a deployment tool can point them elsewhere. Start only the endpoint with:
+Next to the compose file, create `ddev-sync/.env` with the database lines of the stack's environment (it must be readable by `DDEV_SYNC_UID`) and `ddev-sync/authorized_keys` with one public key per line. The paths come from `DDEV_SYNC_ENV_FILE` and `DDEV_SYNC_KEYS_FILE`, so a deployment tool can point them elsewhere. No `.env` to copy? Drop that mount and list the variables in `DDEV_SYNC_EXPORT_ENV` instead; see [Credentials from the stack's environment](#credentials-from-the-stacks-environment). Start only the endpoint with:
 
 ```sh
 COMPOSE_PROFILES=sync docker compose up -d ddev-sync
@@ -237,7 +302,7 @@ volumes:
   hostkeys:
 ```
 
-The stack's network is declared `external`, so `db` resolves exactly as it does for the application, and the stack's volume is `external` too, so the endpoint reads the same files the application writes. The host-key volume is new and belongs to this project. Start it separately from the stack:
+Without a `.env` beside it, drop the `./.env` mount and list the credential variables in `DDEV_SYNC_EXPORT_ENV` instead; see [Credentials from the stack's environment](#credentials-from-the-stacks-environment). The stack's network is declared `external`, so `db` resolves exactly as it does for the application, and the stack's volume is `external` too, so the endpoint reads the same files the application writes. The host-key volume is new and belongs to this project. Start it separately from the stack:
 
 ```sh
 docker compose -f docker-compose.ddev-sync.yml up -d
@@ -331,6 +396,8 @@ targets:
     stage: production
 ```
 
+The `.env` mount can likewise give way to `DDEV_SYNC_EXPORT_ENV`; see [Credentials from the stack's environment](#credentials-from-the-stacks-environment).
+
 Note that `host` is the machine you SSH to. It may be the same name that the proxy serves the website on, but the sync does not go through the website.
 
 ### 4. Several projects on one host
@@ -418,6 +485,8 @@ volumes:
   dbdata:
   ddev_sync_hostkeys:
 ```
+
+Where a stack has no `.env`, each endpoint can hand over its credentials with `DDEV_SYNC_EXPORT_ENV` instead of the `.env` mount; see [Credentials from the stack's environment](#credentials-from-the-stacks-environment).
 
 The directories give the two stacks different compose project names, so the `storage`, `dbdata` and `ddev_sync_hostkeys` volumes do not collide although they share names. Only the published ports must differ. The two targets, in the DDEV project of each site (shown together here):
 

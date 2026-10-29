@@ -191,13 +191,15 @@ Other preflight messages:
 
 **Fix:** name the file in `database.env_file`, run `ddev sync init` and pick it, or use `explicit` credentials.
 
+Under `provider: docker`, a stack with no `.env` to mount can hand its credentials to the endpoint as environment variables instead: list them in `DDEV_SYNC_EXPORT_ENV` on the endpoint. See [Credentials from the stack's environment](/ddev-sync/guide/docker-endpoint/#credentials-from-the-stacks-environment).
+
 ### Variable missing in the remote env file
 
 **What you see:** `<VAR> is not set in <path> on <host>`
 
-**Why:** the file lacks a variable that `database.env_map` maps to name, user, password, host or port, or it is empty.
+**Why:** the file lacks a variable that `database.env_map` maps to name, user, password, host or port, or it is empty. Under `provider: docker` this also covers the endpoint's handover: a variable listed in `DDEV_SYNC_EXPORT_ENV` but set to nothing is handed over empty and lands here.
 
-**Fix:** map the variable the file actually uses in `database.env_map`, or use `explicit` credentials.
+**Fix:** map the variable the file actually uses in `database.env_map`, or use `explicit` credentials. For the handover, give the variable a value on the endpoint, or list the name your stack really uses.
 
 ### Database credentials missing
 
@@ -350,6 +352,38 @@ Other Deployer messages:
 **Why:** no key was supplied, or a line is truncated or has Windows line endings.
 
 **Fix:** set `DDEV_SYNC_AUTHORIZED_KEYS`, mount a key file at `/etc/ddev-sync/authorized_keys`, or both, and check the lines.
+
+### Endpoint export env name invalid
+
+**What you see:** in the endpoint container's log, `ddev-sync-endpoint: DDEV_SYNC_EXPORT_ENV lists <name>, which is not a variable name the endpoint can hand over.` The container exits.
+
+**Why:** `DDEV_SYNC_EXPORT_ENV` lists a name that is not a plain variable name: it has a character other than a letter, digit or underscore, it starts with a digit, or it is one of the endpoint's own `DDEV_SYNC_` settings, which include the authorized keys and are never handed over.
+
+**Fix:** list variable names only, separated by commas or spaces. See [Credentials from the stack's environment](/ddev-sync/guide/docker-endpoint/#credentials-from-the-stacks-environment).
+
+### Endpoint export env variable unset
+
+**What you see:** in the endpoint container's log, `ddev-sync-endpoint: DDEV_SYNC_EXPORT_ENV lists <name>, but <name> is not set in this container.` The container exits.
+
+**Why:** a name in the list has no value on the endpoint. Variables set on the application's service are not set on the endpoint's: each service gets its own.
+
+**Fix:** pass the variable to the endpoint through `environment:` or `env_file:`, as for the application, or remove it from the list. A variable that is set but empty is not refused here; the sync reports it later under [Variable missing in the remote env file](#variable-missing-in-the-remote-env-file).
+
+### Endpoint export env value has a newline
+
+**What you see:** in the endpoint container's log, `ddev-sync-endpoint: <name> holds a line break, which the handover file cannot carry: it keeps one variable per line.` The container exits.
+
+**Why:** the value of a listed variable contains a line break, for instance a multi-line secret. The message names the variable and never the value.
+
+**Fix:** use a value without a line break for the variable, or leave it out of the list if the sync does not need it.
+
+### Endpoint handover file unreadable
+
+**What you see:** `/run/ddev-sync/app.env cannot be read as a handover file: <reason>`
+
+**Why:** the sync found the file the endpoint writes from `DDEV_SYNC_EXPORT_ENV`, but it is not in the format the endpoint writes: it does not start with the handover marker line, it has a line that is not `NAME=value`, or it is cut off. Something other than the endpoint wrote or changed it.
+
+**Fix:** restart the endpoint, which rewrites the file, and make sure nothing else writes to `/run/ddev-sync/`. If you named the file yourself in `database.env_file`, point that at a real `.env` or remove it.
 
 ## Init
 
