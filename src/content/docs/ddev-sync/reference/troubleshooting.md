@@ -381,7 +381,7 @@ Other Deployer messages:
 
 **What you see:** `/run/ddev-sync/app.env cannot be read as a handover file: <reason>`
 
-**Why:** the sync found the file the endpoint writes from `DDEV_SYNC_EXPORT_ENV`, but it is not in the format the endpoint writes: it does not start with the handover marker line, it has a line that is not `NAME=value`, or it is cut off. Something other than the endpoint wrote or changed it.
+**Why:** the sync found the file the endpoint writes from `DDEV_SYNC_EXPORT_ENV`, but it is not in the format the endpoint writes: the reason names which: `it does not start with the handover marker` (also what a cut-off file reports) or `it has a line that is not NAME=value`. Something other than the endpoint wrote or changed it.
 
 **Fix:** restart the endpoint, which rewrites the file, and make sure nothing else writes to `/run/ddev-sync/`. If you named the file yourself in `database.env_file`, point that at a real `.env` or remove it.
 

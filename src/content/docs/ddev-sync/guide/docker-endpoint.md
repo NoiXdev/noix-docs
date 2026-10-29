@@ -108,6 +108,7 @@ services:
     image: registry.example.com/example/app:1.4.0
     environment:
       DB_HOST: db
+      DB_PORT: "3306"
       DB_DATABASE: ${DB_DATABASE}
       DB_USERNAME: ${DB_USERNAME}
       DB_PASSWORD: ${DB_PASSWORD}
@@ -117,8 +118,9 @@ services:
     environment:
       DDEV_SYNC_UID: "33"
       DDEV_SYNC_GID: "33"
-      DDEV_SYNC_EXPORT_ENV: "DB_HOST,DB_DATABASE,DB_USERNAME,DB_PASSWORD"
+      DDEV_SYNC_EXPORT_ENV: "DB_HOST,DB_PORT,DB_DATABASE,DB_USERNAME,DB_PASSWORD"
       DB_HOST: db
+      DB_PORT: "3306"
       DB_DATABASE: ${DB_DATABASE}
       DB_USERNAME: ${DB_USERNAME}
       DB_PASSWORD: ${DB_PASSWORD}
@@ -134,14 +136,14 @@ With a plain compose file whose variables live in a file that is not named `.env
     environment:
       DDEV_SYNC_UID: "33"
       DDEV_SYNC_GID: "33"
-      DDEV_SYNC_EXPORT_ENV: "DB_HOST,DB_DATABASE,DB_USERNAME,DB_PASSWORD"
+      DDEV_SYNC_EXPORT_ENV: "DB_HOST,DB_PORT,DB_DATABASE,DB_USERNAME,DB_PASSWORD"
 ```
 
 In both cases leave out the `/data/.env` mount. The target needs no change.
 
 ### Which names to list
 
-List the variables your framework's profile reads. They are the same ones a `.env` would hold:
+List the variables the project's profile reads. They are the same ones a `.env` would hold, and all five must be handed over and non-empty, the port included: set it to `3306` even if your stack leaves it out. The sync uses the names of the profile your project runs, as below:
 
 | Framework | Variables |
 |---|---|
@@ -149,7 +151,7 @@ List the variables your framework's profile reads. They are the same ones a `.en
 | Symfony and Shopware | `DATABASE_NAME`, `DATABASE_USER`, `DATABASE_PASSWORD`, `DATABASE_HOST`, `DATABASE_PORT` |
 | TYPO3 | `TYPO3_DB_NAME`, `TYPO3_DB_USER`, `TYPO3_DB_PASSWORD`, `TYPO3_DB_HOST`, `TYPO3_DB_PORT` |
 
-If your stack names them differently, list the names it uses and map them with `database.env_map` in the project file, as for any remote environment file.
+If your stack names them differently from that profile, or the project runs a different profile than the stack's naming suggests, list the names the stack uses and map them with `database.env_map` in the project file, as for any remote environment file.
 
 ### What the endpoint does with the list
 
