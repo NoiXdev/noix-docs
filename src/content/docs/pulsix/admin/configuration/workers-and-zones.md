@@ -42,7 +42,7 @@ This is the normal way to add a worker on a machine that can reach the manager.
    `docker run` command:
 
 ```bash
-docker run -d --name pulsix-worker-hel-1 --restart unless-stopped \
+docker run -d --init --name pulsix-worker-hel-1 --restart unless-stopped \
   -e PULSIX_MANAGER_ADDR=pulsix.example.com:8444 \
   -e PULSIX_MANAGER_SERVER_NAME=pulsix-manager \
   -e PULSIX_ENROLL_TOKEN=pxw1.… \
@@ -57,6 +57,7 @@ docker run -d --name pulsix-worker-hel-1 --restart unless-stopped \
 services:
   pulsix-worker-hel-1:
     image: noixdev/pulsix-worker:<version>
+    init: true
     restart: unless-stopped
     environment:
       PULSIX_MANAGER_ADDR: pulsix.example.com:8444
@@ -68,16 +69,15 @@ volumes:
   pulsix-worker-hel-1:
 ```
 
-Start the worker container with an init process: add `--init` to the `docker run`
-command, or `init: true` to the Compose service. The worker cannot clean up after
-every helper process a run leaves behind unless something else is the container's
-first process, and without one those processes stay as defunct entries until the
-container restarts. The bundled installation already does this for its own worker,
-and the certificate-bundle command below includes it.
-
    `PULSIX_MANAGER_SERVER_NAME` must be the manager's `PULSIX_GRPC_SERVER_NAME`
    (`pulsix-manager` unless you changed it): the manager's certificate carries that
    name, not your public hostname, so the connection is refused without it.
+
+   Both snippets start the worker container with an init process (`--init`,
+   `init: true`). Keep it if you adapt them: without one, the worker cannot clean up
+   after every helper process a run leaves behind, and those stay as defunct entries
+   until the container restarts. The bundled worker service does the same, and the
+   certificate-bundle command below includes it.
 4. Make the manager's worker port reachable from the worker machine, if it is not
    already. It is not published by default; see
    [Workers on other machines](/pulsix/admin/installation/docker-compose/#workers-on-other-machines).
