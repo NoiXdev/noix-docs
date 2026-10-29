@@ -355,7 +355,7 @@ Other Deployer messages:
 
 ### Endpoint export env name invalid
 
-**What you see:** in the endpoint container's log, `ddev-sync-endpoint: DDEV_SYNC_EXPORT_ENV lists <name>, which is not a variable name the endpoint can hand over.` The container exits. When the list holds a `NAME=value`, the message names only the part before the `=` and adds `(list names only, not NAME=value)`, so the value stays out of the log.
+**What you see:** in the endpoint container's log, `ddev-sync-endpoint: DDEV_SYNC_EXPORT_ENV lists <name>, which is not a variable name the endpoint can hand over.` The container exits. When the list holds an `=` anywhere, as in `NAME=value` or `NAME = value`, the message is `DDEV_SYNC_EXPORT_ENV holds an =.` instead and quotes nothing from the list, so the value stays out of the log.
 
 **Why:** `DDEV_SYNC_EXPORT_ENV` lists a name that is not a plain variable name: it has a character other than a letter, digit or underscore, it starts with a digit, or it is one of the endpoint's own `DDEV_SYNC_` settings, which include the authorized keys and are never handed over.
 
