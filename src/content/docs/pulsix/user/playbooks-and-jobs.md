@@ -115,24 +115,26 @@ started them — by hand, a schedule (and which one), a webhook or Pulsix itself
 
 ### Cancelling a run
 
-*Cancel* ends Pulsix's side of the run: the job becomes **cancelled**, the live log
-stops, and Pulsix starts nothing further.
+*Cancel* stops the run on the worker. The playbook is asked to stop and given a few
+seconds to finish what it is doing; whatever it has not ended by then is ended along
+with everything else the run started on the worker. The job becomes **cancelled**,
+the live log stops, and Pulsix starts nothing new on any host.
 
-It does not reach into the hosts. A command Ansible has already started on a host
-keeps running there until it finishes on its own, and the play itself may carry on
-for a while after the run page already says cancelled — dropping a connection does
-not undo or interrupt work that is under way on the other end.
+What it cannot take back is a command that was already running on a host. Dropping
+the connection does not interrupt work that is under way on the other end, so such a
+command may continue there until it finishes on its own.
 
-A cancelled run therefore shows, per host, what Pulsix last saw rather than a final
-account: *no task in flight* (the host was between tasks at that moment, which is
-not the same as having completed the playbook), *interrupted* together with the
-name of the task that was running, or *never started*. The page carries the same
-caution next to the list.
+The run page marks those hosts. A cancelled run shows, per host, what Pulsix saw up
+to the moment of the cancel: *interrupted* together with the name of the task that
+was running, *no task in flight* (the host was between tasks at that moment, which
+is not the same as having completed the playbook) or *never started*. When at least
+one host is *interrupted*, the page carries a warning saying that the command may
+still be running on that host.
 
-Check the hosts before you re-run — including those listed as having no task in
-flight. Starting the playbook again while the first run is still finishing means two
-runs changing the same host at the same time, which is usually worse than the
-situation you cancelled.
+Check the interrupted hosts before you re-run, and keep in mind that a host with no
+task in flight can still have been only partly changed. Starting the playbook again
+while a command from the first run is still finishing means two runs changing the
+same host at the same time, which is usually worse than the situation you cancelled.
 
 ## Ad-hoc commands
 

@@ -68,6 +68,13 @@ volumes:
   pulsix-worker-hel-1:
 ```
 
+Start the worker container with an init process: add `--init` to the `docker run`
+command, or `init: true` to the Compose service. The worker cannot clean up after
+every helper process a run leaves behind unless something else is the container's
+first process, and without one those processes stay as defunct entries until the
+container restarts. The bundled installation already does this for its own worker,
+and the certificate-bundle command below includes it.
+
    `PULSIX_MANAGER_SERVER_NAME` must be the manager's `PULSIX_GRPC_SERVER_NAME`
    (`pulsix-manager` unless you changed it): the manager's certificate carries that
    name, not your public hostname, so the connection is refused without it.
@@ -117,7 +124,7 @@ sudo chown -R 65532:65532 worker-certs
    point the worker at it:
 
 ```bash
-docker run -d --name pulsix-worker \
+docker run -d --init --name pulsix-worker \
   -e PULSIX_MANAGER_ADDR=pulsix.example.com:8444 \
   -e PULSIX_MANAGER_SERVER_NAME=pulsix-manager \
   -e PULSIX_WORKER_CERT=/etc/pulsix-worker/cert.pem \

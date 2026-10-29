@@ -115,6 +115,11 @@ read the worker's certificate and key — see
 `docker-compose.yml` sets this with `PULSIX_WORKER_PLAY_UID`; put
 `PULSIX_WORKER_PLAY_UID=` (empty) in `.env` to turn it off.
 
+The worker also runs with an init process, so that anything a run leaves behind is
+cleaned up instead of piling up until the container restarts. A worker you start
+yourself with `docker run` needs `--init` for the same; see
+[Workers and zones](/pulsix/admin/configuration/workers-and-zones/#adding-a-worker-with-a-token).
+
 ## Additional workers
 
 For any other zone, or a second worker for more throughput, enroll another worker:
