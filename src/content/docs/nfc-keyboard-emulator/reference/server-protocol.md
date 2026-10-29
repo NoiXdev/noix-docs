@@ -1,6 +1,6 @@
 ---
 title: Server Protocol
-description: Reference for building a server for nfc-keyboard-emulator — scan payload, HTTP push, WebSocket messages, config file, configuration link and JSON Schema.
+description: Reference for building a server for nfc-keyboard-emulator — scan payload and templates, token transports, HTTP push, WebSocket messages, config file, configuration link and JSON Schema.
 sidebar:
   order: 6
 ---
@@ -23,6 +23,7 @@ All messages are JSON objects with a `type` field. Rules that apply everywhere:
 - Only successful reads are sent. A card that could not be read produces no message.
 - The device name (set per station) is sent with every `scan`, `scan_response`, `hello` and `test` message. Every scan carries a `scanId` (a new UUID per scan).
 - Failed deliveries are not queued or retried. If your server is down, the scan is lost.
+- By default the token is sent as `Authorization: Bearer <token>`, and scans use the messages below. Each target can instead send the token in [another place](#token-transports) and send scans in [your own JSON format](#payload-templates). This page describes the default unless it says otherwise.
 
 ## Messages from the app
 
@@ -118,6 +119,52 @@ Sent by the **Test** button of the HTTP card. Answer with a 2xx status.
 { "type": "test", "protocolVersion": 1, "device": "Reception" }
 ```
 
+## Payload templates
+
+A user can set a custom template for HTTP push and for the WebSocket. The app then sends the template, filled in, in place of the standard `scan` message. A server that was built for the standard messages does not need to know about this; it only matters when the user points the app at an existing endpoint.
+
+The template is JSON text with placeholders in string values. A placeholder is `{{name}}`, with optional ASCII whitespace inside the braces (`{{ name }}`). The names are the fields of the `scan` message:
+
+| Placeholder | Value | JSON type |
+|---|---|---|
+| `{{uid}}` | The canonical UID. | string |
+| `{{uidFormatted}}` | The UID in the user's output format. | string |
+| `{{uidLength}}` | The UID length in bytes. | string, or number when used as the whole value |
+| `{{scanId}}` | A new UUID per scan. | string |
+| `{{device}}` | The device name. | string |
+| `{{reader}}` | The reader name. | string |
+| `{{timestamp}}` | RFC 3339 in UTC with milliseconds and a `Z` suffix. | string |
+
+Rendering rules:
+
+- **Tree substitution.** The app parses the template as JSON and replaces placeholders in the string values of the parsed tree, at any depth, in objects and arrays. Because values are inserted into the tree and not into the text, a UID or device name that contains quotes or backslashes cannot break the JSON.
+- **Keys are never substituted.** A key such as `"{{uid}}"` stays literal.
+- **Number rule.** A string value that is exactly one `{{uidLength}}` becomes a JSON number. Every other placeholder, and `{{uidLength}}` inside longer text, produces a string. Other value types in the template (numbers, booleans, `null`) are sent as they are.
+- **Text around placeholders is kept**, so `"badge-{{uid}}"` becomes `"badge-04A2B3C4D5E6F7"`.
+- **Key order is kept** as written in the template.
+- **Not a placeholder:** braces that do not enclose a valid name, such as `{{}}`, `{{ 1 }}`, `{ {uid} }` or an unclosed `{{uid`, stay literal text. A name has letters, digits and underscores and does not start with a digit.
+- **Limits and errors.** The template is at most 8192 bytes in UTF-8. A template that is too large, is not valid JSON or names a placeholder other than the seven above is rejected when the user saves it, and the app never sends it.
+- The app adds nothing to the rendered JSON: no `type`, no `protocolVersion`.
+
+Example. The template `{"badge": "{{uid}}", "terminal": "{{device}}", "len": "{{uidLength}}"}` produces:
+
+```json
+{ "badge": "04A2B3C4D5E6F7", "terminal": "Reception", "len": 7 }
+```
+
+Where it applies:
+
+| Message | With a template |
+|---|---|
+| HTTP `scan` | The request body is the rendered template. |
+| HTTP `test` (the **Test** button) | The request body is the template rendered with an example scan instead of the `test` message: `scanId` `test`, reader `Example Reader`, UID `04A1B2C3D4E5F6`, and the real device name. |
+| WebSocket stream `scan` | The text frame is the rendered template. |
+| WebSocket `scan_response` | **Standard**, with `requestId`. A template never changes answers to scan requests. |
+| WebSocket `hello`, `scan_request_ended`, messages to the app | Standard. |
+| WebSocket test (the **Test** button) | After `hello`, one frame with the template rendered with the example scan. |
+
+If a scan answers a scan request and stream is on, your server receives the standard `scan_response` and, right after it, the stream frame in the template's shape. The `scanId` is the same in both, if the template includes `{{scanId}}`.
+
 ## Messages to the app
 
 Only on the WebSocket, and only used by the request mode.
@@ -143,6 +190,27 @@ Cancels the pending request with that id. The app answers with `scan_request_end
 { "type": "scan_request_cancel", "requestId": "abc" }
 ```
 
+## Token transports
+
+Each target, HTTP push and WebSocket, sends its token in one of five ways. The default is `bearer`. The same transport applies to every HTTP request and, for the WebSocket, to the upgrade request.
+
+| `mode` | What the app sends | Settings used |
+|---|---|---|
+| `bearer` | `Authorization: Bearer <token>` | None. |
+| `header` | `<headerName>: <token>`, the token as the whole header value. | `headerName`, default `X-API-Key`. |
+| `basic` | `Authorization: Basic <base64(username:token)>`, the token being the password. | `username`, default empty. |
+| `query` | The token as a query parameter of the configured URL, percent-encoded. Existing query parameters and the fragment stay as they are. | `queryParam`, default `token`. |
+| `none` | No credential. | None. |
+
+Details:
+
+- With an empty token, `bearer`, `header` and `query` send nothing. `basic` is still sent when a username is set (`username:` with an empty password); with no username and no token it sends nothing too.
+- A `headerName` is an RFC 7230 token: letters, digits and ``! # $ % & ' * + - . ^ _ ` | ~``. The names `Host`, `Content-Length`, `Content-Type`, `Connection`, `Upgrade` and `Transfer-Encoding`, and any name that starts with `Sec-WebSocket-`, are refused, because the transport sets them.
+- A `username` is visible ASCII (`!` to `~`) without `:`. It may be empty.
+- A `queryParam` is not empty and has only letters, digits and `. _ ~ -`.
+- Only the settings of the active `mode` are checked and used. The others are kept so switching modes loses nothing.
+- Over `query` the token is part of the URL, so it is in every access log, proxy log and monitoring tool that records URLs. Prefer a header where your server allows it.
+
 ## HTTP push
 
 For every scan, the app sends:
@@ -154,7 +222,7 @@ Authorization: Bearer <token>
 User-Agent: nfc-keyboard-emulator/1.1.0
 ```
 
-with a `scan` message as the body. The request goes to the configured URL; the path `/api/scans` above is only an example. The `Authorization` header is left out if no token is set.
+with a `scan` message as the body, or the rendered [template](#payload-templates). The request goes to the configured URL; the path `/api/scans` above is only an example. The `Authorization` header is left out if no token is set. With another [token transport](#token-transports) the credential goes in the header, `Authorization: Basic …` or the URL query instead.
 
 How the app treats your answer:
 
@@ -174,7 +242,7 @@ Answer quickly and do slow work after responding. Errors are reported to the use
 ### Connecting
 
 - The app connects to the configured `ws://` or `wss://` URL. Opening the connection times out after **10 seconds**.
-- The token is sent as `Authorization: Bearer <token>` on the HTTP upgrade request (not in a message). Check it there, before accepting the upgrade. Answer `401` or `403` to refuse a token.
+- The token is sent on the HTTP upgrade request (not in a message), by default as `Authorization: Bearer <token>`. With another [token transport](#token-transports) it is the configured header, `Authorization: Basic …` or a query parameter of the URL. Check it there, before accepting the upgrade. Answer `401` or `403` to refuse a token.
 - After the connection opens, the app sends `hello`.
 - All messages are JSON in text frames. Binary frames and unknown message types are ignored.
 
@@ -212,7 +280,12 @@ Server settings can be exported and imported as a JSON file, so your server can 
   "http": {
     "enabled": true,
     "url": "https://example.com/api/scans",
-    "token": "station-token"
+    "token": "station-token",
+    "auth": { "mode": "header", "headerName": "X-API-Key" },
+    "payload": {
+      "mode": "template",
+      "template": "{\"badge\": \"{{uid}}\", \"terminal\": \"{{device}}\", \"time\": \"{{timestamp}}\"}"
+    }
   },
   "ws": {
     "url": "wss://example.com/scanner",
@@ -231,13 +304,41 @@ Server settings can be exported and imported as a JSON file, so your server can 
 | `deviceName` | string | Name sent with every scan, `hello` and `test` message. An empty string clears it, which means the computer's host name. |
 | `http.enabled` | boolean | Switches HTTP push on or off. |
 | `http.url` | string | Empty, or an absolute `http://` or `https://` URL with a host. The scheme must be lowercase. |
-| `http.token` | string | Sent as `Authorization: Bearer <token>`. Only visible ASCII characters (`!` to `~`): no spaces, line breaks, control characters or non-ASCII letters. |
+| `http.token` | string | Sent according to `http.auth`, by default as `Authorization: Bearer <token>`. Only visible ASCII characters (`!` to `~`): no spaces, line breaks, control characters or non-ASCII letters. |
+| `http.auth` | object | Optional. How the token is sent; see [below](#auth-and-payload). |
+| `http.payload` | object | Optional. The shape of the scan; see [below](#auth-and-payload). |
 | `ws.url` | string | Empty, or an absolute `ws://` or `wss://` URL with a host. The scheme must be lowercase. Shared by stream and request mode. |
-| `ws.token` | string | Sent as `Authorization: Bearer <token>` on the upgrade request. Same characters as `http.token`. |
+| `ws.token` | string | Sent according to `ws.auth` on the upgrade request, by default as `Authorization: Bearer <token>`. Same characters as `http.token`. |
+| `ws.auth` | object | Optional. Same as `http.auth`. |
+| `ws.payload` | object | Optional. Same as `http.payload`. Applies to streamed scans only. |
 | `ws.stream` | boolean | Send every scan over the WebSocket. |
 | `ws.request` | boolean | Answer scan requests. |
 
-Strings are trimmed of surrounding whitespace. Unknown keys are ignored. A file that is not JSON, has another `format`, or contains an invalid URL or a token with other characters is rejected as a whole.
+Strings are trimmed of surrounding whitespace, except `payload.template`. Unknown keys are ignored. A file that is not JSON, has another `format`, or contains an invalid URL, a token with other characters, or an invalid `auth` or `payload` value is rejected as a whole.
+
+### Auth and payload
+
+`auth` and `payload` have the same shape in `http` and `ws`.
+
+| Key | Type | Description |
+|---|---|---|
+| `auth.mode` | string | `bearer` (default), `header`, `basic`, `query` or `none`. See [token transports](#token-transports). |
+| `auth.headerName` | string | The header for `header` mode. Default `X-API-Key`. |
+| `auth.username` | string | The user name for `basic` mode. Default empty. |
+| `auth.queryParam` | string | The parameter for `query` mode. Default `token`. |
+| `payload.mode` | string | `standard` (default) or `template`. |
+| `payload.template` | string | The JSON text of the template, with `{{placeholders}}`. At most 8192 bytes. Used in `template` mode and kept otherwise. See [payload templates](#payload-templates). |
+
+The rules for these keys, and for a present or absent object:
+
+- **A present `auth` or `payload` object replaces the whole setting.** Keys missing from the object take their defaults; they do not keep the user's previous value. To change only the mode, send the object with the other values you want to keep.
+- **An absent object leaves the setting as it is.**
+- Only the settings of the selected mode are checked: a bad `headerName` is fine while `auth.mode` is `bearer`, and the template is only checked while `payload.mode` is `template`. An invalid value for the selected mode, or a template that is too large, not valid JSON or has an unknown placeholder, rejects the whole file.
+- A value of the wrong type, or an unknown `mode`, rejects the whole file.
+- The token still belongs to `token`. In `basic` mode it is the password.
+- Switching a target with a kept token to `query` counts as sending the token somewhere new: the user sees the warning that the stored token will be sent to the address.
+
+Older versions of the app know neither key and ignore them: the import then sets the URL and token as before and the target keeps using a bearer token and the standard message. The keys are optional, so `version` stays `1`.
 
 ### Absent versus empty
 
@@ -258,7 +359,7 @@ To clear a value, send it explicitly, for example `"token": ""`. This lets you c
 
 The user always sees a preview of the result and must confirm before anything is applied. Tokens are never shown in the preview, only whether they stay unchanged, are set, or are cleared. The preview shows each server address before and after the import, and warns when a stored token would be sent to a different address, or when `https://` or `wss://` would become `http://` or `ws://`. To move a station to a new server without that warning, send the new token along with the new URL.
 
-Export writes all keys, including the tokens.
+Export writes all keys, including the tokens, and always both `auth` and `payload` of each target, with every field, so an exported file is a complete snapshot of the setup. Importing it on another station reproduces that setup exactly.
 
 ### JSON Schema
 
@@ -331,6 +432,7 @@ In the demo page, click **Scan** and hold a card to the reader to see a request 
 - **Issue one token per station** (or per user), so you can tell stations apart and revoke one without touching the others. Compare tokens in constant time.
 - **Check the token before anything else**: on the HTTP request, and on the WebSocket upgrade request. Answer `401` or `403`; the app reports it as a rejected token and stops reconnecting.
 - **Use `https://` and `wss://`.** Over `http://` and `ws://` the token travels in clear text.
+- **Prefer a header to a URL parameter.** With the `query` transport the token is part of the URL, which access logs, proxies and monitoring tools record. If you must accept it, strip the parameter from your logs. The app never writes the URL's query into its own errors or log.
 - **Generate configuration links on demand** for the logged-in user. A link carries a token, so do not store links, put them in emails, or share them. Prefer short-lived or single-use tokens where you can.
 - **Never log tokens**, in the `Authorization` header, in config files or in links. The same goes for access logs that record URLs, if you put a token in a link.
 - **Treat `uid` as data, not as proof.** A UID is an identifier and can be cloned. Decide on the server which user a token belongs to and what that user may do.

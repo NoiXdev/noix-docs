@@ -26,6 +26,7 @@ When you switch on a server mode, scans go to the address you entered, over HTTP
 - **Export files contain tokens.** The app warns you before it exports your server settings. Treat the file like a password.
 - **Tokens do not appear** in the scan log, the CSV export, notifications or error messages.
 - **Use `https://` and `wss://`.** The token is sent in clear text over `http://` and `ws://`.
+- **A token sent as a URL parameter is part of the address.** Servers and proxies may record it in their logs. Prefer a header; the app never writes the token into its own log, errors or notifications. See [Advanced settings](/nfc-keyboard-emulator/guide/server-integration/#advanced-settings).
 - **Settings arriving from a file or link are never applied silently.** You always see a preview and confirm first.
 - A server that is slow or unreachable never delays typing or the next card read, and failed deliveries are not stored or retried.
 
