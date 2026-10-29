@@ -11,6 +11,11 @@ on:
     branches: [main]
     tags: ['v*']
   workflow_dispatch:
+  # Daily rebuild: the docs fetch the Docker Hub tag tables at build time, so
+  # without it they stay as old as the last push. A schedule always runs on the
+  # default branch, so it builds that branch's code.
+  schedule:
+    - cron: "17 5 * * *"
 
 concurrency:
   group: docker-${{ github.ref }}
@@ -24,7 +29,11 @@ jobs:
       contents: read
 
     steps:
+      # A schedule runs on the default branch (develop), but the image it must
+      # refresh is the published one, so a scheduled run builds main instead.
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'main' || '' }}
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
@@ -44,16 +53,23 @@ jobs:
         uses: docker/metadata-action@v5
         with:
           images: ${{ vars.HARBOR_REGISTRY }}/${{ vars.HARBOR_PROJECT }}/noix-docs-web
+          # A scheduled run only refreshes the `main` image: the event's ref
+          # and sha are develop's, so the usual tags would mislabel it.
           tags: |
-            type=ref,event=branch
-            type=sha,prefix=,format=short
+            type=ref,event=branch,enable=${{ github.event_name != 'schedule' }}
+            type=sha,prefix=,format=short,enable=${{ github.event_name != 'schedule' }}
             type=semver,pattern={{version}}
-            type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=latest,enable=${{ github.event_name != 'schedule' && github.ref_name == github.event.repository.default_branch }}
+            type=raw,value=main,enable=${{ github.event_name == 'schedule' }}
           labels: |
             org.opencontainers.image.title=noix-docs-web
             org.opencontainers.image.description=NoiX product documentation
             org.opencontainers.image.vendor=NoiXdev
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+
+      - name: Date stamp for the build layer
+        id: date
+        run: echo "today=$(date -u +%F)" >> "$GITHUB_OUTPUT"
 
       - name: Build & push
         uses: docker/build-push-action@v6
@@ -65,6 +81,10 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          # Changes daily, so only the build layer (and what follows) is
+          # rebuilt; the dependency install stays cached.
+          build-args: |
+            BUILD_DATE=${{ steps.date.outputs.today }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
           provenance: false

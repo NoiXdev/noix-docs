@@ -83,6 +83,15 @@ const topics = [
     ],
   },
   {
+    label: 'ddev-sync',
+    link: '/ddev-sync/getting-started/introduction/',
+    items: [
+      { label: 'getting-started', items: [{ autogenerate: { directory: 'ddev-sync/getting-started' } }] },
+      { label: 'guide', items: [{ autogenerate: { directory: 'ddev-sync/guide' } }] },
+      { label: 'reference', items: [{ autogenerate: { directory: 'ddev-sync/reference' } }] },
+    ],
+  },
+  {
     label: 'Portainer GitHub Runner',
     link: '/portainer-github-runner/getting-started/introduction/',
     items: [
@@ -100,15 +109,6 @@ const topics = [
       { label: 'reference', items: [{ autogenerate: { directory: 'nfc-keyboard-emulator/reference' } }] },
     ],
   },
-  {
-    label: 'ddev-sync',
-    link: '/ddev-sync/getting-started/introduction/',
-    items: [
-      { label: 'getting-started', items: [{ autogenerate: { directory: 'ddev-sync/getting-started' } }] },
-      { label: 'guide', items: [{ autogenerate: { directory: 'ddev-sync/guide' } }] },
-      { label: 'reference', items: [{ autogenerate: { directory: 'ddev-sync/reference' } }] },
-    ],
-  },
 ];
 
 /**
@@ -121,9 +121,15 @@ const topics = [
  */
 /** @param {string} link */
 const productRoot = (link) => `/${link.split('/').filter(Boolean)[0]}`;
-const redirects = Object.fromEntries(
-  topics.map((topic) => [productRoot(topic.link), topic.link]),
-);
+const redirects = {
+  ...Object.fromEntries(topics.map((topic) => [productRoot(topic.link), topic.link])),
+  // The first ddev-sync pages were folded into the current section but were
+  // live for a while, so their old URLs forward to the pages that replaced them.
+  '/ddev-sync/getting-started/configuration/': '/ddev-sync/reference/configuration/',
+  '/ddev-sync/guide/first-sync/': '/ddev-sync/getting-started/first-sync/',
+  '/ddev-sync/reference/commands/': '/ddev-sync/reference/cli/',
+  '/ddev-sync/reference/profiles/': '/ddev-sync/guide/frameworks/',
+};
 
 // https://astro.build/config
 export default defineConfig({
