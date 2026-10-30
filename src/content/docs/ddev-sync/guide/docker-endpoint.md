@@ -7,7 +7,7 @@ sidebar:
 
 When production runs in Docker, a developer usually has an SSH login on the Docker host and nothing else: no rights on the Docker daemon, and no way to reach the database that lives on the stack's private network. The **sync endpoint** is a small container that whoever deploys the stack adds to it. It runs an SSH server, carries the tools a sync needs on the far side (`rsync` and a MariaDB client), and reads the stack's own `.env` for the database credentials. A developer then syncs through ordinary SSH to the Docker host and never needs Docker rights.
 
-The image is `noixdev/ddev-sync-endpoint`. It has versioned tags only and no `latest`: pin the tag, for example `noixdev/ddev-sync-endpoint:0.1.0-rc.4`, so a redeploy cannot change what listens in your stack.
+The image is `noixdev/ddev-sync-endpoint`. It has versioned tags only and no `latest`: pin the tag, for example `noixdev/ddev-sync-endpoint:0.1.0-rc.5`, so a redeploy cannot change what listens in your stack.
 
 :::caution[Read this before you deploy one]
 Whoever holds a key in the endpoint's `authorized_keys` gets a shell **beside production**, on the stack's network, with a MariaDB client and the database credentials. "May sync" therefore means "may change the production database", not only "may read it". The read-only mounts stop the *files* being written, and nothing more. The limit is the list of keys, not the container.
@@ -114,7 +114,7 @@ services:
       DB_PASSWORD: ${DB_PASSWORD}
 
   ddev-sync:
-    image: noixdev/ddev-sync-endpoint:0.1.0-rc.4
+    image: noixdev/ddev-sync-endpoint:0.1.0-rc.5
     environment:
       DDEV_SYNC_UID: "33"
       DDEV_SYNC_GID: "33"
@@ -130,7 +130,7 @@ With a plain compose file whose variables live in a file that is not named `.env
 
 ```yaml
   ddev-sync:
-    image: noixdev/ddev-sync-endpoint:0.1.0-rc.4
+    image: noixdev/ddev-sync-endpoint:0.1.0-rc.5
     env_file:
       - ./app.env
     environment:
@@ -200,7 +200,7 @@ Leave it out when your database does not need it.
 
 ## Four compose examples
 
-All four use the image `noixdev/ddev-sync-endpoint:0.1.0-rc.4` and the names `app`, `storage` and `example.com`. Replace them with yours. In each, the application stores what the sync pulls in a volume called `storage`, and keeps its settings in the `.env` beside the compose file. The stack's `.env` must hold the database credentials the application uses, and be readable by the uid you set. The application's own variables are left out to keep the examples short.
+All four use the image `noixdev/ddev-sync-endpoint:0.1.0-rc.5` and the names `app`, `storage` and `example.com`. Replace them with yours. In each, the application stores what the sync pulls in a volume called `storage`, and keeps its settings in the `.env` beside the compose file. The stack's `.env` must hold the database credentials the application uses, and be readable by the uid you set. The application's own variables are left out to keep the examples short.
 
 ### 1. In the stack
 
@@ -227,7 +227,7 @@ services:
 
   # The sync endpoint. Off unless the `sync` profile is enabled.
   ddev-sync:
-    image: noixdev/ddev-sync-endpoint:0.1.0-rc.4
+    image: noixdev/ddev-sync-endpoint:0.1.0-rc.5
     profiles: ["sync"]
     restart: unless-stopped
     ports:
@@ -279,7 +279,7 @@ name: app-sync
 
 services:
   ddev-sync:
-    image: noixdev/ddev-sync-endpoint:0.1.0-rc.4
+    image: noixdev/ddev-sync-endpoint:0.1.0-rc.5
     restart: unless-stopped
     ports:
       - "127.0.0.1:2222:22"
@@ -356,7 +356,7 @@ services:
       - dbdata:/var/lib/mysql
 
   ddev-sync:
-    image: noixdev/ddev-sync-endpoint:0.1.0-rc.4
+    image: noixdev/ddev-sync-endpoint:0.1.0-rc.5
     profiles: ["sync"]
     restart: unless-stopped
     # SSH is not HTTP: the proxy must not see this container at all.
@@ -428,7 +428,7 @@ services:
       - dbdata:/var/lib/mysql
 
   ddev-sync:
-    image: noixdev/ddev-sync-endpoint:0.1.0-rc.4
+    image: noixdev/ddev-sync-endpoint:0.1.0-rc.5
     profiles: ["sync"]
     restart: unless-stopped
     ports:
@@ -469,7 +469,7 @@ services:
       - dbdata:/var/lib/mysql
 
   ddev-sync:
-    image: noixdev/ddev-sync-endpoint:0.1.0-rc.4
+    image: noixdev/ddev-sync-endpoint:0.1.0-rc.5
     profiles: ["sync"]
     restart: unless-stopped
     ports:
