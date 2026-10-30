@@ -64,8 +64,10 @@ Before a playbook runs, Pulsix renders the inventory: the group tree with
 assignment values and overrides as its host `vars`. When a host belongs to several
 groups, values are merged shallowest group first, then by group name; if two groups
 disagree on a value, the preview shows a warning. Host facts are available as
-`pulsix_facts`. Secrets are decrypted only for the run. Use *Preview inventory* on a
-group to see the exact result.
+`pulsix_facts`. A host's agent reports them, so Ansible receives them as plain text:
+an expression inside a fact value is never evaluated, and the preview shows each
+fact with that marking. Secrets are decrypted only for the run. Use *Preview
+inventory* on a group to see the exact result.
 
 ## Changing a schema later
 
