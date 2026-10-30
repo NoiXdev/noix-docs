@@ -21,8 +21,10 @@ owner role.
 
 *Members → Invite*: e-mail address and role. The invitee receives a link that is
 valid for seven days, chooses a display name and password, and is asked to enrol a
-second factor. People who already have a Pulsix account in another organization join
-with their existing login.
+second factor. People who already have a Pulsix account (in another organization, for
+example) sign in to that account first and then open the link: the invitation shows
+which account they are signed in as and joins it with one click. Opening the link
+without signing in asks them to sign in; the invitation stays valid until then.
 
 Admins can change a member's role or remove them. Removing a member closes their
 sessions for this organization immediately.
