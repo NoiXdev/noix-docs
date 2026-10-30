@@ -27,8 +27,9 @@ the default worker runs next to the manager. To stop a playbook run when it is
 cancelled or ends, a worker needs a host kernel from late 2019 or newer (version 5.3
 or later), and a runtime that lets containers use the system calls for it: Docker
 Engine 24 does by default, and a compatible runtime with a stricter security profile
-may not. On a host without them a worker still connects and shows as online, but
-every playbook run on it fails with an error that names the missing support.
+may not. On a host without them a worker refuses to start: it exits right away and
+logs an error that names the missing support, so the worker shows as offline until
+the host or the runtime is changed.
 
 ## Network
 
