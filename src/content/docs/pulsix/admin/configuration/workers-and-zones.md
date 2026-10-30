@@ -240,6 +240,11 @@ registering a new one each time; if the zone it was enrolled for no longer match
 the one it is configured for, it stays down and logs why instead of taking jobs for
 the wrong zone.
 
+The bundled `docker-compose.yml` runs the manager with an init process, as it does
+the worker, so that anything the built-in worker leaves behind is cleaned up instead
+of piling up until the container restarts. If you start the manager image yourself
+with `docker run` and turn the built-in worker on, add `--init`.
+
 ## Jump hosts
 
 Hosts reachable only through a bastion get a **jump host** setting. Jump hosts are
