@@ -13,7 +13,7 @@ Many NFC readers — including the popular ACS ACR122U — expose cards through 
 
 ## Privacy and data storage
 
-Everything runs locally. The app makes no network connections, collects no telemetry, and requires no account. Card UIDs are read and typed on your machine only; they are never written to cards, never stored remotely, and never leave your device.
+Scan data stays on your computer by default. The app collects no telemetry and requires no account, and card UIDs are never written to cards. A scan goes to a server only if you enter that server in the **Server** view and switch a mode on; it then goes only to that server, and only for the modes you switched on (see [Server Integration](/nfc-keyboard-emulator/guide/server-integration/)). The one other connection the app makes is an update check: at startup it asks GitHub whether a newer version exists, and no scan data is sent with it.
 
 ## Features
 
@@ -26,11 +26,12 @@ Everything runs locally. The app makes no network connections, collects no telem
 | **Live scan log with CSV export** | Every scan is recorded with a timestamp, reader name, UID, and status. You can export the full log to a CSV file at any time. |
 | **Configurable output format** | Choose case (UPPER / lower), byte separator, byte order (normal / reversed), and an optional prefix. A live preview updates as you configure. |
 | **Tray and autostart** | Closing the window sends the app to the system tray. Optional launch-at-login keeps it ready without cluttering your Dock or taskbar. |
-| **Local only** | No network access of any kind. The card UID never leaves your machine. |
+| **Optional server delivery** | Off by default. Send every scan to your own server by HTTP or WebSocket, or let a web app ask for the next scan. See [Server Integration](/nfc-keyboard-emulator/guide/server-integration/). |
+| **Local by default** | With the server modes off, the card UID never leaves your machine. |
 
 ## UI languages
 
-The interface is available in English and German (Deutsch). The app follows your operating-system locale by default.
+The interface is available in English and German (Deutsch). The app starts in German on first run; switch the language with the **Language** setting in the **Options** view. The app remembers the language you choose.
 
 ## Tech stack
 

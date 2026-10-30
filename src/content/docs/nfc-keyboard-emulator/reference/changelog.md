@@ -2,7 +2,7 @@
 title: Changelog
 description: Release history for nfc-keyboard-emulator — links to the canonical changelog on GitHub.
 sidebar:
-  order: 6
+  order: 7
 ---
 
 The canonical changelog is maintained in the application repository and follows the [Keep a Changelog](https://keepachangelog.com) format with [Semantic Versioning](https://semver.org). Commits follow the [Conventional Commits](https://www.conventionalcommits.org) convention, and the changelog is generated automatically via the `changelog.yml` workflow.
