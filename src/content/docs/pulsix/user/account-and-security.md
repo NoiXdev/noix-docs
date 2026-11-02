@@ -24,6 +24,17 @@ wait, up to one hour. While it is locked even the right code is refused, and the
 sign-in page asks you to wait. The first correct code afterwards resets the count.
 Signing in with a passkey is not affected.
 
+## Language
+
+The *Language* card on *Account → Security* sets the language of the interface for
+your account. The choices are *Instance default* (the language the administrators
+chose for the installation), *English* and *Deutsch*. The choice is stored with your
+account, so it follows you to every browser and device, and it applies as soon as
+you select it. Dates and numbers are formatted the way that language expects.
+
+Messages that come from the server, such as error texts, e-mails and chat
+notifications, and this documentation are in English whatever you choose.
+
 ## Sessions
 
 Sessions last 12 hours. *Log out everywhere* ends all sessions of your account.

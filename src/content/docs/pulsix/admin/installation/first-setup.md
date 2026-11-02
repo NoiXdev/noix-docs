@@ -10,10 +10,12 @@ while no user exists; afterwards the page returns "already completed".
 
 ## Steps
 
-1. **Instance administrator.** E-mail address, display name and a password of at
-   least 12 characters. This account manages the installation itself
+1. **Instance administrator.** The language of the interface, e-mail address,
+   display name and a password of at least 12 characters. This account manages the installation itself
    (organizations, instance settings) and is also the owner of the first
-   organization.
+   organization. The language you pick (English or Deutsch) becomes the instance
+   default, see [Interface language](/pulsix/admin/configuration/language/); the
+   wizard switches to it as soon as you choose.
 2. **First organization.** A name and a slug. The slug is part of every URL
    (`/o/<slug>/…`) and cannot be changed later.
 3. **Outgoing mail (optional).** SMTP host, port, credentials and sender address.
