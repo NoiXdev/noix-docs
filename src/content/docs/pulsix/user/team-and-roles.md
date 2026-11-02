@@ -26,6 +26,12 @@ example) sign in to that account first and then open the link: the invitation sh
 which account they are signed in as and joins it with one click. Opening the link
 without signing in asks them to sign in; the invitation stays valid until then.
 
+Pending invitations are listed under the member table with the address, role, who
+sent them and when they expire. *Revoke* withdraws one, and its link stops working.
+An invitation also lapses on its own when the person who sent it can no longer
+manage members: when they are removed from the organization, lose the admin or
+owner role, or have their account deactivated.
+
 Admins can change a member's role or remove them. Removing a member closes their
 sessions for this organization immediately.
 

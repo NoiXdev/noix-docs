@@ -24,12 +24,17 @@ Open *Agents* and choose **Enrol agent**.
 | **Agents this token may enrol** | One token can bring in a whole batch of hosts — useful when rolling out to many machines at once |
 | **Valid for** | How long the token can still be redeemed, in minutes |
 
-Pulsix answers with a one-line command. Run it on the host as root:
+Pulsix answers with a one-line command and the token. Run the command on the host
+as root and paste the token when the installer asks for it (what you type is not
+shown):
 
 ```sh
 curl -fsSL https://pulsix.example.com/install.sh | sudo sh -s -- \
-  --token pxa1.… --manager pulsix.example.com:8444
+  --manager pulsix.example.com:8444
 ```
+
+The token is not part of the command on purpose: anything on a command line can be
+read by every other user of the host while it runs.
 
 The command downloads the agent from your own Pulsix installation, checks the
 download against the checksum Pulsix publishes beside it, writes the
@@ -56,6 +61,8 @@ reports for the existing host instead of creating a second one.
 |---|---|
 | `--name` | Give the host a different name than the machine's own |
 | `--server-name` | When the certificate name of your installation differs from the address the host dials — your administrator will tell you if it does |
+| `--token-file <path>` | Installs without a prompt, for automated rollouts. The file must belong to root and be readable by nobody else (mode `0600` or `0400`) |
+| `--token <token>` | Also installs without a prompt, but the token is then visible to other users of the host while the installer runs. Prefer `--token-file` |
 
 Only Linux with systemd is supported today, on both 64-bit Intel/AMD and ARM.
 

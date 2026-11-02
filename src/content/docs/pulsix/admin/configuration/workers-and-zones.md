@@ -42,13 +42,18 @@ This is the normal way to add a worker on a machine that can reach the manager.
    `docker run` command:
 
 ```bash
-docker run -d --init --name pulsix-worker-hel-1 --restart unless-stopped \
+PULSIX_ENROLL_TOKEN=pxw1.… docker run -d --init --name pulsix-worker-hel-1 --restart unless-stopped \
   -e PULSIX_MANAGER_ADDR=pulsix.example.com:8444 \
   -e PULSIX_MANAGER_SERVER_NAME=pulsix-manager \
-  -e PULSIX_ENROLL_TOKEN=pxw1.… \
+  -e PULSIX_ENROLL_TOKEN \
+  -e PULSIX_WORKER_PLAY_UID=65533 \
   -v pulsix-worker-hel-1:/var/lib/pulsix-worker \
   noixdev/pulsix-worker:<version>
 ```
+
+   The token is set in front of `docker run` and handed to the container with a
+   bare `-e PULSIX_ENROLL_TOKEN`, so it never appears among docker's arguments,
+   which every user of the machine can read while the command runs.
 
    The **Compose service** tab gives the same worker as a service block to paste
    into an existing `docker-compose.yaml`:
@@ -63,6 +68,7 @@ services:
       PULSIX_MANAGER_ADDR: pulsix.example.com:8444
       PULSIX_MANAGER_SERVER_NAME: pulsix-manager
       PULSIX_ENROLL_TOKEN: pxw1.…
+      PULSIX_WORKER_PLAY_UID: "65533"
     volumes:
       - pulsix-worker-hel-1:/var/lib/pulsix-worker
 volumes:
@@ -72,6 +78,10 @@ volumes:
    `PULSIX_MANAGER_SERVER_NAME` must be the manager's `PULSIX_GRPC_SERVER_NAME`
    (`pulsix-manager` unless you changed it): the manager's certificate carries that
    name, not your public hostname, so the connection is refused without it.
+
+   Both snippets run playbooks under the worker image's second account
+   (`PULSIX_WORKER_PLAY_UID`), so a playbook cannot read the worker's own key; see
+   [Playbook uid separation](/pulsix/admin/security/#playbook-uid-separation).
 
    Both snippets start the worker container with an init process (`--init`,
    `init: true`). Keep it if you adapt them: without one, the worker cannot clean up

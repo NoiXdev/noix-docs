@@ -28,5 +28,8 @@ Examples:
 | `backup exists` | hosts that have a `backup` tag with any value |
 
 Keywords are case-insensitive; keys and values are matched exactly. There is no
-`or`: create a second group instead. Fact tags and manual tags are merged before
+`or`: create a second group instead.
+
+A selector may have up to 32 conditions and be up to 4096 characters long; a longer
+one is refused when you save it. Fact tags and manual tags are merged before
 matching; a manual tag overrides a fact tag with the same key.

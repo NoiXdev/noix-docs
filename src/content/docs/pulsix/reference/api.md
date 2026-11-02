@@ -20,6 +20,11 @@ try requests with your session or a token. The machine-readable description is a
 - Tokens are created under *Settings → API tokens* and are bound to one
   organization and a maximum role. A token can never do more than the user who
   created it.
+- Creating tokens, inviting members, changing a member's role and removing a member
+  need a signed-in browser session; a token gets `403` there, whatever its role.
+- Changing requests (`POST`, `PUT`, `PATCH`, `DELETE`) sent by a browser from a page
+  on another origin are refused with `403`, even if that page shares your domain.
+  Requests from scripts and other non-browser clients are not affected.
 
 ## Conventions
 
@@ -32,6 +37,24 @@ try requests with your session or a token. The machine-readable description is a
   edits do not overwrite each other.
 - Live data (job logs, alert feed, host states) is available as server-sent events
   under `/api/v1/orgs/{slug}/events`.
+
+## Members and invitations
+
+Member management lives under `/api/v1/orgs/{slug}/members` and `/invites`. Owners and
+admins can use it; inviting, changing a role and removing a member also need a
+signed-in browser session (a token gets `403`).
+
+| Method | Path | Success |
+|---|---|---|
+| GET | `/members` | 200 `{members: [...]}` |
+| PATCH | `/members/{userId}` `{role}` | 200 `{}` |
+| DELETE | `/members/{userId}` | 200 `{}` |
+| POST | `/invites` `{email, role}` | 201 `{email, role, expires_at, mail_sent, accept_url?}` |
+| GET | `/invites` | 200 `{invites: [...]}` — pending invitations that can still be accepted, newest first, each with `id`, `email`, `role`, `invited_by_name`, `expires_at` |
+| DELETE | `/invites/{id}` | 200 `{}` — revokes a pending invitation; its link stops working. 404 when there is none |
+
+An invitation also stops working once the person who sent it can no longer manage
+members of the organization.
 
 ## Schedules
 

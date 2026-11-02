@@ -96,11 +96,17 @@ and key. It then cannot act as the worker, claim further jobs, or reach
 another job's credentials.
 
 The bundled Compose stack turns this on: its `docker-compose.yml` sets
-`PULSIX_WORKER_PLAY_UID` to the worker image's second account. It is set
+`PULSIX_WORKER_PLAY_UID` to the worker image's second account, and so do the
+snippets the Workers page gives you for a new worker. It is set
 there and not in the image itself, so upgrading an existing installation
 never changes how your playbooks run until you take the new file — and so
 you can see it and remove it. To turn it off again, put
 `PULSIX_WORKER_PLAY_UID=` (empty) in your `.env`.
+
+Between jobs the worker ends every process still running under that account, so
+nothing a playbook started outlives its job. It then checks that none is left. If one
+survives, the worker stops instead of taking the next job, and its container's
+restart policy brings it back clean; the worker's log names the surviving processes.
 
 A worker you run yourself — your own image, your own host — needs the second
 account to exist there first. See
@@ -180,7 +186,14 @@ they are checked before they are sent:
   `PULSIX_NOTIFY_ALLOW_CIDRS`. This does not make the manager itself unreachable: its
   LAN address, a container-network address, or its public address are reachable like
   any other address, unless your own network blocks them. Private networks are
-  allowed in general: self-hosted receivers are the normal case.
+  allowed in general: self-hosted receivers are the normal case. The exception
+  within IPv6 private space is the cloud providers' instance-service ranges
+  (`fd00:ec2::/64` on AWS, `fd20:ce::/64` on Google Cloud, `fd00:c1::/64` on Oracle
+  Cloud), which count as cloud metadata.
+- In the readable form of `{{ alerts.items }}`, the item a host's agent reported (a
+  mount point, a service name) cannot turn into chat markup: `@`, `<`, `>`, `[` and
+  `]` are shown as look-alike characters, so an item cannot mention a whole channel
+  or disguise a link, and invisible formatting characters are replaced.
 - Redirects are not followed, and every request gives up after 10 seconds.
 - A webhook's URL, its header values and its signing secret are stored encrypted and
   never shown again; the channel list shows only the URL's scheme and host.
