@@ -55,6 +55,9 @@ this filling up" rather than "how full is it right now".
 A window with no reading in it, or with only one, is not an error: the rule simply
 does not match for that tick.
 
+A rule may use at most 16 distinct time windows. If evaluating a rule on a host keeps
+failing, Pulsix tries that host again after 60 seconds.
+
 ## Facts
 
 `fact("name")` reads a fact the agent reported about the host, such as its processor

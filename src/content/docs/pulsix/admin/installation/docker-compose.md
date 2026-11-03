@@ -155,6 +155,14 @@ services:
 
 The port only accepts workers presenting a certificate this installation issued.
 
+To enroll a worker on that machine with a one-time token, use **Add worker** on the
+Workers page and follow
+[Workers and zones](/pulsix/admin/configuration/workers-and-zones/#adding-a-worker-with-a-token).
+The token is never part of a compose file or of a command's arguments: it is set in
+front of the start command (`PULSIX_ENROLL_TOKEN=… docker compose up -d`), so the file
+can be saved or committed. Creating the token needs a signed-in browser session; an
+API token is refused.
+
 ## The built-in worker
 
 `PULSIX_EMBEDDED_WORKER=1` runs a worker inside the manager container instead. It is

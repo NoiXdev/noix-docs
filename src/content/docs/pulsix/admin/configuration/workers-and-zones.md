@@ -34,8 +34,9 @@ This is the normal way to add a worker on a machine that can reach the manager.
 1. Make sure the zone exists.
 2. On the Workers page, choose **Add worker**, pick the zone, give the worker a
    name (`embedded` is reserved for the built-in worker and refused here) and
-   select **Create token**. The dialog then shows the token once, with a
-   **Docker** and a **Compose service** tab above it — pick whichever matches how
+   select **Create token**. Tokens can only be created while you are signed in in
+   the browser; an API token is refused. The dialog then shows the token once, with
+   a **Docker** and a **Compose service** tab above it — pick whichever matches how
    you run the worker and copy its snippet. The token itself is single use and
    valid for one hour, so start the worker soon after copying it.
 3. On the worker machine, run the copied snippet. The **Docker** tab gives a
@@ -56,7 +57,8 @@ PULSIX_ENROLL_TOKEN=pxw1.… docker run -d --init --name pulsix-worker-hel-1 --r
    which every user of the machine can read while the command runs.
 
    The **Compose service** tab gives the same worker as a service block to paste
-   into an existing `docker-compose.yaml`:
+   into an existing `docker-compose.yaml`. The block does not contain the token, so
+   the file can be saved or committed:
 
 ```yaml
 services:
@@ -67,13 +69,24 @@ services:
     environment:
       PULSIX_MANAGER_ADDR: pulsix.example.com:8444
       PULSIX_MANAGER_SERVER_NAME: pulsix-manager
-      PULSIX_ENROLL_TOKEN: pxw1.…
+      PULSIX_ENROLL_TOKEN: ${PULSIX_ENROLL_TOKEN:-}
       PULSIX_WORKER_PLAY_UID: "65533"
     volumes:
       - pulsix-worker-hel-1:/var/lib/pulsix-worker
 volumes:
   pulsix-worker-hel-1:
 ```
+
+   The token is passed in when you start the service. The dialog shows the command
+   separately, as **Start command**:
+
+```bash
+PULSIX_ENROLL_TOKEN=pxw1.… docker compose up -d
+```
+
+   Later compose commands on the file (`ps`, `logs`, `down`, pulling an upgrade and
+   starting again) need no token: the variable is simply empty then, and a worker
+   that already has its identity ignores the token anyway.
 
    `PULSIX_MANAGER_SERVER_NAME` must be the manager's `PULSIX_GRPC_SERVER_NAME`
    (`pulsix-manager` unless you changed it): the manager's certificate carries that

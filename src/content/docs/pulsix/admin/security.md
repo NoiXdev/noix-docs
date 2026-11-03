@@ -25,7 +25,8 @@ sidebar:
   the request has to be for the same key the connection is already authenticated
   with, so a renewal can extend an identity but never move it to a different one.
 - Enrolment tokens are single-purpose, expire, and are bound to an organization and
-  a zone.
+  a zone. They can only be created from a signed-in browser session; an API token is
+  refused, so a leaked API token cannot be used to enrol new workers or agents.
 
 ## Revoking a worker
 
@@ -189,7 +190,8 @@ they are checked before they are sent:
   allowed in general: self-hosted receivers are the normal case. The exception
   within IPv6 private space is the cloud providers' instance-service ranges
   (`fd00:ec2::/64` on AWS, `fd20:ce::/64` on Google Cloud, `fd00:c1::/64` on Oracle
-  Cloud), which count as cloud metadata.
+  Cloud, and the ranges of Akamai/Linode and Scaleway), which count as cloud
+  metadata.
 - In the readable form of `{{ alerts.items }}`, the item a host's agent reported (a
   mount point, a service name) cannot turn into chat markup: `@`, `<`, `>`, `[` and
   `]` are shown as look-alike characters, so an item cannot mention a whole channel

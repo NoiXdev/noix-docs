@@ -24,6 +24,9 @@ Open *Agents* and choose **Enrol agent**.
 | **Agents this token may enrol** | One token can bring in a whole batch of hosts — useful when rolling out to many machines at once |
 | **Valid for** | How long the token can still be redeemed, in minutes |
 
+Creating a token needs you signed in in the browser; an API token is refused, so an
+agent roll-out cannot be scripted against the API.
+
 Pulsix answers with a one-line command and the token. Run the command on the host
 as root and paste the token when the installer asks for it (what you type is not
 shown):
@@ -99,6 +102,9 @@ Revoking does not uninstall anything. The agent keeps running on the host and
 keeps trying to reconnect, without success — remove the service there as well
 (`systemctl disable --now pulsix-agent`) when the host is being retired. To
 bring the host back later, enrol it again with a new token.
+
+A host keeps at most 128 reported facts. A fact name uses lowercase letters, digits
+and underscores, up to 32 characters.
 
 ## What the agent measures
 

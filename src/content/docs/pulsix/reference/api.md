@@ -20,8 +20,10 @@ try requests with your session or a token. The machine-readable description is a
 - Tokens are created under *Settings → API tokens* and are bound to one
   organization and a maximum role. A token can never do more than the user who
   created it.
-- Creating tokens, inviting members, changing a member's role and removing a member
-  need a signed-in browser session; a token gets `403` there, whatever its role.
+- Creating API tokens, creating worker and agent enrollment tokens, inviting members,
+  changing a member's role and removing a member need a signed-in browser session; a
+  token gets `403` there, whatever its role. Listing and withdrawing enrollment tokens
+  work with an API token.
 - Changing requests (`POST`, `PUT`, `PATCH`, `DELETE`) sent by a browser from a page
   on another origin are refused with `403`, even if that page shares your domain.
   Requests from scripts and other non-browser clients are not affected.
@@ -144,7 +146,8 @@ A body names `target_kind` (`host`, `inventory_group`, `org`) and, except for `o
 
 The Workers page is backed by `/api/v1/orgs/{slug}/workers` and
 `/api/v1/orgs/{slug}/worker-enrollments`. Workers are infrastructure: only owners and
-admins can see or change them.
+admins can see or change them. Creating an enrollment needs a signed-in browser
+session; an API token gets `403`.
 
 | Method | Path | Success |
 |---|---|---|
@@ -152,12 +155,13 @@ admins can see or change them.
 | POST | `/workers/{id}/revoke` | 200 `{worker, streams_closed, jobs_requeued, jobs_ended}` |
 | DELETE | `/workers/{id}` | 200 `{}` — only a revoked worker can be deleted; an active one answers 409 |
 | GET | `/worker-enrollments` | 200 `{enrollments: [...]}` — pending tokens only (not yet used, not expired) |
-| POST | `/worker-enrollments` `{zone_id, name}` | 201 `{enrollment, token, docker_snippet, compose_snippet}` |
+| POST | `/worker-enrollments` `{zone_id, name}` | 201 `{enrollment, token, docker_snippet, compose_snippet, compose_up_command}` |
 | DELETE | `/worker-enrollments/{id}` | 200 `{}` — withdraws a token before it is used |
 
 The token is valid for one hour and one enrollment, and it is shown **once**, in the
-response that creates it (and inside the two ready-to-paste snippets next to it). It
-never appears in the list of pending enrollments or in the activity feed. Creating an
+response that creates it (and inside the docker snippet and the start command
+`compose_up_command` next to it; the compose snippet names the token's variable but
+does not contain it). It never appears in the list of pending enrollments or in the activity feed. Creating an
 enrollment answers 409 while the manager does not accept worker connections
 (`PULSIX_GRPC_LISTEN` is not set).
 

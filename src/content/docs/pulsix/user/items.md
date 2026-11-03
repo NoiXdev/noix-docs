@@ -28,6 +28,9 @@ An item is never forgotten. One that stops being reported — a mount that was
 unmounted, a unit that was removed — stays listed, with the date it was last seen,
 because nothing announces that it is gone: the readings for it simply stop arriving.
 
+A host can have at most 4096 distinct items. Once it has that many, new items it
+reports are dropped; the ones already known keep reporting.
+
 ## Ignoring an item
 
 Deciding to ignore an item does not stop measuring it. A backup volume that is

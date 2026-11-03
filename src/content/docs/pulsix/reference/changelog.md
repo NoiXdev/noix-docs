@@ -7,6 +7,28 @@ sidebar:
 
 ## Unreleased
 
+Security fixes:
+
+- Worker and agent enrollment tokens can only be created from a signed-in browser
+  session; API tokens are refused. Listing and withdrawing them still works with an
+  API token.
+- The *Add worker* compose snippet no longer contains the token. The dialog shows a
+  separate start command that sets it, so the file can be saved or committed.
+- Every new backup carries an authenticity check. Backups without a valid one, among
+  them every backup made before this update, are labelled *Unverified* in the list:
+  they can still be downloaded, restored and deleted, but automatic retention never
+  deletes them, so old scheduled backups stay until you delete them by hand. Retention
+  also never deletes the backup a run has just written, and symbolic links or special
+  files in the backup folder are no longer listed or restorable.
+- Restore checks again right before it replaces the database that no manager is
+  running. A restore ends every browser session and brings back everything else that
+  grants access as the backup had it; see
+  [Backups and restore](/pulsix/admin/backups/#restore-a-backup).
+- Reported data is bounded: at most 128 facts and 4096 distinct items per host, and a
+  rule may use at most 16 distinct time windows.
+- The instance-metadata ranges of Akamai/Linode and Scaleway are refused for
+  notification webhooks like those of the other cloud providers.
+
 Shipped so far towards v0.2 (inventory groups, credentials, jump hosts, connection
 testing, and playbook runs):
 

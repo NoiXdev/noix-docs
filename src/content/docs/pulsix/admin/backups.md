@@ -21,7 +21,9 @@ server.
 | The metric history, unless you switch it off | |
 
 Every backup is encrypted, and there is no setting to turn that off. The key is
-derived from the master key, and the master key is never stored in a backup.
+derived from the master key, and the master key is never stored in a backup. Every
+new backup also carries an authenticity check on its file header, which Pulsix uses
+to tell its own backups from files that merely look like one.
 
 :::caution[Keep the master key somewhere else]
 A backup cannot be restored without the master key of the installation that made it.
@@ -61,7 +63,8 @@ destination.
 - **Scheduled backups to keep** sets how many daily, weekly and monthly backups are
   kept. The defaults are 7 daily, 4 weekly and 6 monthly. Older scheduled backups are
   deleted after each successful scheduled backup, in a folder and in a bucket alike.
-  Manual backups are never deleted automatically.
+  Manual backups are never deleted automatically, and neither are
+  [unverified backups](#unverified-backups) or the backup a run has just written.
 - **Include the metric history** controls whether the time-series data goes into the
   backup. It is the largest part of a backup; leave it out if you only need the
   configuration.
@@ -76,7 +79,8 @@ Save with **Save backup settings**.
 The list shows each backup's time, kind (scheduled, or manual with the name of who
 started it), Pulsix version, size and status: *Running*, *Succeeded*, *Failed*
 (with the reason), *Interrupted* (the manager stopped while it ran) or *Damaged*
-(the file in the destination cannot be read as a backup). For stored backups:
+(the file in the destination cannot be read as a backup). A backup without a valid
+authenticity check is labelled *Unverified*; see below. For stored backups:
 
 - **Download** saves the file to your computer (for example to restore it on another
   server).
@@ -84,6 +88,21 @@ started it), Pulsix version, size and status: *Running*, *Succeeded*, *Failed*
 - **Restore…** shows the command that restores this backup, ready to copy. The web
   interface never restores by itself: a restore replaces everything in the
   installation, so it runs on the command line.
+
+### Unverified backups
+
+A backup is labelled *Unverified* when its authenticity check is missing or does not
+match: every backup made before this check was introduced, a file written by another
+installation, or a file someone else put there. Pulsix cannot vouch for the details
+shown for it. An unverified backup can still be downloaded, restored and deleted, and
+a restore still checks its content against the master key.
+
+Automatic retention never deletes an unverified backup, so scheduled backups made
+before the update stay in the destination until you delete them by hand. The manager
+log notes how many unverified backups a pruning run kept.
+
+Files in the backup folder must be regular files. A symbolic link or other special
+file there is not listed and cannot be downloaded or restored.
 
 ## Back up from the command line
 
@@ -134,7 +153,9 @@ It is a good habit to take a backup right before an upgrade; see
 ## Restore a backup
 
 Restoring needs the manager to be stopped, and it refuses to run while one is
-connected to the database. Stopping the whole installation keeps all volumes:
+connected to the database. It checks this again right before it replaces the
+database, and if something wrote to the database during the restore it refuses and
+asks you to stop every manager and run the command again with `--replace`. Stopping the whole installation keeps all volumes:
 
 ```bash
 docker compose run --rm cli restore --list    # name, time, kind, version, size
@@ -185,6 +206,17 @@ restore command.
 backup. On success the command prints what it restored. Then start the installation
 with `docker compose up -d`. A backup from an older Pulsix is brought up to the
 current version as part of the restore.
+
+**Everyone signs in again.** A restore ends every browser session. Everything else
+that grants access is as it was when the backup was taken: passwords, passkeys,
+second factors (authenticator codes and recovery codes), API tokens, open
+invitations, worker and agent certificates, organization memberships and disabled
+users. A password changed since works with its old value again; a passkey, second
+factor, recovery code, API token, invitation or certificate that was removed, used
+or revoked since is valid again; a member removed or a user disabled since is back.
+After restoring an older backup, check the users, members, invitations, API tokens,
+workers and agents, and revoke, remove or disable again whatever should stay that
+way. Rotate passwords that were changed after the backup.
 
 Workers and agents reconnect on their own, because the certificate authority comes
 back with the backup — **unless they renewed their certificate after the backup was
@@ -253,6 +285,9 @@ configure the backup destination again if the new server has other storage.
   command says so and the installation is left exactly as it was. For a wrong key,
   set the master key of the installation that made the backup and run the command
   again.
+- **Something wrote to the database during a restore.** The command refuses, because
+  a manager may be running. Stop every manager (`docker compose down`) and run the
+  restore again with `--replace`.
 - **A backup made by a newer Pulsix.** Restore refuses it before it changes
   anything, and the installation is left exactly as it was. Restore it with the
   newer Pulsix (or a later one): upgrade this installation first, then run the
