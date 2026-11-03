@@ -7,8 +7,8 @@ sidebar:
 
 ## Backups
 
-Pulsix takes encrypted backups on a schedule and on demand, from *Instance settings →
-Backups* or with `docker compose run --rm cli backup`. A backup holds everything the
+Pulsix takes encrypted backups on a schedule and on demand, from *Settings → Backups*
+or with `docker compose run --rm cli backup`. A backup holds everything the
 installation keeps except the master key (`PULSIX_MASTER_KEY` from `.env`), which you
 must store separately: without it a backup cannot be restored. See
 [Backups and restore](/pulsix/admin/backups/) for the setup, the commands and a

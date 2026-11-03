@@ -32,7 +32,7 @@ it never changes.
 
 ## Set up backups in the web interface
 
-Open *Instance settings → Backups*. The page is available to instance
+Open *Settings → Backups*. The page is available to instance
 administrators only. At the top a status strip shows the last backup (time, size and
 result), the next scheduled backup and the destination, with a **Back up now**
 button.
@@ -102,22 +102,24 @@ The command prints the name and size of the backup. It works while Pulsix is run
 A manual backup taken this way appears in the list on the *Backups* page.
 
 To write a backup to a bucket regardless of the web interface settings, pass the
-storage credentials from your shell. Export them first; `-e NAME` without a value
-hands the variable to the command, so the secret never appears on the command line
-or in the shell history:
+storage settings to the command. Export the two keys in your shell first; `-e NAME`
+without a value hands the variable to the command, so the secret never appears on
+the command line or in the shell history. The endpoint, region and path style are
+not secret and go on the command line as values:
 
 ```bash
 export PULSIX_BACKUP_S3_ACCESS_KEY=…
 export PULSIX_BACKUP_S3_SECRET_KEY=…
 docker compose run --rm \
+  -e PULSIX_BACKUP_S3_ENDPOINT=https://s3.example.net -e PULSIX_BACKUP_S3_PATH_STYLE=true \
   -e PULSIX_BACKUP_S3_ACCESS_KEY -e PULSIX_BACKUP_S3_SECRET_KEY \
-  -e PULSIX_BACKUP_S3_ENDPOINT -e PULSIX_BACKUP_S3_REGION -e PULSIX_BACKUP_S3_PATH_STYLE \
   cli backup --to s3://bucket/prefix
 ```
 
-`PULSIX_BACKUP_S3_REGION` is optional. Without `PULSIX_BACKUP_S3_ENDPOINT` the
-bucket is on AWS S3. `PULSIX_BACKUP_S3_PATH_STYLE=true` addresses the bucket as
-`endpoint/bucket`.
+Without `PULSIX_BACKUP_S3_ENDPOINT` the bucket is on AWS S3, so set it for any other
+S3-compatible storage. `PULSIX_BACKUP_S3_PATH_STYLE=true` addresses the bucket as
+`endpoint/bucket`, which most self-hosted storage needs. Add
+`-e PULSIX_BACKUP_S3_REGION=…` if your storage asks for a region.
 
 ```bash
 docker compose run --rm cli backup key
@@ -161,25 +163,46 @@ restore command.
   ```bash
   docker compose run --rm -T cli restore --replace --yes - < pulsix-….pxbak
   ```
-- **From a bucket** use `--from`, with the storage credentials passed through as
-  shown above (a restore never reads them from the installation it replaces):
+- **From a bucket** use `--from`, with the endpoint (and path style) as values and
+  the two exported keys passed through, as shown above (a restore never reads them
+  from the installation it replaces):
 
   ```bash
   docker compose run --rm \
+    -e PULSIX_BACKUP_S3_ENDPOINT=https://s3.example.net -e PULSIX_BACKUP_S3_PATH_STYLE=true \
     -e PULSIX_BACKUP_S3_ACCESS_KEY -e PULSIX_BACKUP_S3_SECRET_KEY \
-    -e PULSIX_BACKUP_S3_ENDPOINT -e PULSIX_BACKUP_S3_REGION -e PULSIX_BACKUP_S3_PATH_STYLE \
     cli restore --list --from s3://bucket/prefix
   docker compose run --rm \
+    -e PULSIX_BACKUP_S3_ENDPOINT=https://s3.example.net -e PULSIX_BACKUP_S3_PATH_STYLE=true \
     -e PULSIX_BACKUP_S3_ACCESS_KEY -e PULSIX_BACKUP_S3_SECRET_KEY \
-    -e PULSIX_BACKUP_S3_ENDPOINT -e PULSIX_BACKUP_S3_REGION -e PULSIX_BACKUP_S3_PATH_STYLE \
     cli restore --from s3://bucket/prefix <name>
   ```
 
+  The **Restore…** button on the *Backups* page shows this command with your saved
+  endpoint, region and path style already filled in.
+
 `PULSIX_MASTER_KEY` in `.env` must be the master key of the installation that made the
 backup. On success the command prints what it restored. Then start the installation
-with `docker compose up -d`. Workers and agents reconnect on their own, because the
-certificate authority comes back with the backup. A backup from an older Pulsix is
-brought up to the current version as part of the restore.
+with `docker compose up -d`. A backup from an older Pulsix is brought up to the
+current version as part of the restore.
+
+Workers and agents reconnect on their own, because the certificate authority comes
+back with the backup — **unless they renewed their certificate after the backup was
+taken**. Certificates renew themselves about every 60 days, and the restored
+installation does not know a certificate that was issued after the backup. Such an
+agent or worker shows as offline on the *Agents* or *Workers* page, and its log says
+to enroll anew. Enroll it again:
+
+- **An agent:** create a new token for its host on the host's **Agent** card and
+  install the agent again with it (see
+  [Installing onto a host that already exists](/pulsix/user/agents/#installing-onto-a-host-that-already-exists)).
+- **A worker:** its name is still taken by the old entry, so revoke and delete it on
+  the *Workers* page first, then enroll it again with a new token or certificate
+  bundle (see [Workers and zones](/pulsix/admin/configuration/workers-and-zones/)).
+- **The worker that ships with the installation** needs nothing: it enrolls itself
+  again under its old name and picks up its new certificate without a restart.
+
+The more recent the backup, the fewer agents and workers this affects.
 
 ## Restore on a new server
 
@@ -210,11 +233,13 @@ brought up to the current version as part of the restore.
 6. **Reconnect.** Workers and agents keep their certificates and reconnect once the
    new server is reachable under the address they know. If the address changed,
    point your DNS name at the new server or update the manager address of the
-   workers and agents. The worker that ships with the installation has no certificate
-   yet on a new server, so it enrols itself again under its old name and replaces the
-   registration that came with the backup.
+   workers and agents. Agents and workers that renewed their certificate after the
+   backup was taken cannot reconnect; enroll them again as described
+   [above](#restore-a-backup). The worker that ships with the installation has no
+   certificate yet on a new server, so it enrols itself again under its old name and
+   replaces the registration that came with the backup.
 
-Check the result under *Instance settings → Backups* and on the Workers page, and
+Check the result under *Settings → Backups* and on the Workers page, and
 configure the backup destination again if the new server has other storage.
 
 ## When something goes wrong
@@ -228,6 +253,10 @@ configure the backup destination again if the new server has other storage.
   command says so and the installation is left exactly as it was. For a wrong key,
   set the master key of the installation that made the backup and run the command
   again.
+- **A backup made by a newer Pulsix.** Restore refuses it before it changes
+  anything, and the installation is left exactly as it was. Restore it with the
+  newer Pulsix (or a later one): upgrade this installation first, then run the
+  restore again.
 - **A restore fails after it began.** For example if the connection to the database
   drops halfway. The command reports that the database was cleared and is now
   empty. Run the same restore command again; it finishes the job. If instead it says
