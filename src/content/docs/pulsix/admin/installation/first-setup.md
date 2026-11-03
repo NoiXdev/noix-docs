@@ -31,3 +31,5 @@ while no user exists; afterwards the page returns "already completed".
   [Team and roles](/pulsix/user/team-and-roles/).
 - Add the first host; see [Hosts](/pulsix/user/hosts/).
 - Create additional organizations from the instance administration page.
+- Set up [backups](/pulsix/admin/backups/) and store the master key somewhere safe.
+  A backup cannot be restored without it.

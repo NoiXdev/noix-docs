@@ -110,7 +110,7 @@ limit:
 1. On the manager host, in the installation directory, run:
 
 ```bash
-docker compose run --rm --no-deps manager worker add --zone <slug> --name <name>
+docker compose run --rm --no-deps cli worker add --zone <slug> --name <name>
 ```
 
    Pass only `worker add …` after the service name — the manager image already

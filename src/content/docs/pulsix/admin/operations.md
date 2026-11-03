@@ -7,25 +7,18 @@ sidebar:
 
 ## Backups
 
-A complete backup consists of
-
-1. a dump of the database service,
-2. the master key (`PULSIX_MASTER_KEY` from `.env`),
-3. the internal certificate authority, exported with `pulsix-manager backup` (also
-   contains the master-key-encrypted secrets bundle).
-
-```bash
-docker compose exec db pg_dump -U pulsix pulsix | gzip > pulsix-$(date +%F).sql.gz
-docker compose exec manager /pulsix-manager backup > pulsix-ca-$(date +%F).tar
-```
-
-Restoring without the master key leaves every stored secret unreadable; restoring
-without the CA forces every agent and worker to enrol again.
+Pulsix takes encrypted backups on a schedule and on demand, from *Instance settings →
+Backups* or with `docker compose run --rm cli backup`. A backup holds everything the
+installation keeps except the master key (`PULSIX_MASTER_KEY` from `.env`), which you
+must store separately: without it a backup cannot be restored. See
+[Backups and restore](/pulsix/admin/backups/) for the setup, the commands and a
+walk-through for restoring on a new server.
 
 ## Upgrades
 
 Pull the new image and restart. Schema migrations run automatically at start and are
-additive. Read the [changelog](/pulsix/reference/changelog/) for notes on a release.
+additive. Take a [backup](/pulsix/admin/backups/) first, with
+`docker compose run --rm cli backup`. Read the [changelog](/pulsix/reference/changelog/) for notes on a release.
 Some releases briefly take a write lock on alert history while migrating; on a large,
 long-running installation this can make the first start after an upgrade take
 noticeably longer, with alerting paused for its duration, so budget a few extra

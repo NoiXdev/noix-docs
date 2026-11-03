@@ -30,8 +30,9 @@ PULSIX_STATUS_DOMAIN=status.example.com   # optional, for public status pages
 ```
 
 The master key encrypts every secret Pulsix stores (SSH keys, notification tokens,
-mail credentials). Generate it once and **back it up**. Without it a database backup
-cannot be restored.
+mail credentials). Generate it once and **back it up**, somewhere other than your
+backups. Without it a Pulsix backup cannot be restored; see
+[Backups and restore](/pulsix/admin/backups/).
 
 ## 3. Start
 
@@ -73,12 +74,15 @@ with a network you already use, change `PULSIX_NETWORK_SUBNET`,
 ## 4. First setup
 
 Open the public URL in a browser. Pulsix detects that no user exists and starts the
-[first setup](/pulsix/admin/installation/first-setup/).
+[first setup](/pulsix/admin/installation/first-setup/). Moving to this server from
+another one? Stop the manager and [restore a backup](/pulsix/admin/backups/#restore-on-a-new-server)
+instead of running the setup.
 
 ## Updating
 
 ```bash
 docker compose pull
+docker compose run --rm cli backup   # optional, but cheap: a backup taken before the update
 docker compose up -d
 ```
 
@@ -86,8 +90,8 @@ Schema changes are applied automatically and are always backwards compatible wit
 a major version. The first `docker compose up -d` after updating to v0.2c recreates
 the installation's network with its new fixed range; if your Docker Compose version
 refuses to, run `docker compose down` first (your data stays) and then
-`docker compose up -d`. See [Operations](/pulsix/admin/operations/) for backups before
-upgrades.
+`docker compose up -d`. See [Backups and restore](/pulsix/admin/backups/) for backups
+before upgrades.
 
 ## The worker
 
@@ -125,10 +129,11 @@ yourself with `docker run` needs `--init` for the same; see
 For any other zone, or a second worker for more throughput, enroll another worker:
 
 ```bash
-docker compose run --rm --no-deps manager worker add --zone <slug> --name <name>
+docker compose run --rm --no-deps cli worker add --zone <slug> --name <name>
 ```
 
-Pass only `worker add …` after the service name. The command prints a certificate,
+Run it through the `cli` service, which has the manager's configuration but receives
+no web traffic, and pass only `worker add …` after the service name. The command prints a certificate,
 a key and the instance's certificate authority; save the three blocks as
 `cert.pem`, `key.pem` and `ca.pem` and start the worker as shown in
 [Workers and zones](/pulsix/admin/configuration/workers-and-zones/#adding-a-worker-with-a-certificate-bundle).
