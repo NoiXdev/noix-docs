@@ -37,7 +37,7 @@ Above the table, **Show** narrows the list to **All**, **Versions**, **Delete ma
 | **Checking lock…** | macSCP is still reading the lock of this row. |
 | **Lock could not be confirmed** | macSCP could not read the lock. The version may well be locked; read the sentence as "not known", not as "not locked". |
 
-Locks are read only for a bucket that has Object Lock, and only for the rows you are looking at. A listing that worked is never held back by a lock that could not be read.
+Locks are read only for a bucket that has Object Lock, row by row for the rows the list draws, a few at a time. A listing that worked is never held back by a lock that could not be read.
 
 If the file has no history the sheet says "No versions were found for this file." If your access key may not read it, it says so: "Your access key is not allowed to read this file's version history."
 
@@ -48,7 +48,7 @@ Right-click a row. Each action works on that one version.
 | Action | What it does |
 |---|---|
 | **Open (Read-Only)** | Downloads the version into a folder of its own and opens it in the application that would open the file. The copy is read-only, so an application that tries to save in place says so. Saving can never write an earlier version over the current file. The name carries the version's ID, so two versions of one file can be open together. |
-| **Compare with Current Version** | Opens the comparison window with the earlier version on the left and the current file on the right. |
+| **Compare with Current Version** | Opens the comparison window with the earlier version as one side and the current file as the other. |
 | **Download…** | Asks where to save the version, proposing the file's name with the version's ID in brackets before the extension, and downloads it like any other download, in the transfer bar. A download of a version cannot be resumed: if the connection drops, start it again from the beginning. |
 | **Restore as Current…** | Writes a **new** version with the content of the one you chose. Nothing is erased: every version stays in the history, and the restore is one more entry at the top. |
 | **Delete This Version…** | Removes that one version for good. |
@@ -61,7 +61,7 @@ Restoring adds a version, a deleted file can be brought back, and a version you 
 
 ### When an action is greyed out
 
-macSCP does not offer an action that cannot work. A greyed-out action carries its reason:
+macSCP does not offer an action that cannot work. These are its reasons for greying one out:
 
 | Reason | When |
 |---|---|
@@ -96,7 +96,7 @@ The sheet says how each action ended, and says "could not be confirmed" instead 
 
 A file deleted from a bucket that keeps versions is not gone: the plain listing stops showing it, but its content is still there. The remote pane does not show such files unless you ask.
 
-Turn on **Settings → General → Show deleted files**, or choose **View → Show/Hide Deleted Files** (it has no keyboard shortcut). The pane then lists the files of the open folder that are deleted, beside the ones that are there. A deleted file is shown dimmed, and its tooltip says "Deleted file. Restore brings it back."
+Turn on **Settings → General → Show deleted files**, or choose **View → Show/Hide Deleted Files** (it has no keyboard shortcut). The pane then lists the files of the open folder that are deleted, beside the ones that are there. A deleted file is marked in the list so that it stands apart from the ones that are there, and the help text attached to its row reads "Deleted file. Restore brings it back."
 
 To bring a file back, select it, right-click and choose **Restore**. macSCP removes the delete marker, and the file is current again with the content it had when it was deleted. You can restore several deleted files at once, but only if everything you selected is deleted: a selection that mixes deleted and present files offers **Copy Path** and nothing else. A deleted file cannot be opened, renamed, moved or deleted; the only thing to do with one is restore it.
 
