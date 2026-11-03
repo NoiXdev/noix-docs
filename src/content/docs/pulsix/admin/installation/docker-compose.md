@@ -81,8 +81,9 @@ instead of running the setup.
 ## Updating
 
 ```bash
+docker compose run --rm cli backup   # a backup taken before the update: the only way back
+# set PULSIX_VERSION in .env to the release you want
 docker compose pull
-docker compose run --rm cli backup   # optional, but cheap: a backup taken before the update
 docker compose up -d
 ```
 
@@ -90,8 +91,9 @@ Schema changes are applied automatically and are always backwards compatible wit
 a major version. The first `docker compose up -d` after updating to v0.2c recreates
 the installation's network with its new fixed range; if your Docker Compose version
 refuses to, run `docker compose down` first (your data stays) and then
-`docker compose up -d`. See [Backups and restore](/pulsix/admin/backups/) for backups
-before upgrades.
+`docker compose up -d`. Update workers and then agents afterwards, and see how to go
+back in [Operations](/pulsix/admin/operations/#upgrades); [Backups and restore](/pulsix/admin/backups/)
+covers the backups.
 
 ## The worker
 

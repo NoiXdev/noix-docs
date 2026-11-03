@@ -236,6 +236,10 @@ that nears expiry although the worker still shows online means the worker cannot
 renew on its own; see
 [Troubleshooting](/pulsix/reference/troubleshooting/#a-workers-certificate-is-about-to-expire).
 
+A worker older than the manager's previous minor version shows an **Update required**
+badge, and one newer than the manager shows **Newer than manager**; see
+[Version badges](#version-badges).
+
 **Add worker** opens the token dialog described above: pick a zone and a name, and
 the token — valid for one hour, usable once — is shown only there, together with
 the Docker and Compose snippets. A name that is not yet redeemed appears further
@@ -246,6 +250,28 @@ is ever used.
 its running jobs and requeues them. **Delete** only appears once a worker has been
 revoked; deleting removes it from the list, but its history stays in the activity
 log. Only owners and admins see the page.
+
+### Version badges
+
+A worker at the manager's version or one minor version behind it (v0.1.x under v0.2.x)
+is fine and shows nothing. The badge appears only outside that range, and the worker
+keeps working either way:
+
+- **Update required**: the worker is older than the manager's previous minor version.
+  Update it; see [Upgrades](/pulsix/admin/operations/#upgrades).
+- **Newer than manager**: the worker is newer than the manager, usually because the
+  manager was rolled back or has not been updated yet. Update the manager.
+
+The same badges appear on the *Agents* page and on a host's **Agent** card. Update the
+manager first, then workers, then agents.
+
+### After a restore
+
+Workers reconnect on their own after the manager is
+[restored from a backup](/pulsix/admin/backups/#restore-a-backup), including those that
+renewed their certificate after the backup. Only a worker enrolled after the backup, or
+one whose certificate was issued before the backup and has expired since, must be
+enrolled again.
 
 ## The built-in worker (trusted single-tenant setups only)
 

@@ -55,6 +55,10 @@ Choose where backups are stored:
 Use **Test connection** before saving to check that Pulsix can write to the
 destination.
 
+Do not share a backup folder or bucket path between Pulsix instances: each instance
+treats the backup files in it as its own. Give every installation its own folder or
+prefix.
+
 ### Schedule and retention
 
 - **Back up automatically every day** switches the schedule on. It is off on a new
@@ -220,12 +224,18 @@ workers and agents, withdraw pending enrollment tokens on the *Agents* and *Work
 pages, and revoke, remove or disable again whatever should stay that
 way. Rotate passwords that were changed after the backup.
 
-Workers and agents reconnect on their own, because the certificate authority comes
-back with the backup — **unless they renewed their certificate after the backup was
-taken**. Certificates renew themselves about every 60 days, and the restored
-installation does not know a certificate that was issued after the backup. Such an
-agent or worker shows as offline on the *Agents* or *Workers* page, and its log says
-to enroll anew. Enroll it again:
+Workers and agents reconnect on their own: the certificate authority comes back with
+the backup, and the manager also accepts a certificate the installation issued between
+the backup and the restore. Enroll again only:
+
+- a worker or agent that was enrolled after the backup;
+- one whose certificate was issued before the backup and has expired since
+  (certificates renew about every 60 days);
+- and, after restoring a backup taken before this release, an agent that renewed its
+  certificate after the backup.
+
+Such an agent or worker shows as offline on the *Agents* or *Workers* page, and its log
+says to enroll anew. Enroll it again:
 
 - **An agent:** create a new token for its host on the host's **Agent** card and
   install the agent again with it (see
@@ -233,6 +243,8 @@ to enroll anew. Enroll it again:
 - **A worker:** its name is still taken by the old entry, so revoke and delete it on
   the *Workers* page first, then enroll it again with a new token or certificate
   bundle (see [Workers and zones](/pulsix/admin/configuration/workers-and-zones/)).
+  A worker that was enrolled after the backup is not in the restored installation, so
+  there is no old entry to delete.
 - **The worker that ships with the installation** needs nothing: it enrolls itself
   again under its old name and picks up its new certificate without a restart.
 
@@ -267,9 +279,10 @@ The more recent the backup, the fewer agents and workers this affects.
 6. **Reconnect.** Workers and agents keep their certificates and reconnect once the
    new server is reachable under the address they know. If the address changed,
    point your DNS name at the new server or update the manager address of the
-   workers and agents. Agents and workers that renewed their certificate after the
-   backup was taken cannot reconnect; enroll them again as described
-   [above](#restore-a-backup). The worker that ships with the installation has no
+   workers and agents. Enroll again only those that need it, as described
+   [above](#restore-a-backup): a worker or agent enrolled after the backup, one whose
+   certificate expired since, and, after restoring a backup taken before this release,
+   an agent that renewed its certificate after the backup. The worker that ships with the installation has no
    certificate yet on a new server, so it enrols itself again under its old name and
    replaces the registration that came with the backup.
 
@@ -282,6 +295,14 @@ configure the backup destination again if the new server has other storage.
   backup list and in the status strip, and every instance administrator receives an
   e-mail if [mail](/pulsix/admin/configuration/mail/) is configured. The next
   scheduled backup tries again. Old backups are not pruned after a failure.
+- **A backup stalls.** A backup that makes no progress for 10 minutes is cancelled and
+  recorded as *Failed* with the reason "stalled". A very slow link to an S3-compatible
+  bucket (below roughly 28 KiB/s) counts as stalled.
+- **The manager was stopped during a scheduled backup.** The attempt shows as
+  *Interrupted*. If that was the only thing that happened to that day's scheduled
+  backup, every instance administrator receives one e-mail the next day, if
+  [mail](/pulsix/admin/configuration/mail/) is configured. The partial files such an
+  attempt leaves in the destination are removed at the start of the next backup.
 - **A backup is damaged, truncated or made with another master key.** Restore reads
   and verifies the whole file before it changes anything. If the check fails, the
   command says so and the installation is left exactly as it was. For a wrong key,

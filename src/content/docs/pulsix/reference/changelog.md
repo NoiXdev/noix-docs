@@ -29,6 +29,27 @@ Security fixes:
 - The instance-metadata ranges of Akamai/Linode and Scaleway are refused for
   notification webhooks like those of the other cloud providers.
 
+Restore, upgrades and backups:
+
+- After a restore, workers and agents reconnect on their own: the manager accepts a
+  certificate the installation issued between the backup and the restore. Enroll again
+  only a worker or agent enrolled after the backup, one whose certificate was issued
+  before the backup and has expired since, and, after restoring a backup taken before
+  this release, an agent that renewed its certificate after the backup. See
+  [Backups and restore](/pulsix/admin/backups/#restore-a-backup).
+- Upgrade steps are documented: back up, set the new version, pull, restart, then
+  update workers and agents. Pulsix refuses to start against a database from a newer
+  version; going back means restoring a backup taken before the upgrade. See
+  [Operations](/pulsix/admin/operations/#upgrades).
+- The Workers page, the Agents page and the host's Agent card show **Update required**
+  for a worker or agent older than the manager's previous minor version and **Newer
+  than manager** for a newer one.
+- A backup that makes no progress for 10 minutes is cancelled and recorded as failed
+  ("stalled"). If a day's scheduled backup was only ever interrupted, the instance
+  administrators get one e-mail the next day. Leftover partial files from an
+  interrupted backup are removed at the start of the next backup. A backup folder must
+  not be shared between Pulsix instances.
+
 Shipped so far towards v0.2 (inventory groups, credentials, jump hosts, connection
 testing, and playbook runs):
 

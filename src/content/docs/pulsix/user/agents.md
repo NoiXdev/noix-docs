@@ -78,13 +78,22 @@ Only Linux with systemd is supported today, on both 64-bit Intel/AMD and ARM.
   may be fine and merely unreachable, so treat it as "no information", not as
   "the host is down".
 - **Last seen**, **Version** — when the last heartbeat arrived, and which agent
-  build sent it.
+  build sent it. An agent older than the manager's previous minor version shows an
+  **Update required** badge; one newer than the manager shows **Newer than manager**.
+  The same version as the manager, or the previous minor version, is fine and shows
+  nothing. The agent keeps working either way; your administrator updates it as
+  described in [Upgrades](/pulsix/admin/operations/#upgrades).
 - **Certificate** — every agent holds a certificate valid for 90 days that it
   renews on its own well before expiry. You normally never look at this column;
   it turns orange when a certificate is close to expiring and something is
   keeping the agent from renewing.
 
 Each host's own page carries the same information in its **Agent** card.
+
+After the installation is restored from a backup, agents reconnect on their own. One
+enrolled after the backup, or whose certificate expired since, has to be enrolled
+again with a new token; see
+[Restore a backup](/pulsix/admin/backups/#restore-a-backup).
 
 ## Pending tokens
 

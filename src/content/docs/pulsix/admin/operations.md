@@ -16,15 +16,71 @@ walk-through for restoring on a new server.
 
 ## Upgrades
 
-Pull the new image and restart. Schema migrations run automatically at start and are
-additive. Take a [backup](/pulsix/admin/backups/) first, with
-`docker compose run --rm cli backup`. Read the [changelog](/pulsix/reference/changelog/) for notes on a release.
-Some releases briefly take a write lock on alert history while migrating; on a large,
-long-running installation this can make the first start after an upgrade take
-noticeably longer, with alerting paused for its duration, so budget a few extra
-minutes rather than assuming a hang. Agents update themselves from the worker once
-agent self-update is enabled (v0.3 later item); until then, re-run the install
-script.
+Schema migrations run automatically when the manager starts and only ever go up. Read
+the [changelog](/pulsix/reference/changelog/) for notes on a release. Some releases
+briefly take a write lock on alert history while migrating; on a large, long-running
+installation this can make the first start after an upgrade take noticeably longer,
+with alerting paused for its duration, so budget a few extra minutes rather than
+assuming a hang.
+
+1. **Take a [backup](/pulsix/admin/backups/) first.** It is the only way back (see
+   [No downgrade](#no-downgrade)):
+
+   ```bash
+   docker compose run --rm cli backup
+   ```
+
+2. **Manager and bundled worker.** In `.env`, set `PULSIX_VERSION` to the release you
+   want, then pull and restart:
+
+   ```bash
+   docker compose pull
+   docker compose up -d
+   ```
+
+3. **Workers you added by hand** keep the image they were started with
+   (`noixdev/pulsix-worker:<version>`). Pull the new image and recreate each container.
+4. **Agents last**, host by host. There is no automatic agent update yet. On each host,
+   download the agent binary from the manager together with its checksum, verify it,
+   install it over the existing one and restart the service:
+
+   ```bash
+   MANAGER=https://pulsix.example.net      # your manager's public URL
+   ARCH=$(uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')
+   d=$(mktemp -d)
+   curl -fsSL -o "$d/pulsix-agent"        "$MANAGER/agents/bin/linux/$ARCH"
+   curl -fsSL -o "$d/pulsix-agent.sha256" "$MANAGER/agents/bin/linux/$ARCH.sha256"
+   [ "$(sha256sum "$d/pulsix-agent" | cut -d ' ' -f1)" = "$(cut -d ' ' -f1 "$d/pulsix-agent.sha256")" ] \
+     || { echo "checksum mismatch" >&2; exit 1; }
+   sudo install -m 0755 "$d/pulsix-agent" /usr/local/bin/pulsix-agent
+   sudo systemctl restart pulsix-agent
+   ```
+
+   The agent keeps its identity and reconnects on its own; it needs no new token. Do
+   not run the install script again for an update: it asks for an enrollment token,
+   overwrites the agent's configuration, and does not restart a running service, so the
+   old binary would keep running.
+
+Update in that order: manager, then workers, then agents. A worker or agent at the
+manager's version or one minor version behind it is fine; anything else shows a badge
+(see [Version badges](/pulsix/admin/configuration/workers-and-zones/#version-badges)).
+
+### No downgrade
+
+There is no downgrade in place. A manager that finds the database at a newer version
+than it knows refuses to start. To go back to an older release, restore the backup
+taken before the upgrade: stop the installation, set `PULSIX_VERSION` back to the old
+release in `.env`, restore over the database (it is in use, so it needs `--replace`)
+and start again:
+
+```bash
+docker compose down
+docker compose run --rm cli restore --replace <name>   # asks you to type "restore"
+docker compose up -d
+```
+
+Everything written since that backup is lost, including workers and agents enrolled
+after it; see [Restore a backup](/pulsix/admin/backups/#restore-a-backup).
 
 ## High availability
 
