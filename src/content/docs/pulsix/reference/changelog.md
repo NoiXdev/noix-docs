@@ -22,7 +22,7 @@ Security fixes:
   files in the backup folder are no longer listed or restorable.
 - Restore checks again right before it replaces the database that no manager is
   running. A restore ends every browser session and brings back everything else that
-  grants access as the backup had it; see
+  grants access as the backup had it, enrollment tokens included; see
   [Backups and restore](/pulsix/admin/backups/#restore-a-backup).
 - Reported data is bounded: at most 128 facts and 4096 distinct items per host, and a
   rule may use at most 16 distinct time windows.

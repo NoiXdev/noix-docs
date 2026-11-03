@@ -210,12 +210,14 @@ current version as part of the restore.
 **Everyone signs in again.** A restore ends every browser session. Everything else
 that grants access is as it was when the backup was taken: passwords, passkeys,
 second factors (authenticator codes and recovery codes), API tokens, open
-invitations, worker and agent certificates, organization memberships and disabled
-users. A password changed since works with its old value again; a passkey, second
+invitations, worker and agent certificates, worker and agent enrollment tokens,
+organization memberships and disabled users. A password changed since works with its old value again; a passkey, second
 factor, recovery code, API token, invitation or certificate that was removed, used
-or revoked since is valid again; a member removed or a user disabled since is back.
+or revoked since is valid again; a member removed or a user disabled since is back. An enrollment
+token that was used up or withdrawn since can be redeemed again until it expires.
 After restoring an older backup, check the users, members, invitations, API tokens,
-workers and agents, and revoke, remove or disable again whatever should stay that
+workers and agents, withdraw pending enrollment tokens on the *Agents* and *Workers*
+pages, and revoke, remove or disable again whatever should stay that
 way. Rotate passwords that were changed after the backup.
 
 Workers and agents reconnect on their own, because the certificate authority comes
