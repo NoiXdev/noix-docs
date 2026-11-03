@@ -25,7 +25,7 @@ Once versioning has been switched on it can be suspended later **but not removed
 
 ### Suspending does not delete anything
 
-**Suspend Versioning** stops new versions from being kept. It does not remove any version that is already stored: "every earlier version stays, and keeps counting toward your storage costs until it is deleted." This sheet has no way to delete versions.
+**Suspend Versioning** stops new versions from being kept. It does not remove any version that is already stored: "every earlier version stays, and keeps counting toward your storage costs until it is deleted." This sheet has no way to delete versions. To look at, restore or delete the earlier versions of one file, see [Version history and deleted files](/macscp/guide/s3-version-history/).
 
 Turning versioning back on from the suspended state keeps earlier versions again every time a file is changed or deleted, and those count toward your storage costs, too.
 

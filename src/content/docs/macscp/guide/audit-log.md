@@ -16,9 +16,9 @@ The log is a table with the columns **Time**, **Event** and **Detail**. A menu n
 
 ## What S3 bucket changes add
 
-The four entries below have been written since v1.7.0. They are written for a connection you did not save as well as for a saved one.
+The seven entries below have been written since v1.7.0. They are written for a connection you did not save as well as for a saved one.
 
-Every change made from the [S3 connection actions](/macscp/guide/s3-bucket-settings/) leaves one entry, under **File Ops** and under **All**:
+Every change made from the [S3 connection actions](/macscp/guide/s3-bucket-settings/) or from the [version history](/macscp/guide/s3-version-history/) leaves one entry, under **File Ops** and under **All**:
 
 | Event | Written when |
 |---|---|
@@ -26,6 +26,9 @@ Every change made from the [S3 connection actions](/macscp/guide/s3-bucket-setti
 | **Versioning changed** | You turn [versioning](/macscp/guide/s3-versioning/) on or suspend it. The detail names the bucket and the new state. |
 | **CORS rules changed** | You save [CORS rules](/macscp/guide/s3-cors/). The detail gives the bucket and the number of rules, or says the configuration was cleared. The rules themselves are not recorded. |
 | **Object Lock changed** | You change [Object Lock](/macscp/guide/s3-object-lock/): a file's retention, a file's legal hold, or a bucket's default. A retention's detail names the mode and the date. |
+| **Version restored** | You restore an earlier version of a file from its [version history](/macscp/guide/s3-version-history/#what-you-can-do-with-a-version). The detail names the bucket, the file and the version's ID. |
+| **Version deleted** | You delete one version for good. The detail says "permanently" and names the bucket, the file and the version's ID. Nothing can undo this one, so its entry is the place to find out afterwards which version went. |
+| **Delete marker removed** | You restore a [deleted file](/macscp/guide/s3-version-history/#deleted-files) from its row in the remote pane. The detail names the bucket, the file and the delete marker. |
 
 The entry is written at the moment the service accepts the change. For a new bucket it is written after macSCP has read the bucket back, and it records what the bucket turned out to have, which can differ from what you asked for. If the bucket could not be checked, the detail names what you asked for, since nothing was read. An attempt the service **refused or that failed** is logged too, as an error, and so is a bucket that was created but is not what you chose (see [After you press Create](/macscp/guide/s3-bucket-settings/#after-you-press-create)): it appears in red and under **Errors**, and its detail says what was attempted. Something macSCP rules out itself before sending anything, such as a bucket name that is already in your list or a retention date that has passed, is not an attempt and leaves no entry.
 
