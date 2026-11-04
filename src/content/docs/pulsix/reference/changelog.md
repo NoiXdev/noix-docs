@@ -21,9 +21,39 @@ New and changed:
 - *Runs* can be filtered by host.
 - First setup asks for a setup token, which the manager prints to its log and
   `setup-token` shows again; see [First setup](/pulsix/admin/installation/first-setup/).
+- *Settings* has a navigation on the left instead of tabs, grouped into
+  *Organization*, *Alerting* and *Instance*. Every former settings address still
+  works. A new *General* page renames the organization.
+- Shared repositories, job templates and check definitions each have a list page,
+  and are created and edited on a page of their own instead of a dialog; leaving
+  with unsaved changes asks first. See
+  [Shared resources](/pulsix/admin/shared-resources/).
+- Clicking a member opens their member page, where owners and admins change the role
+  or remove the member; it replaces the role dialog. See
+  [Team and roles](/pulsix/user/team-and-roles/#the-member-page).
+- Instance administrators get a *Users* page listing every account, and an account
+  page with actions to help someone who is locked out: send a password reset link,
+  set a temporary password, reset the second factor, end all sessions, deactivate and
+  reactivate. Each asks for the administrator's second factor again and is not
+  available on one's own account. The person is notified by e-mail when outgoing
+  mail is configured. See
+  [Users and organizations](/pulsix/admin/users-and-organizations/).
+- *Forgot password?* on the sign-in page e-mails a link to choose a new password,
+  valid once for 60 minutes. Without outgoing mail the page says to ask an instance
+  administrator. A reset never signs you in and never skips the second factor.
+- Signing in with a temporary password leads to *Choose a new password* before
+  anything else, also when signing in with a passkey.
+- *Account → Security* has a *Password* card to change your password; your other
+  sessions end. See [Account and security](/pulsix/user/account-and-security/#password).
+- Instance administrators get an *Organizations* page and create organizations from
+  *New organization* there or in the organization switcher.
+- Passwords need at least 12 characters everywhere, including when accepting an
+  invitation (it was 8 there).
 
 Security fixes:
 
+- Only instance administrators can create organizations; the API refuses everyone
+  else.
 - Worker and agent enrollment tokens can only be created from a signed-in browser
   session; API tokens are refused. Listing and withdrawing them still works with an
   API token.

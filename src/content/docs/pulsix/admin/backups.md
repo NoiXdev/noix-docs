@@ -34,7 +34,7 @@ it never changes.
 
 ## Set up backups in the web interface
 
-Open *Settings → Backups*. The page is available to instance
+Open *Settings → Instance → Backups*. The page is available to instance
 administrators only. At the top a status strip shows the last backup (time, size and
 result), the next scheduled backup and the destination, with a **Back up now**
 button.
@@ -286,7 +286,7 @@ The more recent the backup, the fewer agents and workers this affects.
    certificate yet on a new server, so it enrols itself again under its old name and
    replaces the registration that came with the backup.
 
-Check the result under *Settings → Backups* and on the Workers page, and
+Check the result under *Settings → Instance → Backups* and on the Workers page, and
 configure the backup destination again if the new server has other storage.
 
 ## When something goes wrong

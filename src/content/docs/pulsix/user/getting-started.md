@@ -10,7 +10,8 @@ sidebar:
 Open the address your administrator gave you. Log in with e-mail and password, then
 confirm with your authenticator app, or use *Sign in with a passkey* if you have
 registered one. New accounts start from an invitation link and are asked to set up a
-second factor before anything else.
+second factor before anything else. If you forgot your password, use *Forgot
+password?*; see [Account and security](/pulsix/user/account-and-security/#forgot-your-password).
 
 ## The interface
 
@@ -19,6 +20,12 @@ second factor before anything else.
 - **Top bar**: global search (`⌘K` / `Ctrl+K`), the zone filter that narrows every
   list to one location, and notifications.
 - **Dashboard**: host states, open alerts, recent jobs and the health of every zone.
+- **Settings**: a navigation on the left groups the pages into *Organization*
+  (General, Members, Activity, API tokens), *Alerting* (Notifications, Alert routes,
+  On-call rotations; operators and above) and *Instance* (instance administrators
+  only). This documentation names a settings page by its group, for example
+  *Settings → Organization → Members*. On a narrow screen the navigation becomes a
+  list to choose from at the top.
 
 ## First host
 

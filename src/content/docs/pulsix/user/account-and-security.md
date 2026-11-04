@@ -1,9 +1,56 @@
 ---
 title: Account and security
-description: Passwords, authenticator apps, passkeys, recovery codes and API tokens.
+description: Passwords, forgotten passwords, authenticator apps, passkeys, recovery codes and API tokens.
 sidebar:
   order: 9
 ---
+
+## Password
+
+A password has at least 12 characters.
+
+To change yours, open *Account → Security* and use the *Password* card: enter your
+current password and the new one twice. If you have not confirmed your second factor
+in the last few minutes, Pulsix asks for a code first (*Confirm it is you*), so a
+screen left unattended is not enough to change the password. Changing the password
+signs you out of every other session; the one you are using stays.
+
+### Forgot your password
+
+Use *Forgot password?* on the sign-in page.
+
+- **When the installation sends e-mail**, enter your e-mail address and Pulsix sends
+  you a link to choose a new password. The page always answers the same way,
+  whether or not an account exists for that address, so it cannot be used to find
+  out who has an account. The link works once and for 60 minutes; asking for a new
+  link makes the older ones stop working. Your current password keeps working until
+  you use the link. After too many requests from one place the page says *too many
+  attempts*; wait a few minutes and try again.
+- **When it does not**, the page says so and asks you to contact an instance
+  administrator, who can set a temporary password for you.
+
+On the page the link opens, enter the new password twice. Setting it ends every
+session of your account and does **not** sign you in: go to the sign-in page and
+sign in with the new password and your second factor. A link that has expired or
+was already used says so and offers to request a new one.
+
+### Temporary password
+
+If an administrator set a temporary password for you, sign in with it as usual and
+confirm your second factor. Pulsix then shows *Choose a new password* and nothing
+else: enter the temporary password and a new password of your own, which must be
+different from the temporary one. Afterwards you continue into the app. Until you
+have done this, every other page leads back to this screen, also when you sign in
+with a passkey. *Sign out* on that screen leaves without changing anything.
+
+A temporary password works for 24 hours. If it has expired, the screen says so; ask
+an instance administrator for a new one.
+
+### A reset never skips the second factor
+
+Neither a reset link nor a temporary password replaces your second factor: after
+either, you sign in with the new password **and** your authenticator app, a recovery
+code or a passkey. If you lost your second factor as well, see below.
 
 ## Second factor
 
@@ -16,7 +63,9 @@ Every account needs at least one second factor. Under *Account → Security*:
   factor. You can register several and name them.
 
 Lost your authenticator? Use a recovery code at the second-factor prompt, then
-re-enrol. Without recovery codes an administrator has to reset your second factor.
+re-enrol. Without recovery codes an instance administrator has to reset your second
+factor; at your next sign-in you enter your password and set up a new one before you
+can do anything else.
 
 After five wrong codes in a row (authenticator or recovery codes count alike) your
 account's second factor is locked for a minute; every further wrong code doubles the
@@ -33,15 +82,20 @@ account, so it follows you to every browser and device, and it applies as soon a
 you select it. Dates and numbers are formatted the way that language expects.
 
 Messages that come from the server, such as error texts, e-mails and chat
-notifications, and this documentation are in English whatever you choose.
+notifications, and this documentation are in English whatever you choose. The
+exception are the e-mails about your own account (a password reset link, and the
+notices when an administrator changed your password or second factor or deactivated
+your account), which are written in the language your account uses.
 
 ## Sessions
 
 Sessions last 12 hours. *Log out everywhere* ends all sessions of your account.
+Changing your password ends all of them except the one you are using; a reset link or
+a temporary password ends all of them.
 
 ## API tokens
 
-Tokens are created per organization under *Settings → API tokens* with a name, a
+Tokens are created per organization under *Settings → Organization → API tokens* with a name, a
 maximum role and an optional expiry. The token value is shown once. Use it as
 `Authorization: Bearer <token>`. See the [API reference](/pulsix/reference/api/).
 

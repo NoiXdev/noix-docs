@@ -27,7 +27,7 @@ sidebar:
 | `PULSIX_NOTIFY_NAT64_PREFIXES` | no | — | Comma-separated list of your own NAT64 translation prefixes. Set it only if you run NAT64 with a prefix of your own: an address inside one carries a hidden IPv4 address, and without being told which prefixes are yours Pulsix cannot see it — so a notification webhook aimed at such an address could reach something the refused-address rules exist to keep it away from. The standard `64:ff9b::/96` is always understood and needs no entry. Each prefix must be one of the lengths the standard defines an address layout for: `/32`, `/40`, `/48`, `/56`, `/64` or `/96`; anything else is refused at startup |
 
 Mail settings are stored in the instance settings (set during first setup or under
-*Instance settings → Mail*) rather than in environment variables, so they can be
+*Settings → Instance → Outgoing mail*) rather than in environment variables, so they can be
 changed without a restart.
 
 `PULSIX_TRUSTED_PROXIES` also decides which address the public sign-in endpoints'

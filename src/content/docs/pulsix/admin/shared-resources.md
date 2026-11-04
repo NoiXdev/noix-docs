@@ -13,11 +13,24 @@ yours to maintain centrally: repositories, job templates and checks. Credentials
 and jump hosts are never part of this — see [Credentials and access](#credentials-and-access)
 below for why.
 
+## Where to find them
+
+Each kind has its own page in the *Instance* group of the settings navigation:
+*Settings → Instance → Shared repositories*, *Shared job templates* and *Shared
+check definitions*. Each page lists the definitions of that kind. Click a row to
+open it, or use its ⋯ menu to open or delete it.
+
+Creating and editing happen on a page of their own, with the whole width for the
+form. *Create definition* (or *Save definition* for an existing one) and *Cancel*
+stay in view at the bottom. If you leave the page with changes you have not saved,
+Pulsix asks before discarding them.
+
 ## Creating one
 
-Under *Instance settings → Shared resources* you define a repository, a job
-template or a check the same way you would inside an organization. The moment
-you save it, it appears in **every** organization on this installation,
+Use *Add repository definition*, *Add job template definition* or *Add check
+definition* on the matching page. You define a repository, a job template or a
+check the same way you would inside an organization. The moment you save it, it
+appears in **every** organization on this installation,
 automatically — nobody has to ask for it, and no organization has to go
 looking for it. Any organization you create afterwards starts with it already
 there too.

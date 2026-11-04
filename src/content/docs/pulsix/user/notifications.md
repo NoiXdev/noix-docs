@@ -7,7 +7,7 @@ sidebar:
 
 A *channel* is where Pulsix sends a message: an e-mail list or any HTTP endpoint
 that accepts a webhook. Channels are shared by the whole organization and managed
-under *Settings → Notifications*. Schedules decide what goes to which channel for
+under *Settings → Alerting → Notifications*. Schedules decide what goes to which channel for
 job runs (see [Schedule notifications](#schedule-notifications)); [alert
 routes](#alert-routes) decide it for alerts.
 
@@ -20,7 +20,7 @@ routes](#alert-routes) decide it for alerts.
 
 E-mail channels need the instance's outgoing mail settings. Without them the e-mail
 kind cannot be chosen, and the page says so. An instance administrator sets them up
-under *Settings → Outgoing mail*.
+under *Settings → Instance → Outgoing mail*.
 
 A webhook's URL, its header values and its signing secret are stored encrypted and
 are never shown again. The channel list shows only the URL's scheme and host. When
@@ -197,7 +197,7 @@ schedule sees them.
 
 ## Alert routes
 
-An **alert route**, managed under *Settings → Alert routes*, says which channels
+An **alert route**, managed under *Settings → Alerting → Alert routes*, says which channels
 hear about which [alerts](/pulsix/user/alerting/). Each route picks:
 
 - **What it applies to** — the whole organization, one monitoring group, or one
@@ -221,7 +221,7 @@ this alert never reached.
 A route needs somewhere to deliver — a channel or an on-call rotation — and Pulsix
 refuses to create one without. But deleting a channel does not delete the routes
 that pointed at it: they survive, with one destination fewer. A route whose last
-channel is gone is still listed — in *Settings → Alert routes* and on the host page
+channel is gone is still listed — in *Settings → Alerting → Alert routes* and on the host page
 — and marked **Reaches nobody**, because a route that quietly stopped telling
 anyone is the one kind of breakage nobody would otherwise notice. A route that
 delivers through an on-call rotation is marked the same way once that rotation has
@@ -363,7 +363,7 @@ The weekly digest summarizes the organization's schedules once a week: for every
 schedule, how many runs it started, how many failed (including occurrences that
 could not start) and how many were skipped or missed, plus the five slowest runs of
 the past seven days with links. Set it up at the bottom of *Settings →
-Notifications*: the day, the time and time zone, and the channels it goes to.
+Alerting → Notifications*: the day, the time and time zone, and the channels it goes to.
 
 In very large organizations the digest lists the 200 most relevant schedules —
 those with runs in the week first, most runs first — and the message ends with

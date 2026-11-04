@@ -31,7 +31,7 @@ tries an SSH login from the zone's worker and shows the exact error.
 
 ## Mails are not delivered
 
-*Instance settings → Mail → Send test mail* shows the SMTP server's response.
+*Settings → Instance → Outgoing mail → Send test e-mail* shows the SMTP server's response.
 
 ## A worker's certificate is about to expire
 

@@ -48,14 +48,14 @@ is the same on every manager and after every restart, and nothing about it is st
    (`/o/<slug>/…`) and cannot be changed later.
 3. **Outgoing mail (optional).** SMTP host, port, credentials and sender address.
    Mail is needed for invitations, alert e-mails and status-page subscriptions. You
-   can skip this step and configure it later under *Instance settings*.
+   can skip this step and configure it later under *Settings → Instance → Outgoing mail*.
 4. **Second factor.** The wizard ends on the security page of the new account and
    asks you to enrol an authenticator app or a passkey. Every account must have a
    second factor before it can work inside an organization.
 
 ## After setup
 
-- Invite colleagues from *Members* inside the organization; see
+- Invite colleagues from *Settings → Organization → Members*; see
   [Team and roles](/pulsix/user/team-and-roles/).
 - Add the first host; see [Hosts](/pulsix/user/hosts/).
 - Create additional organizations from the instance administration page.

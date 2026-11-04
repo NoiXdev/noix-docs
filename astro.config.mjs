@@ -89,6 +89,7 @@ export default defineConfig({
                     { slug: 'pulsix/admin/operations' },
                     { slug: 'pulsix/admin/backups' },
                     { slug: 'pulsix/admin/security' },
+                    { slug: 'pulsix/admin/users-and-organizations' },
                     { slug: 'pulsix/admin/shared-resources' },
                   ],
                 },

@@ -17,7 +17,7 @@ try requests with your session or a token. The machine-readable description is a
 ## Authentication
 
 - Browser sessions use a cookie; API clients send `Authorization: Bearer <token>`.
-- Tokens are created under *Settings → API tokens* and are bound to one
+- Tokens are created under *Settings → Organization → API tokens* and are bound to one
   organization and a maximum role. A token can never do more than the user who
   created it.
 - Creating API tokens, creating worker and agent enrollment tokens, inviting members,

@@ -1,6 +1,6 @@
 ---
 title: Team and roles
-description: Invite members, assign roles, and review the activity feed.
+description: Invite members, open a member's page to change the role, and review the activity feed.
 sidebar:
   order: 8
 ---
@@ -17,12 +17,29 @@ sidebar:
 An organization always keeps at least one owner. Only owners can grant or revoke the
 owner role.
 
+## Settings
+
+*Settings* opens with a navigation on the left. Its *Organization* group holds the
+pages of the organization you are in:
+
+- **General**: the organization's name and its slug. Owners and admins can rename
+  the organization. The slug is part of every address and API token scope, so it
+  cannot be changed.
+- **Members**: the members and open invitations, described below (owners and
+  admins).
+- **Activity**: the activity feed.
+- **API tokens**: see [Account and security](/pulsix/user/account-and-security/#api-tokens).
+
+The *Alerting* group (notifications, alert routes and on-call rotations) is shown
+to operators and above. The *Instance* group is shown only to instance
+administrators; see [Instance administrators](#instance-administrators).
+
 ## Inviting members
 
-*Members → Invite*: e-mail address and role. The invitee receives a link that is
-valid for seven days, chooses a display name and password, and is asked to enrol a
-second factor. People who already have a Pulsix account (in another organization, for
-example) sign in to that account first and then open the link: the invitation shows
+*Settings → Organization → Members → Invite member*: e-mail address and role. The
+invitee receives a link that is valid for seven days, chooses a display name and a
+password of at least 12 characters, and is asked to enrol a second factor. People
+who already have a Pulsix account (in another organization, for example) sign in to that account first and then open the link: the invitation shows
 which account they are signed in as and joins it with one click. Opening the link
 without signing in asks them to sign in; the invitation stays valid until then.
 
@@ -32,17 +49,35 @@ An invitation also lapses on its own when the person who sent it can no longer
 manage members: when they are removed from the organization, lose the admin or
 owner role, or have their account deactivated.
 
-Admins can change a member's role or remove them. Removing a member closes their
-sessions for this organization immediately.
+## The member page
+
+The member list and the member pages are for owners and admins. Click a member in
+the list to open their member page. It shows their role in this organization; change
+it there with *Change role*, or take the member out of the organization with
+*Remove from organization*. The usual rules apply: an organization keeps at least one
+owner, and only owners grant or revoke the owner role. Removing a member closes
+their sessions for this organization immediately; the account itself stays.
+
+Organization owners and admins cannot change a member's password or second factor,
+or sign them out: an account can belong to several organizations, so those actions
+are for instance administrators only. When an instance administrator opens a
+member page, it also shows the account's *Sign-in* and *Actions* sections; see
+[Users and organizations](/pulsix/admin/users-and-organizations/#account-actions).
+If you have lost your password or second factor, ask an instance administrator.
 
 ## Activity feed
 
-*Activity* lists every change made in the organization: who did what to which
-object, when, with a short summary. Filter by person, object type or time. Your own
-actions across all organizations are under *Account → Activity*.
+*Settings → Organization → Activity* lists every change made in the organization:
+who did what to which object, when, with a short summary. Filter by person, object
+type or time. Your own actions across all organizations are under
+*Account → Activity*.
 
 ## Instance administrators
 
-The person running the installation can create organizations, deactivate user
-accounts instance-wide, and configure mail. Instance administrators do not see the
-data of organizations they are not members of.
+The person running the installation is an instance administrator. Only instance
+administrators can create organizations, see every account and organization on the
+installation, help someone who is locked out (a reset link, a temporary password, a
+reset second factor), deactivate accounts, and configure outgoing mail, the
+language, backups and shared resources. See
+[Users and organizations](/pulsix/admin/users-and-organizations/). Instance
+administrators do not see the data of organizations they are not members of.

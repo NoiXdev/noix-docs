@@ -11,7 +11,7 @@ of their own.
 
 - **First setup.** The wizard asks for the language on its first step and uses the
   choice as the instance default; see [First setup](/pulsix/admin/installation/first-setup/).
-- **Later.** Instance administrators change it under *Settings → Language*. The
+- **Later.** Instance administrators change it under *Settings → Instance → Language*. The
   change applies to everyone who uses the instance default.
 - **Per user.** Each person can override the default on their *Account → Security*
   page; see [Account and security](/pulsix/user/account-and-security/#language).
