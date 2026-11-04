@@ -167,6 +167,7 @@ Rewrites the local environment file after the import.
 | `file` | `.env.local`, `.env` | A name or a list. The first that exists is written. |
 | `set` | the profile's | Keys imposed on every sync. An empty string blanks the key. |
 | `default` | | Keys written only when no candidate file declares them. A mapping; not with `append_block`. |
+| `pull` | | Names of variables whose value is copied from the remote, see [Pulling values from the remote](#pulling-values-from-the-remote). A list; needs `patch_keys`. |
 
 You inherit the profile's `file` and `set` when you change only the strategy. A TYPO3 project that does use a `.env`, with `helhum/dotenv-connector` for instance, switches the rewrite back on in one line:
 
@@ -177,7 +178,45 @@ env:
 
 A composer-installed TYPO3 ships no `.env`, since DDEV writes `config/system/additional.php` itself, which is why its profile uses `none` and an environment file is never required.
 
-Unless `--yes` is passed, the change is shown as a diff and confirmed first. A missing file is an error raised after the import; `ddev sync init` asks about it beforehand.
+Unless `--yes` is passed, the change is shown as a diff and confirmed first. A missing file is an error raised after the import; `ddev sync init` asks about it beforehand. With `pull` set, a missing file is created instead, see below.
+
+### Pulling values from the remote
+
+A sync brings the database and the files, and by itself none of the settings the application needs to run them, such as an application key. `env.pull` lists the variables whose remote value the env step copies into the local file:
+
+```yaml
+env:
+  pull:
+    - APP_KEY
+    - STRIPE_WEBHOOK_SECRET
+```
+
+The names are not secrets, so the list may live in the committed `.ddev/ddev-sync.yaml`. Lists merge as everywhere else on this page. It works the same under `provider: server` and `provider: docker`, and it runs with the `db` group, like the rest of the env step.
+
+- **Names.** Letters, digits and underscores, not starting with a digit. A name starting with `DDEV_SYNC_` is refused, since the endpoint never hands those over. So are the names that say where the database is: the five that `database.env_map` resolves to (`DATABASE_NAME` and so on where it sets none), and `DB_URL` and `DATABASE_URL`. Pulled, `DB_HOST` would point your local project at production.
+- **Where it reads.** The file the database credentials come from: the first of the remote candidates that exists, whichever `database.remote_credentials` is. The files are not merged. Under `provider: docker`, a mounted `.env` hides what the endpoint hands over, so a name has to be in that file.
+- **Precedence.** `env.set` first, then `env.pull`, then `env.default`. A name in both `set` and `pull` keeps the `set` value, is not read from the remote, and is named in a notice. A pulled name counts as declared, so a `default` for it is not written.
+- **Strategy.** `env.pull` needs `patch_keys`. With `append_block`, or with `none`, the plan is refused; a profile with `none` opts in by setting `env.strategy: patch_keys`.
+- **Candidates.** With `pull`, every `env.file` candidate has to be a file name in the project root. One with a slash is a configuration error, because the file is looked up among the entries of the root.
+- **A missing file.** If no `env.file` candidate exists, the first one is created from `.env.example`, after you confirm, and the diff shows it as new. It is created readable by you only (mode `0600`), because it holds production values. A file that exists keeps its mode. With neither a candidate nor an `.env.example` the run is refused, see [Env-pull no example file](/ddev-sync/reference/troubleshooting/#env-pull-no-example-file).
+- **What is checked first.** Before the database is touched, preflight reads the remote file once and refuses a run whose pulled names are not set there or hold a line break, listing every problem at once. See [Env-pull variable missing](/ddev-sync/reference/troubleshooting/#env-pull-variable-missing) and [Env-pull value has a line break](/ddev-sync/reference/troubleshooting/#env-pull-value-has-a-line-break). A name set but empty is not a problem: it is written empty.
+- **Output.** The plan and the dry run name the pulled keys and never their values. In the diff a pulled assignment shows as `NAME=***`, however many lines it spans, so a change is visible and the value is not.
+
+#### How a value is written
+
+Values are not expanded: `${...}` in a production password is the password. The write replaces the whole right-hand side of every assignment of the name, the continuation lines of a multi-line value included, or appends the name when it is absent.
+
+- **From a remote `.env`**, the text on the right of the `=` is copied as written, quotes included, so it reads in the local application as it does on the remote. The last assignment of a name wins, and `export NAME=` counts as assigning `NAME`. A value that refers to another variable (`$` in an unquoted or double-quoted value, as in `VITE_APP_NAME="${APP_NAME}"`) is copied too and resolves against the local file; a notice names it, because it reads differently if the other variable is not pulled.
+- **From the endpoint's handover**, the value is the value itself, and it is encoded for the local file. A value holding only letters, digits and `_ . / : @ + = , -` is written bare. An empty value writes nothing after the `=`. Any other value goes in single quotes as it is, or, if it holds a `'`, in double quotes with `\`, `"` and `$` escaped by a backslash.
+- **A multi-line value** on the remote is refused. One in your local file under a pulled name is replaced whole.
+
+:::caution
+Pulled values are production values, and they land in your local environment file. Make sure the file is ignored by git (`.env` and `.env.local` usually are): ddev-sync does not check it, since the sidecar may have no git.
+:::
+
+:::note
+The encoding follows what Laravel's loader (phpdotenv) reads back. Symfony's and Shopware's loader (`symfony/dotenv`) reads a value from the endpoint's handover differently in one case: when the value holds a `'` and also a backslash followed by `n` or `r`, such as `it's\n` with a literal backslash, Symfony returns a line break in place of the `n` (or `r`). A backslash followed by `"` in such a value is refused by Symfony. Other values, backslashes and `$` included, come out the same. A value copied from a remote `.env` is not affected, since it is copied as written.
+:::
 
 ## sanitize
 
