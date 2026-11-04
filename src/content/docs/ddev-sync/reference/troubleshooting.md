@@ -403,9 +403,9 @@ Other Deployer messages:
 
 ### Endpoint export env value has a newline
 
-**What you see:** in the endpoint container's log, `ddev-sync-endpoint: <name> holds a line break, which the handover file cannot carry: it keeps one variable per line.` The container exits.
+**What you see:** in the endpoint container's log, `ddev-sync-endpoint: <name> holds a line break, which the handover file cannot carry: it keeps one variable per line.` The container exits. Under `DDEV_SYNC_EXPORT_ENV: all` the container starts, and a sync that reads such a variable as a database credential stops in preflight with `<name> holds a line break, so the endpoint left it out of /run/ddev-sync/app.env`.
 
-**Why:** the value of a listed variable contains a line break, for instance a multi-line secret. The message names the variable and never the value.
+**Why:** the value of a listed variable contains a line break, for instance a multi-line secret. Under `all` the endpoint leaves such a value out instead of stopping. The message names the variable and never the value.
 
 **Fix:** use a value without a line break for the variable, or leave it out of the list if the sync does not need it.
 
