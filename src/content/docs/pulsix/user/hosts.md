@@ -28,10 +28,12 @@ Filter the list by name, by zone, or with a tag selector such as `role = db`.
 - **Capabilities are shown as read-only labels** — "Managed" or "not managed",
   "Monitored" or "not monitored" — never as switches, so clicking a row can never
   change anything by accident.
-- **The ⋯ menu** at the end of a row offers *Open*, *Edit*, *Run play*, *Switch
+- **The ⋯ menu** at the end of a row offers *Open*, *Edit*, *Run command*, *Switch
   monitoring on/off*, *Switch management on/off* and *Delete…*, which asks for
-  confirmation. Opening the menu does not open the host. *Run play* is offered only on
-  managed hosts, and entries your role may not use are hidden.
+  confirmation. Opening the menu does not open the host. *Run command* opens the
+  *Run command* dialog, which runs one shell command, with this host already
+  selected. It is offered only on managed hosts, and entries your role may not use
+  are hidden.
 
 ## Adding a host
 
@@ -143,8 +145,8 @@ moves above the sections.
 - The two capability **switches**, *Managed* and *Monitored*. Flip one to turn the
   capability on or off for this host. Without permission, they are read-only.
 - The host's **tags**, which you can add and remove here.
-- **Run play** (the main action, offered on managed hosts to roles that may run
-  plays), **Edit**, and a **⋯** menu with *Bootstrap…* and *Delete…*.
+- **Run command** (the main action, offered on managed hosts to roles that may run
+  commands), **Edit**, and a **⋯** menu with *Bootstrap…* and *Delete…*.
 - Links to the sections. The section you are looking at is highlighted as you
   scroll. The number of open alerts (tinted by severity) is shown beside *Alerts* and
   the total number of checks beside *Checks*.
@@ -158,8 +160,8 @@ Nothing on the page is cut off: every section grows with its content.
    value turns amber or red when the check behind it warns or is critical.
 2. **Alerts** — the alerts open for this host, each with an
    expandable timeline, a link to the host's alert history, and the alert routes that
-   cover it. Acknowledging and snoozing happen on the Alerts page. See
-   [Alerting](/pulsix/user/alerting/).
+   cover it. If your role may acknowledge alerts, you can acknowledge and snooze an
+   alert right here, as on the Alerts page. See [Alerting](/pulsix/user/alerting/).
 3. **Checks** — the checks that apply to this host, where each comes from, their
    current readings, state and interval, and the rules in effect, including rules
    for items the host no longer reports. See
@@ -170,7 +172,8 @@ Nothing on the page is cut off: every section grows with its content.
 5. **Connection & SSH** — the **Agent** card (whether an agent reports, since when,
    its version and certificate), and, for managed hosts, the **SSH access** card and
    the **Connection test**.
-6. **Inventory** — the groups the host is in and the variables they give it.
+6. **Inventory** — the inventory groups the host is in, and for each whether its
+   values for this host are complete.
 7. **Facts** — what the agent reports about the host.
 
 ### When a capability is off

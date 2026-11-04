@@ -14,7 +14,7 @@ New and changed:
   monitoring data; one with management off shows *Management is off* in place of the
   connection and inventory sections. See [Hosts](/pulsix/user/hosts/).
 - In the host list the whole row opens the host, and the ⋯ menu now works: open, edit,
-  run a play, switch monitoring or management, delete.
+  run a command, switch monitoring or management, delete.
 - Hosts can be edited after they are created, in the same dialog used to add them, which
   now also sets the jump host and tags.
 - Yes/no settings throughout the interface are switches instead of checkboxes.
