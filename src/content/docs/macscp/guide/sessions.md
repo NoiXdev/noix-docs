@@ -14,6 +14,7 @@ Sessions are the entries in the left-hand sidebar: saved connections you can rec
 - Search the session tree with the filter field.
 - A **compact mode** (a setting) changes row density only.
 - "Move to…" moves a session or a folder without dragging.
+- *Coming in the next release:* a saved S3 session that starts at the bucket list has **Connect and Create Bucket…** in its context menu; see [Connect and create a bucket](/macscp/guide/s3-bucket-settings/#connect-and-create-a-bucket).
 
 ## Groups
 

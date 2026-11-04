@@ -7,6 +7,8 @@ sidebar:
 
 Versioning decides whether a bucket keeps the earlier version of a file when the file is changed or deleted. Open it with **Connection Actions → Versioning…** while the remote pane is inside the bucket (on a connection to a single bucket, anywhere). See [S3 connection actions and buckets](/macscp/guide/s3-bucket-settings/#which-rows-you-can-use) for when the row is live.
 
+Saving a file's [metadata](/macscp/guide/s3-metadata/) in a bucket that keeps versions adds a new version of that file.
+
 The sheet is titled with the bucket's name, reads the bucket's current state, and offers the one change that makes sense from there.
 
 ## The three states

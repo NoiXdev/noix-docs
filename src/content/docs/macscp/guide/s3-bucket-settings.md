@@ -35,6 +35,8 @@ A row that cannot be carried out on this connection, where you are now, is **gre
 
 So the rows trade places as you move: open a bucket and **Create Bucket…** greys out while the other three become live; go back to the list and it is the other way round.
 
+You can also start from a saved connection that is not open yet: its context menu in the session sidebar offers **Connect and Create Bucket…**, see [below](#connect-and-create-a-bucket).
+
 A connection to one bucket never offers **Create Bucket…**. A bucket made there would not appear anywhere in the browser. To make buckets, use a connection that starts at the bucket list (see [your first connection](/macscp/getting-started/first-connection/)).
 
 Every setting needs your access key to be allowed to read and change it. When it is not, the sheet says "Your access key is not allowed to…" and names what it could not do. When the storage service does not support a setting or turns the request down for another reason, the sheet says the setting could not be read or could not be changed; it does not repeat the service's own wording.
@@ -99,6 +101,14 @@ Before you upload anything to that bucket, open **Object Lock…** and read the 
 ### When the request itself does not finish
 
 If creating the bucket with versioning or Object Lock fails after the bucket itself was made, the sheet says so instead of just "failed": "A bucket named “…” exists now, but the request to create it with the settings you chose did not complete. It may not have those settings. Open Versioning and Object Lock for it to see what it has, and do not create it again." If a request was interrupted in a way that does not say whether the bucket was made, the sheet says the bucket may exist now; refresh the list and check.
+
+## Connect and create a bucket
+
+Right-click a saved S3 connection in the [session sidebar](/macscp/guide/sessions/) and choose **Connect and Create Bucket…**. macSCP connects, then opens the same Create Bucket sheet as the menu row, so you do not have to open the connection and find the menu first.
+
+The row is offered only for a saved connection that **starts at the bucket list**. A connection rooted inside a single bucket does not have it, and neither does a connection of another kind. It is the same rule as for **Create Bucket…** above.
+
+The row names the connecting as well as the creating on purpose: connecting is not silent. It can still ask you to confirm a host key or for your credentials before the sheet appears.
 
 ## An account with no buckets
 

@@ -77,6 +77,10 @@ For Compliance the same rule holds as for a file, with a larger reach: it applie
 
 If the bucket already has this default, the button stays off: "The bucket already has this default, so there is nothing to change." macSCP has no action that removes a default.
 
+## Changing a file's metadata in a Compliance bucket
+
+Saving a file's [metadata](/macscp/guide/s3-metadata/#a-compliance-default-needs-your-acknowledgement) writes a new version, and in a bucket whose default is Compliance that version receives the retention. The metadata sheet refuses to save until you tick a confirmation that names the date.
+
 ## When it does not work
 
 - "Object Lock could not be read." or "The change could not be saved." — the request failed.
