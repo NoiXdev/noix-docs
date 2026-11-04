@@ -53,9 +53,10 @@ for each action.
   replace a temporary password, and it is limited in how often it can be asked.
 - **Resetting a second factor** removes the authenticator app, the recovery codes
   and every passkey, and makes every reset link sent before stop working. Until the
-  person sets up a new one, **anyone who knows the password can set up a second
-  factor for the account** and take it over. Reset the second factor only when you
-  are sure the password is safe, or set a temporary password at the same time so
+  person sets up a new one, **anyone who knows the password, or who can read the
+  person's mail and so set a new password with *Forgot password?*, can set up a
+  second factor for the account** and take it over. Reset the second factor only
+  when you are sure both the password and the mailbox are safe, or set a temporary password at the same time so
   that only the person you hand it to can sign in.
 - **Nothing signs anyone in without a second factor.** A reset link does not sign
   the person in, and after a reset link or a temporary password they still confirm

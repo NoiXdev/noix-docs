@@ -93,8 +93,9 @@ given to an account whose owner never accepted the invitation.
   pass it on by a separate channel — not in the same message as the account name.
   The dialog shows the password only this once and offers to copy it.
 - **They lost their second factor and their recovery codes:** reset the second
-  factor. Until they set up a new one, anyone who knows the password can set one
-  up for the account. If you are not certain the password is safe, also set a
+  factor. Until they set up a new one, anyone who knows the password — or who can
+  read the person's mail and so set a new password with *Forgot password?* — can
+  set one up for the account. If you are not certain both are safe, also set a
   temporary password, so that only the person you hand it to can sign in. Neither
   an older reset link nor *Forgot password?* gets around that: both actions make
   earlier links stop working, and no new link is sent until the temporary password
