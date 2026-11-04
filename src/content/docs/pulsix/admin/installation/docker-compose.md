@@ -74,7 +74,8 @@ with a network you already use, change `PULSIX_NETWORK_SUBNET`,
 ## 4. First setup
 
 Open the public URL in a browser. Pulsix detects that no user exists and starts the
-[first setup](/pulsix/admin/installation/first-setup/). Moving to this server from
+[first setup](/pulsix/admin/installation/first-setup/), which asks for the setup token the
+manager printed to its log (`docker compose logs manager | grep -i "setup token"`). Moving to this server from
 another one? Stop the manager and [restore a backup](/pulsix/admin/backups/#restore-on-a-new-server)
 instead of running the setup.
 

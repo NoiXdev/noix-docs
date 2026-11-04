@@ -111,7 +111,10 @@ leaving such a field unchanged when you edit the template keeps the stored value
 
 Runs are kept for the configured [retention](/pulsix/admin/configuration/retention/)
 period and listed under *Runs*, where you can filter them by status, kind and what
-started them — by hand, a schedule (and which one), a webhook or Pulsix itself.
+started them — by hand, a schedule (and which one), a webhook or Pulsix itself. You can
+also filter by host: the *Runs* section of a [host's page](/pulsix/user/hosts/#runs-for-a-host)
+links to the runs that targeted that host, shown as a removable *Host: name* chip that
+works together with the other filters.
 
 ### Cancelling a run
 

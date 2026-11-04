@@ -7,6 +7,21 @@ sidebar:
 
 ## Unreleased
 
+New and changed:
+
+- The host page is rebuilt as a sidebar with sections, and nothing on it is cut off any
+  more. A host with monitoring off shows one *Monitoring is off* card instead of
+  monitoring data; one with management off shows *Management is off* in place of the
+  connection and inventory sections. See [Hosts](/pulsix/user/hosts/).
+- In the host list the whole row opens the host, and the ⋯ menu now works: open, edit,
+  run a play, switch monitoring or management, delete.
+- Hosts can be edited after they are created, in the same dialog used to add them, which
+  now also sets the jump host and tags.
+- Yes/no settings throughout the interface are switches instead of checkboxes.
+- *Runs* can be filtered by host.
+- First setup asks for a setup token, which the manager prints to its log and
+  `setup-token` shows again; see [First setup](/pulsix/admin/installation/first-setup/).
+
 Security fixes:
 
 - Worker and agent enrollment tokens can only be created from a signed-in browser

@@ -8,9 +8,37 @@ sidebar:
 On the first visit to a fresh installation Pulsix shows a setup wizard. It runs only
 while no user exists; afterwards the page returns "already completed".
 
+## The setup token
+
+Until the first administrator exists, anyone who can reach the installation could
+open the wizard. To make sure the person running it is the person who installed
+Pulsix, the wizard asks for a **setup token**, a code of the form
+`XXXX-XXXX-XXXX-XXXX` that only someone with access to the server can read.
+
+- **From the log.** While setup is open, the manager writes the token, and a link
+  that already contains it, to its log every time it starts:
+
+  ```sh
+  docker compose logs manager | grep -i "setup token"
+  ```
+
+- **On demand.** To show the token and the link again at any time, run:
+
+  ```sh
+  docker compose run --rm cli setup-token
+  ```
+
+  If setup is already completed, the command says so.
+
+Open the logged link and the token is filled in for you; otherwise paste it into the
+first step of the wizard. Case, spaces and dashes do not matter. A wrong token is
+refused and the wizard says so; copy it again from the log. Repeated wrong tokens
+from one address are slowed down. The token is derived from your master key, so it
+is the same on every manager and after every restart, and nothing about it is stored.
+
 ## Steps
 
-1. **Instance administrator.** The language of the interface, e-mail address,
+1. **Instance administrator.** The setup token, the language of the interface, e-mail address,
    display name and a password of at least 12 characters. This account manages the installation itself
    (organizations, instance settings) and is also the owner of the first
    organization. The language you pick (English or Deutsch) becomes the instance

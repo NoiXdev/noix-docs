@@ -134,16 +134,24 @@ host, chained up to four hops deep.
 
 Which jump host a managed host actually uses is resolved in this order:
 
-1. **The host itself** — set explicitly on the host's SSH access card, or forced to a
-   direct connection.
+1. **The host itself** — set explicitly, or forced to a direct connection. You can set
+   it in the host's add and edit dialog (*Hosts → Add host*, or *Edit* on the host)
+   or on the host's SSH access card.
 2. **Its inventory group** — the nearest ancestor group (walking up from the groups
    the host directly belongs to) that has a jump host set, on that group's *Settings*
    tab.
 3. **The zone default** — set once per zone under *Jump hosts*.
 4. Otherwise the host connects directly.
 
+In the host dialog, the **Jump host** field offers three choices: **Inherited** (the
+default, which follows steps 2 to 4 and shows what it currently resolves to),
+**Direct, no jump host**, and a specific jump host from this list. *Create jump
+host…* in the same field adds a new one on the spot. Changing the field needs
+permission to change the inventory, and creating a jump host needs permission to
+manage credentials.
+
 The resolved route — and the chain of jump hosts it passes through — is shown on the
-host's own SSH access card. See [Hosts](/pulsix/user/hosts/#ssh-access-and-jump-hosts).
+host's own SSH access card and as the *Jump host* line in the host page's sidebar. See [Hosts](/pulsix/user/hosts/#ssh-access-and-jump-hosts).
 
 ### Jump host key pins
 
