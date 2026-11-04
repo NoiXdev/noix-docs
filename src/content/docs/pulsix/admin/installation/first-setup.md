@@ -32,8 +32,8 @@ Pulsix, the wizard asks for a **setup token**, a code of the form
 
 Open the logged link and the token is filled in for you; otherwise paste it into the
 first step of the wizard. Case, spaces and dashes do not matter. A wrong token is
-refused and the wizard says so; copy it again from the log. Repeated wrong tokens
-from one address are slowed down. The token is derived from your master key, so it
+refused and the wizard says so; copy it again from the log. After repeated
+wrong tokens from one address, further attempts from it are refused for a while. The token is derived from your master key, so it
 is the same on every manager and after every restart, and nothing about it is stored.
 
 ## Steps

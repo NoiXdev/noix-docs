@@ -30,8 +30,8 @@ Filter the list by name, by zone, or with a tag selector such as `role = db`.
   change anything by accident.
 - **The ⋯ menu** at the end of a row offers *Open*, *Edit*, *Run play*, *Switch
   monitoring on/off*, *Switch management on/off* and *Delete…*, which asks for
-  confirmation. Opening the menu does not open the host. Entries your role may not
-  use are hidden.
+  confirmation. Opening the menu does not open the host. *Run play* is offered only on
+  managed hosts, and entries your role may not use are hidden.
 
 ## Adding a host
 
@@ -65,7 +65,7 @@ under *Connection & SSH*, once the host exists.
   credentials.
 
 Changing the jump host needs permission to change the inventory. Without it, the
-field is disabled.
+dialog does not show the field.
 
 ## Editing a host
 
@@ -136,17 +136,18 @@ moves above the sections.
 ### The sidebar
 
 - The host's status dot and name, and one overall state: **OK**, a number of
-  warnings or critical states, **state unknown**, or **Monitoring off**.
+  warnings or critical states, or **Monitoring off**. While the state is not known
+  yet, the dot is grey and no state is shown.
 - The host's key facts: address, zone, operating system, the agent's status and
   version, and the jump host the host actually uses (or *direct*).
 - The two capability **switches**, *Managed* and *Monitored*. Flip one to turn the
   capability on or off for this host. Without permission, they are read-only.
 - The host's **tags**, which you can add and remove here.
-- **Run play** (the main action), **Edit**, and a **⋯** menu with *Bootstrap…* and
-  *Delete…*.
+- **Run play** (the main action, offered on managed hosts to roles that may run
+  plays), **Edit**, and a **⋯** menu with *Bootstrap…* and *Delete…*.
 - Links to the sections. The section you are looking at is highlighted as you
-  scroll, and open alerts and checks that need attention are counted beside their
-  links.
+  scroll. The number of open alerts (tinted by severity) is shown beside *Alerts* and
+  the total number of checks beside *Checks*.
 
 ### The sections
 
@@ -154,9 +155,11 @@ Nothing on the page is cut off: every section grows with its content.
 
 1. **State** — a tile each for CPU, RAM, the fullest disk and load, with a graph of
    the last 24 hours. A tile is shown only if the host reports that reading, and its
-   colour follows the state of the check behind it.
-2. **Alerts** — the alerts open for this host, which you can snooze, and the alert
-   routes that cover it. See [Alerting](/pulsix/user/alerting/).
+   value turns amber or red when the check behind it warns or is critical.
+2. **Alerts** — the alerts open for this host, each with an
+   expandable timeline, a link to the host's alert history, and the alert routes that
+   cover it. Acknowledging and snoozing happen on the Alerts page. See
+   [Alerting](/pulsix/user/alerting/).
 3. **Checks** — the checks that apply to this host, where each comes from, their
    current readings, state and interval, and the rules in effect, including rules
    for items the host no longer reports. See
@@ -179,9 +182,10 @@ A switched-off capability does not leave empty or misleading sections behind.
   your role may change it. If alerts were still open when monitoring was switched
   off, the card says how many, and links to them. The sidebar shows *Monitoring off*
   and no counts.
-- **Management is off.** Connection & SSH and Inventory show *Management is off —
-  Pulsix does not connect to this host over SSH* with an **Enable** button. The
-  **Agent** card stays, because the agent belongs to monitoring.
+- **Management is off.** Connection & SSH and Inventory each show *Management is off*
+  (Pulsix does not connect to this host over SSH). Only the one under Connection & SSH
+  has an **Enable** button. The **Agent** card stays, because the agent belongs to
+  monitoring.
 
 Turning a capability off does not delete anything; turn it on again and the sections
 come back.
