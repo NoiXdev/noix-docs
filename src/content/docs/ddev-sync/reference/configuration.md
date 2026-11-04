@@ -194,7 +194,7 @@ env:
 The names are not secrets, so the list may live in the committed `.ddev/ddev-sync.yaml`. Lists merge as everywhere else on this page. It works the same under `provider: server` and `provider: docker`, and it runs with the `db` group, like the rest of the env step.
 
 - **Names.** Letters, digits and underscores, not starting with a digit. A name starting with `DDEV_SYNC_` is refused, since the endpoint never hands those over. So are the names that say where the database is: the five that `database.env_map` resolves to (`DATABASE_NAME` and so on where it sets none), and `DB_URL` and `DATABASE_URL`. Pulled, `DB_HOST` would point your local project at production.
-- **Where it reads.** The file the database credentials come from: the first of the remote candidates that exists, whichever `database.remote_credentials` is. The files are not merged. Under `provider: docker`, a mounted `.env` hides what the endpoint hands over, so a name has to be in that file.
+- **Where it reads.** The first file that exists among `database.env_file`, else `env.file`, else `.env.local` and `.env`, relative to the target's data root. See the `env_file` row under [database](#database). The files are not merged. Under `provider: docker`, a mounted `.env` hides what the endpoint hands over, so a name has to be in that file.
 - **Precedence.** `env.set` first, then `env.pull`, then `env.default`. A name in both `set` and `pull` keeps the `set` value, is not read from the remote, and is named in a notice. A pulled name counts as declared, so a `default` for it is not written.
 - **Strategy.** `env.pull` needs `patch_keys`. With `append_block`, or with `none`, the plan is refused; a profile with `none` opts in by setting `env.strategy: patch_keys`.
 - **Candidates.** With `pull`, every `env.file` candidate has to be a file name in the project root. One with a slash is a configuration error, because the file is looked up among the entries of the root.
@@ -204,7 +204,7 @@ The names are not secrets, so the list may live in the committed `.ddev/ddev-syn
 
 #### How a value is written
 
-Values are not expanded: `${...}` in a production password is the password. The write replaces the whole right-hand side of every assignment of the name, the continuation lines of a multi-line value included, or appends the name when it is absent.
+ddev-sync does not expand a pulled value: `${...}` in a production password is the password. (A value copied from a remote `.env` is resolved by the local loader afterwards, see below.) The write replaces the whole right-hand side of every assignment of the name, the continuation lines of a multi-line value included, or appends the name when it is absent. A trailing comment on a replaced line is dropped with the old value.
 
 - **From a remote `.env`**, the text on the right of the `=` is copied as written, quotes included, so it reads in the local application as it does on the remote. The last assignment of a name wins, and `export NAME=` counts as assigning `NAME`. A value that refers to another variable (`$` in an unquoted or double-quoted value, as in `VITE_APP_NAME="${APP_NAME}"`) is copied too and resolves against the local file; a notice names it, because it reads differently if the other variable is not pulled.
 - **From the endpoint's handover**, the value is the value itself, and it is encoded for the local file. A value holding only letters, digits and `_ . / : @ + = , -` is written bare. An empty value writes nothing after the `=`. Any other value goes in single quotes as it is, or, if it holds a `'`, in double quotes with `\`, `"` and `$` escaped by a backslash.
@@ -216,6 +216,8 @@ Pulled values are production values, and they land in your local environment fil
 
 :::note
 The encoding follows what Laravel's loader (phpdotenv) reads back. Symfony's and Shopware's loader (`symfony/dotenv`) reads a value from the endpoint's handover differently in one case: when the value holds a `'` and also a backslash followed by `n` or `r`, such as `it's\n` with a literal backslash, Symfony returns a line break in place of the `n` (or `r`). A backslash followed by `"` in such a value is refused by Symfony. Other values, backslashes and `$` included, come out the same. A value copied from a remote `.env` is not affected, since it is copied as written.
+
+On Symfony or Shopware, check such a value in the local file after the first sync. Or set it by hand with `env.set` and take it out of `env.pull`.
 :::
 
 ## sanitize

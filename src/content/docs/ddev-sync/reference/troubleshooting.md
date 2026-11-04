@@ -257,7 +257,7 @@ Other database messages:
 
 **What you see:** `env.pull cannot be honoured. Nothing has been changed.` and a line `not set in <path> on <host>: <NAMES>.`, followed by a hint that depends on the provider.
 
-**Why:** a name in `env.pull` is not in the file the sync reads on the remote. That is the file the database credentials come from, and the files are not merged. A name that is set but empty is fine and is written empty. The check runs before the database is touched.
+**Why:** a name in `env.pull` is not in the file the sync reads on the remote. That is the first file that exists among `database.env_file`, else `env.file`, else `.env.local` and `.env`, relative to the target's data root (see [database](/ddev-sync/reference/configuration/#database)), and the files are not merged. A name that is set but empty is fine and is written empty. The check runs before the database is touched.
 
 **Fix:** under `provider: server`, set the variable in that file, or take it out of `env.pull`. Under `provider: docker`, when the file is the endpoint's handover, add the names to `DDEV_SYNC_EXPORT_ENV` on the endpoint, or set it to `all`, see [Handing over everything with `all`](/ddev-sync/guide/docker-endpoint/#handing-over-everything-with-all). When the file is a mounted `.env`, the message says the mounted file wins over what the endpoint hands over: remove the mount, or put the names in it.
 

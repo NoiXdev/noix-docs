@@ -45,7 +45,7 @@ The deployer chooses it, in the stack, with one visible word, and a list keeps t
 
 ### Pulled values land in a local file
 
-With `env.pull`, production values such as an application key are written into the developer's local environment file. ddev-sync creates that file readable by its owner only, masks the values in everything it prints, and does not check that the file is ignored by git, since the sidecar may have no git. Keep it out of version control. See [Pulling values from the remote](/ddev-sync/reference/configuration/#pulling-values-from-the-remote).
+With `env.pull`, production values such as an application key are written into the developer's local environment file. A file ddev-sync creates is readable by its owner only, and an existing file keeps its mode. It masks the values in everything it prints, and does not check that the file is ignored by git, since the sidecar may have no git. Keep it out of version control. See [Pulling values from the remote](/ddev-sync/reference/configuration/#pulling-values-from-the-remote).
 
 ### A host is trusted the first time it is seen
 

@@ -172,7 +172,7 @@ A project can ask the sync to copy more than the database credentials into a dev
       DDEV_SYNC_EXPORT_ENV: all
 ```
 
-- **What it hands over.** Every variable the container was started with, written to the same file as a list would be. The endpoint's own `DDEV_SYNC_` settings are left out, authorized keys included, and so is any variable whose name is not a plain variable name (letters, digits and underscores, not starting with a digit).
+- **What it hands over.** Every variable in the container's environment, image and Docker defaults such as `PATH` and `HOSTNAME` included, written to the same file as a list would be. The endpoint's own `DDEV_SYNC_` settings are left out, authorized keys included, and so is any variable whose name is not a plain variable name (letters, digits and underscores, not starting with a digit).
 - **What it leaves out.** A value with a line break cannot be carried in that file. Under a list it stops the endpoint; under `all` it is skipped, and its name, never its value, is written into the file as `DDEV_SYNC_SKIPPED=NAME,NAME`. A sync that pulls one of those names says so.
 - **The log.** `handing over N variables to the sync session`, with `, skipped M with a line break` added when M is not zero. No names.
 - **Only the word.** `all` has to be the whole value. `all,DB_HOST` is a list of two names, one of them a variable called `all`. A variable really named `all` can still be handed over this way.
