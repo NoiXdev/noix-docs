@@ -58,6 +58,9 @@ is the same on every manager and after every restart, and nothing about it is st
 - Invite colleagues from *Settings → Organization → Members*; see
   [Team and roles](/pulsix/user/team-and-roles/).
 - Add the first host; see [Hosts](/pulsix/user/hosts/).
-- Create additional organizations from the instance administration page.
+- Create additional organizations under *Settings → Instance → Organizations*, or
+  with *New organization* at the end of the organization switcher. Both are shown
+  to instance administrators only; see
+  [Users and organizations](/pulsix/admin/users-and-organizations/).
 - Set up [backups](/pulsix/admin/backups/) and store the master key somewhere safe.
   A backup cannot be restored without it.

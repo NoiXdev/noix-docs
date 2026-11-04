@@ -43,8 +43,16 @@ different from the temporary one. Afterwards you continue into the app. Until yo
 have done this, every other page leads back to this screen, also when you sign in
 with a passkey. *Sign out* on that screen leaves without changing anything.
 
-A temporary password works for 24 hours. If it has expired, the screen says so; ask
-an instance administrator for a new one.
+A temporary password works for 24 hours. Once it has expired, signing in with it
+fails just like a wrong password, so ask an instance administrator for a new one.
+If you are already signed in when it expires, for example with a passkey, or are
+still on *Choose a new password*, that screen says the temporary password has
+expired.
+
+While a temporary password is waiting to be replaced, *Forgot password?* sends you
+no link: an administrator sets a temporary password when someone else may be using
+your account, and a link must not undo that. Reset links sent to you before stop
+working as well.
 
 ### A reset never skips the second factor
 

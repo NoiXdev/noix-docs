@@ -39,20 +39,24 @@ for each action.
   same message as the account name. It works for 24 hours, ends every session of the
   account, and the person must replace it right after signing in: until then their
   session can do nothing but change the password or sign out, whether they signed in
-  with the password or with a passkey.
+  with the password or with a passkey. It also makes every reset link sent before
+  stop working, and *Forgot password* sends no new one until the temporary password
+  has been replaced, so whoever can read the person's mailbox cannot use a link to
+  undo it. A reset link you send yourself still works.
 - **A reset link** works once and for 60 minutes, and a newer link or a completed
   reset makes the others stop working. The link carries its secret after a `#`, a
   part of the address the browser never sends to the server, so it does not end up
   in any server or proxy log.
 - **Forgot password** on the sign-in page always answers the same way, so it does not
-  reveal whether an address has an account. It sends nothing to a deactivated account
-  or to one whose invitation is still pending, and it is limited in how often it can
-  be asked.
+  reveal whether an address has an account. It sends nothing to a deactivated
+  account, to one whose invitation is still pending, or to one that must still
+  replace a temporary password, and it is limited in how often it can be asked.
 - **Resetting a second factor** removes the authenticator app, the recovery codes
-  and every passkey. Until the person sets up a new one, **anyone who knows the
-  password can set up a second factor for the account** and take it over. Reset the
-  second factor only when you are sure the password is safe, or set a temporary
-  password at the same time so that only the person you hand it to can sign in.
+  and every passkey, and makes every reset link sent before stop working. Until the
+  person sets up a new one, **anyone who knows the password can set up a second
+  factor for the account** and take it over. Reset the second factor only when you
+  are sure the password is safe, or set a temporary password at the same time so
+  that only the person you hand it to can sign in.
 - **Nothing signs anyone in without a second factor.** A reset link does not sign
   the person in, and after a reset link or a temporary password they still confirm
   their second factor at sign-in.

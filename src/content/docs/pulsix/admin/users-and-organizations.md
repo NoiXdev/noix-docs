@@ -55,8 +55,8 @@ page when an instance administrator opens it, so you do not have to go through
 | Action | What it does |
 |---|---|
 | **Send password reset link** | E-mails the person a link to choose a new password. The link works once and expires after 60 minutes. The current password keeps working until the link is used. Only available when [outgoing mail](/pulsix/admin/configuration/mail/) is configured; otherwise the button is disabled and says why. |
-| **Set temporary password** | Generates a new password and shows it to you once. The person must replace it at the next sign-in. It expires after 24 hours, and every session of the account ends. |
-| **Reset second factor** | Removes the authenticator app, the recovery codes and every passkey of the account, and ends every session. At the next sign-in the person enters the password and must then set up a new second factor. |
+| **Set temporary password** | Generates a new password and shows it to you once. The person must replace it at the next sign-in. It expires after 24 hours, every session of the account ends, and every reset link sent before stops working. Until the person has replaced it, *Forgot password?* sends them no link; you can still send one yourself. |
+| **Reset second factor** | Removes the authenticator app, the recovery codes and every passkey of the account, ends every session, and makes every reset link sent before stop working. At the next sign-in the person enters the password and must then set up a new second factor. |
 | **End all sessions** | Signs the account out everywhere. API tokens keep working; they are managed per organization under *Settings → Organization → API tokens*. |
 | **Deactivate account** | The person can no longer sign in. Every session ends and every API token of the account is revoked. The last active instance administrator cannot be deactivated. |
 | **Reactivate account** | The person can sign in again. Tokens that were revoked when the account was deactivated stay revoked. |
@@ -95,7 +95,11 @@ given to an account whose owner never accepted the invitation.
 - **They lost their second factor and their recovery codes:** reset the second
   factor. Until they set up a new one, anyone who knows the password can set one
   up for the account. If you are not certain the password is safe, also set a
-  temporary password, so that only the person you hand it to can sign in.
+  temporary password, so that only the person you hand it to can sign in. Neither
+  an older reset link nor *Forgot password?* gets around that: both actions make
+  earlier links stop working, and no new link is sent until the temporary password
+  has been replaced. The person signs in with the temporary password, sets up a new
+  second factor, and then chooses their own password.
 
 None of these signs anyone in without a second factor: after a reset link or a
 temporary password the person still confirms their second factor, and after a
