@@ -315,7 +315,8 @@ period and listed under *Runs*. A whole row opens the run, and its **⋯** menu 
 by status, kind and what started a run — by hand, a schedule (and which one), a
 webhook or Pulsix itself. You can also filter by host: the *Runs* section of a [host's page](/pulsix/user/hosts/#runs-for-a-host)
 links to the runs that targeted that host, shown as a removable *Host: name* chip that
-works together with the other filters.
+works together with the other filters. After a host is deleted, filtering by it lists
+nothing; its runs stay in the unfiltered list.
 
 ### Cancelling a run
 

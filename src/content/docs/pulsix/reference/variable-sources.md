@@ -101,13 +101,15 @@ A role counts when the playbook uses it, and only then:
 Role `dependencies` in a role's `meta/main.yml`, and role uses inside a role's own
 tasks, are not followed.
 
-**Where a role is looked for**, from the directory of the playbook file that uses it:
+**Where a role is looked for**, from the directory of the playbook file that uses it —
+the same places, in the same order, as when the playbook runs:
 
 1. a name containing `/` is a path relative to that directory, and must stay inside
    the repository's subfolder (else `role_not_found`);
-2. any other name is looked up in `<playbook directory>/roles/<name>`, then in
-   `roles/<name>` at the subfolder's root, then among the roles installed from
-   `requirements.yml`;
+2. any other name is looked up in `<playbook directory>/roles/<name>`, then among the
+   roles installed from `requirements.yml`, then in `<playbook directory>/<name>`.
+   For a playbook in a subfolder, the `roles/` folder at the repository's root is not
+   searched, because a run does not find roles there either;
 3. a name of three or more dotted parts (`namespace.collection.role`) found in
    neither place is a collection role: its variables are not read (`role_collection`).
    A dotted name that is found — `roles/geerlingguy.nginx`, say — is read like any
@@ -116,7 +118,8 @@ tasks, are not followed.
 **Roles installed from `requirements.yml`.** The repository sync installs the roles
 listed in `requirements.yml` next to the worker's copy of the repository. The source
 read looks there last, so a role committed under `roles/` with the same name wins —
-as it does when the playbook runs. Files read from an installed role are shown as
+as it does when the playbook runs, and an installed role wins over a folder of the same
+name next to the playbook. Files read from an installed role are shown as
 `(requirements)/<role>/meta/…` in notes and field sources. A name containing `/` is
 never looked up among them. A link inside an installed role that points outside the
 installed roles is not followed (the role is unreadable). If the installed roles
@@ -641,7 +644,7 @@ the YAML parser and can point at the line before the actual mistake.
 | `duplicate_name` | hint | A name is declared again after an earlier declaration, which wins ([precedence](#precedence)). | Nothing, or remove the later declaration. |
 | `role_dynamic` | hint | A role name or its `tasks_from` is a template; the role is not read. | Use a literal name, or declare its variables in a sidecar. |
 | `role_collection` | hint | A `namespace.collection.role` not found in the repository; it is not read. | Declare its variables in a sidecar if the form needs them. |
-| `role_not_found` | warning | A role is not under `<playbook directory>/roles` or `roles/`, nor among the roles installed from `requirements.yml`, or its path leaves the repository. | Commit the role there, list it in `requirements.yml` and sync again, or correct the name. |
+| `role_not_found` | warning | A role is not under `<playbook directory>/roles`, among the roles installed from `requirements.yml` or in `<playbook directory>` itself, or its path leaves the repository. | Move the role into `roles/` next to the playbook, list it in `requirements.yml` and sync again, or correct the name. |
 | `role_without_specs` | hint | The role declares no argument specs; it adds no fields. | Add `meta/argument_specs.yml` to the role. |
 | `role_invalid` | warning | A role use cannot be read (no name, a `tasks_from` that is not text, the short form without `name=`), or `roles:` or a task list is not a list. | Correct the role use. |
 | `import_cycle` | warning | A playbook imports itself through this import; cut here. | Remove the cycle. |

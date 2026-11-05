@@ -58,7 +58,7 @@ values below for you to set.
 | `PULSIX_CA_CERT` | one of this set or the token | — | Path to the manager's own certificate authority (from `worker add`); set together with the two above, never alone |
 | `PULSIX_MANAGER_SERVER_NAME` | usually | derived from `PULSIX_MANAGER_ADDR` | The name to verify the manager's certificate against: the manager's `PULSIX_GRPC_SERVER_NAME` (`pulsix-manager` by default). Required whenever the host part of `PULSIX_MANAGER_ADDR` is anything else, which is the normal case |
 | `PULSIX_WORKER_IDENTITY_DIR` | no | `<PULSIX_WORKER_DATA_DIR>/identity` | Where a token-enrolled worker stores and renews its certificate. Only used without `PULSIX_WORKER_CERT`/`KEY`/`CA_CERT` |
-| `PULSIX_WORKER_DATA_DIR` | no | `/var/lib/pulsix-worker` | Repository cache and job workspaces |
+| `PULSIX_WORKER_DATA_DIR` | no | `/var/lib/pulsix-worker` | Repository cache and job workspaces. May only contain letters, digits and `. _ / + @ = -`; a worker with any other character in it does not start |
 | `PULSIX_WORKER_ZONES` | no | the zone from enrollment | Leave unset. A worker only ever takes jobs of the zone it was enrolled for; naming any other zone makes the manager refuse its requests |
 | `PULSIX_ANSIBLE_RUNNER_BIN` | no | `ansible-runner` | Path to the Ansible runner binary, if not on `PATH` |
 | `PULSIX_ANSIBLE_BIN` | no | `ansible-playbook` | Path to the `ansible-playbook` binary, if not on `PATH` |

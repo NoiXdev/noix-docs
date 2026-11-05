@@ -107,6 +107,13 @@ New and changed:
 - The variables page and the template list name the values a run leaves out because
   a secret is stored under a field that is no longer a secret (*N not sent to runs*).
 - A host's run list is faster on large installations.
+- The variables read finds a playbook's roles where a run does: `roles/` next to the
+  playbook, the roles installed from `requirements.yml`, then the playbook's own
+  folder. A role a playbook in a subfolder took from the repository root's `roles/` is
+  now reported as not found, as the run reports it. See
+  [Variable sources](/pulsix/reference/variable-sources/).
+- Two people editing an inventory group's variable schema no longer overwrite each
+  other: the second save asks to reload, as the values already did.
 
 Security fixes:
 
@@ -134,6 +141,9 @@ Security fixes:
 
 Restore, upgrades and backups:
 
+- A worker whose `PULSIX_WORKER_DATA_DIR` contains anything but letters, digits and
+  `. _ / + @ = -` refuses to start. Move the data directory with its contents (it holds
+  the worker's identity unless `PULSIX_WORKER_IDENTITY_DIR` is set) before upgrading.
 - The first start after this upgrade fills the per-host run list once from the run
   history. Stop every manager before the new version starts: runs an old instance
   creates while the new one upgrades never appear in their host's run list. See
