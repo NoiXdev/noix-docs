@@ -47,6 +47,34 @@ See [Frameworks](/ddev-sync/guide/frameworks/).
 | `keep_dump` | `false` | Keep `.ddev/.downloads/dump.sql` after the import. |
 | `detect_features` | `true` | Detect [features](#features) automatically. `--no-features` wins. Read from your own files only. |
 
+## steps
+
+Which steps the picker ticks when you run `ddev sync`, for a project that, say, has no files but always wants its setup:
+
+```yaml
+steps:
+  default: [db, setup]
+  by_target:
+    production: [db]
+  ask_to_save: true
+```
+
+| Key | Default | Meaning |
+|---|---|---|
+| `default` | `db`, `files`, `sanitize` | The steps to tick, from `db`, `files`, `s3`, `sanitize`, `setup`. |
+| `by_target` | | The same per target. Wins over `default`. |
+| `ask_to_save` | `true` | Whether to offer saving a changed selection. |
+
+- **Layers.** Unlike the lists under [Merging lists](#merging-lists), these replace: the strongest layer that names a key wins, so a project can drop a step a global default has. Within `by_target` that holds per target.
+- **Steps with no work.** A step the project has nothing to do for is left out without a message, since that can differ per target. An unknown name is a configuration error.
+- **`--yes`.** Takes these steps instead of all of them. With none of them available the run is refused. `--steps` wins over all of it.
+
+### Saving a changed selection
+
+When what you tick differs from what was ticked, the sync asks before it starts whether that is the new default: for this target, for the whole project, not this time, or not again. It does not ask under `--steps`, `--yes`, `--dry-run` or without a terminal.
+
+Target and project go to `.ddev/ddev-sync.yaml`, which is usually committed, so after a commit they count for the team. The sync does not commit anything. "Not again" is your own preference and goes to `.ddev/ddev-sync/local.yaml`. A `by_target` block is rewritten whole when saved, so a comment inside it is lost.
+
 ## features
 
 Absent: features are detected. A list of names, or `[]` for none, replaces detection; any `features:` key does. A mapping gives a feature settings:

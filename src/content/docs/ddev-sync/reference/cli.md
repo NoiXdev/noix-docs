@@ -49,14 +49,14 @@ These apply to `ddev sync` and are given before any subcommand.
 | Option | Default | Meaning |
 |---|---|---|
 | `--target TEXT` | the only target, otherwise a picker | Which target to use. With none or several defined and no terminal, it is an error. |
-| `--steps TEXT` | the picker | Comma list from `db`, `files`, `s3`, `sanitize`, `setup`. Only groups the project has work for are accepted. `preflight` always runs. |
+| `--steps TEXT` | the picker | Comma list from `db`, `files`, `s3`, `sanitize`, `setup`. Only groups the project has work for are accepted. `preflight` always runs. Wins over [`steps`](/ddev-sync/reference/configuration/#steps) in the configuration. |
 | `--features TEXT` | detection | Comma list of features; replaces detection. A blank value is refused. |
 | `--no-features` | off | Turn feature detection off for this run. Cannot be combined with `--features`. |
 | `--only-feature-setup` | off | Run only the setup commands that features contribute. |
 | `--type TEXT` | detected | Force the profile: `typo3`, `laravel`, `wordpress`, `symfony`, `shopware6`, `drupal` or `generic`. |
 | `--framework-version TEXT` | detected | Force the framework's major version. |
 | `--dry-run` | off | Print the plan and run nothing. A `deployer:` target is still resolved, which evaluates `deploy.php`. Also validates the `sanitize.disable_*` switches. |
-| `--yes` | off | Take every default and skip prompts: it selects **all** available step groups, skips the "drop local database" and environment-diff confirmations. |
+| `--yes` | off | Take every default and skip prompts: it selects the [configured default steps](/ddev-sync/reference/configuration/#steps) or, with none configured, **all** available step groups, and skips the "drop local database" and environment-diff confirmations. |
 | `-v`, `--verbose` | off | Repeatable. `-v` shows each step's plan, `-vv` also command output, `-vvv` also each command line and step durations. Secrets are shown as `***`, and output of commands that carry credentials is withheld. |
 | `--home PATH` | your home | Where the global layer `.ddev/ddev-sync/config.yaml` is read from. The `ddev sync` wrapper sets it. |
 | `--project-root PATH` | `/var/www/html` | The project mount in the sync container. |
