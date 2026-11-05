@@ -8,12 +8,15 @@ sidebar:
 ## Sources
 
 - **Repositories**: connect a Git repository under *Playbooks → Repositories* with an
-  SSH key or access token. Pulsix lists its playbooks and installs the collections
-  and roles from `requirements.yml` before each run — the sync job fetches the
-  repository (clone, or update an existing checkout) into the worker's cache and
-  runs the requirements install; a repository's own page shows when it last synced
-  and why it failed, if it did. The requirements install also lands in the repo's
-  own cache path, so a re-sync finds the already-installed roles. Besides the manual
+  SSH key or access token. Pulsix lists its playbooks and installs the roles from
+  `requirements.yml` — the sync job fetches the repository (clone, or update an
+  existing checkout) into the worker's cache and runs the requirements install; a
+  repository's own page shows when it last synced and why it failed, if it did. The
+  installed roles land next to the repo's own cache path, so a re-sync finds them,
+  and a run on that worker finds them after the playbook's own `roles/` (a role of
+  the same name committed in the repository wins). A worker that never synced the
+  repository has no installed roles, and collections listed in `requirements.yml`
+  are not installed yet. Besides the manual
   *Sync* button, a repository's *Triggers* action sets up a webhook that syncs it on
   every push from your Git host — see [Webhook triggers](/pulsix/user/webhook-triggers/).
 
@@ -130,7 +133,8 @@ The page has three parts:
 
 Above the page, and next to the template's name in the list, badges show what needs
 you: *N fields gone from the source — review*, *N changes need review*, *N required
-fields have no value* and *N source fields left out (at most 100)*.
+fields have no value*, *N not sent to runs* and *N source fields left out (at most
+100)*.
 
 ### Where a field comes from
 
@@ -238,8 +242,10 @@ like any other change to a template.
 - **Defaults are not sent**: the playbook or role applies its own default. The form
   shows the default as a placeholder.
 - A secret value stored under a field that is not a secret — which can happen when a
-  field's type changes — is never sent to a run. Every secret value a run does receive
-  is masked in the run's output.
+  field's type changes — is never sent to a run. The page names these fields in a
+  notice (*Not sent to runs until a value is entered again: …*) and the badge *N not
+  sent to runs* counts them; enter the value again to send it. Every secret value a
+  run does receive is masked in the run's output.
 - A value stored under an **inactive** field, or under a field you removed, stays
   stored (encrypted, if it is a secret) but is neither checked nor sent. Switching the
   field active again, or adding a removed field back under its name, brings the value

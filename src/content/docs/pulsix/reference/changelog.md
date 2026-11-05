@@ -101,6 +101,12 @@ New and changed:
   *New organization* there or in the organization switcher.
 - Passwords need at least 12 characters everywhere, including when accepting an
   invitation (it was 8 there).
+- A run of a repository playbook finds the roles installed from `requirements.yml`
+  (after the playbook's own `roles/`), and the variables read finds their argument
+  specs too. See [Variable sources](/pulsix/reference/variable-sources/).
+- The variables page and the template list name the values a run leaves out because
+  a secret is stored under a field that is no longer a secret (*N not sent to runs*).
+- A host's run list is faster on large installations.
 
 Security fixes:
 
@@ -128,6 +134,10 @@ Security fixes:
 
 Restore, upgrades and backups:
 
+- The first start after this upgrade fills the per-host run list once from the run
+  history. Stop every manager before the new version starts: runs an old instance
+  creates while the new one upgrades never appear in their host's run list. See
+  [Upgrades](/pulsix/admin/operations/#upgrades).
 - After a restore, workers and agents reconnect on their own: the manager accepts a
   certificate the installation issued between the backup and the restore. Enroll again
   only a worker or agent enrolled after the backup, one whose certificate was issued

@@ -21,7 +21,12 @@ the [changelog](/pulsix/reference/changelog/) for notes on a release. Some relea
 briefly take a write lock on alert history while migrating; on a large, long-running
 installation this can make the first start after an upgrade take noticeably longer,
 with alerting paused for its duration, so budget a few extra minutes rather than
-assuming a hang.
+assuming a hang. Likewise, the release that speeds up a host's run list fills it once from
+the run history, which takes longer the more runs and hosts you have.
+
+Stop every manager before the new version starts. A manager older than the database
+refuses to start, but one that is still running while the new version upgrades the
+database keeps creating runs, and those runs never appear in their host's run list.
 
 1. **Take a [backup](/pulsix/admin/backups/) first.** It is the only way back (see
    [No downgrade](#no-downgrade)):
