@@ -33,6 +33,16 @@ New and changed:
   write a template's variables, link them to the playbook, preview and apply a sync,
   and list a repository's discovered playbooks. A shared job template's playbook path
   must be written the way a sync lists it. See [API](/pulsix/reference/api/#job-templates-and-their-variables).
+- A shared job template's values must match its variable schema: undeclared keys and
+  values that do not fit are refused on save, and a value an existing definition held
+  under an undeclared key is no longer sent to runs. A prompt with a default in
+  `vars_prompt` is no longer required, and a field that comes back over a kept value
+  that no longer fits is held for review instead of being added automatically. Saving
+  a template's other settings no longer needs every required variable to have a value,
+  and changing a linked template's playbook switches an automatic link to manual until
+  you preview the new playbook. A secret stored under a field that is not secret is
+  never sent to a run. See [Shared resources](/pulsix/admin/shared-resources/) and the
+  [Variable sources reference](/pulsix/reference/variable-sources/#vars_prompt).
 
 - Inventory groups, runs, workers, agents, checks, rules, monitoring groups, item
   decisions and notification channels follow the host page's pattern. A group and a run

@@ -60,7 +60,8 @@ lexical order:
 - A playbook's path must be letters, digits, dots, underscores, slashes and hyphens,
   at most 200 characters before the `.yml` / `.yaml` extension, and must not contain
   `..`. A path with a space, for example, is skipped with `path_unsupported`, a longer
-  one with `path_too_long`.
+  one with `path_too_long`. (The manager also drops a reported path over 1024 bytes,
+  with the same note; a worker never reports one that long.)
 
 Problems are reported only for files that look like playbooks: a list-like file that
 is not valid YAML gives `invalid_yaml`, one over 512 KiB `file_too_large`.
@@ -360,9 +361,9 @@ nothing without a note.
 |---|---|
 | `name` | the field name; an entry without a name is skipped (`invalid_name`) |
 | `prompt` | the label |
-| `private` absent or true | a **secret**, always required; a `default` is dropped (`secret_default_dropped`) — Ansible itself treats an absent `private` as true |
+| `private` absent or true | a **secret** (Ansible itself treats an absent `private` as true); a secret carries no default, so a `default` is dropped (`secret_default_dropped`) |
 | `private: false` | a string |
-| `default` (a single value) | the default, taken as text as written |
+| `default` (a single value) | the default, taken as text as written; the field is not required |
 | no `default` | required |
 | `default` containing `{{` or `{%` | no default and not required (`templated_default`) |
 | `default` that is a list or mapping | dropped (`default_invalid`), not required |
@@ -382,7 +383,10 @@ nothing without a note.
 ```
 
 `db_password` is a required secret labelled *Database password*; `db_name` is an
-optional string with the default `app`.
+optional string with the default `app`. A prompt that is a secret and has a default —
+`private` left out and `default: changeme`, say — becomes an **optional** secret: the
+default is dropped with the `secret_default_dropped` warning, and because Ansible would
+have used the default when nothing is entered, the field is not required either.
 
 ## Role argument specs
 
@@ -506,6 +510,14 @@ that follow the [name rule](#names) are recorded.
 A field added from the source is **active** when it is required, has no default and
 is not set in the playbook; every other field is added **inactive**. After that, the
 active switch is yours: a sync never changes it.
+
+**A field that comes back over a kept value.** When a field is removed, its stored
+value stays. If the playbook later declares the name again — or you add it back — and
+the kept value no longer fits the new declaration (a kept secret under a field that is
+now plain text, or a value outside the new type or range), the automatic sync does not
+add the field. The preview lists it as an addition marked **Needs review** and asks
+for a new value; applying it by hand adds the field. A stored secret is never turned
+into a plain value on its own.
 
 ## Names
 
@@ -641,7 +653,7 @@ the YAML parser and can point at the line before the actual mistake.
 | `read_failed` | warning | A file or the repository could not be read: not found, not a regular file, permission denied, a link outside the subfolder or into `.git`, or the subfolder itself missing. Also raised when the sync could not tell which commit it read; the playbooks are still read then. | Check the file, its permissions and its links. |
 | `file_too_large` | warning | A file is larger than 512 KiB; not read. | Split it. |
 | `path_unsupported` | warning | A playbook path with characters outside letters, digits, `.`, `_`, `/`, `-`, or with `..`; not read. | Rename the file. |
-| `path_too_long` | warning | A playbook path longer than 200 characters before its extension; not read. | Shorten the path. |
+| `path_too_long` | warning | A playbook path that is too long. The worker skips a path longer than 200 characters before its extension and does not read the file; the manager drops a reported path longer than 1024 bytes and does not store it. | Shorten the path. |
 | `too_many_playbooks` | warning | More than 1 000 playbooks; the rest are left out and keep their previous read. | Narrow the repository's subfolder. |
 | `time_limit` | warning | Reading the sources took longer than 60 seconds; the playbooks not reached are left out and keep their previous read. | Narrow the subfolder, or simplify the largest playbooks. |
 | `read_cancelled` | warning | The read was cancelled; the playbooks not reached are left out. | Sync again. |

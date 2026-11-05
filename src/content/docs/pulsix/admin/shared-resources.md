@@ -91,6 +91,13 @@ secret. The editor does not offer the type, and a definition that tries to use
 one is refused. A value that must stay hidden belongs in the organization that
 owns it, as a credential.
 
+The values a definition holds must also match its schema: a key the schema does not
+declare, or a value that does not fit its field, is refused when you save the
+definition. A required field may stay without a value there, since a run's overrides
+can give it one. When you upgrade, a value an existing definition holds under an
+undeclared key is no longer sent to runs; declare the field in the schema, or remove
+the value, and save the definition again to propagate it.
+
 ## Playbook and variables of a shared job template
 
 The fields of a shared job template are always typed in by hand. Linking a

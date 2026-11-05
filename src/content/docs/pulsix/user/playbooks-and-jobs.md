@@ -117,7 +117,8 @@ The page has three parts:
 
 - **Playbook source**: the playbook's path (or *Inline playbook*), the commit and
   time its variables were last read, *Newer commit available* when a read exists that
-  this template has not taken in yet, the **Sync mode**, and **Sync now**. With the
+  this template has not taken in yet (for an inline playbook, *Playbook saved since the
+  last sync*, as it has no commits), the **Sync mode**, and **Sync now**. With the
   right to change repositories, **Sync repository** starts a fresh sync of the
   repository and links to its run.
 - **Fields**: the same full-width editor as an [inventory group's
@@ -162,6 +163,11 @@ playbook and cannot be removed. Changing a sub-field makes the whole field
   playbook), new fields and changes are applied on their own. Removals and changes
   that need review wait for you.
 
+Changing a linked template's **playbook** in its dialog unlinks the variables from the
+old one: an *Automatic* template becomes *Manual*, and the new playbook's variables
+are not taken in until you open the preview (*Sync now*) and apply it. The fields and
+values stay as they are until then.
+
 Switching from *Off* to *Manual* or *Automatic* opens the preview first, with every
 field the playbook declares listed as added: the template is linked only when you
 apply it. Switching between *Manual* and *Automatic* changes nothing else; in
@@ -189,7 +195,10 @@ repository* for that. It opens a preview, and nothing changes until you press
 
 - **Added** — fields new in the playbook, each with the activation it will get. A new
   required field without default that will be active asks for its value right there;
-  applying needs it, like saving the values does.
+  applying needs it, like saving the values does. A field that comes back over a
+  value that was kept and no longer fits — a kept secret under a field that is now
+  plain text, for example — is marked **Needs review** with its reason and asks for a
+  new value: *Automatic* mode does not add it, your apply does.
 - **Changed** — fields from the playbook whose declaration changed, attribute by
   attribute, old → new.
 - **Adjusted** — fields you adjusted whose declaration in the playbook changed. Your
@@ -228,6 +237,9 @@ like any other change to a template.
 - The stored values of the **active** fields — nothing else.
 - **Defaults are not sent**: the playbook or role applies its own default. The form
   shows the default as a placeholder.
+- A secret value stored under a field that is not a secret — which can happen when a
+  field's type changes — is never sent to a run. Every secret value a run does receive
+  is masked in the run's output.
 - A value stored under an **inactive** field, or under a field you removed, stays
   stored (encrypted, if it is a secret) but is neither checked nor sent. Switching the
   field active again, or adding a removed field back under its name, brings the value
@@ -241,6 +253,10 @@ like any other change to a template.
   webhook triggers that override extra variables fail validation until you enter
   one — the same failure the role's own argument check would cause at run time.
 - A template without any fields sends every stored value, as before.
+
+Saving the template's other settings in its dialog (its name, limit or scope, say) does
+not fail because a required variable has no value yet; the variables page still asks
+for the value before its own save.
 
 The page lists values that are kept but not sent as *Stored but not sent: …*. To
 discard one, switch the field active (or add it back under its name), clear its value
