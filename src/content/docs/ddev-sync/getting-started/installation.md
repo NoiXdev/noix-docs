@@ -27,7 +27,7 @@ ddev-sync does not check the project's database type up front, so an unsupported
 From the project directory:
 
 ```bash
-ddev add-on get NoiXdev/ddev-sync --version v0.1.0-rc.6
+ddev add-on get NoiXdev/ddev-sync --version v0.1.0-rc.7
 ```
 
 While ddev-sync is in release candidates, install with an explicit version like this. Once a final release exists, `ddev add-on get NoiXdev/ddev-sync` without `--version` takes the latest one.
