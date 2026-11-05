@@ -164,7 +164,7 @@ Rewrites the local environment file after the import.
 | Key | Default | Valid values |
 |---|---|---|
 | `strategy` | the profile's, `patch_keys` | `patch_keys` replaces the value on every line assigning the key and appends missing keys; `append_block` writes one marked block of overrides; `none` skips the step. TYPO3, WordPress, Drupal and generic use `none`. |
-| `file` | `.env.local`, `.env` | A name or a list. The first that exists is written. |
+| `file` | `.env.local`, `.env` | A name or a list. The first that exists is written. With `pull`, see [A missing first candidate](#pulling-values-from-the-remote). |
 | `set` | the profile's | Keys imposed on every sync. An empty string blanks the key. |
 | `default` | | Keys written only when no candidate file declares them. A mapping; not with `append_block`. |
 | `pull` | | Names of variables whose value is copied from the remote, see [Pulling values from the remote](#pulling-values-from-the-remote). A list; needs `patch_keys`. |
@@ -199,6 +199,7 @@ The names are not secrets, so the list may live in the committed `.ddev/ddev-syn
 - **Strategy.** `env.pull` needs `patch_keys`. With `append_block`, or with `none`, the plan is refused; a profile with `none` opts in by setting `env.strategy: patch_keys`.
 - **Candidates.** With `pull`, every `env.file` candidate has to be a file name in the project root. One with a slash is a configuration error, because the file is looked up among the entries of the root.
 - **A missing file.** If no `env.file` candidate exists, the first one is created from `.env.example`, after you confirm, and the diff shows it as new. It is created readable by you only (mode `0600`), because it holds production values. A file that exists keeps its mode. With neither a candidate nor an `.env.example` the run is refused, see [Env-pull no example file](/ddev-sync/reference/troubleshooting/#env-pull-no-example-file).
+- **A missing first candidate.** When `env.file` is set, by you or by the profile, and its first candidate is missing while a later one exists, the first is created empty, in the same way, and the later one is left alone. The loader has to read the first candidate over the later one, as Symfony's does with `.env.local` over `.env`. If yours reads only `.env`, as `helhum/dotenv-connector` does by default in a TYPO3 project, set `env.file: [.env]`, or the values go into a file nothing reads. When `env.file` is not set, the default list writes the file that exists.
 - **What is checked first.** Before the database is touched, preflight reads the remote file once and refuses a run whose pulled names are not set there or hold a line break, listing every problem at once. See [Env-pull variable missing](/ddev-sync/reference/troubleshooting/#env-pull-variable-missing) and [Env-pull value has a line break](/ddev-sync/reference/troubleshooting/#env-pull-value-has-a-line-break). A name set but empty is not a problem: it is written empty.
 - **Output.** The plan and the dry run name the pulled keys and never their values. In the diff a pulled assignment shows as `NAME=***`, however many lines it spans, so a change is visible and the value is not.
 
@@ -213,7 +214,7 @@ ddev-sync does not expand a pulled value: `${...}` in a production password is t
 :::caution
 Pulled values are production values, and they land in your local environment file. Make sure the file written is ignored by git: ddev-sync does not check it, since the sidecar may have no git.
 
-Which file is ignored depends on the framework. Laravel ignores `.env`. Symfony and Shopware commit `.env` and ignore `.env.local`, and their profiles use `file: [.env.local, .env]`, of which the first that exists is written. A fresh checkout has only `.env`, so without further steps the pulled values go into the tracked file. Create an empty `.env.local` before the first sync, for instance with `touch .env.local`, and that is the file written.
+Which file is ignored depends on the framework. Laravel ignores `.env`. Symfony and Shopware commit `.env` and ignore `.env.local`, and their profiles use `file: [.env.local, .env]`. A fresh checkout has only `.env`, so with `pull` set the sync creates `.env.local` and leaves the tracked file alone. Check that your `.gitignore` covers it. Without `pull`, the first candidate that exists is written, as ever.
 :::
 
 :::note
