@@ -20,6 +20,7 @@ DDEV splits arguments at spaces, so a value with a space in it, such as `--targe
 | `ddev sync` | The interactive sync: pick a target if there are several, tick the step groups, then run. |
 | `ddev sync init` | A wizard that writes one target into `.ddev/ddev-sync.yaml` and then runs `doctor` against it. Needs a terminal. See [Your first sync](/ddev-sync/getting-started/first-sync/). |
 | `ddev sync doctor` | Probes a target read-only and prints a checklist. Exits 0 only if every row passes. |
+| `ddev sync ssh` | Opens a shell on a target's host, with your SSH agent and without a password prompt. `--target` picks the target; without it you are asked if the project has more than one. On a `provider: server` target it starts in the data directory. Under `provider: docker` it goes to the Docker host and its home directory, not into the stack. Needs a terminal. The exit code is that of the shell. |
 | `ddev sync targets` | Lists every target from all layers with its endpoint and the file that defines it. A `deployer:` target is not resolved. |
 | `ddev sync build` | Rebuilds the frontend only. Shorthand for `--steps=setup --features=node-build --only-feature-setup`, and refused when combined with `--steps`, `--features`, `--no-features` or `--only-feature-setup`. |
 | `ddev sync help [COMMAND]` | The same as `--help`; `ddev sync help doctor` shows one command. A name that is not a command says so, then prints the full help. |
