@@ -7,7 +7,7 @@ sidebar:
 
 When production runs in Docker, a developer usually has an SSH login on the Docker host and nothing else: no rights on the Docker daemon, and no way to reach the database that lives on the stack's private network. The **sync endpoint** is a small container that whoever deploys the stack adds to it. It runs an SSH server, carries the tools a sync needs on the far side (`rsync` and a MariaDB client), and reads the stack's own `.env` for the database credentials. A developer then syncs through ordinary SSH to the Docker host and never needs Docker rights.
 
-The image is `noixdev/ddev-sync-endpoint`. It has versioned tags only and no `latest`: pin the tag, for example `noixdev/ddev-sync-endpoint:0.1.0-rc.6`, so a redeploy cannot change what listens in your stack.
+The image is `noixdev/ddev-sync-endpoint`. It has versioned tags only and no `latest`: pin the tag, for example `noixdev/ddev-sync-endpoint:0.1.0-rc.7`, so a redeploy cannot change what listens in your stack.
 
 :::caution[Read this before you deploy one]
 Whoever holds a key in the endpoint's `authorized_keys` gets a shell **beside production**, on the stack's network, with a MariaDB client and the database credentials. "May sync" therefore means "may change the production database", not only "may read it". The read-only mounts stop the *files* being written, and nothing more. The limit is the list of keys, not the container.
@@ -114,7 +114,7 @@ services:
       DB_PASSWORD: ${DB_PASSWORD}
 
   ddev-sync:
-    image: noixdev/ddev-sync-endpoint:0.1.0-rc.6
+    image: noixdev/ddev-sync-endpoint:0.1.0-rc.7
     environment:
       DDEV_SYNC_UID: "33"
       DDEV_SYNC_GID: "33"
@@ -130,7 +130,7 @@ With a plain compose file whose variables live in a file that is not named `.env
 
 ```yaml
   ddev-sync:
-    image: noixdev/ddev-sync-endpoint:0.1.0-rc.6
+    image: noixdev/ddev-sync-endpoint:0.1.0-rc.7
     env_file:
       - ./app.env
     environment:
@@ -176,7 +176,7 @@ A project can ask the sync to copy more than the database credentials into a dev
 - **What it leaves out.** A value with a line break cannot be carried in that file. Under a list it stops the endpoint; under `all` it is skipped, and its name, never its value, is written into the file as `DDEV_SYNC_SKIPPED=NAME,NAME`. A sync that pulls one of those names says so.
 - **The log.** `handing over N variables to the sync session`, with `, skipped M with a line break` added when M is not zero. No names.
 - **Only the word.** `all` has to be the whole value. `all,DB_HOST` is a list of two names, one of them a variable called `all`. A variable really named `all` can still be handed over this way.
-- **What reaches a laptop.** The sync does not ask the endpoint for names. Only what a project lists in `env.pull` is copied; the rest is merely readable in the session.
+- **What reaches a laptop.** What a project lists in `env.pull` and its profile's defaults is copied; the rest is merely readable in the session. Only a project that sets [`env.pull_all`](/ddev-sync/reference/configuration/#pulling-everything-with-envpull_all) copies all of it.
 - **A mounted `.env` hides it.** As for the credentials, the sync reads the files under `/data/` first and uses the handover only when none exists. With a `.env` mounted, a pulled name has to be in that file, and a name only the endpoint has is reported as missing, with a message saying that the mount wins.
 
 :::caution
@@ -222,7 +222,7 @@ Leave it out when your database does not need it.
 
 ## Four compose examples
 
-All four use the image `noixdev/ddev-sync-endpoint:0.1.0-rc.6` and the names `app`, `storage` and `example.com`. Replace them with yours. In each, the application stores what the sync pulls in a volume called `storage`, and keeps its settings in the `.env` beside the compose file. The stack's `.env` must hold the database credentials the application uses, and be readable by the uid you set. The application's own variables are left out to keep the examples short.
+All four use the image `noixdev/ddev-sync-endpoint:0.1.0-rc.7` and the names `app`, `storage` and `example.com`. Replace them with yours. In each, the application stores what the sync pulls in a volume called `storage`, and keeps its settings in the `.env` beside the compose file. The stack's `.env` must hold the database credentials the application uses, and be readable by the uid you set. The application's own variables are left out to keep the examples short.
 
 ### 1. In the stack
 
@@ -249,7 +249,7 @@ services:
 
   # The sync endpoint. Off unless the `sync` profile is enabled.
   ddev-sync:
-    image: noixdev/ddev-sync-endpoint:0.1.0-rc.6
+    image: noixdev/ddev-sync-endpoint:0.1.0-rc.7
     profiles: ["sync"]
     restart: unless-stopped
     ports:
@@ -301,7 +301,7 @@ name: app-sync
 
 services:
   ddev-sync:
-    image: noixdev/ddev-sync-endpoint:0.1.0-rc.6
+    image: noixdev/ddev-sync-endpoint:0.1.0-rc.7
     restart: unless-stopped
     ports:
       - "127.0.0.1:2222:22"
@@ -378,7 +378,7 @@ services:
       - dbdata:/var/lib/mysql
 
   ddev-sync:
-    image: noixdev/ddev-sync-endpoint:0.1.0-rc.6
+    image: noixdev/ddev-sync-endpoint:0.1.0-rc.7
     profiles: ["sync"]
     restart: unless-stopped
     # SSH is not HTTP: the proxy must not see this container at all.
@@ -450,7 +450,7 @@ services:
       - dbdata:/var/lib/mysql
 
   ddev-sync:
-    image: noixdev/ddev-sync-endpoint:0.1.0-rc.6
+    image: noixdev/ddev-sync-endpoint:0.1.0-rc.7
     profiles: ["sync"]
     restart: unless-stopped
     ports:
@@ -491,7 +491,7 @@ services:
       - dbdata:/var/lib/mysql
 
   ddev-sync:
-    image: noixdev/ddev-sync-endpoint:0.1.0-rc.6
+    image: noixdev/ddev-sync-endpoint:0.1.0-rc.7
     profiles: ["sync"]
     restart: unless-stopped
     ports:

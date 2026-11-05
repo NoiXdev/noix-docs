@@ -47,6 +47,34 @@ See [Frameworks](/ddev-sync/guide/frameworks/).
 | `keep_dump` | `false` | Keep `.ddev/.downloads/dump.sql` after the import. |
 | `detect_features` | `true` | Detect [features](#features) automatically. `--no-features` wins. Read from your own files only. |
 
+## steps
+
+Which steps the picker ticks when you run `ddev sync`, for a project that, say, has no files but always wants its setup:
+
+```yaml
+steps:
+  default: [db, setup]
+  by_target:
+    production: [db]
+  ask_to_save: true
+```
+
+| Key | Default | Meaning |
+|---|---|---|
+| `default` | `db`, `files`, `sanitize` | The steps to tick, from `db`, `files`, `s3`, `sanitize`, `setup`. |
+| `by_target` | | The same per target. Wins over `default`. |
+| `ask_to_save` | `true` | Whether to offer saving a changed selection. |
+
+- **Layers.** Unlike the lists under [Merging lists](#merging-lists), these replace: the strongest layer that names a key wins, so a project can drop a step a global default has. Within `by_target` that holds per target.
+- **Steps with no work.** A step the project has nothing to do for is left out without a message, since that can differ per target. An unknown name is a configuration error.
+- **`--yes`.** Takes these steps instead of all of them. With none of them available the run is refused. `--steps` wins over all of it.
+
+### Saving a changed selection
+
+When what you tick differs from what was ticked, the sync asks before it starts whether that is the new default: for this target, for the whole project, not this time, or not again. It does not ask under `--steps`, `--yes`, `--dry-run` or without a terminal.
+
+Target and project go to `.ddev/ddev-sync.yaml`, which is usually committed, so after a commit they count for the team. The sync does not commit anything. "Not again" is your own preference and goes to `.ddev/ddev-sync/local.yaml`. A `by_target` block is rewritten whole when saved, so a comment inside it is lost.
+
 ## features
 
 Absent: features are detected. A list of names, or `[]` for none, replaces detection; any `features:` key does. A mapping gives a feature settings:
@@ -167,7 +195,9 @@ Rewrites the local environment file after the import.
 | `file` | `.env.local`, `.env` | A name or a list. The first that exists is written. With `pull`, see [A missing first candidate](#pulling-values-from-the-remote). |
 | `set` | the profile's | Keys imposed on every sync. An empty string blanks the key. |
 | `default` | | Keys written only when no candidate file declares them. A mapping; not with `append_block`. |
-| `pull` | | Names of variables whose value is copied from the remote, see [Pulling values from the remote](#pulling-values-from-the-remote). A list; needs `patch_keys`. |
+| `pull` | | Names of variables whose value is copied from the remote, see [Pulling values from the remote](#pulling-values-from-the-remote). A list; needs `patch_keys`. Replaces the [profile's defaults](#profile-defaults-and-envextend). |
+| `extend` | `false` | `true` adds `pull` to the profile's defaults instead of replacing them. |
+| `pull_all` | `false` | `true` pulls everything the remote has, see [Pulling everything](#pulling-everything-with-envpull_all). Needs `patch_keys`. |
 
 You inherit the profile's `file` and `set` when you change only the strategy. A TYPO3 project that does use a `.env`, with `helhum/dotenv-connector` for instance, switches the rewrite back on in one line:
 
@@ -200,8 +230,53 @@ The names are not secrets, so the list may live in the committed `.ddev/ddev-syn
 - **Candidates.** With `pull`, every `env.file` candidate has to be a file name in the project root. One with a slash is a configuration error, because the file is looked up among the entries of the root.
 - **A missing file.** If no `env.file` candidate exists, the first one is created from `.env.example`, after you confirm, and the diff shows it as new. It is created readable by you only (mode `0600`), because it holds production values. A file that exists keeps its mode. With neither a candidate nor an `.env.example` the run is refused, see [Env-pull no example file](/ddev-sync/reference/troubleshooting/#env-pull-no-example-file).
 - **A missing first candidate.** When `env.file` is set, by you or by the profile, and its first candidate is missing while a later one exists, the first is created empty, in the same way, and the later one is left alone. The loader has to read the first candidate over the later one, as Symfony's does with `.env.local` over `.env`. If yours reads only `.env`, as `helhum/dotenv-connector` does by default in a TYPO3 project, set `env.file: [.env]`, or the values go into a file nothing reads. When `env.file` is not set, the default list writes the file that exists.
-- **What is checked first.** Before the database is touched, preflight reads the remote file once and refuses a run whose pulled names are not set there or hold a line break, listing every problem at once. See [Env-pull variable missing](/ddev-sync/reference/troubleshooting/#env-pull-variable-missing) and [Env-pull value has a line break](/ddev-sync/reference/troubleshooting/#env-pull-value-has-a-line-break). A name set but empty is not a problem: it is written empty.
+- **What is checked first.** Before the database is touched, preflight reads the remote file once and refuses a run whose listed names are not set there or hold a line break, listing every problem at once. Profile defaults and what `env.pull_all` finds are not refused. See [Env-pull variable missing](/ddev-sync/reference/troubleshooting/#env-pull-variable-missing) and [Env-pull value has a line break](/ddev-sync/reference/troubleshooting/#env-pull-value-has-a-line-break). A name set but empty is not a problem: it is written empty.
 - **Output.** The plan and the dry run name the pulled keys and never their values. In the diff a pulled assignment shows as `NAME=***`, however many lines it spans, so a change is visible and the value is not.
+
+#### Profile defaults and `env.extend`
+
+Some profiles pull a name on their own, because the data in a synced database cannot be read without it:
+
+| Profile | Pulled by default |
+|---|---|
+| Laravel | `APP_KEY` |
+| Symfony, Shopware | `APP_SECRET` |
+
+A default is optional. If the remote does not have it, or has no environment file at all, the sync says so in a notice and carries on. It is dropped without a word under another `env.strategy`, or an `env.file` that a pull cannot use.
+
+A project's own `pull` list replaces the defaults. Set `extend: true` to add to them instead, and use an empty list to pull nothing:
+
+```yaml
+env:
+  extend: true        # APP_KEY from the profile, and:
+  pull:
+    - STRIPE_WEBHOOK_SECRET
+```
+
+```yaml
+env:
+  pull: []            # not even the profile's default
+```
+
+A name you list yourself is always required, including one that is also a default. `extend` applies to `pull` only.
+
+#### Pulling everything with `env.pull_all`
+
+`env.pull_all: true` pulls every variable the remote has. It is off by default, and `env.pull: all` is refused in favour of it.
+
+```yaml
+env:
+  pull_all: true
+```
+
+- **What stays out.** The names that say where the database is and `DDEV_SYNC_` settings, as for a list. Whatever `env.set` keeps. A name that is no plain variable name. What any container holds, such as `PATH` and `HOSTNAME`, which `DDEV_SYNC_EXPORT_ENV: all` hands over.
+- **A value with a line break** is skipped and named in a notice. A name listed in `pull` beside it is still required and refuses the run.
+- **The source.** The same file as for a list, so under `provider: docker` a mounted `.env` hides the handover, and the endpoint hands over only what `DDEV_SYNC_EXPORT_ENV` allows. With no environment file on the remote the run is refused.
+- **The plan.** It says `pulls: everything` and warns on every run. Names are only known once the remote is read.
+
+:::danger
+With `pull_all`, your local application holds every production credential the remote has: object storage, payment and mail keys included. Code you run locally then acts on the real services, which is what a list exists to prevent. Use `env.set` to keep such a name local, and check the confirmation diff, which lists the names.
+:::
 
 #### How a value is written
 
