@@ -9,6 +9,31 @@ sidebar:
 
 New and changed:
 
+- A job template's extra variables can follow its playbook. Every repository sync
+  now discovers the repository's playbooks — the template dialog picks one from that
+  list — and reads the variables they declare: role argument specs, `vars_prompt`, a
+  sidecar file next to the playbook, and inline `# pulsix:` markers on play variables.
+  Each template has a variables page with a sync mode (*Off*, *Manual* or
+  *Automatic*), *Sync now* with a preview of added, changed, adjusted and gone fields,
+  and badges for what needs review. A field never disappears without a person
+  confirming it, and a sync never overwrites a field you adjusted. See [Template
+  variables](/pulsix/user/playbooks-and-jobs/#template-variables) and the new
+  [Variable sources reference](/pulsix/reference/variable-sources/).
+- Inventory groups, job templates and shared job templates share one variable
+  editor: a full-width field list, one field at a time in a dialog, sub-fields of a
+  repeater or object edited inline in their row, and an *Active* switch per field. An
+  inactive field is hidden from the forms and its value is kept but not sent to runs.
+  A template's extra variables moved from its dialog to its variables page. See
+  [Variable schema](/pulsix/user/inventory-and-variables/#variable-schema).
+- A run receives the values of a template's active fields only; values of inactive
+  or removed fields stay stored and are no longer sent, also when a schedule or
+  webhook trigger overrides them.
+- Job templates carry a revision: reads return an `ETag`, writes accept an optional
+  `If-Match`, and a write that races another answers `412`. New API routes read and
+  write a template's variables, link them to the playbook, preview and apply a sync,
+  and list a repository's discovered playbooks. A shared job template's playbook path
+  must be written the way a sync lists it. See [API](/pulsix/reference/api/#job-templates-and-their-variables).
+
 - Inventory groups, runs, workers, agents, checks, rules, monitoring groups, item
   decisions and notification channels follow the host page's pattern. A group and a run
   get a page with a sidebar and sections (the group's settings are now the *Edit group*

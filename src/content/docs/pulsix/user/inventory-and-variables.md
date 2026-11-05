@@ -35,8 +35,26 @@ changed.
 
 ## Variable schema
 
-Open a group and scroll to its *Variable schema* section. Add fields with a name,
-label, type and scope:
+Open a group and scroll to its *Variable schema* section. The same variable editor
+is used for inventory groups, for [job templates](/pulsix/user/playbooks-and-jobs/#template-variables)
+and for [shared job templates](/pulsix/admin/shared-resources/):
+
+- The **field list** takes the full width: one row per field with its name, type,
+  whether it is required, its default and an **Active** switch, plus buttons to move
+  the field up or down. The order is the order of the generated form.
+- **Add field**, or a field's name, opens the **field dialog**: name, type, label,
+  description, scope, required, *Hosts may override*, and whatever the type needs —
+  options, min / max, length, pattern, item type, default. **Done** takes the change
+  into the list, *Cancel* drops it, and *Delete field* removes the field.
+- A **repeater** or **object** expands in its row: its sub-fields are listed and
+  edited inline there — name, type and required in the row, everything else in the
+  sub-field's own dialog — and **Add sub-field** adds one. A nested repeater gets its
+  own list in that dialog.
+- Below the list, *Assignment form* shows, as you edit, the form an operator fills
+  in when assigning a host to the group.
+- Nothing is saved until **Save schema**.
+
+The field types:
 
 | Type | Example |
 |---|---|
@@ -63,6 +81,14 @@ count is bounded by *min items* / *max items*; a string's length by *min* / *max
 
 A group-scoped field can be marked *overridable*, letting a host replace the group
 value.
+
+The **Active** switch takes a field out of use without deleting it: an inactive
+field is not shown in the forms, not checked, and neither its value nor its default
+reaches Ansible. Values already stored under it are kept, so switching it active
+again brings them back.
+
+A group's fields are always typed in by hand: only job templates can take their
+fields from a playbook.
 
 ## Assigning hosts
 

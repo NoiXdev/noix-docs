@@ -83,12 +83,31 @@ The same reasoning is why jump hosts are never shared: they name a
 customer's own network path and have no meaning outside it.
 
 A shared job template's extra variables follow the same rule. You give them a
-form the same way you would inside an organization, but that form cannot
+form with the same [variable editor](/pulsix/user/inventory-and-variables/#variable-schema)
+used inside an organization, but that form cannot
 declare a **secret** field: a shared definition's values are written into every
 organization as ordinary variables, so there is nowhere for a secret to be kept
 secret. The editor does not offer the type, and a definition that tries to use
 one is refused. A value that must stay hidden belongs in the organization that
 owns it, as a credential.
+
+## Playbook and variables of a shared job template
+
+The fields of a shared job template are always typed in by hand. Linking a
+template's variables to its playbook, so the form follows what the playbook
+declares, works only for an organization's own job templates; a shared
+definition never reads its playbook's variables, and inside an organization its
+variables page is read-only. The **Active** switch works as everywhere else: an
+inactive field is left out of the form and its value is not sent to runs, in
+every organization.
+
+A shared job template names its playbook by the file's **path inside the
+repository**, written the one way a repository sync lists it: relative, ending
+in `.yml` or `.yaml`, made of letters, digits, dots, underscores, slashes and
+hyphens, at most 200 characters before the extension, with no leading `/`, no
+`./`, no empty, `.` or `..` segments — so
+`playbooks/deploy.yml`, not `./playbooks/deploy.yml` or `playbooks//deploy.yml`.
+A path in any other spelling is refused when you save the definition.
 
 ## Editing and renaming
 

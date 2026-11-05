@@ -100,6 +100,70 @@ The runs list `GET /api/v1/orgs/{slug}/jobs` also filters by `trigger` (`manual`
 `schedule`, `webhook`, `system`) and by `trigger_ref`, the id of the schedule or
 webhook trigger that started the runs.
 
+## Job templates and their variables
+
+A job template read (`GET`, and the answers to create and `PUT`) carries an `ETag`,
+the template's `revision`, and `vars_mode` (`off`, `manual` or `automatic`). Template
+writes accept `If-Match` with that `ETag`; it is optional, and a stale one answers
+`412`. Without `If-Match`, a write is still refused with `412` when the template
+changed between Pulsix reading it and writing it — another person's save, or an
+automatic sync applying the playbook's variables. A client that sends no `If-Match`
+should treat such a `412` as "read again and retry".
+
+The variables page is backed by these routes under `/api/v1/orgs/{slug}`. Reading needs
+the right to see templates; everything else the right to change them.
+
+| Method | Path | Success |
+|---|---|---|
+| GET | `/job-templates` | 200 `{templates: [...]}` — a template linked to its playbook also carries `variables_review` |
+| GET | `/job-templates/{id}/variables` | 200 `{extra_vars_schema, extra_vars, revision, mode, source, review}` + `ETag` |
+| PUT | `/job-templates/{id}/variables` `{extra_vars_schema, extra_vars}` | 200 + `ETag` |
+| PUT | `/job-templates/{id}/variables/mode` `{mode}` | 200 + `ETag` — switches a linked template between `manual` and `automatic`, or unlinks it with `off` |
+| POST | `/job-templates/{id}/variables/preview` | 200 `{preview, source}` — what an apply would change; saves nothing |
+| POST | `/job-templates/{id}/variables/apply` `{mode, source_rev, source_synced_at?, remove_gone?, values?}` | 200 + `ETag` |
+| GET | `/repos/{id}/playbooks` | 200 `{sources?, playbooks: [...]}` — the playbooks the repository's last sync discovered |
+| POST | `/repos/{id}/playbooks` `{path}` | 200 `{playbook, created}` — registers a discovered path as a playbook, or returns the one already registered |
+
+- **Fields.** A field of `extra_vars_schema` may carry `active` (absent means active),
+  `origin` (`manual` when absent, `source`, `adjusted`, `gone`), `source` (`kind` —
+  `argument_spec`, `vars_prompt`, `marker` or `sidecar` — with `role`, `entry_point`,
+  `file` and `line`), `set_in_playbook`, and for an adjusted field `source_field`, the
+  playbook's version of it. Inventory groups and shared template definitions accept
+  manual fields only.
+- **Values.** `extra_vars` holds the values of the active fields; secrets read as
+  `{"$secret": "set"}`, and sending that back keeps the stored value. The value of an
+  inactive or removed field is kept when the body leaves it out, and is not sent to
+  runs. To discard it, write the field active without a value (remove or deactivate it
+  again in a later write). A body without `extra_vars_schema` removes the schema and
+  every kept value with it.
+- **Linking.** `mode` cannot go from `off` to `manual` or `automatic` (`400`): a
+  template is linked by an apply. `off` turns every field manual and keeps fields and
+  values.
+- **`source`** says what the playbook's variables were read from: `kind` (`repo` or
+  `inline`), `commit` (for an editor playbook `text:<hash>`), `synced_at`,
+  `applied_rev`, `newer`, `worker_reads`, `incomplete`, `found`, `left_out`,
+  `available` and, when it is not, `reason`. **`review`** counts `gone`,
+  `needs_review`, `missing_required` and `left_out`.
+- **The preview** lists `added`, `changed` (with `changes`, `needs_review` and
+  `reason`: `type`, `secret`, `value` or `cut`), `adjusted`, `gone`, `unchanged`,
+  `left_out` and `notes` (`level`, `code`, `file`, `line`, `message`; the codes are
+  listed in the [Variable sources reference](/pulsix/reference/variable-sources/#note-codes)),
+  and its `source_rev`.
+- **The apply** computes the preview again on the server and applies that; the
+  client's copy is never applied. Send the preview's `source_rev`, and its
+  `source.synced_at` **verbatim, as the string you received**, whenever the preview had
+  one (leave it out only when the preview had none, as for an editor playbook): a
+  different or missing value answers `409` — the repository synced again, preview
+  again. `remove_gone: true` also removes the gone fields. `values` enters values
+  over the stored ones — a value that no longer fits its field, the value of a new
+  required field — and `null` there removes a stored value. A value problem answers
+  `422` located at `body.values.<path>`. A template shared by the installation answers
+  `403` to mode, preview and apply.
+
+Creating or changing a shared job template definition with a `playbook_path` that is
+not the [canonical spelling](/pulsix/admin/shared-resources/#playbook-and-variables-of-a-shared-job-template)
+of a repository path answers `422`.
+
 ## Notification channels
 
 Channels live under `/api/v1/orgs/{slug}/notification-channels`. Operators can read
