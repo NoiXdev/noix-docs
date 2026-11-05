@@ -41,7 +41,7 @@ What the design removes is the privilege otherwise needed to sync from a Docker 
 
 `DDEV_SYNC_EXPORT_ENV` normally lists the variables an [endpoint](/ddev-sync/guide/docker-endpoint/#credentials-from-the-stacks-environment) passes to the sync. Set to the single word `all`, it passes every variable given to the endpoint container, except the endpoint's own `DDEV_SYNC_` settings. Whoever holds a key can then read all of them in the session, for instance S3 keys, payment keys or a Redis password, not only the database credentials. They could already change the production database, so this adds reach to the other secrets in that container.
 
-The deployer chooses it, in the stack, with one visible word, and a list keeps the old behaviour. What reaches a developer's laptop is still only what the project names in `env.pull`: the sync does not ask the endpoint for names. Give the endpoint container only the variables you accept this for, see [Handing over everything with `all`](/ddev-sync/guide/docker-endpoint/#handing-over-everything-with-all).
+The deployer chooses it, in the stack, with one visible word, and a list keeps the old behaviour. What reaches a developer's laptop is what the project names in `env.pull` and its profile's defaults, unless the project also sets [`env.pull_all`](/ddev-sync/reference/configuration/#pulling-everything-with-envpull_all), which copies all of it. Give the endpoint container only the variables you accept this for, see [Handing over everything with `all`](/ddev-sync/guide/docker-endpoint/#handing-over-everything-with-all).
 
 ### Pulled values land in a local file
 

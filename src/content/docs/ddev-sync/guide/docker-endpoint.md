@@ -176,7 +176,7 @@ A project can ask the sync to copy more than the database credentials into a dev
 - **What it leaves out.** A value with a line break cannot be carried in that file. Under a list it stops the endpoint; under `all` it is skipped, and its name, never its value, is written into the file as `DDEV_SYNC_SKIPPED=NAME,NAME`. A sync that pulls one of those names says so.
 - **The log.** `handing over N variables to the sync session`, with `, skipped M with a line break` added when M is not zero. No names.
 - **Only the word.** `all` has to be the whole value. `all,DB_HOST` is a list of two names, one of them a variable called `all`. A variable really named `all` can still be handed over this way.
-- **What reaches a laptop.** The sync does not ask the endpoint for names. Only what a project lists in `env.pull` is copied; the rest is merely readable in the session.
+- **What reaches a laptop.** What a project lists in `env.pull` and its profile's defaults is copied; the rest is merely readable in the session. Only a project that sets [`env.pull_all`](/ddev-sync/reference/configuration/#pulling-everything-with-envpull_all) copies all of it.
 - **A mounted `.env` hides it.** As for the credentials, the sync reads the files under `/data/` first and uses the handover only when none exists. With a `.env` mounted, a pulled name has to be in that file, and a name only the endpoint has is reported as missing, with a message saying that the mount wins.
 
 :::caution
