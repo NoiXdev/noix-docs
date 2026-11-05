@@ -13,7 +13,7 @@ Report security issues privately to **security@noix.dev**, or through a [private
 
 ## What it reads and writes
 
-- **On the remote:** it runs `mysqldump` and a few read-only probes over SSH, reads the environment file that holds the database credentials, and reads the files you list in `files.paths` with rsync. It writes nothing there.
+- **On the remote:** it runs `mysqldump` and a few read-only probes over SSH, reads the environment file that holds the database credentials (and the values `env.pull` names, from the same file), and reads the files you list in `files.paths` with rsync. It writes nothing there.
 - **On your machine:** it drops and recreates the local database, writes the dump to `.ddev/.downloads/`, rewrites the local environment file (after showing a diff), writes rsync'd files into the project and runs your setup commands. Secrets it prints are masked.
 - **Configuration:** `ddev sync init` writes `.ddev/ddev-sync.yaml` and, for credentials you enter, `.ddev/ddev-sync/local.yaml`. It never writes your global file. S3 keys in the committed project file are refused.
 
@@ -36,6 +36,16 @@ What the design removes is the privilege otherwise needed to sync from a Docker 
 - **The endpoint runs as root inside itself**, because an SSH server can only serve a user that has a passwd entry. The session runs as the uid you configure. The container has no Docker socket, no added capabilities, read-only payload mounts and a port published on the host's loopback address only. Drop capabilities in your own compose file if your environment expects it.
 - **There is one account for every developer.** The only attribution of a sync is the key fingerprint in the endpoint's SSH log. Revocation is per key.
 - **Rate limiting is off** on purpose, because every developer reaches the endpoint through the same Docker host and per-source penalties would let one stale key lock out the team. Keys and the loopback-only port are what protect it.
+
+### `all` hands the session the whole environment
+
+`DDEV_SYNC_EXPORT_ENV` normally lists the variables an [endpoint](/ddev-sync/guide/docker-endpoint/#credentials-from-the-stacks-environment) passes to the sync. Set to the single word `all`, it passes every variable given to the endpoint container, except the endpoint's own `DDEV_SYNC_` settings. Whoever holds a key can then read all of them in the session, for instance S3 keys, payment keys or a Redis password, not only the database credentials. They could already change the production database, so this adds reach to the other secrets in that container.
+
+The deployer chooses it, in the stack, with one visible word, and a list keeps the old behaviour. What reaches a developer's laptop is still only what the project names in `env.pull`: the sync does not ask the endpoint for names. Give the endpoint container only the variables you accept this for, see [Handing over everything with `all`](/ddev-sync/guide/docker-endpoint/#handing-over-everything-with-all).
+
+### Pulled values land in a local file
+
+With `env.pull`, production values such as an application key are written into the developer's local environment file. A file ddev-sync creates is readable by its owner only, and an existing file keeps its mode. It masks the values in everything it prints, and does not check that the file is ignored by git, since the sidecar may have no git. Keep it out of version control. See [Pulling values from the remote](/ddev-sync/reference/configuration/#pulling-values-from-the-remote).
 
 ### A host is trusted the first time it is seen
 
