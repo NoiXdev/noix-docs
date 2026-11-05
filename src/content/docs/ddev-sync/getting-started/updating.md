@@ -14,7 +14,7 @@ ddev add-on get NoiXdev/ddev-sync --version vX
 ddev restart
 ```
 
-Replace `vX` with the release you want; releases are listed on [GitHub](https://github.com/NoiXdev/ddev-sync/releases). While ddev-sync is in release candidates, always give an explicit version, for example `ddev add-on get NoiXdev/ddev-sync --version v0.1.0-rc.5`. Once a final release exists, leaving out `--version` takes the latest one.
+Replace `vX` with the release you want; releases are listed on [GitHub](https://github.com/NoiXdev/ddev-sync/releases). While ddev-sync is in release candidates, always give an explicit version, for example `ddev add-on get NoiXdev/ddev-sync --version v0.1.0-rc.6`. Once a final release exists, leaving out `--version` takes the latest one.
 
 The update replaces the files the add-on owns, the ones marked `#ddev-generated`. Your `.ddev/ddev-sync.yaml` and `.ddev/ddev-sync/local.yaml` are not touched. See [Installation](/ddev-sync/getting-started/installation/) for the full ownership table.
 
