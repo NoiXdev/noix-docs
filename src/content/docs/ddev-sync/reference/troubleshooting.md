@@ -237,6 +237,7 @@ Other database messages:
 
 ## Files
 
+- **`the files step pulls <path>, which the remote does not have`**: the preflight found a `files.paths` entry with nothing behind it, for example a Laravel project that stores its uploads in S3 and has no `storage/app/public/`. Nothing has been changed. Leave the files step out with `--steps` or in the picker, or correct `files.paths`.
 - **`rsync of <path> failed (exit N)`**: the rsync message follows. Typical causes are a missing remote directory, no permission, or no rsync on the remote.
 - **`path 'x' resolves to …, which is outside the project root`**: a `local` or `workdir` leaves the project. Use a path inside it.
 - **`s3_sync needs a 'remote' block`**, **`the 'remote' S3 block is missing endpoint`**: complete both S3 blocks.
@@ -253,7 +254,39 @@ Other database messages:
 
 **Fix:** create the file, or name it in `env.file`. For a project that needs no rewrite, set `env.strategy: none`. `ddev sync init` asks about this beforehand.
 
-Other env messages: **`unknown env strategy 'x'`** (use `patch_keys`, `append_block` or `none`), and **`env rewrite cancelled by the user`** (you declined the diff).
+### Env-pull variable missing
+
+**What you see:** `env.pull cannot be honoured. Nothing has been changed.` and a line `not set in <path> on <host>: <NAMES>.`, followed by a hint that depends on the provider.
+
+**Why:** a name in `env.pull` is not in the file the sync reads on the remote. That is the first file that exists among `database.env_file`, else `env.file`, else `.env.local` and `.env`, relative to the target's data root (see [database](/ddev-sync/reference/configuration/#database)), and the files are not merged. A name that is set but empty is fine and is written empty. The check runs before the database is touched.
+
+**Fix:** under `provider: server`, set the variable in that file, or take it out of `env.pull`. Under `provider: docker`, when the file is the endpoint's handover, add the names to `DDEV_SYNC_EXPORT_ENV` on the endpoint, or set it to `all`, see [Handing over everything with `all`](/ddev-sync/guide/docker-endpoint/#handing-over-everything-with-all). When the file is a mounted `.env`, the message says the mounted file wins over what the endpoint hands over: remove the mount, or put the names in it.
+
+### Env-pull value has a line break
+
+**What you see:** `env.pull cannot be honoured. Nothing has been changed.` and a line `the value has a line break in <path> on <host>: <NAMES>. A pulled value has to fit on one line, so set them locally by hand and take them out of env.pull.`
+
+**Why:** a pulled value spans lines on the remote, which the local file cannot take over. In a mounted `.env` that is a quoted value whose closing quote is on a later line. In the endpoint's handover the name is in the `DDEV_SYNC_SKIPPED` line, because the endpoint, set to `all`, leaves a value with a line break out.
+
+**Fix:** take the name out of `env.pull` and set it in the local file yourself.
+
+### Env-pull no example file
+
+**What you see:** `env.pull cannot be honoured. Nothing has been changed.` and a line `no environment file in the project to write them to; looked at: <paths>, and there is no .env.example to create one from.`
+
+**Why:** `env.pull` creates the first `env.file` candidate from `.env.example` when none of them exists, and there is neither. It is checked before the database is touched.
+
+**Fix:** create one of the candidate files, or add an `.env.example` to the project root, then run the sync again.
+
+Other env messages:
+
+- **`unknown env strategy 'x'`**: use `patch_keys`, `append_block` or `none`.
+- **`env rewrite cancelled by the user`**: you declined the diff.
+- **`env.pull needs env.strategy: patch_keys, but the strategy is 'x'`**: `append_block` and `none` cannot replace a whole value. Set `env.strategy: patch_keys`. This is also checked by `--dry-run`.
+- **`env.pull cannot name X`**: the name starts with `DDEV_SYNC_`, or says where the database is (the `database.env_map` names, `DB_URL`, `DATABASE_URL`). Take it out.
+- **`env.pull needs its env.file candidates in the project root, got x`**: an `env.file` candidate holds a slash. Name files in the project root.
+- **`env.set keeps its own value for X, so env.pull does not bring them`**: a notice, not an error. A name in both `set` and `pull` keeps the `set` value.
+- **`copied as written, refers to another variable and resolves against the local file: X`**: a notice. The value was copied from a remote `.env` and holds a `$` that the local loader resolves, so it reads differently unless the other variable is local too.
 
 ## Sanitize
 
@@ -371,9 +404,9 @@ Other Deployer messages:
 
 ### Endpoint export env value has a newline
 
-**What you see:** in the endpoint container's log, `ddev-sync-endpoint: <name> holds a line break, which the handover file cannot carry: it keeps one variable per line.` The container exits.
+**What you see:** in the endpoint container's log, `ddev-sync-endpoint: <name> holds a line break, which the handover file cannot carry: it keeps one variable per line.` The container exits. Under `DDEV_SYNC_EXPORT_ENV: all` the container starts, and a sync that reads such a variable as a database credential stops in preflight with `<name> holds a line break, so the endpoint left it out of /run/ddev-sync/app.env`.
 
-**Why:** the value of a listed variable contains a line break, for instance a multi-line secret. The message names the variable and never the value.
+**Why:** the value of a listed variable contains a line break, for instance a multi-line secret. Under `all` the endpoint leaves such a value out instead of stopping. The message names the variable and never the value.
 
 **Fix:** use a value without a line break for the variable, or leave it out of the list if the sync does not need it.
 

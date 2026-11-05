@@ -29,7 +29,7 @@ The far side of `provider: docker`: a small SSH endpoint that runs inside a prod
 
 ## Tag scheme
 
-- There is no `latest`. Every tag is a version, such as `0.1.0-rc.5`.
+- There is no `latest`. Every tag is a version, such as `0.1.0-rc.6`.
 - The add-on pins the engine version it was released with, so you never choose an engine tag by hand.
 - Pin the endpoint to the same version as the add-on where you can. Both images are built in one release job with one version. The endpoint only starts at `0.1.0-rc.2`, so older engine tags have no endpoint counterpart.
 
