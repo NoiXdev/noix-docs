@@ -28,12 +28,13 @@ Filter the list by name, by zone, or with a tag selector such as `role = db`.
 - **Capabilities are shown as read-only labels** — "Managed" or "not managed",
   "Monitored" or "not monitored" — never as switches, so clicking a row can never
   change anything by accident.
-- **The ⋯ menu** at the end of a row offers *Open*, *Edit*, *Run command*, *Switch
-  monitoring on/off*, *Switch management on/off* and *Delete…*, which asks for
-  confirmation. Opening the menu does not open the host. *Run command* opens the
-  *Run command* dialog, which runs one shell command, with this host already
-  selected. It is offered only on managed hosts, and entries your role may not use
-  are hidden.
+- **The ⋯ menu** at the end of a row offers *Open*, *Edit*, *Run command*, *Run
+  template…*, *Switch monitoring on/off*, *Switch management on/off* and *Delete…*,
+  which asks for confirmation. Opening the menu does not open the host. *Run command*
+  opens the *Run command* dialog, which runs one shell command, with this host
+  already selected. *Run template…* starts a job template on this host only (see
+  [Running a template on one host](#running-a-template-on-one-host)). Both are
+  offered only on managed hosts, and entries your role may not use are hidden.
 
 ## Adding a host
 
@@ -144,9 +145,11 @@ moves above the sections.
   version, and the jump host the host actually uses (or *direct*).
 - The two capability **switches**, *Managed* and *Monitored*. Flip one to turn the
   capability on or off for this host. Without permission, they are read-only.
-- The host's **tags**, which you can add and remove here.
+- The host's **tags**, which you can add and remove here. Only the tags you set
+  yourself are changed; tags that come from facts keep following the facts.
 - **Run command** (the main action, offered on managed hosts to roles that may run
-  commands), **Edit**, and a **⋯** menu with *Bootstrap…* and *Delete…*.
+  commands), **Run template…**, **Edit**, and a **⋯** menu with *Bootstrap…* and
+  *Delete…*.
 - Links to the sections. The section you are looking at is highlighted as you
   scroll. The number of open alerts (tinted by severity) is shown beside *Alerts* and
   the total number of checks beside *Checks*.
@@ -199,6 +202,22 @@ The **Runs** section lists the runs whose targets included this host. *All runs 
 this host* opens the runs page filtered to the host, shown as a chip, *Host: name*,
 which you can remove. The other run filters still work with it. See
 [Playbooks and jobs](/pulsix/user/playbooks-and-jobs/).
+
+## Running a template on one host
+
+*Run template…* — in the host page's sidebar or in a row's ⋯ menu — lists the
+organization's job templates. Pick one and *Run* starts it with this host as the
+only target; the run page opens. The host must be among the template's own
+targets: a template whose scope or limit does not include the host is refused with
+a message saying so, and nothing runs. The template's other settings, its extra
+variables included, apply as usual.
+
+## Edits made at the same time
+
+The host dialog, the tag editor in the sidebar and the SSH access card all change
+the same host. If someone else changed the host after you opened it, saving does
+not overwrite their change: Pulsix says the host changed and offers *Reload*, after
+which you make your change again on the current state.
 
 ## Tags
 

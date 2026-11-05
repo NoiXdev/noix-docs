@@ -9,6 +9,16 @@ sidebar:
 
 New and changed:
 
+- *Run template…* on the host page and in a host row's ⋯ menu starts a job template
+  on that one host. See [Hosts](/pulsix/user/hosts/#running-a-template-on-one-host).
+- Changing a host's tags in the sidebar no longer turns tags that come from facts into
+  fixed tags, and a tag or SSH change made while someone else edits the same host no
+  longer overwrites their change: Pulsix offers *Reload* instead.
+- Invitation links carry their code after a `#`, so it no longer reaches the server's
+  request log. Links sent before keep working.
+- Roles are shown by name everywhere (*Viewer*, *Operator*, *Admin*, *Owner*), and an
+  account whose invitation is still open can be reactivated. The organization list
+  counts only active members.
 - The host page is rebuilt as a sidebar with sections, and nothing on it is cut off any
   more. A host with monitoring off shows one *Monitoring is off* card instead of
   monitoring data; one with management off shows *Management is off* in place of the

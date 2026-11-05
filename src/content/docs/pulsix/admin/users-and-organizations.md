@@ -59,7 +59,7 @@ page when an instance administrator opens it, so you do not have to go through
 | **Reset second factor** | Removes the authenticator app, the recovery codes and every passkey of the account, ends every session, and makes every reset link sent before stop working. At the next sign-in the person enters the password and must then set up a new second factor. |
 | **End all sessions** | Signs the account out everywhere. API tokens keep working; they are managed per organization under *Settings → Organization → API tokens*. |
 | **Deactivate account** | The person can no longer sign in. Every session ends and every API token of the account is revoked. The last active instance administrator cannot be deactivated. |
-| **Reactivate account** | The person can sign in again. Tokens that were revoked when the account was deactivated stay revoked. |
+| **Reactivate account** | The person can sign in again. Tokens that were revoked when the account was deactivated stay revoked. An account whose invitation is still open can be reactivated too; the invitation can then be accepted again. While the invitation is open, reactivation is the only action offered. |
 
 Every action:
 
@@ -109,8 +109,8 @@ reset second factor they must set up a new one before they can do anything else.
 ## Organizations
 
 *Settings → Instance → Organizations* lists every organization on the
-installation with its slug, its number of members (deactivated accounts
-included) and when it was created. Organizations you are not a member of are
+installation with its slug, its number of members (deactivated accounts are
+not counted) and when it was created. Organizations you are not a member of are
 listed, marked *not a member*, but you cannot open them: being an instance
 administrator does not give you access to an organization's data.
 
