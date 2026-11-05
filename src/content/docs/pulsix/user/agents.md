@@ -88,7 +88,8 @@ Only Linux with systemd is supported today, on both 64-bit Intel/AMD and ARM.
   it turns orange when a certificate is close to expiring and something is
   keeping the agent from renewing.
 
-Each host's own page carries the same information in its **Agent** card.
+A row opens the agent's host at its *Connection* section, where the **Agent** card
+carries the same information. The row's **⋯** menu has *Open host* and *Revoke…*.
 
 After the installation is restored from a backup, agents reconnect on their own. One
 enrolled after the backup, or whose certificate expired since, has to be enrolled
@@ -98,12 +99,13 @@ again with a new token; see
 ## Pending tokens
 
 A token that nobody has redeemed yet is listed under the agents, with how many
-of its enrolments are used up and when it expires. **Withdraw** ends it right
+of its enrolments are used up and when it expires. *Withdraw*, in the **⋯** menu of
+its row, ends it right
 away — worth doing whenever a rollout finishes earlier than the expiry you set.
 
 ## Ending an agent
 
-**Revoke** on the agents list or the host's Agent card cuts the agent off
+*Revoke…* in a row's **⋯** menu on the agents list, or **Revoke** on the host's Agent card, cuts the agent off
 immediately: its certificate stops being accepted, its connection is closed, and
 the host stops being monitored. The host, its history and its tags stay.
 

@@ -83,24 +83,29 @@ remove.
 
 ## Running and following a job
 
-*Run* shows a confirmation with the resolved host list, then the run page:
+*Run* shows a confirmation with the resolved host list, then the run page. Its
+sidebar shows the run's status, the actions, and the facts: zone, worker, what
+triggered it (a schedule links to it), and when it started and finished. The actions are
+*Cancel run* while the run is live and *Retry failed* once it has ended; the page
+is split into sections:
 
-- progress by play and task, the state of each host,
-- the live log, colour-coded for ok, changed, failed and skipped, with every secret the
-  run used replaced by `[redacted]`
-  ([details](/pulsix/admin/security/#run-logs)),
-- a card for every failed task with the error and, where Pulsix can tell, a hint
-  such as a missing host variable,
+- **Result**: progress by play and task, the state of each host, and a card for every
+  failed task with the error and, where Pulsix can tell, a hint such as a missing
+  host variable,
+- **Run group**, when the run has siblings started by the same trigger, with a link to
+  each,
+- **Event log**: the live log, colour-coded for ok, changed, failed and skipped, with
+  every secret the run used replaced by `[redacted]`
+  ([details](/pulsix/admin/security/#run-logs)); it comes last because it grows,
 - when the playbook's repository or template carries any, a **Vault identities**
-  card listing every label the run received and whether it came from the
+  section listing every label the run received and whether it came from the
   repository or the template — the place to check first when a run fails to
   decrypt a file, since Ansible's own error never says which label it was
-  missing. The card also says *recorded at claim time* once the run has
+  missing. The section also says *recorded at claim time* once the run has
   started: that is exactly what the run was given, unaffected by any later
   edit to the repository or template. A run that has not started yet shows
   *computed from current configuration* instead, since there is nothing to
-  record until it does,
-- *Retry failed hosts* and *Cancel*.
+  record until it does.
 
 If the worker running a job disappears, Pulsix hands the job to a worker again; the
 log shows each attempt separately. After the configured number of attempts the job
@@ -110,15 +115,16 @@ Template variables of type *secret* are stored encrypted and shown only as *set*
 leaving such a field unchanged when you edit the template keeps the stored value.
 
 Runs are kept for the configured [retention](/pulsix/admin/configuration/retention/)
-period and listed under *Runs*, where you can filter them by status, kind and what
-started them — by hand, a schedule (and which one), a webhook or Pulsix itself. You can
-also filter by host: the *Runs* section of a [host's page](/pulsix/user/hosts/#runs-for-a-host)
+period and listed under *Runs*. A whole row opens the run, and its **⋯** menu has
+*Open* and, for a run that is queued or still running, *Cancel run*. Filter the list
+by status, kind and what started a run — by hand, a schedule (and which one), a
+webhook or Pulsix itself. You can also filter by host: the *Runs* section of a [host's page](/pulsix/user/hosts/#runs-for-a-host)
 links to the runs that targeted that host, shown as a removable *Host: name* chip that
 works together with the other filters.
 
 ### Cancelling a run
 
-*Cancel* stops the run on the worker. The playbook is asked to stop and given a few
+*Cancel run* stops the run on the worker. The playbook is asked to stop and given a few
 seconds to finish what it is doing; whatever it has not ended by then is ended along
 with everything else the run started on the worker. The job becomes **cancelled**,
 the live log stops, and Pulsix starts nothing new on any host.
@@ -126,7 +132,7 @@ the live log stops, and Pulsix starts nothing new on any host.
 This needs a worker of this release or newer (see the
 [changelog](/pulsix/reference/changelog/)). A worker you added from the Workers page
 keeps the image version it was started with when you upgrade Pulsix, and on an older
-worker *Cancel* marks the run cancelled while the playbook keeps running there, so
+worker *Cancel run* marks the run cancelled while the playbook keeps running there, so
 update those workers' images after every upgrade. The run page tells the two apart:
 on a run cancelled on such a worker it warns that the playbook may still be running
 against every host.

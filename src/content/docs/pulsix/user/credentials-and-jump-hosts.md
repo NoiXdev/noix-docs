@@ -138,8 +138,8 @@ Which jump host a managed host actually uses is resolved in this order:
    it in the host's add and edit dialog (*Hosts → Add host*, or *Edit* on the host)
    or on the host's SSH access card.
 2. **Its inventory group** — the nearest ancestor group (walking up from the groups
-   the host directly belongs to) that has a jump host set, on that group's *Settings*
-   tab.
+   the host directly belongs to) that has a jump host set, in the group's *Edit group*
+   dialog.
 3. **The zone default** — set once per zone under *Jump hosts*.
 4. Otherwise the host connects directly.
 

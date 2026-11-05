@@ -243,13 +243,14 @@ badge, and one newer than the manager shows **Newer than manager**; see
 **Add worker** opens the token dialog described above: pick a zone and a name, and
 the token — valid for one hour, usable once — is shown only there, together with
 the Docker and Compose snippets. A name that is not yet redeemed appears further
-down as a pending enrollment, with a **Withdraw** action that cancels it before it
-is ever used.
+down as a pending enrollment, with a **Withdraw** action in its row's **⋯** menu that
+cancels it before it is ever used.
 
-**Revoke** cuts a worker off at once and asks for confirmation first, since it ends
-its running jobs and requeues them. **Delete** only appears once a worker has been
-revoked; deleting removes it from the list, but its history stays in the activity
-log. Only owners and admins see the page.
+A worker has no page of its own; what you can do with it is in the **⋯** menu at the
+end of its row. *Revoke…* cuts a worker off at once and asks for confirmation first,
+since it ends its running jobs and requeues them. *Delete…* is offered instead once a
+worker has been revoked; deleting removes it from the list, but its history stays in
+the activity log. Only owners and admins see the page.
 
 ### Version badges
 

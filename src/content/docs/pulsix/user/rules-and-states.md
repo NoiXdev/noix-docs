@@ -35,7 +35,9 @@ A rule judges one metric with one severity. A disk rule at 85 % (warning) and a 
 rule at 95 % (critical) are two separate rules, not one rule with two thresholds.
 
 Open **Checks → Rules**. **New rule** opens an editor with two modes that produce the
-same result:
+same result; so does *Edit* in a rule's **⋯** menu, next to *Delete…*. Until an agent
+has reported its first metric there is nothing to judge, so **New rule** is disabled and
+a note above the list says why.
 
 ### Form mode
 
@@ -129,7 +131,7 @@ host over SSH, so the seeded `sshd` check exists on nearly every host — a defa
 on it would turn a harmless oddity on one machine into a page at three in the morning.
 
 These are ordinary rows, not a separate built-in layer: edit their thresholds, turn
-them off, or delete them like any other rule.
+them off, or delete them like any other rule, all from the row's **⋯** menu.
 
 ## The fleet overview
 

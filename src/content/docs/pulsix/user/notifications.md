@@ -19,7 +19,7 @@ routes](#alert-routes) decide it for alerts.
 | **Webhook** | An HTTP `POST` (or `PUT`) to a URL of your choice, with your own headers and an optional signature. |
 
 E-mail channels need the instance's outgoing mail settings. Without them the e-mail
-kind cannot be chosen, and the page says so. An instance administrator sets them up
+kind cannot be chosen, and a note above the channel list says so. An instance administrator sets them up
 under *Settings → Instance → Outgoing mail*.
 
 A webhook's URL, its header values and its signing secret are stored encrypted and
@@ -136,10 +136,16 @@ body, compare it in constant time, and refuse timestamps older than a few minute
 Your own headers (for example `Authorization`) are added to every request; the
 `X-Pulsix-*` names and transport headers such as `Host` cannot be set.
 
+## Channel actions
+
+Each channel row has a **⋯** menu with *Deliveries*, *Send test*, *Edit* and *Delete…*.
+Operators can open the deliveries; sending a test, editing and deleting are for admins.
+
 ## Send test
 
-*Send test* sends an example message through the channel right away and shows the
-receiver's answer. The attempt appears in the channel's delivery log like any other
+*Send test* in the channel's **⋯** menu sends an example message through the channel
+right away and shows the receiver's answer; the item reads *Sending test…* until the
+answer is in. The attempt appears in the channel's delivery log like any other
 message.
 
 ## Delivery and the delivery log
@@ -154,7 +160,7 @@ A message can arrive twice in rare cases, for example when a manager restarts wh
 a receiver was accepting it. Receivers that must not act twice should ignore a
 repeated `X-Pulsix-Delivery` id.
 
-*Log* on a channel shows its newest deliveries: what was sent, whether it was sent,
+*Deliveries* in a channel's **⋯** menu shows its newest deliveries: what was sent, whether it was sent,
 how often it was tried, and the last error. Each channel keeps its newest 500
 finished deliveries.
 

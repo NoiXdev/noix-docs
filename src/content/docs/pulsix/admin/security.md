@@ -83,7 +83,7 @@ for each action.
 
 ## Revoking a worker
 
-*Workers → Revoke* cuts a worker off immediately, without waiting for its certificate
+*Workers →* **⋯** *→ Revoke…* cuts a worker off immediately, without waiting for its certificate
 to expire:
 
 - Every certificate the worker holds is revoked, and the manager refuses its very next

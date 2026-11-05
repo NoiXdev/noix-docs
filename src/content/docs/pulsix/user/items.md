@@ -80,7 +80,9 @@ explicit confirmation.
 - **From the row on the host page**, where you already are when you notice something
   — this creates a decision for that one item on that one host.
 - **From the Items tab**, for tidying a whole fleet at once — this is also where
-  patterns are written.
+  patterns are written. A decision's row has a **⋯** menu with *Edit* and *Delete…*,
+  and **New decision** is disabled, with a note saying why, until an agent has reported
+  its first metric.
 
 ## What gets refused
 

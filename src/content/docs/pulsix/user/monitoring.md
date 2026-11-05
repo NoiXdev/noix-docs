@@ -79,8 +79,8 @@ Graphs are per host and per reading. A fleet-wide overview is not built yet.
 ## Changing what is measured
 
 Open **Checks**. The list shows every check definition in the organization, what it
-binds to, how often it runs and whether it is on. **New check**, and the *Edit*
-dialog, take:
+binds to, how often it runs and whether it is on. **New check**, and *Edit* in a
+row's **⋯** menu, open a dialog that takes:
 
 | Field | What it decides |
 |---|---|
@@ -119,10 +119,10 @@ The four checks every organization starts with are tagged **seed** in the list. 
 can change their interval, their parameters and whether they are enabled, and you can
 override them per group or per host — but not rename them or change which plugin they
 use, because that is what the whole organization's hosts already report under.
-**Copy** beside a seeded check opens the same dialog on a fresh definition, which is
+*Copy* in a seeded check's **⋯** menu opens the same dialog on a fresh definition, which is
 the way to make a variant with its own name.
 
-*Delete* works on a seeded check like any other, and it does not come back on its
+*Delete…* works on a seeded check like any other, and it does not come back on its
 own. Turning it off with **Enabled** is usually what you want instead: the definition
 stays visible, so the next person can see the check exists and was switched off
 deliberately.
@@ -141,7 +141,7 @@ for any other check. None of that affects any other organization, and nothing
 you do here can be undone from outside your organization — the installation
 can change what the check measures, never where you have put it or whether
 you have it on. *Copy* works on a shared check the same way it does on a
-seeded one, for building your own variant with its own key. *Delete* does not:
+seeded one, for building your own variant with its own key. *Delete…* is not offered:
 removing it entirely is the installation's call.
 
 ## Monitoring groups
@@ -154,7 +154,8 @@ disks every 30 seconds".
 Open **Checks → Monitoring groups**, give the group a name, write the selector, and
 the page tells you immediately how many hosts it currently matches and which ones.
 Membership is never manual — a host joins the moment its tags match and leaves when
-they stop, so a newly enrolled machine is covered as soon as it is tagged.
+they stop, so a newly enrolled machine is covered as soon as it is tagged. Each row's
+**⋯** menu has *Edit* and *Delete…*.
 
 **Priority** matters only when two groups bind a check with the same key to the same
 host: the higher priority wins, and between equals the older group does. Leave it at

@@ -198,7 +198,8 @@ come back.
 
 ### Runs for a host
 
-The **Runs** section lists the runs whose targets included this host. *All runs for
+The **Runs** section lists the runs whose targets included this host; a row opens the
+run. *All runs for
 this host* opens the runs page filtered to the host, shown as a chip, *Host: name*,
 which you can remove. The other run filters still work with it. See
 [Playbooks and jobs](/pulsix/user/playbooks-and-jobs/).

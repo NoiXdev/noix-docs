@@ -9,6 +9,13 @@ sidebar:
 
 New and changed:
 
+- Inventory groups, runs, workers, agents, checks, rules, monitoring groups, item
+  decisions and notification channels follow the host page's pattern. A group and a run
+  get a page with a sidebar and sections (the group's settings are now the *Edit group*
+  dialog), list rows open their page, and the buttons that sat in the rows are now in
+  each row's ⋯ menu. See [Inventory groups](/pulsix/user/inventory-and-variables/#the-group-page),
+  [Playbooks and jobs](/pulsix/user/playbooks-and-jobs/#running-and-following-a-job)
+  and [Workers](/pulsix/admin/configuration/workers-and-zones/#the-workers-page).
 - *Run template…* on the host page and in a host row's ⋯ menu starts a job template
   on that one host. See [Hosts](/pulsix/user/hosts/#running-a-template-on-one-host).
 - Changing a host's tags in the sidebar no longer turns tags that come from facts into
