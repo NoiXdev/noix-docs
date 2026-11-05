@@ -8,9 +8,14 @@ sidebar:
 A status page tells the outside world how your services are doing, without revealing
 anything about the hosts behind them.
 
+:::caution[Not available yet]
+Status pages are not in the app yet. This page describes how they will work; the
+settings navigation has no *Status pages* entry until they ship.
+:::
+
 ## Creating a page
 
-*Settings → Status pages → New page*: a slug (`<slug>.<status domain>`), optionally
+A new page takes a slug (`<slug>.<status domain>`), optionally
 a custom domain (verified by CNAME), a logo and colours, and whether visitors may
 subscribe by e-mail.
 

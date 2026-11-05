@@ -98,6 +98,7 @@ Multi-instance managers and worker takeover ship with v0.6.
 
 ## Monitoring Pulsix itself
 
-`GET /healthz` returns `200` when the manager can reach the database. The manager
-exposes its own metrics (ingest rate, queue depth, worker and agent counts) under
-*Instance settings → Health*.
+`GET /healthz` returns `200` with the manager's version while the manager process
+is serving requests. It does not check the database, so watch the database
+separately. A health page with the manager's own metrics (ingest rate, queue depth,
+worker and agent counts) is planned; the app does not have one yet.

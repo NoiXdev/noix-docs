@@ -5,7 +5,8 @@ sidebar:
   order: 4
 ---
 
-Retention is set per organization under *Settings → Retention*.
+Retention will be set per organization. The app has no retention setting yet; the
+note below says what applies today.
 
 :::note[What is in place today]
 Metric readings are kept **90 days** for the whole installation, and every graph is
