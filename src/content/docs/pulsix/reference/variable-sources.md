@@ -116,8 +116,8 @@ the same places, in the same order, as when the playbook runs:
    other. A two-part dotted name found nowhere is `role_not_found`.
 
 **Roles installed from `requirements.yml`.** The repository sync installs the roles
-listed in `requirements.yml` next to the worker's copy of the repository. The source
-read looks there last, so a role committed under `roles/` with the same name wins —
+listed in the repository's requirements files for the synced commit, the same install a
+run of that commit uses. The source read looks there, so a role committed under `roles/` with the same name wins —
 as it does when the playbook runs, and an installed role wins over a folder of the same
 name next to the playbook. Files read from an installed role are shown as
 `(requirements)/<role>/meta/…` in notes and field sources. A name containing `/` is
@@ -126,8 +126,8 @@ installed roles is not followed (the role is unreadable). If the installed roles
 cannot be opened at all, the read says so (`read_failed`) and goes on without them;
 roles found only there are then `role_not_found`.
 
-The installed roles are the ones the last sync on that worker installed. Collections
-listed in `requirements.yml` are not installed yet.
+Roles inside collections (`namespace.collection.role`) are installed for runs, but
+their variables are not read (`role_collection`).
 
 **Which spec file is read** — the first that exists in the role's `meta/` directory:
 `argument_specs.yml`, `argument_specs.yaml`, `argument_specs.json`, then the

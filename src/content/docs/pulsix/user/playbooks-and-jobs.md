@@ -8,15 +8,20 @@ sidebar:
 ## Sources
 
 - **Repositories**: connect a Git repository under *Playbooks → Repositories* with an
-  SSH key or access token. Pulsix lists its playbooks and installs the roles from
-  `requirements.yml` — the sync job fetches the repository (clone, or update an
-  existing checkout) into the worker's cache and runs the requirements install; a
-  repository's own page shows when it last synced and why it failed, if it did. The
-  installed roles land next to the repo's own cache path, so a re-sync finds them,
-  and a run on that worker finds them after the playbook's own `roles/` (a role of
-  the same name committed in the repository wins). A worker that never synced the
-  repository has no installed roles, and collections listed in `requirements.yml`
-  are not installed yet. Besides the manual
+  SSH key or access token. Pulsix lists its playbooks — the sync job fetches the
+  repository (clone, or update an existing checkout) into the worker's cache; a
+  repository's own page shows when it last synced and why it failed, if it did.
+  **Roles and collections** listed in `requirements.yml`, `roles/requirements.yml` or
+  `collections/requirements.yml` are installed for the exact commit a run uses, once
+  per commit on each worker, and reused by later runs of that commit; the first run of
+  a new commit takes longer, and its log shows `Requirements: installing for commit …`
+  (later runs: `Requirements: using the install …`). The playbook's own `roles/` and
+  `collections/` still win over installed ones. If the install fails, the run fails
+  before the play starts and says why. Give every role a plain `name:`, pin versions
+  if every worker should install the same thing, and vendor sources into the
+  repository for workers without internet access; the worker needs to reach the
+  galaxy server or the git hosts your requirements name. Private galaxy servers are
+  not supported. Besides the manual
   *Sync* button, a repository's *Triggers* action sets up a webhook that syncs it on
   every push from your Git host — see [Webhook triggers](/pulsix/user/webhook-triggers/).
 

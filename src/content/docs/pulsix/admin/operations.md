@@ -24,6 +24,14 @@ with alerting paused for its duration, so budget a few extra minutes rather than
 assuming a hang. Likewise, the release that speeds up a host's run list fills it once from
 the run history, which takes longer the more runs and hosts you have.
 
+The release that installs requirements per commit runs them on every run of a
+repository with requirements files, not only on its sync: a worker that cannot reach
+the galaxy server or git hosts now fails those runs. Installs live in
+`<repository>.requirements/` next to each clone in the worker's cache; a leftover
+`<repository>.galaxy` directory from earlier releases is removed on the first install
+and may otherwise be removed by hand. Some requirements files that installed before
+are now refused — see the [changelog](/pulsix/reference/changelog/).
+
 Stop every manager before the new version starts. A manager older than the database
 refuses to start, but one that is still running while the new version upgrades the
 database keeps creating runs, and those runs never appear in their host's run list.

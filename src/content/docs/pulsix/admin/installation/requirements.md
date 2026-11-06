@@ -41,6 +41,9 @@ the host or the runtime is changed.
 - Outgoing SMTP from the manager for invitations, alerts and status-page mails.
 - Workers need SSH access to the hosts they manage with Ansible, optionally through
   a jump host.
+- Workers need outbound HTTPS to galaxy.ansible.com, or to the git hosts the
+  repositories' requirements files name, unless every source is vendored into the
+  repository. Plan disk for up to three installs per repository on each worker.
 
 ## Agent hosts
 

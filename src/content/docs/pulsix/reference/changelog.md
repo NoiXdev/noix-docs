@@ -107,6 +107,13 @@ New and changed:
 - The variables page and the template list name the values a run leaves out because
   a secret is stored under a field that is no longer a secret (*N not sent to runs*).
 - A host's run list is faster on large installations.
+- Runs install the roles **and collections** their repository's requirements files
+  (`requirements.yml`, `roles/requirements.yml`, `collections/requirements.yml`) name,
+  once per commit on each worker, and reuse the install for later runs of that commit.
+  The run log shows what was installed or reused; a failed install fails the run before
+  the play starts. With `PULSIX_WORKER_PLAY_UID` set, the install runs as that uid and
+  can only write into its own cache entry. See
+  [Playbooks and jobs](/pulsix/user/playbooks-and-jobs/).
 - The variables read finds a playbook's roles where a run does: `roles/` next to the
   playbook, the roles installed from `requirements.yml`, then the playbook's own
   folder. A role a playbook in a subfolder took from the repository root's `roles/` is
@@ -141,6 +148,18 @@ Security fixes:
 
 Restore, upgrades and backups:
 
+- Every run of a repository with requirements files now installs them: a worker that
+  cannot reach the galaxy server or the git hosts they name fails those runs (vendor
+  sources into the repository for offline workers). `ansible-galaxy` gets a narrower
+  environment than a play: no system or global git configuration, only proxy, CA,
+  library, locale and `PATH` variables, and git sources over https, http, ssh or git
+  only. Requirements files that installed before may now be refused: YAML anchors,
+  aliases, merge keys or tags; more than one document or duplicate keys; YAML 1.2
+  syntax; text that is not plain UTF-8; files over 512 KiB; `include:`; a role without
+  a plain `name:`; a collection name that is not `namespace.name`; local sources
+  outside the repository; values starting with `-`; a git subdirectory outside the
+  checkout; and installs that contain hard links, links leading out of the install or
+  special files. The run log names the reason.
 - A worker whose `PULSIX_WORKER_DATA_DIR` contains anything but letters, digits and
   `. _ / + @ = -` refuses to start. Move the data directory with its contents (it holds
   the worker's identity unless `PULSIX_WORKER_IDENTITY_DIR` is set) before upgrading.
