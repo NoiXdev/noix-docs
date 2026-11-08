@@ -121,6 +121,11 @@ New and changed:
   [Variable sources](/pulsix/reference/variable-sources/).
 - Two people editing an inventory group's variable schema no longer overwrite each
   other: the second save asks to reload, as the values already did.
+- A run or sync cancelled while the worker is still fetching the repository now ends
+  as *cancelled* instead of failed.
+- With `PULSIX_WORKER_PLAY_UID` set, roles and collections install on a worker that
+  runs with a restrictive umask (077) too; before, the install failed with
+  "permission denied".
 - A repository subfolder entered with a leading slash (`/ansible`) no longer makes
   every run of the repository fail, and one written as `./ansible` or `ansible//` no
   longer stops the sync from reading its playbooks. Subfolders are stored without
@@ -163,8 +168,9 @@ Restore, upgrades and backups:
   aliases, merge keys or tags; more than one document or duplicate keys; YAML 1.2
   syntax; text that is not plain UTF-8; files over 512 KiB; `include:`; a role without
   a plain `name:`; a collection name that is not `namespace.name`; local sources
-  outside the repository; values starting with `-`; a git subdirectory outside the
-  checkout; and installs that contain hard links, links leading out of the install or
+  outside the repository, unreadable to the worker or holding `*`, `?` or `[`;
+  Mercurial sources (`hg+…` or `scm: hg`); values starting with `-`; a git
+  subdirectory outside the checkout; and installs that contain hard links, links leading out of the install or
   special files. The run log names the reason.
 - A worker whose `PULSIX_WORKER_DATA_DIR` contains anything but letters, digits and
   `. _ / + @ = -` refuses to start. Move the data directory with its contents (it holds
