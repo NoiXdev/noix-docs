@@ -104,12 +104,16 @@ tasks, are not followed.
 **Where a role is looked for**, from the directory of the playbook file that uses it —
 the same places, in the same order, as when the playbook runs:
 
-1. a name containing `/` is a path relative to that directory, and must stay inside
-   the repository's subfolder (else `role_not_found`);
-2. any other name is looked up in `<playbook directory>/roles/<name>`, then among the
-   roles installed from `requirements.yml`, then in `<playbook directory>/<name>`.
-   For a playbook in a subfolder, the `roles/` folder at the repository's root is not
-   searched, because a run does not find roles there either;
+1. every name — plain or containing `/` — is looked up in
+   `<playbook directory>/roles/<name>`, then among the roles installed from
+   `requirements.yml`, then in `<playbook directory>/<name>`, and the first place that
+   exists wins. A place outside the repository's subfolder is skipped; a name that only
+   leads outside is `role_not_found`. For a playbook in a subfolder, the `roles/`
+   folder at the repository's root is not searched, because a run does not find roles
+   there either;
+2. a regular file at one of those places counts as found, as it does when the
+   playbook runs: the role is used without content, so its variables are not read
+   (`role_without_specs`), and the places after it are not searched;
 3. a name of three or more dotted parts (`namespace.collection.role`) found in
    neither place is a collection role: its variables are not read (`role_collection`).
    A dotted name that is found — `roles/geerlingguy.nginx`, say — is read like any
@@ -120,8 +124,7 @@ listed in the repository's requirements files for the synced commit, the same in
 run of that commit uses. The source read looks there, so a role committed under `roles/` with the same name wins —
 as it does when the playbook runs, and an installed role wins over a folder of the same
 name next to the playbook. Files read from an installed role are shown as
-`(requirements)/<role>/meta/…` in notes and field sources. A name containing `/` is
-never looked up among them. A link inside an installed role that points outside the
+`(requirements)/<role>/meta/…` in notes and field sources. A link inside an installed role that points outside the
 installed roles is not followed (the role is unreadable). If the installed roles
 cannot be opened at all, the read says so (`read_failed`) and goes on without them;
 roles found only there are then `role_not_found`.

@@ -121,6 +121,11 @@ New and changed:
   [Variable sources](/pulsix/reference/variable-sources/).
 - Two people editing an inventory group's variable schema no longer overwrite each
   other: the second save asks to reload, as the values already did.
+- The variables read looks a role up exactly where a run finds it, for names with a
+  `/` too, and treats a file in a role's place as a role without content. After the
+  next sync a template can gain fields from roles found now, or lose those of a role a
+  file or an earlier place now shadows; check the templates' variables pages. See
+  [Variable sources](/pulsix/reference/variable-sources/).
 - A run or sync cancelled while the worker is still fetching the repository now ends
   as *cancelled* instead of failed.
 - With `PULSIX_WORKER_PLAY_UID` set, roles and collections install on a worker that
