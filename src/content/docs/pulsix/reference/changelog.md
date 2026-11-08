@@ -121,6 +121,12 @@ New and changed:
   [Variable sources](/pulsix/reference/variable-sources/).
 - Two people editing an inventory group's variable schema no longer overwrite each
   other: the second save asks to reload, as the values already did.
+- A repository subfolder entered with a leading slash (`/ansible`) no longer makes
+  every run of the repository fail, and one written as `./ansible` or `ansible//` no
+  longer stops the sync from reading its playbooks. Subfolders are stored without
+  leading, trailing or doubled slashes, and the upgrade rewrites existing ones; sync a
+  repository whose playbooks were not discovered. A shared repository's subfolder now
+  follows the same rules as your own repositories'.
 
 Security fixes:
 

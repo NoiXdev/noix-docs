@@ -11,7 +11,10 @@ sidebar:
   SSH key or access token. Pulsix lists its playbooks — the sync job fetches the
   repository (clone, or update an existing checkout) into the worker's cache; a
   repository's own page shows when it last synced and why it failed, if it did.
-  **Roles and collections** listed in `requirements.yml`, `roles/requirements.yml` or
+  The optional **subfolder** is the directory inside the repository that holds your
+  playbooks, written relative to the repository root; leading, trailing and doubled
+  slashes and `./` are dropped when you save (`/ansible/` and `./ansible` are stored as
+  `ansible`), and `..` is not allowed. **Roles and collections** listed in `requirements.yml`, `roles/requirements.yml` or
   `collections/requirements.yml` are installed for the exact commit a run uses, once
   per commit on each worker, and reused by later runs of that commit; the first run of
   a new commit takes longer, and its log shows `Requirements: installing for commit …`
