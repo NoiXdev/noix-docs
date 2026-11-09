@@ -137,6 +137,10 @@ New and changed:
   leading, trailing or doubled slashes, and the upgrade rewrites existing ones; sync a
   repository whose playbooks were not discovered. A shared repository's subfolder now
   follows the same rules as your own repositories'.
+- Workers free the disk space of deleted repositories: at start and every six hours
+  they remove the copies of repositories your organization no longer has, together
+  with their installed roles and collections. A worker under a manager that has not
+  been upgraded yet keeps them.
 
 Security fixes:
 
