@@ -120,6 +120,37 @@ an expression inside a fact value is never evaluated, and the preview shows each
 fact with that marking. Secrets are decrypted only for the run. Use the *Preview
 inventory* section of a group to see the exact result.
 
+## Secrets per group and per host
+
+A field of type *secret* replaces an encrypted variables file in the repository: the
+value is stored encrypted in Pulsix, never shown again after saving, and a playbook
+uses it like any other variable (`{{ db_password }}`). No vault password is needed
+for it.
+
+- **One value per host:** give the field the scope *host*. Each host is asked for its
+  own value when it is assigned to the group.
+- **One value for a whole group:** give the field the scope *group* and set it in the
+  group's *Group values*. Every member receives it, and so does every host in a child
+  group, through Ansible's group inheritance.
+- **A different value for a child group:** add a field with the same name to the
+  child group's schema. Its value wins for the child group's hosts, because Ansible
+  ranks a child group above its parent.
+- **A different value for a single host:** mark the group field *Hosts may override*;
+  the host's value then wins over every group.
+
+So the order, strongest first, is: the host's own value, then the deepest group, then
+its ancestors.
+
+A run receives only what its hosts need: the values of the hosts it targets, of the
+groups they belong to, and of those groups' ancestors. A run on `web01` never receives
+the host secrets of `db01`, nor the group secret of a group none of its hosts belongs
+to. Secret values are masked in the run's output.
+
+If a stored secret no longer fits its field, for example after the field's type was
+changed in the schema, runs refuse to start until the value is entered again. This
+applies to every run in the organization, not only runs on the affected hosts, so
+that no run ever receives a half-decrypted inventory.
+
 ## Changing a schema later
 
 Adding an optional field needs nothing else. Adding a required field marks affected
@@ -131,8 +162,3 @@ until the next save of that assignment; nothing is deleted silently.
 If someone else saved a schema, the group's values or a host's assignment while you
 had it open, your own save is refused and you are asked to reload before trying
 again — so two people editing the same group never silently overwrite each other.
-
-:::note[Availability]
-Groups, schemas, group and host values, and the inventory preview ship now.
-Running playbooks against this inventory arrives with the job runner.
-:::
