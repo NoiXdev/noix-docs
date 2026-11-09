@@ -88,6 +88,10 @@ docker compose pull
 docker compose up -d
 ```
 
+`PULSIX_VERSION` takes a release's image tag, the version without a leading `v`
+(`0.1.0`). Release candidates (`0.1.0-rc.1`) are published under their own tag only;
+`latest` always names the most recent final release.
+
 Schema changes are applied automatically and are always backwards compatible within
 a major version. The first `docker compose up -d` after updating to v0.2c recreates
 the installation's network with its new fixed range; if your Docker Compose version
