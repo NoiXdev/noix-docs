@@ -140,6 +140,9 @@ New and changed:
 
 Security fixes:
 
+- Run logs no longer show a password or token that is part of a URL when it contains
+  `/`, `?` or `#`, or when a token stands alone before the `@`. A URL with an `@` later
+  in its path is shown without its host in those messages.
 - Only instance administrators can create organizations; the API refuses everyone
   else.
 - Worker and agent enrollment tokens can only be created from a signed-in browser
