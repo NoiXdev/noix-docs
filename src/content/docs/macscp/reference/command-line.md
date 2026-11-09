@@ -83,7 +83,7 @@ macscp-cli sessions add archive --kind ftp --host ftp.example.com \
 | `--host <host>` | The server's name or address. Required on `add`. |
 | `--port <n>` | The port. Left out, it follows the security mode: 21 for `plain` and `explicitTLS`, 990 for `implicitTLS`. |
 | `--security plain\|explicitTLS\|implicitTLS` | How the connection is protected. Left out, it is `explicitTLS`. Shell completion offers the three modes. |
-| `--user <user>` | The user name. Left out, the session logs in anonymously. |
+| `--user <user>` | The user name. For a public server enter `anonymous`, or whatever name the server documents. Leaving it out does not log in anonymously: the session then has an empty user name, which servers refuse. |
 | `--initial-path <folder>` | The folder the session opens in. `--initial-path ""` on `sessions edit` clears a saved one. |
 
 The same flags work on `sessions edit`, and shell completion offers them. **No password is taken on the command line**: set the password in the app.

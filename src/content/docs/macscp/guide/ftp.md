@@ -23,7 +23,7 @@ Pick **FTP** as the protocol in the session editor — see [First connection](/m
 | **Port** | 21 for **None** and **Explicit FTPS**, 990 for **Implicit FTPS**. Leave the port the form fills in unless your server says otherwise. |
 | **Security** | One of three modes — see [below](#the-three-security-modes). A new session starts on **Explicit FTPS (recommended)**. |
 | **Initial folder** | The folder the tab opens in. Leave it empty to open in the folder the server puts you in after login. |
-| **Username** and **Password** | The login. Both may be left empty for a server that allows anonymous access. The password is kept in the macOS Keychain, like every other password macSCP stores — see [Security](/macscp/reference/security/). |
+| **Username** and **Password** | The login. For a public server that allows anonymous access, enter `anonymous` as the user name, or whatever name that server documents, and the password it asks for. An empty user name is not an anonymous login: the server refuses it. The password is kept in the macOS Keychain, like every other password macSCP stores — see [Security](/macscp/reference/security/). |
 
 ### The three security modes
 
@@ -60,7 +60,7 @@ FTP has no single listing format. When the server announces the machine-readable
 - **Files are always sent unchanged.** macSCP switches the connection to binary mode and refuses to carry on if the server will not accept it, because any other mode would alter the file's contents.
 - **Downloads resume.** An interrupted download continues from where it stopped; see [Resume after connection loss](/macscp/guide/transfers/#resume-after-connection-loss).
 - **Uploads start over.** FTP has no way to tell whether the part already on the server is still the file you were sending, so an interrupted upload is sent again from the beginning rather than joined to what was left.
-- **Passive mode.** macSCP opens the connection for each transfer itself, to the address the server names. A server that cannot do that cannot be used.
+- **Passive mode.** macSCP opens the connection for each transfer itself, to the same server the session is connected to, on the port the server names in its reply. It does not follow a different address in that reply. A server that cannot do that cannot be used.
 
 ### Parallel transfers
 
@@ -105,7 +105,7 @@ Each reading below is a whole message, in the language macSCP is running in. The
 | Message | What it means and what to do |
 |---|---|
 | "This server refused to transfer files unchanged. macSCP did not continue, because transferring them any other way would alter their contents." | The server turned down binary mode. Nothing was sent. A different server or a different setting on it is the only way forward. |
-| "This server's reply about where to send the file could not be read, so the transfer was not started." | The server named an address for the transfer connection that macSCP could not use. Nothing was sent. Run the [connection diagnostics](/macscp/guide/diagnostics/) and send the report if it keeps happening. |
+| "This server's reply about where to send the file could not be read, so the transfer was not started." | The server's reply to the request for a transfer connection was not a well-formed address and port, so macSCP could not read it. Nothing was sent. Run the [connection diagnostics](/macscp/guide/diagnostics/) and send the report if it keeps happening. |
 | "This transfer's connection had already been handed back, so the transfer was not started. Start the transfer again." | The connection reserved for the transfer was released before the transfer began. Nothing was sent; start the transfer again. |
 | "This server cannot continue an interrupted transfer, so the transfer was stopped rather than started over at the wrong place. Transfer the file again from the beginning." | The server did not accept the offset a resumed download asked for, so macSCP stopped instead of starting the download over at the wrong place. Start the transfer again from the beginning. |
 

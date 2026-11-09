@@ -103,7 +103,7 @@ What to check, in this order:
 *Coming in the next release.* Each message is the whole sentence, in the language macSCP is running in; the English wording is quoted so you can quote it back. See also [When something fails](/macscp/guide/ftp/#when-something-fails).
 
 - **"This server refused to transfer files unchanged…"** — the server turned down binary mode. macSCP stops rather than send the file in a mode that would alter it. No setting of macSCP's changes this; the server's own configuration does.
-- **"This server's reply about where to send the file could not be read, so the transfer was not started."** — the server named an address for the transfer connection that macSCP could not use. Run the [connection diagnostics](/macscp/guide/diagnostics/) and send the report if it repeats.
+- **"This server's reply about where to send the file could not be read, so the transfer was not started."** — the server's reply to the request for a transfer connection was not a well-formed address and port, so macSCP could not read it. Run the [connection diagnostics](/macscp/guide/diagnostics/) and send the report if it repeats.
 - **"This transfer's connection had already been handed back, so the transfer was not started. Start the transfer again."** — start the transfer again.
 - **"This server refused to protect the connection…"** — you chose FTPS, and the server would not switch to TLS. macSCP did not carry on in the clear. Check whether the server offers FTPS, or choose a different **Security** setting.
 - **"This server is presenting a different certificate than the one macSCP remembers…"** — a hard stop. If the certificate really was replaced, remove the remembered one under **Server Certificates…** and connect again.
