@@ -23,7 +23,7 @@ Pick **FTP** as the protocol in the session editor — see [First connection](/m
 | **Port** | 21 for **None** and **Explicit FTPS**, 990 for **Implicit FTPS**. Leave the port the form fills in unless your server says otherwise. |
 | **Security** | One of three modes — see [below](#the-three-security-modes). A new session starts on **Explicit FTPS (recommended)**. |
 | **Initial folder** | The folder the tab opens in. Leave it empty to open in the folder the server puts you in after login. |
-| **Username** and **Password** | The login. For a public server that allows anonymous access, enter `anonymous` as the user name, or whatever name that server documents, and the password it asks for. An empty user name is not an anonymous login: the server refuses it. The password is kept in the macOS Keychain, like every other password macSCP stores — see [Security](/macscp/reference/security/). |
+| **Username** and **Password** | The login. For a public server that allows anonymous access, enter `anonymous` as the user name, or whatever name that server documents, and the password it asks for. An empty user name is not an anonymous login, and servers commonly refuse it. The password is kept in the macOS Keychain, like every other password macSCP stores — see [Security](/macscp/reference/security/). |
 
 ### The three security modes
 
@@ -78,7 +78,9 @@ A server that limits how many connections one user may hold, and answers the ext
 
 An FTP session is carried along by a [session export](/macscp/guide/sessions/#duplicate-and-organize) and by a login-set export, and comes back through the matching import.
 
-A macSCP that is older than your file does not know the FTP connection type. When it opens a file that contains FTP sessions, it skips those entries and imports the rest instead of refusing the whole file. The import result says how many entries were skipped — "N entries were skipped: this version of macSCP does not know their connection type." — as a number, never as names. Update macSCP and import the file again to bring them in.
+*Coming in the next release.* From this release on, an import skips any entry whose connection type it does not know and imports the rest, instead of refusing the whole file. The import result says how many entries were skipped — "N entries were skipped: this version of macSCP does not know their connection type." — as a number, never as names.
+
+That protects against connection types added in later releases. It does not help an older macSCP with FTP: **v1.6.0 and earlier refuse a file that contains an FTP session, the whole file, and import nothing from it.** Import such a file with a macSCP that includes FTP.
 
 ## Import from Cyberduck
 
