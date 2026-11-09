@@ -16,9 +16,9 @@ The log is a table with the columns **Time**, **Event** and **Detail**. A menu n
 
 ## What S3 bucket changes add
 
-The seven entries below have been written since v1.7.0. They are written for a connection you did not save as well as for a saved one.
+The eight entries below have been written since v1.7.0. They are written for a connection you did not save as well as for a saved one.
 
-Every change made from the [S3 connection actions](/macscp/guide/s3-bucket-settings/) or from the [version history](/macscp/guide/s3-version-history/) leaves one entry, under **File Ops** and under **All**:
+Every change made from the [S3 connection actions](/macscp/guide/s3-bucket-settings/) from a file's [metadata](/macscp/guide/s3-metadata/) or from the [version history](/macscp/guide/s3-version-history/) leaves one entry, under **File Ops** and under **All**:
 
 | Event | Written when |
 |---|---|
@@ -26,6 +26,7 @@ Every change made from the [S3 connection actions](/macscp/guide/s3-bucket-setti
 | **Versioning changed** | You turn [versioning](/macscp/guide/s3-versioning/) on or suspend it. The detail names the bucket and the new state. |
 | **CORS rules changed** | You save [CORS rules](/macscp/guide/s3-cors/). The detail gives the bucket and the number of rules, or says the configuration was cleared. The rules themselves are not recorded. |
 | **Object Lock changed** | You change [Object Lock](/macscp/guide/s3-object-lock/): a file's retention, a file's legal hold, or a bucket's default. A retention's detail names the mode and the date. |
+| **Metadata changed** | You save a file's [metadata](/macscp/guide/s3-metadata/). The detail names the bucket and the file and says how many standard fields and custom pairs were sent — only the counts, never a value or a name. When the bucket's default retention is Compliance, it says so and gives the days, because the new version receives that retention. |
 | **Version restored** | You restore an earlier version of a file from its [version history](/macscp/guide/s3-version-history/#what-you-can-do-with-a-version). The detail names the bucket, the file and the version's ID. |
 | **Version deleted** | You delete one version for good. The detail says "permanently" and names the bucket, the file and the version's ID. Nothing can undo this one, so its entry is the place to find out afterwards which version went. |
 | **Delete marker removed** | You restore a [deleted file](/macscp/guide/s3-version-history/#deleted-files) from its row in the remote pane. The detail names the bucket, the file and the delete marker. |

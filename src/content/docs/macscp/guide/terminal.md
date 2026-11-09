@@ -15,10 +15,6 @@ The terminal needs a shell, so it is offered only where one exists. A WebDAV or 
 
 ### The Option key
 
-:::note[Coming in the next version]
-The switch described here is not in the current release. It arrives with the next version of macSCP; this section describes how it will work.
-:::
-
 On many keyboards, German among them, the Option key is how you type `@`, the vertical bar, the braces and the brackets. In a terminal, Option can instead act as the **Meta key**: it sends an `Esc` ahead of the character, and programs such as Emacs read that as Meta. It cannot do both at once.
 
 One switch under **Settings → Terminal** decides which it does:

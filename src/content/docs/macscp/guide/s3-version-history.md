@@ -2,11 +2,11 @@
 title: Version history and deleted files
 description: See every earlier version of a file in a bucket, open, compare, download, restore or delete one, and bring back files that were deleted.
 sidebar:
-  order: 17
+  order: 22
 ---
 
-:::note[Coming in the next release]
-Everything on this page is new after v1.6.0. A v1.6.0 build has no **Show Versions…** row, no **Show deleted files** switch, and no way to look at an earlier version of a file.
+:::note[Since v1.7.0]
+Everything on this page is new in v1.7.0. A v1.6.0 build has no **Show Versions…** row, no **Show deleted files** switch, and no way to look at an earlier version of a file.
 :::
 
 A bucket that keeps [versions](/macscp/guide/s3-versioning/) remembers every change to a file, and remembers a deletion too. This page covers the two ways macSCP shows you that memory: the **version history of one file**, and **deleted files** in the remote pane. Both work only on S3 connections, and only for a bucket whose versioning is on or was on at some point.

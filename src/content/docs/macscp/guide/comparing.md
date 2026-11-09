@@ -2,12 +2,8 @@
 title: Comparing files and folders
 description: Compare a folder with another folder or a file with another file, see what differs, and read the differences line by line in a window of their own.
 sidebar:
-  order: 13
+  order: 21
 ---
-
-:::note[Coming in the next release]
-Comparing files and folders is not in the current release. It arrives with the next version of macSCP; this page describes how it will work.
-:::
 
 A comparison answers two questions about two things you point at: **how different are they**, and **what exactly differs**. For two folders, the first answer is a list with one row per file and a count for each kind of difference. For two files, or for any file in that list, the second answer is a line-by-line view of what changed, in the way a code review shows it.
 

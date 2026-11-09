@@ -5,8 +5,8 @@ sidebar:
   order: 18
 ---
 
-:::note[Coming in the next release]
-Everything on this page is new after v1.6.0. A v1.6.0 build has no **Metadata…** row in a file's action menu and no way to read or change a file's metadata or see its access list.
+:::note[Since v1.7.0]
+Everything on this page is new in v1.7.0. A v1.6.0 build has no **Metadata…** row in a file's action menu and no way to read or change a file's metadata or see its access list.
 :::
 
 A file in a bucket carries a few descriptive settings next to its content: what kind of file it is, how long a browser may keep a copy, and any notes of your own. macSCP shows and changes them in one sheet, and shows below them who has access to the file. Both work only on S3 connections.

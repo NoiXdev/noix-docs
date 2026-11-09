@@ -2,12 +2,8 @@
 title: Compressing and extracting archives
 description: Pack files and folders into a ZIP archive, a compressed tarball or a compressed file, and unpack archives, on your Mac or on the server.
 sidebar:
-  order: 11
+  order: 19
 ---
-
-:::note[Coming in the next version]
-Compressing and extracting from the file menu is not in the current release. It arrives with the next version of macSCP; this page describes how it will work.
-:::
 
 Right-click one or more items in the file browser and macSCP can pack them into an archive, or unpack an archive that is already there. It works in both panes: on your Mac, and on the server in the other pane. When you work on the server, the packing and unpacking happens on the server, so nothing has to be downloaded and uploaded again.
 

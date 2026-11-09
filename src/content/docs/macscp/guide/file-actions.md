@@ -2,12 +2,8 @@
 title: File actions
 description: Write your own commands, offer them in the file menu, and run them on the files you select — on the server or on your Mac.
 sidebar:
-  order: 12
+  order: 20
 ---
-
-:::note[Coming in the next release]
-Writing your own file actions is not in the current release. It arrives with the next version of macSCP; this page describes how it will work.
-:::
 
 A file action is a command you write once and then run on whatever you have selected in the file browser. Choose **Terminal → Manage File Actions…**, write the command with a placeholder where the file goes, and it appears at the bottom of the right-click menu in the [file browser](/macscp/guide/browser/).
 
