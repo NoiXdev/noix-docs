@@ -137,6 +137,12 @@ New and changed:
   leading, trailing or doubled slashes, and the upgrade rewrites existing ones; sync a
   repository whose playbooks were not discovered. A shared repository's subfolder now
   follows the same rules as your own repositories'.
+- Template variables now come from roles inside collections too — named in full
+  (`namespace.collection.role`) or short through a `collections:` list — from the
+  collections next to the playbook and those installed from `requirements.yml`, in
+  the order a run finds them. After the next sync a template can gain fields from
+  those roles; check the templates' variables pages. See
+  [Variable sources](/pulsix/reference/variable-sources/).
 - Workers free the disk space of deleted repositories: at start and every six hours
   they remove the copies of repositories your organization no longer has, together
   with their installed roles and collections. A worker under a manager that has not

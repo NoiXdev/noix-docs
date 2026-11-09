@@ -104,20 +104,20 @@ tasks, are not followed.
 **Where a role is looked for**, from the directory of the playbook file that uses it —
 the same places, in the same order, as when the playbook runs:
 
-1. every name — plain or containing `/` — is looked up in
+1. first as a role inside a collection (see below); not found there, the search goes
+   on;
+2. every name — plain or containing `/` — is looked up in
    `<playbook directory>/roles/<name>`, then among the roles installed from
    `requirements.yml`, then in `<playbook directory>/<name>`, and the first place that
    exists wins. A place outside the repository's subfolder is skipped; a name that only
    leads outside is `role_not_found`. For a playbook in a subfolder, the `roles/`
    folder at the repository's root is not searched, because a run does not find roles
    there either;
-2. a regular file at one of those places counts as found, as it does when the
+3. a regular file at one of those places counts as found, as it does when the
    playbook runs: the role is used without content, so its variables are not read
    (`role_without_specs`), and the places after it are not searched;
-3. a name of three or more dotted parts (`namespace.collection.role`) found in
-   neither place is a collection role: its variables are not read (`role_collection`).
-   A dotted name that is found — `roles/geerlingguy.nginx`, say — is read like any
-   other. A two-part dotted name found nowhere is `role_not_found`.
+4. a dotted name that is found here — `roles/geerlingguy.nginx`, say — is read like
+   any other.
 
 **Roles installed from `requirements.yml`.** The repository sync installs the roles
 listed in the repository's requirements files for the synced commit, the same install a
@@ -129,8 +129,36 @@ installed roles is not followed (the role is unreadable). If the installed roles
 cannot be opened at all, the read says so (`read_failed`) and goes on without them;
 roles found only there are then `role_not_found`.
 
-Roles inside collections (`namespace.collection.role`) are installed for runs, but
-their variables are not read (`role_collection`).
+**Roles inside collections.** A role is looked up in a collection first, as a run does:
+
+- a full name, `namespace.collection.role` (more dotted parts are subfolders:
+  `namespace.collection.sub.role` is `roles/sub/role`), only in that collection;
+- any other name in each collection of the `collections:` list that applies to the
+  use, in order. A play's list applies to its `roles:` and its tasks; a block's or a
+  task's own list replaces the play's for what it holds, an empty list too, and so
+  does an empty value (`collections:` with nothing after it) on a block, while on a
+  task it keeps the list from around it. A `collections` key on an entry of `roles:`
+  does not count, as it does not for a run. Inside a collection a dotted short name
+  is a path: `x.y` is `roles/x/y`.
+
+A collection is looked for in `collections/ansible_collections/` next to the playbook
+the run starts with (a playbook that is only imported does not add its own), then among
+the collections installed from `requirements.yml`. The first place that has the
+collection is used, even when the role is only in a later one. The role is
+`roles/<role>` in the collection, a folder. Files read from an installed collection are
+shown as `(collections)/<namespace>/<collection>/roles/<role>/meta/…`. If the installed
+collections cannot be opened, the read says so (`read_failed`) and goes on without
+them.
+
+A full name whose collection is in neither place is not read (`role_collection`): a
+worker may still bring that collection itself. The same holds for a short name found
+nowhere when its `collections:` list names a collection in neither place. A full name
+whose collection is there but has no such role, and no role of that name is found in
+the search after it, is `role_not_found`; so is a dotted name that is not a valid
+collection reference (`my-ns.col.role`), which a run looks up as a plain role. A
+`collections:` value that is neither a collection name nor a list of them is
+`collections_invalid`; the roles there are then looked up with the list from around
+it.
 
 **Which spec file is read** — the first that exists in the role's `meta/` directory:
 `argument_specs.yml`, `argument_specs.yaml`, `argument_specs.json`, then the
@@ -646,8 +674,9 @@ the YAML parser and can point at the line before the actual mistake.
 |---|---|---|---|
 | `duplicate_name` | hint | A name is declared again after an earlier declaration, which wins ([precedence](#precedence)). | Nothing, or remove the later declaration. |
 | `role_dynamic` | hint | A role name or its `tasks_from` is a template; the role is not read. | Use a literal name, or declare its variables in a sidecar. |
-| `role_collection` | hint | A `namespace.collection.role` not found in the repository; it is not read. | Declare its variables in a sidecar if the form needs them. |
-| `role_not_found` | warning | A role is not under `<playbook directory>/roles`, among the roles installed from `requirements.yml` or in `<playbook directory>` itself, or its path leaves the repository. | Move the role into `roles/` next to the playbook, list it in `requirements.yml` and sync again, or correct the name. |
+| `role_collection` | hint | A `namespace.collection.role` whose collection is neither next to the playbook nor installed from `requirements.yml`, or a role found nowhere whose `collections:` list names such a collection; it is not read. | List the collection in `requirements.yml` and sync again, or declare its variables in a sidecar if the form needs them. |
+| `role_not_found` | warning | A role is not in the collections that apply to it, under `<playbook directory>/roles`, among the roles installed from `requirements.yml` or in `<playbook directory>` itself, or its path leaves the repository. | Move the role into `roles/` next to the playbook, list it or its collection in `requirements.yml` and sync again, or correct the name. |
+| `collections_invalid` | warning | A play's, block's or task's `collections:` is neither a collection name nor a list of them; the run fails on it. The roles there are looked up with the list from around it. | Write a list of `namespace.collection` names. |
 | `role_without_specs` | hint | The role declares no argument specs; it adds no fields. | Add `meta/argument_specs.yml` to the role. |
 | `role_invalid` | warning | A role use cannot be read (no name, a `tasks_from` that is not text, the short form without `name=`), or `roles:` or a task list is not a list. | Correct the role use. |
 | `import_cycle` | warning | A playbook imports itself through this import; cut here. | Remove the cycle. |
