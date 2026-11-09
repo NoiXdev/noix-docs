@@ -10,8 +10,8 @@ sidebar:
 - **RSA keys against a server that accepts only SHA-256 signatures.** macSCP signs and verifies RSA keys with the SHA-512 variant; a server restricted to the SHA-256 one still refuses them, whether the key comes from a file or an agent.
 - **Several identities in your agent.** They are offered as separate login attempts (at most six per connection). On a server running fail2ban with its default `maxretry = 5`, a single connect attempt can therefore trip the jail and get your address banned.
 - **Where the audit log lives.** Per-session audit logs are stored in `~/Library/Application Support/macSCP/audit/`, one file per saved connection. Deleting a saved connection deletes its log.
-- **No FTP or SMB/AFP support yet.** SFTP, S3-compatible storage, and WebDAV are the three protocols macSCP speaks today.
-- **Cyberduck import does not yet cover WebDAV bookmarks.** SFTP and S3-compatible bookmarks import; WebDAV ones are not recognised.
+- **No SMB/AFP support yet.** SFTP, S3-compatible storage, and WebDAV are the protocols macSCP speaks in v1.6.0; *coming in the next release:* FTP and FTPS too — see [FTP and FTPS](/macscp/guide/ftp/).
+- **Cyberduck import does not yet cover WebDAV bookmarks.** SFTP and S3-compatible bookmarks import, and *coming in the next release* so do FTP ones; WebDAV and FTPS bookmarks are not recognised.
 - **The network route trace covers IPv4 only.** An IPv6 route is not traced.
 - **Port forwarding needs a session with its own login.** A session that uses a login set or a jump host cannot carry a forwarding.
 - **The CLI's file commands do not go through a jump host.** `ls`, `get`, `put`, `rm` and `mkdir` refuse such a session with exit code 10; `diagnose` goes through it.
@@ -97,6 +97,17 @@ What to check, in this order:
 - Whether it keeps happening for the same file while other renames on the same server succeed. Servers can also attach conditions of their own that macSCP never asked for, and those are worth reporting — switch the diagnostic log on, repeat the rename, and send the entry as described under [Reporting a bug](#reporting-a-bug).
 
 `macscp-cli` prints the same sentence in English, with nothing appended.
+
+## An FTP transfer or connection fails
+
+*Coming in the next release.* Each message is the whole sentence, in the language macSCP is running in; the English wording is quoted so you can quote it back. See also [When something fails](/macscp/guide/ftp/#when-something-fails).
+
+- **"This server refused to transfer files unchanged…"** — the server turned down binary mode. macSCP stops rather than send the file in a mode that would alter it. No setting of macSCP's changes this; the server's own configuration does.
+- **"This server's reply about where to send the file could not be read, so the transfer was not started."** — the server named an address for the transfer connection that macSCP could not use. Run the [connection diagnostics](/macscp/guide/diagnostics/) and send the report if it repeats.
+- **"This transfer's connection had already been handed back, so the transfer was not started. Start the transfer again."** — start the transfer again.
+- **"This server refused to protect the connection…"** — you chose FTPS, and the server would not switch to TLS. macSCP did not carry on in the clear. Check whether the server offers FTPS, or choose a different **Security** setting.
+- **"This server is presenting a different certificate than the one macSCP remembers…"** — a hard stop. If the certificate really was replaced, remove the remembered one under **Server Certificates…** and connect again.
+- **Rows that read running and do not move** on an FTP tab after you raised **Maximum concurrent transfers** — the tab's transfer connections were opened with the old number. Disconnect and reconnect the tab; see [Parallel transfers](/macscp/guide/ftp/#parallel-transfers).
 
 ## The CLI cannot find `~/.local/bin`
 

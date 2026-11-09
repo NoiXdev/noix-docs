@@ -17,6 +17,8 @@ macSCP reads Cyberduck's bookmarks so you do not have to rebuild your collection
 
 - SFTP bookmarks import.
 - S3-compatible bookmarks import.
+- *Coming in the next release:* FTP bookmarks import, with their start folder. An imported FTP bookmark arrives on **Explicit FTPS**, not on plain FTP, because the bookmark does not say whether the server offers TLS and the password is never sent in the clear on a guess — a server without TLS refuses the connection. Change **Security** in the session if the server needs plain FTP. See [FTP and FTPS](/macscp/guide/ftp/#import-from-cyberduck).
+- Cyberduck's **FTPS** bookmarks are **not recognised yet**, and stay greyed out as **Not supported yet**.
 - WebDAV bookmarks are **not recognised yet** — see [Troubleshooting](/macscp/reference/troubleshooting/).
 
 :::note

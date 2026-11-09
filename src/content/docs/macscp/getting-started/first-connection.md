@@ -12,12 +12,13 @@ This page walks you through creating a session, connecting to the server, and tr
 macSCP starts with a session sidebar on the left of the window. To create your first connection:
 
 1. Click **New Tab** (⌘N) or the new-connection action in the sidebar.
-2. Pick the protocol: **SSH** for SFTP over SSH, **S3** for S3-compatible object storage, or **WebDAV**.
+2. Pick the protocol: **SSH** for SFTP over SSH, **S3** for S3-compatible object storage, **WebDAV**, or **FTP**.
 3. Fill in the connection details:
    - **SSH** — host, port (22 unless your server says otherwise), user name, and a password, a key file, or your SSH agent as the login. Entries from `~/.ssh/config` appear automatically.
    - **S3** — access key, secret key, endpoint and region. Hetzner Object Storage has one preset per location, and an S3 session can start at the account's bucket list instead of one fixed bucket. *Coming in the next release:* an account that has no buckets yet can be opened that way, and [Create Bucket…](/macscp/guide/s3-bucket-settings/#an-account-with-no-buckets) makes the first one.
      Enter the endpoint as a server address, such as `https://s3.example.com`. The access key and secret key have fields of their own; an endpoint with an `@` anywhere after the server name is refused.
    - **WebDAV** — the server URL, user name and password, the authentication method (Basic, Digest, or TLS), or the one-click Nextcloud/ownCloud preset.
+   - **FTP** — *coming in the next release:* host, port, a security mode (none, explicit FTPS or implicit FTPS), an optional start folder, and a user name and password, which may stay empty for anonymous access. See [FTP and FTPS](/macscp/guide/ftp/).
 4. Save the session. Its password or key passphrase lives only in the macOS Keychain — see [Security](/macscp/reference/security/).
 
 ## Resolving a host name

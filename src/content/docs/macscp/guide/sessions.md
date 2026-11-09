@@ -46,6 +46,7 @@ The session editor holds the connection details, the login and the group. It als
 - Duplicating a session carries references, not secrets — the duplicate points at the same keychain entry rather than copying a password around.
 - A name that would replace another session warns you first. Saving then replaces exactly the session the warning named, even when the name you typed has extra spaces around it.
 - Sessions export and import with their **nesting** carried along. Importing over an existing session keeps its terminal type unless the file sets one.
+- *Coming in the next release:* an [FTP session](/macscp/guide/ftp/) survives a session export and a login-set export like any other. A macSCP that is older than the file does not know the FTP connection type: it skips those entries and imports the rest instead of refusing the file, and the import result shows how many entries were skipped — a number, never their names.
 
 ## Import from Cyberduck
 

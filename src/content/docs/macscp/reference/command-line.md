@@ -69,6 +69,25 @@ The file commands (`ls`, `get`, `put`, `rm`, `mkdir`) do not connect through a j
 
 Error lines stay in English — all command-line output does — but a named failure now prints one fixed sentence instead of an internal description, and it is the same sentence the diagnostic log records. A line you copy out of the terminal and a line you find in the log say the same thing, which makes them worth quoting together in a bug report.
 
+### FTP sessions
+
+*Coming in the next release.* `sessions add` and `sessions edit` create and change [FTP sessions](/macscp/guide/ftp/):
+
+```bash
+macscp-cli sessions add archive --kind ftp --host ftp.example.com \
+  --user alice --security explicitTLS --initial-path /public
+```
+
+| Flag | Meaning |
+|---|---|
+| `--host <host>` | The server's name or address. Required on `add`. |
+| `--port <n>` | The port. Left out, it follows the security mode: 21 for `plain` and `explicitTLS`, 990 for `implicitTLS`. |
+| `--security plain\|explicitTLS\|implicitTLS` | How the connection is protected. Left out, it is `explicitTLS`. Shell completion offers the three modes. |
+| `--user <user>` | The user name. Left out, the session logs in anonymously. |
+| `--initial-path <folder>` | The folder the session opens in. `--initial-path ""` on `sessions edit` clears a saved one. |
+
+The same flags work on `sessions edit`, and shell completion offers them. **No password is taken on the command line**: set the password in the app.
+
 ### `sessions rm` and forwardings
 
 `sessions rm` also deletes the session's forwardings. On a terminal it asks `Delete session prod and 2 forwardings? [y/N]` first; `--yes` skips the question. When the forwarding list cannot be read, it says so instead of counting zero — `Delete session prod? Its forwardings could not be read and will be left in the forwarding list. [y/N]` — deletes the session, and warns that the list was not changed.
