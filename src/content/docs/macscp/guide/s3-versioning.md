@@ -5,10 +5,6 @@ sidebar:
   order: 13
 ---
 
-:::note[Coming in the next release]
-Changing a bucket's versioning from macSCP is new after v1.6.0.
-:::
-
 Versioning decides whether a bucket keeps the earlier version of a file when the file is changed or deleted. Open it with **Connection Actions → Versioning…** while the remote pane is inside the bucket (on a connection to a single bucket, anywhere). See [S3 connection actions and buckets](/macscp/guide/s3-bucket-settings/#which-rows-you-can-use) for when the row is live.
 
 The sheet is titled with the bucket's name, reads the bucket's current state, and offers the one change that makes sense from there.

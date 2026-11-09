@@ -16,9 +16,7 @@ The log is a table with the columns **Time**, **Event** and **Detail**. A menu n
 
 ## What S3 bucket changes add
 
-:::note[Coming in the next release]
-The four entries below are new after v1.6.0. They are written for a connection you did not save as well as for a saved one.
-:::
+The four entries below have been written since v1.7.0. They are written for a connection you did not save as well as for a saved one.
 
 Every change made from the [S3 connection actions](/macscp/guide/s3-bucket-settings/) leaves one entry, under **File Ops** and under **All**:
 

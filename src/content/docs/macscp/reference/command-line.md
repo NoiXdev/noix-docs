@@ -71,7 +71,7 @@ Error lines stay in English — all command-line output does — but a named fai
 
 ### FTP sessions
 
-*Coming in the next release.* `sessions add` and `sessions edit` create and change [FTP sessions](/macscp/guide/ftp/):
+Since v1.7.0, `sessions add` and `sessions edit` create and change [FTP sessions](/macscp/guide/ftp/):
 
 ```bash
 macscp-cli sessions add archive --kind ftp --host ftp.example.com \

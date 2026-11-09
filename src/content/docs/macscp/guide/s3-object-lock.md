@@ -5,10 +5,6 @@ sidebar:
   order: 15
 ---
 
-:::note[Coming in the next release]
-Setting retentions, legal holds and a bucket default from macSCP is new after v1.6.0, and so is switching Object Lock on when you create a bucket.
-:::
-
 Object Lock keeps files in a bucket from being erased for as long as you say. macSCP offers three things, all of them on a bucket that already has Object Lock:
 
 | What | Where | Applies to |

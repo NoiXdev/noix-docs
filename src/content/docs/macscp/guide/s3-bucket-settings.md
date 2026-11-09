@@ -5,8 +5,8 @@ sidebar:
   order: 12
 ---
 
-:::note[Coming in the next release]
-Everything on this page is new after v1.6.0. A v1.6.0 build has no Connection Actions menu, no way to create a bucket, and no per-file retention.
+:::note[Since v1.7.0]
+Everything on this page is new in v1.7.0. A v1.6.0 build has no Connection Actions menu, no way to create a bucket, and no per-file retention.
 :::
 
 A connection to S3-compatible storage has settings of its own: versioning, cross-origin rules, locking, and the buckets themselves. macSCP gathers them in one menu in the window's toolbar, next to the Upload and Download buttons.

@@ -10,19 +10,28 @@ The canonical changelog is maintained in the macSCP repository with [Conventiona
 **View the full changelog on GitHub:**
 [CHANGELOG.md](https://github.com/NoiXdev/macSCP/blob/main/CHANGELOG.md)
 
-## Unreleased
+## v1.7.0 (2026-11-09)
 
-Finished and merged, but not in a release yet. One page marks a passage this way: [Troubleshooting](/macscp/reference/troubleshooting/).
+What this release added, by area.
 
-| Area | Change |
+| Area | Highlights |
 |---|---|
-| Renames | A refused rename or move no longer claims the destination already exists. The server does not say which of its conditions failed, so the message says that instead of naming a cause — up to and including v1.6.0 it pointed at the destination, which is often free. |
-| Messages | A damaged answer about **one** file or folder now says so, instead of reporting that the folder listing could not be read — up to and including v1.6.0 both cases shared the folder-listing sentence. On S3-compatible storage, a damaged folder listing met while deleting or renaming now reads as that same plain sentence in your language rather than as a general protocol error, and `macscp-cli` prints the identical sentence. |
-| FTP and FTPS | A new connection type: [FTP and FTPS](/macscp/guide/ftp/) with three security modes (none, explicit FTPS, implicit FTPS), a start folder, download resume and a pool of transfer connections sized by **Maximum concurrent transfers**. An FTP session survives a session export and a login-set export; Cyberduck FTP bookmarks import, on explicit FTPS; `macscp-cli sessions add --kind ftp` creates one. From this release on, an import skips entries of a connection type it does not know and says how many it skipped; v1.6.0 and earlier refuse a file that contains an FTP session. |
+| FTP and FTPS | A new connection type: [FTP and FTPS](/macscp/guide/ftp/) with three security modes (none, explicit FTPS, implicit FTPS), a start folder, [download resume](/macscp/guide/ftp/#parallel-transfers) and a pool of transfer connections sized by **Maximum concurrent transfers**. A failure is classified and [shown as a sentence in your language](/macscp/guide/ftp/#when-something-fails); the permission editor is offered only on a connection whose server supports it. |
+| S3 connection actions | A [Connection Actions menu](/macscp/guide/s3-bucket-settings/) for S3 connections, with one list of rows per connection type; [Create Bucket…](/macscp/guide/s3-bucket-settings/#creating-a-bucket) with the two switches that cannot be undone (versioning and Object Lock), a read-back of what the bucket really has afterwards, and a clear message when the name is taken; an account that has [no buckets yet](/macscp/guide/s3-bucket-settings/#an-account-with-no-buckets) can be opened and makes its first one. |
+| S3 versioning | [Turn versioning on or suspend it](/macscp/guide/s3-versioning/) for a bucket, with a note on what resuming starts again and what suspending keeps. |
+| S3 CORS | [Read and edit a bucket's CORS rules](/macscp/guide/s3-cors/) as fields or as text, with the reason shown when a rule cannot be saved. |
+| S3 Object Lock | [Set a retention or a legal hold](/macscp/guide/s3-object-lock/) on a file and a default retention on a bucket; a Compliance retention needs an explicit acknowledgement. |
+| Audit log | Every S3 bucket change [leaves an entry](/macscp/guide/audit-log/#what-s3-bucket-changes-add): **Bucket created**, **Versioning changed**, **CORS rules changed**, **Object Lock changed**. |
+| Diagnostics | An FTP session adds an [**FTP login** step and a **Server features** row](/macscp/guide/diagnostics/); on plain FTP the login step is skipped, so your password is not sent unencrypted. |
+| Transfers | [**Maximum concurrent transfers**](/macscp/guide/transfers/) also sets how many transfer connections an FTP tab opens. |
+| Sessions and import | An [FTP session survives a session export and a login-set export](/macscp/guide/sessions/); [Cyberduck FTP bookmarks import](/macscp/guide/import/), on explicit FTPS. Since v1.7.0 an import skips entries of a connection type it does not know and says how many it skipped; v1.6.0 and earlier refuse a file that contains an FTP session. |
+| Command line | [`macscp-cli sessions add --kind ftp`](/macscp/reference/command-line/#ftp-sessions) creates and `sessions edit` changes an FTP session, with its own flags and shell completions. |
+| Renames | A refused rename or move no longer claims the destination already exists. The server does not say which of its conditions failed, so the [message says that](/macscp/reference/troubleshooting/#a-rename-or-move-is-refused) instead of naming a cause — up to and including v1.6.0 it pointed at the destination, which is often free. |
+| Messages | A damaged answer about **one** file or folder now [says so](/macscp/reference/troubleshooting/#could-not-be-read--an-answer-macscp-cannot-use), instead of reporting that the folder listing could not be read — up to and including v1.6.0 both cases shared the folder-listing sentence. On S3-compatible storage, a damaged folder listing met while deleting or renaming now reads as that same plain sentence in your language rather than as a general protocol error, and `macscp-cli` prints the identical sentence. |
 
 ## v1.6.0 (2026-10-01)
 
-What this release added, by area. Every page in these docs describes the released app, except where a passage is marked as coming in the next release.
+What this release added, by area. Every page in these docs describes the released app.
 
 | Area | Highlights |
 |---|---|
@@ -40,10 +49,11 @@ What this release added, by area. Every page in these docs describes the release
 
 ## Current release
 
-The latest release is **v1.6.0** (2026-10-01). Key additions in recent releases:
+The latest release is **v1.7.0** (2026-11-09). Key additions in recent releases:
 
 | Version | Highlights |
 |---|---|
+| 1.7.0 | FTP and FTPS, S3 bucket creation, versioning, CORS rules and Object Lock, audit entries for S3 bucket changes, FTP checks in diagnostics, FTP sessions in `macscp-cli`, and a tolerant import that skips connection types it does not know |
 | 1.6.0 | Port forwarding, macOS notifications, diagnostics through a jump host, terminal themes and emulation types, an internet speed test, PEM private keys, resumed downloads tied to the object they started on, and failure messages in German, French and Polish |
 | 1.5.0 | Shell completion for the command-line tool, one copyable line per shell |
 | 1.4.0 | Connection diagnostics (resolve, reachability, ping, dial, route trace, protocol checks), `macscp-cli` (sessions, tunnels, diagnose, shell completion), Cyberduck import, checksum column, Type column, tunnels with autostart, multiple windows with tab moves, session overview, snippets with variables and Run, What's new pane |

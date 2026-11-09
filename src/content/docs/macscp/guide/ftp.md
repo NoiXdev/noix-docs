@@ -5,8 +5,8 @@ sidebar:
   order: 17
 ---
 
-:::note[Coming in the next release]
-Everything on this page is new after v1.6.0. A v1.6.0 build has no FTP connection type, cannot import an FTP bookmark, and does not know the `--kind ftp` flags of the command line.
+:::note[Since v1.7.0]
+Everything on this page is new in v1.7.0. A v1.6.0 build has no FTP connection type, cannot import an FTP bookmark, and does not know the `--kind ftp` flags of the command line.
 :::
 
 macSCP connects to FTP servers as well as to SFTP, S3-compatible and WebDAV ones. An FTP session lives in the same sidebar, opens in the same two-pane browser, and uses the same transfer queue as every other kind — see [Saved sessions](/macscp/guide/sessions/), [The browser](/macscp/guide/browser/) and [Transfers](/macscp/guide/transfers/).
@@ -78,7 +78,7 @@ A server that limits how many connections one user may hold, and answers the ext
 
 An FTP session is carried along by a [session export](/macscp/guide/sessions/#duplicate-and-organize) and by a login-set export, and comes back through the matching import.
 
-*Coming in the next release.* From this release on, an import skips any entry whose connection type it does not know and imports the rest, instead of refusing the whole file. The import result says how many entries were skipped — "N entries were skipped: this version of macSCP does not know their connection type." — as a number, never as names.
+Since v1.7.0, an import skips any entry whose connection type it does not know and imports the rest, instead of refusing the whole file. The import result says how many entries were skipped — "N entries were skipped: this version of macSCP does not know their connection type." — as a number, never as names.
 
 That protects against connection types added in later releases. It does not help an older macSCP with FTP: **v1.6.0 and earlier refuse a file that contains an FTP session, the whole file, and import nothing from it.** Import such a file with a macSCP that includes FTP.
 

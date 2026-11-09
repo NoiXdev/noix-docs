@@ -5,10 +5,6 @@ sidebar:
   order: 14
 ---
 
-:::note[Coming in the next release]
-Editing a bucket's CORS rules from macSCP is new after v1.6.0.
-:::
-
 CORS rules decide which websites may use a bucket's files from a browser. Open them with **Connection Actions → CORS Rules…** while the remote pane is inside the bucket (on a connection to a single bucket, anywhere). See [S3 connection actions and buckets](/macscp/guide/s3-bucket-settings/#which-rows-you-can-use) for when the row is live.
 
 The sheet is titled "CORS rules for “…”" with the bucket's name. It reads the bucket's current rules first. A bucket with none says so: "This bucket has no CORS rules yet. Add one to let a website use its files."
