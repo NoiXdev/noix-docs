@@ -110,6 +110,12 @@ The row is offered only for a saved connection that **starts at the bucket list*
 
 The row names the connecting as well as the creating on purpose: connecting is not silent. It can still ask you to confirm a host key or for your credentials before the sheet appears.
 
+If the connection is already open in a tab, macSCP first asks **This session is already open**. **Open Anyway** opens a second tab and shows the sheet there.
+
+:::note[Coming in the next release]
+In v1.7.0, **Go to Existing Tab** only brings the open tab to the front, and the Create Bucket sheet does not appear. From the next release it brings the tab to the front and opens the sheet there, once its bucket list has loaded. If that tab is reconnecting at the moment you answer, the sheet does not appear; once it is connected again, choose **Connection Actions → Create Bucket…** there.
+:::
+
 ## An account with no buckets
 
 An account that has no buckets yet can now be opened. Up to and including v1.6.0, connecting with the bucket list as the starting point stopped with "This key can list buckets, but the account has none." Now the connection opens, and the remote pane says so itself instead of staying blank: **No buckets yet** — "This account has no buckets. Create one to start keeping files here." Under it is a **Create Bucket** button, which opens the same sheet as the menu row (**Create Bucket…** is live in the Connection Actions menu, too). The first bucket is made from inside macSCP. A key that is not allowed to list buckets at all is still turned away, as before.
