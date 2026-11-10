@@ -61,11 +61,12 @@ reachable from your internal network, point the rewrite at `/internal.html`
 instead. That page is served with status 403 and explains that the service is
 available internally only.
 
-## Stopped containers: allowEmptyServices
+## Unhealthy and starting containers: allowEmptyServices
 
-When a backend container is stopped, the Docker provider normally removes its
-router. A request for it then falls through to the catch-all router and the visitor
-sees the 404 or internal-only page, which is misleading.
+The Docker provider only creates a router for a service that has a server. While a
+backend container is unhealthy or still starting, its router would vanish, the request
+would fall through to the catch-all router, and the visitor would see the 404 or
+internal-only page, which is misleading.
 
 Set `allowEmptyServices: true` on the Traefik Docker provider:
 
@@ -75,9 +76,15 @@ providers:
     allowEmptyServices: true
 ```
 
-The router then stays in place and answers 503 because it has no server. The
+The router then stays in place and answers 503 because it has no healthy server. The
 `errors` middleware catches that 503 and shows the 503 page, or the maintenance page
 while [maintenance mode](/error-pages/admin/configuration/#maintenance-mode) is on.
+
+A **stopped** container is a different case: the Docker provider no longer sees it at
+all, so its router is gone regardless of this setting and the catch-all page answers.
+To show the 503 page (or, while maintenance mode is on, the maintenance page) for a
+service that is switched off on purpose, keep a router for that host in the file
+provider that points at the error-pages service and rewrites the path to `/503.html`.
 
 ## Other proxies
 
