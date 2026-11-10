@@ -21,6 +21,15 @@ const PRODUCTS: Record<string, string> = {
 const SITE_TITLE = 'NoiX Docs';
 
 export const onRequest = defineRouteMiddleware((context) => {
+  // Report the not-found page to Marketix; the queue stub is in the site head.
+  if (context.locals.starlightRoute.id === '404') {
+    context.locals.starlightRoute.head.push({
+      tag: 'script',
+      attrs: { async: true },
+      content: "marketix('404')",
+    });
+  }
+
   const segment = context.url.pathname.split('/').filter(Boolean)[0];
   const product = segment ? PRODUCTS[segment] : undefined;
   // No product (e.g. the splash landing page) → keep the default title.

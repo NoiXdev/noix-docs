@@ -143,6 +143,23 @@ export default defineConfig({
       description:
         'Centralized documentation for NoiX products — Inventorix, Marketix, macSCP, S3Manager, NFC Keyboard Emulator, dotfix, Printy, and ddev-sync.',
       customCss: ['./src/styles/noix.css'],
+      // Marketix analytics. The stub queues calls made before mx.js loads
+      // (e.g. the 404 event pushed in starlightRouteData.ts).
+      head: [
+        {
+          tag: 'script',
+          content:
+            'window.marketix = window.marketix || function () { (window.marketix.q = window.marketix.q || []).push(arguments); };',
+        },
+        {
+          tag: 'script',
+          attrs: {
+            defer: true,
+            'data-site': '6dppykguj2l2a9qi',
+            src: 'https://marketix.dginx-hosting.de/mx.js',
+          },
+        },
+      ],
       social: [
         { icon: 'github', label: 'GitHub', href: 'https://github.com/NoiXdev' },
       ],
