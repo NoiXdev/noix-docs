@@ -20,7 +20,7 @@ Choose **Metadata…** from a file's action menu in the remote pane. The sheet i
 | **Content-Type** | The kind of file, which a browser or another program uses to decide how to treat it. |
 | **Cache-Control** | How long a copy of the file may be kept before it is asked for again. |
 | **Content-Disposition** | Whether a browser shows the file or offers it as a download, and under what name. |
-| **Custom metadata** | Any number of pairs of a **Name** and a **Value**, for notes of your own. **Add Pair** adds a row, **Remove Pair** removes one. A file without any says "This file has no custom metadata." |
+| **Custom metadata** | Any number of pairs of a **Name** and a **Value**, for notes of your own. **Add Pair** adds a row, **Remove Pair** removes one. A file without any says "This file has no custom metadata." A value may hold any text, accents and other scripts included; a name may not (see [When Save is refused](#when-save-is-refused)). |
 
 ### Saving replaces; it does not patch
 
@@ -56,11 +56,16 @@ macSCP does not send a save it can see is wrong, and says why in the sheet:
 
 - "Nothing has changed, so there is nothing to save." Change something first.
 - "Give every custom pair a name." Name the pair or remove it.
-- "A custom name may use only letters, digits and these characters: ! # $ % & ' * + - . ^ _ \` | ~" Take any other character out of the name.
+- "A custom name may use only the letters A to Z without accents, digits and these characters: ! # $ % & ' * + - . ^ _ \` | ~" Take any other character out of the name. `Größe` is refused, `Groesse` is fine.
 - "macSCP adds the prefix a custom name needs on its own. Type the name without “x-amz-meta-”." Remove the prefix from what you typed.
 - "Two custom pairs have the same name. Names do not distinguish upper and lower case." Rename or remove one.
+- "Content-Type takes plain text only, without accents or other special characters." The same sentence names **Cache-Control** or **Content-Disposition** when the problem is there. Take the accented or special characters out of that field.
 
-The last one is easy to miss: `Author` and `author` are the same name. macSCP says so before you save, not after.
+The duplicate-name rule is easy to miss: `Author` and `author` are the same name. macSCP says so before you save, not after.
+
+:::note[Coming in the next release]
+In v1.7.0, a custom value with an accent or a character from another script, such as `Jahresübersicht` or `日本語`, could not be saved: the storage turned the save down, and macSCP reported it as a problem with your access key. A file that already carried such a value could fail the same way when you changed any other field. After v1.7.0 such a value is saved and reads back exactly as you typed it, and an accent in one of the three fields above is named before anything is sent.
+:::
 
 ### What "saved" means
 
