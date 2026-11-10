@@ -101,6 +101,21 @@ const topics = [
     ],
   },
   {
+    label: 'Error Pages',
+    link: '/error-pages/admin/introduction/',
+    items: [
+      {
+        label: 'admin',
+        items: [
+          { slug: 'error-pages/admin/introduction' },
+          { label: 'installation', items: [{ autogenerate: { directory: 'error-pages/admin/installation' } }] },
+          { slug: 'error-pages/admin/configuration' },
+        ],
+      },
+      { label: 'reference', items: [{ autogenerate: { directory: 'error-pages/reference' } }] },
+    ],
+  },
+  {
     label: 'NFC Keyboard Emulator',
     link: '/nfc-keyboard-emulator/getting-started/introduction/',
     items: [
@@ -141,7 +156,7 @@ export default defineConfig({
     starlight({
       title: 'NoiX Docs',
       description:
-        'Centralized documentation for NoiX products — Inventorix, Marketix, macSCP, S3Manager, NFC Keyboard Emulator, dotfix, Printy, and ddev-sync.',
+        'Centralized documentation for NoiX products — Inventorix, Marketix, macSCP, S3Manager, NFC Keyboard Emulator, dotfix, Printy, ddev-sync, and Error Pages.',
       customCss: ['./src/styles/noix.css'],
       // Marketix analytics. The stub queues calls made before mx.js loads
       // (e.g. the 404 event pushed in starlightRouteData.ts).

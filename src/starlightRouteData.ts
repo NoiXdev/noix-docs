@@ -16,6 +16,7 @@ const PRODUCTS: Record<string, string> = {
   dotfix: 'dotfix',
   printy: 'Printy',
   'ddev-sync': 'ddev-sync',
+  'error-pages': 'Error Pages',
 };
 
 const SITE_TITLE = 'NoiX Docs';

@@ -1,6 +1,6 @@
 ---
 title: NoiX Documentation
-description: Centralized documentation for NoiX products — Inventorix, Marketix, macSCP, S3Manager, NFC Keyboard Emulator, dotfix, Printy, and ddev-sync.
+description: Centralized documentation for NoiX products — Inventorix, Marketix, macSCP, S3Manager, NFC Keyboard Emulator, dotfix, Printy, ddev-sync, and Error Pages.
 template: splash
 hero:
   tagline: Documentation for every NoiX product, in one place.
@@ -35,6 +35,10 @@ hero:
       variant: minimal
     - text: ddev-sync
       link: /ddev-sync/getting-started/introduction/
+      icon: right-arrow
+      variant: minimal
+    - text: Error Pages
+      link: /error-pages/admin/introduction/
       icon: right-arrow
       variant: minimal
 ---
@@ -109,5 +113,12 @@ import { Card, CardGrid } from '@astrojs/starlight/components';
     [Getting Started](/ddev-sync/getting-started/introduction/) ·
     [User Guide](/ddev-sync/guide/syncing/) ·
     [Reference](/ddev-sync/reference/configuration/)
+  </Card>
+  <Card title="Error Pages" icon="warning">
+    Friendly, accessible error and maintenance pages in five themes and four
+    languages — a single small container that needs no setup to look good.
+
+    [Administration](/error-pages/admin/introduction/) ·
+    [Reference](/error-pages/reference/environment/)
   </Card>
 </CardGrid>
