@@ -18,7 +18,7 @@ The terminal needs a shell, so it is offered only where one exists. A WebDAV, S3
 You can type or paste into the terminal before its shell is ready. What you enter is held and sent as soon as the shell runs, in the order you entered it. The terminal holds up to 64 KB while it opens.
 
 :::note[Coming in the next release]
-In v1.7.0, input that did not fit was cut off without a word, so a long paste could reach the shell incomplete. From the next release, input that does not fit is not sent at all, and neither is anything you type after it until the shell runs, so no command reaches the shell without the text you entered before it. What was held before that is still sent. The terminal says "Some input was not sent while the terminal was opening." The sentence stays until you type into the running shell. Paste the rest again once the shell is ready.
+In v1.7.0, input that did not fit was cut off without a word, so a long paste could reach the shell incomplete. From the next release, input that does not fit is not sent at all, and neither is anything you type after it until the shell runs, so no command reaches the shell without the text you entered before it. What was held before that is still sent. A line above the terminal says "Some input was not sent while the terminal was opening." It stays after the shell is running, until you close it with the × at its end or the shell ends. Paste the rest again once the shell is ready.
 
 The same applies to [file actions](/macscp/guide/file-actions/) that type commands into the terminal: a command that does not fit is not typed, and neither are the ones after it.
 :::
