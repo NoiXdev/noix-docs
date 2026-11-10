@@ -26,7 +26,7 @@ Pick **FTP** as the protocol in the session editor — see [First connection](/m
 | **Username** and **Password** | The login. For a public server that allows anonymous access, enter `anonymous` as the user name, or whatever name that server documents, and the password it asks for. In v1.7.0 an empty user name is not an anonymous login, and servers commonly refuse it; from the next release it is, see the note below. The password is kept in the macOS Keychain, like every other password macSCP stores — see [Security](/macscp/reference/security/). |
 
 :::note[Coming in the next release]
-Leave **Username** empty and macSCP logs in as `anonymous`. With no password stored for an anonymous login, it sends `anonymous@`, the placeholder public servers customarily accept. A password you do store is sent as it is. A user name made only of spaces is not treated as empty.
+Leave **Username** empty and macSCP logs in as `anonymous`. With no password stored for an anonymous login, it sends `anonymous@`, the placeholder public servers customarily accept. A password you do store is sent as it is. Spaces around a user name are removed, so a name made only of spaces counts as empty.
 :::
 
 ### The three security modes
