@@ -113,7 +113,7 @@ The row names the connecting as well as the creating on purpose: connecting is n
 If the connection is already open in a tab, macSCP first asks **This session is already open**. **Open Anyway** opens a second tab and shows the sheet there.
 
 :::note[Coming in the next release]
-In v1.7.0, **Go to Existing Tab** only brings the open tab to the front, and the Create Bucket sheet does not appear. From the next release it brings the tab to the front and opens the sheet there, once its bucket list has loaded. If that tab is reconnecting at the moment you answer, the sheet does not appear; once it is connected again, choose **Connection Actions → Create Bucket…** there.
+In v1.7.0, **Go to Existing Tab** only brings the open tab to the front, and the Create Bucket sheet does not appear. From the next release it brings the tab to the front and opens the sheet there, once its bucket list has loaded. If that tab is showing the inside of a bucket, it first goes back to the bucket list. If you open a bucket yourself before the sheet appears, the sheet does not appear. If that tab is reconnecting at the moment you answer, the sheet does not appear; once it is connected again, choose **Connection Actions → Create Bucket…** there.
 :::
 
 ## An account with no buckets
