@@ -150,6 +150,31 @@ New and changed:
 
 Security fixes:
 
+- A password reset link is only sent by *Forgot password?* to an account with a
+  confirmed second factor. For an account without one — after an administrator reset
+  its second factor, or when none was ever set up — no link is sent and the page
+  answers as for an unknown address; an instance administrator sends a reset link or
+  sets a temporary password instead. See
+  [Account and security](/pulsix/user/account-and-security/#forgot-your-password).
+- A repository URL must not contain a username, password or token: it is refused when
+  you save it, for your own and for shared repositories, and a URL saved with one
+  earlier is shown with the secret hidden. Attach the token or key as the repository's
+  credential instead, and rotate a token that was part of a URL. Saving the form with
+  the hidden URL keeps the stored one. See
+  [Playbooks and jobs](/pulsix/user/playbooks-and-jobs/#sources).
+- A worker that already holds a copy of a repository now updates it from the
+  repository's current URL; before, it kept fetching from the URL it had cloned from.
+- Run logs also hide a secret printed through `to_yaml`, `to_nice_yaml` or the
+  `urlencode` filter.
+- Starting a factor setup, or signing in with a passkey, just before an administrator
+  resets the account's second factor can no longer leave a second factor or a session
+  behind.
+- The variables read of an editor playbook is stored up to 1 MiB; a larger result is
+  shown as incomplete with its fields left out. See
+  [Variable sources](/pulsix/reference/variable-sources/#editor-playbooks).
+- Check labels are at most 512 bytes (a longer one is refused) and error texts are cut
+  at 2048 bytes; an agent that floods the manager with results is slowed down. See
+  [Check plugins](/pulsix/reference/check-plugins/#limits-on-what-an-agent-reports).
 - Run logs no longer show a password or token that is part of a URL when it contains
   `/`, `?` or `#`, or when a token stands alone before the `@`. A URL with an `@` later
   in its path is shown without its host in those messages.
@@ -184,8 +209,9 @@ Restore, upgrades and backups:
   library, locale and `PATH` variables, and git sources over https, http, ssh or git
   only. Requirements files that installed before may now be refused: YAML anchors,
   aliases, merge keys or tags; more than one document or duplicate keys; YAML 1.2
-  syntax; text that is not plain UTF-8; files over 512 KiB; `include:`; a role without
-  a plain `name:`; a collection name that is not `namespace.name`; local sources
+  syntax; a role's `src` or `name`, or a collection's `name` or `source`, written as a
+  number such as `1e3` (put it in quotes); text that is not plain UTF-8; files over
+  512 KiB; `include:`; a role without a plain `name:`; a collection name that is not `namespace.name`; local sources
   outside the repository, unreadable to the worker or holding `*`, `?` or `[`;
   Mercurial sources (`hg+…` or `scm: hg`); values starting with `-`; a git
   subdirectory outside the checkout; and installs that contain hard links, links leading out of the install or

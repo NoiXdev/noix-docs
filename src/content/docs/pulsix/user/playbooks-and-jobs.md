@@ -8,7 +8,14 @@ sidebar:
 ## Sources
 
 - **Repositories**: connect a Git repository under *Playbooks → Repositories* with an
-  SSH key or access token. Pulsix lists its playbooks — the sync job fetches the
+  SSH key or access token. The URL itself must not contain a username, password or
+  token (`https://user:token@host/repo.git` is refused): attach the access token or
+  SSH key as the repository's credential instead. A user name in an `ssh://` or
+  `git@host:path` URL is fine. A repository saved with a secret in its URL before this
+  rule keeps working, but its URL is shown with the secret hidden
+  (`https://***@host/repo.git`); saving the form with that shown URL keeps the stored
+  one, so enter the plain URL, attach a credential and rotate the old token, which
+  everyone who could open the repository could read. Pulsix lists its playbooks — the sync job fetches the
   repository (clone, or update an existing checkout) into the worker's cache; a
   repository's own page shows when it last synced and why it failed, if it did.
   The optional **subfolder** is the directory inside the repository that holds your
@@ -23,8 +30,10 @@ sidebar:
   before the play starts and says why. Give every role a plain `name:`, pin versions
   if every worker should install the same thing, and vendor sources into the
   repository for workers without internet access; the worker needs to reach the
-  galaxy server or the git hosts your requirements name. Private galaxy servers are
-  not supported. Besides the manual
+  galaxy server or the git hosts your requirements name. A role's `src` or `name` and a
+  collection's `name` or `source` must be strings: write a value that looks like a
+  number, such as `1e3` or `0o17`, in quotes, or the file is refused. Private galaxy
+  servers are not supported. Besides the manual
   *Sync* button, a repository's *Triggers* action sets up a webhook that syncs it on
   every push from your Git host — see [Webhook triggers](/pulsix/user/webhook-triggers/).
 

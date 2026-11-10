@@ -22,12 +22,20 @@ Use *Forgot password?* on the sign-in page.
 - **When the installation sends e-mail**, enter your e-mail address and Pulsix sends
   you a link to choose a new password. The page always answers the same way,
   whether or not an account exists for that address, so it cannot be used to find
-  out who has an account. The link works once and for 60 minutes; asking for a new
+  out who has an account. A link is only sent to an account that has a confirmed
+  second factor, an authenticator app or a passkey; for any other account the page
+  answers the same way and no e-mail is sent, so ask an instance administrator
+  instead (see below). The link works once and for 60 minutes; asking for a new
   link makes the older ones stop working. Your current password keeps working until
   you use the link. After too many requests from one place the page says *too many
   attempts*; wait a few minutes and try again.
 - **When it does not**, the page says so and asks you to contact an instance
   administrator, who can set a temporary password for you.
+- **When your account has no second factor**, for example because an administrator
+  reset it or you never set one up, *Forgot password?* sends nothing. Ask an
+  instance administrator for a reset link or a temporary password. The reason is
+  that a link to an account without a second factor would let whoever can read the
+  mailbox set a password and add their own second factor before you do.
 
 On the page the link opens, enter the new password twice. Setting it ends every
 session of your account and does **not** sign you in: go to the sign-in page and

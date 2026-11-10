@@ -207,6 +207,15 @@ are read; its roles are listed but not read (`inline_roles_unresolved`, or
 (`inline_import_unresolved`), and it has no sidecar. File names in its notes and
 fields are `inline`.
 
+What an editor playbook's read produced is stored with it, up to 1 MiB. A playbook
+whose result is larger — a short text can expand to many times its size through
+anchors and aliases — is stored as **incomplete with its fields left out**, the same
+way a sync leaves a playbook out when its report is too large (`report_too_large`):
+the template's preview says its sources are unavailable, nothing in the template
+changes, and shortening the playbook and saving it again reads it afresh. A result
+stored by an earlier version that is larger than 2 MiB is shown the same way until
+the playbook is saved again.
+
 ## Inline markers
 
 A marker turns any play variable into a form field with one comment:
@@ -599,6 +608,7 @@ declaration with any other name is skipped (`invalid_name`).
 | Notes | 200 per file, 1 000 per playbook, 1 000 for the repository | the rest are counted in one `too_many_notes` |
 | Names set in the playbook | 10 000 recorded, 1 000 listed | `too_many_set_names` |
 | Everything one sync recorded | 8 MiB | playbooks are left out from the end (`report_too_large`) |
+| The result of one editor playbook | 1 MiB | the playbook is left out and marked incomplete (`report_too_large`) |
 | Fields of a job template | 100 | source fields are not added (`fields_left_out`) |
 
 A note's message is at most 512 bytes, and any value it quotes from a file at most
@@ -703,7 +713,7 @@ the YAML parser and can point at the line before the actual mistake.
 | `too_many_playbooks` | warning | More than 1 000 playbooks; the rest are left out and keep their previous read. | Narrow the repository's subfolder. |
 | `time_limit` | warning | Reading the sources took longer than 60 seconds; the playbooks not reached are left out and keep their previous read. | Narrow the subfolder, or simplify the largest playbooks. |
 | `read_cancelled` | warning | The read was cancelled; the playbooks not reached are left out. | Sync again. |
-| `report_too_large` | warning | What the sync read is larger than 8 MiB; playbooks are left out from the end. | Narrow the subfolder. |
+| `report_too_large` | warning | What the sync read is larger than 8 MiB; playbooks are left out from the end. The same code marks an editor playbook whose result is larger than 1 MiB; its fields are left out. | Narrow the subfolder, or simplify the editor playbook. |
 
 ### The template's preview
 

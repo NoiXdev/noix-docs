@@ -56,7 +56,7 @@ page when an instance administrator opens it, so you do not have to go through
 |---|---|
 | **Send password reset link** | E-mails the person a link to choose a new password. The link works once and expires after 60 minutes. The current password keeps working until the link is used. Only available when [outgoing mail](/pulsix/admin/configuration/mail/) is configured; otherwise the button is disabled and says why. |
 | **Set temporary password** | Generates a new password and shows it to you once. The person must replace it at the next sign-in. It expires after 24 hours, every session of the account ends, and every reset link sent before stops working. Until the person has replaced it, *Forgot password?* sends them no link; you can still send one yourself. |
-| **Reset second factor** | Removes the authenticator app, the recovery codes and every passkey of the account, ends every session, and makes every reset link sent before stop working. At the next sign-in the person enters the password and must then set up a new second factor. |
+| **Reset second factor** | Removes the authenticator app, the recovery codes and every passkey of the account, ends every session, and makes every reset link sent before stop working. Until the person has set up a new second factor, *Forgot password?* sends them no link; you can still send one yourself. At the next sign-in the person enters the password and must then set up a new second factor. |
 | **End all sessions** | Signs the account out everywhere. API tokens keep working; they are managed per organization under *Settings → Organization → API tokens*. |
 | **Deactivate account** | The person can no longer sign in. Every session ends and every API token of the account is revoked. The last active instance administrator cannot be deactivated. |
 | **Reactivate account** | The person can sign in again. Tokens that were revoked when the account was deactivated stay revoked. An account whose invitation is still open can be reactivated too; the invitation can then be accepted again. While the invitation is open, reactivation is the only action offered. |
@@ -88,18 +88,20 @@ given to an account whose owner never accepted the invitation.
 ### Getting someone back in
 
 - **They forgot the password and mail is configured:** they can use *Forgot
-  password?* on the sign-in page themselves, or you send them a reset link.
+  password?* on the sign-in page themselves, as long as the account has a second
+  factor (an authenticator app or a passkey). If it has none, the page sends nothing
+  and answers as for an unknown address, so you send them a reset link or set a
+  temporary password instead.
 - **They forgot the password and there is no mail:** set a temporary password and
   pass it on by a separate channel — not in the same message as the account name.
   The dialog shows the password only this once and offers to copy it.
 - **They lost their second factor and their recovery codes:** reset the second
-  factor. Until they set up a new one, anyone who knows the password — or who can
-  read the person's mail and so set a new password with *Forgot password?* — can
-  set one up for the account. If you are not certain both are safe, also set a
-  temporary password, so that only the person you hand it to can sign in. Neither
-  an older reset link nor *Forgot password?* gets around that: both actions make
-  earlier links stop working, and no new link is sent until the temporary password
-  has been replaced. The person signs in with the temporary password, sets up a new
+  factor. Until they set up a new one, anyone who knows the password can set one up
+  for the account; *Forgot password?* sends no link in the meantime, so reading the
+  person's mail is not enough. If you are not certain the password is safe, also set
+  a temporary password, so that only the person you hand it to can sign in. An older
+  reset link does not get around that either: both actions make earlier links stop
+  working, and no new link is sent until the temporary password has been replaced. The person signs in with the temporary password, sets up a new
   second factor, and then chooses their own password.
 
 None of these signs anyone in without a second factor: after a reset link or a

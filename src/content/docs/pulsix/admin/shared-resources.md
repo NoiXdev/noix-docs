@@ -69,7 +69,13 @@ other organization, and never changes the definition you manage.
 
 **A shared resource never stores a credential of its own, by design — not by
 a rule someone has to remember to follow.** A repository definition carries
-only its name, URL, branch and subfolder; nothing about *how* to reach it.
+only its name, URL, branch and subfolder; nothing about *how* to reach it. For the
+same reason the URL must not contain a username, password or token: a definition that
+does is refused on save, because every organization it reaches would read it. (A user
+name in an `ssh://` or `git@host:path` URL is fine.) A definition stored with one
+before this rule keeps working but shows its URL with the secret hidden; saving it
+with the hidden URL keeps the stored one, so replace the URL with a plain one and
+rotate the token.
 Each organization supplies its own credential, the same way it would for a
 repository it created itself, and that credential is never visible from any
 other organization — not in a repository's details, not on a run, not

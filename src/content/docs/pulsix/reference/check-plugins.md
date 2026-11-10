@@ -46,6 +46,19 @@ means systemd today — an agent on another platform answers "not supported on t
 platform" for every unit rather than guessing. Windows and macOS agents are a later
 release; see [Agents](/pulsix/user/agents/).
 
+### Limits on what an agent reports
+
+Pulsix bounds the text an agent reports, so one host cannot fill the database with it:
+
+- A **word** reading, such as `service.state`, is at most 512 bytes. An agent that
+  reports a longer one has the whole batch of results refused. The built-in plugins
+  report short fixed words and never get near it.
+- An **error text** — the reason a collection failed — is cut at 2048 bytes, on a
+  character boundary. The failure itself is still recorded.
+- An agent that sends results faster than a host can legitimately produce them is
+  slowed down: the manager accepts them later, nothing is dropped. A single message
+  of more than 1000 readings is refused.
+
 ## Planned
 
 None of the following exists yet. It is listed so you can see where checks are going,
