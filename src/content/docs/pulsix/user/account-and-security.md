@@ -89,6 +89,10 @@ wait, up to one hour. While it is locked even the right code is refused, and the
 sign-in page asks you to wait. The first correct code afterwards resets the count.
 Signing in with a passkey is not affected.
 
+If an administrator resets your second factor while you are setting one up, the setup
+fails with *login required*: the reset ended your session. Sign in again, and then set
+up the new second factor.
+
 ## Language
 
 The *Language* card on *Account → Security* sets the language of the interface for

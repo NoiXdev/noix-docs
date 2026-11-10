@@ -170,8 +170,21 @@ Security fixes:
   resets the account's second factor can no longer leave a second factor or a session
   behind.
 - The variables read of an editor playbook is stored up to 1 MiB; a larger result is
-  shown as incomplete with its fields left out. See
+  shown as incomplete with its fields left out, and the template's variables page says
+  to shorten the playbook and save it. See
   [Variable sources](/pulsix/reference/variable-sources/#editor-playbooks).
+- A number of 1e21 or more, or below 1e-6 (zero aside), integers of 22 digits or more
+  included, is no longer a form value in the variables a playbook declares: a marked
+  variable holding one is not a field, a role argument default is dropped, and each gets
+  a warning; as a choice or a text option's default it stays text. For repository
+  playbooks this applies once workers are upgraded; an editor playbook saved earlier
+  keeps its stored read until it is saved again. See
+  [Variable sources](/pulsix/reference/variable-sources/).
+- Setting up a second factor in a session that an administrator's reset has ended
+  fails with *login required*; sign in again first.
+- A host whose rule evaluation takes more than 30 seconds is skipped for 60 seconds
+  and logged, instead of holding up the other hosts. See
+  [Troubleshooting](/pulsix/reference/troubleshooting/).
 - Check labels are at most 512 bytes (a longer one is refused) and error texts are cut
   at 2048 bytes; an agent that floods the manager with results is slowed down. See
   [Check plugins](/pulsix/reference/check-plugins/#limits-on-what-an-agent-reports).

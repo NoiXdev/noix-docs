@@ -211,8 +211,10 @@ What an editor playbook's read produced is stored with it, up to 1 MiB. A playbo
 whose result is larger — a short text can expand to many times its size through
 anchors and aliases — is stored as **incomplete with its fields left out**, the same
 way a sync leaves a playbook out when its report is too large (`report_too_large`):
-the template's preview says its sources are unavailable, nothing in the template
-changes, and shortening the playbook and saving it again reads it afresh. A result
+the template's variables page says "This playbook's variables are too large to read
+(over 1 MiB); shorten it and save", nothing in the template changes, and shortening
+the playbook and saving it again reads it afresh. (If only some of its variables are
+too large, the page says some of them are.) A result
 stored by an earlier version that is larger than 2 MiB is shown the same way until
 the playbook is saved again.
 
@@ -313,11 +315,24 @@ Not a field (`marker_value_type`):
 - a value with any other tag (`!vault`, `!!binary`, a custom tag) — unless the marker
   says `secret`;
 - a number written with more than 64 characters;
+- a number of 1e21 or more, or below 1e-6 (zero itself is fine), such as `1e300`,
+  `1e-7` or an integer with 22 digits or more;
 - a value (a list's items added up) of more than 64 KiB of text;
 - an `enum` or `secret` marker on a list or mapping.
 
-An integer beyond the 64-bit range keeps the type int but loses its default
-(`default_invalid`), and so does `.nan` or `.inf` as a float.
+An integer beyond the 64-bit range (and below 1e21) keeps the type int but loses its
+default (`default_invalid`), and so does `.nan` or `.inf` as a float.
+
+**Very large and very small numbers.** A number of 1e21 or more, or below 1e-6 (zero
+aside), is not a value a form field keeps, whatever spelling it is written in, 22-digit
+integers included. As a marked variable's value it is no field and gets a warning
+(`marker_value_type`), alone or in a list; as a role argument spec's default it is
+dropped with a warning (`default_invalid`) and the field is kept. Where a number
+is read as text — a choice, or the default of a text option — it stays the text as
+written (`1e300`), and a non-text choice still adds `choices_converted`. For
+repository playbooks the rule applies once the workers are upgraded and the
+repository has synced again; an editor playbook saved earlier keeps its stored read
+until it is saved again.
 
 With `enum[…]`, the value is compared as text: `port: 80  # pulsix: enum[80, 443]`
 gives an enum with the default `80`. A value not among the options makes the variable
@@ -603,7 +618,7 @@ declaration with any other name is skipped (`invalid_name`).
 | Options of an enum | 100 | the field is skipped (`too_many_options`, or `marker_unreadable` for a marker) |
 | Name | 64 characters | skipped (`invalid_name`) |
 | Default | 64 KiB of text, a list's items added up | dropped (`default_invalid`), or no field for a marker (`marker_value_type`) |
-| Number | 64 characters | not read as a number; taken as text where the field holds text |
+| Number | 64 characters; a size of 1e21 or more, or below 1e-6 (zero aside) | not read as a number; taken as text where the field holds text, otherwise no field or a dropped default |
 | Label / description | 256 / 4 096 bytes | cut with "…" |
 | Notes | 200 per file, 1 000 per playbook, 1 000 for the repository | the rest are counted in one `too_many_notes` |
 | Names set in the playbook | 10 000 recorded, 1 000 listed | `too_many_set_names` |

@@ -10,6 +10,14 @@ sidebar:
 The wizard runs only while no user exists. If a user was created and you lost access,
 use the recovery codes, or ask another owner to invite you again.
 
+## A host's rules and alerts are not evaluated
+
+Pulsix gives the evaluation of one host 30 seconds. A host that needs longer — a very
+large one, with many checks and rules — is skipped, put back for 60 seconds, and the
+manager logs an error naming it; it then fails again each time, so its alerts are not
+evaluated and its states do not change. Other hosts are not held up by it. Reduce what
+the host evaluates: fewer checks or items on it, or fewer rules on its checks.
+
 ## Agent shows "last seen … ago"
 
 1. Check the service on the host: `systemctl status pulsix-agent` (or the Windows /
