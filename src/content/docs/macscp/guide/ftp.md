@@ -23,7 +23,11 @@ Pick **FTP** as the protocol in the session editor — see [First connection](/m
 | **Port** | 21 for **None** and **Explicit FTPS**, 990 for **Implicit FTPS**. Leave the port the form fills in unless your server says otherwise. |
 | **Security** | One of three modes — see [below](#the-three-security-modes). A new session starts on **Explicit FTPS (recommended)**. |
 | **Initial folder** | The folder the tab opens in. Leave it empty to open in the folder the server puts you in after login. |
-| **Username** and **Password** | The login. For a public server that allows anonymous access, enter `anonymous` as the user name, or whatever name that server documents, and the password it asks for. An empty user name is not an anonymous login, and servers commonly refuse it. The password is kept in the macOS Keychain, like every other password macSCP stores — see [Security](/macscp/reference/security/). |
+| **Username** and **Password** | The login. For a public server that allows anonymous access, enter `anonymous` as the user name, or whatever name that server documents, and the password it asks for. In v1.7.0 an empty user name is not an anonymous login, and servers commonly refuse it; from the next release it is, see the note below. The password is kept in the macOS Keychain, like every other password macSCP stores — see [Security](/macscp/reference/security/). |
+
+:::note[Coming in the next release]
+Leave **Username** empty and macSCP logs in as `anonymous`. With no password stored for an anonymous login, it sends `anonymous@`, the placeholder public servers customarily accept. A password you do store is sent as it is. A user name made only of spaces is not treated as empty.
+:::
 
 ### The three security modes
 
@@ -36,6 +40,10 @@ Pick **FTP** as the protocol in the session editor — see [First connection](/m
 With either FTPS mode, file transfers are protected as well as the commands. macSCP does not carry on in the clear when a server refuses to protect the connection: it stops and says so, and you can choose a different security setting.
 
 **Plain FTP asks first.** Connecting with **None** shows the question **Send credentials unencrypted?**, the same one a WebDAV address starting with `http://` shows, because the password travels in the clear. Choose **Cancel** and nothing is sent. The two FTPS modes never ask.
+
+:::note[Coming in the next release]
+In v1.7.0 the explanation under that question speaks of `http://` and `https://` even for plain FTP. From the next release it says that the connection uses plain FTP and suggests FTPS where the server offers it.
+:::
 
 ### Trusting the server's certificate
 
