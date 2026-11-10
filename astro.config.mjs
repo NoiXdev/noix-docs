@@ -101,6 +101,15 @@ const topics = [
     ],
   },
   {
+    label: 'Infra Collection',
+    link: '/infra-collection/getting-started/introduction/',
+    items: [
+      { label: 'getting-started', items: [{ autogenerate: { directory: 'infra-collection/getting-started' } }] },
+      { label: 'guide', items: [{ autogenerate: { directory: 'infra-collection/guide' } }] },
+      { label: 'reference', items: [{ autogenerate: { directory: 'infra-collection/reference' } }] },
+    ],
+  },
+  {
     label: 'Error Pages',
     link: '/error-pages/admin/introduction/',
     items: [
@@ -156,7 +165,7 @@ export default defineConfig({
     starlight({
       title: 'NoiX Docs',
       description:
-        'Centralized documentation for NoiX products — Inventorix, Marketix, macSCP, S3Manager, NFC Keyboard Emulator, dotfix, Printy, ddev-sync, and Error Pages.',
+        'Centralized documentation for NoiX products — Inventorix, Marketix, macSCP, S3Manager, NFC Keyboard Emulator, dotfix, Printy, ddev-sync, Error Pages, and the Infra Collection for Ansible.',
       customCss: ['./src/styles/noix.css'],
       // Marketix analytics. The stub queues calls made before mx.js loads
       // (e.g. the 404 event pushed in starlightRouteData.ts).

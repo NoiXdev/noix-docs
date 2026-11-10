@@ -1,6 +1,6 @@
 ---
 title: NoiX Documentation
-description: Centralized documentation for NoiX products — Inventorix, Marketix, macSCP, S3Manager, NFC Keyboard Emulator, dotfix, Printy, ddev-sync, and Error Pages.
+description: Centralized documentation for NoiX products — Inventorix, Marketix, macSCP, S3Manager, NFC Keyboard Emulator, dotfix, Printy, ddev-sync, Error Pages, and the Infra Collection for Ansible.
 template: splash
 hero:
   tagline: Documentation for every NoiX product, in one place.
@@ -39,6 +39,10 @@ hero:
       variant: minimal
     - text: Error Pages
       link: /error-pages/admin/introduction/
+      icon: right-arrow
+      variant: minimal
+    - text: Infra Collection
+      link: /infra-collection/getting-started/introduction/
       icon: right-arrow
       variant: minimal
 ---
@@ -120,5 +124,14 @@ import { Card, CardGrid } from '@astrojs/starlight/components';
 
     [Administration](/error-pages/admin/introduction/) ·
     [Reference](/error-pages/reference/environment/)
+  </Card>
+  <Card title="Infra Collection" icon="seti:ansible">
+    Reusable, tested Ansible roles for Docker-based Ubuntu servers — baseline
+    and SSH hardening, Docker, Tailscale, Traefik, Portainer, fail2ban and
+    CrowdSec with a shared lockout guard.
+
+    [Getting Started](/infra-collection/getting-started/introduction/) ·
+    [Role Guide](/infra-collection/guide/base/) ·
+    [Reference](/infra-collection/reference/variables/)
   </Card>
 </CardGrid>

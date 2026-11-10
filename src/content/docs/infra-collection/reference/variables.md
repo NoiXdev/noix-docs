@@ -1,0 +1,205 @@
+---
+title: Variables
+description: Every variable of every role in the noixdev.infra collection - type, default and meaning, taken from the roles' argument specs and defaults.
+sidebar:
+  order: 1
+---
+
+Every role is configured only through variables. This page lists them per role. The data comes from each role's `meta/argument_specs.yml` (type and description) and `defaults/main.yml` (default); Ansible validates the values against the specs before a role runs.
+
+Roles are listed in the order of the [role guides](/infra-collection/guide/base/). A role's own page explains how the variables work together; this page is the lookup table.
+
+The `list of dict` variables take entries with the keys described in the role guide.
+
+## base
+
+Baseline for Debian and Ubuntu servers. See the [base guide](/infra-collection/guide/base/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `base_packages` | list of str | `["ca-certificates", "curl", "gnupg", "htop", "jq", "rsync", "unattended-upgrades"]` | Packages installed on every host. |
+| `base_timezone` | str | `"Etc/UTC"` | System time zone. |
+| `base_swap_size_mb` | int | `0` | Size of the swap file in MiB; 0 leaves swap alone. |
+| `base_swap_file` | path | `"/swapfile"` | Path of the swap file. |
+| `base_swappiness` | int | `10` | vm.swappiness while a swap file is managed. |
+| `base_journald_max_use` | str | `"500M"` | journald SystemMaxUse. |
+| `base_unattended_upgrades` | bool | `true` | Enable unattended security upgrades. |
+| `base_unattended_reboot` | bool | `false` | Let unattended-upgrades reboot when an upgrade needs it. |
+| `base_unattended_reboot_time` | str | `"04:00"` | Time of day for such a reboot. |
+| `base_sshd_hardening` | bool | `true` | Harden sshd with a drop-in: key-only login, no forwarding of agents, X11 or tunnels, VERBOSE logging (key fingerprints, used by fail2ban and CrowdSec), connection limits and modern algorithms only. The base_sshd_* options below tune it; none of them applies while this is off. |
+| `base_sshd_listen_addresses` | list of str | `[]` | Addresses sshd binds to. Empty keeps the distribution default. When set, socket activation is turned off and net.ipv4.ip_nonlocal_bind is enabled, so sshd starts even before an address is up. |
+| `base_sshd_port` | int | `22` | sshd port. |
+| `base_sshd_permit_root_login` | str | `"prohibit-password"` | PermitRootLogin. The default lets root log in with a key only; set "no" once every play connects as an unprivileged user. One of: `yes`, `prohibit-password`, `forced-commands-only`, `no`. |
+| `base_sshd_allow_users` | list of str | `[]` | AllowUsers patterns (user or user@host). Empty writes no AllowUsers line. Include the user Ansible connects as, or the next run is locked out. |
+| `base_sshd_max_auth_tries` | int | `3` | MaxAuthTries; keep it above the number of keys a client offers. |
+| `base_sshd_login_grace_time` | int | `30` | LoginGraceTime in seconds. |
+| `base_sshd_max_sessions` | int | `10` | MaxSessions per connection; Ansible's multiplexing needs several. |
+| `base_sshd_max_startups` | str | `"10:30:60"` | MaxStartups (start:rate:full) for unauthenticated connections. |
+| `base_sshd_client_alive_interval` | int | `300` | ClientAliveInterval in seconds. |
+| `base_sshd_client_alive_count_max` | int | `2` | ClientAliveCountMax; an idle, unresponsive session is closed after interval times count seconds. |
+| `base_sshd_allow_tcp_forwarding` | str | `"no"` | AllowTcpForwarding; "local" is enough for ssh -L tunnels to private services. One of: `yes`, `no`, `all`, `local`, `remote`. |
+| `base_sshd_kex_algorithms` | list of str | `["sntrup761x25519-sha512@openssh.com", "curve25519-sha256", "curve25519-sha256@libssh.org"]` | KexAlgorithms. The default works on OpenSSH 9.6 (Ubuntu 24.04) and later; add mlkem768x25519-sha256 first where every host runs OpenSSH 9.9 or later. |
+| `base_sshd_ciphers` | list of str | `["chacha20-poly1305@openssh.com", "aes256-gcm@openssh.com", "aes128-gcm@openssh.com"]` | Ciphers. |
+| `base_sshd_macs` | list of str | `["hmac-sha2-512-etm@openssh.com", "hmac-sha2-256-etm@openssh.com"]` | MACs (only used by non-AEAD ciphers). |
+| `base_nonlocal_bind` | bool | `false` | Enable net.ipv4.ip_nonlocal_bind, so services (sshd, published container ports) can bind an address before it is up at boot. Always on when base_sshd_listen_addresses is set. |
+| `base_static_routes` | list of dict | `[]` | Routes (to, via) set by a oneshot unit after the network is up, on the interface the gateway is reached through. For example a home LAN behind a private network gateway on a host that also has a public interface. |
+
+## docker
+
+Docker CE with the compose plugin. See the [docker guide](/infra-collection/guide/docker/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `docker_packages` | list of str | `["docker-ce", "docker-ce-cli", "containerd.io", "docker-buildx-plugin", "docker-compose-plugin"]` | Packages installed from the Docker apt repository. |
+| `docker_mtu` | int | `1500` | MTU of the default bridge (1450 on Hetzner private networks). Compose networks need their own driver option; the stacks of this collection set it from the same value. |
+| `docker_log_driver` | str | `"local"` | Default log driver. |
+| `docker_log_opts` | dict | `{"max-size": "20m", "max-file": "5"}` | Options of the default log driver. |
+| `docker_address_pools` | list of dict | `[]` | default-address-pools entries (base, size); empty keeps Docker's default. |
+| `docker_live_restore` | bool | `true` | Keep containers running while the daemon restarts. |
+| `docker_daemon_extra` | dict | `{}` | Further daemon.json keys, merged last. |
+| `docker_users` | list of str | `[]` | Users added to the docker group. |
+
+## tailscale
+
+Tailscale node, optionally a subnet router. See the [tailscale guide](/infra-collection/guide/tailscale/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `tailscale_auth_key` | str | `""` | Auth key used only when the node is not logged in yet. Keep it in a vault. It is handed to tailscale through a temporary file, never on the command line. |
+| `tailscale_hostname` | str | `"{{ inventory_hostname_short }}"` | Node name in the tailnet. |
+| `tailscale_advertise_routes` | list of str | `[]` | Subnets this node routes into the tailnet; enables IP forwarding. |
+| `tailscale_accept_routes` | bool | `false` | Use subnet routes advertised by other nodes. |
+| `tailscale_accept_dns` | bool | `false` | Let Tailscale manage DNS on this host. |
+| `tailscale_advertise_tags` | list of str | `[]` | ACL tags (tag:name) the node advertises when it joins; changing them later needs a re-join. |
+| `tailscale_ssh` | bool | `false` | Enable Tailscale SSH. |
+
+## traefik
+
+Standalone Traefik with DNS-01 certificates. See the [traefik guide](/infra-collection/guide/traefik/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `traefik_image` | str | `"traefik:v3.7.17"` | Traefik image. |
+| `traefik_socket_proxy_image` | str | `"tecnativa/docker-socket-proxy:v0.5.0"` | Docker socket proxy image; Traefik never sees the socket itself. |
+| `traefik_dir` | path | `"/opt/traefik"` | Directory of the compose project and its state. |
+| `traefik_project` | str | `"traefik"` | Compose project name. |
+| `traefik_log_level` | str | `"INFO"` | Traefik log level. One of: `DEBUG`, `INFO`, `WARN`, `ERROR`. |
+| `traefik_access_log` | bool | `false` | Write an access log to stdout. |
+| `traefik_mtu` | int | `1500` | MTU of the compose networks (1450 on Hetzner private networks). |
+| `traefik_network` | str | `"proxy"` | Name of the shared network. |
+| `traefik_network_subnet` | str | `"172.31.255.0/24"` | Subnet of the shared network. |
+| `traefik_network_range` | str | `"172.31.255.0/25"` | Part of the subnet Docker assigns from; must not contain traefik_address. |
+| `traefik_address` | str | `"172.31.255.254"` | Fixed address of Traefik on the shared network. |
+| `traefik_entrypoints` | list of dict | `[{"name": "web", "port": 80, "redirect_to": "websecure"}, {"name": "websecure", "port": 443, "tls": true, "as_default": true}]` | Entrypoints; see defaults/main.yml for the keys. |
+| `traefik_acme_email` | str | `""` | ACME account e-mail; required when an entrypoint terminates TLS. |
+| `traefik_acme_ca_server` | str | `"https://acme-v02.api.letsencrypt.org/directory"` | ACME directory (use the staging directory for tests). |
+| `traefik_dns_provider` | str | `"hetzner"` | lego DNS provider for the DNS-01 challenge. |
+| `traefik_dns_env` | dict | `{}` | Environment for the DNS provider (API tokens); written to a 0600 file. |
+| `traefik_dns_resolvers` | list of str | `["1.1.1.1:53", "9.9.9.9:53"]` | Resolvers used to check DNS propagation. |
+| `traefik_cert_domains` | list of dict | `[]` | Certificates requested on TLS entrypoints (main, sans). |
+| `traefik_dynamic_files` | dict | `{}` | File-provider files, name to YAML content. |
+
+## portainer
+
+Portainer server or agent. See the [portainer guide](/infra-collection/guide/portainer/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `portainer_mode` | str | `"server"` | Run the Portainer server or an agent a server connects to. One of: `server`, `agent`. |
+| `portainer_version` | str | `"2.45.3"` | Version of both images; server and agents must match. |
+| `portainer_dir` | path | `"/opt/portainer"` | Directory of the compose project. |
+| `portainer_project` | str | `"portainer"` | Compose project name. |
+| `portainer_mtu` | int | `1500` | MTU of the compose network. |
+| `portainer_agent_secret` | str | `""` | Shared secret of server and agents (AGENT_SECRET). Keep it in a vault. |
+| `portainer_host` | str | `""` | Server only. Host name Traefik routes to the UI; empty adds no route. |
+| `portainer_traefik_network` | str | `"proxy"` | Server only. External network Traefik routes on. |
+| `portainer_traefik_entrypoint` | str | `""` | Server only. Traefik entrypoint for the route; empty uses Traefik's default. |
+| `portainer_bind` | list of str | `[]` | Server only. Addresses the UI port 9443 is published on. |
+| `portainer_agent_bind` | list of str | `[]` | Agent only. Addresses the agent port 9001 is published on. |
+
+## pulsix_manager
+
+Pulsix manager with its database and local workers. See the [pulsix_manager guide](/infra-collection/guide/pulsix-manager/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `pulsix_manager_version` | str | `"0.1.0-rc.1"` | Image tag of the manager and worker images (no leading v). |
+| `pulsix_manager_image` | str | `"noixdev/pulsix-manager"` | Manager image without tag. |
+| `pulsix_manager_worker_image` | str | `"noixdev/pulsix-worker"` | Worker image without tag. |
+| `pulsix_manager_db_image` | str | `"timescale/timescaledb:2.30.0-pg18"` | TimescaleDB image; keep it on the version the Pulsix release names. |
+| `pulsix_manager_dir` | path | `"/opt/pulsix"` | Directory of the compose project. |
+| `pulsix_manager_project` | str | `"pulsix"` | Compose project name. |
+| `pulsix_manager_mtu` | int | `1500` | MTU of the compose network. |
+| `pulsix_manager_db_password` | str | `""` | **Required.** Database password (openssl rand -hex 32). Keep it in a vault. |
+| `pulsix_manager_master_key` | str | `""` | **Required.** Master key (openssl rand -hex 32). Encrypts secrets and backups. Keep it in a vault and outside the backups. |
+| `pulsix_manager_public_url` | str | `""` | **Required.** URL users reach the web interface at. |
+| `pulsix_manager_status_domain` | str | `""` | Domain of public status pages. |
+| `pulsix_manager_grpc_server_name` | str | `"pulsix-manager"` | Name in the worker endpoint's certificate; every worker must use the same value. |
+| `pulsix_manager_grpc_bind` | list of str | `[]` | Host addresses the worker endpoint 8444 is published on, for remote workers. |
+| `pulsix_manager_http_bind` | list of str | `[]` | Host addresses the web interface 8080 is published on. |
+| `pulsix_manager_host` | str | `""` | Host name Traefik routes to the web interface. |
+| `pulsix_manager_traefik_network` | str | `"proxy"` | External network Traefik routes on. |
+| `pulsix_manager_traefik_entrypoint` | str | `""` | Traefik entrypoint for the route; empty uses Traefik's default. |
+| `pulsix_manager_trusted_proxies` | str | `""` | PULSIX_TRUSTED_PROXIES (CIDRs or addresses, comma separated). |
+| `pulsix_manager_workers` | list of dict | `[{"name": "worker-1", "zone": "default"}]` | Local workers; see defaults/main.yml for the keys. |
+| `pulsix_manager_extra_env` | dict | `{}` | Further manager environment variables. |
+| `pulsix_manager_print_setup_token` | bool | `true` | Print the setup token while the setup wizard is not completed. |
+
+## pulsix_worker
+
+Remote Pulsix workers enrolled with one-time tokens. See the [pulsix_worker guide](/infra-collection/guide/pulsix-worker/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `pulsix_worker_version` | str | `"0.1.0-rc.1"` | Worker image tag (no leading v); keep it on the manager's version. |
+| `pulsix_worker_image` | str | `"noixdev/pulsix-worker"` | Worker image without tag. |
+| `pulsix_worker_dir` | path | `"/opt/pulsix-worker"` | Directory of the compose project; each worker keeps its identity and data in a 0700 subdirectory. |
+| `pulsix_worker_project` | str | `"pulsix-worker"` | Compose project name. |
+| `pulsix_worker_mtu` | int | `1500` | MTU of the compose network. |
+| `pulsix_worker_manager_addr` | str | `""` | **Required.** The manager's worker endpoint, host:8444. |
+| `pulsix_worker_server_name` | str | `"pulsix-manager"` | The manager's PULSIX_GRPC_SERVER_NAME. |
+| `pulsix_worker_instances` | list of dict | `[]` | Workers on this host; see defaults/main.yml for the keys. |
+| `pulsix_worker_enroll_tokens` | dict | `{}` | One-time tokens by worker name, for workers without identity. Pass at run time. |
+| `pulsix_worker_enroll_timeout` | int | `120` | Seconds to wait for a new worker's identity after the start. |
+
+## fail2ban
+
+fail2ban with nftables bans for sshd and repeat offenders. See the [fail2ban guide](/infra-collection/guide/fail2ban/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `security_allowlist` | list of str | `[]` | Put your management networks here (VPN, private network) so a typo can't lock you out. IP addresses or CIDRs that are never banned. Shared with the crowdsec role; set it once for all hosts. |
+| `fail2ban_ignoreip` | list of str | `["127.0.0.1/8", "::1"]` | Further addresses or CIDRs that are never banned (loopback by default). |
+| `fail2ban_packages` | list of str | `["fail2ban", "nftables"]` | Packages installed; nftables provides the ban actions. |
+| `fail2ban_bantime` | str | `"1h"` | Default ban duration (fail2ban time abbreviation, e.g. 1h). |
+| `fail2ban_findtime` | str | `"10m"` | Window in which fail2ban_maxretry failures lead to a ban. |
+| `fail2ban_maxretry` | int | `5` | Failures within fail2ban_findtime before a ban. |
+| `fail2ban_banaction` | str | `"nftables-multiport"` | Ban action of port-based jails. |
+| `fail2ban_banaction_allports` | str | `"nftables-allports"` | Ban action of jails that block every port (recidive). |
+| `fail2ban_sshd` | bool | `true` | Enable the sshd jail. |
+| `fail2ban_sshd_port` | str | `"{{ base_sshd_port \| default(22) }}"` | Port(s) the sshd jail bans; base_sshd_port when that is defined, else 22. |
+| `fail2ban_recidive` | bool | `true` | Enable the recidive jail, which bans repeat offenders on every port. |
+| `fail2ban_recidive_bantime` | str | `"1w"` | Ban duration of the recidive jail. |
+| `fail2ban_recidive_findtime` | str | `"1d"` | Window in which the recidive jail counts earlier bans. |
+| `fail2ban_extra_jails` | list of dict | `[]` | Further jails, each a dict with name and the jail options (enabled, port, filter, logpath, backend, ...). Booleans are written as true/false. |
+
+## crowdsec
+
+CrowdSec agent with the firewall bouncer. See the [crowdsec guide](/infra-collection/guide/crowdsec/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `security_allowlist` | list of str | `[]` | Put your management networks here (VPN, private network) so a typo can't lock you out. IP addresses or CIDRs that are never banned (a CrowdSec whitelist parser). Shared with the fail2ban role; set it once for all hosts. |
+| `crowdsec_allowlist` | list of str | `[]` | Further addresses or CIDRs that are never banned by this host's CrowdSec. |
+| `crowdsec_apt_url` | str | `"https://packagecloud.io/crowdsec/crowdsec/any"` | URL of the CrowdSec apt repository. |
+| `crowdsec_apt_suite` | str | `"any"` | Suite of the repository. "any" carries the same packages for every Debian and Ubuntu release, including ones the per-release suites do not have yet. |
+| `crowdsec_apt_key_url` | str | `"https://packagecloud.io/crowdsec/crowdsec/gpgkey"` | URL of the repository signing key. |
+| `crowdsec_apt_key_fingerprint` | str | `"6A89E3C2303A901A889971D3376ED5326E93CD0C"` | Fingerprint the downloaded key must carry; the run stops, and the key file is removed, if it does not. |
+| `crowdsec_collections` | list of str | `["crowdsecurity/linux", "crowdsecurity/sshd"]` | Hub collections that must be installed. Collections installed otherwise are left alone. |
+| `crowdsec_acquisitions` | list of dict | `[{"name": "sshd", "source": "journalctl", "journalctl_filter": ["_SYSTEMD_UNIT=ssh.service"], "labels": {"type": "syslog"}}]` | Log sources, one file each in /etc/crowdsec/acquis.d (noixdev-&lt;name&gt;.yaml): name plus the acquisition keys (source, filenames or journalctl_filter, labels). Files of entries removed from the list are deleted. Keep at least one source; CrowdSec does not start without. |
+| `crowdsec_remove_setup_acquisitions` | bool | `true` | Delete the acquis.d/setup.*.yaml files the package generates on first install, so crowdsec_acquisitions is the only source and no log is read twice. |
+| `crowdsec_lapi_port` | int | `8080` | Port of the Local API on 127.0.0.1 (8080 by default; change it when the host publishes 8080 itself). |
+| `crowdsec_bouncer_name` | str | `"firewall-bouncer"` | Name the firewall bouncer is registered under in the Local API. |
+| `crowdsec_bouncer_docker_user` | bool | `null` (unset) | Also block in the DOCKER-USER chain, which covers ports published by Docker, and start the bouncer after docker.service. Unset (null): only when /usr/bin/docker exists when the role runs, so run the docker role first. |
+| `crowdsec_console_enroll_key` | str | `""` | Enrollment key from app.crowdsec.net. Empty skips enrollment. When set, the instance is enrolled unless it already is; accept it in the console afterwards. |
+| `crowdsec_console_name` | str | `"{{ inventory_hostname_short }}"` | Name of the instance in the console. |
