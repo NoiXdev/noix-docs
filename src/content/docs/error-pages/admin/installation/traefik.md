@@ -76,9 +76,23 @@ providers:
     allowEmptyServices: true
 ```
 
-The router then stays in place and answers 503 because it has no healthy server. The
-`errors` middleware catches that 503 and shows the 503 page, or the maintenance page
-while [maintenance mode](/error-pages/admin/configuration/#maintenance-mode) is on.
+The router then stays in place. With Traefik v3 it answers **500** when it has no
+healthy server (observed on 3.7), not 503. The default `502-504` range of the `errors`
+middleware does not include 500, so the visitor gets Traefik's plain response instead of
+the error page.
+
+To show the page, add 500 to the status list:
+
+```yaml
+- traefik.http.middlewares.ep-errors.errors.status=500,502-504
+```
+
+The `errors` middleware then shows the 500 page, or the maintenance page while
+[maintenance mode](/error-pages/admin/configuration/#maintenance-mode) is on. The
+trade-off: the middleware cannot tell Traefik's own 500 from one your application sent,
+so **every** 500 from every backend behind it is replaced by the error page, and the
+application's own error body is lost. Add 500 only if you accept that. Without it, the
+router still keeps the request away from the misleading 404 catch-all.
 
 A **stopped** container is a different case: the Docker provider no longer sees it at
 all, so its router is gone regardless of this setting and the catch-all page answers.
