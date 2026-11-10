@@ -90,13 +90,26 @@ Standalone Traefik with DNS-01 certificates. See the [traefik guide](/infra-coll
 | `traefik_network_subnet` | str | `"172.31.255.0/24"` | Subnet of the shared network. |
 | `traefik_network_range` | str | `"172.31.255.0/25"` | Part of the subnet Docker assigns from; must not contain traefik_address. |
 | `traefik_address` | str | `"172.31.255.254"` | Fixed address of Traefik on the shared network. |
-| `traefik_entrypoints` | list of dict | `[{"name": "web", "port": 80, "redirect_to": "websecure"}, {"name": "websecure", "port": 443, "tls": true, "as_default": true}]` | Entrypoints; see defaults/main.yml for the keys. |
+| `traefik_entrypoints` | list of dict | `[{"name": "web", "port": 80, "redirect_to": "websecure"}, {"name": "websecure", "port": 443, "tls": true, "as_default": true}]` | Entrypoints; see defaults/main.yml for the keys. Keys are name, port, host_port, bind, protocol, tls, as_default, redirect_to and middlewares. host_port publishes the container port on another host port, so two entrypoints can share a host port on different bind addresses. A redirect to such an entrypoint goes to its host_port. middlewares lists middlewares (for example name@file) that every router on the entrypoint gets; an entrypoint with redirect_to cannot have them. |
 | `traefik_acme_email` | str | `""` | ACME account e-mail; required when an entrypoint terminates TLS. |
 | `traefik_acme_ca_server` | str | `"https://acme-v02.api.letsencrypt.org/directory"` | ACME directory (use the staging directory for tests). |
 | `traefik_dns_provider` | str | `"hetzner"` | lego DNS provider for the DNS-01 challenge. |
 | `traefik_dns_env` | dict | `{}` | Environment for the DNS provider (API tokens); written to a 0600 file. |
 | `traefik_dns_resolvers` | list of str | `["1.1.1.1:53", "9.9.9.9:53"]` | Resolvers used to check DNS propagation. |
 | `traefik_cert_domains` | list of dict | `[]` | Certificates requested on TLS entrypoints (main, sans). |
+| `traefik_docker_allow_empty_services` | bool | `false` | Docker provider allowEmptyServices: keep the routers of containers without a healthy server, so they answer an error instead of disappearing (Traefik 3.7 answers 500, not 503; see the guide). |
+| `traefik_error_pages_enabled` | bool | `false` | Route errors to an error pages service. The role writes dynamic/error-pages.yml with the middlewares error-pages-errors and error-pages-compress, a router error-pages-&lt;name&gt; per route and the service error-pages; disabling removes it. The role also runs the error pages container unless traefik_error_pages_container is false. |
+| `traefik_error_pages_container` | bool | `true` | Run the error pages container (service error-pages) in the Traefik compose project, read-only, as 65532, with the image's healthcheck and a volume on /data for maintenance mode. Set to false to run the service elsewhere; then point traefik_error_pages_url at it. |
+| `traefik_error_pages_image` | str | `"noixdev/error-pages:1"` | Error pages image (noixdev/error-pages or compatible). |
+| `traefik_error_pages_env` | dict | `{"THEME": "glass", "LANGUAGES": "en,de", "DEFAULT_LANGUAGE": "en", "SHOW_DETAILS": "false"}` | Environment of the error pages container; replaces the defaults as a whole. |
+| `traefik_error_pages_cpus` | str | `"0.25"` | CPU limit of the error pages container. |
+| `traefik_error_pages_memory` | str | `"64M"` | Memory limit of the error pages container, for example 64M. |
+| `traefik_error_pages_url` | str | `"http://error-pages:8080"` | URL of the error pages service, which serves /&lt;code&gt;.html; the default is the bundled container. |
+| `traefik_error_pages_status` | list of str | `["502-504"]` | Backend statuses (codes or ranges like 502-504) replaced by the matching page. |
+| `traefik_error_pages_entrypoints` | list of str | `[]` | Entrypoints whose routers all get error-pages-compress (if enabled) and error-pages-errors, before the entrypoint's own middlewares. Must exist in traefik_entrypoints and must not redirect. |
+| `traefik_error_pages_compress` | bool | `true` | Compress responses on those entrypoints, limited to traefik_error_pages_compress_types. |
+| `traefik_error_pages_compress_types` | list of str | `["text/html", "text/plain", "application/json"]` | Content types the compress middleware compresses. |
+| `traefik_error_pages_routes` | list of dict | `[]` | Routers that always answer with one page, for unknown hosts or names that must not be served on an entrypoint. Keys are name ([a-z0-9-]+, unique), entrypoints (required), rule (default HostRegexp(`.+`)), priority (default 1; higher wins) and page (a status code or internal, default 404). The page is requested as /&lt;page&gt;.html. |
 | `traefik_dynamic_files` | dict | `{}` | File-provider files, name to YAML content. |
 
 ## portainer

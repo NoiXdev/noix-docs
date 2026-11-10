@@ -24,12 +24,14 @@ Certificates come from ACME with the DNS-01 challenge, which allows wildcard cer
 | Key | Meaning |
 |---|---|
 | `name` | Entrypoint name. |
-| `port` | Container and host port. |
+| `port` | Container port, and host port unless `host_port` is set. |
+| `host_port` | Port published on the host (default: `port`). Lets two entrypoints share a host port on different `bind` addresses. A redirect to such an entrypoint goes to its `host_port`. |
 | `bind` | Host addresses to publish on. Empty publishes on all. |
 | `protocol` | `tcp` (default) or `udp`. |
 | `tls` | Terminate TLS with the certificate resolver. |
 | `as_default` | Routers without an explicit entrypoint use this one. |
 | `redirect_to` | Redirect HTTP on this entrypoint to another entrypoint. |
+| `middlewares` | Middlewares every router on this entrypoint gets, for example `[name@file]`. Not allowed together with `redirect_to`. |
 
 The default is `web` on port 80, redirecting to `websecure` on port 443, which terminates TLS and is the default.
 
@@ -45,6 +47,8 @@ The default is `web` on port 80, redirecting to `websecure` on port 443, which t
 | `traefik_cert_domains` | `[]` | Certificates to request: `main` and `sans`. |
 | `traefik_network` | `proxy` | Shared network name that other roles join. |
 | `traefik_access_log` | `false` | Write an access log to stdout. |
+| `traefik_docker_allow_empty_services` | `false` | Keep the routers of containers without a healthy server instead of letting them disappear. See [Error pages](#error-pages). |
+| `traefik_error_pages_enabled` | `false` | Route errors to an error pages service. See [Error pages](#error-pages). |
 | `traefik_dynamic_files` | `{}` | File-provider files, name to YAML content. |
 
 All variables: [traefik in the reference](/infra-collection/reference/variables/#traefik).
@@ -76,6 +80,99 @@ All variables: [traefik in the reference](/infra-collection/reference/variables/
 
 Another container uses Traefik by joining the `proxy` network and setting labels such as `traefik.enable=true` and a router rule. The [portainer](/infra-collection/guide/portainer/) and [pulsix_manager](/infra-collection/guide/pulsix-manager/) roles do this for you when you set their `*_host` variable.
 
+## Error pages
+
+With `traefik_error_pages_enabled: true` the role routes errors to an error pages service that serves `/<code>.html`. By default it also runs that service: the [error-pages](/error-pages/) container (`traefik_error_pages_image`, default `noixdev/error-pages:1`) as the compose service `error-pages` in the Traefik project, with the alias `error-pages` on the shared network. It runs read-only as user 65532, without capabilities, with the image's healthcheck, CPU and memory limits (`traefik_error_pages_cpus`, `traefik_error_pages_memory`) and a volume on `/data` for maintenance mode.
+
+The container's environment is `traefik_error_pages_env`. It replaces the defaults as a whole (theme `glass`, languages `en,de`), so list every variable you want. See the [error-pages configuration](/error-pages/admin/configuration/) for the options.
+
+To run the service somewhere else, set `traefik_error_pages_container: false` and point `traefik_error_pages_url` at it. The default URL is the bundled container, `http://error-pages:8080`.
+
+### What gets routed
+
+The role writes `dynamic/error-pages.yml` for the file provider with:
+
+- the middleware `error-pages-errors`, an `errors` middleware that asks the service for `/{status}.html` for every status in `traefik_error_pages_status` (default `["502-504"]`);
+- the middleware `error-pages-compress`, limited to `traefik_error_pages_compress_types`, unless `traefik_error_pages_compress` is `false`. Each page is 100-200 KB, so keep it on;
+- a router `error-pages-<name>` for each entry of `traefik_error_pages_routes`, answering with one fixed page through a `replacePath` middleware, so a visitor cannot pick another page by path;
+- the service `error-pages`.
+
+Every router on the entrypoints listed in `traefik_error_pages_entrypoints` gets `error-pages-compress` and `error-pages-errors`, before the entrypoint's own `middlewares`. Those entrypoints must exist and must not redirect.
+
+Each route has these keys:
+
+| Key | Meaning |
+|---|---|
+| `name` | Required. `[a-z0-9-]+`, unique. |
+| `entrypoints` | Required. Entrypoints the router listens on. |
+| `rule` | Router rule. Default `HostRegexp(`.+`)`. |
+| `priority` | Higher wins. Default `1`. |
+| `page` | A status code or `internal`. Default `404`. The page is requested as `/<page>.html`. |
+
+A catch-all route with the lowest priority answers unknown hosts with the 404 page. A route with `page: internal` and a higher priority is a guard: it answers a name that must not be served on an entrypoint with the "internal only" page.
+
+### Example
+
+```yaml
+- hosts: edge
+  become: true
+  roles:
+    - noixdev.infra.docker
+    - role: noixdev.infra.traefik
+      vars:
+        traefik_acme_email: ops@example.com
+        traefik_dns_env:
+          HETZNER_API_TOKEN: "{{ vault_dns_token }}"
+        traefik_cert_domains:
+          - main: example.com
+            sans: ["*.example.com"]
+        traefik_entrypoints:
+          - name: web
+            port: 80
+            redirect_to: websecure
+          - name: websecure
+            port: 443
+            bind: [192.0.2.10]
+            tls: true
+            as_default: true
+          - name: internal
+            port: 8443
+            host_port: 443
+            bind: [198.51.100.10]
+            tls: true
+        traefik_docker_allow_empty_services: true
+        traefik_error_pages_enabled: true
+        traefik_error_pages_entrypoints: [websecure, internal]
+        traefik_error_pages_routes:
+          - name: catchall
+            entrypoints: [websecure, internal]
+          - name: admin-guard
+            entrypoints: [websecure]
+            rule: Host(`admin.example.com`)
+            priority: 100
+            page: internal
+```
+
+Here `websecure` is public and `internal` shares host port 443 on a private address. The guard answers `admin.example.com` on the public entrypoint with the internal-only page, and the catch-all answers every other unknown host with 404.
+
+### Unhealthy backends
+
+With `traefik_docker_allow_empty_services: true` a container without a healthy server keeps its router, so a request is not handled by the catch-all and answered with a misleading 404. The role's variable description says the router answers 503. With Traefik 3.7 it answers **500** instead, and the default `502-504` status list does not catch that. You can add `500` to `traefik_error_pages_status`, but then every 500 from every application is replaced by the error page and the application's own error body is lost. Add it only if you accept that. See also [the error-pages Traefik guide](/error-pages/admin/installation/traefik/#unhealthy-and-starting-containers-allowemptyservices).
+
+### Maintenance mode
+
+The container's volume holds the maintenance flag. Switch it with the container's own command. The container name is `<compose project>-error-pages-1`, so `traefik-error-pages-1` with the default `traefik_project`:
+
+```sh
+docker exec traefik-error-pages-1 /error-pages maintenance on
+docker exec traefik-error-pages-1 /error-pages maintenance off
+docker exec traefik-error-pages-1 /error-pages maintenance status
+```
+
+### Disabling
+
+Set `traefik_error_pages_enabled: false` (the default). The role removes `dynamic/error-pages.yml` after Traefik has restarted without the middlewares, and stops writing the container. Remove the entrypoint `middlewares` and any router labels of your own that refer to `error-pages-*@file`.
+
 ## Gotchas
 
 - **Traefik needs Docker on the host.** Apply `docker` first.
@@ -85,3 +182,4 @@ Another container uses Traefik by joining the `proxy` network and setting labels
 - **`traefik_network_range` must not contain `traefik_address`.** The fixed address is deliberately outside the pool Docker assigns from.
 - **Access logs go to stdout.** For CrowdSec to read them they must be written to a file on the host; see [crowdsec](/infra-collection/guide/crowdsec/#reading-traefik-access-logs).
 - **The MTU of the compose networks is `traefik_mtu`.** Match it to `docker_mtu` on networks that need less than 1500.
+- **`error-pages.yml` is reserved.** `traefik_dynamic_files` cannot contain a file of that name while error pages are enabled.
