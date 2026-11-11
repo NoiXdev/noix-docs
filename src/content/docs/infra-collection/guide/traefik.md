@@ -1,6 +1,6 @@
 ---
 title: traefik
-description: The traefik role runs a standalone Traefik with DNS-01 certificates and a read-only Docker socket proxy as one compose project.
+description: The traefik role runs a standalone Traefik with DNS-01 or HTTP-01 certificates and a read-only Docker socket proxy as one compose project.
 sidebar:
   order: 4
 ---
@@ -15,7 +15,7 @@ The `traefik` role runs Traefik and a read-only Docker socket proxy as one compo
 - Starts the project with Docker Compose. A change of the static configuration or the DNS environment restarts Traefik.
 - Creates a shared network (`proxy`, `172.31.255.0/24`) and gives Traefik a fixed address on it (`172.31.255.254`), outside the range Docker assigns from, so a backend can trust exactly that address.
 
-Certificates come from ACME with the DNS-01 challenge, which allows wildcard certificates and needs no port open to the internet.
+Certificates come from ACME. By default the role uses the DNS-01 challenge, which allows wildcard certificates and needs no port open to the internet. With `traefik_acme_challenge: http` it uses HTTP-01 instead; see [HTTP-01 certificates](#http-01-certificates).
 
 ## Entrypoints
 
@@ -42,6 +42,8 @@ The default is `web` on port 80, redirecting to `websecure` on port 443, which t
 | `traefik_image` | pinned `traefik` v3 tag | Traefik image. |
 | `traefik_acme_email` | empty | ACME account e-mail; required when an entrypoint has `tls` on. |
 | `traefik_acme_ca_server` | Let's Encrypt production | ACME directory. Use the staging directory for tests. |
+| `traefik_acme_challenge` | `dns` | `dns` (DNS-01) or `http` (HTTP-01). Also the name of the cert resolver. |
+| `traefik_acme_http_entrypoint` | `web` | HTTP-01 only. Entrypoint that answers the challenge; it must listen on host port 80. |
 | `traefik_dns_provider` | `hetzner` | lego DNS provider of the DNS-01 challenge. |
 | `traefik_dns_env` | `{}` | Environment of the DNS provider, usually an API token. |
 | `traefik_cert_domains` | `[]` | Certificates to request: `main` and `sans`. |
@@ -79,6 +81,31 @@ All variables: [traefik in the reference](/infra-collection/reference/variables/
 ```
 
 Another container uses Traefik by joining the `proxy` network and setting labels such as `traefik.enable=true` and a router rule. The [portainer](/infra-collection/guide/portainer/) and [pulsix_manager](/infra-collection/guide/pulsix-manager/) roles do this for you when you set their `*_host` variable.
+
+## HTTP-01 certificates
+
+With `traefik_acme_challenge: http` Traefik proves control of a name by answering a request on port 80, so no DNS API token is needed. Traefik requests one certificate per router host, when a router first uses the name. The resolver is named after the challenge: `http` here, `dns` by default.
+
+```yaml
+- hosts: edge
+  become: true
+  roles:
+    - noixdev.infra.docker
+    - role: noixdev.infra.traefik
+      vars:
+        traefik_acme_email: ops@example.com
+        traefik_acme_challenge: http
+        traefik_acme_http_entrypoint: web
+```
+
+The default entrypoints already fit: `web` listens on host port 80 and redirects to `websecure`.
+
+Requirements, which the role checks before it changes anything:
+
+- `traefik_acme_http_entrypoint` names an existing entrypoint whose host port is 80 (`host_port`, or `port` when `host_port` is not set).
+- `traefik_cert_domains` contains no wildcard. HTTP-01 cannot issue them; use the DNS-01 challenge for wildcards.
+
+Each host must also resolve publicly to this server, and port 80 must be reachable from the internet. An entrypoint on a private address cannot answer the challenge.
 
 ## Error pages
 
@@ -177,7 +204,7 @@ Set `traefik_error_pages_enabled: false` (the default). The role removes `dynami
 
 - **Traefik needs Docker on the host.** Apply `docker` first.
 - **`traefik_acme_email` is required with TLS.** The role stops with a message when an entrypoint has `tls: true` and the e-mail is empty.
-- **Pick the DNS provider and its variables together.** `traefik_dns_provider` is a lego provider code, and `traefik_dns_env` holds that provider's variable names. See the lego documentation for them. Keep the values in a vault.
+- **Pick the DNS provider and its variables together** (DNS-01 only). `traefik_dns_provider` is a lego provider code, and `traefik_dns_env` holds that provider's variable names. See the lego documentation for them. Keep the values in a vault.
 - **Test with the ACME staging directory first.** Let's Encrypt rate-limits failed validations on the production directory.
 - **`traefik_network_range` must not contain `traefik_address`.** The fixed address is deliberately outside the pool Docker assigns from.
 - **Access logs go to stdout.** For CrowdSec to read them they must be written to a file on the host; see [crowdsec](/infra-collection/guide/crowdsec/#reading-traefik-access-logs).

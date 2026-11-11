@@ -7,6 +7,28 @@ sidebar:
 
 This page mirrors `CHANGELOG.md` of the [collection repository](https://github.com/NoiXdev/ansible-collection-infra).
 
+## Unreleased
+
+- `dns`: new role that runs CoreDNS on the host network. It answers `dns_records` (names with
+  IPv4 and IPv6 addresses, `dns_ttl`) for the clients in `dns_allow` (all others are REFUSED) and
+  forwards everything else to `dns_upstreams`, cached for `dns_cache` seconds. Records are served
+  from a managed hosts file (not the host's `/etc/hosts`), and changes to them apply without a
+  restart. It binds only `dns_bind` (wildcard addresses are refused), plus the node's Tailscale
+  addresses with `dns_bind_tailscale`. Further variables: `dns_image`, `dns_dir`, `dns_project`,
+  `dns_log_queries`, `dns_cpus`, `dns_memory`. The container is read-only without capabilities
+  except `NET_BIND_SERVICE` and cannot gain privileges, and is recreated when the Corefile or
+  the compose file changes.
+  `dns_allow` must not contain `0.0.0.0/0` or `::/0`.
+- `base`: `base_nonlocal_bind` (and `base_sshd_listen_addresses`) now also sets
+  `net.ipv6.ip_nonlocal_bind`, so services can bind IPv6 addresses that are not up yet. It is
+  skipped on a kernel without IPv6 (`ipv6.disable=1`).
+- `traefik`: `traefik_acme_challenge: http` issues certificates with HTTP-01 on
+  `traefik_acme_http_entrypoint` (an entrypoint on host port 80), one per router host, without a
+  DNS API. The cert resolver is named after the challenge (`dns` or `http`); `dns` stays the
+  default.
+- `base`: the static route unit is started by the role itself, not only by a handler, so a run
+  that failed after writing the script no longer leaves the routes unapplied.
+
 ## 0.3.0 — 2026-11-10
 
 - `traefik`: entrypoints take `host_port`, the port published on the host (default: `port`), so

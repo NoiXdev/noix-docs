@@ -27,7 +27,7 @@ Baseline for Debian and Ubuntu servers. See the [base guide](/infra-collection/g
 | `base_unattended_reboot` | bool | `false` | Let unattended-upgrades reboot when an upgrade needs it. |
 | `base_unattended_reboot_time` | str | `"04:00"` | Time of day for such a reboot. |
 | `base_sshd_hardening` | bool | `true` | Harden sshd with a drop-in: key-only login, no forwarding of agents, X11 or tunnels, VERBOSE logging (key fingerprints, used by fail2ban and CrowdSec), connection limits and modern algorithms only. The base_sshd_* options below tune it; none of them applies while this is off. |
-| `base_sshd_listen_addresses` | list of str | `[]` | Addresses sshd binds to. Empty keeps the distribution default. When set, socket activation is turned off and net.ipv4.ip_nonlocal_bind is enabled, so sshd starts even before an address is up. |
+| `base_sshd_listen_addresses` | list of str | `[]` | Addresses sshd binds to. Empty keeps the distribution default. When set, socket activation is turned off and the nonlocal bind sysctls are enabled, so sshd starts even before an address is up. |
 | `base_sshd_port` | int | `22` | sshd port. |
 | `base_sshd_permit_root_login` | str | `"prohibit-password"` | PermitRootLogin. The default lets root log in with a key only; set "no" once every play connects as an unprivileged user. One of: `yes`, `prohibit-password`, `forced-commands-only`, `no`. |
 | `base_sshd_allow_users` | list of str | `[]` | AllowUsers patterns (user or user@host). Empty writes no AllowUsers line. Include the user Ansible connects as, or the next run is locked out. |
@@ -41,7 +41,7 @@ Baseline for Debian and Ubuntu servers. See the [base guide](/infra-collection/g
 | `base_sshd_kex_algorithms` | list of str | `["sntrup761x25519-sha512@openssh.com", "curve25519-sha256", "curve25519-sha256@libssh.org"]` | KexAlgorithms. The default works on OpenSSH 9.6 (Ubuntu 24.04) and later; add mlkem768x25519-sha256 first where every host runs OpenSSH 9.9 or later. |
 | `base_sshd_ciphers` | list of str | `["chacha20-poly1305@openssh.com", "aes256-gcm@openssh.com", "aes128-gcm@openssh.com"]` | Ciphers. |
 | `base_sshd_macs` | list of str | `["hmac-sha2-512-etm@openssh.com", "hmac-sha2-256-etm@openssh.com"]` | MACs (only used by non-AEAD ciphers). |
-| `base_nonlocal_bind` | bool | `false` | Enable net.ipv4.ip_nonlocal_bind, so services (sshd, published container ports) can bind an address before it is up at boot. Always on when base_sshd_listen_addresses is set. |
+| `base_nonlocal_bind` | bool | `false` | Enable net.ipv4.ip_nonlocal_bind and net.ipv6.ip_nonlocal_bind, so services (sshd, published container ports) can bind an address before it is up at boot. The IPv6 key is skipped on a kernel without IPv6. Always on when base_sshd_listen_addresses is set. |
 | `base_static_routes` | list of dict | `[]` | Routes (to, via) set by a oneshot unit after the network is up, on the interface the gateway is reached through. For example a home LAN behind a private network gateway on a host that also has a public interface. |
 
 ## docker
@@ -75,7 +75,7 @@ Tailscale node, optionally a subnet router. See the [tailscale guide](/infra-col
 
 ## traefik
 
-Standalone Traefik with DNS-01 certificates. See the [traefik guide](/infra-collection/guide/traefik/).
+Standalone Traefik with DNS-01 or HTTP-01 certificates. See the [traefik guide](/infra-collection/guide/traefik/).
 
 | Variable | Type | Default | Description |
 |---|---|---|---|
@@ -93,6 +93,8 @@ Standalone Traefik with DNS-01 certificates. See the [traefik guide](/infra-coll
 | `traefik_entrypoints` | list of dict | `[{"name": "web", "port": 80, "redirect_to": "websecure"}, {"name": "websecure", "port": 443, "tls": true, "as_default": true}]` | Entrypoints; see defaults/main.yml for the keys. Keys are name, port, host_port, bind, protocol, tls, as_default, redirect_to and middlewares. host_port publishes the container port on another host port, so two entrypoints can share a host port on different bind addresses. A redirect to such an entrypoint goes to its host_port. middlewares lists middlewares (for example name@file) that every router on the entrypoint gets; an entrypoint with redirect_to cannot have them. |
 | `traefik_acme_email` | str | `""` | ACME account e-mail; required when an entrypoint terminates TLS. |
 | `traefik_acme_ca_server` | str | `"https://acme-v02.api.letsencrypt.org/directory"` | ACME directory (use the staging directory for tests). |
+| `traefik_acme_challenge` | str | `"dns"` | ACME challenge, also the name of the cert resolver. dns uses DNS-01 through traefik_dns_provider and can issue wildcards. http uses HTTP-01 on traefik_acme_http_entrypoint. Traefik requests a certificate per router host; each host must resolve publicly to this server and reach that entrypoint on host port 80. traefik_cert_domains cannot contain wildcards then. One of: `dns`, `http`. |
+| `traefik_acme_http_entrypoint` | str | `"web"` | Entrypoint that answers the HTTP-01 challenge; it must exist and listen on host port 80. |
 | `traefik_dns_provider` | str | `"hetzner"` | lego DNS provider for the DNS-01 challenge. |
 | `traefik_dns_env` | dict | `{}` | Environment for the DNS provider (API tokens); written to a 0600 file. |
 | `traefik_dns_resolvers` | list of str | `["1.1.1.1:53", "9.9.9.9:53"]` | Resolvers used to check DNS propagation. |
@@ -216,3 +218,23 @@ CrowdSec agent with the firewall bouncer. See the [crowdsec guide](/infra-collec
 | `crowdsec_bouncer_docker_user` | bool | `null` (unset) | Also block in the DOCKER-USER chain, which covers ports published by Docker, and start the bouncer after docker.service. Unset (null): only when /usr/bin/docker exists when the role runs, so run the docker role first. |
 | `crowdsec_console_enroll_key` | str | `""` | Enrollment key from app.crowdsec.net. Empty skips enrollment. When set, the instance is enrolled unless it already is; accept it in the console afterwards. |
 | `crowdsec_console_name` | str | `"{{ inventory_hostname_short }}"` | Name of the instance in the console. |
+
+## dns
+
+CoreDNS for internal names, forwarding everything else. See the [dns guide](/infra-collection/guide/dns/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `dns_image` | str | `"coredns/coredns:1.13.1"` | CoreDNS image. |
+| `dns_dir` | path | `"/opt/dns"` | Directory of the compose project. |
+| `dns_project` | str | `"dns"` | Compose project name. |
+| `dns_bind` | list of str | `[]` | Addresses CoreDNS binds on UDP and TCP port 53. Wildcard addresses are refused. |
+| `dns_bind_tailscale` | bool | `false` | Also bind the addresses of `tailscale ip -4` and `tailscale ip -6`. |
+| `dns_allow` | list of str | required | Client networks (CIDR) that get answers. Every other client is refused. 0.0.0.0/0 and ::/0 are refused. |
+| `dns_upstreams` | list of str | `["1.1.1.1", "8.8.8.8"]` | Resolvers that names without a local record are forwarded to. |
+| `dns_records` | list of dict | `[]` | Names answered locally, served from a managed hosts file. Keys are name (required, lower-case host name) and addresses (required, IPv4 and IPv6 addresses of the name). |
+| `dns_ttl` | int | `60` | TTL of the local records in seconds. |
+| `dns_cache` | int | `300` | Seconds forwarded answers are cached; 0 turns the cache off. |
+| `dns_log_queries` | bool | `false` | Log every query. |
+| `dns_cpus` | str | `"0.25"` | CPU limit of the container. |
+| `dns_memory` | str | `"64M"` | Memory limit of the container. |

@@ -76,7 +76,7 @@ The role installs a oneshot unit that sets each route after the network is up, o
 
 - **Include your Ansible user in `base_sshd_allow_users`.** With a non-empty list, a user who is not on it can no longer log in, and the next run cannot connect.
 - **Hardening is key-only.** A host that you reach by password stops accepting it as soon as the role runs. Install your key first.
-- **`base_sshd_listen_addresses` changes how sshd starts.** When set, the role turns off socket activation (`ssh.socket`) and enables `net.ipv4.ip_nonlocal_bind`, so sshd starts before an address is up. Choose addresses you can still reach.
+- **`base_sshd_listen_addresses` changes how sshd starts.** When set, the role turns off socket activation (`ssh.socket`) and enables `net.ipv4.ip_nonlocal_bind` and `net.ipv6.ip_nonlocal_bind`, so sshd starts before an address is up. Choose addresses you can still reach.
 - **Keep `base_sshd_max_auth_tries` above the number of keys a client offers**, or clients with many keys in their agent are refused before the right one is tried.
 - **`MaxSessions` below 10 breaks Ansible's connection multiplexing.**
 - **The default key exchange list works on OpenSSH 9.6 and later.** Add `mlkem768x25519-sha256` first only where every host runs OpenSSH 9.9 or later, because sshd refuses to start on an unknown algorithm name.
