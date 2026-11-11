@@ -11,7 +11,7 @@ This page is for contributors. Every role is tested end to end on a real target,
 
 | Test | Roles | Target |
 |---|---|---|
-| `tests/run.sh` | `traefik`, `portainer`, `pulsix_manager`, `pulsix_worker`, `dns` | A throwaway Docker-in-Docker host (`docker:29-dind`) |
+| `tests/run.sh` | `traefik`, `portainer`, `pulsix_manager`, `pulsix_worker`, `dns`, `dashy` | A throwaway Docker-in-Docker host (`docker:29-dind`) |
 | `tests/harbor/run.sh` | `traefik`, `harbor` | A throwaway Docker-in-Docker host (`docker:29-dind`) |
 | `tests/host/run.sh` | `base`, `docker`, `fail2ban`, `crowdsec`, `tailscale` | A systemd Ubuntu container, per release |
 

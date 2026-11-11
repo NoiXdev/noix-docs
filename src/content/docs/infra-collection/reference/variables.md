@@ -266,3 +266,22 @@ Harbor container registry behind Traefik. See the [harbor guide](/infra-collecti
 | `harbor_traefik_entrypoints` | list of str | `[]` | Traefik entrypoints of the route; empty uses Traefik's default ones. |
 | `harbor_traefik_priority` | int | `100` | Priority of the Traefik router; keep it above catch-all routers. |
 | `harbor_wait_timeout` | int | `900` | Seconds to wait for all Harbor services to become healthy. |
+
+## dashy
+
+Dashy start page from configuration, behind Traefik. See the [dashy guide](/infra-collection/guide/dashy/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `dashy_version` | str | `"4.9.0"` | Dashy image tag, such as 4.9.0. |
+| `dashy_image` | str | `"lissy93/dashy"` | Dashy image without a tag. |
+| `dashy_dir` | path | `"/opt/dashy"` | Directory of the compose project. |
+| `dashy_project` | str | `"dashy"` | Compose project name. |
+| `dashy_mtu` | int | `1500` | MTU of the compose network. |
+| `dashy_host` | str | required | Host name Traefik routes to the page. |
+| `dashy_traefik_network` | str | `"proxy"` | External network Traefik routes on. |
+| `dashy_traefik_entrypoint` | str | `""` | Traefik entrypoint for the route; empty uses Traefik's default. |
+| `dashy_config` | dict | required | The whole Dashy config (pageInfo, appConfig, sections) with a non-empty sections list. It is written to conf.yml and mounted read-only. The role sets appConfig.preventWriteToDisk, preventLocalSave and disableConfiguration to true, so the page cannot be edited in the browser. Dashy serves it as /conf.yml to every visitor, so it must hold no secrets. |
+| `dashy_dns` | list of str | `[]` | DNS servers of the container, so status checks resolve internal names. |
+| `dashy_cpus` | str | `"0.5"` | CPU limit of the container. |
+| `dashy_memory` | str | `"256M"` | Memory limit of the container. |
