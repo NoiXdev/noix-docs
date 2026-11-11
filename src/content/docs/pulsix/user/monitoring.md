@@ -6,9 +6,11 @@ sidebar:
 ---
 
 A **check** is one measurement Pulsix takes on a host at a fixed interval — how busy
-the processor is, how full a disk is, whether a service is running. A host measures
-its checks itself, through the [agent](/pulsix/user/agents/), and sends the readings
-to Pulsix, which stores them and shows them as current values and as graphs.
+the processor is, how full a disk is, whether a service is running, whether a web page
+answers. Most checks a host measures itself, through the
+[agent](/pulsix/user/agents/), and sends the readings to Pulsix; a few the Pulsix
+server takes from outside (see [Web and port monitoring](#web-and-port-monitoring)).
+Pulsix stores the readings and shows them as current values and as graphs.
 
 :::note[What monitoring does today]
 Pulsix **measures, judges and acts**. [Rules](/pulsix/user/rules-and-states/) turn a
@@ -195,6 +197,30 @@ page](/pulsix/admin/configuration/retention/) describes the plan.
 What is measured on a host is part of seeing the fleet, so reading it needs nothing
 special. Changing it is the same bar as changing a host.
 
+## Web and port monitoring
+
+Five checks run on the Pulsix server instead of on the host: `icmp` (ping), `tcp` (a
+port, optionally with the greeting the service sends), `http` (a web page or API, with
+its status code, response time and an optional text it must contain), `tls` (the
+certificate, including the days until it expires) and `dns` (whether a name
+resolves, optionally to an expected answer). They need no agent, so a host with
+**monitored** switched on and an **address** — a switch, a printer, a website — is
+watched by them alone.
+
+Add them like any other check, with **plugin** set to one of the five. The form suggests
+the plugin name as the key, because alert rules for these readings apply to the check
+with that key. In a URL or name, `{address}` stands for the host's address, so one
+check bound to a monitoring group covers every host in it:
+
+- `http` with **url** `https://{address}/health` and **body contains** `ok`
+- `tls` with the default port, and a rule `tls.cert_expiry_days < 14` as a warning
+- `tcp` with **port** `22` and **expect** `SSH-`
+
+A failed attempt — refused, timed out, no reply — reads `….up = 0`, which a rule such
+as `http.up == 0` turns into an alert. Nothing of this kind is set up for a new
+organization. The [plugin reference](/pulsix/reference/check-plugins/#checks-from-the-pulsix-server)
+lists every parameter and reading, and which addresses are never checked.
+
 ## What is not here yet
 
 Everything below is designed and planned, and none of it exists today. Rules and
@@ -203,14 +229,12 @@ silencing, and notifications all now exist — see [Rules and
 states](/pulsix/user/rules-and-states/), [Items and decisions](/pulsix/user/items/),
 [Alerting](/pulsix/user/alerting/) and [Notifications](/pulsix/user/notifications/).
 
-### Web and port monitoring
+### Checking from several places
 
-Checks that talk to a service over the network — HTTP and HTTPS with assertions on
-status, response time, body and certificate, plus TCP ports, TLS, DNS and ping — will
-run from one or more vantage points instead of on the host itself, so "the site is
-down" can be told apart from "our line to it is down". Nothing of this is built:
-today every check runs on the host's own agent, and a host without an agent is not
-measured at all.
+The checks under [Web and port monitoring](#web-and-port-monitoring) run from the
+Pulsix server alone today. Running them from workers and agents in other networks as
+well — so "the site is down" can be told apart from "our line to it is down" — is
+planned, as are `snmp` checks.
 
 ### Custom checks
 
