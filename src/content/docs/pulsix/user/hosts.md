@@ -83,12 +83,12 @@ offers to reload the host, so no one's change is overwritten without notice.
 
 ### Installing the agent
 
-Agents are enrolled from the *Agents* page with **Enrol agent**. Run the one-line
-command it shows as root on the machine. It downloads the agent from your own
-installation, verifies the download, requests a certificate with the enrolment token
-and starts the service; within seconds the agent reports. Enrolling always creates a
-new host, so a host you added by hand cannot get an agent attached yet. The host's
-**Agent** card, under *Connection & SSH*, shows the agent once one reports. See
+For a host you already added, use **Enrol agent** on its **Agent** card, under
+*Connection & SSH*; it shows while the host has no agent. Run the one-line command it
+shows as root on the machine. It downloads the agent from your own installation,
+verifies the download, requests a certificate with the enrolment token and starts the
+service; within seconds the agent reports and the card shows it. *Agents → Enrol
+agent* does the same for a machine Pulsix does not know yet, and creates its host. See
 [Agents](/pulsix/user/agents/) for the whole flow, the options and how to end an
 agent again.
 

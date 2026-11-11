@@ -9,6 +9,12 @@ sidebar:
 
 New and changed:
 
+- A host you already added can get an agent: **Enrol agent** on its **Agent** card
+  binds the token to that host, which keeps its inventory, variables and run history.
+  See [Installing onto a host that already exists](/pulsix/user/agents/#installing-onto-a-host-that-already-exists).
+- Copy buttons work when Pulsix is reached over plain HTTP: where the browser offers
+  no clipboard access, a fallback copies the text, and if that fails too a message
+  says to press Ctrl+C (Cmd+C on a Mac).
 - The Docker Compose file publishes the agent and worker port (8444) on the host.
   Before, agents on other hosts could not connect to a Compose installation until
   the port was published by hand. See [Workers on other
