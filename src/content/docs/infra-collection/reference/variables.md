@@ -126,6 +126,7 @@ Portainer server or agent. See the [portainer guide](/infra-collection/guide/por
 | `portainer_project` | str | `"portainer"` | Compose project name. |
 | `portainer_mtu` | int | `1500` | MTU of the compose network. |
 | `portainer_agent_secret` | str | `""` | Shared secret of server and agents (AGENT_SECRET). Keep it in a vault. |
+| `portainer_admin_password` | str | `""` | Server only. Password (at least 12 characters) of the user admin, which Portainer creates on a start without an admin. Keep it in a vault. Empty leaves the admin to the setup page. Changing it later does not change an existing admin's password. |
 | `portainer_host` | str | `""` | Server only. Host name Traefik routes to the UI; empty adds no route. |
 | `portainer_traefik_network` | str | `"proxy"` | Server only. External network Traefik routes on. |
 | `portainer_traefik_entrypoint` | str | `""` | Server only. Traefik entrypoint for the route; empty uses Traefik's default. |
