@@ -15,7 +15,7 @@ Create a `requirements.yml` next to your playbooks:
 collections:
   - name: https://github.com/NoiXdev/ansible-collection-infra.git
     type: git
-    version: v0.2.0
+    version: v0.4.0
 ```
 
 Install it:
@@ -28,7 +28,7 @@ ansible-galaxy collection install -r requirements.yml
 
 ## Pin a version
 
-The `version` field takes a Git tag, a branch or a commit. Use a release tag such as `v0.2.0` in anything you rely on. A branch name like `main` moves with every commit, so two runs a week apart can behave differently.
+The `version` field takes a Git tag, a branch or a commit. Use a release tag such as `v0.4.0` in anything you rely on. A branch name like `main` moves with every commit, so two runs a week apart can behave differently.
 
 To move to a new release, change the tag, read the [changelog](/infra-collection/reference/changelog/), and run the install again with `--force`:
 
@@ -43,7 +43,7 @@ Without `--force` an already installed collection is left as it is.
 For a quick try without a requirements file:
 
 ```bash
-ansible-galaxy collection install git+https://github.com/NoiXdev/ansible-collection-infra.git,v0.2.0
+ansible-galaxy collection install git+https://github.com/NoiXdev/ansible-collection-infra.git,v0.4.0
 ```
 
 ## Check the install
@@ -63,7 +63,7 @@ ansible-doc -t role noixdev.infra.base
 Clone the repository, check out the tag, and install from the directory:
 
 ```bash
-git clone --branch v0.2.0 https://github.com/NoiXdev/ansible-collection-infra.git
+git clone --branch v0.4.0 https://github.com/NoiXdev/ansible-collection-infra.git
 ansible-galaxy collection install ./ansible-collection-infra
 ```
 
