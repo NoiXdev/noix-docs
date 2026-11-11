@@ -23,11 +23,16 @@ curl -fsSL https://raw.githubusercontent.com/NoiXdev/pulsix/main/deploy/compose/
 Edit `.env`:
 
 ```dotenv
-DB_PASSWORD=change-me
+DB_PASSWORD=                  # openssl rand -hex 32
 PULSIX_MASTER_KEY=            # openssl rand -hex 32
 PULSIX_PUBLIC_URL=https://pulsix.example.com
-PULSIX_STATUS_DOMAIN=status.example.com   # optional, for public status pages
+PULSIX_VERSION=0.1.0          # pin a release; "latest" is the newest final release
 ```
+
+The first three are required: `docker compose up` refuses to start while any of them is
+empty. The master key must be exactly 64 hex characters. The other variables in
+`.env` are optional; see
+[Environment variables](/pulsix/admin/configuration/environment-variables/#compose-installation).
 
 The master key encrypts every secret Pulsix stores (SSH keys, notification tokens,
 mail credentials). Generate it once and **back it up**, somewhere other than your
@@ -41,15 +46,26 @@ docker compose up -d
 docker compose logs -f manager
 ```
 
-The manager applies its database schema on first start and listens on port 8080.
-Point your reverse proxy at it with TLS, for example with Traefik labels or a Caddy
-site block:
+The manager applies its database schema on first start and is published on port
+8080 of the host (`PULSIX_HOST_PORT` changes that). Put a reverse proxy with TLS in
+front of it. Either point your own proxy at that port, for example with a Caddy site
+block on the same host:
 
 ```caddy
 pulsix.example.com {
-    reverse_proxy manager:8080
+    reverse_proxy localhost:8080
 }
 ```
+
+or use the bundled Traefik proxy, which gets a Let's Encrypt certificate on its own.
+Set `PULSIX_DOMAIN` (the public hostname) and `TRAEFIK_ACME_EMAIL` in `.env`, then
+start the installation with the `proxy` profile:
+
+```bash
+docker compose --profile proxy up -d
+```
+
+Use one or the other, not both.
 
 ### Tell Pulsix about your proxy
 
@@ -92,11 +108,8 @@ docker compose up -d
 (`0.1.0`). Release candidates (`0.1.0-rc.1`) are published under their own tag only;
 `latest` always names the most recent final release.
 
-Schema changes are applied automatically and are always backwards compatible within
-a major version. The first `docker compose up -d` after updating to v0.2c recreates
-the installation's network with its new fixed range; if your Docker Compose version
-refuses to, run `docker compose down` first (your data stays) and then
-`docker compose up -d`. Update workers and then agents afterwards, and see how to go
+Schema changes are applied automatically when the manager starts, and only ever go
+forward. Update workers and then agents afterwards, and see how to go
 back in [Operations](/pulsix/admin/operations/#upgrades); [Backups and restore](/pulsix/admin/backups/)
 covers the backups.
 
@@ -160,7 +173,11 @@ services:
       - "8444:8444"
 ```
 
-The port only accepts workers presenting a certificate this installation issued.
+The port only accepts workers and agents that present a certificate this
+installation issued, or enroll with a token from it.
+
+Agents connect to the manager on the same port, so publish it before you install
+agents on other hosts, and make sure they can reach it.
 
 To enroll a worker on that machine with a one-time token, use **Add worker** on the
 Workers page and follow

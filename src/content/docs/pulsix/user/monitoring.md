@@ -14,8 +14,8 @@ to Pulsix, which stores them and shows them as current values and as graphs.
 Pulsix **measures, judges and acts**. [Rules](/pulsix/user/rules-and-states/) turn a
 reading into *ok*, *warn*, *crit* or *unknown*, and a sustained *warn* or *crit* opens
 an [alert](/pulsix/user/alerting/), which can be acknowledged, snoozed and silenced.
-What still does not exist is notification: nothing is sent anywhere when any of that
-happens — see [What is not here yet](#what-is-not-here-yet).
+[Alert routes](/pulsix/user/notifications/#alert-routes) decide who hears about it,
+by e-mail or webhook.
 :::
 
 ## What is measured
@@ -40,7 +40,7 @@ what is planned.
 
 ## Reading a host
 
-Open a host and look at its **Monitoring** card. Each check is one block:
+Open a host and look at its **Checks** section. Each check is one block:
 
 - the check's **name**, what it measures, **where it comes from** (the organization,
   a monitoring group by name, or this host) and how often it runs;
@@ -63,9 +63,9 @@ Three things a reading can say instead of a number:
 | **collection failed** | The host tried and could not measure this, and says why. The last known number is deliberately *not* shown in its place. |
 | **No reading yet** | The check is known but has not reported for the first time — normal for the first minutes after an agent is installed, and for a disk check for its first five minutes. |
 
-If the host is not **monitored**, the card lists the checks that *would* apply and
-measures none of them. Turn the Monitored capability on, install an agent, and the
-readings start arriving.
+If the host is not **monitored**, the Checks section is replaced by a *Monitoring is
+off* card and nothing is measured. Turn the Monitored capability on, with an agent
+installed, and the readings start arriving.
 
 ### Graphs
 
@@ -74,7 +74,9 @@ hour**, the **last 24 hours** or the **last 7 days**, and it keeps updating whil
 open. Discrete readings such as a service's state have no graph — there is no line to
 draw through `active` and `failed`.
 
-Graphs are per host and per reading. A fleet-wide overview is not built yet.
+Graphs are per host and per reading. The [fleet
+overview](/pulsix/user/rules-and-states/#the-fleet-overview) lists every host's state,
+but a graph across several hosts is not built yet.
 
 ## Changing what is measured
 
@@ -106,7 +108,7 @@ this host  >  monitoring group  >  the whole organization
 
 Between two groups, the one with the higher **priority** wins; if the priority is the
 same, the older group does. Only one definition per key ever runs on a host, and the
-host's Monitoring card names the one that did.
+host's Checks section names the one that did.
 
 That is how you retune a single machine without touching the rest: leave the
 organization-wide `cpu` check at a minute and add a `cpu` check bound to that host at
@@ -194,10 +196,10 @@ special. Changing it is the same bar as changing a host.
 ## What is not here yet
 
 Everything below is designed and planned, and none of it exists today. Rules and
-states, discovery and per-item ignoring, and alerts with acknowledging, snoozing and
-silencing all now exist — see [Rules and states](/pulsix/user/rules-and-states/),
-[Items and decisions](/pulsix/user/items/) and [Alerting](/pulsix/user/alerting/).
-What none of that does yet is notify anyone outside Pulsix; that is still planned.
+states, discovery and per-item ignoring, alerts with acknowledging, snoozing and
+silencing, and notifications all now exist — see [Rules and
+states](/pulsix/user/rules-and-states/), [Items and decisions](/pulsix/user/items/),
+[Alerting](/pulsix/user/alerting/) and [Notifications](/pulsix/user/notifications/).
 
 ### Web and port monitoring
 

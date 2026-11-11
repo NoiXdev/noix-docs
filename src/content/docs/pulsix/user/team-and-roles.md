@@ -9,9 +9,9 @@ sidebar:
 
 | Role | Can |
 |---|---|
-| **Viewer** | See hosts, inventory groups and variables, jump hosts, jobs, monitoring, alerts and activity |
-| **Operator** | Everything a viewer can, plus change hosts, inventory groups and variables, run playbooks, acknowledge alerts, and see which credentials exist |
-| **Admin** | Everything an operator can, plus manage credentials, jump hosts, workers, members, tokens, channels, status pages and organization settings |
+| **Viewer** | See hosts, agents, inventory groups and variables, jump hosts, jobs and schedules, monitoring, alerts and maintenance windows |
+| **Operator** | Everything a viewer can, plus change hosts, inventory groups and variables, enrol and revoke agents, run playbooks, change checks, rules and maintenance windows, acknowledge alerts, see which credentials and notification channels exist, and read the activity feed |
+| **Admin** | Everything an operator can, plus manage credentials, jump hosts, workers, members, tokens, notification channels, alert routes, on-call rotations and organization settings |
 | **Owner** | Everything, including deleting the organization and granting the owner role |
 
 An organization always keeps at least one owner. Only owners can grant or revoke the
@@ -27,7 +27,7 @@ pages of the organization you are in:
   cannot be changed.
 - **Members**: the members and open invitations, described below (owners and
   admins).
-- **Activity**: the activity feed.
+- **Activity**: the activity feed (operators and above).
 - **API tokens**: see [Account and security](/pulsix/user/account-and-security/#api-tokens).
 
 The *Alerting* group (notifications, alert routes and on-call rotations) is shown
@@ -68,9 +68,10 @@ If you have lost your password or second factor, ask an instance administrator.
 ## Activity feed
 
 *Settings → Organization → Activity* lists every change made in the organization:
-who did what to which object, when, with a short summary. Filter by person, object
-type or time. Your own actions across all organizations are under
-*Account → Activity*.
+who did what to which object, when, with a short summary. Filter by person or object
+type; the [API](/pulsix/reference/api/) can also filter by time. Your own actions
+across all organizations are available through the API (`GET /api/v1/me/activity`);
+the app has no page for them yet.
 
 ## Instance administrators
 

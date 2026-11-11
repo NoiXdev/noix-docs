@@ -7,7 +7,7 @@ sidebar:
 
 ## Sources
 
-- **Repositories**: connect a Git repository under *Playbooks → Repositories* with an
+- **Repositories**: connect a Git repository under *Repositories* with an
   SSH key or access token. The URL itself must not contain a username, password or
   token (`https://user:token@host/repo.git` is refused): attach the access token or
   SSH key as the repository's credential instead. A user name in an `ssh://` or
@@ -84,8 +84,9 @@ update immediately; your own credential is never touched by it.
 A job template combines a playbook with everything a run needs: the inventory scope
 (whole organization, a group, a host list), an optional `limit`, extra variables
 (with their own form, see [Template variables](#template-variables)) and a default
-SSH credential for hosts that do not carry their own. Templates appear as *Run*
-buttons on dashboard, host and group pages.
+SSH credential for hosts that do not carry their own. A template is started with
+*Run* in its row on the *Templates* page, or on one host with *Run template…* on the
+host's page or in its row of the host list.
 
 ### Choosing the playbook
 
@@ -295,7 +296,7 @@ else.
 
 ## Running and following a job
 
-*Run* shows a confirmation with the resolved host list, then the run page. Its
+*Run* starts the run straight away and opens the run page. Its
 sidebar shows the run's status, the actions, and the facts: zone, worker, what
 triggered it (a schedule links to it), and when it started and finished. The actions are
 *Cancel run* while the run is live and *Retry failed* once it has ended; the page
@@ -370,8 +371,9 @@ same host at the same time, which is usually worse than the situation you cancel
 
 ## Ad-hoc commands
 
-*Hosts → select hosts → Run command* runs a single shell command against the
-selected hosts without a playbook or a template — useful for a one-off check or
+*Run command* — on the *Runs* page, or on a managed host's page and in its row of the
+host list — runs a single shell command against the managed hosts you pick in the
+dialog, without a playbook or a template — useful for a one-off check or
 fix. It streams to the same run page as a template run, with the same per-host
 results.
 

@@ -1,6 +1,6 @@
 ---
 title: Environment variables
-description: Every environment variable the Pulsix manager and worker read.
+description: Every environment variable the Pulsix manager, its commands, the worker and the Compose file read.
 sidebar:
   order: 1
 ---
@@ -13,10 +13,10 @@ sidebar:
 | `PULSIX_MASTER_KEY` | yes | — | 32 bytes as 64 hex characters; encrypts stored secrets |
 | `PULSIX_PUBLIC_URL` | yes | — | Absolute URL users open in the browser; also used for passkeys and links in mails |
 | `PULSIX_LISTEN` | no | `:8080` | HTTP listen address |
-| `PULSIX_STATUS_DOMAIN` | no | — | Base domain for public status pages (`<slug>.<domain>`) |
-| `PULSIX_GRPC_LISTEN` | no | disabled (`:8444` in the Compose file) | Listen address for worker connections. Set this (e.g. `:8444`) to accept any worker at all |
-| `PULSIX_GRPC_SERVER_NAME` | no | `pulsix-manager` | The name the worker connection's certificate is issued for when `PULSIX_GRPC_LISTEN` binds every interface (the usual case). Every worker must set its `PULSIX_MANAGER_SERVER_NAME` to this value |
-| `PULSIX_GRPC_PUBLIC_ADDR` | no | the host of `PULSIX_PUBLIC_URL` with the port of `PULSIX_GRPC_LISTEN` | `host:port` remote workers connect to, as printed in the Workers page's "Add worker" snippets. Set it when workers reach the manager under another name or port than the browser does (for example through a separate load balancer). Only used with `PULSIX_GRPC_LISTEN` |
+| `PULSIX_STATUS_DOMAIN` | no | — | Reserved for public status pages, which are not in the app yet. Read but has no effect today |
+| `PULSIX_GRPC_LISTEN` | no | disabled (`:8444` in the Compose file) | Listen address for worker and agent connections. Set this (e.g. `:8444`) to accept any worker or agent at all |
+| `PULSIX_GRPC_SERVER_NAME` | no | `pulsix-manager` (or the host part of `PULSIX_GRPC_LISTEN`, if it names one) | The name the certificate of the worker and agent endpoint is issued for. Every worker must set its `PULSIX_MANAGER_SERVER_NAME` to this value; the agent install command passes it on for you |
+| `PULSIX_GRPC_PUBLIC_ADDR` | no | the host of `PULSIX_PUBLIC_URL` with the port of `PULSIX_GRPC_LISTEN` | `host:port` remote workers and agents connect to, as printed in the "Add worker" snippets and the agent install command. Set it when they reach the manager under another name or port than the browser does (for example through a separate load balancer). Only used with `PULSIX_GRPC_LISTEN` |
 | `PULSIX_EMBEDDED_WORKER` | no | `0` | Run a built-in worker inside the manager for the `default` zone. Only for trusted single-tenant setups: its playbooks run next to the master key and database credentials. Connection tests only in the standard image. Requires `PULSIX_GRPC_LISTEN` |
 | `PULSIX_JOB_MAX_ATTEMPTS` | no | `3` | How often a job is handed to a worker before it fails, when its worker keeps disappearing without reporting a result |
 | `PULSIX_RETEST_INTERVAL` | no | `1h` | How often the daily connection re-test scheduler checks for hosts due a test (the 24-hour cadence itself does not change) |
@@ -43,6 +43,21 @@ comes from. Where several workers reach the manager through one shared gateway
 they share that address's budget; a worker that runs into it waits and tries
 again on its own, so a group of them starting together sorts itself out.
 
+## Backup and restore commands
+
+The `backup` and `restore` commands (`docker compose run --rm cli …`) read these when
+a backup goes to or comes from a bucket (`--to s3://…`, `--from s3://…`). The backup
+destination set in the web interface does not use them. See
+[Backups and restore](/pulsix/admin/backups/#back-up-from-the-command-line).
+
+| Variable | Required | Default | Purpose |
+|---|---|---|---|
+| `PULSIX_BACKUP_S3_ACCESS_KEY` | yes, for a bucket | — | Access key of the storage |
+| `PULSIX_BACKUP_S3_SECRET_KEY` | yes, for a bucket | — | Secret key of the storage |
+| `PULSIX_BACKUP_S3_ENDPOINT` | no | AWS S3 | Endpoint of any other S3-compatible storage |
+| `PULSIX_BACKUP_S3_REGION` | no | — | Region, if your storage asks for one |
+| `PULSIX_BACKUP_S3_PATH_STYLE` | no | `false` | `true` addresses the bucket as `endpoint/bucket`, which most self-hosted storage needs |
+
 ## Worker
 
 A worker's connection details are not something you choose freely — enrolling it
@@ -63,7 +78,7 @@ values below for you to set.
 | `PULSIX_ANSIBLE_RUNNER_BIN` | no | `ansible-runner` | Path to the Ansible runner binary, if not on `PATH` |
 | `PULSIX_ANSIBLE_BIN` | no | `ansible-playbook` | Path to the `ansible-playbook` binary, if not on `PATH` |
 | `PULSIX_CLAIM_INTERVAL` | no | `3s` | How often an idle worker checks for a new job |
-| `PULSIX_MAX_CONCURRENT` | no | `1` | Jobs run at once (v0.2 supports exactly one) |
+| `PULSIX_MAX_CONCURRENT` | no | `1` | Jobs run at once. Only one is supported today; a higher value runs one job at a time and the worker logs a warning |
 | `PULSIX_WORKER_PLAY_UID` | no | unset (off) | Uid playbooks run under, separate from the worker's own; see [Security](/pulsix/admin/security/#playbook-uid-separation). The Compose stack sets it to `65533` for you, so a standard installation is separated; the worker image itself leaves it unset, so an upgrade never turns it on behind your back. Setting it to nothing (`PULSIX_WORKER_PLAY_UID=`) is the same as not setting it: playbooks run as the worker, exactly as they did before this variable existed. `0` and the worker's own uid are both refused — neither is a real separation Requirements from a repository (`ansible-galaxy`) are installed as this uid too; without it they install as the worker itself, not isolated, and the worker log warns for each install. |
 | `PULSIX_WORKER_SETUID_HELPER` | no | `/usr/local/bin/pulsix-setuid-exec` | Path to the setuid-root helper that performs the drop to `PULSIX_WORKER_PLAY_UID`; only read when that variable is set. **Must be an absolute path** — a relative value is refused when the worker starts, so it never comes up per job |
 
@@ -98,16 +113,23 @@ playbooks then run as the worker, exactly as before this variable existed.
 
 ## Compose installation
 
-These are read by `docker-compose.yml` itself, in addition to the variables above.
+These are read by `docker-compose.yml` itself and set in `.env`, in addition to the
+variables above. The Compose file builds `PULSIX_DATABASE_URL` for you.
 
 | Variable | Default | Purpose |
 |---|---|---|
+| `DB_PASSWORD` | — (required) | Password of the bundled database; generate it with `openssl rand -hex 32` |
+| `PULSIX_VERSION` | `latest` | Image tag to run, without a leading `v` (`0.1.0`). `latest` is the newest final release; pin a release for anything but a test |
+| `PULSIX_HOST_PORT` | `8080` | Port on the host the manager is published on |
+| `PULSIX_DOMAIN` | `pulsix.localhost` | Public hostname the bundled Traefik proxy routes to the manager (`proxy` profile only) |
+| `TRAEFIK_ACME_EMAIL` | — | Contact address for the Let's Encrypt certificate of the bundled proxy (`proxy` profile only). Without it the proxy gets no certificate |
+| `PULSIX_NETWORK_SUBNET` | `10.213.73.0/24` | Subnet of the installation's own network |
+| `PULSIX_NETWORK_RANGE` | `10.213.73.0/25` | Range containers get their addresses from |
+| `PULSIX_PROXY_ADDR` | `10.213.73.254` | Fixed address of the bundled proxy, inside the subnet but outside the range. `PULSIX_TRUSTED_PROXIES` defaults to it. Change the three network variables together, and only if the subnet collides with a network you use |
 | `PULSIX_WORKER_ZONE` | `default` | Zone slug the bundled worker is enrolled for |
 | `PULSIX_WORKER_ORG` | — | Organization slug, only needed when several organizations use that zone slug |
 | `PULSIX_WORKER_NAME` | `worker-1` | Name the bundled worker is registered under |
 | `PULSIX_WORKER_PLAY_UID` | `65533` | Uid the bundled worker runs playbooks under (see [Security](/pulsix/admin/security/#playbook-uid-separation)). Set it to nothing (`PULSIX_WORKER_PLAY_UID=` in your `.env`) to run playbooks as the worker instead |
 
-:::note[Availability]
-Worker variables apply from v0.2 (playbook runs); agent-related variables arrive with
-v0.3.
-:::
+The agent's own settings (`/etc/pulsix/agent.env`) are described in
+[Agent configuration](/pulsix/reference/agent-configuration/).

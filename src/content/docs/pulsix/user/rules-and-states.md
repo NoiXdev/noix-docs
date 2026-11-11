@@ -11,8 +11,8 @@ carries a state next to its number, on the host page and across the fleet.
 
 :::note[What this does not do]
 A rule decides a colour and a row; a sustained *warn* or *crit* also opens an
-[alert](/pulsix/user/alerting/). Nothing here sends a message or pages anyone — that
-is still planned, as alerting's own next step.
+[alert](/pulsix/user/alerting/). A rule itself sends no message; [alert
+routes](/pulsix/user/notifications/#alert-routes) decide who hears about an alert.
 :::
 
 ## The four states
@@ -88,7 +88,7 @@ Between two groups, the one with the higher priority wins, and between equal
 priorities the older group does — the same order monitoring groups already use for
 check definitions.
 
-A host's **effective rules** view (open a host and look at its Monitoring card) shows,
+A host's **effective rules** view (open a host and look at its Checks section) shows,
 for every reading, which rule decided its state, where that rule came from, and every
 other rule it outranked. A rule bound to an item the host no longer reports — a mount
 that was removed, a unit that was renamed — still shows up here, marked **no longer

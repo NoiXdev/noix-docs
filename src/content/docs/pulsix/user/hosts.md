@@ -11,10 +11,10 @@ host has two independent capabilities:
 | Capability | Meaning | Needs |
 |---|---|---|
 | **Managed** | Pulsix can run playbooks and commands on it | SSH access |
-| **Monitored** | Checks run on or against it | An agent and/or remote checks |
+| **Monitored** | Checks run on it | An agent |
 
-A Kubernetes node may be managed only; a network switch may be monitored by remote
-checks only; a web server is usually both. The host list shows both capabilities and
+A Kubernetes node may be managed only; a machine you only watch may be monitored
+only; a web server is usually both. The host list shows both capabilities and
 lets you filter on them.
 
 ## The host list
@@ -83,12 +83,14 @@ offers to reload the host, so no one's change is overwritten without notice.
 
 ### Installing the agent
 
-Open the host's page and use the **Agent** card, under *Connection & SSH*. Copy the
-one-line command and run it as an administrator on the host. It downloads
-the agent from your own installation, verifies the download, requests a certificate
-with the enrolment token and starts the service; the host starts reporting within
-seconds. See [Agents](/pulsix/user/agents/) for the whole flow, the options and how
-to end an agent again.
+Agents are enrolled from the *Agents* page with **Enrol agent**. Run the one-line
+command it shows as root on the machine. It downloads the agent from your own
+installation, verifies the download, requests a certificate with the enrolment token
+and starts the service; within seconds the agent reports. Enrolling always creates a
+new host, so a host you added by hand cannot get an agent attached yet. The host's
+**Agent** card, under *Connection & SSH*, shows the agent once one reports. See
+[Agents](/pulsix/user/agents/) for the whole flow, the options and how to end an
+agent again.
 
 Monitoring a host without an agent — ping, TCP, HTTP, TLS expiry, DNS, SNMP, checked
 from elsewhere rather than on the host — is planned and not built yet. Today a host is
@@ -224,10 +226,11 @@ which you make your change again on the current state.
 
 Tags are `key=value` pairs. Some are set by you (`role=db`, `env=prod`); others come
 from facts (`os=debian`, `arch=arm64`) and are updated automatically. Tags drive
-filters, the zone view and [monitoring groups](/pulsix/user/monitoring/#monitoring-groups).
+filters, the fleet overview and [monitoring groups](/pulsix/user/monitoring/#monitoring-groups).
 
 ## Removing a host
 
 *Delete…* — in the host page's ⋯ menu or a row's ⋯ menu — asks for confirmation, then
-revokes the agent's certificate, removes it from all groups and closes
-its alerts. History stays in the activity feed.
+removes the host with its agent (whose certificate is no longer accepted), its group
+memberships, its alerts — open and closed — and its maintenance windows. It cannot be
+undone. The activity feed keeps the record that it happened.

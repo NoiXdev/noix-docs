@@ -20,17 +20,12 @@ the host evaluates: fewer checks or items on it, or fewer rules on its checks.
 
 ## Agent shows "last seen … ago"
 
-1. Check the service on the host: `systemctl status pulsix-agent` (or the Windows /
-   macOS equivalent) and its log.
-2. The host must reach the zone worker on port 8443 outbound.
+1. Check the service on the host: `systemctl status pulsix-agent` and its log
+   (`journalctl -u pulsix-agent`).
+2. The host must reach the manager's agent port outbound. Agents connect to the
+   manager directly (8444 by default, the port set with `PULSIX_GRPC_LISTEN`).
 3. A revoked or expired certificate is logged as such; re-run the install command
    with a fresh token.
-
-## Check reports "secret not found"
-
-The check references a name that is missing from the host's `agent.yaml`. Add it
-under `secrets:` and restart the agent; the host page lists the names the agent
-currently reports.
 
 ## Playbook fails to connect
 

@@ -70,8 +70,8 @@ for each action.
 
 ## Workers and agents
 
-- Connections are outbound only: agent → worker → manager. Hosts and workers open no
-  inbound port.
+- Connections are outbound only: workers and agents each connect to the manager, on
+  its worker and agent port (default 8444). Hosts and workers open no inbound port.
 - All connections use TLS with mutual authentication. Pulsix runs an internal
   certificate authority; workers and agents receive a client certificate during
   enrolment and renew it automatically. A renewal keeps the key it started with:
@@ -110,10 +110,6 @@ recorded in the activity feed; the tokens themselves never are.
   assignment — so it can never be decrypted as part of a different record. None of
   these values are ever returned by the interface or the API once stored; only that
   a value is set.
-- Credentials for local checks (database passwords, service accounts) stay on the
-  host in the agent's configuration file and are referenced by name; the manager
-  only sees the names. See
-  [Agent configuration](/pulsix/reference/agent-configuration/).
 - Playbook runs receive secrets in memory; for the duration of a run, the files a
   run needs (its inventory, key files, variables) exist only in a private, owner-only
   directory that is wiped when the run ends.
@@ -254,11 +250,6 @@ they are checked before they are sent:
   never shown again; the channel list shows only the URL's scheme and host.
 - Messages carry names, results, counts, durations and links — never run output,
   variables or secrets.
-
-## Public status pages
-
-Status pages show component names and states only. Hostnames, addresses, metric
-values and check names are never published.
 
 ## Reporting a vulnerability
 

@@ -37,9 +37,9 @@ there too.
 
 Inside an organization, a shared resource is marked so nobody mistakes it for
 a local one and goes looking for an edit button that isn't there. It behaves
-like any other resource everywhere else: it runs playbooks, appears on
-dashboards, and is picked up by schedules and webhook triggers exactly like
-one an organization built itself.
+like any other resource everywhere else: it runs playbooks, measures hosts,
+and is picked up by schedules and webhook triggers exactly like one an
+organization built itself.
 
 ## What stays yours to manage, and what belongs to the organization
 

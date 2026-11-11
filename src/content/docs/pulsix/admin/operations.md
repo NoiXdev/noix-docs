@@ -17,24 +17,18 @@ walk-through for restoring on a new server.
 ## Upgrades
 
 Schema migrations run automatically when the manager starts and only ever go up. Read
-the [changelog](/pulsix/reference/changelog/) for notes on a release. Some releases
-briefly take a write lock on alert history while migrating; on a large, long-running
-installation this can make the first start after an upgrade take noticeably longer,
-with alerting paused for its duration, so budget a few extra minutes rather than
-assuming a hang. Likewise, the release that speeds up a host's run list fills it once from
-the run history, which takes longer the more runs and hosts you have.
+the [changelog](/pulsix/reference/changelog/) for notes on a release. A migration that
+reworks a large table can make the first start after an upgrade take noticeably longer
+on a large installation, so budget a few extra minutes rather than assuming a hang.
 
-The release that installs requirements per commit runs them on every run of a
-repository with requirements files, not only on its sync: a worker that cannot reach
-the galaxy server or git hosts now fails those runs. Installs live in
-`<repository>.requirements/` next to each clone in the worker's cache; a leftover
-`<repository>.galaxy` directory from earlier releases is removed on the first install
-and may otherwise be removed by hand. Some requirements files that installed before
-are now refused — see the [changelog](/pulsix/reference/changelog/).
+Repositories with requirements files install them per commit, on every run as well as
+on a sync: a worker that cannot reach the galaxy server or the git hosts those files
+name fails those runs. Installs live in `<repository>.requirements/` next to each
+clone in the worker's cache.
 
 Stop every manager before the new version starts. A manager older than the database
 refuses to start, but one that is still running while the new version upgrades the
-database keeps creating runs, and those runs never appear in their host's run list.
+database keeps writing data the old way, which the new version may not pick up.
 
 1. **Take a [backup](/pulsix/admin/backups/) first.** It is the only way back (see
    [No downgrade](#no-downgrade)):
@@ -99,15 +93,16 @@ after it; see [Restore a backup](/pulsix/admin/backups/#restore-a-backup).
 
 ## High availability
 
-The manager is stateless: run several manager containers behind a load balancer
-against the same database. Exactly one instance runs the scheduler and alert sweeper
-at a time; takeover happens automatically when that instance stops. Workers are
-redundant per zone. Database high availability is the responsibility of the
-operator (managed database service, streaming replication).
-
-:::note[Availability]
-Multi-instance managers and worker takeover ship with v0.6.
+:::caution[Not available yet]
+Running several managers behind a load balancer, with automatic takeover between
+them, is planned. The app does not support it yet: run one manager per installation.
 :::
+
+What works today: several workers enrolled for the same zone share that zone's jobs.
+A job whose worker disappears without reporting a result is handed to another worker
+of the zone, up to `PULSIX_JOB_MAX_ATTEMPTS` times (3 by default). Database high
+availability is the responsibility of the operator (managed database service,
+streaming replication).
 
 ## Monitoring Pulsix itself
 

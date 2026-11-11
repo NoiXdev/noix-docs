@@ -8,18 +8,21 @@ sidebar:
 ## Logging in
 
 Open the address your administrator gave you. Log in with e-mail and password, then
-confirm with your authenticator app, or use *Sign in with a passkey* if you have
+confirm with your authenticator app, or choose *Use a passkey* if you have
 registered one. New accounts start from an invitation link and are asked to set up a
 second factor before anything else. If you forgot your password, use *Forgot
 password?*; see [Account and security](/pulsix/user/account-and-security/#forgot-your-password).
 
 ## The interface
 
-- **Sidebar**: the organization switcher at the top, then Dashboard, Hosts, Fleet,
-  Groups, Playbooks, Jobs, Monitoring, Alerts, Workers, API Explorer and Settings.
-- **Top bar**: global search (`⌘K` / `Ctrl+K`), the zone filter that narrows every
-  list to one location, and notifications.
-- **Dashboard**: host states, open alerts, recent jobs and the health of every zone.
+- **Sidebar**: the organization switcher at the top, then three groups —
+  *Infrastructure* (Hosts, Groups, Jump hosts, Credentials, Agents, Workers),
+  *Monitoring* (Fleet, Alerts, Checks, Maintenance) and *Automation* (Repositories,
+  Playbooks, Templates, Schedules, Runs) — then Settings. Entries your
+  role may not use are hidden.
+- **Top bar**: a host search (`⌘K` / `Ctrl+K` jumps to it) that opens the host list
+  filtered by what you typed.
+- An organization opens on its host list.
 - **Settings**: a navigation on the left groups the pages into *Organization*
   (General, Members, Activity, API tokens), *Alerting* (Notifications, Alert routes,
   On-call rotations; operators and above) and *Instance* (instance administrators
@@ -29,11 +32,15 @@ password?*; see [Account and security](/pulsix/user/account-and-security/#forgot
 
 ## First host
 
-1. *Hosts → Add host*: name, zone and tags.
-2. Choose what Pulsix should do with the host: **Monitored** installs an agent and/or
-   runs remote checks, **Managed** registers SSH access for playbooks. Both can be
-   enabled independently.
-3. Follow the on-screen install command for the agent (see
-   [Agents](/pulsix/user/agents/)), or enter SSH details.
+There are two ways in, depending on what Pulsix should do with the host:
+
+- **To monitor it**, open *Agents → Enrol agent* and run the install command on the
+  host. The agent creates the host in Pulsix and switches **Monitored** on (see
+  [Agents](/pulsix/user/agents/)).
+- **To run playbooks on it**, open *Hosts → Add host*, enter name, address, zone and
+  tags, and switch **Managed** on. Then set the SSH user and credential on the host's
+  page, under *Connection & SSH*.
+
+Both capabilities can be switched on independently on the same host.
 
 See [Hosts](/pulsix/user/hosts/) for details.

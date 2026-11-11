@@ -37,8 +37,8 @@ try requests with your session or a token. The machine-readable description is a
   validation errors, an `errors` array with field locations.
 - Config objects support `If-Match` with the `ETag` returned on read, so concurrent
   edits do not overwrite each other.
-- Live data (job logs, alert feed, host states) is available as server-sent events
-  under `/api/v1/orgs/{slug}/events`.
+- A running job's log is available as server-sent events at
+  `/api/v1/orgs/{slug}/jobs/{id}/stream`.
 
 ## Members and invitations
 

@@ -6,12 +6,14 @@ sidebar:
 ---
 
 A **zone** groups hosts that share a network location: a data centre, an office LAN,
-a customer site, a home lab. A **worker** serves one zone. It runs playbooks against
-that zone's hosts, performs remote checks from inside the zone's network, and is the
-endpoint the zone's agents connect to.
+a customer site, a home lab. A **worker** serves one zone. It runs that zone's jobs —
+playbook runs, ad-hoc commands, connection tests and repository syncs — from inside the
+zone's network. Agents do not connect to a worker: every agent connects to the manager
+directly.
 
-Every organization starts with a `default` zone. Further zones are created in the
-organization's settings, or inline from a host's zone picker.
+Every organization starts with a `default` zone. Further zones are created from a zone
+picker with **New zone…**: in a host's form, in the **Add worker** dialog or in the
+**Enrol agent** dialog on the Agents page.
 
 A standard installation already runs one worker for the first organization's
 `default` zone, in its own container, enrolled automatically once the first setup is
@@ -20,8 +22,8 @@ Add a separate worker when
 
 - hosts are in a network the manager cannot reach (customer site behind NAT),
 - a zone other than the first organization's `default` zone needs a worker,
-- remote checks should be performed from a specific location,
-- one worker is saturated (guideline: 500 hosts per worker).
+- one worker is not enough: a worker runs one job at a time, so jobs of a busy zone
+  wait in line.
 
 A worker only ever takes jobs of the one zone, of the one organization, it was
 enrolled for. Several workers enrolled for the same zone share its jobs
@@ -301,8 +303,3 @@ Hosts reachable only through a bastion get a **jump host** setting. Jump hosts a
 defined per organization and assigned as a zone default, per inventory group, or per
 host. See [Hosts](/pulsix/user/hosts/#ssh-access-and-jump-hosts).
 
-:::note[Availability]
-Separate workers ship with v0.2; token enrollment, self-renewing certificates and
-the Workers page (adding and revoking workers) ship with v0.2c; agent connections
-through workers with v0.3; automatic takeover between workers with v0.6.
-:::

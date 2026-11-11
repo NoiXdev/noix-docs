@@ -13,7 +13,7 @@ started, how bad it got, and who knew about it.
 
 :::note[Who gets told]
 Opening, closing or changing an alert can reach a notification channel — an e-mail
-list, a chat tool, anywhere else Pulsix can send a message — but only if an **alert
+list, or a webhook to a chat tool or any other HTTP endpoint — but only if an **alert
 route** says so. Nothing is sent by default; see [Notifications → Alert
 routes](/pulsix/user/notifications/#alert-routes) for what a route decides, how
 several of them combine, how a route can be limited to certain hours, how a route can
@@ -125,10 +125,11 @@ An open alert closes one of two ways, and the timeline says which:
   down. Deleting the rule that was judging a check also closes its alert resolved:
   with no rule left, the check reads *ok*.
 - **Stale** — the thing the alert was about stopped existing while the alert was still
-  open: the check was removed or disabled, the item it watched was [ignored by
-  decision](/pulsix/user/items/#ignoring-an-item), or the host was removed. Pulsix does
-  not call that resolved — nobody fixed anything, the question just stopped being
-  asked.
+  open: the check was removed or disabled, or the item it watched was [ignored by
+  decision](/pulsix/user/items/#ignoring-an-item). Pulsix does not call that resolved
+  — nobody fixed anything, the question just stopped being asked.
+
+Deleting a host is different: its alerts, open and closed, are deleted with it.
 
 ## When a host goes silent
 

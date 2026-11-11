@@ -17,7 +17,7 @@ never shown again.
 | SSH password | Hosts without key login (Windows over SSH, appliances) |
 | Git deploy key | Pulling a private playbook repository |
 | Git token | Pulling a private playbook repository over HTTPS |
-| Vault password | Reading a repository's encrypted files |
+| Ansible Vault password | Reading a repository's encrypted files |
 
 Each credential has a name and, for SSH kinds, a username — the account it logs in
 as, unless a host or jump host names a different one.
@@ -28,8 +28,8 @@ If your playbook repository keeps some of its values encrypted — passwords, AP
 keys, anything you would not commit in the clear — Pulsix needs the passphrase that
 opens them, or the run fails on the first encrypted file it reads.
 
-Store each passphrase as a **Vault password** credential, then open
-*Playbooks → Repositories*, edit the repository, and add it under **Vault
+Store each passphrase as an **Ansible Vault password** credential, then open
+*Repositories*, edit the repository, and add it under **Vault
 identities**. This field sits beside the credential the checkout itself uses, and
 the two are deliberately separate: one gets Pulsix *to* the repository, the other
 gets it *into* the repository's encrypted files. A deploy key cannot serve as

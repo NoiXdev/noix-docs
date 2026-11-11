@@ -1,68 +1,48 @@
 ---
 title: Agent configuration
-description: The agent's local configuration file, secrets and static checks.
+description: How the agent is configured today, and what is still to come.
 sidebar:
   order: 1
 ---
 
-The install script writes the configuration file and you rarely need to touch it.
-Two things live only here: **secrets** for local checks and, optionally, **static
-checks** that are not managed from the interface.
+The install script writes the agent's configuration and you rarely need to touch it.
+The agent reads its settings from environment variables, which the systemd unit loads
+from one file.
 
-| Operating system | Path |
+:::caution[Not available yet]
+There is no `agent.yaml` file. Secrets for local checks, static checks defined on the
+host and the `script` plugin are not in the app yet — see [Check plugins](/pulsix/reference/check-plugins/).
+The agent runs on Linux with systemd only.
+:::
+
+## Files
+
+| What | Path |
 |---|---|
-| Linux | `/etc/pulsix/agent.yaml` |
-| Windows | `C:\ProgramData\Pulsix\agent.yaml` |
-| macOS | `/Library/Application Support/Pulsix/agent.yaml` |
+| Settings (written by the installer, owner-only) | `/etc/pulsix/agent.env` |
+| Service unit | `/etc/systemd/system/pulsix-agent.service` |
+| Identity (certificate, key, CA, metadata) | `/etc/pulsix/` |
 
-```yaml
-# Address of the zone worker (set by the installer)
-server: fra-1.pulsix.example.com:8443
+## Settings
 
-# Credentials for local checks. Referenced by name from the interface;
-# values never leave this host.
-secrets:
-  pg_main:
-    dsn: "postgres://monitor:***@localhost/postgres"
-  mysql_shop:
-    user: monitor
-    password: "***"
-  nginx_status:
-    url: http://127.0.0.1/nginx_status
+| Variable | Default | Meaning |
+|---|---|---|
+| `PULSIX_MANAGER_ADDR` | required | The manager as `host:port`, without a scheme |
+| `PULSIX_ENROLL_TOKEN` | none | The one-time token. Only used on the first start, while the agent has no identity |
+| `PULSIX_AGENT_NAME` | the host name | The name the agent presents, at most 64 characters |
+| `PULSIX_MANAGER_SERVER_NAME` | the address host | The name to verify the manager's certificate against, if it differs from the address |
+| `PULSIX_DATA_DIR` | `/etc/pulsix` | Where the agent keeps its identity |
+| `PULSIX_HEARTBEAT_INTERVAL` | `30s` | How often the agent reports in; limited to 5 seconds to 10 minutes |
+| `PULSIX_FACTS_INTERVAL` | `6h` | How often the agent re-collects host facts; limited to 30 minutes to 24 hours |
+| `PULSIX_CONFIG_INTERVAL` | `60s` | Safety-net interval for check configuration; limited to 30 seconds to 10 minutes |
 
-# Optional static checks, in addition to what the interface pushes
-checks:
-  - plugin: script
-    command: /usr/local/lib/pulsix/check_backup.sh
-    interval: 1h
-    timeout: 60s
+Intervals are written as durations such as `30s` or `10m`. A value outside the limits
+is moved to the nearest limit.
 
-# Optional
-log_level: info
-data_dir: /var/lib/pulsix-agent
-```
-
-Restart the service after editing: `systemctl restart pulsix-agent`,
-`Restart-Service pulsix-agent`, or `launchctl kickstart -k system/dev.noix.pulsix.agent`.
-
-## Secret references
-
-A check configured in the interface names a secret, for example `secret: pg_main`.
-The agent reports which secret names exist so the interface can warn when a check
-references a missing one. It never reports values.
-
-## Script checks
-
-Scripts must live in an allow-listed directory (`/usr/local/lib/pulsix` by default;
-`script_dirs:` extends it). Output formats:
-
-- **Plugin protocol**: exit code 0 ok, 1 warning, 2 critical, 3 unknown; first line
-  is the message; optional performance data after `|`.
-- **JSON**: `{"items": [{"key": "backup", "state": "ok", "message": "…",
-  "metrics": {"age_hours": 5}}]}` for several items in one run.
+Restart the service after editing: `systemctl restart pulsix-agent`.
 
 ## Certificates
 
 Certificates are renewed automatically at two thirds of their lifetime. Revoke a
-host's certificate from the host page (*Agent → Revoke*); the agent then stops
-sending and shows the reason in its log.
+host's agent from the Agents page (*Revoke…*); its certificate is then refused at
+once and the host stops being monitored.

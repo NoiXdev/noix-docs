@@ -19,17 +19,22 @@ see [Alerting](/pulsix/user/alerting/) for what happens once a state opens an al
 ## Discovery
 
 Pulsix records every item a check reports the first time it sees it, together with
-the date. A host's **Items** card lists every item it has — every mount the `disk`
-check found, every unit the `service` check watches. The organization-wide **Items
-tab** lists the same thing across the whole fleet and answers questions a single host
-can't, such as "which hosts have a `/backup` mount".
+the date. On a host's page, the **Checks** section shows a row for every item a check
+reports — every mount the `disk` check found, every unit the `service` check watches.
+The same list across the whole organization, with when each item was first and last
+seen, is available through the [API](/pulsix/reference/api/) (`GET
+/api/v1/orgs/{org}/items`, filtered by `check` and by an `item` pattern). It answers
+questions a single host can't, such as "which hosts have a `/backup` mount". The app
+does not show this organization-wide list yet; the **Items** tab under *Checks* lists
+the decisions.
 
 An item is never forgotten. One that stops being reported — a mount that was
 unmounted, a unit that was removed — stays listed, with the date it was last seen,
 because nothing announces that it is gone: the readings for it simply stop arriving.
 
-A host can have at most 4096 distinct items. Once it has that many, new items it
-reports are dropped; the ones already known keep reporting.
+A host can have at most 4096 distinct readings — a check, an item and a metric
+together. Once it has that many, new ones it reports are dropped; the ones already
+known keep reporting.
 
 ## Ignoring an item
 
@@ -79,8 +84,8 @@ explicit confirmation.
 
 - **From the row on the host page**, where you already are when you notice something
   — this creates a decision for that one item on that one host.
-- **From the Items tab**, for tidying a whole fleet at once — this is also where
-  patterns are written. A decision's row has a **⋯** menu with *Edit* and *Delete…*,
+- **From the Items tab** under *Checks*, for tidying a whole fleet at once — this is
+  also where patterns are written. A decision's row has a **⋯** menu with *Edit* and *Delete…*,
   and **New decision** is disabled, with a note saying why, until an agent has reported
   its first metric.
 

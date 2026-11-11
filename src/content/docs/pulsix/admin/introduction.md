@@ -10,13 +10,13 @@ three things that usually live in separate tools:
 
 - **Server management** with Ansible: a complete inventory with groups, typed
   variables and playbook runs, authored and executed from the web interface.
-- **Monitoring**: a lightweight agent on each host plus remote checks from the
-  network, time-series graphs, and a check engine with inheritable rules.
-- **Alerting and status pages**: notification routing by schedule and channel,
-  escalation, maintenance windows, and public status pages with incident updates.
+- **Monitoring**: a lightweight agent on each host, time-series graphs, and a check
+  engine with inheritable rules.
+- **Alerting**: alerts with acknowledgement and snoozing, notification routing by
+  schedule, channel and on-call rotation, escalation, and maintenance windows.
 
 One installation can serve several organizations. Each organization has its own
-hosts, users, inventory, monitoring and status pages; nothing is shared between them.
+hosts, users, inventory and monitoring; nothing is shared between them.
 
 This Administration Manual is for the person who runs a Pulsix installation. The
 [User Manual](/pulsix/user/getting-started/) covers day-to-day work inside an
@@ -27,18 +27,22 @@ configuration files, check plugins and the API.
 
 | Component | Where it runs | Role |
 |---|---|---|
-| Manager | Your infrastructure, as a container | Web interface, API, scheduling, alert evaluation, status pages |
-| Worker | One or more per zone (site, network, region) | Runs playbooks, performs remote checks, terminates agent connections |
-| Agent | On every monitored host | Collects metrics and runs local checks, connects outbound only |
+| Manager | Your infrastructure, as a container | Web interface, API, scheduling, alert evaluation, notifications; the endpoint workers and agents connect to |
+| Worker | One or more per zone (site, network, region) | Runs playbooks, ad-hoc commands, connection tests and repository syncs |
+| Agent | On every monitored host | Collects metrics and runs local checks, connects outbound to the manager only |
 
 The standard installation runs the manager, the database and one worker for the
 `default` zone, which enrolls itself after the first setup. Add workers when you
 need to reach hosts in other networks or spread load.
 
+Checks that test a host from the network (ping, port, HTTP, TLS and DNS checks) and
+public status pages are planned; the app does not have them yet.
+
 :::note[Availability]
-Pulsix is under active development. Pages in this manual state the version in which
-a feature ships. The first public release is planned as v1.0; earlier versions are
-available to early adopters.
+Pulsix is under active development; its first release is 0.1.0, preceded by release
+candidates (`0.1.0-rc.1`). This manual describes what the current release contains;
+where a page covers something that is not in the app yet, it says so in a
+*Not available yet* note.
 :::
 
 ## How to read this manual

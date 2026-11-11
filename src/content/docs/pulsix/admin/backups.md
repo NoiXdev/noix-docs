@@ -15,7 +15,7 @@ server.
 
 | In the backup | Not in the backup |
 |---|---|
-| Organizations, users, hosts, inventory, playbooks, checks, rules, status pages and every other setting | The master key (`PULSIX_MASTER_KEY` in `.env`) |
+| Organizations, users, hosts, inventory, playbooks, checks, rules, alerts and every other setting | The master key (`PULSIX_MASTER_KEY` in `.env`) |
 | Stored secrets (SSH keys, notification tokens, mail and storage credentials), still encrypted | Your `.env` file and `docker-compose.yml` |
 | The internal certificate authority, so workers and agents keep working after a restore | The worker's certificate bundle, which lives on its own volume |
 | The metric history, unless you switch it off | |
@@ -230,9 +230,7 @@ the backup and the restore. Enroll again only:
 
 - a worker or agent that was enrolled after the backup;
 - one whose certificate was issued before the backup and has expired since
-  (certificates renew about every 60 days);
-- and, after restoring a backup taken before this release, an agent that renewed its
-  certificate after the backup.
+  (certificates renew about every 60 days).
 
 Such an agent or worker shows as offline on the *Agents* or *Workers* page, and its log
 says to enroll anew. Enroll it again:
@@ -280,9 +278,8 @@ The more recent the backup, the fewer agents and workers this affects.
    new server is reachable under the address they know. If the address changed,
    point your DNS name at the new server or update the manager address of the
    workers and agents. Enroll again only those that need it, as described
-   [above](#restore-a-backup): a worker or agent enrolled after the backup, one whose
-   certificate expired since, and, after restoring a backup taken before this release,
-   an agent that renewed its certificate after the backup. The worker that ships with the installation has no
+   [above](#restore-a-backup): a worker or agent enrolled after the backup, and one whose
+   certificate expired since. The worker that ships with the installation has no
    certificate yet on a new server, so it enrols itself again under its old name and
    replaces the registration that came with the backup.
 

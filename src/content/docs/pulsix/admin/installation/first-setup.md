@@ -47,7 +47,7 @@ is the same on every manager and after every restart, and nothing about it is st
 2. **First organization.** A name and a slug. The slug is part of every URL
    (`/o/<slug>/…`) and cannot be changed later.
 3. **Outgoing mail (optional).** SMTP host, port, credentials and sender address.
-   Mail is needed for invitations, alert e-mails and status-page subscriptions. You
+   Mail is needed for invitation e-mails, password reset links and alert e-mails. You
    can skip this step and configure it later under *Settings → Instance → Outgoing mail*.
 4. **Second factor.** The wizard ends on the security page of the new account and
    asks you to enrol an authenticator app or a passkey. Every account must have a

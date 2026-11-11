@@ -101,7 +101,7 @@ chose for the installation), *English* and *Deutsch*. The choice is stored with 
 account, so it follows you to every browser and device, and it applies as soon as
 you select it. Dates and numbers are formatted the way that language expects.
 
-Messages that come from the server, such as error texts, e-mails and chat
+Messages that come from the server, such as error texts, e-mails and webhook
 notifications, and this documentation are in English whatever you choose. The
 exception are the e-mails about your own account (a password reset link, and the
 notices when an administrator changed your password or second factor or deactivated
@@ -109,9 +109,10 @@ your account), which are written in the language your account uses.
 
 ## Sessions
 
-Sessions last 12 hours. *Log out everywhere* ends all sessions of your account.
-Changing your password ends all of them except the one you are using; a reset link or
-a temporary password ends all of them.
+Sessions last 12 hours. *Log out* in the account menu ends the session you are
+using. Changing your password ends all of them except the one you are using; a reset
+link or a temporary password ends all of them. To end every session of an account at
+once, ask an instance administrator (*End all sessions* on the account).
 
 ## API tokens
 

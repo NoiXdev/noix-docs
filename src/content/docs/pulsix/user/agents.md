@@ -53,10 +53,11 @@ expires or is used up.
 
 ### Installing onto a host that already exists
 
-The flow above creates a host. To attach an agent to a host you already added —
-one you have been running playbooks against, say — open that host and use the
-**Agent** card, or create the token with that host selected. The agent then
-reports for the existing host instead of creating a second one.
+The flow above always creates a new host, and an enrolment is refused if a host
+with that name already exists. Attaching an agent to a host you already added — one
+you have been running playbooks against, say — is not offered in the app yet. The
+host's **Agent** card shows the agent once one is enrolled; it does not create
+tokens.
 
 ### Options
 
@@ -112,7 +113,9 @@ the host stops being monitored. The host, its history and its tags stay.
 Revoking does not uninstall anything. The agent keeps running on the host and
 keeps trying to reconnect, without success — remove the service there as well
 (`systemctl disable --now pulsix-agent`) when the host is being retired. To
-bring the host back later, enrol it again with a new token.
+bring the machine back later, enrol it again with a new token. Enrolling creates a
+new host, so either give it a name that is not taken yet or delete the old host
+first.
 
 A host keeps at most 128 reported facts. A fact name uses lowercase letters, digits
 and underscores, up to 32 characters.
