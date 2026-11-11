@@ -32,6 +32,7 @@ Certificates come from ACME. By default the role uses the DNS-01 challenge, whic
 | `as_default` | Routers without an explicit entrypoint use this one. |
 | `redirect_to` | Redirect HTTP on this entrypoint to another entrypoint. |
 | `middlewares` | Middlewares every router on this entrypoint gets, for example `[name@file]`. Not allowed together with `redirect_to`. |
+| `responding_timeouts` | Optional dict with the keys `read`, `write` and `idle`, each a Traefik duration such as `600s` (`0s` means no limit). Rendered as `transport.respondingTimeouts` of this entrypoint only; other entrypoints keep Traefik's defaults. `read` limits reading a request, so large uploads (for example image pushes to a registry) need a long value; `write` limits writing the response, so large downloads (image pulls) need a long value or `0s`. |
 
 The default is `web` on port 80, redirecting to `websecure` on port 443, which terminates TLS and is the default.
 

@@ -11,10 +11,11 @@ This page is for contributors. Every role is tested end to end on a real target,
 
 | Test | Roles | Target |
 |---|---|---|
-| `tests/run.sh` | `traefik`, `portainer`, `pulsix_manager`, `pulsix_worker` | A throwaway Docker-in-Docker host (`docker:29-dind`) |
+| `tests/run.sh` | `traefik`, `portainer`, `pulsix_manager`, `pulsix_worker`, `dns` | A throwaway Docker-in-Docker host (`docker:29-dind`) |
+| `tests/harbor/run.sh` | `traefik`, `harbor` | A throwaway Docker-in-Docker host (`docker:29-dind`) |
 | `tests/host/run.sh` | `base`, `docker`, `fail2ban`, `crowdsec`, `tailscale` | A systemd Ubuntu container, per release |
 
-Both follow the same sequence:
+All follow the same sequence:
 
 1. **Converge.** Apply the roles with the variables from `tests/vars.yml`.
 2. **Idempotence.** Converge a second time. The run must report `changed=0 unreachable=0 failed=0`, or the test fails.
@@ -33,6 +34,7 @@ The container test has one more step: a remote worker without a token must fail 
 ```bash
 ansible-lint                     # lint, configured in .ansible-lint (production profile)
 tests/run.sh                     # container roles, Docker-in-Docker
+tests/harbor/run.sh              # harbor role, Docker-in-Docker
 UBUNTU=24.04 tests/host/run.sh   # host roles on Ubuntu 24.04
 UBUNTU=26.04 tests/host/run.sh   # host roles on Ubuntu 26.04
 ```
@@ -47,6 +49,7 @@ Without `UBUNTU`, the host test uses 26.04.
 |---|---|
 | `KEEP=1` | Do not remove the test container when the script ends, so you can inspect it. |
 | `NOIXDEV_INFRA_TEST_HOST` | Name of the test container. |
+| `NOIXDEV_INFRA_HARBOR_TEST_HOST` | Name of the test container of `tests/harbor/run.sh`. |
 | `UBUNTU` | Ubuntu release of the host test (`24.04` or `26.04`). |
 
 Logs of the idempotence run are written to `tests/output/`.

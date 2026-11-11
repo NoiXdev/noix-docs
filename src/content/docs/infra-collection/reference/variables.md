@@ -90,7 +90,7 @@ Standalone Traefik with DNS-01 or HTTP-01 certificates. See the [traefik guide](
 | `traefik_network_subnet` | str | `"172.31.255.0/24"` | Subnet of the shared network. |
 | `traefik_network_range` | str | `"172.31.255.0/25"` | Part of the subnet Docker assigns from; must not contain traefik_address. |
 | `traefik_address` | str | `"172.31.255.254"` | Fixed address of Traefik on the shared network. |
-| `traefik_entrypoints` | list of dict | `[{"name": "web", "port": 80, "redirect_to": "websecure"}, {"name": "websecure", "port": 443, "tls": true, "as_default": true}]` | Entrypoints; see defaults/main.yml for the keys. Keys are name, port, host_port, bind, protocol, tls, as_default, redirect_to and middlewares. host_port publishes the container port on another host port, so two entrypoints can share a host port on different bind addresses. A redirect to such an entrypoint goes to its host_port. middlewares lists middlewares (for example name@file) that every router on the entrypoint gets; an entrypoint with redirect_to cannot have them. |
+| `traefik_entrypoints` | list of dict | `[{"name": "web", "port": 80, "redirect_to": "websecure"}, {"name": "websecure", "port": 443, "tls": true, "as_default": true}]` | Entrypoints; see defaults/main.yml for the keys. Keys are name, port, host_port, bind, protocol, tls, as_default, redirect_to, middlewares and responding_timeouts. host_port publishes the container port on another host port, so two entrypoints can share a host port on different bind addresses. A redirect to such an entrypoint goes to its host_port. middlewares lists middlewares (for example name@file) that every router on the entrypoint gets; an entrypoint with redirect_to cannot have them. responding_timeouts is a dict with the optional keys read, write and idle (Traefik durations such as 600s; 0s means no limit). They set readTimeout, writeTimeout and idleTimeout of the entrypoint transport. |
 | `traefik_acme_email` | str | `""` | ACME account e-mail; required when an entrypoint terminates TLS. |
 | `traefik_acme_ca_server` | str | `"https://acme-v02.api.letsencrypt.org/directory"` | ACME directory (use the staging directory for tests). |
 | `traefik_acme_challenge` | str | `"dns"` | ACME challenge, also the name of the cert resolver. dns uses DNS-01 through traefik_dns_provider and can issue wildcards. http uses HTTP-01 on traefik_acme_http_entrypoint. Traefik requests a certificate per router host; each host must resolve publicly to this server and reach that entrypoint on host port 80. traefik_cert_domains cannot contain wildcards then. One of: `dns`, `http`. |
@@ -239,3 +239,30 @@ CoreDNS for internal names, forwarding everything else. See the [dns guide](/inf
 | `dns_log_queries` | bool | `false` | Log every query. |
 | `dns_cpus` | str | `"0.25"` | CPU limit of the container. |
 | `dns_memory` | str | `"64M"` | Memory limit of the container. |
+
+## harbor
+
+Harbor container registry behind Traefik. See the [harbor guide](/infra-collection/guide/harbor/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `harbor_version` | str | `"v2.15.4"` | Harbor release tag (vX.Y.Z). Newer than the installed version upgrades (after a backup), older is refused. |
+| `harbor_installer_url` | str | `""` | Full URL of the online installer archive; empty builds the GitHub release URL from harbor_version and the host architecture. |
+| `harbor_installer_checksum` | str | `""` | Checksum of the installer in get_url form (algorithm:hash or algorithm:URL). Empty uses the release's md5sum file for the built URL and no check for harbor_installer_url. |
+| `harbor_dir` | path | `"/opt/harbor"` | Directory with the installers, harbor.yml and the compose override. |
+| `harbor_data_dir` | path | `"{{ harbor_dir }}/data"` | Harbor's data_volume (database, secret, filesystem blobs). |
+| `harbor_backup_dir` | path | `"{{ harbor_dir }}/backups"` | Directory of the pre-upgrade backups (one timestamped directory each) and of latest, which harbor-backup without an argument replaces. |
+| `harbor_backups_keep` | int | `3` | Number of pre-upgrade backups kept after a successful upgrade. |
+| `harbor_log_dir` | path | `"/var/log/harbor"` | Directory Harbor's log container writes the component logs to. |
+| `harbor_log_level` | str | `"info"` | Log level of the Harbor components. One of: `debug`, `info`, `warning`, `error`, `fatal`. |
+| `harbor_hostname` | str | required | Host name Traefik routes to Harbor. |
+| `harbor_external_url` | str | `"https://{{ harbor_hostname }}"` | URL clients reach Harbor at (external_url in harbor.yml). |
+| `harbor_admin_password` | str | required | Initial password (at least 8 characters) of the user admin, used only on the first start. Keep it in a vault. |
+| `harbor_db_password` | str | required | Password of Harbor's PostgreSQL. Set it once; do not change it after the first start (the database keeps the first one). Keep it in a vault. |
+| `harbor_storage` | str | `"filesystem"` | Where the registry stores image blobs. One of: `filesystem`, `s3`. |
+| `harbor_s3` | dict | `{"endpoint": "", "region": "", "bucket": "", "access_key": "", "secret_key": "", "secure": true, "v4auth": true, "chunksize": 5242880, "rootdirectory": "/"}` | S3 settings for harbor_storage s3; keep the keys in a vault. Keys: endpoint (URL; empty for AWS), region, bucket, access_key, secret_key, secure (HTTPS to the endpoint), v4auth (signature version 4), chunksize (multipart chunk in bytes, at least 5 MiB) and rootdirectory (prefix of all objects). |
+| `harbor_trivy` | bool | `true` | Run the Trivy scanner. |
+| `harbor_traefik_network` | str | `"proxy"` | External network Traefik routes on. |
+| `harbor_traefik_entrypoints` | list of str | `[]` | Traefik entrypoints of the route; empty uses Traefik's default ones. |
+| `harbor_traefik_priority` | int | `100` | Priority of the Traefik router; keep it above catch-all routers. |
+| `harbor_wait_timeout` | int | `900` | Seconds to wait for all Harbor services to become healthy. |
