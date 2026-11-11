@@ -9,6 +9,12 @@ sidebar:
 
 New and changed:
 
+- Two new checks for every organization, existing ones included: `network` reports
+  each interface's received and sent bytes, errors and dropped packets per second,
+  and `uptime` the seconds since the host started, so a rule can catch a restart.
+  An organization that already has a check of its own under either name keeps it.
+  Agents need the new version to report them. See [Check
+  plugins](/pulsix/reference/check-plugins/).
 - A host you already added can get an agent: **Enrol agent** on its **Agent** card
   binds the token to that host, which keeps its inventory, variables and run history.
   See [Installing onto a host that already exists](/pulsix/user/agents/#installing-onto-a-host-that-already-exists).

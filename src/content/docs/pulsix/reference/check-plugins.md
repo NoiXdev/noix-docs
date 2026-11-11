@@ -12,7 +12,7 @@ with which parameters, how often, and on which hosts.
 
 ## Available today
 
-These four run on the host's own agent. They report readings and nothing else — no
+These six run on the host's own agent. They report readings and nothing else — no
 state, no severity, no verdict of their own. [Rules](/pulsix/user/rules-and-states/)
 are what turn a reading into *ok*, *warn*, *crit* or *unknown*; a plugin only ever
 produces the number or word underneath.
@@ -23,6 +23,8 @@ produces the number or word underneath.
 | `memory` | the host | `mem.used_pct`, `mem.available_bytes`, `swap.used_pct` | none |
 | `disk` | each mount | `disk.used_pct`, `disk.free_bytes`, `disk.inodes_used_pct` | **mounts** — a list of mount points, one per line. Empty means every real filesystem the host has mounted; temporary and virtual filesystems are left out, and so is a mount point longer than 512 characters or containing a tab, line break or other control character |
 | `service` | each unit | `service.state`, one of `active`, `inactive`, `failed`, `activating`, or `unknown` — which covers both a unit the host does not know and one in any other state, a unit shutting down included | **units** — the unit names to watch, one per line. Required |
+| `network` | each interface | `net.rx_bytes_per_s`, `net.tx_bytes_per_s` (received and sent bytes per second), `net.rx_errors_per_s`, `net.tx_errors_per_s`, `net.rx_drops_per_s`, `net.tx_drops_per_s` | **interfaces** — a list of interface names, one per line. Empty means every interface that is up, without the loopback interface and the virtual interfaces containers, bridges and tunnels create (names starting with `veth`, `docker`, `br-`, `virbr`, `cni`, `flannel`, `cali`, `vxlan`, `kube-`, `tun` or `tap`). A listed interface is reported even if it is one of those; one the host does not have shows *collection failed* |
+| `uptime` | the host | `uptime.seconds`, the time since the host started | none |
 
 Every check also has an **interval** (10 seconds to 24 hours) and can be switched off
 without being deleted.
@@ -35,13 +37,18 @@ Two things to know about the readings:
   disappeared shows *collection failed* for its own mount while every other mount
   keeps reporting; the `service` plugin asks the host about all its units in one go,
   so if that one question fails, every unit in the check reports the failure.
-- Every mount and unit a check reports is also tracked as a discovered item, which
+- `network` reports rates: the change since its previous reading of the same
+  interface, divided by the time in between. So an interface reports nothing on the
+  agent's first reading of it, after its counters were reset (a restart, an interface
+  re-created), or when its previous reading is more than 15 minutes old — the next
+  reading after that starts the rates again.
+- Every mount, unit and interface a check reports is also tracked as a discovered item, which
   can be ignored without stopping its readings — see [Items and
   decisions](/pulsix/user/items/).
 
 ### Platforms
 
-The four plugins run on Linux. `service` reads the host's own service manager, which
+The six plugins run on Linux. `service` reads the host's own service manager, which
 means systemd today — an agent on another platform answers "not supported on this
 platform" for every unit rather than guessing. Windows and macOS agents are a later
 release; see [Agents](/pulsix/user/agents/).
@@ -64,7 +71,7 @@ Pulsix bounds the text an agent reports, so one host cannot fill the database wi
 None of the following exists yet. It is listed so you can see where checks are going,
 and so a plugin you are waiting for is not a surprise.
 
-**On the host:** `inodes` as its own check, `network` per interface, `process` by name
+**On the host:** `inodes` as its own check, `process` by name
 or pattern, `heartbeat`, `smart` for disk health and temperature, `docker` per
 container, `postgres`, `mysql` and `redis`, `nginx`, `apache` and `phpfpm`, and
 `script` for a command of your own (classic exit-code-plus-performance-data output, or

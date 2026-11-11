@@ -20,7 +20,7 @@ by e-mail or webhook.
 
 ## What is measured
 
-Every new organization starts with four checks, applied to every monitored host:
+Every new organization starts with six checks, applied to every monitored host:
 
 | Check | What it reports | How often |
 |---|---|---|
@@ -28,13 +28,15 @@ Every new organization starts with four checks, applied to every monitored host:
 | `memory` | Memory used in percent, memory still available in bytes, swap used in percent | every minute |
 | `disk` | Per mount: space used in percent, free bytes, and inodes used in percent | every 5 minutes |
 | `service` | Per unit: whether it is `active`, `inactive`, `failed` or `activating`, and `unknown` for anything else — a unit the host does not know, and also one that is shutting down, which is reported as unknown rather than as a state of its own | every minute |
+| `network` | Per interface: bytes, errors and dropped packets per second, received and sent | every minute |
+| `uptime` | Seconds since the host started — a rule such as `uptime.seconds < 600` catches a restart | every 5 minutes |
 
 The `service` check starts with a single unit, `sshd` — the one service every host
 Pulsix reaches over SSH must be running. Which services matter beyond that differs
 from fleet to fleet, so add yours (see [Changing what is
 measured](#changing-what-is-measured)).
 
-These four are a starting point, not a limit on what Pulsix will ever measure; the
+These six are a starting point, not a limit on what Pulsix will ever measure; the
 [plugin reference](/pulsix/reference/check-plugins/) lists what each one takes and
 what is planned.
 
@@ -117,7 +119,7 @@ independent check instead of an override — both run.
 
 ### The starting set
 
-The four checks every organization starts with are tagged **seed** in the list. You
+The six checks every organization starts with are tagged **seed** in the list. You
 can change their interval, their parameters and whether they are enabled, and you can
 override them per group or per host — but not rename them or change which plugin they
 use, because that is what the whole organization's hosts already report under.
