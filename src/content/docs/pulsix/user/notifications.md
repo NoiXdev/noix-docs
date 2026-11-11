@@ -1,0 +1,388 @@
+---
+title: Notifications
+description: E-mail and webhook channels, what Pulsix sends through them, and the delivery log
+sidebar:
+  order: 4.7
+---
+
+A *channel* is where Pulsix sends a message: an e-mail list or any HTTP endpoint
+that accepts a webhook. Channels are shared by the whole organization and managed
+under *Settings → Alerting → Notifications*. Schedules decide what goes to which channel for
+job runs (see [Schedule notifications](#schedule-notifications)); [alert
+routes](#alert-routes) decide it for alerts.
+
+## Channels
+
+| Kind | What it sends |
+|---|---|
+| **E-mail** | A plain-text message to each recipient of the channel (up to 20 addresses), through the instance's outgoing mail settings. Everyone gets their own copy addressed only to them, so recipients of the same channel do not see each other's addresses. If the mail server refuses one address, the others are still delivered, and only the address that was refused is tried again. |
+| **Webhook** | An HTTP `POST` (or `PUT`) to a URL of your choice, with your own headers and an optional signature. |
+
+E-mail channels need the instance's outgoing mail settings. Without them the e-mail
+kind cannot be chosen, and a note above the channel list says so. An instance administrator sets them up
+under *Settings → Instance → Outgoing mail*.
+
+A webhook's URL, its header values and its signing secret are stored encrypted and
+are never shown again. The channel list shows only the URL's scheme and host. When
+you edit a channel, leave these fields empty to keep what is stored.
+
+### Webhook body
+
+Without a body template, the body is the message as JSON:
+
+```json
+{
+  "kind": "run.finished",
+  "at": "2026-09-22T01:04:12Z",
+  "org": { "id": "…", "slug": "acme", "name": "Acme" },
+  "categories": ["failure", "change"],
+  "schedule": { "id": "…", "name": "Nightly OS patching" },
+  "template": { "id": "…", "name": "patch-all" },
+  "run": {
+    "id": "…", "result": "failed", "hosts": 12, "hosts_ok": 11,
+    "hosts_changed": 9, "hosts_failed": 1, "hosts_no_result": 0, "hosts_excluded": 0,
+    "started_at": "…", "finished_at": "…", "duration_seconds": 252
+  },
+  "url": "https://pulsix.example.com/o/acme/runs/…"
+}
+```
+
+The host counts of a finished run always add up: `hosts_ok` + `hosts_failed` +
+`hosts_no_result` equals `hosts`. A host is counted under `hosts_no_result` when the
+run never learned how it fared — the part of the run covering it stopped before it
+could report, so the host was neither confirmed fine nor seen to fail. A run that
+ends this way is worth looking at even when nothing is listed as failed. The e-mail
+mentions these hosts only when there are any.
+
+`hosts_excluded` sits outside that sum, because those hosts were never part of the
+run: a schedule set to **exclude hosts in maintenance** leaves them out before it
+starts, so `hosts` counts only the rest. Without the number the message would
+describe a smaller run than the schedule's scope with nothing to explain the
+difference. Like `hosts_no_result`, the e-mail mentions it only when it is not
+zero.
+
+`kind` is `run.finished`, `schedule.skipped`, `schedule.failed`, `digest.weekly`,
+`alert.batch` or `test`. Only the sections that belong to the kind are present: `run`
+for a finished run, `decision` (`outcome`, `reason`, `due_at`) for a skipped or failed
+occurrence, `digest` for the weekly digest, and `alerts` for a batch of alerts an
+alert route sent here. An `alerts` section carries `count` — how many alerts the batch
+is about — and `items`, one entry per alert with its host, check, severity and what
+happened. A very large batch lists only the first fifty alerts; `count` is still the
+full number, so a template can say how many were left out.
+
+A **body template** shapes the body for a receiver that expects its own format, such
+as a chat tool. It is plain text with placeholders drawn from this list:
+
+| Placeholder | Present for | Value |
+|---|---|---|
+| `event.kind` | every message | `run.finished`, `schedule.skipped`, `schedule.failed`, `digest.weekly`, `alert.batch` or `test` |
+| `event.at` | every message | when the message was created |
+| `event.url` | every message that links back into Pulsix | that link |
+| `org.id`, `org.slug`, `org.name` | every message | the organization the message is about |
+| `schedule.id`, `schedule.name` | a schedule-triggered message | the schedule |
+| `template.id`, `template.name` | a schedule-triggered message | the job template it ran |
+| `run.id` | a finished run | the run |
+| `run.result` | a finished run | `succeeded`, `failed` or `cancelled` |
+| `run.url` | a finished run | the link to it |
+| `run.hosts`, `run.hosts_ok`, `run.hosts_changed`, `run.hosts_failed`, `run.hosts_no_result` | a finished run | host counts |
+| `run.hosts_excluded` | a finished run | how many hosts a maintenance window kept out of the run |
+| `run.started_at`, `run.finished_at`, `run.duration_seconds` | a finished run | timing |
+| `decision.outcome` | a skipped or failed occurrence | why no run started |
+| `decision.reason` | a skipped or failed occurrence | detail, when there is one |
+| `decision.due_at` | a skipped or failed occurrence | when it was due |
+| `digest.from`, `digest.to`, `digest.timezone` | the weekly digest | when the digest's period starts and ends, and the time zone it is counted in |
+| `digest.period` | the weekly digest | the same period, formatted for reading (e.g. "15 Sep – 21 Sep 2026") |
+| `digest.schedules_note` | the weekly digest | "+N schedules without activity" when the organization has more schedules than a digest lists, otherwise empty |
+| `alerts.count` | a batch of alerts | how many alerts the batch is about, before any shortening of the list |
+| `alerts.items` | a batch of alerts | the alerts themselves — one readable line each, or the full structured list with `\| json` |
+| `alerts.items_note` | a batch of alerts | "… and N more" when the batch lists fewer alerts than it counts, otherwise empty |
+
+Every placeholder that is a point in time is written in the usual machine-readable
+form, so a receiver can parse it directly. Times that belong to a particular
+organization — the weekly digest's `from` and `to` — are written with that
+organization's own offset, so the date you read off them is the same date
+`digest.period` names. Times that belong to no particular place, such as a run's
+start and finish, are written in UTC.
+
+A bare placeholder such as `{{ schedule.name }}` inserts the value escaped for use
+inside a JSON string — in a body that is not itself JSON, quotes and line breaks in
+the value appear as escape sequences (`\"`, `\n`) rather than literal characters.
+`{{ run.result | json }}` instead inserts a complete JSON value: a quoted string, a
+number or `null`. A placeholder a message kind does not carry renders empty (or
+`null` with `| json`), so one template works for every kind:
+
+```text
+{"text": "Pulsix {{ event.kind }}: {{ schedule.name }} {{ run.result }}", "failed": {{ run.hosts_failed | json }}}
+```
+
+The body template is not secret: do not put credentials in it — use a header (sealed) instead.
+
+Pulsix checks a template when you save the channel. A misspelled field is refused
+right away, not with the first real message.
+
+### Headers and signature
+
+Every request carries:
+
+| Header | Content |
+|---|---|
+| `X-Pulsix-Event` | the message kind, for example `run.finished` |
+| `X-Pulsix-Delivery` | an id that stays the same when the message is sent again |
+| `X-Pulsix-Timestamp` | when the request was made (Unix seconds) |
+| `X-Pulsix-Signature-256` | with signing enabled: `sha256=` and the hex HMAC-SHA256 of `<timestamp>.<body>` with the channel's signing secret |
+
+To verify a request, compute the HMAC over the timestamp header, a dot and the raw
+body, compare it in constant time, and refuse timestamps older than a few minutes.
+Your own headers (for example `Authorization`) are added to every request; the
+`X-Pulsix-*` names and transport headers such as `Host` cannot be set.
+
+## Channel actions
+
+Each channel row has a **⋯** menu with *Deliveries*, *Send test*, *Edit* and *Delete…*.
+Operators can open the deliveries; sending a test, editing and deleting are for admins.
+
+## Send test
+
+*Send test* in the channel's **⋯** menu sends an example message through the channel
+right away and shows the receiver's answer; the item reads *Sending test…* until the
+answer is in. The attempt appears in the channel's delivery log like any other
+message.
+
+## Delivery and the delivery log
+
+Messages are queued and sent within seconds. If a receiver is unreachable or answers
+with a server error, `408` or `429`, Pulsix tries again after 30 seconds, 2 minutes,
+8 minutes, 32 minutes and about 2 hours, and then gives up: six attempts in total.
+Messages that cannot succeed are not retried: other `4xx` answers, redirects, an
+address Pulsix refuses to contact, and a disabled channel.
+
+A message can arrive twice in rare cases, for example when a manager restarts while
+a receiver was accepting it. Receivers that must not act twice should ignore a
+repeated `X-Pulsix-Delivery` id.
+
+*Deliveries* in a channel's **⋯** menu shows its newest deliveries: what was sent, whether it was sent,
+how often it was tried, and the last error. Each channel keeps its newest 500
+finished deliveries.
+
+*Show message* on a delivery opens the event the message was built from — the same
+values a [custom webhook body](#webhook-body) would have been filled with, whatever
+the channel finally sent. Operators and above can read it.
+
+*Send again* puts a delivery that gave up back in the queue with a fresh set of
+attempts, for when the receiver was down and is back. It is offered only on a
+delivery that failed: one still being tried is already on its way, and one that
+arrived would reach the receiver twice. For an e-mail delivery that only some
+recipients received, sending it again goes to the ones still missing it, not to
+everyone. Admins can do this, and it is recorded in the activity log.
+
+For which addresses Pulsix contacts at all, see [Security → Outgoing notifications](/pulsix/admin/security/#outgoing-notifications).
+
+## Schedule notifications
+
+Each schedule decides which channels hear about its runs, in the *Notifications*
+part of the schedule's panel: a row per channel, a column per event.
+
+| Event | When |
+|---|---|
+| **on failure** | a run failed, errored or was cancelled — or the schedule could not start its run at all |
+| **on change** | at least one host reported a change |
+| **on success** | a run succeeded |
+| **skipped / missed** | the schedule skipped a run (a run was still active, or a maintenance window) or missed it (Pulsix was down) |
+
+A run that belongs to several events — it failed *and* changed hosts — sends **one**
+message per channel, listing every event it matched. A run that spans several zones
+is still one run: its message is sent once, when the last zone has finished, with the
+counts of all zones together.
+
+Messages carry the schedule and template names, the result, the host counts
+(targeted, ok, changed, failed), the duration and a link to the run — never run
+output, variables or secrets. *Run now* runs are reported like scheduled ones.
+
+Operators (and above) edit a schedule's notifications; everyone who can see the
+schedule sees them.
+
+## Alert routes
+
+An **alert route**, managed under *Settings → Alerting → Alert routes*, says which channels
+hear about which [alerts](/pulsix/user/alerting/). Each route picks:
+
+- **What it applies to** — the whole organization, one monitoring group, or one
+  host.
+- **Which severities** it fires on — Warning, Critical or Unknown.
+- **Which moments** in an alert's life it fires on — opened, worsened or closed, or
+  something a person did to it (acknowledged, acknowledgement voided, snoozed,
+  unsnoozed).
+- **Which channels** hear about it — either a fixed list, or an on-call rotation
+  that picks the channel by the clock. The list names whichever of the two a route
+  uses.
+
+A host's own page lists every route that currently covers it, together with what
+each one fires on, so "why did nobody hear about this?" and "why did three
+channels?" both have a visible answer right there — including the common answer,
+which is that a route does cover the host but only fires on a severity or a moment
+this alert never reached.
+
+### A route that reaches nobody says so
+
+A route needs somewhere to deliver — a channel or an on-call rotation — and Pulsix
+refuses to create one without. But deleting a channel does not delete the routes
+that pointed at it: they survive, with one destination fewer. A route whose last
+channel is gone is still listed — in *Settings → Alerting → Alert routes* and on the host page
+— and marked **Reaches nobody**, because a route that quietly stopped telling
+anyone is the one kind of breakage nobody would otherwise notice. A route that
+delivers through an on-call rotation is marked the same way once that rotation has
+no channel left to hand over to.
+
+### Routes add up
+
+A host can be covered by more than one route at the same time — its own, its
+monitoring group's, and the whole organization's — and every matching route
+contributes its channels. There is no single route that wins or overrides the
+others: if an organization-wide route sends critical alerts to one channel and a
+route for the host's own monitoring group sends the same alert to a second channel,
+both channels hear about it.
+
+A channel reached by more than one matching route for the same alert still only
+hears about it once. Pulsix combines every matching route's channels before
+sending, so pointing two routes at the same channel never produces two messages
+for the same thing.
+
+### One message, not one per alert
+
+Rather than a message the instant each alert fires, Pulsix briefly collects what
+happened and sends **one** message per channel listing everything that matched
+during that short window. A moment when several alerts open together — a host
+losing its network, say, taking several checks down with it — reaches a channel as
+one message naming all of them, not a flood of separate ones.
+
+### Muting still applies
+
+An alert route never works around [muting](/pulsix/user/alerting/#muting-snooze-and-silence):
+nothing is sent for an alert while it is snoozed, or while its host is covered by a
+silence or a maintenance window. If the alert is still open once that mute ends, it
+is reported then — delayed until there is someone to usefully tell, not lost.
+
+### Delivery windows
+
+A route can also be limited to a **delivery window** — the hours and days it is
+allowed to send at all, for example business hours only, or every night from 22:00
+to 07:00. An alert that matches the route outside its window is not dropped: it
+waits, and is sent the moment the window next opens, as long as the alert is still
+open by then.
+
+A route can name certain severities that are let through **even outside the
+window** — Critical, say, while Warning still waits. Muting still comes first,
+though: a silence or a maintenance window silences a route completely, including a
+severity it would otherwise let through. A maintenance window is a promise that
+nothing arrives during it, not a request that most things don't.
+
+Because a host can be covered by more than one route, a window only holds back the
+route it belongs to. What Pulsix remembers is whether an alert has been reported at
+all, not which route reported it — so once *any* matching route has told its
+channel about an alert, a different route whose own window opens later does not
+also tell its channel about that same alert. A route with a window only ever
+catches up on an alert that nothing has delivered yet. In practice this means a
+round-the-clock route and an hours-limited route covering the same alerts are not
+fully independent: whatever the round-the-clock route has already sent, the
+hours-limited route will not repeat once its own window opens.
+
+### On-call rotations
+
+Instead of — or alongside — a fixed list of channels, a route can draw its channel
+from an **on-call rotation**: an ordered list of channels that hands over to the
+next one after a set number of days, starting from a date and time you choose. The
+rotation page shows who is on call now and over the coming weeks.
+
+Which channel is on call is worked out at the moment a message is actually about to
+be sent, not at the moment the alert first appeared. An alert raised just before a
+handover, and held by a closed delivery window, reaches whoever is on call once the
+window opens and the message goes out — not whoever was on call when the alert
+first opened.
+
+A **stand-in** covers a chosen span with a different channel than the rotation
+would otherwise pick, for a planned swap without changing the rotation itself. If
+two stand-ins ever overlap the same moment, the one that starts later wins.
+
+A rotation that currently cannot name any channel at all — every channel removed
+from it, for example — behaves like a route with no channels: Pulsix marks it
+**Reaches nobody**, the same as [a route whose last fixed channel was
+deleted](#a-route-that-reaches-nobody-says-so), rather than sending nothing
+silently.
+
+### Escalation chains
+
+A route's channels, and any on-call rotation it draws from, are only the *first*
+word. Beyond that, a route can carry an **escalation ladder**: one or more further
+**steps**, each naming its own channel or on-call rotation and a **delay** — how
+long to wait before trying it.
+
+That delay is counted from one place only: the moment the **previous step actually
+went out**, not from when the alert first opened. A route held back by a closed
+delivery window, or paused by a mute, does not have its later steps catch up all at
+once the moment it resumes — each step still gets its own full wait, counted from
+whenever it actually becomes the next one due. A chain that has gone quiet for a
+while never arrives as a sudden burst of messages once it resumes.
+
+Each step fires once. Earlier steps are not told again when a later one fires — they
+already said their piece at their own moment — and a step that has already fired
+never fires a second time, however the alert moves afterwards.
+
+#### What stops a chain, and what only pauses it
+
+A chain stops for good — nothing more is ever sent for it — once the alert is
+**acknowledged** or **closes**.
+
+Everything else that interrupts a chain only **pauses** it, and it picks back up
+once the interruption ends — but not every pause costs the same wait:
+
+- The alert is [muted](/pulsix/user/alerting/#muting-snooze-and-silence) — snoozed,
+  covered by a silence, or inside a maintenance window. This is real silence: nobody
+  was told anything while it lasted. The next step gets its full delay again once
+  the mute actually ends, counted from that moment, not from wherever the clock
+  would otherwise have reached.
+- The alert's severity moves outside what the route fires on, and later moves back
+  in; or the route itself is turned off, and later turned back on (the same also
+  holds for a route that is edited in any other way while a chain is running on
+  it). Neither of these is silence in the same way a mute is: other routes may well
+  have kept talking the whole time, and turning a route back on — or editing it —
+  is very often done precisely *because* nobody has answered yet. The next step is
+  due as soon as its normal wait has already passed by the time the pause ends; it
+  does not get a fresh wait just for having been paused.
+
+One case is not treated as a pause at all: a severity that dips to something calmer
+the route still fires on, and climbs straight back, was never actually quiet, so the
+next step keeps the schedule it already had.
+
+#### A voided acknowledgement has to be given again
+
+An acknowledgement only covers the severity it was given at, and anything calmer
+(see [Acknowledging](/pulsix/user/alerting/#acknowledging)). If the alert then gets
+*worse*, the acknowledgement stops counting — and that is permanent: even if the
+alert later calms back down to, or below, the severity it was acknowledged at, it
+still needs to be acknowledged again. This is what lets an escalation chain keep
+climbing after a worse severity, instead of a stale nod from before the alert got
+worse quietly covering what came after it.
+
+## Weekly digest
+
+The weekly digest summarizes the organization's schedules once a week: for every
+schedule, how many runs it started, how many failed (including occurrences that
+could not start) and how many were skipped or missed, plus the five slowest runs of
+the past seven days with links. Set it up at the bottom of *Settings →
+Alerting → Notifications*: the day, the time and time zone, and the channels it goes to.
+
+In very large organizations the digest lists the 200 most relevant schedules —
+those with runs in the week first, most runs first — and the message ends with
+a note of how many others had no activity.
+
+If Pulsix was down at the digest's time, it sends the digest when it is back, as
+long as that is within a day; a digest more than a day late is skipped, and the next
+one follows on schedule. Admins change the digest; operators see it.
+
+## Who may do what
+
+**Operators** see the channels and their delivery logs, pick channels for their
+schedules, and see alert routes and on-call rotations. **Admins** add, edit, test and
+delete channels, and add, edit, enable, disable and delete alert routes and on-call
+rotations — a route or a rotation decides where alert data leaves the organization,
+which carries the same weight as the channel itself.

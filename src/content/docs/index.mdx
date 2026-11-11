@@ -1,6 +1,6 @@
 ---
 title: NoiX Documentation
-description: Centralized documentation for NoiX products — Inventorix, Marketix, macSCP, S3Manager, NFC Keyboard Emulator, dotfix, Printy, ddev-sync, Error Pages, and the Infra Collection for Ansible.
+description: Centralized documentation for NoiX products — Inventorix, Marketix, macSCP, Pulsix, S3Manager, NFC Keyboard Emulator, dotfix, Printy, ddev-sync, Error Pages, and the Infra Collection for Ansible.
 template: splash
 hero:
   tagline: Documentation for every NoiX product, in one place.
@@ -17,6 +17,10 @@ hero:
       link: /macscp/getting-started/introduction/
       icon: right-arrow
       variant: secondary
+    - text: Pulsix
+      link: /pulsix/admin/introduction/
+      icon: right-arrow
+      variant: minimal
     - text: S3Manager
       link: /s3manager/getting-started/introduction/
       icon: right-arrow
@@ -74,6 +78,14 @@ import { Card, CardGrid } from '@astrojs/starlight/components';
     [Getting Started](/macscp/getting-started/introduction/) ·
     [User Guide](/macscp/guide/sessions/) ·
     [Reference](/macscp/reference/command-line/)
+  </Card>
+  <Card title="Pulsix" icon="pulse">
+    Self-hostable server management and monitoring — inventory and playbooks,
+    agents and checks, alerting and maintenance windows, for many organizations.
+
+    [Administration](/pulsix/admin/introduction/) ·
+    [User Manual](/pulsix/user/getting-started/) ·
+    [Reference](/pulsix/reference/agent-configuration/)
   </Card>
   <Card title="S3Manager" icon="laptop">
     A cross-platform desktop app (Electron) for managing S3-compatible object

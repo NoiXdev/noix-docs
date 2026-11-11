@@ -1,0 +1,113 @@
+---
+title: Environment variables
+description: Every environment variable the Pulsix manager and worker read.
+sidebar:
+  order: 1
+---
+
+## Manager
+
+| Variable | Required | Default | Purpose |
+|---|---|---|---|
+| `PULSIX_DATABASE_URL` | yes | — | Connection string of the database service |
+| `PULSIX_MASTER_KEY` | yes | — | 32 bytes as 64 hex characters; encrypts stored secrets |
+| `PULSIX_PUBLIC_URL` | yes | — | Absolute URL users open in the browser; also used for passkeys and links in mails |
+| `PULSIX_LISTEN` | no | `:8080` | HTTP listen address |
+| `PULSIX_STATUS_DOMAIN` | no | — | Base domain for public status pages (`<slug>.<domain>`) |
+| `PULSIX_GRPC_LISTEN` | no | disabled (`:8444` in the Compose file) | Listen address for worker connections. Set this (e.g. `:8444`) to accept any worker at all |
+| `PULSIX_GRPC_SERVER_NAME` | no | `pulsix-manager` | The name the worker connection's certificate is issued for when `PULSIX_GRPC_LISTEN` binds every interface (the usual case). Every worker must set its `PULSIX_MANAGER_SERVER_NAME` to this value |
+| `PULSIX_GRPC_PUBLIC_ADDR` | no | the host of `PULSIX_PUBLIC_URL` with the port of `PULSIX_GRPC_LISTEN` | `host:port` remote workers connect to, as printed in the Workers page's "Add worker" snippets. Set it when workers reach the manager under another name or port than the browser does (for example through a separate load balancer). Only used with `PULSIX_GRPC_LISTEN` |
+| `PULSIX_EMBEDDED_WORKER` | no | `0` | Run a built-in worker inside the manager for the `default` zone. Only for trusted single-tenant setups: its playbooks run next to the master key and database credentials. Connection tests only in the standard image. Requires `PULSIX_GRPC_LISTEN` |
+| `PULSIX_JOB_MAX_ATTEMPTS` | no | `3` | How often a job is handed to a worker before it fails, when its worker keeps disappearing without reporting a result |
+| `PULSIX_RETEST_INTERVAL` | no | `1h` | How often the daily connection re-test scheduler checks for hosts due a test (the 24-hour cadence itself does not change) |
+| `PULSIX_SCHEDULE_TICK` | no | `15s` | How often schedules are checked. The minimum is `5s` |
+| `PULSIX_AUTH_RATE_LIMIT` | no | `20` | How often one client address may fail to sign in per minute on each of the public sign-in endpoints (password login, second-factor verify, passkey login, invite acceptance), before further attempts from that address are answered with "too many attempts" for the rest of the minute. Successful sign-ins are never counted, so normal use never trips this. `0` switches the limit off — a value meant for test setups, not production |
+| `PULSIX_TRUSTED_PROXIES` | no | — (Docker Compose: the bundled proxy's address) | Comma-separated list of the reverse proxies' addresses or networks. Only for requests from these is the forwarded client address believed. It is used for webhook allowlists, rate limits and the activity log. **Behind a reverse proxy, set it** — otherwise every caller looks like the proxy and webhook allowlists never match. Leave it empty when Pulsix is reached directly |
+| `PULSIX_NOTIFY_ALLOW_CIDRS` | no | — | Comma-separated addresses or networks that notification webhooks may reach although they are normally refused: the manager's own loopback addresses (`127.0.0.0/8`, `::1`), link-local and cloud metadata addresses. Private networks such as `10.0.0.0/8` or `192.168.0.0/16` need no entry — they are reachable by default. Leave it empty unless a webhook receiver runs on the manager's own loopback interface |
+| `PULSIX_NOTIFY_NAT64_PREFIXES` | no | — | Comma-separated list of your own NAT64 translation prefixes. Set it only if you run NAT64 with a prefix of your own: an address inside one carries a hidden IPv4 address, and without being told which prefixes are yours Pulsix cannot see it — so a notification webhook aimed at such an address could reach something the refused-address rules exist to keep it away from. The standard `64:ff9b::/96` is always understood and needs no entry. Each prefix must be one of the lengths the standard defines an address layout for: `/32`, `/40`, `/48`, `/56`, `/64` or `/96`; anything else is refused at startup |
+
+Mail settings are stored in the instance settings (set during first setup or under
+*Settings → Instance → Outgoing mail*) rather than in environment variables, so they can be
+changed without a restart.
+
+`PULSIX_TRUSTED_PROXIES` also decides which address the public sign-in endpoints'
+rate limits are counted by. List only the actual reverse proxies in front of
+Pulsix, as narrowly as you can (a single address is better than a whole network).
+
+It does **not** apply to worker and agent enrolment. Those arrive on the
+manager's own secure port, which nothing rewrites on the way, so a forwarded
+address there would be whatever the caller chose to claim — and the whole point
+of an enrolment rate limit is that an unidentified caller cannot choose how much
+of it to spend. Enrolment is counted strictly by the address the connection
+comes from. Where several workers reach the manager through one shared gateway
+they share that address's budget; a worker that runs into it waits and tries
+again on its own, so a group of them starting together sorts itself out.
+
+## Worker
+
+A worker's connection details are not something you choose freely — enrolling it
+(see [Workers and zones](/pulsix/admin/configuration/workers-and-zones/)) prints the
+values below for you to set.
+
+| Variable | Required | Default | Purpose |
+|---|---|---|---|
+| `PULSIX_MANAGER_ADDR` | yes | — | `host:port` of the manager's worker endpoint |
+| `PULSIX_ENROLL_TOKEN` | one of this or the three below | — | One-time token from the Workers page's "Add worker". Ignored once the worker already holds a valid certificate |
+| `PULSIX_WORKER_CERT` | one of this set or the token | — | Path to this worker's certificate (from `worker add`); set together with the two below, never alone |
+| `PULSIX_WORKER_KEY` | one of this set or the token | — | Path to this worker's private key (from `worker add`); set together with the two above, never alone |
+| `PULSIX_CA_CERT` | one of this set or the token | — | Path to the manager's own certificate authority (from `worker add`); set together with the two above, never alone |
+| `PULSIX_MANAGER_SERVER_NAME` | usually | derived from `PULSIX_MANAGER_ADDR` | The name to verify the manager's certificate against: the manager's `PULSIX_GRPC_SERVER_NAME` (`pulsix-manager` by default). Required whenever the host part of `PULSIX_MANAGER_ADDR` is anything else, which is the normal case |
+| `PULSIX_WORKER_IDENTITY_DIR` | no | `<PULSIX_WORKER_DATA_DIR>/identity` | Where a token-enrolled worker stores and renews its certificate. Only used without `PULSIX_WORKER_CERT`/`KEY`/`CA_CERT` |
+| `PULSIX_WORKER_DATA_DIR` | no | `/var/lib/pulsix-worker` | Repository cache and job workspaces. May only contain letters, digits and `. _ / + @ = -`; a worker with any other character in it does not start |
+| `PULSIX_WORKER_ZONES` | no | the zone from enrollment | Leave unset. A worker only ever takes jobs of the zone it was enrolled for; naming any other zone makes the manager refuse its requests |
+| `PULSIX_ANSIBLE_RUNNER_BIN` | no | `ansible-runner` | Path to the Ansible runner binary, if not on `PATH` |
+| `PULSIX_ANSIBLE_BIN` | no | `ansible-playbook` | Path to the `ansible-playbook` binary, if not on `PATH` |
+| `PULSIX_CLAIM_INTERVAL` | no | `3s` | How often an idle worker checks for a new job |
+| `PULSIX_MAX_CONCURRENT` | no | `1` | Jobs run at once (v0.2 supports exactly one) |
+| `PULSIX_WORKER_PLAY_UID` | no | unset (off) | Uid playbooks run under, separate from the worker's own; see [Security](/pulsix/admin/security/#playbook-uid-separation). The Compose stack sets it to `65533` for you, so a standard installation is separated; the worker image itself leaves it unset, so an upgrade never turns it on behind your back. Setting it to nothing (`PULSIX_WORKER_PLAY_UID=`) is the same as not setting it: playbooks run as the worker, exactly as they did before this variable existed. `0` and the worker's own uid are both refused — neither is a real separation Requirements from a repository (`ansible-galaxy`) are installed as this uid too; without it they install as the worker itself, not isolated, and the worker log warns for each install. |
+| `PULSIX_WORKER_SETUID_HELPER` | no | `/usr/local/bin/pulsix-setuid-exec` | Path to the setuid-root helper that performs the drop to `PULSIX_WORKER_PLAY_UID`; only read when that variable is set. **Must be an absolute path** — a relative value is refused when the worker starts, so it never comes up per job |
+
+The shipped worker image's helper only ever drops to uid `65533`: if you set
+`PULSIX_WORKER_PLAY_UID` to any other value on that image, every playbook job
+fails with the helper's own refusal, naming both numbers.
+
+Setting `PULSIX_WORKER_PLAY_UID` requires the target account to already exist
+wherever the worker runs — a custom worker image, a worker built from source,
+or a bind-mounted data directory on a host the worker does not control the
+accounts of. The account needs:
+
+- its own setuid-root helper at `PULSIX_WORKER_SETUID_HELPER` (or at the
+  default path), compiled for that uid — there is no helper that works for an
+  arbitrary uid, since the uid it may become is fixed in at compile time;
+- a passwd entry **with a home directory that exists**. OpenSSH (used for
+  every non-`localhost` task too, since the separation applies to the whole
+  run, not only `localhost`) refuses to start without a passwd entry for the
+  uid it runs as, and Ansible builds its temporary directory from that
+  entry's home rather than from `HOME` — without it every task fails as
+  unreachable with "Failed to create temporary directory";
+- the worker's own gid as its *primary* group, which is what lets the play
+  read and write the run's files without any extra privilege; and
+- an **absolute** `PULSIX_ANSIBLE_RUNNER_BIN` if `ansible-runner` is not on
+  the worker's `PATH`. The helper starts the run with no path search of its
+  own, so the worker has to resolve the binary first; it does that through
+  `PATH`, and a job fails naming this variable when it cannot.
+
+Provide all of these before setting the variable. If you run the worker outside
+the Pulsix image and have not done this, leave `PULSIX_WORKER_PLAY_UID` unset;
+playbooks then run as the worker, exactly as before this variable existed.
+
+## Compose installation
+
+These are read by `docker-compose.yml` itself, in addition to the variables above.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `PULSIX_WORKER_ZONE` | `default` | Zone slug the bundled worker is enrolled for |
+| `PULSIX_WORKER_ORG` | — | Organization slug, only needed when several organizations use that zone slug |
+| `PULSIX_WORKER_NAME` | `worker-1` | Name the bundled worker is registered under |
+| `PULSIX_WORKER_PLAY_UID` | `65533` | Uid the bundled worker runs playbooks under (see [Security](/pulsix/admin/security/#playbook-uid-separation)). Set it to nothing (`PULSIX_WORKER_PLAY_UID=` in your `.env`) to run playbooks as the worker instead |
+
+:::note[Availability]
+Worker variables apply from v0.2 (playbook runs); agent-related variables arrive with
+v0.3.
+:::

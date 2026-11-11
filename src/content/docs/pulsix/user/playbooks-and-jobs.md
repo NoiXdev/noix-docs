@@ -1,0 +1,394 @@
+---
+title: Playbooks and jobs
+description: Connect repositories, define job templates and follow runs live.
+sidebar:
+  order: 4
+---
+
+## Sources
+
+- **Repositories**: connect a Git repository under *Playbooks → Repositories* with an
+  SSH key or access token. The URL itself must not contain a username, password or
+  token (`https://user:token@host/repo.git` is refused): attach the access token or
+  SSH key as the repository's credential instead. A user name in an `ssh://` or
+  `git@host:path` URL is fine. A repository saved with a secret in its URL before this
+  rule keeps working, but its URL is shown with the secret hidden
+  (`https://***@host/repo.git`); saving the form with that shown URL keeps the stored
+  one, so enter the plain URL, attach a credential and rotate the old token, which
+  everyone who could open the repository could read. Pulsix lists its playbooks — the sync job fetches the
+  repository (clone, or update an existing checkout) into the worker's cache; a
+  repository's own page shows when it last synced and why it failed, if it did.
+  The optional **subfolder** is the directory inside the repository that holds your
+  playbooks, written relative to the repository root; leading, trailing and doubled
+  slashes and `./` are dropped when you save (`/ansible/` and `./ansible` are stored as
+  `ansible`), and `..` is not allowed. **Roles and collections** listed in `requirements.yml`, `roles/requirements.yml` or
+  `collections/requirements.yml` are installed for the exact commit a run uses, once
+  per commit on each worker, and reused by later runs of that commit; the first run of
+  a new commit takes longer, and its log shows `Requirements: installing for commit …`
+  (later runs: `Requirements: using the install …`). The playbook's own `roles/` and
+  `collections/` still win over installed ones. If the install fails, the run fails
+  before the play starts and says why. Give every role a plain `name:`, pin versions
+  if every worker should install the same thing, and vendor sources into the
+  repository for workers without internet access; the worker needs to reach the
+  galaxy server or the git hosts your requirements name. A role's `src` or `name` and a
+  collection's `name` or `source` must be strings: write a value that looks like a
+  number, such as `1e3` or `0o17`, in quotes, or the file is refused. Private galaxy
+  servers are not supported. Besides the manual
+  *Sync* button, a repository's *Triggers* action sets up a webhook that syncs it on
+  every push from your Git host — see [Webhook triggers](/pulsix/user/webhook-triggers/).
+
+  Every successful sync also **discovers the repository's playbooks** — the YAML
+  files under its subfolder that hold a list of plays — and reads the variables each
+  one declares, remembering the commit it read. That is what the playbook picker of
+  a job template offers, and what a template's [variables](#template-variables) can
+  follow. Which files count and how they are read is in the
+  [Variable sources reference](/pulsix/reference/variable-sources/). A problem in a
+  playbook never fails the sync; it shows up as a warning in the template's preview.
+
+### Git server key pins
+
+A repository's Git server is pinned automatically: the first successful sync records
+the key the server presented, and from then on every fetch demands exactly that key.
+A server whose key **changes** refuses every fetch before anything is transferred —
+the sync fails with an error naming the repository and the fingerprint the server now
+presents. The repository read then shows *pin state: full* with the fingerprint, and
+**Unpin key** on the repository dialog clears the pin; the next successful sync pins
+whatever the server then presents (trust on first use). Changing a repository's URL
+clears the pin too — the pin belongs to the server the URL names. Repositories pulled
+over HTTPS have no server key to pin.
+
+- **Editor**: small ad-hoc playbooks can be written directly in the browser. They are
+  versioned inside Pulsix and suit one-off tasks; anything substantial belongs in a
+  repository.
+
+### Shared with you by the installation
+
+If your installation is run by a service provider, a repository can also be one
+they maintain centrally for every customer — marked in the list and on its own
+page so you always know which is which. Its name, URL, branch and subfolder are
+managed by the installation and shown disabled: they still describe the
+repository, this is just not the place to change them. What is yours is the
+credential: add your own under **Credential** the same way you would for a
+repository you created yourself, and *Sync*, runs and everything else work
+exactly as they do for a repository you own outright.
+
+A shared repository never comes with a credential already attached — not even
+one the installation controls. Nobody can clone from it on your behalf until
+you supply your own, and nothing about the credential you add is ever visible
+from any other organization on the installation, or to the installation's own
+administrators. If the repository's branch or path changes, you see the
+update immediately; your own credential is never touched by it.
+
+## Job templates
+
+A job template combines a playbook with everything a run needs: the inventory scope
+(whole organization, a group, a host list), an optional `limit`, extra variables
+(with their own form, see [Template variables](#template-variables)) and a default
+SSH credential for hosts that do not carry their own. Templates appear as *Run*
+buttons on dashboard, host and group pages.
+
+### Choosing the playbook
+
+The template dialog picks the playbook in two steps. **Playbook source** is either
+*Inline playbooks* (the editor playbooks) or one of your repositories; **Playbook**
+then lists that source's playbooks. For a repository these are the playbooks its
+last sync discovered, each with a short hint: how many variables it declares, *not
+read by the last sync* when the playbook could not be read, *left out by the last
+sync* when a limit kept the sync from reading it, or *not listed by the last sync*
+for a path a template already uses that the sync no longer found. The commit and time
+of the last sync are shown below; a repository that has never synced says *Not synced
+yet — sync the repository to list its playbooks*. Picking a path for the first time
+registers it as a playbook when you save the template.
+
+The extra variables are no longer edited in this dialog: its **Variables** link (and
+the *Variables* action of the template's row in the list) opens the template's
+variables page.
+
+If the playbook's repository has [vault identities](/pulsix/user/credentials-and-jump-hosts/#encrypted-files-in-a-repository),
+a template gets that whole set automatically. Under **Vault identities** on the
+template itself you can add more, labelled passwords this template needs on top —
+useful when one template's extra variables pull in files the repository's own set
+does not cover. A label the template adds that matches one of the repository's own
+resolves to the template's password, not the repository's; give a template's own
+vault identity a label no other repository or template is using unless you mean to
+override it this way.
+
+A job template can be shared by the installation too, the same way a
+repository can be: the playbook, its path, the default limit and the extra
+variables are managed centrally and shown disabled, while the **scope** and
+the **SSH credential** are yours to set — a template does nothing without
+them, so they stay yours to fill in and change at any time.
+
+**Delete**, on the template's own dialog, removes it along with every schedule
+and incoming-webhook trigger built on it — see
+[Deleting a job template](/pulsix/user/schedules/#deleting-a-job-template). A
+template shared by the installation cannot be deleted from inside an
+organization; only the **scope** and **SSH credential** you added are yours to
+remove.
+
+## Template variables
+
+Every job template has a **variables page**: *Variables* in the template's row, or
+the *Variables* link in its dialog. It holds the template's extra variables as a
+form — the fields — and the values a run receives. The fields can come from the
+playbook itself, so the form follows the playbook as it changes.
+
+The page has three parts:
+
+- **Playbook source**: the playbook's path (or *Inline playbook*), the commit and
+  time its variables were last read, *Newer commit available* when a read exists that
+  this template has not taken in yet (for an inline playbook, *Playbook saved since the
+  last sync*, as it has no commits), the **Sync mode**, and **Sync now**. With the
+  right to change repositories, **Sync repository** starts a fresh sync of the
+  repository and links to its run.
+- **Fields**: the same full-width editor as an [inventory group's
+  schema](/pulsix/user/inventory-and-variables/#variable-schema), with one more column,
+  **Origin**.
+- **Values**: the form built from the active fields, where you enter what a run
+  receives. **Save variables** saves fields and values together, *Discard changes*
+  drops what you have not saved, and leaving the page with unsaved changes asks first.
+
+Above the page, and next to the template's name in the list, badges show what needs
+you: *N fields gone from the source — review*, *N changes need review*, *N required
+fields have no value*, *N not sent to runs* and *N source fields left out (at most
+100)*.
+
+### Where a field comes from
+
+| Origin | Meaning |
+|---|---|
+| *From playbook* | Read from the playbook and locked to it: a sync keeps it up to date. Its name cannot be changed, and it cannot be deleted, only switched inactive. |
+| *Adjusted* | A field from the playbook that you changed in its dialog. A sync keeps your change; the dialog shows *Source says: …* next to each attribute the playbook declares differently, and **Reset to source** gives the field the playbook's version back. |
+| *Manual* | A field you added yourself. A sync never touches it — not even when the playbook declares a variable of the same name. |
+| *Gone from source* | The playbook no longer declares it. It stays, and behaves as before, until you decide: **Remove** in its dialog, **Keep as manual field**, or *Also remove gone fields* in the preview. |
+
+The field dialog of a field from the playbook says where it was declared — for
+example *From argument spec of role web · roles/web/meta/argument_specs.yml:12* — and
+shows *Set in playbook* when the playbook already gives the variable a value. Every
+field dialog lists under **Used in** the schedules and webhook triggers of this
+template whose overrides name the field.
+
+A repeater or object from the playbook is one unit: its sub-fields follow the
+playbook and cannot be removed. Changing a sub-field makes the whole field
+*Adjusted*; after that you may also add sub-fields of your own to it.
+
+### Linking the variables to the playbook
+
+**Sync mode** decides whether the fields follow the playbook:
+
+- **Off** — the fields are yours alone; the playbook is not read. This is how every
+  template starts.
+- **Manual** — *Sync now* shows what the playbook changed; nothing changes until you
+  apply it.
+- **Automatic** — after every successful repository sync (or every save of an editor
+  playbook), new fields and changes are applied on their own. Removals and changes
+  that need review wait for you.
+
+Changing a linked template's **playbook** in its dialog unlinks the variables from the
+old one: an *Automatic* template becomes *Manual*, and the new playbook's variables
+are not taken in until you open the preview (*Sync now*) and apply it. The fields and
+values stay as they are until then.
+
+Switching from *Off* to *Manual* or *Automatic* opens the preview first, with every
+field the playbook declares listed as added: the template is linked only when you
+apply it. Switching between *Manual* and *Automatic* changes nothing else; in
+*Automatic*, the next sync applies what is pending, or use *Sync now*. Switching back
+to *Off* asks first, then turns every field into a manual one: nothing is removed,
+and fields and values stay as they are.
+
+Which variables a playbook declares — role argument specs, `vars_prompt`, a sidecar
+file next to the playbook, and inline `# pulsix:` markers on any play variable — is
+described with every rule in the [Variable sources
+reference](/pulsix/reference/variable-sources/). A new field is added **active** when
+it is required, has no default and the playbook does not already set it; everything
+else is added inactive. After that, the active switch is yours: a sync never changes
+it.
+
+A template shared by the installation shows its variables read-only and cannot be
+linked; the installation's definition decides them.
+
+### Sync now and the preview
+
+**Sync now** compares the template's fields with the playbook's variables as the
+repository's last sync read them — it does not fetch the repository itself; use *Sync
+repository* for that. It opens a preview, and nothing changes until you press
+**Apply**:
+
+- **Added** — fields new in the playbook, each with the activation it will get. A new
+  required field without default that will be active asks for its value right there;
+  applying needs it, like saving the values does. A field that comes back over a
+  value that was kept and no longer fits — a kept secret under a field that is now
+  plain text, for example — is marked **Needs review** with its reason and asks for a
+  new value: *Automatic* mode does not add it, your apply does.
+- **Changed** — fields from the playbook whose declaration changed, attribute by
+  attribute, old → new.
+- **Adjusted** — fields you adjusted whose declaration in the playbook changed. Your
+  adjustment stays; the preview shows the playbook's new version, which *Reset to
+  source* would take.
+- **Gone from the source** — fields the playbook no longer declares. They are marked
+  gone, never removed, unless you tick **Also remove gone fields** (off by default).
+  Their stored values stay either way.
+- the number of fields that stay unchanged, and the **warnings and hints** of the
+  read, each with file and line — the [note codes](/pulsix/reference/variable-sources/#note-codes)
+  explain each one.
+
+A change is marked **Needs review** when it changes the field's type, turns a field
+secret or stops it being one, or makes the stored value no longer fit (an enum losing
+the stored option, a tighter range or pattern) — or when a limit cut fields from the
+source, so the change may only come from the cut. Automatic mode never applies such a
+change; you apply it here, and where the stored value cannot be carried over, the
+preview asks you to enter it again. Pulsix never encrypts or decrypts a stored value
+on its own.
+
+A field is marked gone only when the playbook was read completely. If a role could
+not be found, a role name is a template, a playbook file no longer parses, or a limit
+was reached, the fields stay as they are and a warning says how many were not
+checked.
+
+A template holds at most 100 fields. Fields the playbook declares beyond that are not
+added, the preview says how many, and removing gone fields makes room for them on the
+next sync.
+
+If the repository synced again while the preview was open, *Apply* answers *The
+source changed — preview again*. Applying needs the right to change job templates,
+like any other change to a template.
+
+### What a run receives
+
+- The stored values of the **active** fields — nothing else.
+- **Defaults are not sent**: the playbook or role applies its own default. The form
+  shows the default as a placeholder.
+- A secret value stored under a field that is not a secret — which can happen when a
+  field's type changes — is never sent to a run. The page names these fields in a
+  notice (*Not sent to runs until a value is entered again: …*) and the badge *N not
+  sent to runs* counts them; enter the value again to send it. Every secret value a
+  run does receive is masked in the run's output.
+- A value stored under an **inactive** field, or under a field you removed, stays
+  stored (encrypted, if it is a secret) but is neither checked nor sent. Switching the
+  field active again, or adding a removed field back under its name, brings the value
+  back.
+- A field marked gone but not removed yet is still sent while it is active, so a
+  change in the playbook alone never changes what a run receives.
+- Overrides from schedules, webhook triggers and runs with overrides follow the same
+  rule: an override of an inactive field is not sent.
+- A required field that an automatic sync added active, without a default, has no
+  value yet: the badge *N required fields have no value* says so, and schedules and
+  webhook triggers that override extra variables fail validation until you enter
+  one — the same failure the role's own argument check would cause at run time.
+- A template without any fields sends every stored value, as before.
+
+Saving the template's other settings in its dialog (its name, limit or scope, say) does
+not fail because a required variable has no value yet; the variables page still asks
+for the value before its own save.
+
+The page lists values that are kept but not sent as *Stored but not sent: …*. To
+discard one, switch the field active (or add it back under its name), clear its value
+and save; then switch it inactive or remove it again.
+
+### Concurrent changes
+
+If someone else saved the template, or an automatic sync applied the playbook's
+variables, while you had the variables page open, your save is refused and the page
+offers *Reload*; your unsaved changes on that page are dropped. The template dialog
+offers *Reload* as well, and there it keeps what you changed and takes in everything
+else.
+
+## Running and following a job
+
+*Run* shows a confirmation with the resolved host list, then the run page. Its
+sidebar shows the run's status, the actions, and the facts: zone, worker, what
+triggered it (a schedule links to it), and when it started and finished. The actions are
+*Cancel run* while the run is live and *Retry failed* once it has ended; the page
+is split into sections:
+
+- **Result**: progress by play and task, the state of each host, and a card for every
+  failed task with the error and, where Pulsix can tell, a hint such as a missing
+  host variable,
+- **Run group**, when the run has siblings started by the same trigger, with a link to
+  each,
+- **Event log**: the live log, colour-coded for ok, changed, failed and skipped, with
+  every secret the run used replaced by `[redacted]`
+  ([details](/pulsix/admin/security/#run-logs)); it comes last because it grows,
+- when the playbook's repository or template carries any, a **Vault identities**
+  section listing every label the run received and whether it came from the
+  repository or the template — the place to check first when a run fails to
+  decrypt a file, since Ansible's own error never says which label it was
+  missing. The section also says *recorded at claim time* once the run has
+  started: that is exactly what the run was given, unaffected by any later
+  edit to the repository or template. A run that has not started yet shows
+  *computed from current configuration* instead, since there is nothing to
+  record until it does.
+
+If the worker running a job disappears, Pulsix hands the job to a worker again; the
+log shows each attempt separately. After the configured number of attempts the job
+fails with an explanation instead of being retried forever.
+
+Template variables of type *secret* are stored encrypted and shown only as *stored*;
+leaving such a field unchanged when you save the variables keeps the stored value.
+
+Runs are kept for the configured [retention](/pulsix/admin/configuration/retention/)
+period and listed under *Runs*. A whole row opens the run, and its **⋯** menu has
+*Open* and, for a run that is queued or still running, *Cancel run*. Filter the list
+by status, kind and what started a run — by hand, a schedule (and which one), a
+webhook or Pulsix itself. You can also filter by host: the *Runs* section of a [host's page](/pulsix/user/hosts/#runs-for-a-host)
+links to the runs that targeted that host, shown as a removable *Host: name* chip that
+works together with the other filters. After a host is deleted, filtering by it lists
+nothing; its runs stay in the unfiltered list.
+
+### Cancelling a run
+
+*Cancel run* stops the run on the worker. The playbook is asked to stop and given a few
+seconds to finish what it is doing; whatever it has not ended by then is ended along
+with everything else the run started on the worker. The job becomes **cancelled**,
+the live log stops, and Pulsix starts nothing new on any host.
+
+This needs a worker of this release or newer (see the
+[changelog](/pulsix/reference/changelog/)). A worker you added from the Workers page
+keeps the image version it was started with when you upgrade Pulsix, and on an older
+worker *Cancel run* marks the run cancelled while the playbook keeps running there, so
+update those workers' images after every upgrade. The run page tells the two apart:
+on a run cancelled on such a worker it warns that the playbook may still be running
+against every host.
+
+What it cannot take back is a command that was already running on a host. Dropping
+the connection does not interrupt work that is under way on the other end, so such a
+command may continue there until it finishes on its own.
+
+The run page marks those hosts. A cancelled run shows, per host, what Pulsix saw up
+to the moment of the cancel: *interrupted* together with the name of the task that
+was running, *no task in flight* (the host was between tasks at that moment, which
+is not the same as having completed the playbook) or *never started*. When at least
+one host is *interrupted*, the page carries a warning saying that the command may
+still be running on that host. When Pulsix cannot confirm that the worker stopped
+the playbook (an older worker, or a run that was handed to another worker after its
+first one went away), the warning covers every host instead, whatever each was doing.
+
+Check the interrupted hosts before you re-run, and keep in mind that a host with no
+task in flight can still have been only partly changed. Starting the playbook again
+while a command from the first run is still finishing means two runs changing the
+same host at the same time, which is usually worse than the situation you cancelled.
+
+## Ad-hoc commands
+
+*Hosts → select hosts → Run command* runs a single shell command against the
+selected hosts without a playbook or a template — useful for a one-off check or
+fix. It streams to the same run page as a template run, with the same per-host
+results.
+
+## Where a job runs
+
+A job runs on a worker of the zone the target hosts belong to. A template that spans
+zones is split into one job per zone automatically.
+
+## Automating a run
+
+Besides starting a run by hand, a job template can run on its own timetable — see
+[Schedules](/pulsix/user/schedules/) — or on an incoming webhook from your Git host
+or another tool — see [Webhook triggers](/pulsix/user/webhook-triggers/). The run
+page names what started a run (*Manual*, *Schedule* or *Webhook*), and a scheduled
+or webhook-triggered run links back to what fired it.
+
+:::note[Availability]
+Repositories, templates, live runs, ad-hoc commands, schedules and webhook triggers
+ship with v0.2.
+:::

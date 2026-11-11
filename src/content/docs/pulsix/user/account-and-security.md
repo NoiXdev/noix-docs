@@ -1,0 +1,124 @@
+---
+title: Account and security
+description: Passwords, forgotten passwords, authenticator apps, passkeys, recovery codes and API tokens.
+sidebar:
+  order: 9
+---
+
+## Password
+
+A password has at least 12 characters.
+
+To change yours, open *Account → Security* and use the *Password* card: enter your
+current password and the new one twice. If you have not confirmed your second factor
+in the last few minutes, Pulsix asks for a code first (*Confirm it is you*), so a
+screen left unattended is not enough to change the password. Changing the password
+signs you out of every other session; the one you are using stays.
+
+### Forgot your password
+
+Use *Forgot password?* on the sign-in page.
+
+- **When the installation sends e-mail**, enter your e-mail address and Pulsix sends
+  you a link to choose a new password. The page always answers the same way,
+  whether or not an account exists for that address, so it cannot be used to find
+  out who has an account. A link is only sent to an account that has a confirmed
+  second factor, an authenticator app or a passkey; for any other account the page
+  answers the same way and no e-mail is sent, so ask an instance administrator
+  instead (see below). The link works once and for 60 minutes; asking for a new
+  link makes the older ones stop working. Your current password keeps working until
+  you use the link. After too many requests from one place the page says *too many
+  attempts*; wait a few minutes and try again.
+- **When it does not**, the page says so and asks you to contact an instance
+  administrator, who can set a temporary password for you.
+- **When your account has no second factor**, for example because an administrator
+  reset it or you never set one up, *Forgot password?* sends nothing. Ask an
+  instance administrator for a reset link or a temporary password. The reason is
+  that a link to an account without a second factor would let whoever can read the
+  mailbox set a password and add their own second factor before you do.
+
+On the page the link opens, enter the new password twice. Setting it ends every
+session of your account and does **not** sign you in: go to the sign-in page and
+sign in with the new password and your second factor. A link that has expired or
+was already used says so and offers to request a new one.
+
+### Temporary password
+
+If an administrator set a temporary password for you, sign in with it as usual and
+confirm your second factor. Pulsix then shows *Choose a new password* and nothing
+else: enter the temporary password and a new password of your own, which must be
+different from the temporary one. Afterwards you continue into the app. Until you
+have done this, every other page leads back to this screen, also when you sign in
+with a passkey. *Sign out* on that screen leaves without changing anything.
+
+A temporary password works for 24 hours. Once it has expired, signing in with it
+fails just like a wrong password, so ask an instance administrator for a new one.
+If you are already signed in when it expires, for example with a passkey, or are
+still on *Choose a new password*, that screen says the temporary password has
+expired.
+
+While a temporary password is waiting to be replaced, *Forgot password?* sends you
+no link: an administrator sets a temporary password when someone else may be using
+your account, and a link must not undo that. Reset links sent to you before stop
+working as well.
+
+### A reset never skips the second factor
+
+Neither a reset link nor a temporary password replaces your second factor: after
+either, you sign in with the new password **and** your authenticator app, a recovery
+code or a passkey. If you lost your second factor as well, see below.
+
+## Second factor
+
+Every account needs at least one second factor. Under *Account → Security*:
+
+- **Authenticator app**: scan the QR code with any TOTP app, confirm with a code,
+  and store the eight recovery codes shown once.
+- **Passkeys**: register a passkey (platform authenticator, security key or password
+  manager). Passkeys log you in without a password and count as a completed second
+  factor. You can register several and name them.
+
+Lost your authenticator? Use a recovery code at the second-factor prompt, then
+re-enrol. Without recovery codes an instance administrator has to reset your second
+factor; at your next sign-in you enter your password and set up a new one before you
+can do anything else.
+
+After five wrong codes in a row (authenticator or recovery codes count alike) your
+account's second factor is locked for a minute; every further wrong code doubles the
+wait, up to one hour. While it is locked even the right code is refused, and the
+sign-in page asks you to wait. The first correct code afterwards resets the count.
+Signing in with a passkey is not affected.
+
+If an administrator resets your second factor while you are setting one up, the setup
+fails with *login required*: the reset ended your session. Sign in again, and then set
+up the new second factor.
+
+## Language
+
+The *Language* card on *Account → Security* sets the language of the interface for
+your account. The choices are *Instance default* (the language the administrators
+chose for the installation), *English* and *Deutsch*. The choice is stored with your
+account, so it follows you to every browser and device, and it applies as soon as
+you select it. Dates and numbers are formatted the way that language expects.
+
+Messages that come from the server, such as error texts, e-mails and chat
+notifications, and this documentation are in English whatever you choose. The
+exception are the e-mails about your own account (a password reset link, and the
+notices when an administrator changed your password or second factor or deactivated
+your account), which are written in the language your account uses.
+
+## Sessions
+
+Sessions last 12 hours. *Log out everywhere* ends all sessions of your account.
+Changing your password ends all of them except the one you are using; a reset link or
+a temporary password ends all of them.
+
+## API tokens
+
+Tokens are created per organization under *Settings → Organization → API tokens* with a name, a
+maximum role and an optional expiry. The token value is shown once. Use it as
+`Authorization: Bearer <token>`. See the [API reference](/pulsix/reference/api/).
+
+A token cannot create credentials of its own: creating tokens, creating worker and
+agent enrollment tokens, inviting members, changing a member's role and removing a
+member all need you signed in, whatever the token's role. A token can still list members and pending invitations.

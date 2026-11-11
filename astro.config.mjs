@@ -56,6 +56,27 @@ const topics = [
     ],
   },
   {
+    label: 'Pulsix',
+    link: '/pulsix/admin/introduction/',
+    items: [
+      {
+        label: 'admin',
+        items: [
+          { slug: 'pulsix/admin/introduction' },
+          { label: 'installation', items: [{ autogenerate: { directory: 'pulsix/admin/installation' } }] },
+          { label: 'configuration', items: [{ autogenerate: { directory: 'pulsix/admin/configuration' } }] },
+          { slug: 'pulsix/admin/operations' },
+          { slug: 'pulsix/admin/backups' },
+          { slug: 'pulsix/admin/security' },
+          { slug: 'pulsix/admin/users-and-organizations' },
+          { slug: 'pulsix/admin/shared-resources' },
+        ],
+      },
+      { label: 'user', items: [{ autogenerate: { directory: 'pulsix/user' } }] },
+      { label: 'reference', items: [{ autogenerate: { directory: 'pulsix/reference' } }] },
+    ],
+  },
+  {
     label: 'S3Manager',
     link: '/s3manager/getting-started/introduction/',
     items: [
@@ -165,7 +186,7 @@ export default defineConfig({
     starlight({
       title: 'NoiX Docs',
       description:
-        'Centralized documentation for NoiX products — Inventorix, Marketix, macSCP, S3Manager, NFC Keyboard Emulator, dotfix, Printy, ddev-sync, Error Pages, and the Infra Collection for Ansible.',
+        'Centralized documentation for NoiX products — Inventorix, Marketix, macSCP, Pulsix, S3Manager, NFC Keyboard Emulator, dotfix, Printy, ddev-sync, Error Pages, and the Infra Collection for Ansible.',
       customCss: ['./src/styles/noix.css'],
       // Marketix analytics. The stub queues calls made before mx.js loads
       // (e.g. the 404 event pushed in starlightRouteData.ts).

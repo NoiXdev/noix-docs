@@ -11,6 +11,7 @@ const PRODUCTS: Record<string, string> = {
   inventorix: 'Inventorix',
   marketix: 'Marketix',
   macscp: 'macSCP',
+  pulsix: 'Pulsix',
   s3manager: 'S3Manager',
   'nfc-keyboard-emulator': 'NFC Keyboard Emulator',
   dotfix: 'dotfix',

@@ -1,7 +1,7 @@
 # NoiX Docs
 
 Centralized documentation for NoiX products — **Inventorix**, **Marketix**,
-**macSCP**, **S3Manager**, **NFC Keyboard Emulator**, **dotfix**,
+**macSCP**, **Pulsix**, **S3Manager**, **NFC Keyboard Emulator**, **dotfix**,
 **Printy**, and **ddev-sync** — built with
 [Astro Starlight](https://starlight.astro.build/) and served at
 [docs.noix.dev](https://docs.noix.dev).
@@ -26,6 +26,7 @@ src/content/docs/
 ├── inventorix/               # admin/ · user/ · reference/
 ├── marketix/                 # admin/ · user/ · reference/
 ├── macscp/                   # getting-started/ · guide/ · reference/
+├── pulsix/                   # admin/ · user/ · reference/
 ├── s3manager/                # getting-started/ · guide/ · reference/
 ├── nfc-keyboard-emulator/    # getting-started/ · guide/ · reference/
 ├── dotfix/                   # getting-started/ · guide/ · reference/
