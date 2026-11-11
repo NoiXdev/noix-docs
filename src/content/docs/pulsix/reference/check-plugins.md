@@ -23,7 +23,7 @@ produces the number or word underneath.
 | `memory` | the host | `mem.used_pct`, `mem.available_bytes`, `swap.used_pct` | none |
 | `disk` | each mount | `disk.used_pct`, `disk.free_bytes`, `disk.inodes_used_pct` | **mounts** — a list of mount points, one per line. Empty means every real filesystem the host has mounted; temporary and virtual filesystems are left out, and so is a mount point longer than 512 characters or containing a tab, line break or other control character |
 | `service` | each unit | `service.state`, one of `active`, `inactive`, `failed`, `activating`, or `unknown` — which covers both a unit the host does not know and one in any other state, a unit shutting down included | **units** — the unit names to watch, one per line. Required |
-| `network` | each interface | `net.rx_bytes_per_s`, `net.tx_bytes_per_s` (received and sent bytes per second), `net.rx_errors_per_s`, `net.tx_errors_per_s`, `net.rx_drops_per_s`, `net.tx_drops_per_s` | **interfaces** — a list of interface names, one per line. Empty means every interface that is up, without the loopback interface and the virtual interfaces containers, bridges and tunnels create (names starting with `veth`, `docker`, `br-`, `virbr`, `cni`, `flannel`, `cali`, `vxlan`, `kube-`, `tun` or `tap`). A listed interface is reported even if it is one of those; one the host does not have shows *collection failed* |
+| `network` | each interface | `net.rx_bytes_per_s`, `net.tx_bytes_per_s` (received and sent bytes per second), `net.rx_errors_per_s`, `net.tx_errors_per_s`, `net.rx_drops_per_s`, `net.tx_drops_per_s` | **interfaces** — a list of interface names, one per line. Empty means every interface that is up, without the loopback interface and the virtual interfaces containers, bridges and tunnels create (names starting with `veth`, `docker`, `br-`, `virbr`, `cni`, `flannel`, `cali`, `vxlan`, `kube-`, `tun`, `tap`, `vnet`, `podman`, `lxcbr` or `lxdbr`). A listed interface is reported even if it is one of those; one the host does not have shows *collection failed* |
 | `uptime` | the host | `uptime.seconds`, the time since the host started | none |
 
 Every check also has an **interval** (10 seconds to 24 hours) and can be switched off
@@ -37,11 +37,13 @@ Two things to know about the readings:
   disappeared shows *collection failed* for its own mount while every other mount
   keeps reporting; the `service` plugin asks the host about all its units in one go,
   so if that one question fails, every unit in the check reports the failure.
-- `network` reports rates: the change since its previous reading of the same
-  interface, divided by the time in between. So an interface reports nothing on the
-  agent's first reading of it, after its counters were reset (a restart, an interface
-  re-created), or when its previous reading is more than 15 minutes old — the next
-  reading after that starts the rates again.
+- `network` reports rates: the change since the check's own previous reading of the
+  same interface, divided by the time in between, whatever the check's interval. So
+  an interface reports nothing on the first reading after the check starts, the agent
+  restarts or the check is edited, after its counters were reset (an interface
+  re-created), or when it was down or missing at the previous reading — the next
+  reading after that reports again. Several `network` checks watching the same
+  interface each measure over their own interval.
 - Every mount, unit and interface a check reports is also tracked as a discovered item, which
   can be ignored without stopping its readings — see [Items and
   decisions](/pulsix/user/items/).
