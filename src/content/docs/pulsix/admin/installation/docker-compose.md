@@ -47,7 +47,8 @@ docker compose logs -f manager
 ```
 
 The manager applies its database schema on first start and is published on port
-8080 of the host (`PULSIX_HOST_PORT` changes that). Put a reverse proxy with TLS in
+8080 of the host (`PULSIX_HOST_PORT` changes that), and its agent and worker port
+on 8444 (see [Workers on other machines](#workers-on-other-machines)). Put a reverse proxy with TLS in
 front of it. Either point your own proxy at that port, for example with a Caddy site
 block on the same host:
 
@@ -161,23 +162,15 @@ Run the command again, with a different `--name`, for each additional worker.
 
 ### Workers on other machines
 
-The manager's worker port (8444) is not published by default, because the bundled
-worker reaches the manager inside the installation. To serve a worker on another
-machine, publish it with a `docker-compose.override.yml` next to
-`docker-compose.yml`:
+The manager's agent and worker port is published on port 8444 of the host
+(`PULSIX_GRPC_HOST_PORT` changes that). Agents on your hosts and workers on other
+machines connect to it directly, not through your reverse proxy, so open it in the
+firewall to wherever they run. The port only accepts workers and agents that
+present a certificate this installation issued, or enroll with a token from it.
 
-```yaml
-services:
-  manager:
-    ports:
-      - "8444:8444"
-```
-
-The port only accepts workers and agents that present a certificate this
-installation issued, or enroll with a token from it.
-
-Agents connect to the manager on the same port, so publish it before you install
-agents on other hosts, and make sure they can reach it.
+The enrollment commands name `PULSIX_PUBLIC_URL`'s host with port 8444. If you
+publish the port on another host port, or agents reach the manager under another
+name, set `PULSIX_GRPC_PUBLIC_ADDR` (`host:port`) in `.env`.
 
 To enroll a worker on that machine with a one-time token, use **Add worker** on the
 Workers page and follow

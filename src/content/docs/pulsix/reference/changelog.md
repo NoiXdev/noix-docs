@@ -9,6 +9,10 @@ sidebar:
 
 New and changed:
 
+- The Docker Compose file publishes the agent and worker port (8444) on the host.
+  Before, agents on other hosts could not connect to a Compose installation until
+  the port was published by hand. See [Workers on other
+  machines](/pulsix/admin/installation/docker-compose/#workers-on-other-machines).
 - A job template's extra variables can follow its playbook. Every repository sync
   now discovers the repository's playbooks — the template dialog picks one from that
   list — and reads the variables they declare: role argument specs, `vars_prompt`, a

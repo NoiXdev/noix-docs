@@ -121,6 +121,7 @@ variables above. The Compose file builds `PULSIX_DATABASE_URL` for you.
 | `DB_PASSWORD` | — (required) | Password of the bundled database; generate it with `openssl rand -hex 32` |
 | `PULSIX_VERSION` | `latest` | Image tag to run, without a leading `v` (`0.1.0`). `latest` is the newest final release; pin a release for anything but a test |
 | `PULSIX_HOST_PORT` | `8080` | Port on the host the manager is published on |
+| `PULSIX_GRPC_HOST_PORT` | `8444` | Port on the host the agent and worker endpoint is published on. Set `PULSIX_GRPC_PUBLIC_ADDR` too when you change it |
 | `PULSIX_DOMAIN` | `pulsix.localhost` | Public hostname the bundled Traefik proxy routes to the manager (`proxy` profile only) |
 | `TRAEFIK_ACME_EMAIL` | — | Contact address for the Let's Encrypt certificate of the bundled proxy (`proxy` profile only). Without it the proxy gets no certificate |
 | `PULSIX_NETWORK_SUBNET` | `10.213.73.0/24` | Subnet of the installation's own network |
