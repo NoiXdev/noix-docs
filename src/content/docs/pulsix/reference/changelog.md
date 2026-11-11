@@ -9,6 +9,14 @@ sidebar:
 
 New and changed:
 
+- Web and port monitoring: five new checks run on the Pulsix server instead of on the
+  host — `icmp` (ping), `tcp` (a port, optionally with the service's greeting), `http`
+  (status code, response time, text in the page), `tls` (certificate validity and days
+  until it expires) and `dns`. They need no agent, so a host with only an address can
+  be monitored. Nothing is set up for you; agents need no update. The server never
+  checks its own loopback, link-local or cloud metadata addresses, nor the networks in
+  the new `PULSIX_PROBE_DENY_CIDRS`, which the Docker Compose file sets to the
+  installation's own network. See [Web and port monitoring](/pulsix/user/monitoring/#web-and-port-monitoring).
 - Two new checks for every organization, existing ones included: `network` reports
   each interface's received and sent bytes, errors and dropped packets per second,
   and `uptime` the seconds since the host started, so a rule can catch a restart.
