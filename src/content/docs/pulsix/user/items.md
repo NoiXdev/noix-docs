@@ -28,13 +28,39 @@ questions a single host can't, such as "which hosts have a `/backup` mount". The
 does not show this organization-wide list yet; the **Items** tab under *Checks* lists
 the decisions.
 
-An item is never forgotten. One that stops being reported — a mount that was
-unmounted, a unit that was removed — stays listed, with the date it was last seen,
-because nothing announces that it is gone: the readings for it simply stop arriving.
+An item that stops being reported — a mount that was unmounted, a unit that was
+removed — stays listed, with the date it was last seen, because nothing announces that
+it is gone: the readings for it simply stop arriving. It is marked *stale* until it is
+[forgotten](#forgetting-an-item).
 
 A host can have at most 4096 distinct readings — a check, an item and a metric
 together. Once it has that many, new ones it reports are dropped; the ones already
 known keep reporting.
+
+## Forgetting an item
+
+Forgetting tells Pulsix that an item is gone for good. It removes the item's current
+values, its rule states and state history, and its entry in the list of seen items.
+Its open alerts close with the reason *forgotten* (notifications treat that like a
+resolve). Its graphs stay until normal retention. If the item reports again, it comes
+back as a new item.
+
+**Automatically.** An item that delivered nothing for seven days while its host kept
+reporting is forgotten. A host that is offline keeps all its values. The check runs
+every hour on one server, the first time one hour after the server starts. The
+administrator can change the period or turn this off with `PULSIX_ITEM_EXPIRY` (see
+[Environment variables](/pulsix/admin/configuration/environment-variables/)).
+
+**By hand.** On the host page, a **Forget** action appears on an item once all of its
+values are stale. A confirmation asks first, and the action is recorded in the audit
+log. It is not offered on rows for the whole host; those are left to the automatic
+expiry. It needs the same role as item decisions (operator and above). Through the
+API: `DELETE /api/v1/orgs/{org}/hosts/{host}/items?check_key=…&item=…` answers 204, or
+404 when there is nothing to forget, and 400 when `item` is missing or a parameter is
+repeated. An empty `item=` means the item of the whole host.
+
+Forgetting is not ignoring: a forgotten item that reports again is watched as usual,
+while an [ignored](#ignoring-an-item) one stays out of sight.
 
 ## Ignoring an item
 
