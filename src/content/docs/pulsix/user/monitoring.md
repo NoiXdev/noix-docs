@@ -327,6 +327,41 @@ On macOS, read the note about who can replace `smartctl` in the [plugin
 reference](/pulsix/reference/check-plugins/#the-hardware-checks) before you add a
 `smart` check. The reference also lists every reading and parameter.
 
+## Watching databases
+
+Three checks watch a database server: `postgres` (PostgreSQL), `mysql` (MySQL and
+MariaDB) and `redis` (Redis and Valkey). They report whether the server answers, how
+close it is to its connection or memory limit and how replication is doing. They are not
+set up for you: add a check with that **plugin** to the hosts, or to a [monitoring
+group](#monitoring-groups), that run the server. Name the check after its plugin
+(`postgres`, `mysql`, `redis`) — the rules below follow the check's key.
+
+The check needs to log in, and the login lives on the host, never in Pulsix: write a
+secret into the host's `agent.yaml`, create a monitoring user with read-only rights on the
+server, and put the secret's name in the check's **secret** parameter. [Secrets for the
+database checks](/pulsix/reference/agent-configuration/#secrets-for-the-database-checks)
+has the fields and the `CREATE USER` statements. The agent on the host must be up to
+date; with an older one the checks show no readings until it is updated.
+
+Rules you might add:
+
+- `pg.up < 1` — PostgreSQL does not answer; critical.
+- `pg.connections_pct > 90` — PostgreSQL is close to `max_connections`; warning.
+- `pg.replication_lag_seconds > 300` — a standby is more than five minutes behind;
+  warning.
+- `mysql.up < 1` — MySQL or MariaDB does not answer; critical.
+- `mysql.replication_state == "stopped"` — a replica has stopped replicating;
+  critical.
+- `redis.up < 1` — Redis does not answer; critical.
+- `redis.memory_pct > 90` — Redis is close to its memory limit; warning.
+
+A server that cannot be reached reads `….up = 0` and every other reading of it shows
+*collection failed* with the reason, for example `postgres: authentication failed
+(SQLSTATE 28P01)`. The reason is one of a fixed set of texts and never the server's own
+message. A missing secret is a different case and reads *unknown*, not 0. The [plugin
+reference](/pulsix/reference/check-plugins/#the-database-checks) lists every reading,
+what is judged on a replica, and how the checks behave behind a connection pooler.
+
 ## What is not here yet
 
 Everything below is designed and planned, and none of it exists today. Rules and

@@ -13,7 +13,7 @@ with which parameters, how often, and on which hosts.
 
 ## Available today
 
-These ten run on the host's own agent. They report readings and nothing else — no
+These thirteen run on the host's own agent. They report readings and nothing else — no
 state, no severity, no verdict of their own. [Rules](/pulsix/user/rules-and-states/)
 are what turn a reading into *ok*, *warn*, *crit* or *unknown*; a plugin only ever
 produces the number or word underneath.
@@ -30,6 +30,9 @@ produces the number or word underneath.
 | `temperature` | each sensor, and the host for the count | `temp.celsius`, and where the sensor reports them `temp.high_celsius` and `temp.critical_celsius`; for the host `temp.sensors` — see [The hardware checks](#the-hardware-checks) | **sensors** — sensor names, one per line; empty means every sensor |
 | `smart` | each disk, and the host for the count | `smart.passed`, `smart.temperature_celsius`, `smart.power_on_hours`, `smart.reallocated_sectors`, `smart.pending_sectors`, `smart.offline_uncorrectable`, `smart.nvme_percentage_used`, `smart.nvme_available_spare_pct`, `smart.nvme_media_errors`, and for the host `smart.devices` | **devices** — device paths such as `/dev/sda`, one per line; empty means every disk smartctl finds. Needs smartmontools |
 | `raid` | each array, and the host for the count | `raid.state`, `raid.devices_total`, `raid.devices_active`, `raid.devices_failed`, `raid.sync_pct`, and for the host `raid.arrays` | **arrays** — array names such as `md0`, one per line; empty means every array. Linux software RAID only |
+| `postgres` | the server, and each database for its size | `pg.up`, `pg.connections`, `pg.max_connections`, `pg.connections_pct`, `pg.in_recovery`, `pg.replication_lag_seconds`, `pg.replication_lag_bytes`, `pg.oldest_xact_seconds`, and `pg.database_size_bytes` per database — see [The database checks](#the-database-checks) | **secret**, required; **databases** — names to report the size of, empty means all |
+| `mysql` | the server | `mysql.up`, `mysql.connections`, `mysql.max_connections`, `mysql.connections_pct`, `mysql.replication_state` (`none`, `running`, `connecting` or `stopped`), `mysql.replication_lag_seconds`, `mysql.slow_queries_per_s` — MySQL and MariaDB | **secret**, required |
+| `redis` | the server | `redis.up`, `redis.memory_used_bytes`, `redis.memory_max_bytes`, `redis.memory_pct`, `redis.clients`, `redis.role`, `redis.replication_link`, `redis.replication_lag_seconds`, `redis.evicted_keys_per_s` — Redis and Valkey | **secret**, optional |
 
 Every check also has an **interval** (10 seconds to 24 hours) and can be switched off
 without being deleted.
@@ -282,6 +285,133 @@ An agent from before these checks existed does not run them: they show no readin
 the host page until the agent is updated. The rest of its checks keep running
 meanwhile.
 
+### The database checks
+
+`postgres`, `mysql` and `redis` report the health of a database server: whether it
+answers, how full its connection and memory limits are, and how replication is doing.
+They run on the host's agent and connect to a server the host can reach, normally one
+on the host itself. Where the server is and how to log in is not part of the check: it
+lives in a **secret** in the host's `agent.yaml`, which the check names with its
+**secret** parameter, so no password is ever stored on the Pulsix server. See [Secrets
+for the database checks](/pulsix/reference/agent-configuration/#secrets-for-the-database-checks)
+for the fields and for the user to create on each server. None of the three is set up
+for you: add the ones you want to the hosts that run the server, or to a [monitoring
+group](/pulsix/user/monitoring/#monitoring-groups). They only read; Pulsix never changes
+anything in a database.
+
+| Plugin | Servers | Parameters |
+|---|---|---|
+| `postgres` | PostgreSQL 10 and newer | **secret**, required. **databases** — database names to report the size of, one per line, at most 64 of at most 63 bytes each; empty means every database that accepts connections, without the templates |
+| `mysql` | MySQL 8.0 and newer, MariaDB 10.5 and newer (older versions may work but are not tested) | **secret**, required |
+| `redis` | Redis 5 and newer, Valkey, and other servers that speak the Redis protocol | **secret**, optional. Without one the check reads `127.0.0.1:6379` without logging in |
+
+All three run on Linux, macOS and Windows. A Unix socket can be used on Linux and
+macOS only. An agent from before these checks existed skips them: they show no readings
+until the agent is updated, and the rest of its checks keep running.
+
+#### Readings of `postgres`
+
+| Reading | Reported per | Kind | Meaning |
+|---|---|---|---|
+| `pg.up` | the server | number | 1 when the agent connected and queried the server, 0 when it could not |
+| `pg.connections` | the server | number | Client connections currently open |
+| `pg.max_connections` | the server | number | The server's `max_connections` |
+| `pg.connections_pct` | the server | number | The two readings above as a percentage |
+| `pg.in_recovery` | the server | number | 1 on a standby, 0 on a primary |
+| `pg.replication_lag_seconds` | the server | number | On a standby: 0 when everything received has been applied, otherwise the time since the last applied transaction. On a primary: 0 |
+| `pg.replication_lag_bytes` | the server | number | On a standby: the amount of received but not yet applied log, in bytes. On a primary: 0 |
+| `pg.oldest_xact_seconds` | the server | number | Age of the oldest open transaction of any other client connection; 0 when there is none. Autovacuum and other background workers are not counted |
+| `pg.database_size_bytes` | each database | number | The database's size in bytes |
+
+Each database is an item named after it. At most 256 databases are reported; with more,
+the remainder is not reported. A database whose size the monitoring user may not read
+shows *collection failed* with "no privilege to read the size" on its own reading. A
+name in **databases** that the server does not have shows "database does not exist". A
+database whose name Pulsix would refuse as an item name (longer than 512 bytes, invalid
+text or a control character) is left out.
+
+#### Readings of `mysql`
+
+| Reading | Reported per | Kind | Meaning |
+|---|---|---|---|
+| `mysql.up` | the server | number | 1 when the agent connected and queried the server, 0 when it could not |
+| `mysql.connections` | the server | number | Client connections currently open |
+| `mysql.max_connections` | the server | number | The server's `max_connections` |
+| `mysql.connections_pct` | the server | number | The two readings above as a percentage |
+| `mysql.replication_state` | the server | word | `none` (not a replica), `running` (both replication threads run), `connecting` (the server is connecting to its source) or `stopped` (anything else) |
+| `mysql.replication_lag_seconds` | the server | number | Seconds behind the source; 0 on a server that is not a replica |
+| `mysql.slow_queries_per_s` | the server | number | Slow queries per second, by the server's own slow-query counter |
+
+- With several replication sources — every channel on MySQL, every named connection on
+  MariaDB — all of them are judged: the state is the worst one and the lag is the
+  largest. MySQL Group Replication's internal channels are ignored.
+- A replica that is not running reports *collection failed* with "replication is not
+  running" on the lag reading, and one that runs but cannot tell its lag with
+  "replication lag is unknown". Never 0 for an unknown lag.
+- `mysql.slow_queries_per_s` is a rate: it is absent on the first reading, after the
+  server restarted or its counter was reset, and the next reading reports again.
+- Error texts from the replication threads (`Last_Error`) are never reported, because
+  they can quote statements and data.
+
+#### Readings of `redis`
+
+| Reading | Reported per | Kind | Meaning |
+|---|---|---|---|
+| `redis.up` | the server | number | 1 when the agent connected and queried the server, 0 when it could not |
+| `redis.memory_used_bytes` | the server | number | Memory the server uses for its data |
+| `redis.memory_max_bytes` | the server | number | The server's `maxmemory`, or the host's total memory when that is 0 (no limit) |
+| `redis.memory_pct` | the server | number | The two readings above as a percentage |
+| `redis.clients` | the server | number | Connected clients |
+| `redis.role` | the server | word | `primary` or `replica` |
+| `redis.replication_link` | the server | word | `none` on a primary, `up` or `down` on a replica |
+| `redis.replication_lag_seconds` | the server | number | On a replica, seconds since it last heard from its primary; on a primary, 0. While the link is down it shows *collection failed* with "replication link is down" |
+| `redis.evicted_keys_per_s` | the server | number | Keys the server removed per second to stay within `maxmemory`; absent on the first reading and after a restart or counter reset |
+
+A server that leaves a field out of its answer gives *collection failed* on the
+readings that need it, for example "memory limit unknown", and the rest keep reporting.
+
+#### When the server cannot be read
+
+- If the agent cannot connect, log in or query, the `….up` reading is **0** and every
+  other reading of the server shows *collection failed* with the reason. A `postgres`
+  database size reports nothing in that round. A rule on `pg.up`, `mysql.up` or
+  `redis.up` raises the alert, and the other readings say why.
+- A check whose **secret** is not in the host's `agent.yaml` shows *Secret … is not
+  defined in agent.yaml on this host* on its `….up` reading. That is a configuration
+  error and reads *unknown*, not 0.
+- A secret whose field is wrong shows which one, for example "secret field `port` is not
+  a valid port", never its value. A `postgres` **sslrootcert** the agent cannot read
+  shows "secret field `sslrootcert` cannot be read".
+- The reason is always one of a fixed set of texts, prefixed with the plugin name:
+  *connection refused*, *timed out*, *host not found*, *TLS handshake failed*,
+  *authentication failed*, *permission denied*, *server error*, *connection failed* and
+  *unexpected server response*. Where the server gave an error code, it is added —
+  `authentication failed (SQLSTATE 28P01)` for PostgreSQL, `permission denied (error
+  1227)` for MySQL and MariaDB — so you can look it up. The server's own message is
+  never shown, since it can quote the user name, the host or the statement; with a fixed
+  text and a code no credential and no data can leak into Pulsix.
+- A round is limited to 10 seconds, a single query to 5.
+- `mysql` treats any failed query as the server being down. A user without the
+  `REPLICATION CLIENT` privilege (`REPLICA MONITOR` on MariaDB) therefore reads
+  `mysql.up = 0` with "permission denied (error 1227)", not a partial reading.
+
+#### Good to know
+
+- **Rules follow the check's key**: a rule on `pg.up` applies to the check whose key is
+  `postgres`, and likewise `mysql` and `redis`. The forms suggest the plugin name as the
+  key.
+- **Behind PgBouncer**, the agent sends `statement_timeout` as a startup parameter,
+  which PgBouncer refuses unless it is listed in `ignore_startup_parameters`. Add
+  `statement_timeout` there, or point the secret at PostgreSQL itself.
+- **`mysql` with `tls` left at `preferred`** (the default) neither checks the server's
+  certificate nor refuses a connection without encryption. When the server is not on
+  the same host, set `tls` to `true`.
+- `postgres` reports replication lag on a standby only; a primary reports 0. Lag per
+  standby on the primary, Redis persistence status and MySQL schema sizes are planned.
+- To watch one database server from another host, run the agent on the host that can
+  reach it and point the secret's `host` there; the server does not need an agent of
+  its own.
+
 ### Limits on what an agent reports
 
 Pulsix bounds the text an agent reports, so one host cannot fill the database with it:
@@ -354,8 +484,7 @@ and so a plugin you are waiting for is not a surprise.
 
 **On the host:** `inodes` as its own check, `process` by name or pattern,
 `heartbeat`, ZFS pool health, resource usage per container
-(processor, memory, network and disk I/O) for `docker`, `postgres`, `mysql` and
-`redis`, `nginx`, `apache` and `phpfpm`, and `script` for a command of your own
+(processor, memory, network and disk I/O) for `docker`, `nginx`, `apache` and `phpfpm`, and `script` for a command of your own
 (classic exit-code-plus-performance-data output, or a JSON document).
 
 **From outside the host:** `snmp`; `http` with request headers, authentication and
