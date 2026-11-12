@@ -102,7 +102,7 @@ hosts. See [Monitoring groups](/pulsix/user/monitoring/#monitoring-groups).
 The `docker` check reports the state of the containers on a host, so a rule can raise an
 alert when one stops, keeps restarting or turns unhealthy. It reads the local Docker
 engine, which means Docker Engine on Linux, Docker Desktop on macOS and Windows, or
-Docker Engine on Windows Server; Podman's Docker-compatible socket works too. It only
+Docker Engine on Windows Server; Podman's Docker-compatible socket should also work, though that has not been tested; point **socket** at it (for rootful Podman usually `/run/podman/podman.sock`). It only
 reads: Pulsix never starts, stops or restarts a container. The check is **not** set up
 for new organizations, because most hosts do not run Docker — add it to the hosts or
 [monitoring groups](/pulsix/user/monitoring/#monitoring-groups) that need it. Each
@@ -161,8 +161,11 @@ What to expect:
 On macOS, Docker Desktop may keep the engine's socket in your home folder rather than
 at `/var/run/docker.sock`, and the agent, which runs as a system service, does not
 find it. If the check shows *cannot reach*, set **socket** to the path Docker Desktop
-reports (`docker context inspect` prints it as `Host`, for example
-`/Users/you/.docker/run/docker.sock`).
+reports. `docker context inspect` prints it as `Host`, for example
+`unix:///Users/you/.docker/run/docker.sock`; leave off the `unix://` and write
+`/Users/you/.docker/run/docker.sock`. The socket must be an absolute path, so a
+shortcut such as `~/.docker/run/docker.sock` is refused; spell out
+`/Users/<name>/.docker/run/docker.sock`.
 
 ### Limits on what an agent reports
 
