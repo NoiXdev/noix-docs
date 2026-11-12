@@ -27,16 +27,17 @@ Open *Agents* and choose **Enrol agent**.
 Creating a token needs you signed in in the browser; an API token is refused, so an
 agent roll-out cannot be scripted against the API.
 
-Pulsix answers with a one-line command and the token. Run the command on the host
-as root and paste the token when the installer asks for it (what you type is not
-shown):
+Pulsix answers with a one-line command per system and the token. On Linux and
+macOS, run the command on the host as root and paste the token when the installer
+asks for it (what you type is not shown). Windows has its own command, described
+under [Installing on Windows](#installing-on-windows):
 
 ```sh
 curl -fsSL https://pulsix.example.com/install.sh | sudo sh -s -- \
   --manager pulsix.example.com:8444
 ```
 
-The token is not part of the command on purpose: anything on a command line can be
+The token is not part of the commands on purpose: anything on a command line can be
 read by every other user of the host while it runs.
 
 The command downloads the agent from your own Pulsix installation, checks the
@@ -65,12 +66,81 @@ inventory, variables and run history, and the host switches **Monitored** on.
 
 | Option | When you need it |
 |---|---|
-| `--name` | Give the host a different name than the machine's own |
+| `--name` | Give the host a different name than the machine's own. Without it the agent uses the host name, in lower case, without a trailing `.local`, with every character other than letters, digits and `-` replaced by `-` |
 | `--server-name` | When the certificate name of your installation differs from the address the host dials — your administrator will tell you if it does |
 | `--token-file <path>` | Installs without a prompt, for automated rollouts. The file must belong to root and be readable by nobody else (mode `0600` or `0400`) |
 | `--token <token>` | Also installs without a prompt, but the token is then visible to other users of the host while the installer runs. Prefer `--token-file` |
 
-Only Linux with systemd is supported today, on both 64-bit Intel/AMD and ARM.
+Linux with systemd, macOS and Windows are supported, each on both 64-bit Intel/AMD
+and ARM. On Windows the options are written `-Name`, `-ServerName`, `-TokenFile` and
+`-Token`.
+
+### Installing on macOS
+
+The command is the same as on Linux. Run it in Terminal on the Mac as a user who may
+use `sudo`; the installer asks for the token, as above.
+
+```sh
+curl -fsSL https://pulsix.example.com/install.sh | sudo sh -s -- \
+  --manager pulsix.example.com:8444
+```
+
+What it sets up:
+
+| What | Where |
+|---|---|
+| The agent | `/usr/local/bin/pulsix-agent` |
+| The service | a system-wide service named `dev.noix.pulsix-agent`, started at boot and restarted if it stops (`/Library/LaunchDaemons/dev.noix.pulsix-agent.plist`) |
+| Identity and certificate | `/Library/Application Support/Pulsix` |
+| Log | `/Library/Logs/Pulsix/agent.log` |
+
+To check that it runs, look for the host in *Agents*, or on the Mac:
+
+```sh
+sudo launchctl print system/dev.noix.pulsix-agent
+tail /Library/Logs/Pulsix/agent.log
+```
+
+The agent is not signed, so macOS may warn about it if you download the file in a
+browser instead of using the command.
+
+### Installing on Windows
+
+Open **PowerShell as administrator** on the host and paste the Windows command from
+the dialog. It has this form:
+
+```powershell
+[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072; & ([scriptblock]::Create((irm https://pulsix.example.com/install.ps1))) -Manager pulsix.example.com:8444
+```
+
+The first part switches on a modern TLS version, which older Windows PowerShell does
+not use by default. The command asks for the token and hides what you type, then
+downloads the agent from your own Pulsix installation, installs it as the Windows
+service **PulsixAgent** (display name "Pulsix agent"), and starts it. The service
+starts automatically a little after boot and restarts five seconds after a failure.
+
+| What | Where |
+|---|---|
+| The agent | `C:\Program Files\Pulsix\pulsix-agent.exe` |
+| Identity, certificate and enrollment token | `C:\ProgramData\Pulsix` |
+| Log | `C:\ProgramData\Pulsix\logs\agent.log` |
+
+To check that it runs, look for the host in *Agents*, or in PowerShell:
+
+```powershell
+Get-Service PulsixAgent
+Get-Content C:\ProgramData\Pulsix\logs\agent.log -Tail 20
+```
+
+The installer protects `C:\ProgramData\Pulsix` so that only SYSTEM and administrators
+can read it, because the agent's private key lives there. For the same reason it
+**refuses to use a folder that was already there** if it is not owned by SYSTEM or
+Administrators, or holds an entry with another owner or extra access rights, and says
+so. The agent applies the same check every time it starts and stops with an error in
+the log instead of using such a folder. Look at what is in it, then delete the folder
+and run the installer again (stop the service first if the agent is installed:
+`Stop-Service PulsixAgent`). An agent that is deleted this way has to be enrolled again
+with a new token.
 
 ## The agents list
 
@@ -114,9 +184,32 @@ the host stops being monitored. The host, its history and its tags stay.
 
 Revoking does not uninstall anything. The agent keeps running on the host and
 keeps trying to reconnect, without success — remove the service there as well
-(`systemctl disable --now pulsix-agent`) when the host is being retired. To
-bring the machine back later, enrol it again from the host's **Agent** card: the new
+when the host is being retired. To bring the machine back later, enrol it again from the host's **Agent** card: the new
 agent joins the same host and its history.
+
+### Removing the agent from a host
+
+On Linux:
+
+```sh
+sudo systemctl disable --now pulsix-agent
+```
+
+On macOS, stop the service and delete what the installer put there:
+
+```sh
+sudo launchctl bootout system/dev.noix.pulsix-agent
+sudo rm /Library/LaunchDaemons/dev.noix.pulsix-agent.plist /usr/local/bin/pulsix-agent
+sudo rm -r "/Library/Application Support/Pulsix" /Library/Logs/Pulsix
+```
+
+On Windows, in PowerShell as administrator:
+
+```powershell
+Stop-Service PulsixAgent
+sc.exe delete PulsixAgent
+Remove-Item -Recurse -Force "C:\Program Files\Pulsix", "C:\ProgramData\Pulsix"
+```
 
 A host keeps at most 128 reported facts. A fact name uses lowercase letters, digits
 and underscores, up to 32 characters.

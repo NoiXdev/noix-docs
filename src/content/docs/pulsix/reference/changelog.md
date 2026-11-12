@@ -9,6 +9,14 @@ sidebar:
 
 New and changed:
 
+- Agents for Windows and macOS. The **Enrol agent** dialog now shows a command for
+  Windows (PowerShell as administrator) next to the one for Linux and macOS; the
+  agent runs as a service on each system and monitors it with the same checks. The
+  `service` check watches Windows service names and macOS launchd labels. On Windows
+  there are no load averages and no inode usage. A host name given to a new agent is
+  now lower-cased, without a trailing `.local`. Linux agents need no update. See
+  [Installing an agent](/pulsix/user/agents/#installing-an-agent) and [Check
+  plugins](/pulsix/reference/check-plugins/#platforms).
 - Web and port monitoring: five new checks run on the Pulsix server instead of on the
   host — `icmp` (ping), `tcp` (a port, optionally with the service's greeting), `http`
   (status code, response time, text in the page), `tls` (certificate validity and days

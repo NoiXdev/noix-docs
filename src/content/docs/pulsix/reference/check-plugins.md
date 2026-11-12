@@ -23,7 +23,7 @@ produces the number or word underneath.
 | `cpu` | the host | `cpu.load1`, `cpu.load5`, `cpu.load15`, `cpu.used_pct` | none |
 | `memory` | the host | `mem.used_pct`, `mem.available_bytes`, `swap.used_pct` | none |
 | `disk` | each mount | `disk.used_pct`, `disk.free_bytes`, `disk.inodes_used_pct` | **mounts** — a list of mount points, one per line. Empty means every real filesystem the host has mounted; temporary and virtual filesystems are left out, and so is a mount point longer than 512 characters or containing a tab, line break or other control character |
-| `service` | each unit | `service.state`, one of `active`, `inactive`, `failed`, `activating`, or `unknown` — which covers both a unit the host does not know and one in any other state, a unit shutting down included | **units** — the unit names to watch, one per line. Required |
+| `service` | each service | `service.state`, one of `active`, `inactive`, `failed`, `activating`, or `unknown` — which covers both a name the host does not know and one in any other state, a unit shutting down included | **units** — the names to watch, one per line: systemd units on Linux, service names on Windows, launchd labels on macOS. Required |
 | `network` | each interface | `net.rx_bytes_per_s`, `net.tx_bytes_per_s` (received and sent bytes per second), `net.rx_errors_per_s`, `net.tx_errors_per_s`, `net.rx_drops_per_s`, `net.tx_drops_per_s` | **interfaces** — a list of interface names, one per line. Empty means every interface that is up, without the loopback interface and the virtual interfaces containers, bridges and tunnels create (names starting with `veth`, `docker`, `br-`, `virbr`, `cni`, `flannel`, `cali`, `vxlan`, `kube-`, `tun`, `tap`, `vnet`, `podman`, `lxcbr` or `lxdbr`). A listed interface is reported even if it is one of those; one the host does not have shows *collection failed* |
 | `uptime` | the host | `uptime.seconds`, the time since the host started | none |
 
@@ -51,10 +51,50 @@ Two things to know about the readings:
 
 ### Platforms
 
-The six plugins run on Linux. `service` reads the host's own service manager, which
-means systemd today — an agent on another platform answers "not supported on this
-platform" for every unit rather than guessing. Windows and macOS agents are a later
-release; see [Agents](/pulsix/user/agents/).
+The six plugins run on Linux, macOS and Windows. They discover what each system has,
+so the checks every organization starts with apply to a Mac or a Windows host without
+change. Differences:
+
+- **Windows:** `cpu` reports `cpu.used_pct` but no load averages (`cpu.load1`,
+  `cpu.load5`, `cpu.load15`), and `disk` reports no inode usage
+  (`disk.inodes_used_pct`). A rule on a reading a system does not report simply has
+  nothing to judge there.
+- **macOS:** `disk` reports `/`, `/System/Volumes/Data` and the volumes mounted under
+  `/Volumes`.
+
+#### The service check
+
+What a **units** entry means depends on the host's system:
+
+| System | Name to write | Example |
+|---|---|---|
+| Linux | systemd unit | `sshd`, `nginx.service` |
+| Windows | the service's *service name*, not its display name; capital letters do not matter | `wuauserv`, `W3SVC` |
+| macOS | launchd label of a system-wide service, exactly as `launchctl list` prints it | `com.openssh.sshd`, `org.nginx.nginx` |
+
+On Windows, find the service name with `Get-Service | Select-Object Name, DisplayName`.
+Per-user launchd services on macOS are not covered.
+
+The reading is the same word everywhere:
+
+| `service.state` | Windows | macOS |
+|---|---|---|
+| `active` | running | has a process |
+| `activating` | start or continue pending | never reported |
+| `inactive` | stopped, and its last exit code was 0, or the service has not run since boot | loaded, not running, last exit status 0 |
+| `failed` | stopped with any other exit code | loaded, not running, last exit status not 0 |
+| `unknown` | stop or pause pending, paused, or no such service | no such label loaded |
+
+Windows has no failed state of its own; Pulsix reads a stopped service whose last exit
+code is an error as `failed`, so a rule on it looks the same as on Linux.
+
+The check every organization starts with watches `sshd`. On Windows that is the real
+service name of the OpenSSH server, and it reads `unknown` where that is not installed;
+on macOS the label is `com.openssh.sshd`, so `sshd` reads `unknown`. No starter rule
+judges `service.state`, so this raises no alert; it only shows as an unknown item. To
+watch the right name, add a `service` check under the same key to a monitoring group
+for `os:darwin` or `os:windows` hosts — it overrides the organization-wide one for those
+hosts. See [Monitoring groups](/pulsix/user/monitoring/#monitoring-groups).
 
 ### Limits on what an agent reports
 
