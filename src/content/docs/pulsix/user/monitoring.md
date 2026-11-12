@@ -224,8 +224,8 @@ lists every parameter and reading, and which addresses are never checked.
 ## Watching Docker containers
 
 The `docker` check shows each container on a host with its state (`running`, `exited`,
-`restarting` and so on) and its health, plus how often it has restarted and, once it
-stopped, its exit code. It is not part of the starting set, because most hosts do not
+`restarting` and so on) and its health, plus how often it has restarted and its last
+exit code. It is not part of the starting set, because most hosts do not
 run Docker: add a check with **plugin** `docker` to the hosts, or to a [monitoring
 group](#monitoring-groups) of the hosts, that do. The form offers three fields:
 
@@ -262,9 +262,13 @@ services:
 ```
 
 Pulsix only reports; [rules](/pulsix/user/rules-and-states/) decide what is a problem.
-Three to start with:
+Four to start with:
 
 - `docker.state == "exited"` — a container has stopped.
+- `docker.state == "exited" and docker.exit_code != 0` — a container has stopped with
+  an error. The exit code is the container's last one and is reported while it runs
+  too, so on its own it would also match a container that failed once and was started
+  again.
 - `docker.health == "unhealthy"` — a container's own health check is failing.
 - `rate(docker.restart_count, 10m) > 0` — the restart count rose within the last 10
   minutes, which catches a container stuck in a restart loop. (`rate` is the change per
@@ -272,7 +276,7 @@ Three to start with:
   syntax](/pulsix/reference/rule-expression-syntax/).)
 
 `docker.health` reads `none` for a container without a health check, so such a
-container never matches the second rule.
+container never matches the third rule.
 
 **Docker Desktop on macOS:** the agent runs as a system service and may not find the
 engine's socket at the usual `/var/run/docker.sock`. If the check reports that it
@@ -281,8 +285,16 @@ docker check](/pulsix/reference/check-plugins/#the-docker-check).
 
 If the engine itself cannot be reached, the two counts show *collection failed* and the
 containers' values turn *stale*. A container you remove on purpose also stays listed
-with its last values, marked stale; Pulsix cannot yet be told to forget it. The agent
-on the host must be up to date: an older one reports *unknown plugin*. The [plugin
+with its last values, marked stale; Pulsix cannot yet be told to forget it.
+
+**Hosts with many short-lived containers:** because every container name ever seen
+stays listed, a host that keeps creating containers under new names — a CI runner, or
+`docker compose run` without `--rm` — piles up readings until the host's limit is
+reached and new ones are no longer recorded. Use *Only labeled containers* there and
+label the containers you want watched.
+
+The agent on the host must be up to date: with an older one the check shows no readings
+until the agent is updated. The [plugin
 reference](/pulsix/reference/check-plugins/#the-docker-check) has every parameter and
 reading.
 
