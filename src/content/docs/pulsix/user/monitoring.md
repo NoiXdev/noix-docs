@@ -262,12 +262,15 @@ services:
 ```
 
 Pulsix only reports; [rules](/pulsix/user/rules-and-states/) decide what is a problem.
-Two to start with:
+Three to start with:
 
 - `docker.state == "exited"` — a container has stopped.
 - `docker.health == "unhealthy"` — a container's own health check is failing.
+- `rate(docker.restart_count, 10m) > 0` — the restart count rose within the last 10
+  minutes, which catches a container stuck in a restart loop. (`rate` is the change per
+  second between the first and last reading in the window; see [Rule expression
+  syntax](/pulsix/reference/rule-expression-syntax/).)
 
-A rule on a rise of `docker.restart_count` catches a container stuck in a restart loop.
 `docker.health` reads `none` for a container without a health check, so such a
 container never matches the second rule.
 
