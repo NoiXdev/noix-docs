@@ -153,25 +153,25 @@ error, never the value. All values are strings, as everywhere in this file.
 
 | Check | Field | Default | Meaning |
 |---|---|---|---|
-| `postgres` | `host` | `localhost` | Host name or address; a value starting with `/` is the directory of a Unix socket (Linux and macOS) |
+| `postgres` | `host` | `localhost` | Host name or address (an IPv6 address with or without brackets); a value starting with `/` is the directory of a Unix socket (Linux and macOS) |
 | | `port` | `5432` | 1 to 65535 |
 | | `user` | required | The login |
 | | `password` | empty | |
 | | `database` | `postgres` | The database to connect to |
 | | `sslmode` | `prefer` | `disable`, `prefer`, `require`, `verify-ca` or `verify-full`. `prefer` encrypts when the server offers it and does not check the certificate; use `verify-full` when the server is not on this host |
-| | `sslrootcert` | the system's trusted roots | Path to a CA certificate file, for `verify-ca` and `verify-full`. A file the agent cannot read fails the check with "secret field `sslrootcert` cannot be read" |
-| `mysql` | `host` | `127.0.0.1` | Host name or address |
+| | `sslrootcert` | the system's trusted roots | Path to a CA certificate file, for `verify-ca` and `verify-full`. A file the agent cannot read fails the check with "secret field `sslrootcert` cannot be read", and one that holds no certificate with "secret field `sslrootcert` is not a CA file" |
+| `mysql` | `host` | `127.0.0.1` | Host name or address; an IPv6 address may be written with or without brackets |
 | | `port` | `3306` | 1 to 65535 |
 | | `socket` | none | Path of a Unix socket (Linux and macOS); when set, `host` and `port` are not used |
 | | `user` | required | The login |
 | | `password` | empty | |
-| | `tls` | `preferred` | `false`, `preferred`, `true` or `skip-verify`. `preferred` neither verifies the server's certificate nor refuses an unencrypted connection: use `true` whenever the server is not on this host |
-| `redis` | `host` | `127.0.0.1` | Host name or address |
+| | `tls` | `preferred` | `false`, `preferred`, `true` or `skip-verify`. `preferred` neither verifies the server's certificate nor refuses an unencrypted connection: use `true` whenever the server is not on this host. `true` needs a server certificate this host trusts; MySQL's automatically generated one is self-signed, so use `skip-verify` (encrypted, not verified) unless the server has a certificate from a CA the host trusts |
+| `redis` | `host` | `127.0.0.1` | Host name or address; an IPv6 address may be written with or without brackets |
 | | `port` | `6379` | 1 to 65535 |
 | | `socket` | none | Path of a Unix socket (Linux and macOS) |
 | | `user` | none | An ACL user (Redis 6 and newer). Needs `password` |
 | | `password` | none | Without one, no login is attempted |
-| | `tls` | `false` | `false`, `true` or `skip-verify`. Cannot be combined with `socket` |
+| | `tls` | `false` | `false`, `true` or `skip-verify`. Cannot be combined with `socket`. With `false` the password is sent unencrypted: use `true` or `skip-verify` when the server is not on this host |
 
 The `redis` secret is optional, and so is every field of it: a `redis` check without a
 secret reads `127.0.0.1:6379` without logging in. `postgres` and `mysql` need a secret
@@ -210,29 +210,40 @@ GRANT pg_monitor TO monitor;
 ```
 
 `pg_monitor` lets the role see all connections and read every database's size. A role
-without it can only read the sizes of databases it may `CONNECT` to; the others show "no
-privilege to read the size". If the agent reaches the server through PgBouncer, add
+without it cannot read the number of connections or the age of the oldest transaction
+(other roles' sessions are hidden from it), so `pg.connections`, `pg.connections_pct`
+and `pg.oldest_xact_seconds` show *collection failed* with "no privilege to see other
+sessions", and it can only read the sizes of databases it may `CONNECT` to; the others
+show "no privilege to read the size". If the agent reaches the server through PgBouncer, add
 `statement_timeout` to its `ignore_startup_parameters`, because the agent sends that
 setting when it connects.
 
 **MySQL 8.0 and newer**:
 
 ```sql
-CREATE USER 'monitor'@'localhost' IDENTIFIED BY '…';
-GRANT REPLICATION CLIENT ON *.* TO 'monitor'@'localhost';
+CREATE USER 'monitor'@'127.0.0.1' IDENTIFIED BY '…';
+GRANT REPLICATION CLIENT ON *.* TO 'monitor'@'127.0.0.1';
 ```
 
-**MariaDB 10.5 and newer**:
+The agent connects over TCP to `127.0.0.1` by default, and a server that does not
+resolve host names (the official container images, many tuned servers) matches
+`'monitor'@'localhost'` for socket logins only. Use `'localhost'` together with the
+`socket` field, and otherwise the address the server sees the agent coming from (for a
+server in a container, the container network's gateway), which is not always
+`127.0.0.1`.
+
+**MariaDB 10.5.9 and newer**:
 
 ```sql
-CREATE USER 'monitor'@'localhost' IDENTIFIED BY '…';
-GRANT REPLICA MONITOR ON *.* TO 'monitor'@'localhost';
+CREATE USER 'monitor'@'127.0.0.1' IDENTIFIED BY '…';
+GRANT REPLICA MONITOR ON *.* TO 'monitor'@'127.0.0.1';
 ```
 
-(`SLAVE MONITOR` is the older name for the same privilege and also works.) Without it,
-the check reports the server as down with "permission denied (error 1227)", because the
-replication state cannot be read. Use the host the agent connects from in place of
-`localhost` if it is a different machine.
+(`SLAVE MONITOR` is another name for the same privilege and also works. Before 10.5.9,
+grant `REPLICATION CLIENT` instead, as on MySQL.) Without it, the check reports the
+server as down with "permission denied", because the replication state cannot be read.
+Use the address the server sees the agent coming from in the user name, as described
+above.
 
 **Redis and Valkey**: a server without an ACL needs no user; set `password` to the
 server's `requirepass` and leave `user` out. With ACLs, a user that may only read the
