@@ -232,15 +232,15 @@ resolve host names (the official container images, many tuned servers) matches
 server in a container, the container network's gateway), which is not always
 `127.0.0.1`.
 
-**MariaDB 10.5.9 and newer**:
+**MariaDB** (10.5.9 and newer):
 
 ```sql
 CREATE USER 'monitor'@'127.0.0.1' IDENTIFIED BY '…';
 GRANT REPLICA MONITOR ON *.* TO 'monitor'@'127.0.0.1';
 ```
 
-(`SLAVE MONITOR` is another name for the same privilege and also works. Before 10.5.9,
-grant `REPLICATION CLIENT` instead, as on MySQL.) Without it, the check reports the
+(`SLAVE MONITOR` is another name for the same privilege and also works. MariaDB
+before 10.5.9 is not supported.) Without it, the check reports the
 server as down with "permission denied", because the replication state cannot be read.
 Use the address the server sees the agent coming from in the user name, as described
 above.

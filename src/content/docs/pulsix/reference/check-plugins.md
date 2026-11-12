@@ -302,7 +302,7 @@ anything in a database.
 | Plugin | Servers | Parameters |
 |---|---|---|
 | `postgres` | PostgreSQL 10 and newer | **secret**, required. **databases** — database names to report the size of, one per line, at most 64 of at most 63 bytes each; empty means every database that accepts connections, without the templates |
-| `mysql` | MySQL 8.0 and newer, MariaDB 10.5 and newer (older versions may work but are not tested) | **secret**, required |
+| `mysql` | MySQL 8.0 and newer, MariaDB 10.5.9 and newer | **secret**, required |
 | `redis` | Redis 5 and newer, Valkey, and other servers that speak the Redis protocol | **secret**, optional. Without one the check reads `127.0.0.1:6379` without logging in |
 
 All three run on Linux, macOS and Windows. A Unix socket can be used on Linux and
@@ -395,7 +395,7 @@ readings that need it, for example "memory limit unknown", and the rest keep rep
   statement after 5 seconds, `mysql` gives each query 5 seconds, and `redis` has the
   10 seconds only. A server that is too slow reads *timed out*.
 - `mysql` treats any failed query as the server being down. A user without the
-  `REPLICATION CLIENT` privilege (`REPLICA MONITOR` on MariaDB 10.5.9 and newer) therefore reads
+  `REPLICATION CLIENT` privilege (`REPLICA MONITOR` on MariaDB) therefore reads
   `mysql.up = 0` with "permission denied" and the server's error code, not a partial
   reading.
 
