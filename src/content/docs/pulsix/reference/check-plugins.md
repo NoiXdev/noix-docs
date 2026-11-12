@@ -381,7 +381,8 @@ readings that need it, for example "memory limit unknown", and the rest keep rep
   error and reads *unknown*, not 0.
 - A secret whose field is wrong shows which one, for example "secret field `port` is not
   a valid port", never its value. A `postgres` **sslrootcert** the agent cannot read
-  shows "secret field `sslrootcert` cannot be read".
+  shows "secret field `sslrootcert` cannot be read", and one that holds no certificate
+  "secret field `sslrootcert` is not a CA file".
 - The reason is always one of a fixed set of texts, prefixed with the plugin name:
   *connection refused*, *timed out*, *host not found*, *TLS handshake failed*,
   *authentication failed*, *permission denied*, *server error*, *connection failed* and
@@ -390,22 +391,33 @@ readings that need it, for example "memory limit unknown", and the rest keep rep
   1227)` for MySQL and MariaDB — so you can look it up. The server's own message is
   never shown, since it can quote the user name, the host or the statement; with a fixed
   text and a code no credential and no data can leak into Pulsix.
-- A round is limited to 10 seconds, a single query to 5.
+- A round is limited to 10 seconds. Within it, `postgres` has the server stop a
+  statement after 5 seconds, `mysql` gives each query 5 seconds, and `redis` has the
+  10 seconds only. A server that is too slow reads *timed out*.
 - `mysql` treats any failed query as the server being down. A user without the
-  `REPLICATION CLIENT` privilege (`REPLICA MONITOR` on MariaDB) therefore reads
-  `mysql.up = 0` with "permission denied (error 1227)", not a partial reading.
+  `REPLICATION CLIENT` privilege (`REPLICA MONITOR` on MariaDB 10.5.9 and newer) therefore reads
+  `mysql.up = 0` with "permission denied" and the server's error code, not a partial
+  reading.
 
 #### Good to know
 
 - **Rules follow the check's key**: a rule on `pg.up` applies to the check whose key is
   `postgres`, and likewise `mysql` and `redis`. The forms suggest the plugin name as the
-  key.
+  key. A check under another key, for example a second server of the same type on one
+  host, gets no rules yet.
+- **`postgres` without `pg_monitor`** cannot read the number of connections or the age
+  of the oldest transaction; those readings show *collection failed* with "no privilege
+  to see other sessions" instead of a number that is too low.
 - **Behind PgBouncer**, the agent sends `statement_timeout` as a startup parameter,
   which PgBouncer refuses unless it is listed in `ignore_startup_parameters`. Add
   `statement_timeout` there, or point the secret at PostgreSQL itself.
 - **`mysql` with `tls` left at `preferred`** (the default) neither checks the server's
   certificate nor refuses a connection without encryption. When the server is not on
-  the same host, set `tls` to `true`.
+  the same host, set `tls` to `true`, which needs a server certificate the host trusts
+  (MySQL's automatically generated one is self-signed; use `skip-verify` for an
+  encrypted connection that is not verified).
+- **`redis` with `tls` left at `false`** sends the password unencrypted. When the server
+  is not on the same host, use `true` or `skip-verify`.
 - `postgres` reports replication lag on a standby only; a primary reports 0. Lag per
   standby on the primary, Redis persistence status and MySQL schema sizes are planned.
 - To watch one database server from another host, run the agent on the host that can
