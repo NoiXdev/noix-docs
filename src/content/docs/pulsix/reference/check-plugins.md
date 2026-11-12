@@ -195,8 +195,10 @@ shortcut such as `~/.docker/run/docker.sock` is refused; spell out
 
 `temperature`, `smart` and `raid` watch the machine itself. None of them is set up for
 you: add the ones you want to the hosts they apply to, or to a [monitoring
-group](/pulsix/user/monitoring/#monitoring-groups). A host that has no such hardware
-simply reports nothing for them.
+group](/pulsix/user/monitoring/#monitoring-groups). A host without that hardware shows
+*collection failed* for `temperature` and `smart` (and for `raid` outside Linux; on Linux
+without software RAID, `raid` reports 0 arrays), so add them only where the hardware
+exists.
 
 **`temperature`** reads the sensors the operating system exposes: hwmon and thermal
 zones on Linux, the system's sensors on macOS and ACPI thermal zones on Windows. Each
@@ -211,8 +213,8 @@ with "no temperature sensors found".
 
 | Platform | Install | Where the agent looks |
 |---|---|---|
-| Linux | the `smartmontools` package of your distribution | `/usr/sbin`, `/usr/local/sbin`, then the agent's `PATH` |
-| macOS | `brew install smartmontools` | `/opt/homebrew/sbin` or `/usr/local/sbin` and the matching `bin` folders, then the agent's `PATH` |
+| Linux | the `smartmontools` package of your distribution | `/usr/sbin`, `/usr/local/sbin`, `/opt/homebrew/sbin`, `/opt/homebrew/bin` and `/usr/local/bin`, then the agent's `PATH` |
+| macOS | `brew install smartmontools` | the same folders as on Linux, then the agent's `PATH` |
 | Windows | the installer from the smartmontools project | `C:\Program Files\smartmontools\bin\smartctl.exe`, then the agent's `PATH`; only an `.exe` is used |
 
 Without it the check shows *collection failed* with "smartctl not found; install
@@ -232,7 +234,8 @@ needs no restart.
   drives. A reading a disk does not offer is simply absent.
 - Entries in **devices** must start with `/dev/`, on Windows too (`/dev/sda`,
   `/dev/pd0`, `/dev/nvme0`, `/dev/csmi0,1`), and contain only letters, digits and
-  `. _ / , : + @ -`. At most 64 entries.
+  `. _ / , : + @ -`. Each entry is non-empty, at most 255 bytes and free of control
+  characters, and there are at most 64 entries.
 - At most four disks are read at once, each within 20 seconds, the whole check within
   60 seconds; a disk that is not done by then shows *collection failed*.
 - The agent runs smartctl as root (Linux, macOS) or SYSTEM (Windows), which it needs
