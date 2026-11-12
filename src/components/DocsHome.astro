@@ -1,0 +1,156 @@
+---
+/**
+ * The docs start page below the hero: every product grouped by where it runs (the same four areas and colours as on
+ * noix.dev), each with its main entry points. Ends with where to get help.
+ */
+import { getCollection } from 'astro:content';
+import { products, categories, SITE } from '../data/products';
+
+const docs = await getCollection('docs');
+const pageCount = (slug: string) => docs.filter((d) => d.id.startsWith(`${slug}/`)).length;
+const discord = 'https://discord.gg/Wcx8qJ9bXW';
+---
+
+<div class="home not-content">
+  <nav class="jump" aria-label="Areas">
+    {categories.map((c) => (
+      <a href={`#${c.key}`} style={`--c: ${c.color}`}>{c.title}</a>
+    ))}
+  </nav>
+
+  {categories.map((c) => {
+    const list = products.filter((p) => p.category === c.key);
+    if (!list.length) return null;
+    return (
+      <section class="area" id={c.key} aria-labelledby={`${c.key}-title`} style={`--c: ${c.color}`}>
+        <div class="area-head">
+          <h2 id={`${c.key}-title`}>{c.title}</h2>
+          <p>{c.lead}</p>
+        </div>
+        <ul class="grid">
+          {list.map((p) => {
+            const [start, ...more] = p.links;
+            return (
+              <li class="card">
+                <h3 class="card-title">
+                  <a href={start.href} class="card-link">{p.name}</a>
+                </h3>
+                <p class="card-tagline">{p.tagline}</p>
+                <p class="card-meta">
+                  <span>{p.runsOn}</span>
+                  <span>{pageCount(p.slug)} {pageCount(p.slug) === 1 ? 'page' : 'pages'}</span>
+                </p>
+                <p class="card-links">
+                  <a href={start.href} class="primary">{start.label}</a>
+                  {more.map((l) => <a href={l.href}>{l.label}</a>)}
+                </p>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    );
+  })}
+
+  <section class="help" aria-labelledby="help-title">
+    <h2 id="help-title">Can't find what you're looking for?</h2>
+    <div class="help-grid">
+      <a href={discord}>
+        <strong>Ask on Discord</strong>
+        <span>The quickest way to reach us. Other users help out too.</span>
+      </a>
+      <a href="https://github.com/NoiXdev">
+        <strong>Open an issue</strong>
+        <span>Every project is on GitHub. Bugs and wishes are welcome.</span>
+      </a>
+      <a href={`${SITE}/en/projects`}>
+        <strong>See all projects</strong>
+        <span>What each tool is for, how it compares, and where to download it.</span>
+      </a>
+    </div>
+  </section>
+</div>
+
+<style>
+  .home { display: flex; flex-direction: column; gap: 3.2rem; padding-block: 1rem 2rem; }
+
+  /* Jump links */
+  .jump { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .jump a {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    font: 600 0.88rem/1 var(--nx-font-display);
+    padding: 0.6rem 0.95rem; border-radius: 999px;
+    background: var(--sl-color-gray-6); color: var(--sl-color-white);
+    text-decoration: none;
+  }
+  .jump a::before { content: ''; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--c); }
+  .jump a:hover { background: color-mix(in srgb, var(--c) 18%, var(--sl-color-gray-6)); }
+
+  /* Areas */
+  .area { scroll-margin-top: calc(var(--sl-nav-height) + 1.5rem); }
+  .area-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1rem; margin-bottom: 1.1rem; }
+  .area-head h2 {
+    display: inline-flex; align-items: center; gap: 0.6rem;
+    font: 700 1.65rem/1.1 var(--nx-font-display);
+    letter-spacing: -0.02em; color: var(--sl-color-white); margin: 0;
+  }
+  .area-head h2::before { content: ''; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--c); }
+  .area-head p { margin: 0; color: var(--sl-color-gray-3); font: 400 1.02rem/1.4 var(--nx-font-body); }
+
+  .grid {
+    list-style: none; padding: 0; margin: 0;
+    display: grid; gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr));
+  }
+  .card {
+    position: relative;
+    display: flex; flex-direction: column; gap: 0.45rem;
+    margin: 0;
+    padding: 1.2rem 1.3rem 1.1rem;
+    background: var(--nx-surface);
+    border-radius: 18px;
+    box-shadow: inset 0 0 0 1.5px var(--nx-line), var(--nx-shadow);
+    border-top: 5px solid var(--c);
+    transition: box-shadow 0.25s ease, transform 0.25s ease;
+  }
+  .card:hover { transform: translateY(-3px); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 70%, var(--nx-line)), var(--nx-shadow); }
+  .card:focus-within { box-shadow: inset 0 0 0 2px var(--nx-cyan), var(--nx-shadow); }
+  .card-title { margin: 0; font: 700 1.35rem/1.15 var(--nx-font-display); letter-spacing: -0.02em; }
+  .card-link { color: var(--sl-color-white); text-decoration: none; }
+  .card-link:focus-visible { outline: none; }
+  /* The whole card opens the product's first page; the links below stay clickable on top. */
+  .card-link::after { content: ''; position: absolute; inset: 0; border-radius: 18px; }
+  .card-tagline { margin: 0; font: 400 1.04rem/1.4 var(--nx-font-body); color: var(--sl-color-gray-2); }
+  .card-meta {
+    margin: 0.15rem 0 0; display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem;
+    font: 500 0.8rem/1.3 var(--nx-font-display); color: var(--sl-color-gray-3);
+  }
+  .card-links {
+    position: relative; z-index: 1;
+    margin: auto 0 0; padding-top: 0.7rem;
+    display: flex; flex-wrap: wrap; gap: 0.4rem;
+  }
+  .card-links a {
+    font: 600 0.8rem/1 var(--nx-font-display);
+    padding: 0.5rem 0.75rem; border-radius: 999px;
+    color: var(--sl-color-white); text-decoration: none;
+    background: var(--sl-color-gray-6);
+  }
+  .card-links a:hover { background: color-mix(in srgb, var(--c) 22%, var(--sl-color-gray-6)); }
+  .card-links a.primary { background: var(--sl-color-white); color: var(--sl-color-black); }
+  .card-links a.primary:hover { opacity: 0.88; }
+
+  /* Help */
+  .help h2 { font: 700 1.65rem/1.1 var(--nx-font-display); letter-spacing: -0.02em; color: var(--sl-color-white); margin: 0 0 1.1rem; }
+  .help-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+  .help-grid a {
+    display: flex; flex-direction: column; gap: 0.35rem;
+    padding: 1.1rem 1.25rem; border-radius: 18px;
+    background: var(--sl-color-gray-6); text-decoration: none;
+  }
+  .help-grid a:hover { box-shadow: inset 0 0 0 1.5px var(--sl-color-gray-4); }
+  .help-grid strong { font: 700 1.1rem/1.2 var(--nx-font-display); color: var(--sl-color-white); }
+  .help-grid span { font: 400 0.98rem/1.4 var(--nx-font-body); color: var(--sl-color-gray-2); }
+
+  @media (prefers-reduced-motion: reduce) { .card, .card:hover { transform: none; } }
+</style>

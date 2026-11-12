@@ -5,7 +5,7 @@ sidebar:
   order: 7
 ---
 
-The macSCP documentation lives in the [noix-docs](https://github.com/NoiXdev/noix-docs) repository alongside docs for other NoiX products. This page covers everything you need to contribute.
+The macSCP documentation lives in the [noix-docs](https://github.com/NoiXdev/noix-docs) repository alongside docs for other NoiXdev tools. This page covers everything you need to contribute.
 
 ## Prerequisites and setup
 

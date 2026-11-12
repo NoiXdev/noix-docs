@@ -1,47 +1,154 @@
 import { defineRouteMiddleware } from '@astrojs/starlight/route-data';
+import { products, productBySlug, sectionLabel, SITE, DOCS_TITLE } from './data/products';
 
-// Insert the product name into the document <title> so pages with the same
-// name across products are distinguishable, e.g.
-//   "Requirements | Inventorix | NoiX Docs"
-// instead of the default "Requirements | NoiX Docs".
-//
-// The product is derived from the first path segment (which matches the
-// content directory / topic), so no dependency on plugin internals.
-const PRODUCTS: Record<string, string> = {
-  inventorix: 'Inventorix',
-  marketix: 'Marketix',
-  macscp: 'macSCP',
-  pulsix: 'Pulsix',
-  s3manager: 'S3Manager',
-  'nfc-keyboard-emulator': 'NFC Keyboard Emulator',
-  dotfix: 'dotfix',
-  printy: 'Printy',
-  'ddev-sync': 'ddev-sync',
-  'error-pages': 'Error Pages',
-  'infra-collection': 'Infra Collection',
+/**
+ * Runs for every docs page before it renders:
+ *
+ * 1. Puts the product name into the <title>, so pages with the same name
+ *    across products differ ("Requirements | Inventorix | NoiXdev Docs").
+ * 2. Sets the page language for guides that are not in English (`lang` in products.ts).
+ * 3. Adds a social preview image (rendered by src/pages/og/[...slug].png.ts).
+ * 4. Adds one JSON-LD @graph: the NoiXdev organisation and this docs site,
+ *    plus a TechArticle with breadcrumbs on docs pages or the product list on
+ *    the start page. The organisation and the SoftwareApplication nodes use
+ *    the same @id as on noix.dev, so search and answer engines can join the
+ *    docs to the project pages there.
+ */
+const ORG_ID = `${SITE}/#organization`;
+
+const organization = {
+  '@type': 'Organization',
+  '@id': ORG_ID,
+  name: 'NoiXdev',
+  url: `${SITE}/`,
+  logo: { '@type': 'ImageObject', url: `${SITE}/logo/noixdev-mark.svg` },
+  email: 'hello@noix.dev',
+  sameAs: [
+    'https://github.com/NoiXdev',
+    'https://hub.docker.com/u/noixdev',
+    'https://sourceforge.net/u/noixdev',
+    'https://discord.gg/Wcx8qJ9bXW',
+  ],
 };
 
-const SITE_TITLE = 'NoiX Docs';
-
 export const onRequest = defineRouteMiddleware((context) => {
-  // Report the not-found page to Marketix; the queue stub is in the site head.
-  if (context.locals.starlightRoute.id === '404') {
-    context.locals.starlightRoute.head.push({
-      tag: 'script',
-      attrs: { async: true },
-      content: "marketix('404')",
-    });
+  const route = context.locals.starlightRoute;
+
+  // The not-found page: report it to Marketix (the queue stub is in the site
+  // head) and skip the rest, since it has no preview image or article.
+  if (route.id === '404') {
+    route.head.push({ tag: 'script', attrs: { async: true }, content: "marketix('404')" });
+    return;
   }
 
-  const segment = context.url.pathname.split('/').filter(Boolean)[0];
-  const product = segment ? PRODUCTS[segment] : undefined;
-  // No product (e.g. the splash landing page) → keep the default title.
-  if (!product) return;
+  const site = context.site ?? new URL('https://docs.noix.dev');
+  const abs = (path: string) => new URL(path, site).toString();
+  const segments = route.id.split('/').filter(Boolean);
+  const product = productBySlug(segments[0]);
+  const isHome = route.id === '';
+  const data = route.entry.data;
+  const pageUrl = abs(context.url.pathname);
 
-  const route = context.locals.starlightRoute;
+  // 1. Title
   const titleEntry = route.head.find((entry) => entry.tag === 'title');
-  if (!titleEntry) return;
+  if (titleEntry && product) titleEntry.content = `${data.title} | ${product.name} | ${DOCS_TITLE}`;
+  // The start page's title equals the site title; avoid "NoiXdev Docs | NoiXdev Docs".
+  if (titleEntry && isHome) titleEntry.content = `${DOCS_TITLE}: guides for every NoiXdev tool`;
 
-  const pageTitle = route.entry.data.title;
-  titleEntry.content = `${pageTitle} | ${product} | ${SITE_TITLE}`;
+  // 2. Language
+  if (product?.lang) {
+    route.lang = product.lang;
+    const locale = route.head.find((e) => e.tag === 'meta' && e.attrs?.property === 'og:locale');
+    if (locale?.attrs) locale.attrs.content = product.lang;
+  }
+  const inLanguage = product?.lang ?? 'en';
+
+  // 3. Social image
+  const image = abs(`/og/${isHome ? 'index' : route.id}.png`);
+  const imageAlt = isHome ? DOCS_TITLE : `${data.title}${product ? ` · ${product.name}` : ''} · ${DOCS_TITLE}`;
+  route.head.push(
+    { tag: 'meta', attrs: { property: 'og:image', content: image } },
+    { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
+    { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
+    { tag: 'meta', attrs: { property: 'og:image:alt', content: imageAlt } },
+    { tag: 'meta', attrs: { name: 'twitter:image', content: image } },
+  );
+
+  // 4. Structured data
+  const website = {
+    '@type': 'WebSite',
+    '@id': abs('/#website'),
+    url: abs('/'),
+    name: DOCS_TITLE,
+    description: 'Guides for every NoiXdev tool.',
+    inLanguage: 'en',
+    publisher: { '@id': ORG_ID },
+  };
+  const graph: Record<string, unknown>[] = [organization, website];
+
+  if (isHome) {
+    graph.push({
+      '@type': 'CollectionPage',
+      '@id': `${pageUrl}#page`,
+      url: pageUrl,
+      name: DOCS_TITLE,
+      description: data.description,
+      isPartOf: { '@id': website['@id'] },
+      primaryImageOfPage: image,
+      mainEntity: {
+        '@type': 'ItemList',
+        name: 'Products with documentation',
+        itemListElement: products.map((p, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          name: `${p.name} documentation`,
+          url: abs(p.links[0].href),
+        })),
+      },
+    });
+  } else {
+    const crumbs = [{ name: DOCS_TITLE, url: abs('/') }];
+    if (product) crumbs.push({ name: product.name, url: abs(product.links[0].href) });
+    crumbs.push({ name: data.title, url: pageUrl });
+
+    const about = product
+      ? {
+          '@type': 'SoftwareApplication',
+          '@id': product.site ? `${product.site}#software` : abs(`/${product.slug}/#software`),
+          name: product.name,
+          description: product.tagline,
+          ...(product.site ? { url: product.site } : {}),
+          ...(product.repo ? { codeRepository: product.repo } : {}),
+          publisher: { '@id': ORG_ID },
+        }
+      : undefined;
+
+    graph.push(
+      {
+        '@type': 'TechArticle',
+        '@id': `${pageUrl}#article`,
+        url: pageUrl,
+        mainEntityOfPage: pageUrl,
+        headline: data.title,
+        description: data.description,
+        inLanguage,
+        image,
+        isPartOf: { '@id': website['@id'] },
+        author: { '@id': ORG_ID },
+        publisher: { '@id': ORG_ID },
+        ...(segments.length > 2 ? { articleSection: sectionLabel(segments[1]) } : {}),
+        ...(about ? { about } : {}),
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: c.url })),
+      },
+    );
+  }
+
+  route.head.push({
+    tag: 'script',
+    attrs: { type: 'application/ld+json' },
+    content: JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c'),
+  });
 });

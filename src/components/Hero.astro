@@ -1,0 +1,86 @@
+---
+/**
+ * The start page hero (the only page with a `hero`): headline, a short lede,
+ * a big search button that opens Starlight's search, and the mark.
+ */
+import { getCollection } from 'astro:content';
+const PAGE_TITLE_ID = '_top'; // Starlight's id for the page title (skip link target)
+import Mark from './brand/Mark.astro';
+
+const { data } = Astro.locals.starlightRoute.entry;
+const { title = data.title, tagline } = data.hero || {};
+const totalPages = (await getCollection('docs')).filter((d) => d.id !== 'index').length;
+---
+
+<section class="intro">
+  <div>
+    <h1 id={PAGE_TITLE_ID} data-page-title class="intro-title" set:html={title} />
+    {tagline && <p class="intro-lede">{tagline} Pick your tool below, or search all {totalPages} pages at once.</p>}
+    <button type="button" class="search-cta" data-docs-search>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.6-3.6" /></svg>
+      <span>Search the docs</span>
+      <kbd class="kbd" data-kbd>Ctrl K</kbd>
+    </button>
+  </div>
+  <Mark class="intro-mark" />
+</section>
+
+<script>
+  // Opens Starlight's own search dialog, and shows the right shortcut. The
+  // click must not bubble: Starlight closes the dialog on any click outside it.
+  const isMac = /Mac|iPhone|iPad/.test(navigator.userAgent);
+  document.querySelectorAll<HTMLElement>('[data-kbd]').forEach((k) => (k.textContent = isMac ? '⌘ K' : 'Ctrl K'));
+  document.querySelectorAll('[data-docs-search]').forEach((b) =>
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.querySelector<HTMLButtonElement>('site-search button[data-open-modal]')?.click();
+    }),
+  );
+</script>
+
+<style>
+  .intro { display: grid; grid-template-columns: 1fr; gap: 1.5rem; align-items: center; padding-block: 1.5rem 0.5rem; }
+  @media (min-width: 50rem) { .intro { grid-template-columns: 1fr 13rem; gap: 3rem; padding-block: 3rem 1rem; } }
+  .intro-title {
+    font: 800 clamp(2.4rem, 5.4vw, 4.2rem)/1 var(--nx-font-display);
+    letter-spacing: -0.045em;
+    font-variation-settings: 'opsz' 96;
+    color: var(--sl-color-white);
+    text-wrap: balance;
+    margin: 0;
+  }
+  .intro-lede {
+    margin: 1.1rem 0 0;
+    max-width: 36em;
+    font: 400 1.2rem/1.55 var(--nx-font-body);
+    color: var(--sl-color-gray-2);
+  }
+  .intro :global(.intro-mark) { display: none; width: 100%; height: auto; }
+  @media (min-width: 50rem) { .intro :global(.intro-mark) { display: block; } }
+  .intro :global(.intro-mark path) { stroke-dasharray: 100; animation: draw 1s cubic-bezier(0.6, 0, 0.2, 1) both; }
+  .intro :global(.intro-mark path:last-child) { animation-delay: 0.25s; }
+  @keyframes draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) { .intro :global(.intro-mark path) { animation: none; } }
+
+  .search-cta {
+    margin-top: 1.6rem;
+    display: inline-flex; align-items: center; gap: 0.7rem;
+    width: min(100%, 26rem);
+    padding: 0.85rem 0.9rem 0.85rem 1.1rem;
+    border: 0; border-radius: 999px;
+    background: var(--nx-surface);
+    box-shadow: inset 0 0 0 1.5px var(--nx-line), var(--nx-shadow);
+    color: var(--sl-color-gray-2);
+    font: 500 1rem/1 var(--nx-font-display);
+    cursor: pointer;
+    transition: box-shadow 0.2s ease;
+  }
+  .search-cta:hover { box-shadow: inset 0 0 0 1.5px var(--nx-cyan), var(--nx-shadow); color: var(--sl-color-white); }
+  .search-cta svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+  .search-cta span { flex: 1; text-align: start; }
+  .kbd {
+    font: 600 0.75rem/1 var(--sl-font-mono);
+    padding: 0.4rem 0.55rem; border-radius: 8px;
+    background: var(--sl-color-gray-6); color: var(--sl-color-gray-3);
+  }
+</style>
