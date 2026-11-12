@@ -52,9 +52,9 @@ Two things to know about the readings:
 
 ### Platforms
 
-The six plugins every organization starts with run on Linux, macOS and Windows. They discover what each system has,
-so those checks apply to a Mac or a Windows host without
-change. Differences:
+The six plugins every organization starts with run on Linux, macOS and Windows. They
+discover what each system has, so those checks apply to a Mac or a Windows host
+without change. Differences:
 
 - **Windows:** `cpu` reports `cpu.used_pct` but no load averages (`cpu.load1`,
   `cpu.load5`, `cpu.load15`), and `disk` reports no inode usage
@@ -102,8 +102,10 @@ hosts. See [Monitoring groups](/pulsix/user/monitoring/#monitoring-groups).
 The `docker` check reports the state of the containers on a host, so a rule can raise an
 alert when one stops, keeps restarting or turns unhealthy. It reads the local Docker
 engine, which means Docker Engine on Linux, Docker Desktop on macOS and Windows, or
-Docker Engine on Windows Server; Podman's Docker-compatible socket should also work, though that has not been tested; point **socket** at it (for rootful Podman usually `/run/podman/podman.sock`). It only
-reads: Pulsix never starts, stops or restarts a container. The check is **not** set up
+Docker Engine on Windows Server. Podman's Docker-compatible socket should also work,
+though that has not been tested; point **socket** at it (for rootful Podman usually
+`/run/podman/podman.sock`). It only reads: Pulsix never starts, stops or restarts a
+container. The check is **not** set up
 for new organizations, because most hosts do not run Docker — add it to the hosts or
 [monitoring groups](/pulsix/user/monitoring/#monitoring-groups) that need it. Each
 watched container is one item, named as Docker names it (without the leading slash).
@@ -131,12 +133,18 @@ the selection:
 | `docker.state` | container | `created`, `running`, `paused`, `restarting`, `removing`, `exited` or `dead` |
 | `docker.health` | container | `healthy`, `unhealthy`, `starting`, or `none` when the container has no health check |
 | `docker.restart_count` | container | How many times the engine has restarted the container |
-| `docker.exit_code` | container | The last exit code. Reported only while the state is `exited` or `dead` |
+| `docker.exit_code` | container | The container's last exit code, reported whatever its state. While the container runs it is the code of its previous run (`0` if it never stopped) |
 | `docker.containers_running` | the host | How many of the watched containers are running |
 | `docker.containers_total` | the host | How many containers are watched |
 
 `docker.state` and `docker.health` are words, so they have no graph; a failed reading
-of either has none either. The counts and `docker.restart_count` do.
+of either has none either. The counts, `docker.restart_count` and `docker.exit_code`
+do.
+
+Because `docker.exit_code` is reported for a running container too, a rule on it alone
+also matches a container that failed once and was started again. To catch a container
+that has stopped with an error, combine it with the state:
+`docker.state == "exited" and docker.exit_code != 0`.
 
 What to expect:
 
@@ -151,12 +159,23 @@ What to expect:
   *unknown* after three intervals, like any silent item.
 - A container that cannot be looked at for another reason shows *collection failed* on
   its own four readings; the others keep reporting.
+- A container whose name is longer than 512 bytes, is not valid text or contains a
+  control character is left out and not counted, so it cannot cost the host's other
+  readings. A state or health word that breaks the [limits](#limits-on-what-an-agent-reports)
+  shows *collection failed* on that reading instead.
+- Every container the check has ever reported stays listed, with its last readings
+  marked *stale* once it is gone. On a host that creates many short-lived containers
+  under new names — a CI runner, or `docker compose run` without `--rm` — that list
+  only grows, and a host holds at most 4096 different readings: once it is full, new
+  ones, from this check or any other on the host, are not recorded. Use **Only labeled
+  containers** on such hosts and label the containers you want watched.
 - The agent runs as root on Linux and macOS and as SYSTEM on Windows, which reaches the
   default socket or pipe without further setup. Only the local engine is read, never a
   remote one and never the `DOCKER_HOST` variable; to watch another machine's
   containers, install an agent there.
-- An agent from before this check existed reports *unknown plugin* for it. Update the
-  agent; the rest of its checks keep running meanwhile.
+- An agent from before this check existed does not run it: the check shows no
+  readings on the host page until the agent is updated. The rest of its checks keep
+  running meanwhile.
 
 On macOS, Docker Desktop may keep the engine's socket in your home folder rather than
 at `/var/run/docker.sock`, and the agent, which runs as a system service, does not
@@ -237,11 +256,11 @@ Things to know about them:
 None of the following exists yet. It is listed so you can see where checks are going,
 and so a plugin you are waiting for is not a surprise.
 
-**On the host:** `inodes` as its own check, `process` by name
-or pattern, `heartbeat`, `smart` for disk health and temperature, resource usage per
-container (processor, memory, network and disk I/O) for `docker`, `postgres`, `mysql` and `redis`, `nginx`, `apache` and `phpfpm`, and
-`script` for a command of your own (classic exit-code-plus-performance-data output, or
-a JSON document).
+**On the host:** `inodes` as its own check, `process` by name or pattern,
+`heartbeat`, `smart` for disk health and temperature, resource usage per container
+(processor, memory, network and disk I/O) for `docker`, `postgres`, `mysql` and
+`redis`, `nginx`, `apache` and `phpfpm`, and `script` for a command of your own
+(classic exit-code-plus-performance-data output, or a JSON document).
 
 **From outside the host:** `snmp`; `http` with request headers, authentication and
 reading a value out of a JSON answer; and running these checks from several places at
