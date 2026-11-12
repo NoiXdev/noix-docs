@@ -152,8 +152,8 @@ What to expect:
   at once.
 - A container removed while the check is running is skipped for that round, not
   reported as an error. Its last readings stay, marked *stale*, until it is
-  [forgotten](/pulsix/user/items/#forgetting-an-item): automatically after seven days, or
-  by hand from the host page.
+  [forgotten](/pulsix/user/items/#forgetting-an-item): automatically after seven days by
+  default, or by hand from the host page.
 - If the engine cannot be reached — no socket, permission denied, the engine stopped,
   no answer in time — the two count readings show *collection failed* with the cause.
   The containers' readings stop arriving and turn *stale*, and rules on them go
@@ -165,10 +165,10 @@ What to expect:
   readings. A state or health word that breaks the [limits](#limits-on-what-an-agent-reports)
   shows *collection failed* on that reading instead.
 - A container that is gone stays listed, with its last readings marked *stale*, until it
-  is [forgotten](/pulsix/user/items/#forgetting-an-item) — after seven days, or at once
-  from the host page. A host holds at most 4096 different readings, so on a host that
+  is [forgotten](/pulsix/user/items/#forgetting-an-item) — after seven days by default,
+  or at once from the host page. A host holds at most 4096 different readings, so on a host that
   creates many short-lived containers under new names — a CI runner, or `docker compose
-  run` without `--rm` — the list can still fill up within a week; once it is full, new
+  run` without `--rm` — the list can still fill up before that; once it is full, new
   readings, from this check or any other on the host, are not recorded. **Only labeled
   containers** keeps the list to the containers you want watched.
 - The agent runs as root on Linux and macOS and as SYSTEM on Windows, which reaches the
