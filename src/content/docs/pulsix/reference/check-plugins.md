@@ -13,7 +13,7 @@ with which parameters, how often, and on which hosts.
 
 ## Available today
 
-These seven run on the host's own agent. They report readings and nothing else — no
+These ten run on the host's own agent. They report readings and nothing else — no
 state, no severity, no verdict of their own. [Rules](/pulsix/user/rules-and-states/)
 are what turn a reading into *ok*, *warn*, *crit* or *unknown*; a plugin only ever
 produces the number or word underneath.
@@ -27,6 +27,9 @@ produces the number or word underneath.
 | `network` | each interface | `net.rx_bytes_per_s`, `net.tx_bytes_per_s` (received and sent bytes per second), `net.rx_errors_per_s`, `net.tx_errors_per_s`, `net.rx_drops_per_s`, `net.tx_drops_per_s` | **interfaces** — a list of interface names, one per line. Empty means every interface that is up, without the loopback interface and the virtual interfaces containers, bridges and tunnels create (names starting with `veth`, `docker`, `br-`, `virbr`, `cni`, `flannel`, `cali`, `vxlan`, `kube-`, `tun`, `tap`, `vnet`, `podman`, `lxcbr` or `lxdbr`). A listed interface is reported even if it is one of those; one the host does not have shows *collection failed* |
 | `uptime` | the host | `uptime.seconds`, the time since the host started | none |
 | `docker` | each container, and the host for the two counts | `docker.state`, `docker.health`, `docker.restart_count`, `docker.exit_code`, and for the host `docker.containers_running` and `docker.containers_total` — see [The docker check](#the-docker-check) | **selection**, **label** and **socket**, all optional |
+| `temperature` | each sensor | `temp.celsius`, and where the sensor reports them `temp.high_celsius` and `temp.critical_celsius` — see [The hardware checks](#the-hardware-checks) | **sensors** — sensor names, one per line; empty means every sensor |
+| `smart` | each disk | `smart.passed`, `smart.temperature_celsius`, `smart.power_on_hours`, `smart.reallocated_sectors`, `smart.pending_sectors`, `smart.offline_uncorrectable`, `smart.nvme_percentage_used`, `smart.nvme_available_spare_pct`, `smart.nvme_media_errors` | **devices** — device paths such as `/dev/sda`, one per line; empty means every disk smartctl finds. Needs smartmontools |
+| `raid` | each array, and the host for the count | `raid.state`, `raid.devices_total`, `raid.devices_active`, `raid.devices_failed`, `raid.sync_pct`, and for the host `raid.arrays` | **arrays** — array names such as `md0`, one per line; empty means every array. Linux software RAID only |
 
 Every check also has an **interval** (10 seconds to 24 hours) and can be switched off
 without being deleted.
@@ -188,6 +191,74 @@ reports. `docker context inspect` prints it as `Host`, for example
 shortcut such as `~/.docker/run/docker.sock` is refused; spell out
 `/Users/<name>/.docker/run/docker.sock`.
 
+### The hardware checks
+
+`temperature`, `smart` and `raid` watch the machine itself. None of them is set up for
+you: add the ones you want to the hosts they apply to, or to a [monitoring
+group](/pulsix/user/monitoring/#monitoring-groups). A host that has no such hardware
+simply reports nothing for them.
+
+**`temperature`** reads the sensors the operating system exposes: hwmon and thermal
+zones on Linux, the system's sensors on macOS and ACPI thermal zones on Windows. Each
+sensor is an item named after it; when two sensors have the same name the later ones
+get `#2`, `#3`, and so on. `temp.high_celsius` and `temp.critical_celsius` are the
+limits the hardware itself declares and are only reported by sensors that have them.
+A **sensors** list that names something the host does not have is not an error as long
+as at least one entry matches; if nothing matches, the check shows *collection failed*
+with "no temperature sensors found".
+
+**`smart`** runs `smartctl` from smartmontools, which you install on the host:
+
+| Platform | Install | Where the agent looks |
+|---|---|---|
+| Linux | the `smartmontools` package of your distribution | `/usr/sbin`, `/usr/local/sbin`, then the agent's `PATH` |
+| macOS | `brew install smartmontools` | `/opt/homebrew/sbin` or `/usr/local/sbin` and the matching `bin` folders, then the agent's `PATH` |
+| Windows | the installer from the smartmontools project | `C:\Program Files\smartmontools\bin\smartctl.exe`, then the agent's `PATH`; only an `.exe` is used |
+
+Without it the check shows *collection failed* with "smartctl not found; install
+smartmontools", and starts working at the next round once it is installed — the agent
+needs no restart.
+
+- Each disk is an item named after its device path. A disk behind a RAID controller
+  (megaraid, cciss, 3ware, areca, aacraid, sssraid or hpt), where several disks share
+  one path, is named `<device> [<type>]`, for example `/dev/sda [megaraid,0]`.
+- A disk that is asleep is not woken: it reports nothing that round, and its readings
+  turn *stale* if that goes on.
+- `smart.passed` is 1 when the disk's own health assessment passes and 0 when it
+  fails. A failing disk is a **reading**, not a collection error, so a rule on it can
+  alert. The sector counters (`smart.reallocated_sectors`, `smart.pending_sectors`,
+  `smart.offline_uncorrectable`) come from ATA disks; the `smart.nvme_*` readings
+  (wear in percent used, remaining spare capacity in percent, media errors) from NVMe
+  drives. A reading a disk does not offer is simply absent.
+- Entries in **devices** must start with `/dev/`, on Windows too (`/dev/sda`,
+  `/dev/pd0`, `/dev/nvme0`, `/dev/csmi0,1`), and contain only letters, digits and
+  `. _ / , : + @ -`. At most 64 entries.
+- At most four disks are read at once, each within 20 seconds, the whole check within
+  60 seconds; a disk that is not done by then shows *collection failed*.
+- The agent runs smartctl as root (Linux, macOS) or SYSTEM (Windows), which it needs
+  to read the disks.
+
+**macOS: who can replace smartctl.** A smartctl installed with Homebrew belongs to
+the user who installed Homebrew, yet the agent runs it as root. Whoever can replace
+that file can therefore run commands as root on the machine. Install smartmontools so
+that only administrators can change it, and its folders, before you add a `smart`
+check.
+
+**`raid`** reads Linux software RAID (mdadm) only. `raid.state` is one of `clean`,
+`degraded`, `resyncing`, `recovering`, `checking`, `reshaping` or `inactive`.
+`raid.devices_total`, `raid.devices_active` and `raid.devices_failed` count the
+array's members; spares count as neither active nor failed, but a failed spare marks
+the array `degraded`. `raid.sync_pct` appears while the array is rebuilding or being
+checked. `raid.arrays` is the number of arrays found: on a host without any RAID it is
+0, not an error. Intel RST/VROC and DDF containers are skipped, while the arrays
+inside them are reported. Hardware RAID controllers are not read by this check; their
+disks are visible through `smart` where the controller allows it. ZFS pools are not
+covered yet.
+
+An agent from before these checks existed does not run them: they show no readings on
+the host page until the agent is updated. The rest of its checks keep running
+meanwhile.
+
 ### Limits on what an agent reports
 
 Pulsix bounds the text an agent reports, so one host cannot fill the database with it:
@@ -259,7 +330,7 @@ None of the following exists yet. It is listed so you can see where checks are g
 and so a plugin you are waiting for is not a surprise.
 
 **On the host:** `inodes` as its own check, `process` by name or pattern,
-`heartbeat`, `smart` for disk health and temperature, resource usage per container
+`heartbeat`, ZFS pool health, resource usage per container
 (processor, memory, network and disk I/O) for `docker`, `postgres`, `mysql` and
 `redis`, `nginx`, `apache` and `phpfpm`, and `script` for a command of your own
 (classic exit-code-plus-performance-data output, or a JSON document).
