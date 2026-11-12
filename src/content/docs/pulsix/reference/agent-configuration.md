@@ -133,8 +133,8 @@ values; those stay on the host. The host's **Agent** card shows the state:
 ### Using a secret in a check
 
 A check refers to a secret by name through its `secret` parameter, and the agent hands
-the fields to the plugin; the value is not stored in the check. No check uses it yet:
-the upcoming database checks will be the first. When the name is not in the file, the
+the fields to the plugin; the value is not stored in the check. The [database
+checks](#secrets-for-the-database-checks) use it. When the name is not in the file, the
 check shows *Secret … is not defined in agent.yaml on this host.* and Pulsix records a
 collection error.
 
@@ -143,6 +143,104 @@ The secrets are plain text, protected by the file's permissions, as comparable
 monitoring agents do it. Anyone who is root or administrator on the host can read
 them.
 :::
+
+### Secrets for the database checks
+
+The `postgres`, `mysql` and `redis` checks read where their server is and how to log in
+from a secret. A check's **secret** parameter names it. Unknown fields are refused, so a
+typo is reported rather than ignored; a field with a bad value is named in the check's
+error, never the value. All values are strings, as everywhere in this file.
+
+| Check | Field | Default | Meaning |
+|---|---|---|---|
+| `postgres` | `host` | `localhost` | Host name or address; a value starting with `/` is the directory of a Unix socket (Linux and macOS) |
+| | `port` | `5432` | 1 to 65535 |
+| | `user` | required | The login |
+| | `password` | empty | |
+| | `database` | `postgres` | The database to connect to |
+| | `sslmode` | `prefer` | `disable`, `prefer`, `require`, `verify-ca` or `verify-full`. `prefer` encrypts when the server offers it and does not check the certificate; use `verify-full` when the server is not on this host |
+| | `sslrootcert` | the system's trusted roots | Path to a CA certificate file, for `verify-ca` and `verify-full`. A file the agent cannot read fails the check with "secret field `sslrootcert` cannot be read" |
+| `mysql` | `host` | `127.0.0.1` | Host name or address |
+| | `port` | `3306` | 1 to 65535 |
+| | `socket` | none | Path of a Unix socket (Linux and macOS); when set, `host` and `port` are not used |
+| | `user` | required | The login |
+| | `password` | empty | |
+| | `tls` | `preferred` | `false`, `preferred`, `true` or `skip-verify`. `preferred` neither verifies the server's certificate nor refuses an unencrypted connection: use `true` whenever the server is not on this host |
+| `redis` | `host` | `127.0.0.1` | Host name or address |
+| | `port` | `6379` | 1 to 65535 |
+| | `socket` | none | Path of a Unix socket (Linux and macOS) |
+| | `user` | none | An ACL user (Redis 6 and newer). Needs `password` |
+| | `password` | none | Without one, no login is attempted |
+| | `tls` | `false` | `false`, `true` or `skip-verify`. Cannot be combined with `socket` |
+
+The `redis` secret is optional, and so is every field of it: a `redis` check without a
+secret reads `127.0.0.1:6379` without logging in. `postgres` and `mysql` need a secret
+with at least a `user`. `skip-verify` encrypts but accepts any certificate; prefer
+`true` (or `verify-full` for PostgreSQL). Client certificates and custom CA files for
+`mysql` and `redis` are not supported yet.
+
+One example each:
+
+```yaml
+secrets:
+  main-postgres:
+    host: 127.0.0.1
+    user: monitor
+    password: "…"
+    sslmode: require
+  main-mysql:
+    host: db1.example.com
+    user: monitor
+    password: "…"
+    tls: true
+  cache:
+    host: 127.0.0.1
+    user: monitor
+    password: "…"
+```
+
+Create a **monitoring user** on each server, with only what the check needs. Pick your
+own password and write it into the secret.
+
+**PostgreSQL**:
+
+```sql
+CREATE ROLE monitor LOGIN PASSWORD '…';
+GRANT pg_monitor TO monitor;
+```
+
+`pg_monitor` lets the role see all connections and read every database's size. A role
+without it can only read the sizes of databases it may `CONNECT` to; the others show "no
+privilege to read the size". If the agent reaches the server through PgBouncer, add
+`statement_timeout` to its `ignore_startup_parameters`, because the agent sends that
+setting when it connects.
+
+**MySQL 8.0 and newer**:
+
+```sql
+CREATE USER 'monitor'@'localhost' IDENTIFIED BY '…';
+GRANT REPLICATION CLIENT ON *.* TO 'monitor'@'localhost';
+```
+
+**MariaDB 10.5 and newer**:
+
+```sql
+CREATE USER 'monitor'@'localhost' IDENTIFIED BY '…';
+GRANT REPLICA MONITOR ON *.* TO 'monitor'@'localhost';
+```
+
+(`SLAVE MONITOR` is the older name for the same privilege and also works.) Without it,
+the check reports the server as down with "permission denied (error 1227)", because the
+replication state cannot be read. Use the host the agent connects from in place of
+`localhost` if it is a different machine.
+
+**Redis and Valkey**: a server without an ACL needs no user; set `password` to the
+server's `requirepass` and leave `user` out. With ACLs, a user that may only read the
+server's status is enough:
+
+```
+ACL SETUSER monitor on >… +info +auth
+```
 
 ## Certificates
 

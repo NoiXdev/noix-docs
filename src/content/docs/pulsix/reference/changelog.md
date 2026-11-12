@@ -9,10 +9,20 @@ sidebar:
 
 New and changed:
 
+- Database checks: three new checks, `postgres` (PostgreSQL 10 and newer), `mysql` (MySQL
+  8.0 and newer, MariaDB 10.5 and newer) and `redis` (Redis 5 and newer, Valkey). They
+  report whether the server answers, connections against the maximum, replication state and
+  lag, and per server `pg.database_size_bytes`, slow queries or memory against the
+  limit and evicted keys. Where the server is and how to log in is a secret in the host's
+  `agent.yaml`, so no password is stored in Pulsix. They are not set up for you, and the
+  agent on the host must be updated. See [Secrets for the database
+  checks](/pulsix/reference/agent-configuration/#secrets-for-the-database-checks),
+  [Watching databases](/pulsix/user/monitoring/#watching-databases) and [the database
+  checks](/pulsix/reference/check-plugins/#the-database-checks).
 - Agent configuration file: an agent can read an optional `agent.yaml` on the host that
   holds named secrets, such as a database password, for checks to refer to. The file is
   re-read every minute, its values never leave the host, and the host page shows its
-  state. The agent must be updated; no check uses a secret yet. See [The configuration
+  state. The agent must be updated; the database checks use it. See [The configuration
   file](/pulsix/reference/agent-configuration/#the-configuration-file-agentyaml).
 - Forgetting items that are gone: an item that delivered nothing for seven days (by
   default) while its host kept reporting is forgotten automatically, and a **Forget**
