@@ -266,9 +266,8 @@ Four to start with:
 
 - `docker.state == "exited"` — a container has stopped.
 - `docker.state == "exited" and docker.exit_code != 0` — a container has stopped with
-  an error. The exit code is the container's last one and is reported while it runs
-  too, so on its own it would also match a container that failed once and was started
-  again.
+  an error. The exit code is reported in every state (`0` while the container runs),
+  so on its own it would also match a container caught in the middle of a restart.
 - `docker.health == "unhealthy"` — a container's own health check is failing.
 - `rate(docker.restart_count, 10m) > 0` — the restart count rose within the last 10
   minutes, which catches a container stuck in a restart loop. (`rate` is the change per
