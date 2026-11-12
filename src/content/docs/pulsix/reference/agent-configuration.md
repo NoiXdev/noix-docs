@@ -89,7 +89,8 @@ The file must be protected the same way as `agent.env`. If it is not, the agent 
 it and uses no secrets from it.
 
 On Linux and macOS the file must be owned by root, and neither its group nor others may
-read or write it. A symbolic link is refused.
+read, write or execute it: no permission bits at all for group and others. A symbolic
+link is refused.
 
 ```sh
 sudo chown root:root /etc/pulsix/agent.yaml
@@ -113,7 +114,9 @@ owner.
 
 The agent re-reads the file every minute; you do not restart it. If the file is
 broken or too open, the agent drops **all** its secrets and the host page shows the
-error. A syntax error names the place ("at or above line 7") and never quotes a value.
+error. A syntax error names a line, as in `line 7: not valid YAML (…)`, or a line and column,
+as in `line 7, column 3: …`. The line can point at the start of the enclosing block
+rather than the exact spot. The message never quotes a value.
 
 ### What Pulsix sees
 
