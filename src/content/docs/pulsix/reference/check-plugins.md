@@ -133,7 +133,7 @@ the selection:
 | `docker.state` | container | `created`, `running`, `paused`, `restarting`, `removing`, `exited` or `dead` |
 | `docker.health` | container | `healthy`, `unhealthy`, `starting`, or `none` when the container has no health check |
 | `docker.restart_count` | container | How many times the engine has restarted the container |
-| `docker.exit_code` | container | The container's last exit code, reported whatever its state. While the container runs it is the code of its previous run (`0` if it never stopped) |
+| `docker.exit_code` | container | The container's last exit code, reported whatever its state. It is `0` while the container runs; a container that is restarting still carries the code it stopped with |
 | `docker.containers_running` | the host | How many of the watched containers are running |
 | `docker.containers_total` | the host | How many containers are watched |
 
@@ -141,9 +141,9 @@ the selection:
 of either has none either. The counts, `docker.restart_count` and `docker.exit_code`
 do.
 
-Because `docker.exit_code` is reported for a running container too, a rule on it alone
-also matches a container that failed once and was started again. To catch a container
-that has stopped with an error, combine it with the state:
+Because `docker.exit_code` is reported in every state, a rule on it alone also matches
+a container caught in the middle of a restart, which still carries its crash code. To
+catch a container that has stopped with an error, combine it with the state:
 `docker.state == "exited" and docker.exit_code != 0`.
 
 What to expect:
