@@ -180,7 +180,7 @@ gap in the graph of at most that window, not a gap for the whole outage.
 Readings older than three of the check's intervals are marked *stale*. A host that
 never returns keeps its history and stops gaining new points. An item that is gone
 while its host keeps reporting is [forgotten](/pulsix/user/items/#forgetting-an-item)
-after a week.
+after seven days by default; a host whose agent is offline keeps its values.
 
 ## How long readings are kept
 
@@ -287,11 +287,11 @@ docker check](/pulsix/reference/check-plugins/#the-docker-check).
 If the engine itself cannot be reached, the two counts show *collection failed* and the
 containers' values turn *stale*. A container you remove on purpose stays listed with
 its last values, marked stale, until it is [forgotten](/pulsix/user/items/#forgetting-an-item):
-automatically after seven days, or at once with **Forget** on the host page.
+automatically after seven days by default, or at once with **Forget** on the host page.
 
 **Hosts with many short-lived containers:** a CI runner, or `docker compose run`
 without `--rm`, creates containers under new names all the time. Each one is forgotten
-a week after it is gone, so the list does not grow for ever. *Only labeled containers*
+seven days (by default) after it is gone, so the list does not grow for ever. *Only labeled containers*
 is still the way to keep the list to what you care about.
 
 The agent on the host must be up to date: with an older one the check shows no readings

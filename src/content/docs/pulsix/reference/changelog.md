@@ -9,12 +9,16 @@ sidebar:
 
 New and changed:
 
-- Forgetting items that are gone: an item that delivered nothing for seven days while
-  its host kept reporting is forgotten automatically, and a **Forget** action on the
-  host page does it at once for an item whose values are all stale. Current values,
-  rule states and state history go, open alerts close as *forgotten*, graphs stay. The
-  period is set with `PULSIX_ITEM_EXPIRY` (`0` turns it off). After an upgrade the first
-  round can forget many long-quiet items at once. See [Forgetting an
+- Forgetting items that are gone: an item that delivered nothing for seven days (by
+  default) while its host kept reporting is forgotten automatically, and a **Forget**
+  action on the host page does it at once for an item whose values are all stale.
+  Current values, rule states and state history go, open alerts close as *forgotten*,
+  graphs stay. A host whose agent is offline keeps its values, even when checks from
+  the Pulsix server keep running against it. The period is set with
+  `PULSIX_ITEM_EXPIRY` (at least `48h`, `0` turns it off). After an upgrade the first
+  round can forget many long-quiet items at once, and so close many open alerts at
+  once: each one sends a close notification on every route that notifies on closes.
+  Set `PULSIX_ITEM_EXPIRY=0` before upgrading to avoid that. See [Forgetting an
   item](/pulsix/user/items/#forgetting-an-item).
 - Docker container checks: a new `docker` check shows each container on a host with its
   state, health, restart count and exit code, and how many are running. Watch every

@@ -45,17 +45,23 @@ Its open alerts close with the reason *forgotten* (notifications treat that like
 resolve). Its graphs stay until normal retention. If the item reports again, it comes
 back as a new item.
 
-**Automatically.** An item that delivered nothing for seven days while its host kept
-reporting is forgotten. A host that is offline keeps all its values. The check runs
-every hour on one server, the first time one hour after the server starts. The
-administrator can change the period or turn this off with `PULSIX_ITEM_EXPIRY` (see
+**Automatically.** An item that delivered nothing for seven days by default while its
+host kept reporting is forgotten. The host counts as still reporting when another item
+of the same check still reports (say, another disk), when the host's agent is still
+connected, or — for a host without an agent — when any of its checks still reports.
+So removing a check, or one disk of several, lets its items go after the period, while
+a host that is offline keeps all its values; a host whose agent is offline keeps its
+values too, even when checks from the Pulsix server keep running against it. The check
+runs every hour on one server, the first time one hour after the server starts. The
+administrator can change the period (at least two days) or turn this off with
+`PULSIX_ITEM_EXPIRY` (see
 [Environment variables](/pulsix/admin/configuration/environment-variables/)).
 
 **By hand.** On the host page, a **Forget** action appears on an item once all of its
 values are stale. A confirmation asks first, and the action is recorded in the audit
 log. It is not offered on rows for the whole host; those are left to the automatic
 expiry. It needs the same role as item decisions (operator and above). Through the
-API: `DELETE /api/v1/orgs/{org}/hosts/{host}/items?check_key=…&item=…` answers 204, or
+API: `DELETE /api/v1/orgs/{org}/hosts/{id}/items?check_key=…&item=…` answers 204, or
 404 when there is nothing to forget, and 400 when `item` is missing or a parameter is
 repeated. An empty `item=` means the item of the whole host.
 
