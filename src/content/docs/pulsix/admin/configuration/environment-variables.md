@@ -11,7 +11,7 @@ sidebar:
 |---|---|---|---|
 | `PULSIX_DATABASE_URL` | yes | — | Connection string of the database service |
 | `PULSIX_MASTER_KEY` | yes | — | 32 bytes as 64 hex characters; encrypts stored secrets |
-| `PULSIX_PUBLIC_URL` | yes | — | Absolute URL users open in the browser; also used for passkeys and links in mails |
+| `PULSIX_PUBLIC_URL` | yes | — | Absolute URL users open in the browser; also used for passkeys and links in mails and in the agent install commands. It must start with lower-case `http://` or `https://`, name a host, and use only letters, digits and `. _ ~ : / % + = , -` (plus `[` `]`, only around an IPv6 host); user info, a query, a fragment and other characters make the manager refuse to start |
 | `PULSIX_LISTEN` | no | `:8080` | HTTP listen address |
 | `PULSIX_STATUS_DOMAIN` | no | — | Reserved for public status pages, which are not in the app yet. Read but has no effect today |
 | `PULSIX_GRPC_LISTEN` | no | disabled (`:8444` in the Compose file) | Listen address for worker and agent connections. Set this (e.g. `:8444`) to accept any worker or agent at all |
