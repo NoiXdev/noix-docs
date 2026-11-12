@@ -10,7 +10,7 @@ sidebar:
 New and changed:
 
 - Database checks: three new checks, `postgres` (PostgreSQL 10 and newer), `mysql` (MySQL
-  8.0 and newer, MariaDB 10.5 and newer) and `redis` (Redis 5 and newer, Valkey). They
+  8.0 and newer, MariaDB 10.5.9 and newer) and `redis` (Redis 5 and newer, Valkey). They
   report whether the server answers, connections against the maximum, replication state and
   lag, and per server `pg.database_size_bytes`, slow queries or memory against the
   limit and evicted keys. Where the server is and how to log in is a secret in the host's
