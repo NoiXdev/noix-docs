@@ -151,8 +151,9 @@ What to expect:
 - A collection is limited to 10 seconds in all, and at most 8 containers are looked at
   at once.
 - A container removed while the check is running is skipped for that round, not
-  reported as an error. Its last readings stay, marked *stale*, until Pulsix can be
-  told to forget it; that is planned.
+  reported as an error. Its last readings stay, marked *stale*, until it is
+  [forgotten](/pulsix/user/items/#forgetting-an-item): automatically after seven days, or
+  by hand from the host page.
 - If the engine cannot be reached — no socket, permission denied, the engine stopped,
   no answer in time — the two count readings show *collection failed* with the cause.
   The containers' readings stop arriving and turn *stale*, and rules on them go
@@ -163,12 +164,13 @@ What to expect:
   control character is left out and not counted, so it cannot cost the host's other
   readings. A state or health word that breaks the [limits](#limits-on-what-an-agent-reports)
   shows *collection failed* on that reading instead.
-- Every container the check has ever reported stays listed, with its last readings
-  marked *stale* once it is gone. On a host that creates many short-lived containers
-  under new names — a CI runner, or `docker compose run` without `--rm` — that list
-  only grows, and a host holds at most 4096 different readings: once it is full, new
-  ones, from this check or any other on the host, are not recorded. Use **Only labeled
-  containers** on such hosts and label the containers you want watched.
+- A container that is gone stays listed, with its last readings marked *stale*, until it
+  is [forgotten](/pulsix/user/items/#forgetting-an-item) — after seven days, or at once
+  from the host page. A host holds at most 4096 different readings, so on a host that
+  creates many short-lived containers under new names — a CI runner, or `docker compose
+  run` without `--rm` — the list can still fill up within a week; once it is full, new
+  readings, from this check or any other on the host, are not recorded. **Only labeled
+  containers** keeps the list to the containers you want watched.
 - The agent runs as root on Linux and macOS and as SYSTEM on Windows, which reaches the
   default socket or pipe without further setup. Only the local engine is read, never a
   remote one and never the `DOCKER_HOST` variable; to watch another machine's

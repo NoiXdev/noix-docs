@@ -119,7 +119,7 @@ route is set to deliver at any hour.
 
 ## When an alert closes
 
-An open alert closes one of two ways, and the timeline says which:
+An open alert closes one of three ways, and the timeline says which:
 
 - **Resolved** — the check is back to *ok* and, for one that was flapping, has settled
   down. Deleting the rule that was judging a check also closes its alert resolved:
@@ -128,6 +128,10 @@ An open alert closes one of two ways, and the timeline says which:
   open: the check was removed or disabled, or the item it watched was [ignored by
   decision](/pulsix/user/items/#ignoring-an-item). Pulsix does not call that resolved
   — nobody fixed anything, the question just stopped being asked.
+
+- **Forgotten** — the item the alert was about was [forgotten](/pulsix/user/items/#forgetting-an-item),
+  by hand or because it delivered nothing for a week. Like *stale*, this is not a
+  resolution; notifications handle it as a resolve.
 
 Deleting a host is different: its alerts, open and closed, are deleted with it.
 

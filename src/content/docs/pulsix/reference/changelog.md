@@ -9,6 +9,13 @@ sidebar:
 
 New and changed:
 
+- Forgetting items that are gone: an item that delivered nothing for seven days while
+  its host kept reporting is forgotten automatically, and a **Forget** action on the
+  host page does it at once for an item whose values are all stale. Current values,
+  rule states and state history go, open alerts close as *forgotten*, graphs stay. The
+  period is set with `PULSIX_ITEM_EXPIRY` (`0` turns it off). After an upgrade the first
+  round can forget many long-quiet items at once. See [Forgetting an
+  item](/pulsix/user/items/#forgetting-an-item).
 - Docker container checks: a new `docker` check shows each container on a host with its
   state, health, restart count and exit code, and how many are running. Watch every
   container, or only those with a label (`pulsix.monitor` by default); a container
