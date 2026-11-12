@@ -21,6 +21,7 @@ Every role is configured only through variables. Each variable is declared in th
 | [`dashy`](/infra-collection/guide/dashy/) | Dashy start page from configuration, behind Traefik |
 | [`dns`](/infra-collection/guide/dns/) | CoreDNS for internal names on private addresses, forwarding the rest |
 | [`harbor`](/infra-collection/guide/harbor/) | Harbor registry behind Traefik, with safe upgrades and backup scripts |
+| [`cloudpanel`](/infra-collection/guide/cloudpanel/) | CloudPanel CE v2, installed and updated nightly, with error pages and a maintenance switch |
 | [`pulsix_manager`](/infra-collection/guide/pulsix-manager/) | Pulsix manager, its database and any number of local workers |
 | [`pulsix_worker`](/infra-collection/guide/pulsix-worker/) | Any number of remote Pulsix workers, enrolled with one-time tokens |
 | [`fail2ban`](/infra-collection/guide/fail2ban/) | fail2ban on the systemd journal with nftables bans: sshd and repeat offenders |
@@ -46,7 +47,7 @@ Every role is configured only through variables. Each variable is declared in th
 - **Ubuntu 24.04 or 26.04.** These are the releases the roles are tested on; the host roles (`base`, `docker`, `fail2ban`, `crowdsec`, `tailscale`) run on both in CI. Other Debian-family releases may work but are not tested.
 - systemd, and `python3` for Ansible.
 - Root access through `become`.
-- The container roles (`traefik`, `portainer`, `dns`, `harbor`, `dashy`, `pulsix_manager`, `pulsix_worker`) need Docker on the host, so apply `docker` first.
+- The container roles (`traefik`, `portainer`, `dns`, `harbor`, `dashy`, `pulsix_manager`, `pulsix_worker`) need Docker on the host, so apply `docker` first. The `cloudpanel` role needs Docker only to export its error pages.
 
 ## Compatibility
 

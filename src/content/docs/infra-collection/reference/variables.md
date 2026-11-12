@@ -285,3 +285,33 @@ Dashy start page from configuration, behind Traefik. See the [dashy guide](/infr
 | `dashy_dns` | list of str | `[]` | DNS servers of the container, so status checks resolve internal names. |
 | `dashy_cpus` | str | `"0.5"` | CPU limit of the container. |
 | `dashy_memory` | str | `"256M"` | Memory limit of the container. |
+
+## cloudpanel
+
+CloudPanel CE v2, installed and kept updated. See the [cloudpanel guide](/infra-collection/guide/cloudpanel/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `cloudpanel_db_engine` | str | `"MARIADB_11.4"` | Database engine of a fresh install (the installer's DB_ENGINE). Ignored where CloudPanel is installed. One of: `MYSQL_8.4`, `MYSQL_8.0`, `MARIADB_10.11`, `MARIADB_11.4`, `MARIADB_11.8`, `MARIADB_12.3`. |
+| `cloudpanel_installer_url` | str | `"https://installer.cloudpanel.io/ce/v2/install.sh"` | URL of CloudPanel's v2 installer (https). |
+| `cloudpanel_installer_sha256` | str | pinned checksum | sha256 of the installer (64 lowercase hex digits), as CloudPanel publishes it. The download is verified before it runs; update it together with the URL when CloudPanel publishes a new installer. |
+| `cloudpanel_swap` | bool | `true` | Let the installer set up a 2 GB swap file. Set false where swap is managed otherwise. |
+| `cloudpanel_admin_user` | str | `""` | User name of the first admin (letters, digits, dots, dashes, underscores). With the e-mail and the password set too, the role creates the admin (name "Admin Admin", time zone UTC) right after a fresh install, never on an installed server. Set all three or none. With none, finish CloudPanel's first-visit setup at https://host:8443 right after the install. |
+| `cloudpanel_admin_email` | str | `""` | E-mail address of the first admin. |
+| `cloudpanel_admin_password` | str | `""` | Password of the first admin. Keep it in a vault. `clpctl` takes it on its command line, so it shows in the host's process list while `user:add` runs (once, on a fresh install). |
+| `cloudpanel_update` | bool | `true` | Update CloudPanel (clp-update) and all packages (apt-get dist-upgrade) on every run. An upgrade that would remove or downgrade a package fails the run before anything is upgraded and names the packages. |
+| `cloudpanel_reboot` | bool | `true` | Reboot when an update of the same run requires it and wait for nginx, PHP-FPM, the database and CloudPanel. A required reboot that is not taken (false, or `cloudpanel_update` false) is an Ansible warning and the fact `cloudpanel_reboot_pending`; the run does not fail. |
+| `cloudpanel_reboot_timeout` | int | `900` | Seconds to wait for the host, and then for its services, after a reboot. |
+| `cloudpanel_reboot_boot_time_command` | str | `"cat /proc/sys/kernel/random/boot_id"` | Command whose output changes with every boot. Change it only where the boot id stays the same across a reboot, such as a container. |
+| `cloudpanel_compose_reconcile` | bool | `true` | After a reboot, an upgrade of a Docker package or a restart of Docker, run `docker compose up -d --no-recreate` for every compose project that was running when the run started. Projects whose compose files are missing on the host are skipped with a warning; without the compose plugin the step is skipped with a warning. |
+| `cloudpanel_health_urls` | list of str | `[]` | http(s) URLs requested from the Ansible controller after the updates. Each must answer with a status below 500 within `cloudpanel_health_timeout` seconds. Certificates are validated; redirects are not followed, so a redirect passes: use the final URL. |
+| `cloudpanel_ui_check` | bool | `true` | Also request the CloudPanel UI at https://`cloudpanel_ui_host`:8443, without validating its certificate. |
+| `cloudpanel_ui_host` | str | `"{{ inventory_hostname }}"` | Host name or address of the CloudPanel UI check. |
+| `cloudpanel_health_timeout` | int | `60` | Seconds each health check URL may take in all. Each request waits at most 10 seconds (at most this value when it is smaller); a 5xx or no answer is asked again 5 seconds later while another request fits in. URLs are checked one after another. |
+| `cloudpanel_error_pages_enabled` | bool | `true` | Add the noix error pages to CloudPanel's nginx. The pages are exported once from the image with Docker (run the docker role first) to static files; no container keeps running. With false the role leaves the error pages alone and removes nothing. |
+| `cloudpanel_error_pages_image` | str | `"noixdev/error-pages:1.0.0"` | Error pages image; a new one exports the pages again. |
+| `cloudpanel_error_pages_theme` | str | `"classic"` | Theme of the pages: `classic`, `glass`, `terminal`, `status` or `clean` (not `random`). |
+| `cloudpanel_error_pages_env` | dict | `{}` | Environment of the export, as for the error pages container of the traefik role (LANGUAGES, DEFAULT_LANGUAGE, COPYRIGHT_NAME, LINKS and the rest). THEME is `cloudpanel_error_pages_theme` and SHOW_DETAILS is always false; MAINTENANCE, MAINTENANCE_UNTIL, LISTEN and CONFIG_FILE are ignored. |
+| `cloudpanel_error_pages_default_codes` | list of int | `[502, 504, 413, 414]` | Status codes (400 to 599) every site gets a page for, at http level. Keep to codes nginx generates itself: CloudPanel's PHP vhosts intercept the application's error answers, so a page for 404, 422 or 503 would replace the application's. |
+| `cloudpanel_error_pages_dir` | path | `"/var/www/noix-error-pages"` | Directory of the exported pages (absolute, not under /home). |
+| `cloudpanel_maintenance` | bool | `false` | Show the maintenance page instead of the 5xx pages nginx generates, on every site. Every run sets the switch to this value, so a manual `noix-maintenance on` lasts until the next run. |
