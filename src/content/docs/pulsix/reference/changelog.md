@@ -9,6 +9,11 @@ sidebar:
 
 New and changed:
 
+- Agent configuration file: an agent can read an optional `agent.yaml` on the host that
+  holds named secrets, such as a database password, for checks to refer to. The file is
+  re-read every minute, its values never leave the host, and the host page shows its
+  state. The agent must be updated; no check uses a secret yet. See [The configuration
+  file](/pulsix/reference/agent-configuration/#the-configuration-file-agentyaml).
 - Forgetting items that are gone: an item that delivered nothing for seven days (by
   default) while its host kept reporting is forgotten automatically, and a **Forget**
   action on the host page does it at once for an item whose values are all stale.
