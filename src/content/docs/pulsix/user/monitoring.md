@@ -299,6 +299,28 @@ until the agent is updated. The [plugin
 reference](/pulsix/reference/check-plugins/#the-docker-check) has every parameter and
 reading.
 
+## Watching hardware
+
+Three checks watch the machine itself: `temperature` (the sensors the system reports),
+`smart` (disk health, from smartmontools, which you install on the host) and `raid`
+(Linux software RAID). They are not set up for you: add a check with that **plugin** to
+the hosts, or to a [monitoring group](#monitoring-groups), that have the hardware. The
+agent on the host must be up to date; with an older one the checks show no readings
+until it is updated.
+
+Rules you might add:
+
+- `smart.passed == 0` — a disk's own health assessment fails.
+- `smart.reallocated_sectors > 0` — a disk has started to remap bad sectors.
+- `raid.state == "degraded"` — an array has lost a member.
+- `temp.celsius > 85` — a sensor is running hot.
+
+A failing disk is a reading, so these rules fire like any other; they do not wait for
+a collection error. A sleeping disk is not woken, so it reports nothing that round.
+On macOS, read the note about who can replace `smartctl` in the [plugin
+reference](/pulsix/reference/check-plugins/#the-hardware-checks) before you add a
+`smart` check. The reference also lists every reading and parameter.
+
 ## What is not here yet
 
 Everything below is designed and planned, and none of it exists today. Rules and

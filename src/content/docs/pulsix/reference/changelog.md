@@ -20,6 +20,13 @@ New and changed:
   once: each one sends a close notification on every route that notifies on closes.
   Set `PULSIX_ITEM_EXPIRY=0` before upgrading to avoid that. See [Forgetting an
   item](/pulsix/user/items/#forgetting-an-item).
+- Hardware checks: three new checks, `temperature` (the sensors Linux, macOS and
+  Windows report), `smart` (disk health, temperature, sector and NVMe wear counters,
+  through smartmontools, which you install on the host) and `raid` (Linux software
+  RAID state and rebuild progress). They are not set up for you — add them to the hosts
+  that have the hardware — and the agent on the host must be updated. See [Watching
+  hardware](/pulsix/user/monitoring/#watching-hardware) and [the hardware
+  checks](/pulsix/reference/check-plugins/#the-hardware-checks).
 - Docker container checks: a new `docker` check shows each container on a host with its
   state, health, restart count and exit code, and how many are running. Watch every
   container, or only those with a label (`pulsix.monitor` by default); a container
