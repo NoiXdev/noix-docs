@@ -13,7 +13,7 @@ with which parameters, how often, and on which hosts.
 
 ## Available today
 
-These six run on the host's own agent. They report readings and nothing else — no
+These seven run on the host's own agent. They report readings and nothing else — no
 state, no severity, no verdict of their own. [Rules](/pulsix/user/rules-and-states/)
 are what turn a reading into *ok*, *warn*, *crit* or *unknown*; a plugin only ever
 produces the number or word underneath.
@@ -26,6 +26,7 @@ produces the number or word underneath.
 | `service` | each service | `service.state`, one of `active`, `inactive`, `failed`, `activating`, or `unknown` — which covers both a name the host does not know and one in any other state, a unit shutting down included | **units** — the names to watch, one per line: systemd units on Linux, service names on Windows, launchd labels on macOS. Required |
 | `network` | each interface | `net.rx_bytes_per_s`, `net.tx_bytes_per_s` (received and sent bytes per second), `net.rx_errors_per_s`, `net.tx_errors_per_s`, `net.rx_drops_per_s`, `net.tx_drops_per_s` | **interfaces** — a list of interface names, one per line. Empty means every interface that is up, without the loopback interface and the virtual interfaces containers, bridges and tunnels create (names starting with `veth`, `docker`, `br-`, `virbr`, `cni`, `flannel`, `cali`, `vxlan`, `kube-`, `tun`, `tap`, `vnet`, `podman`, `lxcbr` or `lxdbr`). A listed interface is reported even if it is one of those; one the host does not have shows *collection failed* |
 | `uptime` | the host | `uptime.seconds`, the time since the host started | none |
+| `docker` | each container, and the host for the two counts | `docker.state`, `docker.health`, `docker.restart_count`, `docker.exit_code`, and for the host `docker.containers_running` and `docker.containers_total` — see [The docker check](#the-docker-check) | **selection**, **label** and **socket**, all optional |
 
 Every check also has an **interval** (10 seconds to 24 hours) and can be switched off
 without being deleted.
@@ -51,8 +52,8 @@ Two things to know about the readings:
 
 ### Platforms
 
-The six plugins run on Linux, macOS and Windows. They discover what each system has,
-so the checks every organization starts with apply to a Mac or a Windows host without
+The six plugins every organization starts with run on Linux, macOS and Windows. They discover what each system has,
+so those checks apply to a Mac or a Windows host without
 change. Differences:
 
 - **Windows:** `cpu` reports `cpu.used_pct` but no load averages (`cpu.load1`,
@@ -95,6 +96,73 @@ judges `service.state`, so this raises no alert; it only shows as an unknown ite
 watch the right name, add a `service` check under the same key to a monitoring group
 for `os:darwin` or `os:windows` hosts — it overrides the organization-wide one for those
 hosts. See [Monitoring groups](/pulsix/user/monitoring/#monitoring-groups).
+
+### The docker check
+
+The `docker` check reports the state of the containers on a host, so a rule can raise an
+alert when one stops, keeps restarting or turns unhealthy. It reads the local Docker
+engine, which means Docker Engine on Linux, Docker Desktop on macOS and Windows, or
+Docker Engine on Windows Server; Podman's Docker-compatible socket works too. It only
+reads: Pulsix never starts, stops or restarts a container. The check is **not** set up
+for new organizations, because most hosts do not run Docker — add it to the hosts or
+[monitoring groups](/pulsix/user/monitoring/#monitoring-groups) that need it. Each
+watched container is one item, named as Docker names it (without the leading slash).
+
+| Parameter | Values | Default |
+|---|---|---|
+| **selection** | **All containers** (`all`) or **Only labeled containers** (`labeled`) | all |
+| **label** | A label key, or `key=value` | `pulsix.monitor=true` |
+| **socket** | An absolute path to the engine's socket, or `npipe:////./pipe/` followed by a pipe name on Windows | Linux and macOS `/var/run/docker.sock`; Windows `npipe:////./pipe/docker_engine` |
+
+The label is a key of at most 255 characters made of letters, digits and `.`, `_`, `/` and
+`-`, optionally followed by `=` and a value of at most 255 bytes. How it is used depends on
+the selection:
+
+- **All containers** watches every container the engine knows, running or not — a
+  container that has exited is exactly what this check is for. A container whose label
+  with the label's key (by default `pulsix.monitor`) is set to `false`, in any
+  capitalization, is left out. Only the key counts here, so the value part of the label
+  is ignored.
+- **Only labeled containers** watches the containers that match the whole label: with
+  `key=value` the value must be exactly that; with a bare `key` any value matches.
+
+| Reading | Reported per | Meaning |
+|---|---|---|
+| `docker.state` | container | `created`, `running`, `paused`, `restarting`, `removing`, `exited` or `dead` |
+| `docker.health` | container | `healthy`, `unhealthy`, `starting`, or `none` when the container has no health check |
+| `docker.restart_count` | container | How many times the engine has restarted the container |
+| `docker.exit_code` | container | The last exit code. Reported only while the state is `exited` or `dead` |
+| `docker.containers_running` | the host | How many of the watched containers are running |
+| `docker.containers_total` | the host | How many containers are watched |
+
+`docker.state` and `docker.health` are words, so they have no graph; a failed reading
+of either has none either. The counts and `docker.restart_count` do.
+
+What to expect:
+
+- A collection is limited to 10 seconds in all, and at most 8 containers are looked at
+  at once.
+- A container removed while the check is running is skipped for that round, not
+  reported as an error. Its last readings stay, marked *stale*, until Pulsix can be
+  told to forget it; that is planned.
+- If the engine cannot be reached — no socket, permission denied, the engine stopped,
+  no answer in time — the two count readings show *collection failed* with the cause.
+  The containers' readings stop arriving and turn *stale*, and rules on them go
+  *unknown* after three intervals, like any silent item.
+- A container that cannot be looked at for another reason shows *collection failed* on
+  its own four readings; the others keep reporting.
+- The agent runs as root on Linux and macOS and as SYSTEM on Windows, which reaches the
+  default socket or pipe without further setup. Only the local engine is read, never a
+  remote one and never the `DOCKER_HOST` variable; to watch another machine's
+  containers, install an agent there.
+- An agent from before this check existed reports *unknown plugin* for it. Update the
+  agent; the rest of its checks keep running meanwhile.
+
+On macOS, Docker Desktop may keep the engine's socket in your home folder rather than
+at `/var/run/docker.sock`, and the agent, which runs as a system service, does not
+find it. If the check shows *cannot reach*, set **socket** to the path Docker Desktop
+reports (`docker context inspect` prints it as `Host`, for example
+`/Users/you/.docker/run/docker.sock`).
 
 ### Limits on what an agent reports
 
@@ -167,8 +235,8 @@ None of the following exists yet. It is listed so you can see where checks are g
 and so a plugin you are waiting for is not a surprise.
 
 **On the host:** `inodes` as its own check, `process` by name
-or pattern, `heartbeat`, `smart` for disk health and temperature, `docker` per
-container, `postgres`, `mysql` and `redis`, `nginx`, `apache` and `phpfpm`, and
+or pattern, `heartbeat`, `smart` for disk health and temperature, resource usage per
+container (processor, memory, network and disk I/O) for `docker`, `postgres`, `mysql` and `redis`, `nginx`, `apache` and `phpfpm`, and
 `script` for a command of your own (classic exit-code-plus-performance-data output, or
 a JSON document).
 
