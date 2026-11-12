@@ -223,7 +223,9 @@ of you making it, and keeps measuring through a lost connection — up to 15 min
 readings are sent once it reconnects.
 
 Nothing on the host is configured for this: which checks run, how often, and on which
-hosts is decided entirely in Pulsix.
+hosts is decided entirely in Pulsix. The one thing you can keep on the host is a file of
+secrets, such as a database password, that checks refer to by name; see [The
+configuration file](/pulsix/reference/agent-configuration/#the-configuration-file-agentyaml).
 
 The agent itself does not judge what it measures — it only reports a number.
 [Rules](/pulsix/user/rules-and-states/) turn that into *ok*, *warn*, *crit* or

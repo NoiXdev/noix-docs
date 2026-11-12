@@ -7,12 +7,12 @@ sidebar:
 
 The install script writes the agent's configuration and you rarely need to touch it.
 The agent reads its settings from environment variables, which the systemd unit loads
-from one file.
+from one file. A second, optional file, `agent.yaml`, holds the secrets that checks on
+that host refer to by name (see [The configuration file](#the-configuration-file-agentyaml)).
 
 :::caution[Not available yet]
-There is no `agent.yaml` file. Secrets for local checks, static checks defined on the
-host and the `script` plugin are not in the app yet — see [Check plugins](/pulsix/reference/check-plugins/).
-The agent runs on Linux with systemd only.
+Static checks defined on the host and the `script` plugin are not in the app yet — see
+[Check plugins](/pulsix/reference/check-plugins/).
 :::
 
 ## Files
@@ -22,6 +22,7 @@ The agent runs on Linux with systemd only.
 | Settings (written by the installer, owner-only) | `/etc/pulsix/agent.env` |
 | Service unit | `/etc/systemd/system/pulsix-agent.service` |
 | Identity (certificate, key, CA, metadata) | `/etc/pulsix/` |
+| Secrets for checks (optional, written by you) | `/etc/pulsix/agent.yaml` |
 
 ## Settings
 
@@ -40,6 +41,105 @@ Intervals are written as durations such as `30s` or `10m`. A value outside the l
 is moved to the nearest limit.
 
 Restart the service after editing: `systemctl restart pulsix-agent`.
+
+## The configuration file (`agent.yaml`)
+
+`agent.yaml` holds secrets, such as a database password, that a check on this host
+needs. You write it yourself on the host; the agent does not create it. It is optional:
+without it the agent has no secrets and everything else works as before.
+
+### Where it lives
+
+| System | Path |
+|---|---|
+| Linux | `/etc/pulsix/agent.yaml` |
+| macOS | `/Library/Application Support/Pulsix/agent.yaml` |
+| Windows | `%ProgramData%\Pulsix\agent.yaml` |
+
+That is `agent.yaml` in the agent's data directory. Start the agent with
+`--config <path>` to read another file instead.
+
+### Format
+
+The only top-level key is `secrets`. Each secret has a name and, under it, named fields
+with string values:
+
+```yaml
+secrets:
+  prod-db:
+    host: db1.example.com
+    port: 5432
+    user: pulsix
+    password: "correct horse battery staple"
+  backup-s3:
+    key: AKIA...
+```
+
+- Secret names and field names use letters, digits, `_`, `.` and `-`, 1 to 64 characters.
+- Every value is a string. An unquoted value is taken as written, so `port: 5432` is the
+  text `5432`. Quote a value that has special characters.
+- Refused: YAML tags other than `!!str`, anchors and aliases, merge keys, more than one
+  document, and empty (`null`) values.
+- Limits: the file is at most 1 MiB, holds at most 256 secrets, and each value is at most
+  4 KiB.
+
+### Permissions
+
+The file must be protected the same way as `agent.env`. If it is not, the agent refuses
+it and uses no secrets from it.
+
+On Linux and macOS the file must be owned by root, and neither its group nor others may
+read or write it. A symbolic link is refused.
+
+```sh
+sudo chown root:root /etc/pulsix/agent.yaml
+sudo chmod 600 /etc/pulsix/agent.yaml
+```
+
+On macOS use `root:wheel` and the macOS path.
+
+On Windows the owner must be SYSTEM or Administrators, and only SYSTEM and
+Administrators may have access. In an elevated PowerShell:
+
+```powershell
+icacls "$env:ProgramData\Pulsix\agent.yaml" /inheritance:r /grant:r "*S-1-5-18:F" "*S-1-5-32-544:F"
+icacls "$env:ProgramData\Pulsix\agent.yaml" /setowner "*S-1-5-32-544"
+```
+
+The second line is needed for a file that a user created, because that user is then its
+owner.
+
+### Changes take effect by themselves
+
+The agent re-reads the file every minute; you do not restart it. If the file is
+broken or too open, the agent drops **all** its secrets and the host page shows the
+error. A syntax error names the place ("at or above line 7") and never quotes a value.
+
+### What Pulsix sees
+
+The agent reports to Pulsix the secret names and the state of the file, never the
+values; those stay on the host. The host's **Agent** card shows the state:
+
+| Shown | Meaning |
+|---|---|
+| `agent.yaml: 2 secrets` | The file was read; the names are listed |
+| No agent.yaml | There is no file |
+| An error | The file was refused; the text says why |
+| Unknown | The agent is older than this version, or has not sent a heartbeat since it connected |
+
+### Using a secret in a check
+
+A check refers to a secret by name through its `secret` parameter, and the agent hands
+the fields to the plugin; the value is not stored in the check. No check uses it yet:
+the upcoming database checks will be the first. When the name is not in the file, the
+check shows *Secret … is not defined in agent.yaml on this host.* and Pulsix records a
+collection error.
+
+:::note
+The secrets are plain text, protected by the file's permissions, as comparable
+monitoring agents do it. Anyone who is root or administrator on the host can read
+them.
+:::
 
 ## Certificates
 
