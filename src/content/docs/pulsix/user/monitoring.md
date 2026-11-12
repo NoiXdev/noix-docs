@@ -313,10 +313,16 @@ Rules you might add:
 - `smart.passed == 0` — a disk's own health assessment fails.
 - `smart.reallocated_sectors > 0` — a disk has started to remap bad sectors.
 - `raid.state == "degraded"` — an array has lost a member.
+- `raid.devices_failed > 0` — an array has a failed member, also while it rebuilds
+  (`raid.state` is then `recovering`, for example after a hot spare took over).
 - `temp.celsius > 85` — a sensor is running hot.
 
 A failing disk is a reading, so these rules fire like any other; they do not wait for
-a collection error. A sleeping disk is not woken, so it reports nothing that round.
+a collection error. A sleeping disk is not woken, so it reports nothing while it
+sleeps: its readings turn *stale* and *unknown*, which makes the host *unknown*, and
+after seven days asleep (the default) the disk is forgotten with its open alerts. On a
+host whose disks spin down, list only the always-on disks in the check's **devices**,
+or [ignore](/pulsix/user/items/#ignoring-an-item) the sleeping ones.
 On macOS, read the note about who can replace `smartctl` in the [plugin
 reference](/pulsix/reference/check-plugins/#the-hardware-checks) before you add a
 `smart` check. The reference also lists every reading and parameter.
