@@ -221,6 +221,68 @@ as `http.up == 0` turns into an alert. Nothing of this kind is set up for a new
 organization. The [plugin reference](/pulsix/reference/check-plugins/#checks-from-the-pulsix-server)
 lists every parameter and reading, and which addresses are never checked.
 
+## Watching Docker containers
+
+The `docker` check shows each container on a host with its state (`running`, `exited`,
+`restarting` and so on) and its health, plus how often it has restarted and, once it
+stopped, its exit code. It is not part of the starting set, because most hosts do not
+run Docker: add a check with **plugin** `docker` to the hosts, or to a [monitoring
+group](#monitoring-groups) of the hosts, that do. The form offers three fields:
+
+- **Containers**: *All containers* (the default) or *Only labeled containers*.
+- **Label**: a label key, or `key=value`. Empty means `pulsix.monitor=true`.
+- **Docker socket**: leave it empty unless the engine is somewhere unusual; see the
+  macOS note below.
+
+Which containers are watched is yours to choose, by labelling them. With *All
+containers*, everything is watched and a container opts out by setting the label's key
+to `false`. In a Compose file:
+
+```yaml
+services:
+  web:
+    image: example/web
+    # watched, nothing to add
+  scratch:
+    image: example/scratch
+    labels:
+      pulsix.monitor: "false"   # left out
+```
+
+With *Only labeled containers*, nothing is watched until a container opts in:
+
+```yaml
+services:
+  web:
+    image: example/web
+    labels:
+      pulsix.monitor: "true"    # watched
+  scratch:
+    image: example/scratch      # not watched
+```
+
+Pulsix only reports; [rules](/pulsix/user/rules-and-states/) decide what is a problem.
+Two to start with:
+
+- `docker.state == "exited"` — a container has stopped.
+- `docker.health == "unhealthy"` — a container's own health check is failing.
+
+A rule on a rise of `docker.restart_count` catches a container stuck in a restart loop.
+`docker.health` reads `none` for a container without a health check, so such a
+container never matches the second rule.
+
+**Docker Desktop on macOS:** the agent runs as a system service and may not find the
+engine's socket at the usual `/var/run/docker.sock`. If the check reports that it
+cannot reach the engine, put the socket's real path in **Docker socket** — see [the
+docker check](/pulsix/reference/check-plugins/#the-docker-check).
+
+If the engine itself cannot be reached, the two counts show *collection failed* and the
+containers' values turn *stale*. A container you remove on purpose also stays listed
+with its last values, marked stale; Pulsix cannot yet be told to forget it. The agent
+on the host must be up to date: an older one reports *unknown plugin*. The [plugin
+reference](/pulsix/reference/check-plugins/#the-docker-check) has every parameter and
+reading.
+
 ## What is not here yet
 
 Everything below is designed and planned, and none of it exists today. Rules and

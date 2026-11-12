@@ -9,6 +9,13 @@ sidebar:
 
 New and changed:
 
+- Docker container checks: a new `docker` check shows each container on a host with its
+  state, health, restart count and exit code, and how many are running. Watch every
+  container, or only those with a label (`pulsix.monitor` by default); a container
+  with the label set to `false` opts out. It is not set up for you — add it to the
+  hosts that run Docker — and the agent on the host must be updated. See [Watching
+  Docker containers](/pulsix/user/monitoring/#watching-docker-containers) and [the docker
+  check](/pulsix/reference/check-plugins/#the-docker-check).
 - Agents for Windows and macOS. The **Enrol agent** dialog now shows a command for
   Windows (PowerShell as administrator) next to the one for Linux and macOS; the
   agent runs as a service on each system and monitors it with the same checks. The
