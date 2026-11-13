@@ -75,6 +75,19 @@ Linux with systemd, macOS and Windows are supported, each on both 64-bit Intel/A
 and ARM. On Windows the options are written `-Name`, `-ServerName`, `-TokenFile` and
 `-Token`.
 
+Two more options remove the agent instead of installing it: `--uninstall` and
+`--keep-data` (Windows: `-Uninstall` and `-KeepData`); see [Removing the agent from a
+host](#removing-the-agent-from-a-host).
+
+### Upgrading the agent
+
+Run the install command again on the host. The agent is replaced by the version your
+Pulsix installation currently offers and restarted, and it keeps its identity, so it
+needs no new token. The host's *Version* on the *Agents* page shows the result. On
+Linux, run the command once on every host that was installed before this change: it
+also gives the agent access to the host's network interfaces, which the network
+facts and the network check need.
+
 ### Installing on macOS
 
 The command is the same as on Linux. Run it in Terminal on the Mac as a user who may
@@ -198,13 +211,44 @@ agent joins the same host and its history.
 
 ### Removing the agent from a host
 
-On Linux:
+Run the uninstall with the same kind of command you used to install. It needs no
+token and no manager address, and it asks for nothing. On Linux and macOS, as root:
+
+```sh
+curl -fsSL https://pulsix.example.com/install.sh | sudo sh -s -- --uninstall
+```
+
+On Windows, in PowerShell as administrator:
+
+```powershell
+[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072; & ([scriptblock]::Create((irm https://pulsix.example.com/install.ps1))) -Uninstall
+```
+
+It stops the agent and removes the service, the program and the folder with the
+agent's identity, certificate, configuration and (on Windows and macOS) log. Running
+it on a host without the agent succeeds quietly.
+
+To keep the identity folder, for example to install the agent again later and have it
+keep its identity, add `--keep-data` (Windows: `-KeepData`). The next install then
+reuses what is there.
+
+On Windows the uninstall refuses a folder that other users can write to or that
+contains a link, removes nothing, and tells you to check the folder and delete it by
+hand (or to run it again with `-KeepData`). A folder that appears while the uninstall
+runs is left alone.
+
+Removing the agent does not remove it from Pulsix: the host and the agent stay
+registered, and the agent shows as offline. Revoke or delete it on the *Agents* page
+(see above).
+
+If you cannot run the command, for example because Pulsix is not reachable, remove
+the agent by hand. On Linux:
 
 ```sh
 sudo systemctl disable --now pulsix-agent
 ```
 
-On macOS, stop the service and delete what the installer put there:
+On macOS:
 
 ```sh
 sudo launchctl bootout system/dev.noix.pulsix-agent

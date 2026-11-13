@@ -9,6 +9,16 @@ sidebar:
 
 New and changed:
 
+- Removing the agent takes one command: run the install command with `--uninstall` on
+  Linux and macOS, or `-Uninstall` in PowerShell on Windows, optionally with
+  `--keep-data` (`-KeepData`) to keep the agent's identity. The agent stays registered
+  in Pulsix until you revoke or delete it on the *Agents* page. See [Removing the
+  agent from a host](/pulsix/user/agents/#removing-the-agent-from-a-host).
+- Upgrading the agent: running the install command again now also restarts the agent
+  on Linux, and on Windows the install waits for the old agent to stop. On Linux, run
+  the command once on each existing host to get the network facts and the network check
+  working there.
+
 - Retention per organization: an organization admin can choose to keep measurements and
   state history for 30, 90 or 365 days (*Settings → Organization → General →
   Monitoring*, *Keep measurements for*); the default stays the installation's maximum.
