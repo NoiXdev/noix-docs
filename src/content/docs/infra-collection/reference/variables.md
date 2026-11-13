@@ -233,7 +233,7 @@ CoreDNS for internal names, forwarding everything else. See the [dns guide](/inf
 | `dns_bind_tailscale` | bool | `false` | Also bind the addresses of `tailscale ip -4` and `tailscale ip -6`. |
 | `dns_allow` | list of str | required | Client networks (CIDR) that get answers. Every other client is refused. 0.0.0.0/0 and ::/0 are refused. |
 | `dns_upstreams` | list of str | `["1.1.1.1", "8.8.8.8"]` | Resolvers that names without a local record are forwarded to. |
-| `dns_records` | list of dict | `[]` | Names answered locally, served from a managed hosts file. Keys are name (required, lower-case host name) and addresses (required, IPv4 and IPv6 addresses of the name). |
+| `dns_records` | list of dict | `[]` | Names answered locally, served from a managed hosts file. Keys are name (required, lower-case host name) and exactly one of addresses (IPv4 and IPv6 addresses of the name) and tailscale_peer (the host name of a tailnet node, as `tailscale status --json` shows it, matched case-insensitively; the name answers that node's Tailscale addresses, read on the DNS host). A peer that is not on the tailnet yet gives a warning and no record; a host name shared by two nodes fails the run. |
 | `dns_ttl` | int | `60` | TTL of the local records in seconds. |
 | `dns_cache` | int | `300` | Seconds forwarded answers are cached; 0 turns the cache off. |
 | `dns_log_queries` | bool | `false` | Log every query. |

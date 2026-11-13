@@ -24,7 +24,7 @@ The role never runs as an open resolver. It stops when `dns_allow` is empty, and
 | `dns_bind_tailscale` | `false` | Also bind the addresses printed by `tailscale ip -4` and `tailscale ip -6`. |
 | `dns_allow` | `[]` | Client networks (CIDR) that get answers. Required. |
 | `dns_upstreams` | `[1.1.1.1, 8.8.8.8]` | Resolvers that unknown names are forwarded to. |
-| `dns_records` | `[]` | Names answered locally: `name` (lower case) and `addresses` (IPv4 and IPv6). |
+| `dns_records` | `[]` | Names answered locally: `name` (lower case) and either `addresses` (IPv4 and IPv6) or `tailscale_peer` (a tailnet node's host name). |
 | `dns_ttl` | `60` | TTL of the local records in seconds. |
 | `dns_cache` | `300` | Seconds forwarded answers are cached. `0` disables the cache. |
 | `dns_log_queries` | `false` | Log every query. |
@@ -51,6 +51,21 @@ A resolver for private names on a private address and on loopback, for clients o
 ```
 
 `app.internal.example.com` answers with its IPv4 address, `dual.internal.example.com` with both. Any other name, such as `example.org`, is forwarded to the upstream resolvers.
+
+### Names that follow a tailnet node
+
+Instead of fixed `addresses`, a record can name a node of the tailnet with `tailscale_peer`. The name then answers that node's Tailscale IPv4 and IPv6 addresses, so the record follows the node when its addresses change:
+
+```yaml
+dns_records:
+  - { name: mail.internal.example.com, tailscale_peer: mail-1 }
+```
+
+- `tailscale_peer` is the node's host name as `tailscale status --json` shows it (`HostName`), compared without regard to case. The DNS host itself can be named too.
+- A record has exactly one of `addresses` and `tailscale_peer`; both or neither fails before anything changes.
+- The role reads the tailnet once per run, and only when a record uses `tailscale_peer`. It needs the `tailscale` CLI on the DNS host; without it the run fails and names the records.
+- A node that is not on the tailnet yet (or has no Tailscale address) gives a warning and no record, so the run stays green. Run it again once the node has joined.
+- A host name that two nodes share fails the run instead of picking one. Rename a node.
 
 ## Answers
 
@@ -91,5 +106,5 @@ A resolver for private names on a private address and on loopback, for clients o
 - **A bind address must exist when CoreDNS starts.** Tailscale IPv6 addresses come up after boot. Until the address exists CoreDNS cannot bind (it exits completely if one address is missing), so the container restarts (`restart: unless-stopped`) until it can. This is expected, not an error. With `base_nonlocal_bind: true` in the `base` role, CoreDNS can bind addresses that are not up yet, so the restart loop does not happen.
 - **`dns_bind_tailscale` needs Tailscale up.** The role runs `tailscale ip` and fails when that fails. Apply `tailscale` first and make sure the node is logged in.
 - **There is no wildcard bind, and `dns_allow` defaults to an empty list, which stops the role.** Both are deliberate, so the server cannot be used as an open resolver by accident.
-- **Every record needs a lower-case name and at least one address.** The role checks this before it changes anything.
+- **Every record needs a lower-case name and either at least one address or a `tailscale_peer`.** The role checks this before it changes anything.
 - **The role needs Docker.** Apply `docker` first.
