@@ -9,6 +9,14 @@ sidebar:
 
 New and changed:
 
+- Client hosts: a host is now a server (the default; every existing host) or a
+  client, a notebook or desktop that is off by design. A client whose agent is offline
+  shows as Off and is not judged: no host-wide alert, no change to its alerts. It is
+  judged normally when back, and an optional warning, "not seen since", opens after the
+  number of days set under Settings, Organization, General, Monitoring (14 by
+  default, 0 for none). Nothing changes until you mark a host as client. See [Servers
+  and clients](/pulsix/user/hosts/#servers-and-clients) and [When a client is
+  off](/pulsix/user/monitoring/#when-a-client-is-off).
 - Advisory counts: the `postgres` check reports `pg.databases_unreported` and the `docker`
   check `docker.containers_unreported`, the number of databases or containers left out of
   the report, so a rule can warn that something is not being watched. The agent on the
