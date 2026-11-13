@@ -84,6 +84,13 @@ metric, **the narrowest one wins**:
 one item  >  one host  >  monitoring group  >  the whole organization
 ```
 
+A rule on a metric applies to **every check of that type, whatever its key**: a
+`disk.used_pct` rule judges the disk check you copied under another key just as it
+judges the default one, and a second `http` check on a host is judged by the `http.up`
+rule. A rule bound to one item names the host, the check and the item; its **check**
+defaults to the check named after the plugin, and you pick another when the item
+belongs to a check under a different key.
+
 Between two groups, the one with the higher priority wins, and between equal
 priorities the older group does — the same order monitoring groups already use for
 check definitions.

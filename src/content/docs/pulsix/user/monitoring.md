@@ -211,8 +211,8 @@ resolves, optionally to an expected answer). They need no agent, so a host with
 watched by them alone.
 
 Add them like any other check, with **plugin** set to one of the five. The form suggests
-the plugin name as the key, because alert rules for these readings apply to the check
-with that key. In a URL or name, `{address}` stands for the host's address, so one
+the plugin name as the key; you can use any other key, and alert rules apply to the
+check all the same. In a URL or name, `{address}` stands for the host's address, so one
 check bound to a monitoring group covers every host in it:
 
 - `http` with **url** `https://{address}/health` and **body contains** `ok`
@@ -335,7 +335,7 @@ MariaDB) and `redis` (Redis and Valkey). They report whether the server answers,
 close it is to its connection or memory limit and how replication is doing. They are not
 set up for you: add a check with that **plugin** to the hosts, or to a [monitoring
 group](#monitoring-groups), that run the server. Name the check after its plugin
-(`postgres`, `mysql`, `redis`) — the rules below follow the check's key.
+(`postgres`, `mysql`, `redis`); the rules below apply whatever key you choose.
 
 The check needs to log in, and the login lives on the host, never in Pulsix: write a
 secret into the host's `agent.yaml`, create a monitoring user with read-only rights on the
@@ -369,7 +369,7 @@ Four checks read a web server's own status page: `nginx`, `apache`, `caddy` and
 `phpfpm` (PHP-FPM). They tell you whether the server answers and how busy it is, which
 the CPU graph and an outside `http` check do not. Add a check with that **plugin** to the
 hosts, or to a [monitoring group](#monitoring-groups), that run the server, and name it
-after its plugin — the rules below follow the check's key.
+after its plugin; the rules below apply whatever key you choose.
 
 The status page is off by default in every one of these servers. Switch it on for local
 requests first; the [plugin

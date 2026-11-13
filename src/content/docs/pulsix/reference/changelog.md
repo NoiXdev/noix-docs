@@ -9,6 +9,13 @@ sidebar:
 
 New and changed:
 
+- Alert rules for every check: a rule now applies to every check of its type, whatever
+  the check's key, so a second `http` check on a host or a disk check copied under another
+  key is judged like the default one. This includes the starter rules, so such checks can
+  raise alerts they never raised before. A rule on one item takes the check as well as
+  the item, and ignore and watch decisions for items accept any check key. See [Where a
+  rule applies](/pulsix/user/rules-and-states/#where-a-rule-applies) and
+  [Decisions](/pulsix/user/items/#decisions).
 - Web server checks: four new checks, `nginx`, `apache`, `caddy` and `phpfpm` (PHP-FPM),
   that read the status page of a web server on the host. They report whether the server
   answers, busy connections or workers, requests per second and, for PHP-FPM per pool, the
