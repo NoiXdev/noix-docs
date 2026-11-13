@@ -82,8 +82,12 @@ host](#removing-the-agent-from-a-host).
 ### Upgrading the agent
 
 Run the install command again on the host. The agent is replaced by the version your
-Pulsix installation currently offers and restarted, and it keeps its identity, so it
-needs no new token. The host's *Version* on the *Agents* page shows the result. On
+Pulsix installation currently offers and restarted, on every system; on Linux the
+service definition is refreshed as well. The agent keeps its identity. The installer asks for a token every time, and stops if you enter nothing. Give the
+original one, or a new one from *Agents → Enrol agent*: while the agent's identity is valid,
+the agent never uses the token, so it does not enrol again and the token is not spent.
+The same applies to installing again after an uninstall with `--keep-data`. The host's
+*Version* on the *Agents* page shows the result. On
 Linux, run the command once on every host that was installed before this change: it
 also gives the agent access to the host's network interfaces, which the network
 facts and the network check need.

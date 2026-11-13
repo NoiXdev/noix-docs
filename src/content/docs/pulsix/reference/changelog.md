@@ -14,8 +14,8 @@ New and changed:
   `--keep-data` (`-KeepData`) to keep the agent's identity. The agent stays registered
   in Pulsix until you revoke or delete it on the *Agents* page. See [Removing the
   agent from a host](/pulsix/user/agents/#removing-the-agent-from-a-host).
-- Upgrading the agent: running the install command again now also restarts the agent
-  on Linux, and on Windows the install waits for the old agent to stop. On Linux, run
+- Upgrading the agent: running the install command again now restarts the agent on
+  Linux and refreshes its service definition, and on Windows the install waits for the old agent to stop. On Linux, run
   the command once on each existing host to get the network facts and the network check
   working there.
 
