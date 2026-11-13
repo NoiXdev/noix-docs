@@ -24,7 +24,11 @@ pages of the organization you are in:
 
 - **General**: the organization's name and its slug. Owners and admins can rename
   the organization. The slug is part of every address and API token scope, so it
-  cannot be changed.
+  cannot be changed. Below them, the **Monitoring** section holds *Warn after N days
+  without contact*: when a client host has not been seen for that many days, Pulsix
+  opens a warning (default 14, 0 switches it off, up to 365). Everyone in the
+  organization can see the value; owners and admins can change it. See [When a client
+  is off](/pulsix/user/monitoring/#when-a-client-is-off).
 - **Members**: the members and open invitations, described below (owners and
   admins).
 - **Activity**: the activity feed (operators and above).

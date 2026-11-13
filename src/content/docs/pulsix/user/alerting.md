@@ -52,7 +52,7 @@ filters for:
 | Filter | Narrows to |
 |---|---|
 | **State** | Open or closed alerts |
-| **Severity** | The alert's current severity — *warn*, *crit*, or *unknown* (which only ever appears on a host-wide alert, see [below](#when-a-host-goes-silent)) |
+| **Severity** | The alert's current severity — *warn*, *crit*, or *unknown* (which only ever appears on a host-wide alert, see [below](#when-a-host-goes-silent)). A host-wide alert with severity *warn* is the [warning for a client that stays away](#when-a-client-stays-away) |
 | **Scope** | One specific check reading (the filter calls this *Tuple*) versus a whole host that has gone silent (*Host*) |
 | **Acknowledged** | Whether a human has acknowledged it |
 | **Muted** | Whether it is currently snoozed, silenced, or inside a maintenance window |
@@ -146,6 +146,16 @@ One gap this leaves on purpose: a single check reading *unknown* while the rest 
 host is fine raises no alert of its own — only the host-wide roll-up does. It still
 shows as *unknown* on the host's own page and in the fleet overview; it simply does
 not open an alert by itself.
+
+### When a client stays away
+
+A host marked as a [client](/pulsix/user/hosts/#servers-and-clients) does not open
+this alert when it is switched off, and its open alerts stay. If it has not been seen
+for longer than the limit in the organization's settings (14 days by default), one
+host-wide alert with severity *warn* opens, reading "not seen since" and the time of
+its last contact, and notifies like any warning. It closes as resolved when the
+client is back. See [When a client is
+off](/pulsix/user/monitoring/#when-a-client-is-off).
 
 ## The timeline
 

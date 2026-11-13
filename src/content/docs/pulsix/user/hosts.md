@@ -36,6 +36,23 @@ Filter the list by name, by zone, or with a tag selector such as `role = db`.
   [Running a template on one host](#running-a-template-on-one-host)). Both are
   offered only on managed hosts, and entries your role may not use are hidden.
 
+## Servers and clients
+
+Every host is a **server** or a **client**. A server is meant to be on all the time:
+when its agent goes quiet, that is a problem, and Pulsix says so. A client is a
+notebook or a desktop that is off by design, over the night, at the weekend or on
+holiday. A client whose agent is offline is shown as **Off** with when it was last
+seen and its last state, shown muted, and Pulsix does not judge it meanwhile: its
+readings and alerts stay as they were, no host-wide alert opens, and nothing
+notifies. When it is back it is judged normally. See [When a client is
+off](/pulsix/user/monitoring/#when-a-client-is-off).
+
+Hosts you add are servers, and so are all hosts that existed before clients did;
+nothing changes for them. Choose **Client** in the *Kind* field when you add or edit
+a host. A client shows a small *Client* tag beside its name. A client without an
+agent behaves like a server: nothing tells Pulsix it is switched off, so the form
+reminds you of that when you choose *Client* on a host that has no agent.
+
 ## Adding a host
 
 *Hosts → Add host* opens one dialog with everything a host needs to exist:
@@ -45,6 +62,7 @@ Filter the list by name, by zone, or with a tag selector such as `role = db`.
 | **Name** | What the host is called in Pulsix. |
 | **Address** | The IP address or host name Pulsix connects to. |
 | **Zone** | Which workers handle the host. You can create a zone from here. |
+| **Kind** | **Server** (the default) or **Client**. See [Servers and clients](#servers-and-clients). |
 | **Jump host** | How the host reaches its jump host: **Inherited**, **Direct, no jump host**, or a specific jump host. See below. |
 | **Tags** | `key=value` tags that you set yourself. Tags that come from facts are updated automatically and are not edited here. |
 | **Managed**, **Monitored** | Two switches, each with a one-line explanation. |
