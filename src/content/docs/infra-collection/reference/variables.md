@@ -308,6 +308,30 @@ listmonk and PostgreSQL in Docker Compose, with a dump before every change. See 
 | `listmonk_health_timeout` | int | `120` | Seconds to wait for listmonk to answer `/health` after a start, and for a database that is still starting. |
 | `listmonk_postpone_limit` | int | `3` | Runs in a row an update may be postponed because a campaign is sending before the run fails. |
 
+## anubis
+
+Anubis proof-of-work bot protection in front of Traefik routers, entrypoints or nginx. See the [anubis guide](/infra-collection/guide/anubis/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `anubis_image` | str | `"ghcr.io/techarohq/anubis:v1.28.2"` | Anubis image with its tag. |
+| `anubis_dir` | path | `"/opt/anubis"` | Directory of the compose project (`compose.yaml`, mode `0600` as it holds `anubis_env`; `policy.yaml`, `ed25519.key`, and `staged/` where new settings are tried first). |
+| `anubis_mode` | str | `"traefik"` | `traefik` writes the Traefik objects and joins `anubis_traefik_network`; `nginx` joins `anubis_nginx_network` and `anubis_networks` and writes no Traefik objects. One mode per host: Traefik routers and an nginx cannot share one host's Anubis. One of: `traefik`, `nginx`. |
+| `anubis_traefik_network` | str | `traefik_network`, else `"proxy"` | Traefik mode: Traefik's Docker network; it must exist. |
+| `anubis_traefik_dynamic_dir` | path | `traefik_dir` + `/dynamic`, else `"/opt/traefik/dynamic"` | Traefik mode: Traefik's file provider directory; it must exist. The role writes `anubis.yml` there. |
+| `anubis_traefik_entrypoints` | list of str | `[]` | Traefik mode, required: entrypoints whose routers use `anubis@file`; each gets the `/.within.website/` router `anubis-<entrypoint>` (each must be one of `traefik_entrypoints` when that is set). TLS entrypoints only, or set `COOKIE_SECURE` through `anubis_env`. The routers have no `tls` section: the entrypoint sets TLS at entrypoint level, as the traefik role does. |
+| `anubis_nginx_network` | str | `"noixdev-anubis"` | nginx mode: Anubis's own network, created by the role as an internal bridge network when it is missing (an existing one must be internal). The nginx container joins it to reach `http://noixdev-anubis:8923`. Only containers trusted like the nginx container may join it. |
+| `anubis_networks` | list of str | `[]` | nginx mode: further Docker networks the container joins; they must exist. |
+| `anubis_redirect_domains` | list of str | `[]` | Required. Host names `pass-challenge` may redirect to, each with at least one dot, `*.example.test` for subdomains, `host:port` for another port than 80 or 443: every host Anubis protects. Without it a solved challenge could redirect anywhere. |
+| `anubis_difficulty` | int | `4` | Leading zeros of the proof of work for every client weighed above 0 (one tier, unlike Anubis's graded defaults). |
+| `anubis_policy_allow` | list of dict | `[]` | Anubis bot rules placed before the default bot list (`ALLOW` rules for API, sync and webhook paths). A `path_regex` also matches Anubis's check path; a rule that matches it lets every request through. |
+| `anubis_impressum` | dict | `{}` | Anubis's imprint block (`footer`, `page.title`, `page.body`); empty for none. |
+| `anubis_private_key` | str | `""` | Signing key, 64 hex digits (an ed25519 seed). Empty: the role generates one on the host once and keeps it. Keep a given key in a vault; it is never logged. |
+| `anubis_env` | dict | `{}` | Extra container environment (such as `COOKIE_SECURE` or `SLOG_LEVEL`). It cannot set `BIND`, `METRICS_BIND`, `TARGET`, `PUBLIC_URL`, `REDIRECT_DOMAINS`, `DIFFICULTY`, `ED25519_PRIVATE_KEY_HEX(_FILE)` or `HS512_SECRET`; names without `=` or whitespace, values without line breaks. Written to `compose.yaml` (`0600`) and a `0600` env file for the check container, never to a command line or the log; keep a secret here in a vault. |
+| `anubis_cpus` | str | `"0.5"` | CPU limit of the container. |
+| `anubis_memory` | str | `"256M"` | Memory limit of the container. |
+| `anubis_health_timeout` | int | `60` | Seconds to wait for the container's health check after a start (also for the throwaway check of new settings). |
+
 ## cloudpanel
 
 CloudPanel CE v2, installed and kept updated. See the [cloudpanel guide](/infra-collection/guide/cloudpanel/).
