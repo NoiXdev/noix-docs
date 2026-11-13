@@ -65,10 +65,13 @@ database keeps writing data the old way, which the new version may not pick up.
    rm -rf "$d"
    ```
 
-   The agent keeps its identity and reconnects on its own; it needs no new token. Do
-   not run the install script again for an update: it asks for an enrollment token,
-   overwrites the agent's configuration, and does not restart a running service, so the
-   old binary would keep running.
+   The agent keeps its identity and reconnects on its own.
+
+Instead of these steps you can run the agent's install command again on the host: it
+downloads the current agent, replaces it and restarts it on every system, and on Linux
+it also refreshes the service definition, which the manual steps above do not. The
+installer asks for a token each time; see [Upgrading the
+agent](/pulsix/user/agents/#upgrading-the-agent) for what to enter.
 
 Update in that order: manager, then workers, then agents. A worker or agent at the
 manager's version or one minor version behind it is fine; anything else shows a badge
