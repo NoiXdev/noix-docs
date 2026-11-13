@@ -28,7 +28,15 @@ pages of the organization you are in:
   without contact*: when a client host has not been seen for that many days, Pulsix
   opens a warning (default 14, 0 switches it off, up to 365). Everyone in the
   organization can see the value; owners and admins can change it. See [When a client
-  is off](/pulsix/user/monitoring/#when-a-client-is-off).
+  is off](/pulsix/user/monitoring/#when-a-client-is-off). The section also holds
+  *Keep measurements for*: how long this organization keeps its measurements and state
+  history, 30, 90 or 365 days, or the installation's default. It can never be longer than
+  the maximum the operator set for the installation, so longer choices are not available
+  then. Lowering it deletes older measurements and state history within the hour (a very
+  large amount can take a few hours); raising it does not bring deleted data back.
+  Alerts, the activity log and the current values of checks are not affected. Everyone
+  in the organization can see the choice; owners and admins can change it. See
+  [Retention](/pulsix/admin/configuration/retention/).
 - **Members**: the members and open invitations, described below (owners and
   admins).
 - **Activity**: the activity feed (operators and above).

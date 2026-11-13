@@ -76,7 +76,9 @@ installed, and the readings start arriving.
 
 Every numeric reading has a **Graph** button. It opens a chart over the **last
 hour**, the **last 24 hours** or the **last 7 days**, and it keeps updating while
-open. Discrete readings such as a service's state have no graph — there is no line to
+open. The **last 30 days** and **last 90 days** are offered when the organization keeps
+measurements that long (see [How long readings are kept](#how-long-readings-are-kept));
+they show about 168 points, so one point stands for several hours. Discrete readings such as a service's state have no graph — there is no line to
 draw through `active` and `failed`.
 
 Graphs are per host and per reading. The [fleet
@@ -244,10 +246,14 @@ Set the number under *Settings → Organization → General → Monitoring*
 
 ## How long readings are kept
 
-Readings are kept for **90 days** for the whole installation. Graphs cover the last
-hour, day or week. Per-organization retention and longer, coarser history are
-planned, not built — the [retention
-page](/pulsix/admin/configuration/retention/) describes the plan.
+Readings and state history are kept for **90 days** unless the operator or the
+organization chose otherwise: the operator sets the longest time for the installation
+and an organization admin can choose a shorter one (30, 90 or 365 days) under
+*Settings → Organization → General → Monitoring* (see
+[Settings](/pulsix/user/team-and-roles/#settings)). Graphs cover the last hour, day, week,
+and, where the retention reaches that far, 30 and 90 days. Longer, coarser history is
+planned, not built; the [retention page](/pulsix/admin/configuration/retention/) has the
+details.
 
 ## Who can see and change this
 

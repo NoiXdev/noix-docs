@@ -9,6 +9,15 @@ sidebar:
 
 New and changed:
 
+- Retention per organization: an organization admin can choose to keep measurements and
+  state history for 30, 90 or 365 days (*Settings → Organization → General →
+  Monitoring*, *Keep measurements for*); the default stays the installation's maximum.
+  The operator sets that maximum with the new variable `PULSIX_SAMPLE_RETENTION`
+  (7 to 365 days, default 90, so nothing changes without it). **Lowering the variable
+  deletes the older data** right after the next start, at the latest within a day, and
+  every server instance must use the same value. Graphs gain the ranges 30 days and
+  90 days where the retention covers them. The 5-minute and hourly aggregates and
+  365-day graphs are still planned. See [Retention](/pulsix/admin/configuration/retention/).
 - Client hosts: a host is now a server (the default; every existing host) or a
   client, a notebook or desktop that is off by design. A client whose agent is offline
   shows as Off and is not judged: no host-wide alert opens and its open alerts stay (an
