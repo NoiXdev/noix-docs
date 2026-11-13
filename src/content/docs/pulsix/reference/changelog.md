@@ -13,7 +13,7 @@ New and changed:
   state history for 30, 90 or 365 days (*Settings → Organization → General →
   Monitoring*, *Keep measurements for*); the default stays the installation's maximum.
   The operator sets that maximum with the new variable `PULSIX_SAMPLE_RETENTION`
-  (7 to 365 days, default 90, so nothing changes without it). **Lowering the variable
+  (7 to 365 days, default 90, so nothing changes without it, unless you changed the 90-day retention by hand in the database: set the variable to that value before upgrading, or the first start resets it to 90 and the older data is dropped). **Lowering the variable
   deletes the older data** right after the next start, at the latest within a day, and
   every server instance must use the same value. Graphs gain the ranges 30 days and
   90 days where the retention covers them. The 5-minute and hourly aggregates and
