@@ -23,6 +23,7 @@ Every role is configured only through variables. Each variable is declared in th
 | [`harbor`](/infra-collection/guide/harbor/) | Harbor registry behind Traefik, with safe upgrades and backup scripts |
 | [`cloudpanel`](/infra-collection/guide/cloudpanel/) | CloudPanel CE v2, installed and updated nightly, with error pages and a maintenance switch |
 | [`listmonk`](/infra-collection/guide/listmonk/) | listmonk and PostgreSQL in Docker Compose, updated with a dump first and a rollback |
+| [`mailcow`](/infra-collection/guide/mailcow/) | mailcow dockerized, kept on the latest stable release with a backup before every update, a daily backup, an admin UI limited to allowed networks and an integrated Roundcube kept current |
 | [`anubis`](/infra-collection/guide/anubis/) | Anubis proof-of-work bot protection in front of Traefik routers or entrypoints, or mailcow's nginx, with a persistent signing key and a fail-closed design |
 | [`pulsix_manager`](/infra-collection/guide/pulsix-manager/) | Pulsix manager, its database and any number of local workers |
 | [`pulsix_worker`](/infra-collection/guide/pulsix-worker/) | Any number of remote Pulsix workers, enrolled with one-time tokens |

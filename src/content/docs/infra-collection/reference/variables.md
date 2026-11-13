@@ -308,6 +308,38 @@ listmonk and PostgreSQL in Docker Compose, with a dump before every change. See 
 | `listmonk_health_timeout` | int | `120` | Seconds to wait for listmonk to answer `/health` after a start, and for a database that is still starting. |
 | `listmonk_postpone_limit` | int | `3` | Runs in a row an update may be postponed because a campaign is sending before the run fails. |
 
+## mailcow
+
+mailcow: dockerized installed or taken over, on the latest stable release, with a backup before every update. See the [mailcow guide](/infra-collection/guide/mailcow/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `mailcow_dir` | path | `"/opt/mailcow-dockerized"` | The mailcow clone. With `mailcow.conf` it is taken over in place; without, mailcow is cloned and installed there. |
+| `mailcow_project` | str | `"mailcowdockerized"` | Compose project of the installation (`COMPOSE_PROJECT_NAME` in `mailcow.conf`); an existing installation with another one is refused. |
+| `mailcow_git_repo` | str | `"https://github.com/mailcow/mailcow-dockerized.git"` | Repository a fresh install clones (branch `master`). |
+| `mailcow_hostname` | str | `""` | Mail server host name (an FQDN with a subdomain). Required for a fresh install, unused otherwise. |
+| `mailcow_timezone` | str | `""` | Time zone of mailcow (such as `Europe/Berlin`). Required for a fresh install, unused otherwise. |
+| `mailcow_install_settings` | dict | `{}` | Fresh install only: `mailcow.conf` settings written after `generate_config.sh` and before the first start (such as `SKIP_CLAMD: "y"`). An existing `mailcow.conf` is never changed. |
+| `mailcow_update` | bool | `true` | Check for a release with `update.sh --check` every run and update with a backup first. `false` skips both. The marker `/var/lib/noix-mailcow/update-failed` is written before `update.sh --force` and removed once the health check after the update passed, so a failed update and a run that stopped during it both leave it; while it exists the role fails without changes and its backup is never pruned. A failing `update.sh --check` updates nothing and fails the run after the health and backup checks. |
+| `mailcow_health_timeout` | int | `300` | Seconds the health check waits for the containers, HTTPS, SMTP and IMAP. |
+| `mailcow_roundcube_update` | bool | `true` | Keep an integrated Roundcube (`data/web/rc`) on the newest release of its series, after mailcow's update and with the same backup. The download must match the SHA-256 digest GitHub publishes; a newer series is only reported, and a release that needs a newer PHP than `php-fpm-mailcow` runs is skipped with a warning. Does nothing without `data/web/rc/index.php` or `data/web/rc/public_html/index.php`. |
+| `mailcow_roundcube_api_url` | str | `"https://api.github.com/repos/roundcube/roundcubemail"` | Base URL of Roundcube's release list (GitHub's API format). For tests and mirrors only. It and the download URLs it lists must be https unless `mailcow_roundcube_allow_insecure_mirror` is true. |
+| `mailcow_roundcube_allow_insecure_mirror` | bool | `false` | Test-only: accept plain http for the release list and the downloads. The download then has no integrity at all, since the list, the digest and the file come over the same unprotected channel. |
+| `mailcow_backup_dir` | path | required | Where the daily and pre-update backups go; may be a symbolic link to the backup disk. Neither inside `mailcow_dir` nor containing it (compared with symbolic links resolved); with `mailcow_backup_require_mount` on another file system than `/`, `mailcow_dir` and Docker's root directory. |
+| `mailcow_backup_require_mount` | bool | `true` | Refuse a `mailcow_backup_dir` on the file system of `/`, `mailcow_dir` or Docker's root directory. |
+| `mailcow_backup_keep_days` | int | `3` | Backup folders older than this many days are removed; never the last successful backup, the newest complete one or the one named by a failed update's marker. |
+| `mailcow_backup_time` | str | `"06:25"` | Time of the daily backup (HH:MM, host time). |
+| `mailcow_backup_max_age_hours` | int | `26` | A run without an update fails when the last successful backup is older. |
+| `mailcow_backup_skip_hours` | int | `12` | The daily backup is skipped when a backup succeeded less than this many hours ago. At least 1. |
+| `mailcow_admin_allow` | list of str | `[]` | Networks (CIDRs or addresses, IPv4 and IPv6) that may reach `/admin` and `/rspamd/`; everyone else gets 403. `[]` switches the restriction off. Decided on the address that connected to nginx, so Docker must show nginx the real client address (IPv6 needs `ENABLE_IPV6=true` with Docker's ip6tables). Not for a mailcow behind a reverse proxy. List only your admins' networks: `0.0.0.0/0`, `::/0` and entries that overlap mailcow's own network (`IPV4_NETWORK` and `IPV6_NETWORK` of `mailcow.conf`, default `172.22.1.0/24` and `fd4d:6169:6c63:6f77::/64`) are refused, because proxied clients appear with an address of that network, and so are entries that do not parse as a network (leading zeros such as `000.0.0.0/0`, which nginx would read as every address). The match on the paths ignores case. |
+| `mailcow_error_pages_enabled` | bool | `true` | Branded error pages for the errors nginx generates, exported once from the image to static files in `data/conf/nginx/noix-error-pages`. With false the `error_page` lines are removed; the exported files stay. |
+| `mailcow_error_pages_image` | str | `"noixdev/error-pages:1.0.0"` | Error pages image; a new one exports the pages again. |
+| `mailcow_error_pages_theme` | str | `"classic"` | Theme of the pages: `classic`, `glass`, `terminal`, `status` or `clean` (not `random`). |
+| `mailcow_error_pages_env` | dict | `{}` | Environment of the export, as for the error pages container of the traefik role (LANGUAGES, DEFAULT_LANGUAGE, COPYRIGHT_NAME, LINKS and the rest). THEME is `mailcow_error_pages_theme` and SHOW_DETAILS is always false; MAINTENANCE, MAINTENANCE_UNTIL, LISTEN and CONFIG_FILE are ignored. |
+| `mailcow_error_pages_codes` | list of int | `[502, 504, 413, 414, 403]` | Status codes (400 to 599) nginx answers with a page. Keep to codes nginx generates itself; answers of mailcow's own PHP, SOGo and rspamd pass unchanged. |
+| `mailcow_anubis_url` | str | `""` | Anubis (the `anubis` role in nginx mode) in front of mailcow's web UI: its address, `http://` with a host name and an optional port and no path, such as `http://noixdev-anubis:8923`. Empty switches it off and removes the role's Anubis lines and compose override. Run the `anubis` role first. Fails closed: while Anubis is down every checked request answers 500, also the paths its policy allows. Refused behind a reverse proxy (`NGINX_USE_PROXY_PROTOCOL`, `TRUSTED_PROXIES`) and with a `docker-compose.override.yml` that is not the role's. See [Anubis in the mailcow guide](/infra-collection/guide/mailcow/#anubis). |
+| `mailcow_anubis_network` | str | `"noixdev-anubis"` | The Docker network `nginx-mailcow` joins to reach Anubis: the `anubis` role's `anubis_nginx_network`. Only trusted containers may join it. |
+
 ## anubis
 
 Anubis proof-of-work bot protection in front of Traefik routers, entrypoints or nginx. See the [anubis guide](/infra-collection/guide/anubis/).
