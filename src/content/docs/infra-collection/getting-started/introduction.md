@@ -22,6 +22,7 @@ Every role is configured only through variables. Each variable is declared in th
 | [`dns`](/infra-collection/guide/dns/) | CoreDNS for internal names on private addresses, forwarding the rest |
 | [`harbor`](/infra-collection/guide/harbor/) | Harbor registry behind Traefik, with safe upgrades and backup scripts |
 | [`cloudpanel`](/infra-collection/guide/cloudpanel/) | CloudPanel CE v2, installed and updated nightly, with error pages and a maintenance switch |
+| [`listmonk`](/infra-collection/guide/listmonk/) | listmonk and PostgreSQL in Docker Compose, updated with a dump first and a rollback |
 | [`pulsix_manager`](/infra-collection/guide/pulsix-manager/) | Pulsix manager, its database and any number of local workers |
 | [`pulsix_worker`](/infra-collection/guide/pulsix-worker/) | Any number of remote Pulsix workers, enrolled with one-time tokens |
 | [`fail2ban`](/infra-collection/guide/fail2ban/) | fail2ban on the systemd journal with nftables bans: sshd and repeat offenders |

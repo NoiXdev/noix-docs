@@ -286,6 +286,28 @@ Dashy start page from configuration, behind Traefik. See the [dashy guide](/infr
 | `dashy_cpus` | str | `"0.5"` | CPU limit of the container. |
 | `dashy_memory` | str | `"256M"` | Memory limit of the container. |
 
+## listmonk
+
+listmonk and PostgreSQL in Docker Compose, with a dump before every change. See the [listmonk guide](/infra-collection/guide/listmonk/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `listmonk_version` | str | `"v6.2.0"` | listmonk image tag (vX.Y.Z). Newer than the running version is an update; older is refused before anything changes. |
+| `listmonk_dir` | path | `"/opt/listmonk/listmonk-app"` | Directory of the compose project (docker-compose.yaml, data, backups). Its basename is the compose project name. |
+| `listmonk_name` | str | `"listmonk_app"` | Prefix of the container names `<name>_db` and `<name>_app`. |
+| `listmonk_bind` | str | `"127.0.0.1"` | Address listmonk's HTTP port is published on. |
+| `listmonk_port` | int | `9000` | Host port listmonk's HTTP port is published on. |
+| `listmonk_postgres_image` | str | `"postgres:17"` | PostgreSQL image with its tag; the role does no major upgrades. |
+| `listmonk_db_user` | str | `"listmonk"` | PostgreSQL user of listmonk. It must be allowed to drop and create its database (a superuser or CREATEDB, as the official postgres image makes it), or a rollback cannot recreate the database. |
+| `listmonk_db_name` | str | `"listmonk"` | PostgreSQL database of listmonk. |
+| `listmonk_db_password` | str | required | Password of the PostgreSQL user. An existing installation whose database uses `listmonk_db_password_old` gets this one set. Keep it in a vault. |
+| `listmonk_db_password_old` | str | `"listmonk"` | The password an existing installation's database uses when it is not `listmonk_db_password` yet (the old role used `listmonk`). |
+| `listmonk_admin_user` | str | `""` | Name of the first admin; required for a fresh install, unused otherwise. |
+| `listmonk_admin_password` | str | `""` | Password of the first admin; required for a fresh install, unused otherwise. Keep it in a vault. |
+| `listmonk_dumps_keep` | int | `3` | Number of database dumps kept in `backups/` of `listmonk_dir`. |
+| `listmonk_health_timeout` | int | `120` | Seconds to wait for listmonk to answer `/health` after a start, and for a database that is still starting. |
+| `listmonk_postpone_limit` | int | `3` | Runs in a row an update may be postponed because a campaign is sending before the run fails. |
+
 ## cloudpanel
 
 CloudPanel CE v2, installed and kept updated. See the [cloudpanel guide](/infra-collection/guide/cloudpanel/).
