@@ -156,6 +156,15 @@ with a new token.
   The same version as the manager, or the previous minor version, is fine and shows
   nothing. The agent keeps working either way; your administrator updates it as
   described in [Upgrades](/pulsix/admin/operations/#upgrades).
+  Next to it a **Config current** or **Config outdated** badge shows whether the agent
+  runs the monitoring configuration Pulsix expects for its host; hover it to see both
+  versions. An agent picks up a changed configuration within moments, so *outdated*
+  right after you edit a check is normal and clears on its own; one that stays outdated
+  is not applying its configuration, so check that it is online and look at its log. An
+  agent that has applied no configuration yet shows "none" as its version. No badge
+  means Pulsix has not compared the two yet, for example right after the agent was
+  enrolled or renewed its certificate, or the server was updated. The host's **Agent**
+  card shows the same badge, and the two versions as text when they differ.
 - **Certificate** — every agent holds a certificate valid for 90 days that it
   renews on its own well before expiry. You normally never look at this column;
   it turns orange when a certificate is close to expiring and something is

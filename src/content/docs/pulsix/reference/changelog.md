@@ -9,6 +9,24 @@ sidebar:
 
 New and changed:
 
+- Advisory counts: the `postgres` check reports `pg.databases_unreported` and the `docker`
+  check `docker.containers_unreported`, the number of databases or containers left out of
+  the report, so a rule can warn that something is not being watched. The agent on the
+  host must be updated.
+- Hardware readings that disappear: `temperature` and `smart` now show "<reading> is no
+  longer reported" for a limit or SMART value a sensor or disk stops stating, instead of
+  keeping its last value, and `smart.devices` says "no device with SMART data" only when
+  a disk answered without SMART data. See [The hardware
+  checks](/pulsix/reference/check-plugins/#the-hardware-checks).
+- Items taken off a check's list (a mount, interface, service, sensor or disk) are no
+  longer judged: they stop counting towards the host's state and their open alerts close
+  as stale. This can close alerts right after the upgrade.
+- Expiry after an outage: items are not forgotten automatically for about 24.5 hours
+  after the Pulsix server is upgraded, or after an agent has been silent for more than
+  30 minutes, so a long-interval check can report again first. See [When a host goes
+  quiet](/pulsix/user/monitoring/#when-a-host-goes-quiet).
+- Agents: the Agents page and each host's agent card show whether the agent runs the
+  current monitoring configuration. See [The agents list](/pulsix/user/agents/#the-agents-list).
 - Alert rules for every check: a rule now applies to every check of its type, whatever
   the check's key, so a second `http` check on a host or a disk check copied under another
   key is judged like the default one. This includes the starter rules, so such checks can

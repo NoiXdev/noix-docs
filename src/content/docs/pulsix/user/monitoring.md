@@ -183,6 +183,16 @@ never returns keeps its history and stops gaining new points. An item that is go
 while its host keeps reporting is [forgotten](/pulsix/user/items/#forgetting-an-item)
 after seven days by default; a host whose agent is offline keeps its values.
 
+An agent that has just come back does not count as proof that the host is reporting
+again: after an upgrade of the Pulsix server, and after the agent has been silent for
+more than 30 minutes, items are not forgotten automatically for about 24.5 hours, so a check with a long interval has time to report again first. An
+item that is really gone is forgotten that much later.
+
+When you take an item off a check's list (a mount, an interface, a service, a database, a
+sensor or a disk), Pulsix stops judging it: it no longer counts towards the host's state,
+and an alert open on it closes as *stale*. Its last values stay on the host page until
+the item is [forgotten](/pulsix/user/items/#forgetting-an-item).
+
 ## How long readings are kept
 
 Readings are kept for **90 days** for the whole installation. Graphs cover the last
