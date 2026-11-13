@@ -16,14 +16,16 @@ New and changed:
 - Hardware readings that disappear: `temperature` and `smart` now show "<reading> is no
   longer reported" for a limit or SMART value a sensor or disk stops stating, instead of
   keeping its last value, and `smart.devices` says "no device with SMART data" only when
-  a disk answered without SMART data. See [The hardware
+  a disk answered without SMART data; the agent on the host must be updated for both. See [The hardware
   checks](/pulsix/reference/check-plugins/#the-hardware-checks).
-- Items taken off a check's list (a mount, interface, service, sensor or disk) are no
+- Items taken off a check's list (a mount, interface, service, database, sensor, disk or array) are no
   longer judged: they stop counting towards the host's state and their open alerts close
   as stale. This can close alerts right after the upgrade.
-- Expiry after an outage: items are not forgotten automatically for about 24.5 hours
-  after the Pulsix server is upgraded, or after an agent has been silent for more than
-  30 minutes, so a long-interval check can report again first. See [When a host goes
+- Expiry after an outage: an item whose whole check stopped reporting on a host with an agent is not forgotten
+  automatically for about 24.5 hours after the Pulsix server is upgraded, or after an
+  agent has been silent for more than 24 hours, so a long-interval check can report
+  again first. Hosts without an agent and items with a still-reporting sibling are
+  unaffected. See [When a host goes
   quiet](/pulsix/user/monitoring/#when-a-host-goes-quiet).
 - Agents: the Agents page and each host's agent card show whether the agent runs the
   current monitoring configuration. See [The agents list](/pulsix/user/agents/#the-agents-list).

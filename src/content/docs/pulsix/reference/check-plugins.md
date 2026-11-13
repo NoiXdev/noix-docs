@@ -26,7 +26,7 @@ produces the number or word underneath.
 | `service` | each service | `service.state`, one of `active`, `inactive`, `failed`, `activating`, or `unknown` — which covers both a name the host does not know and one in any other state, a unit shutting down included | **units** — the names to watch, one per line: systemd units on Linux, service names on Windows, launchd labels on macOS. Required |
 | `network` | each interface | `net.rx_bytes_per_s`, `net.tx_bytes_per_s` (received and sent bytes per second), `net.rx_errors_per_s`, `net.tx_errors_per_s`, `net.rx_drops_per_s`, `net.tx_drops_per_s` | **interfaces** — a list of interface names, one per line. Empty means every interface that is up, without the loopback interface and the virtual interfaces containers, bridges and tunnels create (names starting with `veth`, `docker`, `br-`, `virbr`, `cni`, `flannel`, `cali`, `vxlan`, `kube-`, `tun`, `tap`, `vnet`, `podman`, `lxcbr` or `lxdbr`). A listed interface is reported even if it is one of those; one the host does not have shows *collection failed* |
 | `uptime` | the host | `uptime.seconds`, the time since the host started | none |
-| `docker` | each container, and the host for the two counts | `docker.state`, `docker.health`, `docker.restart_count`, `docker.exit_code`, and for the host `docker.containers_running`, `docker.containers_total` and `docker.containers_unreported` — see [The docker check](#the-docker-check) | **selection**, **label** and **socket**, all optional |
+| `docker` | each container, and the host for the three counts | `docker.state`, `docker.health`, `docker.restart_count`, `docker.exit_code`, and for the host `docker.containers_running`, `docker.containers_total` and `docker.containers_unreported` — see [The docker check](#the-docker-check) | **selection**, **label** and **socket**, all optional |
 | `temperature` | each sensor, and the host for the count | `temp.celsius`, and where the sensor reports them `temp.high_celsius` and `temp.critical_celsius`; for the host `temp.sensors` — see [The hardware checks](#the-hardware-checks) | **sensors** — sensor names, one per line; empty means every sensor |
 | `smart` | each disk, and the host for the count | `smart.passed`, `smart.temperature_celsius`, `smart.power_on_hours`, `smart.reallocated_sectors`, `smart.pending_sectors`, `smart.offline_uncorrectable`, `smart.nvme_percentage_used`, `smart.nvme_available_spare_pct`, `smart.nvme_media_errors`, and for the host `smart.devices` | **devices** — device paths such as `/dev/sda`, one per line; empty means every disk smartctl finds. Needs smartmontools |
 | `raid` | each array, and the host for the count | `raid.state`, `raid.devices_total`, `raid.devices_active`, `raid.devices_failed`, `raid.sync_pct`, and for the host `raid.arrays` | **arrays** — array names such as `md0`, one per line; empty means every array. Linux software RAID only |
@@ -166,7 +166,7 @@ What to expect:
   [forgotten](/pulsix/user/items/#forgetting-an-item): automatically after seven days by
   default, or by hand from the host page.
 - If the engine cannot be reached — no socket, permission denied, the engine stopped,
-  no answer in time — the two count readings show *collection failed* with the cause.
+  no answer in time — the three count readings show *collection failed* with the cause.
   The containers' readings stop arriving and turn *stale*, and rules on them go
   *unknown* after three intervals, like any silent item.
 - A container that cannot be looked at for another reason shows *collection failed* on
@@ -219,7 +219,7 @@ If a sensor stops stating a limit while it still reports its temperature, the li
 shows *collection failed* with "temp.high_celsius is no longer reported" (or
 "temp.critical_celsius is no longer reported") instead of its last value. After 24 hours
 without the limit the agent stops reporting this error, and the old value ages out like
-any value that is no longer sent; **Forget** on the host page removes it.
+any value that is no longer sent; **Forget** on the host page removes it. This needs an up-to-date agent.
 `temp.sensors`, on the host, is the number of sensors reported. A **sensors** list that
 names something the host does not have is not an error as long as at least one entry
 matches; if nothing matches, or the host has no sensor at all, `temp.sensors` shows
@@ -263,11 +263,11 @@ needs no restart.
   `smart.offline_uncorrectable`) come from ATA disks; the `smart.nvme_*` readings
   (wear in percent used, remaining spare capacity in percent, media errors) from NVMe
   drives. A reading a disk does not offer is simply absent. If a disk stops stating a value it
-  reported before (its temperature, say) while it still reports others, that reading
+  reported before (its temperature, say), or states it in a form the agent cannot read as a number or flag, while it still reports others, that reading
   shows *collection failed* with "<reading> is no longer reported", for example
   "smart.temperature_celsius is no longer reported", instead of its last value. After 24
   hours the agent stops reporting this error and the old value ages out; **Forget** on
-  the host page removes it. A disk that is asleep or could not be read in a round is not
+  the host page removes it. This and the `smart.devices` text need an up-to-date agent. A disk that is asleep or could not be read in a round is not
   affected.
 - A **devices** list replaces the search for disks: exactly the listed disks are read.
   A disk behind a RAID controller cannot be listed — leave **devices** empty to read

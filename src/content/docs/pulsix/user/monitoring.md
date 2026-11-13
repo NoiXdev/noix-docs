@@ -184,12 +184,17 @@ while its host keeps reporting is [forgotten](/pulsix/user/items/#forgetting-an-
 after seven days by default; a host whose agent is offline keeps its values.
 
 An agent that has just come back does not count as proof that the host is reporting
-again: after an upgrade of the Pulsix server, and after the agent has been silent for
-more than 30 minutes, items are not forgotten automatically for about 24.5 hours, so a check with a long interval has time to report again first. An
-item that is really gone is forgotten that much later.
+again: after an upgrade of the Pulsix server, and after an agent has been silent for more
+than 24 hours, the agent is not counted for about 24.5 hours. During that time an item
+is not forgotten automatically when its whole check has stopped reporting on a host with
+an agent, so a check with a long interval has time to report again first. Items of hosts
+without an agent, and items whose check still reports other items (another disk, say),
+are forgotten as usual, and so is everything once the time has passed. A certificate
+renewal and shorter silences do not start the pause. An item that is really gone is
+forgotten that much later.
 
 When you take an item off a check's list (a mount, an interface, a service, a database, a
-sensor or a disk), Pulsix stops judging it: it no longer counts towards the host's state,
+sensor, a disk or an array), Pulsix stops judging it: it no longer counts towards the host's state,
 and an alert open on it closes as *stale*. Its last values stay on the host page until
 the item is [forgotten](/pulsix/user/items/#forgetting-an-item).
 
@@ -295,7 +300,7 @@ engine's socket at the usual `/var/run/docker.sock`. If the check reports that i
 cannot reach the engine, put the socket's real path in **Docker socket** — see [the
 docker check](/pulsix/reference/check-plugins/#the-docker-check).
 
-If the engine itself cannot be reached, the two counts show *collection failed* and the
+If the engine itself cannot be reached, the three counts show *collection failed* and the
 containers' values turn *stale*. A container you remove on purpose stays listed with
 its last values, marked stale, until it is [forgotten](/pulsix/user/items/#forgetting-an-item):
 automatically after seven days by default, or at once with **Forget** on the host page.
