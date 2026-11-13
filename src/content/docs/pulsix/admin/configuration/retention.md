@@ -21,6 +21,7 @@ the server from starting.
 - **Lowering it deletes the older data**: measurements and state history older than the
   new maximum are removed right after the next start, at the latest within a day.
   Raising it does not bring deleted data back.
+- **Before upgrading**, if you changed the 90-day retention by hand in the database, set the variable to that value: the first start replaces the policy with the variable's value (90 by default) and the database then drops the older data.
 - Every Pulsix server instance must use the same value. With different values each start
   would reset the retention to that instance's value.
 
@@ -49,7 +50,6 @@ Job logs, alerts and their history, and audit events are not removed automatical
 
 | Data | Default | Range |
 |---|---|---|
-| Raw metric samples | 30 days | 7–90 days |
 | 5-minute aggregates | 90 days | 30–365 days |
 | Hourly aggregates | 365 days | 90 days–3 years |
 | Job logs | 90 days | 30–365 days |

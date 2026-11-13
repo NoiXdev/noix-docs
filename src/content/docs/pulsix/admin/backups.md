@@ -173,10 +173,14 @@ restore command.
 
 A restore also applies the measurement retention of the installation: it reads
 `PULSIX_SAMPLE_RETENTION` from its own environment (the Compose file passes it to the
-`cli` service as to the server), so give it the same value as the server. If applying it
-fails, the data is restored anyway and the command says so; the server applies the
-retention again when it starts. Restored measurements older than the retention are
-removed right after the next start.
+`cli` service as to the server), so give it the same value as the server. The command prints
+the retention it applied, and says so when the variable is not set and it fell back to the
+90-day default. If applying it fails, the data is restored anyway and the command says so;
+the server applies the retention again when it starts. Restored measurements older than
+the retention are removed by the database's retention job at its next run (at the latest
+within a day), not only at the next start, so check the printed value before you start the
+server. Shorter choices of single organizations are applied about an hour after the
+server starts.
 
 - **An installation that is already in use** (it has users or organizations) is only
   overwritten with `--replace`. The command asks you to type `restore` to confirm.
