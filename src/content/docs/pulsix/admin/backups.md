@@ -171,6 +171,13 @@ docker compose up -d
 `restore --list` shows the backups in the folder. Name the backup you want in the
 restore command.
 
+A restore also applies the measurement retention of the installation: it reads
+`PULSIX_SAMPLE_RETENTION` from its own environment (the Compose file passes it to the
+`cli` service as to the server), so give it the same value as the server. If applying it
+fails, the data is restored anyway and the command says so; the server applies the
+retention again when it starts. Restored measurements older than the retention are
+removed right after the next start.
+
 - **An installation that is already in use** (it has users or organizations) is only
   overwritten with `--replace`. The command asks you to type `restore` to confirm.
   In a script, add `--yes`:

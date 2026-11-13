@@ -13,7 +13,7 @@ sidebar:
 | up to 1 000 | 4 cores | 8 GB | 100 GB |
 | up to 5 000 | 8 cores | 16 GB | 500 GB |
 
-Disk usage is driven mostly by metric history. Metric readings are kept for 90 days;
+Disk usage is driven mostly by metric history. Metric readings are kept for 90 days by default (`PULSIX_SAMPLE_RETENTION` sets the maximum);
 see [Retention](/pulsix/admin/configuration/retention/).
 
 Software: a container runtime with Compose support (Docker Engine 24 or newer, or a
