@@ -241,6 +241,10 @@ contains a link, removes nothing, and tells you to check the folder and delete i
 hand (or to run it again with `-KeepData`). A folder that appears while the uninstall
 runs is left alone.
 
+If it refuses the program folder (`C:\Program Files\Pulsix`) of an agent installed by an
+older version, run the install command once more: it sets the folder's permissions,
+and the uninstall then goes through.
+
 Removing the agent does not remove it from Pulsix: the host and the agent stay
 registered, and the agent shows as offline. Revoke or delete it on the *Agents* page
 (see above).
