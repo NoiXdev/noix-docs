@@ -134,7 +134,8 @@ values; those stay on the host. The host's **Agent** card shows the state:
 
 A check refers to a secret by name through its `secret` parameter, and the agent hands
 the fields to the plugin; the value is not stored in the check. The [database
-checks](#secrets-for-the-database-checks) use it. When the name is not in the file, the
+checks](#secrets-for-the-database-checks) and the [web server
+checks](#secrets-for-the-web-server-checks) use it. When the name is not in the file, the
 check shows *Secret … is not defined in agent.yaml on this host.* and Pulsix records a
 collection error.
 
@@ -252,6 +253,37 @@ server's status is enough:
 ```
 ACL SETUSER monitor on >… +info +auth
 ```
+
+### Secrets for the web server checks
+
+The `nginx`, `apache`, `caddy` and `phpfpm` checks need no secret when the status page
+is open to the host itself, which is how the [plugin
+reference](/pulsix/reference/check-plugins/#switching-on-the-status-page) sets it up. When
+the page asks for a login (HTTP basic authentication), a secret holds it, and the check's
+optional **secret** parameter names the secret:
+
+```yaml
+secrets:
+  status-login:
+    basic_auth_user: pulsix
+    basic_auth_password: "correct horse battery staple"
+```
+
+| Field | Default | Meaning |
+|---|---|---|
+| `basic_auth_user` | required | The user name |
+| `basic_auth_password` | empty | The password |
+
+The agent sends the login with every request of the check, including every pool of a
+`phpfpm` check. Without a secret it sends no login. Unknown fields are refused, as for
+the database checks.
+
+A secret written for a database check is refused by these checks on purpose: it has no
+`basic_auth_user` and its fields (`host`, `user`, `password`) are not known here, so the
+check shows the reason instead of sending a database password as a web login to whatever
+address the check names. Use a secret of its own for each kind. Because the login is
+sent over plain `http` as it is, use an `https` URL whenever the page is not on the same
+host.
 
 ## Certificates
 
