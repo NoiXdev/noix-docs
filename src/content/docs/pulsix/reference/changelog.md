@@ -11,7 +11,8 @@ New and changed:
 
 - Client hosts: a host is now a server (the default; every existing host) or a
   client, a notebook or desktop that is off by design. A client whose agent is offline
-  shows as Off and is not judged: no host-wide alert, no change to its alerts. It is
+  shows as Off and is not judged: no host-wide alert opens and its open alerts stay (an
+  escalation already running continues). It is
   judged normally when back, and an optional warning, "not seen since", opens after the
   number of days set under Settings, Organization, General, Monitoring (14 by
   default, 0 for none). Nothing changes until you mark a host as client. See [Servers

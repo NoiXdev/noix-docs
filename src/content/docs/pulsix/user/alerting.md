@@ -150,11 +150,13 @@ not open an alert by itself.
 ### When a client stays away
 
 A host marked as a [client](/pulsix/user/hosts/#servers-and-clients) does not open
-this alert when it is switched off, and its open alerts stay. If it has not been seen
+this alert when it is switched off. Alerts that were open stay, an escalation already
+running on one continues, and a host-wide alert from while the client was on stays
+open through the shutdown. If it has not been seen
 for longer than the limit in the organization's settings (14 days by default), one
 host-wide alert with severity *warn* opens, reading "not seen since" and the time of
-its last contact, and notifies like any warning. It closes as resolved when the
-client is back. See [When a client is
+its last contact, and notifies like any warning. It replaces an open unknown host-wide alert of that client (which closes as *stale*).
+It closes as resolved when the client is back. See [When a client is
 off](/pulsix/user/monitoring/#when-a-client-is-off).
 
 ## The timeline
