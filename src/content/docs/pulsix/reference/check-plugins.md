@@ -405,10 +405,10 @@ readings that need it, for example "memory limit unknown", and the rest keep rep
 
 #### Good to know
 
-- **Rules follow the check's key**: a rule on `pg.up` applies to the check whose key is
-  `postgres`, and likewise `mysql` and `redis`. The forms suggest the plugin name as the
-  key. A check under another key, for example a second server of the same type on one
-  host, gets no rules yet.
+- **Rules apply to every key**: a rule on `pg.up` judges every `postgres` check, and
+  likewise `mysql` and `redis`. The forms suggest the plugin name as the key, but a
+  second server of the same type on one host can use any other key and is judged by the
+  same rules.
 - **`postgres` without `pg_monitor`** cannot read the number of connections or the age
   of the oldest transaction; those readings show *collection failed* with "no privilege
   to see other sessions" instead of a number that is too low.
@@ -710,10 +710,9 @@ Things to know about them:
   does not trust as up, with `tls.cert_valid` 0 — it is there to watch the certificate.
   `http` with **verify_tls** on refuses such a certificate, which reads `http.up = 0`;
   switch it off to check a service with a certificate of its own.
-- **Alert rules follow the check's key.** A rule on `http.up` applies to the check
-  whose key is `http`, and likewise for the other four — the forms suggest the plugin
-  name as the key for that reason. A second `http` check on the same host under
-  another key is measured but gets no alert rule yet.
+- **Alert rules apply to every key.** A rule on `http.up` judges every `http` check,
+  and likewise for the other four. A second `http` check on the same host under another
+  key gets the same alert rules; the forms only suggest the plugin name as the key.
 - **Some addresses are never checked.** The Pulsix server refuses to connect to
   itself (loopback), to link-local and cloud metadata addresses, and to every network
   your administrator has excluded; such a check shows *collection failed* with "target

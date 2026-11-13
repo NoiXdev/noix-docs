@@ -90,6 +90,10 @@ A **decision** is either **ignore** or **watch**, naming one item exactly or a
 carries a **note** — the only place the reason lives, and what the next person reads
 before they dare switch something back on.
 
+A decision names a check key as well as an item, and any check key works: an item of a
+copied disk check under another key can be ignored or watched like one of the default
+check. The key defaults to the check named after the plugin.
+
 A decision belongs to the whole organization or to a single host, and **the host
 wins**: a host-level decision governs over an organization-level one for the same
 item. Within the same scope, **an exact name beats a pattern**.
