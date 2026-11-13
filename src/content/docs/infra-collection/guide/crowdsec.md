@@ -82,6 +82,16 @@ Each acquisition entry is a `name` plus the keys CrowdSec expects (`source`, `fi
 
 Set `crowdsec_console_enroll_key` (from the CrowdSec console) to enroll the instance once. Accept it in the console afterwards. Until you do, every run tries again and reports a change. Keep the key in a vault.
 
+## Foreign configuration
+
+The role reports what it did not install or write, and removes nothing. A run warns about:
+
+- collections that `crowdsec_collections` does not list (the dependencies of a listed collection are not reported),
+- sources in `/etc/crowdsec/acquis.yaml`,
+- files in `/etc/crowdsec/acquis.d/` other than `noixdev-*.yaml`.
+
+The warning never counts as a change. Add what you want to keep to `crowdsec_collections` or `crowdsec_acquisitions`, or remove it by hand (`cscli collections remove`). The package's `setup.*.yaml` acquisitions are still removed (`crowdsec_remove_setup_acquisitions`).
+
 ## Gotchas
 
 - **Run `docker` before `crowdsec`.** With `crowdsec_bouncer_docker_user` unset, the role looks for the Docker binary at that moment. Set it to `true` explicitly if the order cannot be guaranteed.
