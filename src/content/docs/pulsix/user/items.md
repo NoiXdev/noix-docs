@@ -92,7 +92,12 @@ before they dare switch something back on.
 
 A decision names a check key as well as an item, and any check key works: an item of a
 copied disk check under another key can be ignored or watched like one of the default
-check. The key defaults to the check named after the plugin.
+check. The Items tab dialog suggests the plugin keys, and you can type any other key.
+
+A decision names exactly one check key: an ignore on `disk` does not cover the same item
+of a copy under another key such as `disk-data`. Rules follow every key, decisions do
+not, so add a decision for each key that should be silenced. After upgrading from a
+release that did not accept such keys, items of copied checks can alert until you do.
 
 A decision belongs to the whole organization or to a single host, and **the host
 wins**: a host-level decision governs over an organization-level one for the same
