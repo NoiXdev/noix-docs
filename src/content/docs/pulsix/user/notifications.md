@@ -68,7 +68,9 @@ occurrence, `digest` for the weekly digest, and `alerts` for a batch of alerts a
 alert route sent here. An `alerts` section carries `count` — how many alerts the batch
 is about — and `items`, one entry per alert with its host, check, severity and what
 happened. A very large batch lists only the first fifty alerts; `count` is still the
-full number, so a template can say how many were left out.
+full number, so a template can say how many were left out. The item of the warning for a
+[client that stays away](/pulsix/user/alerting/#when-a-client-stays-away) also carries
+`not_seen_since`, the time of the client's last contact.
 
 A **body template** shapes the body for a receiver that expects its own format, such
 as a chat tool. It is plain text with placeholders drawn from this list:

@@ -43,11 +43,12 @@ when its agent goes quiet, that is a problem, and Pulsix says so. A client is a
 notebook or a desktop that is off by design, over the night, at the weekend or on
 holiday. A client whose agent is offline is shown as **Off** with when it was last
 seen and its last state, shown muted, and Pulsix does not judge it meanwhile: its
-readings and alerts stay as they were, no host-wide alert opens, and nothing
-notifies. When it is back it is judged normally. See [When a client is
+readings and alerts stay as they were and no host-wide alert opens. An escalation
+already running on an open alert continues, because a full disk stays full while the
+client is off. When it is back it is judged normally. See [When a client is
 off](/pulsix/user/monitoring/#when-a-client-is-off).
 
-Hosts you add are servers, and so are all hosts that existed before clients did;
+Hosts you add are servers by default, and so are all hosts that existed before clients did;
 nothing changes for them. Choose **Client** in the *Kind* field when you add or edit
 a host. A client shows a small *Client* tag beside its name. A client without an
 agent behaves like a server: nothing tells Pulsix it is switched off, so the form

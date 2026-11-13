@@ -204,8 +204,12 @@ A [client](/pulsix/user/hosts/#servers-and-clients) is a host that is off by des
 While its agent is offline (no contact for 90 seconds), Pulsix **freezes** it:
 
 - its checks keep the state they had and nothing turns *unknown*;
-- no host-wide alert opens, and one that is already open for it closes as *stale*;
-- alerts on single checks stay open as they are and nothing is sent about them;
+- no host-wide alert opens. One that opened while the client was on stays open, and
+  acknowledged, through the shutdown and the next start; one that the shutdown itself
+  caused (a client switched to client while off, or one that went unknown only after
+  its last contact) closes as *stale*;
+- alerts on single checks stay open as they are, and an escalation already running on
+  one continues, since a full disk stays full while the client is off;
 - the host shows **Off**, with when it was last seen and its last state, and its
   checks page says the readings are from before it went off. You cannot forget an
   item of an off client, because it is only off, not gone.
@@ -219,7 +223,7 @@ earliest. A check that runs hourly and was last read before the evening shut-dow
 therefore not *unknown* the moment the notebook starts up.
 
 A client without an agent behaves like a server, because nothing tells Pulsix it is
-off. Synthetic checks that the Pulsix server runs against a client, such as a ping,
+off. Synthetic checks that Pulsix itself runs against a client, such as a ping,
 are frozen along with it.
 
 Limitation: an agent whose heartbeat and configuration interval are both about 90
@@ -232,7 +236,8 @@ A client that is off for days is usually fine, but one that has not been seen fo
 long time may have been lost, or its agent removed. Pulsix can warn about that: when a
 client's agent was last seen more than **N days** ago (14 by default), a host-wide
 alert with severity *warn* opens, reading "not seen since" and the time of the last
-contact. It closes by itself when the client is back. The alert is raised when the
+contact. It replaces an open unknown host-wide alert of that client (which closes as *stale*),
+so there is one host-wide alert per host. It closes by itself when the client is back. The alert is raised when the
 limit passes, or at once if you change a host to client after it has been away longer.
 Set the number under *Settings → Organization → General → Monitoring*
 (see [Settings](/pulsix/user/team-and-roles/#settings)); 0 switches the warning off.
