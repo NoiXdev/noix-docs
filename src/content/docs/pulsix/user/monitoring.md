@@ -362,6 +362,35 @@ message. A missing secret is a different case and reads *unknown*, not 0. The [p
 reference](/pulsix/reference/check-plugins/#the-database-checks) lists every reading,
 what is judged on a replica, and how the checks behave behind a connection pooler.
 
+## Watching web servers
+
+Four checks read a web server's own status page: `nginx`, `apache`, `caddy` and
+`phpfpm` (PHP-FPM). They tell you whether the server answers and how busy it is, which
+the CPU graph and an outside `http` check do not. Add a check with that **plugin** to the
+hosts, or to a [monitoring group](#monitoring-groups), that run the server, and name it
+after its plugin — the rules below follow the check's key.
+
+The status page is off by default in every one of these servers. Switch it on for local
+requests first; the [plugin
+reference](/pulsix/reference/check-plugins/#switching-on-the-status-page) has the lines
+for each server. A page that asks for a login is read with a [secret in
+`agent.yaml`](/pulsix/reference/agent-configuration/#secrets-for-the-web-server-checks).
+
+Rules you might add:
+
+- `nginx.up < 1` — nginx does not answer on its status page; critical.
+- `apache.workers_busy_pct > 90` — almost every Apache worker is busy, new requests
+  will soon wait; warning.
+- `phpfpm.pools_down > 0` — a PHP-FPM pool cannot be read; critical.
+- `phpfpm.listen_queue > 0` — requests wait for a free PHP-FPM process; warning.
+- `phpfpm.max_children_reached_per_s > 0` — a pool hit `pm.max_children`; warning.
+
+Reaching the page is judged like a database: when it cannot be read, `….up` is 0 and the
+other readings of the check show *collection failed* with the reason, for example
+`nginx: connection refused`. A missing secret reads *unknown*. The [plugin
+reference](/pulsix/reference/check-plugins/#the-web-server-checks) lists every reading
+and what each page means.
+
 ## What is not here yet
 
 Everything below is designed and planned, and none of it exists today. Rules and

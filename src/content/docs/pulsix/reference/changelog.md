@@ -9,6 +9,15 @@ sidebar:
 
 New and changed:
 
+- Web server checks: four new checks, `nginx`, `apache`, `caddy` and `phpfpm` (PHP-FPM),
+  that read the status page of a web server on the host. They report whether the server
+  answers, busy connections or workers, requests per second and, for PHP-FPM per pool, the
+  listen queue and how often the process limit was reached. The page is not switched on
+  for you, and a page that needs a login uses a secret in the host's `agent.yaml`. They
+  are not set up for you, and the agent on the host must be updated. See [The web server
+  checks](/pulsix/reference/check-plugins/#the-web-server-checks), [Secrets for the web
+  server checks](/pulsix/reference/agent-configuration/#secrets-for-the-web-server-checks)
+  and [Watching web servers](/pulsix/user/monitoring/#watching-web-servers).
 - Database checks: three new checks, `postgres` (PostgreSQL 10 and newer), `mysql` (MySQL
   8.0 and newer, MariaDB 10.5.9 and newer) and `redis` (Redis 5 and newer, Valkey). They
   report whether the server answers, connections against the maximum, replication state and

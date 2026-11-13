@@ -13,7 +13,7 @@ with which parameters, how often, and on which hosts.
 
 ## Available today
 
-These thirteen run on the host's own agent. They report readings and nothing else — no
+These seventeen run on the host's own agent. They report readings and nothing else — no
 state, no severity, no verdict of their own. [Rules](/pulsix/user/rules-and-states/)
 are what turn a reading into *ok*, *warn*, *crit* or *unknown*; a plugin only ever
 produces the number or word underneath.
@@ -33,6 +33,10 @@ produces the number or word underneath.
 | `postgres` | the server, and each database for its size | `pg.up`, `pg.connections`, `pg.max_connections`, `pg.connections_pct`, `pg.in_recovery`, `pg.replication_lag_seconds`, `pg.replication_lag_bytes`, `pg.oldest_xact_seconds`, and `pg.database_size_bytes` per database — see [The database checks](#the-database-checks) | **secret**, required; **databases** — names to report the size of, empty means all |
 | `mysql` | the server | `mysql.up`, `mysql.connections`, `mysql.max_connections`, `mysql.connections_pct`, `mysql.replication_state` (`none`, `running`, `connecting` or `stopped`), `mysql.replication_lag_seconds`, `mysql.slow_queries_per_s` — MySQL and MariaDB | **secret**, required |
 | `redis` | the server | `redis.up`, `redis.memory_used_bytes`, `redis.memory_max_bytes`, `redis.memory_pct`, `redis.clients`, `redis.role`, `redis.replication_link`, `redis.replication_lag_seconds`, `redis.evicted_keys_per_s` — Redis and Valkey | **secret**, optional |
+| `nginx` | the server | `nginx.up`, `nginx.connections_active`, `nginx.connections_reading`, `nginx.connections_writing`, `nginx.connections_waiting`, `nginx.requests_per_s`, `nginx.connections_accepted_per_s`, `nginx.connections_dropped_per_s` — see [The web server checks](#the-web-server-checks) | **url**, **secret**, **verify_tls**, all optional |
+| `apache` | the server | `apache.up`, `apache.workers_busy`, `apache.workers_idle`, `apache.workers_busy_pct`, `apache.requests_per_s`, `apache.bytes_per_s` | **url**, **secret**, **verify_tls**, all optional |
+| `caddy` | the server | `caddy.up`, `caddy.requests_in_flight`, `caddy.requests_per_s`, `caddy.errors_5xx_per_s` | **url**, **secret**, **verify_tls**, all optional |
+| `phpfpm` | each pool, and the host for the count | `phpfpm.up`, `phpfpm.processes_active`, `phpfpm.processes_idle`, `phpfpm.processes_total`, `phpfpm.processes_busy_pct`, `phpfpm.listen_queue`, `phpfpm.requests_per_s`, `phpfpm.max_children_reached_per_s`, `phpfpm.slow_requests_per_s`, and for the host `phpfpm.pools_down` | **urls**, **secret**, **verify_tls**, all optional |
 
 Every check also has an **interval** (10 seconds to 24 hours) and can be switched off
 without being deleted.
@@ -423,6 +427,229 @@ readings that need it, for example "memory limit unknown", and the rest keep rep
 - To watch one database server from another host, run the agent on the host that can
   reach it and point the secret's `host` there; the server does not need an agent of
   its own.
+
+### The web server checks
+
+`nginx`, `apache`, `caddy` and `phpfpm` report the health of a web server by reading its
+own status page: whether it answers, how many connections or workers are busy, and how
+many requests it serves. They run on the host's agent and request the page over HTTP
+or HTTPS, normally from the server on the host itself. A page is not switched on by
+default in any of these servers, so the check shows *collection failed* until you add
+the few lines under [Switching on the status page](#switching-on-the-status-page). None
+of the four is set up for you: add the ones you want to the hosts that run the server,
+or to a [monitoring group](/pulsix/user/monitoring/#monitoring-groups). They only read
+a page; Pulsix never changes anything in a web server, and only numbers from the page
+are reported, never its text.
+
+| Plugin | Servers | Parameters |
+|---|---|---|
+| `nginx` | nginx with the `stub_status` module, which the usual packages include | **url**, default `http://127.0.0.1/nginx_status` |
+| `apache` | Apache httpd 2.4 with `mod_status` | **url**, default `http://127.0.0.1/server-status?auto`. The agent adds `?auto` when the URL has no such query key |
+| `caddy` | Caddy 2.6 and newer | **url**, default `http://127.0.0.1:2019/metrics`, the admin endpoint. A `metrics` handler served by a site works as well |
+| `phpfpm` | PHP-FPM 7.4 and newer | **urls**, a list of status page URLs, one per line and one pool each, at most 16. The agent adds `?json` when a URL has no such query key |
+
+All four also take these parameters, all optional:
+
+- **secret** — the name of a secret in the host's `agent.yaml` that holds a login for
+  HTTP basic authentication. Without one, no login is sent. See [Secrets for the web
+  server checks](/pulsix/reference/agent-configuration/#secrets-for-the-web-server-checks).
+- **verify_tls** — for an `https` URL, whether the server's certificate is verified.
+  On by default; switched off, any certificate is accepted.
+
+The URL must start with `http://` or `https://` and name a host; it may not contain a
+user name, a fragment or the `{address}` placeholder of the `http` check. The agent
+requests it exactly as written, so a URL can also name another host, but it is the
+agent's host that sends the request. The check forms leave the URL empty to mean the
+default. For `urls` the form shows no default: an empty list means one pool at
+`http://127.0.0.1/status`.
+
+All four run on Linux, macOS and Windows. An agent from before these checks existed
+skips them: they show no readings until the agent is updated, and the rest of its checks
+keep running.
+
+#### Readings of `nginx`
+
+| Reading | Reported per | Kind | Meaning |
+|---|---|---|---|
+| `nginx.up` | the server | number | 1 when the page was read, 0 when not |
+| `nginx.connections_active` | the server | number | Open client connections, including those waiting |
+| `nginx.connections_reading` | the server | number | Connections where nginx is reading the request |
+| `nginx.connections_writing` | the server | number | Connections where nginx is sending the answer |
+| `nginx.connections_waiting` | the server | number | Idle keep-alive connections |
+| `nginx.requests_per_s` | the server | number | Requests per second |
+| `nginx.connections_accepted_per_s` | the server | number | Accepted connections per second |
+| `nginx.connections_dropped_per_s` | the server | number | Connections per second that were accepted but not handled, for example because a limit was reached. Above 0 means nginx is refusing clients |
+
+#### Readings of `apache`
+
+| Reading | Reported per | Kind | Meaning |
+|---|---|---|---|
+| `apache.up` | the server | number | 1 when the page was read, 0 when not |
+| `apache.workers_busy` | the server | number | Workers serving a request |
+| `apache.workers_idle` | the server | number | Workers waiting for one |
+| `apache.workers_busy_pct` | the server | number | Busy workers as a percentage of busy plus idle ones. 100 means no worker is free and new requests wait |
+| `apache.requests_per_s` | the server | number | Requests per second |
+| `apache.bytes_per_s` | the server | number | Bytes sent per second |
+
+The percentage is measured against the workers Apache has started, not against
+`MaxRequestWorkers`, which the status page does not state. It can therefore read 100
+while Apache could still start more workers. The two rates need `ExtendedStatus On`,
+which is the default since Apache 2.3.6; with `ExtendedStatus Off` they show *collection
+failed* with "not reported by the server (ExtendedStatus Off)" and the rest keeps
+reporting.
+
+#### Readings of `caddy`
+
+| Reading | Reported per | Kind | Meaning |
+|---|---|---|---|
+| `caddy.up` | the server | number | 1 when the page was read, 0 when not |
+| `caddy.requests_in_flight` | the server | number | Requests being served right now |
+| `caddy.requests_per_s` | the server | number | Requests per second |
+| `caddy.errors_5xx_per_s` | the server | number | Answers with a status of 500 to 599 per second |
+
+Caddy counts a request once for every handler it passes through. The check takes the
+largest count among the handlers of a server, which is the outermost one and sees every
+request, and adds the servers up. The request readings exist only when the HTTP metrics
+are switched on in Caddy; without them `caddy.up` is 1 and the other three show
+*collection failed* with "HTTP metrics are not enabled in Caddy". When the metrics page
+is served by a site's `metrics` handler instead of the admin endpoint, the agent's own
+request is counted too, so `caddy.requests_in_flight` is at least 1.
+
+#### Readings of `phpfpm`
+
+Each URL is a pool and an item named after that URL.
+
+| Reading | Reported per | Kind | Meaning |
+|---|---|---|---|
+| `phpfpm.pools_down` | the host | number | How many of the listed pools could not be read in this round |
+| `phpfpm.up` | each pool | number | 1 when the page was read, 0 when not |
+| `phpfpm.processes_active` | each pool | number | Processes serving a request |
+| `phpfpm.processes_idle` | each pool | number | Processes waiting for one |
+| `phpfpm.processes_total` | each pool | number | Processes started |
+| `phpfpm.processes_busy_pct` | each pool | number | Active processes as a percentage of the processes started. It is not measured against `pm.max_children`, which the page does not state |
+| `phpfpm.listen_queue` | each pool | number | Requests waiting for a free process. Above 0 means the pool is out of processes |
+| `phpfpm.requests_per_s` | each pool | number | Requests per second |
+| `phpfpm.max_children_reached_per_s` | each pool | number | Times per second the pool wanted more than `pm.max_children` processes. Above 0 means the limit is too low |
+| `phpfpm.slow_requests_per_s` | each pool | number | Requests per second slower than the pool's `request_slowlog_timeout` |
+
+A URL listed twice is read once. The pool's own name from the page is not reported; the
+URL names it. Each pool's page is read up to 1 MiB, enough for a status page with the
+process list of about 2,500 processes.
+
+#### When the page cannot be read
+
+- If the agent cannot request the page or does not understand the answer, the `….up`
+  reading is **0** and every other reading of it shows *collection failed* with the
+  reason. For `phpfpm` that is per pool, and `phpfpm.pools_down` counts them. A rule on
+  `nginx.up`, `apache.up`, `caddy.up` or `phpfpm.pools_down` raises the alert.
+- A check whose **secret** is not in the host's `agent.yaml` shows *Secret … is not
+  defined in agent.yaml on this host* on its `….up` reading (on `phpfpm.pools_down` for
+  `phpfpm`). That is a configuration error and reads *unknown*, not 0.
+- The reason is one of a fixed set of texts, prefixed with the plugin name: *connection
+  refused*, *timed out*, *host not found*, *TLS handshake failed*, *connection failed*,
+  *authentication failed (HTTP 401)*, *permission denied (HTTP 403)*, *HTTP status*
+  followed by the code, *response too large* and *unexpected response format*. Neither
+  the URL, nor a header, nor any text of the page is ever shown.
+- A round is limited to 10 seconds, and one request to 5. The `phpfpm` pools are read
+  at the same time.
+- Rates (`…_per_s`) report nothing in the first round after the check starts, the agent
+  restarts or the check is edited, and after the server's counters were reset: a
+  restart of the server, or for `phpfpm` of the pool. The next round reports again.
+
+#### Good to know
+
+- **Redirects are not followed**: a `301` or `302` shows as *HTTP status 301*. Write the
+  URL as the server serves it, for example with the `https` scheme when the server
+  redirects to it.
+- **Proxy settings are ignored**: the agent does not use `HTTP_PROXY`, `HTTPS_PROXY` or
+  `NO_PROXY` for these checks, so the login never goes to a proxy.
+- **The page of a public site is a risk**: nobody but the monitoring agent should read
+  it. Restrict it to local requests as shown below, or require a login and give the
+  check a secret.
+- **TLS**: an `https` URL needs TLS 1.2 or newer, and a certificate the host trusts
+  unless **verify_tls** is off. A page on `127.0.0.1` over `https` fails verification
+  when the certificate names a different host; the URL must use the name in the
+  certificate, or **verify_tls** must be off.
+- To watch a web server from another host, run the agent on a host that can reach it
+  and put the server's address in the URL; the server does not need an agent of its
+  own.
+
+#### Switching on the status page
+
+Each snippet makes the page answer local requests only. Reload the server afterwards.
+
+**nginx** — inside a `server` block that listens on the loopback address, for example
+`/etc/nginx/conf.d/status.conf`:
+
+```nginx
+server {
+    listen 127.0.0.1:80;
+    listen [::1]:80;
+
+    location = /nginx_status {
+        stub_status;
+        allow 127.0.0.1;
+        allow ::1;
+        deny all;
+    }
+}
+```
+
+**Apache** — with `mod_status` loaded (`a2enmod status` on Debian and Ubuntu):
+
+```apache
+<Location "/server-status">
+    SetHandler server-status
+    Require local
+</Location>
+ExtendedStatus On
+```
+
+**Caddy** — the admin endpoint listens on `localhost:2019` by default and serves
+`/metrics`. The HTTP request metrics need the `metrics` option in the global block of the
+Caddyfile (Caddy 2.6 and newer):
+
+```caddyfile
+{
+    metrics
+}
+```
+
+To serve the page from a site instead, add a `metrics` handler bound to local requests:
+
+```caddyfile
+:8081 {
+    bind 127.0.0.1
+    metrics /metrics
+}
+```
+
+and use `http://127.0.0.1:8081/metrics` as the URL.
+
+**PHP-FPM** — turn the status page on in each pool, for example in
+`/etc/php/8.3/fpm/pool.d/www.conf`, then reload PHP-FPM:
+
+```ini
+pm.status_path = /status
+```
+
+PHP-FPM does not answer HTTP itself, so the web server in front of it must pass that path
+on. With nginx, restricted to local requests (adjust the socket to your PHP-FPM):
+
+```nginx
+location = /status {
+    allow 127.0.0.1;
+    allow ::1;
+    deny all;
+    include fastcgi_params;
+    fastcgi_param SCRIPT_FILENAME $fastcgi_script_name;
+    fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+}
+```
+
+Use the URL of that location, for example `http://127.0.0.1/status`. A server with
+several pools needs one `pm.status_path` and one location per pool, and each URL is
+listed in **urls**. Talking to PHP-FPM without a web server in between is planned.
 
 ### Limits on what an agent reports
 
