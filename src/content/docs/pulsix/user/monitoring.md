@@ -65,7 +65,7 @@ Things a reading can say instead of a number:
 |---|---|
 | **stale** | No new reading for more than three of the check's own intervals. The number beside it is the last one that arrived — treat it as old, not as current. |
 | **collection failed** | The host tried and could not measure this, and says why. The last known number is deliberately *not* shown in its place. |
-| **value is not a finite number** / **value is out of range** | The check produced a number Pulsix cannot keep (infinite, undefined, or beyond ±10³⁰⁰). That is a fault in the check, not a reading; it is shown in place of the number like a failed collection. |
+| **value is not a finite number** / **value is out of range** | The check produced a number Pulsix cannot keep (infinite, undefined, or beyond ±10¹⁰⁰). That is a fault in the check, not a reading; it is shown in place of the number like a failed collection. |
 | **No reading yet** | The check is known but has not reported for the first time — normal for the first minutes after an agent is installed, and for a disk check for its first five minutes. |
 
 If the host is not **monitored**, the Checks section is replaced by a *Monitoring is
