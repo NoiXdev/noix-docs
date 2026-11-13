@@ -433,9 +433,9 @@ readings that need it, for example "memory limit unknown", and the rest keep rep
 `nginx`, `apache`, `caddy` and `phpfpm` report the health of a web server by reading its
 own status page: whether it answers, how many connections or workers are busy, and how
 many requests it serves. They run on the host's agent and request the page over HTTP
-or HTTPS, normally from the server on the host itself. A page is not switched on by
-default in any of these servers, so the check shows *collection failed* until you add
-the few lines under [Switching on the status page](#switching-on-the-status-page). None
+or HTTPS, normally from the server on the host itself. Most of these
+pages are off by default; until the page answers, the `….up` reading is 0 with the
+reason. Add the few lines under [Switching on the status page](#switching-on-the-status-page). None
 of the four is set up for you: add the ones you want to the hosts that run the server,
 or to a [monitoring group](/pulsix/user/monitoring/#monitoring-groups). They only read
 a page; Pulsix never changes anything in a web server, and only numbers from the page
@@ -548,7 +548,10 @@ process list of about 2,500 processes.
 - The reason is one of a fixed set of texts, prefixed with the plugin name: *connection
   refused*, *timed out*, *host not found*, *TLS handshake failed*, *connection failed*,
   *authentication failed (HTTP 401)*, *permission denied (HTTP 403)*, *HTTP status*
-  followed by the code, *response too large* and *unexpected response format*. Neither
+  followed by the code, *response too large* and *unexpected response format*. A secret that
+  is malformed shows *secret field `basic_auth_user` is required* or *secret field `…` is
+  not known* (with the name of the field), and a collection that failed in some other way
+  shows *collection failed unexpectedly*. Neither
   the URL, nor a header, nor any text of the page is ever shown.
 - A round is limited to 10 seconds, and one request to 5. The `phpfpm` pools are read
   at the same time.
@@ -578,22 +581,20 @@ process list of about 2,500 processes.
 
 Each snippet makes the page answer local requests only. Reload the server afterwards.
 
-**nginx** — inside a `server` block that listens on the loopback address, for example
-`/etc/nginx/conf.d/status.conf`:
+**nginx** — add this `location` inside the `server` block that answers
+`http://127.0.0.1/`, then reload:
 
 ```nginx
-server {
-    listen 127.0.0.1:80;
-    listen [::1]:80;
-
-    location = /nginx_status {
-        stub_status;
-        allow 127.0.0.1;
-        allow ::1;
-        deny all;
-    }
+location = /nginx_status {
+    stub_status;
+    allow 127.0.0.1;
+    allow ::1;
+    deny all;
 }
 ```
+
+If the page lives in another server block or on another port, change the **url**
+parameter to match.
 
 **Apache** — with `mod_status` loaded (`a2enmod status` on Debian and Ubuntu):
 
@@ -606,8 +607,20 @@ ExtendedStatus On
 ```
 
 **Caddy** — the admin endpoint listens on `localhost:2019` by default and serves
-`/metrics`. The HTTP request metrics need the `metrics` option in the global block of the
-Caddyfile (Caddy 2.6 and newer):
+`/metrics`. The HTTP request metrics must be switched on in the global options block of the
+Caddyfile. How depends on the version.
+
+Caddy 2.6 to 2.8:
+
+```caddyfile
+{
+    servers {
+        metrics
+    }
+}
+```
+
+Caddy 2.9 and newer:
 
 ```caddyfile
 {
