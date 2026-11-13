@@ -5,7 +5,7 @@ sidebar:
   order: 11
 ---
 
-This page is for contributors. Every role is tested end to end on a real target, not only linted.
+This page is for contributors. Every role is tested end to end on a real target, not only linted. The end-to-end suites need Docker and run on your machine before you push, not in CI.
 
 ## What is tested
 
@@ -14,6 +14,9 @@ This page is for contributors. Every role is tested end to end on a real target,
 | `tests/run.sh` | `traefik`, `portainer`, `pulsix_manager`, `pulsix_worker`, `dns`, `dashy` | A throwaway Docker-in-Docker host (`docker:29-dind`) |
 | `tests/harbor/run.sh` | `traefik`, `harbor` | A throwaway Docker-in-Docker host (`docker:29-dind`) |
 | `tests/cloudpanel/run.sh` | `base`, `docker`, `fail2ban`, `crowdsec`, `cloudpanel` | A systemd Ubuntu 24.04 container that runs CloudPanel's real installer (about 25 minutes) |
+| `tests/anubis/run.sh` | `traefik`, `anubis` | A throwaway Docker-in-Docker host (`docker:29-dind`) with Traefik and whoami backends on unrelated `.test` domains, plus a second host for nginx mode |
+| `tests/listmonk/run.sh` | `listmonk` | A throwaway Docker-in-Docker host (`docker:29-dind`) |
+| `tests/mailcow/run.sh` | `docker`, `mailcow` | A systemd Ubuntu 24.04 container with Docker inside, running real mailcow and a stub mailcow (needs network access and about 5 GB of images) |
 | `tests/host/run.sh` | `base`, `docker`, `fail2ban`, `crowdsec`, `tailscale` | A systemd Ubuntu container, per release |
 
 All follow the same sequence:
@@ -32,10 +35,28 @@ The container test has one more step: a remote worker without a token must fail 
 
 ## Running the tests
 
+Run every suite with `tests/all.sh` before you push:
+
 ```bash
 ansible-lint                     # lint, configured in .ansible-lint (production profile)
+shellcheck tests/**/*.sh         # the test scripts (bash with globstar)
+tests/all.sh                     # every Docker suite, one after the other
+tests/all.sh mailcow listmonk    # only the named suites
+tests/all.sh --keep-going        # do not stop at the first failing suite
+```
+
+`tests/all.sh` knows the suites `e2e` (`tests/run.sh`), `host` (`tests/host/run.sh` for each release in `HOST_UBUNTU`, by default `24.04 26.04`), `harbor`, `anubis`, `listmonk`, `mailcow` and `cloudpanel`. It stops at the first suite that fails unless you pass `--keep-going`, and ends with a summary of each suite's result and runtime. Each suite's output is also written to `tests/output/all/<suite>.log`. With `--summary FILE` it also writes a machine-readable summary, one line per run (`<label> <pass|fail|skipped> <seconds>`, the host suite once per release); `tests/attest.sh` uses it.
+
+Harbor before v2.16 publishes amd64 images only. The harbor suite's test host runs natively; on a machine that is not amd64, such as an arm64 Mac, the Harbor images inside it run as `linux/amd64` under emulation (the suite's inventory sets the platform), which is slow.
+
+You can still run one suite on its own:
+
+```bash
 tests/run.sh                     # container roles, Docker-in-Docker
 tests/harbor/run.sh              # harbor role, Docker-in-Docker
+tests/anubis/run.sh              # anubis role, Docker-in-Docker
+tests/listmonk/run.sh            # listmonk role, Docker-in-Docker
+tests/mailcow/run.sh             # mailcow role, real and stub mailcow, needs network and about 5 GB of images
 tests/cloudpanel/run.sh          # cloudpanel role, real installer, about 25 minutes
 UBUNTU=24.04 tests/host/run.sh   # host roles on Ubuntu 24.04
 UBUNTU=26.04 tests/host/run.sh   # host roles on Ubuntu 26.04
@@ -52,8 +73,15 @@ Without `UBUNTU`, the host test uses 26.04.
 | `KEEP=1` | Do not remove the test container when the script ends, so you can inspect it. |
 | `NOIXDEV_INFRA_TEST_HOST` | Name of the test container. |
 | `NOIXDEV_INFRA_HARBOR_TEST_HOST` | Name of the test container of `tests/harbor/run.sh`. |
+| `NOIXDEV_INFRA_LISTMONK_TEST_HOST` | Name of the test container of `tests/listmonk/run.sh`. |
+| `NOIXDEV_INFRA_MAILCOW_TEST_HOST` | Name of the test container of `tests/mailcow/run.sh`. |
+| `NOIXDEV_INFRA_MAILCOW_DOCKER_VOLUME` | Name of a volume for the mailcow test host's Docker data (two volumes with `-docker` and `-containerd` appended), so images survive between runs of `tests/mailcow/run.sh`. |
+| `STUB_ONLY` | With `1`, `tests/mailcow/run.sh` runs only the stub mailcow scenarios. |
+| `ANUBIS_REAL_ONLY` | With `1`, `tests/mailcow/run.sh` runs only the Anubis scenarios of the real mailcow (after the install) and the takeover, which runs with Anubis. |
+| `NOIXDEV_INFRA_ANUBIS_TEST_HOST` | Name of the test container of `tests/anubis/run.sh`. |
 | `NOIXDEV_INFRA_CLOUDPANEL_TEST_HOST` | Name of the test container of `tests/cloudpanel/run.sh`. |
 | `UBUNTU` | Ubuntu release of the host test (`24.04` or `26.04`). |
+| `HOST_UBUNTU` | Ubuntu releases `tests/all.sh` runs the host test on (default `24.04 26.04`). |
 
 Logs of the idempotence run are written to `tests/output/`.
 
@@ -61,13 +89,70 @@ Logs of the idempotence run are written to `tests/output/`.
 
 `tests/host/Dockerfile` builds an Ubuntu image with systemd, D-Bus, OpenSSH, Python and `iproute2`. The container runs privileged with its own cgroup namespace, so services such as sshd, fail2ban and CrowdSec start as they would on a real server. The script waits until systemd reports `running` or `degraded` before it connects.
 
+## The Anubis tests
+
+`tests/anubis/run.sh` runs the `anubis` role on a Docker-in-Docker host next to Traefik from the `traefik` role, with whoami backends on unrelated `.test` domains. A small browser stand-in (`tests/anubis/solve.py`) solves the proof of work and keeps cookies per host, like a browser. The suite is plain HTTP, so it works without certificates. It checks:
+
+- the refusals before any change, and a first install whose settings never get healthy (no Traefik objects are written);
+- the entrypoint mode and the per-router mode: a challenge, solved once, then passing on two unrelated domains; a policy `ALLOW` rule; Anubis's own assets;
+- a `basicAuth` router's 401 replaced by the challenge page (without `WWW-Authenticate`) behind `anubis@file` on the entrypoint and on the router, also on an `ALLOW`ed path, and kept with its header on a router without Anubis;
+- client-sent forwarding headers and path tricks that must not get past the check, and the `pass-challenge` redirect domains;
+- `curl` passing and an empty User-Agent denied;
+- the signing key and cookies across a container recreate and a given key;
+- a stopped Anubis (protected routers answer 500, the next converge brings it back) and a broken policy that must leave the running Anubis serving;
+- nginx mode on a second host: its own internal network and an extra one, the role's Traefik file removed and a foreign one kept.
+
+The mailcow suite has its own Anubis scenarios (the `anubis` role in nginx mode, then `mailcow` with `mailcow_anubis_url`, on real mailcow): the refusals (no network, a bad URL, 401 among the error pages, a reverse proxy, a foreign compose override), browsers challenged on `/`, `/SOGo`, `/rc` and `/domainadmin` over IPv4 and IPv6, mail clients, the API and ACME passing with a browser's User-Agent, the admin restriction first, a stopped Anubis (500 everywhere), switching it off, and the takeover with Anubis through `update.sh`. `ANUBIS_REAL_ONLY=1 tests/mailcow/run.sh` runs only those, which saves the long stub scenarios while you work on them.
+
 ## The CloudPanel test
 
 `tests/cloudpanel/run.sh` runs CloudPanel's real installer in a systemd Ubuntu 24.04 container, so a run takes about 25 minutes. It first runs a unit test of the role's vhost script on the controller (`tests/cloudpanel/vhosts_unit.py`: a failing commit, a vhost file that cannot be restored). Beyond converge, idempotence and verify it creates sites with `clpctl`, edits their vhosts through CloudPanel's real vhost editor, and checks the error pages, the opt-out of a site, the rollback of a vhost nginx rejects together with the health check that still runs after it, an nginx configuration that is broken before the run, the refusal of an upgrade that would remove or downgrade packages, the maintenance switch, fail2ban and CrowdSec next to CloudPanel's nginx (CrowdSec installed while nginx already holds port 8080, its Local API on 8081), a restart of Docker by the `docker` role and a real reboot with the compose projects started again afterwards, and a required reboot that `cloudpanel_reboot: false` only reports.
 
 ## CI
 
-The GitHub Actions workflow `ci.yml` runs five jobs: `lint` (`ansible-lint`), `e2e` (`tests/run.sh`), `hosts` (`tests/host/run.sh` for Ubuntu 24.04 and 26.04 in a matrix), `harbor` (`tests/harbor/run.sh`) and `cloudpanel` (`tests/cloudpanel/run.sh`). The others run after the lint job passes.
+The GitHub Actions workflow `ci.yml` runs only the cheap checks, on pushes to `main` and on pull requests: `ansible-lint`, `shellcheck` over the test scripts, the release check's scripts (`.github/scripts`) and the stubs' shell scripts, and the self-test of the signed test run (`tests/attest/selftest.sh`, no Docker). The Docker suites do not run in CI; run them locally with `tests/all.sh`. A release needs a signed test run, see below.
+
+## Signed test run
+
+Because the Docker suites run only on a maintainer's machine, a release has to prove that all of them passed on the released code. `tests/attest.sh` runs every suite (`tests/all.sh --keep-going`, the `harbor` and `anubis` suites included; it takes no suite arguments) and publishes a signed result for the commit it ran on.
+
+### What it publishes
+
+- A git note on the commit, under `refs/notes/tests`, pushed to GitHub. It holds the payload, one line of JSON in base64, and an SSH signature over it (`ssh-keygen -Y sign`, namespace `noixdev-infra-tests`). The payload lists the commit and its tree, the signer, each run's result and runtime, the number of passed and failed runs (the host suite counts once per Ubuntu release), the machine's architecture and operating system, the Docker version and the start and end time. It contains no host names, user names or paths.
+- A commit status `tests/local` on GitHub, success or failure, with the counts and the runtime.
+
+A failed run is published too (the script then exits with 1), so the commit shows the red result.
+
+### How to run it
+
+```bash
+git push                         # the commit has to be on GitHub first
+tests/attest.sh                  # every suite, then sign and publish
+```
+
+Before any suite starts, the script checks that no variable that narrows or changes what the suites run is set (such as `HOST_UBUNTU`, `UBUNTU`, `KEEP` or `STUB_ONLY`), that the working tree is clean (untracked files included), that the commit is on a branch of the GitHub repository, that Docker, `python3`, `ssh-keygen` and the GitHub CLI `gh` are available and `gh` is logged in, and that a signing key is there. It refuses to publish when the commit moved or the working tree is not clean at the end of the run (it compares the end state only). Before it pushes the note it starts from the notes on GitHub, so a note that exists only on your machine is never pushed.
+
+| Variable | Effect |
+|---|---|
+| `TESTS_SIGNING_KEY` | SSH key to sign with. Without it: `git config user.signingkey`, else `~/.ssh/id_ed25519.pub`. A `.pub` file signs through the SSH agent. |
+| `TESTS_SIGNER` | Signer identity. Without it: `git config user.email`. |
+
+The signer and its public key have to be listed in `.github/tests-allowed-signers` (ssh-keygen's allowed signers format, namespace `noixdev-infra-tests`); otherwise the script warns and the release check refuses the result.
+
+### How a release is checked
+
+Pushing a version tag starts the workflow `release-gate.yml` (check "tests attestation"). It flags a tag without a green signed test run; it cannot stop the tag, so run the check yourself before you tag (below). It runs `.github/scripts/verify-tests-attestation.sh` on the tagged commit, which:
+
+- takes the note of the tagged commit or, when it has none, of its parent, but only if nothing but `CHANGELOG.md` and the `version:` line of `galaxy.yml` differ between the two (so you can attest before the version bump);
+- verifies the signature against `.github/tests-allowed-signers` as of the tagged commit;
+- requires that the note belongs to the tested commit, that it comes from a real run on Docker, that nothing failed and that every suite of `tests/all.sh` at that commit passed (the host suite once for each of its default Ubuntu releases), so a suite added later cannot be skipped by an older result.
+
+Run the same check yourself before you tag:
+
+```bash
+git fetch origin '+refs/notes/tests:refs/notes/tests'
+.github/scripts/verify-tests-attestation.sh HEAD
+```
 
 ## Adding a role or a variable
 
