@@ -13,7 +13,11 @@ New and changed:
   the check's key, so a second `http` check on a host or a disk check copied under another
   key is judged like the default one. This includes the starter rules, so such checks can
   raise alerts they never raised before. A rule on one item takes the check as well as
-  the item, and ignore and watch decisions for items accept any check key. See [Where a
+  the item, and ignore and watch decisions for items accept any check key. A decision still
+  names exactly one check key: an existing ignore on `disk` does not cover the same item of
+  a copy under another key, so add a decision for that key after upgrading (older releases
+  refuse such keys, so it cannot be done beforehand). Consider a maintenance window around
+  the upgrade if you run copied checks on many hosts. See [Where a
   rule applies](/pulsix/user/rules-and-states/#where-a-rule-applies) and
   [Decisions](/pulsix/user/items/#decisions).
 - Web server checks: four new checks, `nginx`, `apache`, `caddy` and `phpfpm` (PHP-FPM),
