@@ -18,6 +18,13 @@ Every role is configured only through variables. Each variable is declared in th
 | [`tailscale`](/infra-collection/guide/tailscale/) | Tailscale node, optionally a subnet router |
 | [`traefik`](/infra-collection/guide/traefik/) | Standalone Traefik with DNS-01 certificates and a Docker socket proxy |
 | [`portainer`](/infra-collection/guide/portainer/) | Portainer server or agent |
+| [`dashy`](/infra-collection/guide/dashy/) | Dashy start page from configuration, behind Traefik |
+| [`dns`](/infra-collection/guide/dns/) | CoreDNS for internal names on private addresses, forwarding the rest |
+| [`harbor`](/infra-collection/guide/harbor/) | Harbor registry behind Traefik, with safe upgrades and backup scripts |
+| [`cloudpanel`](/infra-collection/guide/cloudpanel/) | CloudPanel CE v2, installed and updated nightly, with error pages and a maintenance switch |
+| [`listmonk`](/infra-collection/guide/listmonk/) | listmonk and PostgreSQL in Docker Compose, updated with a dump first and a rollback |
+| [`mailcow`](/infra-collection/guide/mailcow/) | mailcow dockerized, kept on the latest stable release with a backup before every update, a daily backup, an admin UI limited to allowed networks and an integrated Roundcube kept current |
+| [`anubis`](/infra-collection/guide/anubis/) | Anubis proof-of-work bot protection in front of Traefik routers or entrypoints, or mailcow's nginx, with a persistent signing key and a fail-closed design |
 | [`pulsix_manager`](/infra-collection/guide/pulsix-manager/) | Pulsix manager, its database and any number of local workers |
 | [`pulsix_worker`](/infra-collection/guide/pulsix-worker/) | Any number of remote Pulsix workers, enrolled with one-time tokens |
 | [`fail2ban`](/infra-collection/guide/fail2ban/) | fail2ban on the systemd journal with nftables bans: sshd and repeat offenders |
@@ -29,7 +36,7 @@ Every role is configured only through variables. Each variable is declared in th
 
 **Control node**
 
-- `ansible-core` 2.16.0 or newer (`requires_ansible: ">=2.16.0"`). The CI runs the tests on the current `ansible-core` release.
+- `ansible-core` 2.16.0 or newer (`requires_ansible: ">=2.16.0"`). The tests run on the current `ansible-core` release.
 - These collections, which `ansible-galaxy` installs together with `noixdev.infra` when you install from a `requirements.yml`:
 
   | Collection | Version |
@@ -40,10 +47,10 @@ Every role is configured only through variables. Each variable is declared in th
 
 **Managed servers**
 
-- **Ubuntu 24.04 or 26.04.** These are the releases the roles are tested on; the host roles (`base`, `docker`, `fail2ban`, `crowdsec`, `tailscale`) run on both in CI. Other Debian-family releases may work but are not tested.
+- **Ubuntu 24.04 or 26.04.** These are the releases the roles are tested on; the host roles (`base`, `docker`, `fail2ban`, `crowdsec`, `tailscale`) are tested on both. Other Debian-family releases may work but are not tested.
 - systemd, and `python3` for Ansible.
 - Root access through `become`.
-- The container roles (`traefik`, `portainer`, `pulsix_manager`, `pulsix_worker`) need Docker on the host, so apply `docker` first.
+- The container roles (`traefik`, `portainer`, `dns`, `harbor`, `dashy`, `pulsix_manager`, `pulsix_worker`, `listmonk`, `anubis`) need Docker on the host, so apply `docker` first. The `cloudpanel` role needs Docker only to export its error pages. `mailcow` needs Docker too, but installed from Docker's own packages and not with the `docker` role, which would fight mailcow's `update.sh` over Docker's settings (see the [mailcow guide](/infra-collection/guide/mailcow/)).
 
 ## Compatibility
 

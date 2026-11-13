@@ -7,6 +7,421 @@ sidebar:
 
 This page mirrors `CHANGELOG.md` of the [collection repository](https://github.com/NoiXdev/ansible-collection-infra).
 
+## Unreleased
+
+- `error_pages_export`: new internal role, used by `cloudpanel` and `mailcow`, that exports the noix
+  error pages to static files. `cloudpanel` behaves as before: same files, same export script.
+- `dns`: a `dns_records` entry has either `addresses` or the new `tailscale_peer` (exactly one;
+  both or neither fails before anything changes). `tailscale_peer` is a node's host name as in
+  `tailscale status --json` (`Peer[*].HostName`, matched case-insensitively; the DNS host itself,
+  `Self`, can be named too); the name then answers that node's Tailscale IPv4 and IPv6 addresses.
+  The tailnet is read once per run, and only when an entry uses `tailscale_peer` (needs the
+  `tailscale` CLI on the DNS host; without it the run fails naming the entries). A peer that is
+  not on the tailnet yet gives a warning and no record, so the run stays green (also on a tailnet
+  without peers, `"Peer": null`, and for a node without addresses, `"TailscaleIPs": null`); a host
+  name shared by two nodes fails the run instead of picking one.
+- `listmonk`: new role that runs listmonk (`listmonk_version`, default `v6.2.0`) and PostgreSQL
+  (`listmonk_postgres_image`, default `postgres:17`) as one compose project in `listmonk_dir`
+  (default `/opt/listmonk/listmonk-app`; its basename is the project name), with the containers
+  `<listmonk_name>_db` and `<listmonk_name>_app` (default `listmonk_app`), the data in
+  `data/postgresql/data` and `data/listmonk/uploads`, and listmonk on `listmonk_bind:listmonk_port`
+  (default `127.0.0.1:9000`). The compose file `docker-compose.yaml` (mode `0600`) holds
+  `listmonk_db_password`, which is required; the first admin (`listmonk_admin_user`,
+  `listmonk_admin_password`) is needed for a fresh install only and is passed to listmonk's
+  `--install` without being written to the host. Each run reads the host and picks one state:
+  *install* (no compose file and no containers; refused over an existing database),
+  *reconfigure* (the running version equals the pin but the compose file or the database password
+  differs), *noop* (nothing differs) or *update* (a newer pin). The running version comes from
+  the app image's tag when it is `vX.Y.Z` and from the listmonk binary otherwise (such as
+  `latest`); a pin lower than the running version is refused before anything changes. A *noop*
+  run pulls, starts and restarts nothing, but fails when the app container is not running or
+  listmonk does not answer `/health` within `listmonk_health_timeout` seconds. Before it checks
+  the database password the role waits up to `listmonk_health_timeout` seconds for a database
+  that is still starting (after a reboot); only an authentication failure counts as a wrong
+  password.
+- `listmonk`: takes over an existing installation in this layout in place (such as one with the
+  image tag `latest` and the database password `listmonk`). Before it changes anything it checks
+  the compose file, the project, the container names and the data directories, and refuses with
+  the expected and the found layout when they differ; it also refuses a database that takes
+  neither `listmonk_db_password` nor `listmonk_db_password_old` (default `listmonk`). A
+  reconfigure dumps the database first (`pg_dump -Fc`, read back in full, to
+  `backups/<UTC time>-<version>.dump`, never overwriting one, the newest `listmonk_dumps_keep`
+  kept), sets `listmonk_db_password` when the database still uses the old one, writes the compose
+  file, recreates what changed and waits up to `listmonk_health_timeout` seconds for `/health`.
+  When any of that fails it puts the previous compose file (mode `0600`) and password back,
+  recreates the database empty and loads the dump into it (so tables a newer listmonk added do not
+  survive or block the restore), starts listmonk again and fails the run saying that it restored
+  the installation, or naming the dump to restore by hand.
+- `listmonk`: updates to a newer `listmonk_version`. A failed pull of the new image changes
+  nothing. Then the role dumps the database (as above, the dump named after the running
+  version), stops listmonk, sets `listmonk_db_password` when the database still uses
+  `listmonk_db_password_old` (an old installation updated on its first run), runs the new
+  release's `listmonk --upgrade --yes` against the database, writes the compose file with the new
+  version, starts listmonk and waits up to `listmonk_health_timeout` seconds for `/health`. Any
+  failure after the dump rolls back: the previous compose file, database password and the dump
+  (as for a reconfigure), and the run fails with "update to X failed, rolled back to Y", or
+  naming the dump to restore by hand when the rollback fails too. The compose file names the new
+  version only from the upgrade until a rollback, so a later `docker compose up -d` starts the
+  version that works.
+- `listmonk`: a failed update writes `update-failed` in `listmonk_dir` (`failed_version`,
+  `rolled_back_to`, `dump`, `time`). While it names the pinned version, every run fails before
+  changing anything and says how to clear it (remove the file, or pin another version); the
+  first successful run with another version removes it.
+- `listmonk`: an update waits while a campaign is sending (status `running`): the run stays
+  green with a warning and counts the postponed runs per version in `update-postponed` in
+  `listmonk_dir`; the run that reaches `listmonk_postpone_limit` (default 3) in a row fails. Like
+  a *noop* run, a postponed run starts and restarts nothing, but fails when the app container is
+  not running or listmonk does not answer `/health`. A run that goes ahead with the update
+  removes the count, and so does any other successful run.
+- `mailcow`: new role for mailcow: dockerized in `mailcow_dir` (default `/opt/mailcow-dockerized`,
+  compose project `mailcow_project`, default `mailcowdockerized`). An existing clone with
+  `mailcow.conf` is taken over in place (same directory, project, volumes and `mailcow.conf`,
+  which the role never changes); without `mailcow.conf` the role clones `mailcow_git_repo`
+  (branch `master`), writes `mailcow.conf` with mailcow's `generate_config.sh`
+  (`mailcow_hostname`, `mailcow_timezone`, both required for an install only), sets
+  `mailcow_install_settings` (such as `SKIP_CLAMD: "y"`) on top, starts mailcow and warns that
+  the default admin password must be changed. Before anything changes it checks Docker 24+ with
+  Compose v2, that the clone is on `master` (another branch, a tag or a detached HEAD is
+  refused, never switched), that no merge conflict is left from an earlier update, that
+  `COMPOSE_PROJECT_NAME` is `mailcow_project`, that `mailcow_backup_dir` (required; it may be a
+  symbolic link to the backup disk) and `mailcow_dir` are not nested (compared with symbolic links
+  resolved), and that the backups are on another file system (device) than `/`, `mailcow_dir` and
+  Docker's root directory (`mailcow_backup_require_mount`, default true).
+- `mailcow`: latest stable release, no pin: every run (`mailcow_update`, default true) runs
+  `update.sh --check` (0: due, 3: none; any other exit, such as GitHub out of reach, updates
+  nothing and fails the run after the health and backup checks, together with their errors). When
+  a release is due: a full backup first (no backup, no update), then `update.sh --force` (at most
+  two hours; an `update.sh` that runs longer is stopped and fails the run naming the backup); an
+  `update.sh` that updated itself or its `_modules` and
+  asks to be started again is started once more (for the check and for the update). Files
+  `update.sh` left unmerged fail the run naming them, with the tree left as `update.sh` left it;
+  local changes its merge (`-Xtheirs`) replaced with the release's version are reported by name
+  (found with `git merge-tree`, kept in the "Before update" commit). After every run a health check (`mailcow_health_timeout`, default 300 seconds):
+  every compose service running and healthy, the UI over HTTPS (200 for `MAILCOW_HOSTNAME`), the
+  SMTP banner, IMAP over TLS and `/rc/` when Roundcube is integrated (`data/web/rc/index.php` or
+  `data/web/rc/public_html/index.php`). A failure names the step and, after an update, the backup
+  to restore from; the role never rolls back. The marker `/var/lib/noix-mailcow/update-failed`
+  (`backup`, `time`, `failed_step`) is written before `update.sh --force` runs (a marker that
+  cannot be written, such as on a full disk, fails the run before the update), rewritten with the
+  failed step when the update fails (update.sh failing or running out of time, a file left
+  unmerged, or mailcow unhealthy afterwards) and removed once the health check after the update
+  passed, so a run that stops during the update (a lost connection, a stopped worker) leaves it
+  too. While it exists every run fails at once without changes, naming it, and `mailcow-backup`
+  never prunes the backup it names; remove it after fixing mailcow.
+  Facts: `mailcow_updated`, `mailcow_last_backup`, and `mailcow_update_backup` (the folder of
+  the backup before the update, taken at most once per run by `tasks/update_backup.yml`).
+- `mailcow`: backups with `/usr/local/sbin/mailcow-backup [--reason daily|update]` (mailcow's
+  `backup_and_restore.sh backup all` into `mailcow_backup_dir`), daily from
+  `mailcow-backup.timer` at `mailcow_backup_time` (default `06:25`) and before every update. One
+  at a time (`flock` on `/run/lock/mailcow-backup.lock`; a second one waits); a daily backup is
+  skipped when one succeeded less than `mailcow_backup_skip_hours` (default 12, at least 1) ago.
+  Backup folders (`mailcow-YYYY-MM-DD-HH-MM-SS` only) older than `mailcow_backup_keep_days`
+  (default 3) are removed, never the last successful backup, the newest complete folder or the
+  failed update's backup; with a backup on record before the backup (so the space check counts
+  the room), otherwise only after this backup succeeded. The free space must be at least 1.2
+  times the newest backup. A backup counts only with
+  exit 0, every archive present and not empty and both mariabackup steps completed; it gets
+  `extra-files.tar.gz` (Roundcube's `data/web/rc`, own nginx `*.custom`/`*.conf`, Dovecot's
+  `extra.conf`, `docker-compose.override.yml`, `mailcow.conf`, `vars.local.inc.php`) and is
+  recorded in `/var/lib/noix-mailcow/last-backup`; a failed or stopped one's folder is removed and
+  the error goes to stderr (the journal). `tar` reporting files changed while it read them is a
+  warning, not a failure. The script's own files (`extra-files.tar.gz`, `last-backup`,
+  `backup.log`) are mode `0600`. A run without an update fails when the last successful backup is
+  older than `mailcow_backup_max_age_hours` (default 26); with none recorded it makes the first.
+  The backup cron script from mailcow's documentation (`/etc/cron.daily/mailcow-backup`) is
+  removed; one with other content, and other cron jobs running `backup_and_restore.sh`, are
+  reported and kept.
+- `mailcow`: `/admin` and `/rspamd/` only from `mailcow_admin_allow` (CIDRs, IPv4 and IPv6;
+  default `[]` switches the restriction off), 403 for everyone else; the match ignores case and
+  takes any first path segment that starts with `admin` or `rspamd` followed by something other
+  than a letter, digit, `-` or `_` (`/Admin/`, `/admin;x`); the decision uses the address that
+  connected to nginx (`$realip_remote_addr`), so a forged `X-Forwarded-For` does not count.
+  `mailcow_admin_allow` with `0.0.0.0/0`, `::/0` or an entry that overlaps mailcow's own network
+  (`IPV4_NETWORK`/`IPV6_NETWORK` of `mailcow.conf`, default `172.22.1.0/24` and
+  `fd4d:6169:6c63:6f77::/64`), where proxied clients come from, is refused before anything
+  changes, and so is an entry that does not parse as a network (such as leading zeros,
+  `000.0.0.0/0`, which nginx would read as every address).
+  Everything else (`/domainadmin`, `/`, `/SOGo`, the API, DAV, ActiveSync, Autodiscover, ACME)
+  stays open. Clients that Docker's userland proxy carries (IPv6 with `ENABLE_IPV6=false`, the
+  loopback) appear as mailcow's bridge and are refused. noix error pages
+  (`mailcow_error_pages_enabled`, default true; `mailcow_error_pages_image`, `_theme`, `_env`,
+  `_codes`, default `[502, 504, 413, 414, 403]`) for the errors nginx generates itself, exported
+  with `error_pages_export` to `data/conf/nginx/noix-error-pages` (listed in `.git/info/exclude`).
+  The role's files are `data/conf/nginx/noix.conf` and `site.noix.custom` (git-ignored by
+  mailcow, kept by `update.sh`), written before the update; `nginx -t` runs in `nginx-mailcow`
+  before it is restarted (only when a file changed), and a configuration nginx rejects is put
+  back from copies kept outside the clone (`/var/lib/noix-mailcow/nginx-previous`). A restart
+  that is due is flagged (`/var/lib/noix-mailcow/nginx-restart-pending`) before the files change,
+  so the next run makes it when a run stopped before restarting `nginx-mailcow`.
+- `mailcow`: Anubis in front of mailcow's web UI with `mailcow_anubis_url` (default `""`, off;
+  such as `http://noixdev-anubis:8923`, http with a host and an optional port, no path), with
+  the `anubis` role in nginx mode run first. Before anything changes the role refuses a missing
+  `mailcow_anubis_network` (default `noixdev-anubis`, the `anubis` role's `anubis_nginx_network`),
+  401 in `mailcow_error_pages_codes`, and a `docker-compose.override.yml` it did not write. It
+  writes `docker-compose.override.yml` (marker line; git-ignored by mailcow, in its backups) that
+  puts only `nginx-mailcow` on that network, so `update.sh` and `docker compose down`/`up` keep it
+  there and mailcow's own network never carries a foreign container (which would stop
+  `docker compose up` whenever mailcow's network must be recreated, such as when `update.sh`
+  switches `ENABLE_IPV6`); `nginx-mailcow` is recreated when the file changes. It then checks
+  from inside `nginx-mailcow` that Anubis answers, and fails naming it otherwise, before it
+  changes mailcow's nginx. `site.noix.custom` checks every request of mailcow's server blocks
+  (`auth_request` to Anubis's check with `X-Original-Uri` and `X-Forwarded-Uri` from
+  `$request_uri` and `X-Real-IP` from `$realip_remote_addr`, the address that connected, as for
+  the admin restriction, whatever the client sent; the name resolves per request through
+  Docker's DNS, so `nginx -t` and nginx's start do not need Anubis). A browser without Anubis's
+  cookie gets Anubis's challenge page (401) at the URL it asked for (Anubis renders it for the
+  request as a GET), so once solved it goes back there with the whole query;
+  `/.within.website/` goes to Anubis unchecked and unrestricted. IP rules (such as the admins'
+  networks) therefore never match an address claimed with `X-Forwarded-For`; not for a mailcow
+  behind a reverse proxy. `/SOGo` and
+  `/Microsoft-Server-ActiveSync`, which have an `auth_request` of their own, are checked in
+  mailcow's own SOGo auth check on its internal listener `127.0.0.1:65510` with the original URI
+  and address mailcow passes there (its `$remote_addr`, so a request whose address nginx took
+  from `X-Forwarded-For` gets 403 on those two paths); a challenge goes back from there marked, so a wrong SOGo or
+  ActiveSync password stays a plain 401 (a warning when a mailcow release no longer uses that
+  listener). The 403 of the admin restriction and mailcow's own redirects come first; the noix
+  error pages are never checked. While Anubis is down every checked request answers 500 (fails
+  closed), also the paths the policy ALLOWs; the health check then names Anubis. The role's
+  defaults show the `anubis_policy_allow` rules for mailcow's mail clients (ActiveSync, DAV,
+  Autodiscover and Thunderbird's autoconfig, ignoring case where mailcow does, the API, ACME,
+  MTA-STS). Removing `mailcow_anubis_url` removes the Anubis lines and the role's override: the
+  nginx files without Anubis are tested and `nginx-mailcow` restarted first, then the override
+  goes and `nginx-mailcow` is recreated off Anubis's network, so no request answers 500 meanwhile.
+  `nginx-mailcow` is recreated whenever its networks differ from what the override says (read
+  from the container), so a recreate that failed or a run that stopped is made up by the next
+  run. `mailcow_anubis_url` is refused with `NGINX_USE_PROXY_PROTOCOL` or `TRUSTED_PROXIES` set in
+  `mailcow.conf` (before the install: in `mailcow_install_settings`, which an installed mailcow
+  no longer reads): behind a reverse proxy every client would share
+  the proxy's address and `/SOGo` and ActiveSync would answer 403; a proxy that `mailcow.conf`
+  does not name cannot be detected. The challenge page and nginx's own 401s carry mailcow's
+  security headers (HSTS, `X-Frame-Options`, `nosniff`, `Referrer-Policy` and the rest), repeated
+  in the role's 401 location. The check that `nginx-mailcow` reaches Anubis takes any answer of
+  Anubis's policy (also 401 or 403) as reachable.
+- `mailcow`: keeps an integrated Roundcube (`data/web/rc`, as mailcow's guide installs it) on the
+  newest release of its series (`mailcow_roundcube_update`, default true; nothing happens without
+  `data/web/rc/index.php` or `data/web/rc/public_html/index.php`). After mailcow's update and its
+  health check, and with the same backup
+  (one per run), the release's `-complete.tar.gz` is downloaded, must match the SHA-256 digest
+  GitHub publishes for that release asset (a mismatch or a missing digest fails before anything is
+  installed), and `bin/installto.sh` and `composer update --no-dev -o` run in `php-fpm-mailcow`
+  (rsync is added to the running container first, Alpine's PHP image has none), which is restarted;
+  then the health check, with `/rc/`, runs again. A newer series (1.8 for 1.7) is only reported.
+  A release whose `composer.json` asks for a newer PHP than `php-fpm-mailcow` runs is skipped with
+  a warning naming both versions (no backup, no change; a constraint the role cannot read is
+  reported and does not block). The marker of a failed update is written before the install and
+  removed once the health check with `/rc/` passed; a failed install step or a `/rc/` that does
+  not answer fails the run naming the step and the backup. A failure before the install (the
+  release list, GitHub's rate limit, the download or its checksum) changes nothing and fails the
+  run after the backup checks. Roundcube's config and nginx snippet are never changed.
+  `mailcow_roundcube_api_url` (GitHub's API) is for tests and mirrors; it and the download URLs
+  must be https unless `mailcow_roundcube_allow_insecure_mirror` (test-only, default false) is
+  true. Fact: `mailcow_roundcube_updated`.
+- `anubis`: new role that runs one Anubis container (`anubis_image`, default
+  `ghcr.io/techarohq/anubis:v1.28.2`; compose project `anubis` in `anubis_dir`, default
+  `/opt/anubis`; service and container `noixdev-anubis`, its only DNS name on its networks, at
+  `http://noixdev-anubis:8923`) that protects web apps with a proof-of-work challenge.
+  `anubis_mode` `traefik` (default) joins `anubis_traefik_network` (default `traefik_network`,
+  else `proxy`) and writes `anubis.yml` to Traefik's file provider directory
+  `anubis_traefik_dynamic_dir` (default `traefik_dir` with `/dynamic`, else
+  `/opt/traefik/dynamic`; it must exist, and the traefik role leaves the file alone): the
+  middleware `anubis@file` to add to a router's or an entrypoint's `middlewares` (one name for
+  the chain `anubis-strip` (deletes a client-sent `X-Original-Uri` and `X-Forwarded-Uri`, which
+  would let a client pick the path Anubis checks), `anubis-challenge` (`errors`: Anubis's 401
+  becomes the challenge page for the original URL) and `anubis-check` (`forwardAuth` with
+  `trustForwardHeader`)), and a router `anubis-<entrypoint>` for `PathPrefix(/.within.website/)`
+  at priority `100000` on each of `anubis_traefik_entrypoints` (required in this mode, each one
+  of `traefik_entrypoints` when that is set; the routers have no `tls` section, so TLS is set at
+  entrypoint level, as the traefik role does). One instance serves any number of hosts on any
+  number of domains; the cookie is set per host, so each host name is solved once. On an
+  entrypoint it works behind the traefik role's error pages middlewares. Anubis's cookies are
+  `Secure`: protect TLS entrypoints only, or set `COOKIE_SECURE` through `anubis_env`.
+  `anubis_mode: nginx` (for nginx `auth_request`) joins its own network `anubis_nginx_network`
+  (default `noixdev-anubis`), which the role creates as an internal bridge network when it is
+  missing (an existing one that is not internal is refused): it never becomes the gateway of the
+  nginx container that joins it, and Anubis has no internet access there. Every member reaches
+  the nginx container's listeners on it (internal ones included) and Anubis never connects to
+  nginx, so only containers trusted like the nginx container may join it. `anubis_networks`
+  (default `[]`) names further existing networks to join. nginx mode writes no Traefik objects
+  and removes an `anubis.yml` only when it carries the role's marker line (one written by
+  traefik mode); a file of that name from elsewhere stays. A host runs one mode: Traefik routers
+  and an nginx cannot share its Anubis.
+- `anubis`: a limitation of traefik mode: `anubis-challenge` turns every 401 from behind
+  `anubis@file` into the challenge page, the 401s of the backend and of the router's own
+  middlewares (such as `basicAuth`) included, also on paths the policy ALLOWs and for clients
+  Anubis lets through. The client gets Anubis's answer with status 401 (a browser the challenge
+  page, a client Anubis lets pass such as `curl` a short page pointing back at the same URL),
+  without the backend's `WWW-Authenticate` and body. Routers whose legitimate clients get a 401 (container registries, Basic auth, token
+  APIs, SPAs that answer 401) must therefore not use `anubis@file`, and entrypoint mode suits only
+  entrypoints that carry no such router. nginx mode is not affected: upstream 401s pass through.
+  A redirect mode with its own Anubis host (Anubis's `PUBLIC_URL` setup) would avoid this; it is
+  not part of the role yet.
+- `anubis`: `anubis_redirect_domains` (host names with at least one dot, `*.example.com` for
+  subdomains, a host on another port than 80/443 with its port; a bare `*` or `*.*` is refused)
+  is required in both modes: without it Anubis would redirect a solved challenge to any host.
+  The policy (`policy.yaml`) is Anubis's own asset and pass-challenge paths, then
+  `anubis_policy_allow` (Anubis bot rules, such as ALLOW rules for API and sync paths), then
+  Anubis's default bot list, with `status_codes` CHALLENGE 200 and DENY 403. Unlike Anubis's
+  graded default thresholds (metarefresh for weight 1-9, difficulty 2 for browsers), there is
+  one tier: weight 0 or less passes (curl), anything above (browsers) gets the proof of work at
+  `anubis_difficulty` (default `4`); an empty User-Agent is denied (403), as in Anubis's default
+  policy. `anubis_impressum` sets Anubis's imprint block. The signing key (`ed25519.key`, mode
+  `0600`) is generated once on the host, or written from `anubis_private_key` (64 hex digits,
+  never logged), so cookies survive restarts and recreates. `anubis_env` adds container
+  environment but cannot set `BIND`, `METRICS_BIND`, `TARGET`, `PUBLIC_URL`, `REDIRECT_DOMAINS`,
+  `DIFFICULTY`, `ED25519_PRIVATE_KEY_HEX(_FILE)` or `HS512_SECRET` (names without `=` or
+  whitespace, values without line breaks); its values are in `compose.yaml` (mode `0600`) and
+  reach the check container through a `0600` env file, never a command line or the log, and a
+  secret among them belongs in a vault. `anubis_cpus` and `anubis_memory` limit the container
+  (read-only, no capabilities, no published port).
+- `anubis`: new settings (policy, `anubis_env`, image or given key) are rendered to
+  `anubis_dir/staged/` and first run in a throwaway container (`noixdev-anubis-check`, no
+  network); only when its health check answers within `anubis_health_timeout` seconds (default
+  `60`) do they replace the running Anubis's files and container. Otherwise the run fails with
+  "Anubis is not healthy with the new settings" and Anubis's log, and the running Anubis, its
+  files and `anubis.yml` stay as they were. Every run then waits for the container's health
+  check (`/healthz` on the metrics port) and fails with "Anubis is not healthy" otherwise; a
+  stopped container is started again. `anubis.yml` is written only once Anubis is healthy, so a
+  failed first install leaves routers that name `anubis@file` without the middleware (404).
+  While Anubis is down, every router that uses `anubis@file` answers 500 (fails closed), also
+  behind error pages that replace only 502-504; Anubis's own `/.within.website/` paths answer
+  500 on an entrypoint with `anubis@file` and 502 where only single routers use it. A given key
+  is staged only when it differs from the running one (compared by checksum) and the staged copy
+  is removed once it is in place, or after a failed check. The container carries the SHA-256 of
+  `policy.yaml` and of the key file as labels (`noixdev.infra.anubis.policy-sha256`,
+  `noixdev.infra.anubis.key-sha256`; never the key), so a run that stopped after putting new
+  files in place is finished by the next one, which recreates the container.
+- `crowdsec`: reports what the role did not install or write, with a warning that never counts as
+  a change; nothing is deleted. Reported are collections that `crowdsec_collections` does not list
+  (the dependencies of listed collections, and of the reported ones, are not), sources in
+  `/etc/crowdsec/acquis.yaml` and files in `/etc/crowdsec/acquis.d/` other than `noixdev-*.yaml`.
+  The package's `setup.*.yaml` are still removed (`crowdsec_remove_setup_acquisitions`).
+- `fail2ban`: warns about files in `/etc/fail2ban/jail.d/` that neither the role
+  (`50-noixdev.local`) nor the fail2ban package wrote, and keeps them.
+- `dashy`: new role that runs the Dashy start page (`dashy_image` and `dashy_version`, default
+  `4.9.0`) behind Traefik on `dashy_host` (`dashy_traefik_network`, `dashy_traefik_entrypoint`),
+  publishing no host port. `dashy_config` holds the whole config (`pageInfo`, `appConfig`,
+  `sections`); the role renders it to `dashy_dir/conf.yml`, mounted read-only, and sets
+  `appConfig.preventWriteToDisk`, `preventLocalSave` and `disableConfiguration` to `true` so the page
+  cannot be edited in the browser. A changed config recreates only Dashy; an empty `sections` list
+  is refused before the host is touched. `dashy_dns` sets the container's DNS servers so status
+  checks resolve internal names; `dashy_cpus` and `dashy_memory` limit the container.
+- `harbor`: new role that installs Harbor (`harbor_version`, default `v2.15.4`) from its online
+  installer, kept per version under `harbor_dir/installer/` (`harbor_installer_url` and
+  `harbor_installer_checksum` override the GitHub release download and its md5 check). It renders
+  `harbor.yml` (mode `0600`) from `harbor_hostname`, `harbor_external_url`,
+  `harbor_admin_password`, `harbor_db_password`, `harbor_data_dir`, `harbor_storage`
+  (`filesystem` or `s3` with `harbor_s3`), `harbor_trivy`, `harbor_log_dir` and
+  `harbor_log_level`, runs `prepare` only when that file or the Trivy choice changed, and waits
+  up to `harbor_wait_timeout` seconds until every service is healthy. Harbor's nginx publishes no
+  host port: a compose override joins it to `harbor_traefik_network` with a router for
+  `harbor_hostname` on `harbor_traefik_entrypoints` at `harbor_traefik_priority` (default `100`,
+  above the error pages routes). The installed version is recorded in
+  `harbor_dir/installed-version`; an older `harbor_version` is refused, and so is a run without
+  that record over an existing database in `harbor_data_dir/database`. Before `v2.16.0`, whose
+  images exist for amd64 only, the role refuses a platform other than amd64 (the host
+  architecture, or `DOCKER_DEFAULT_PLATFORM` when it is set) before it changes anything, unless
+  `harbor_installer_url` is set.
+- `harbor`: a newer `harbor_version` upgrades Harbor. The role fetches the new installer first (a
+  failed download leaves Harbor running), writes the marker `harbor_dir/upgrade-failed` (`from`,
+  `to`, `backup`, `backup_complete`, `time`), stops every service except the database, takes a
+  verified backup into a timestamped directory under `harbor_backup_dir`, stops the database and
+  prepares and starts the new version. After success it removes the marker and keeps the newest
+  `harbor_backups_keep` backups. On a failure Harbor stays stopped, the marker stays and the run
+  fails with the `harbor-restore` command for the backup (or, when the backup did not complete, the
+  steps to retry); while the marker exists every run fails at once and changes nothing.
+- `harbor`: host scripts `/usr/local/sbin/harbor-backup [<dir>]` and `/usr/local/sbin/harbor-restore
+  <dir>` (root, mode `0750`). `harbor-backup` writes one `pg_dump -Fc` file per Harbor database
+  (`registry.dump`, read back in full to verify it), a copy of Harbor's `secret` directory (with its
+  modes in `secret.modes`), `harbor.yml` and `version` into a new `0700` directory (files `0600`,
+  directories `0700`); without an argument it replaces `harbor_backup_dir/latest` only once the
+  backup is complete. It fails when `harbor-db` is not running, and without an argument also while
+  `harbor_dir/upgrade-failed` exists (an upgrade is running or failed). `harbor-restore` refuses a
+  backup of another version than the installed one; it stops Harbor except the database, moves
+  clusters the database does not run on (left by a newer PostgreSQL) to
+  `harbor_data_dir/database-stale-*`, drops and reloads the databases, restores `secret`, moves the
+  Redis data (caches and job queue) aside, runs `prepare` with the role's `harbor.yml`, starts
+  Harbor, waits until it is healthy and removes the `upgrade-failed` marker that names this backup.
+- `traefik`: entrypoints accept `responding_timeouts` with the optional keys `read`, `write` and
+  `idle` (Traefik durations such as `600s`, `0s` for no limit). They render as
+  `transport.respondingTimeouts` of that entrypoint only; other entrypoints keep Traefik's
+  defaults. `read` limits reading a request, so large uploads (pushes) need a long one; `write`
+  limits writing a response, so large downloads (pulls) need a long one or `0s`.
+- `portainer`: `portainer_admin_password` (server only, at least 12 characters) makes Portainer
+  create the user `admin` with that password on a start without an admin, through
+  `--admin-password-file`, so the five-minute setup window no longer applies. The role keeps the
+  password in a file with mode `0600` and recreates the container when it changes. Portainer
+  ignores it once an admin exists, so changing it later does not change the password.
+- `cloudpanel`: new role for CloudPanel CE v2 on Ubuntu 24.04 (any other release is refused
+  before the host is changed). Where CloudPanel is not installed (no `clpctl`), it checks that
+  SSH runs on port 22 (the installer's firewall opens only 22), downloads the official installer
+  (`cloudpanel_installer_url`), verifies it against `cloudpanel_installer_sha256`, runs it with
+  `cloudpanel_db_engine` (default `MARIADB_11.4`) and `cloudpanel_swap`, and removes it right
+  after the run. It never runs the installer where CloudPanel exists or has left traces
+  (`/home/clp`, or any dpkg state of `cloudpanel`), and refuses a `cloudpanel` package that is
+  not fully installed. With `cloudpanel_admin_user`,
+  `cloudpanel_admin_email` and `cloudpanel_admin_password` it creates the first admin with
+  `clpctl user:add` on the fresh install; without them the owner finishes CloudPanel's first-visit
+  setup. Sets the fact `cloudpanel_installed`.
+- `cloudpanel`: every run (`cloudpanel_update`) runs `clp-update` (changed when the CloudPanel
+  version changed) and then upgrades all packages with `apt-get dist-upgrade`, keeping changed
+  config files and without autoremove. A simulated upgrade runs first: if it would remove or
+  downgrade packages, the run fails and names them before anything is upgraded. When
+  `/var/run/reboot-required` exists after the updates it reboots (`cloudpanel_reboot`,
+  `cloudpanel_reboot_timeout`, `cloudpanel_reboot_boot_time_command`) and waits until nginx,
+  PHP-FPM, the database and CloudPanel are all active; a required reboot that is not taken is a
+  warning and the fact `cloudpanel_reboot_pending`. The handlers of the roles before it run right
+  after it has listed the running compose projects; after a reboot, a Docker package upgrade or
+  a restart of Docker it runs `docker compose up -d --no-recreate` for each of them
+  (`cloudpanel_compose_reconcile`), skipping with a warning projects whose compose files are
+  missing and hosts without the compose plugin. Then it requests `cloudpanel_health_urls` and the
+  UI at `https://<cloudpanel_ui_host>:8443` (`cloudpanel_ui_check`) from the Ansible controller;
+  a 5xx or no answer within `cloudpanel_health_timeout` seconds per URL (requests of at most 10
+  seconds, 5 seconds apart) fails the run. Every failure names its step; nothing is rolled back.
+  A failure from the updates on still runs the health check and adds its result to the message.
+  A run on an up-to-date server changes nothing.
+- `cloudpanel`: noix error pages in CloudPanel's nginx (`cloudpanel_error_pages_enabled`, default
+  `true`). The role exports the pages of `cloudpanel_error_pages_image` (default
+  `noixdev/error-pages:1.0.0`) once with Docker to static files in `cloudpanel_error_pages_dir`
+  (default `/var/www/noix-error-pages`), in theme `cloudpanel_error_pages_theme` (default `classic`)
+  and with `cloudpanel_error_pages_env` (languages and the rest, as on the Traefik hosts); no
+  container keeps running, and a new image, theme or environment exports them again. nginx starts
+  each page in the first language of the browser that the pages offer. The default codes
+  (`cloudpanel_error_pages_default_codes`, default `502, 504, 413, 414`) are `error_page` lines at
+  http level (`sites-enabled/noix-error-pages-http.conf`), which a vhost's own `error_page`
+  replaces; `include /etc/nginx/noix-error-pages.conf;` in each server block serves the files.
+  The role adds that line to CloudPanel's system vhost templates (new sites; CloudPanel imports
+  them again every day and on updates, so every run checks them) and once to each existing
+  site's vhost, in CloudPanel's database (what the vhost editor shows and saves) and in the vhost
+  file (LF or CRLF, as the vhost editor stored it). A site whose include was removed in the
+  vhost editor is reported, never changed again (fact `cloudpanel_error_pages_without`; the
+  record keeps the site's id and creation time, so a site recreated under the same domain counts
+  as new, and a lost record, or an include added by hand before the first run, reports instead
+  of patching, fact `cloudpanel_error_pages_record_lost`). Nothing nginx rejects is left in place: an nginx
+  configuration that fails `nginx -t` before the run is reported as such and nothing is changed;
+  the vhosts are written, `nginx -t` runs before CloudPanel's database is committed, and when it
+  or the commit fails, each file is restored on its own (a file that cannot be restored is
+  named), the transaction is rolled back and the run fails; the three nginx files are kept with
+  a backup until `nginx -t` passed. System templates with an `error_page` of their
+  own are reported (fact `cloudpanel_error_pages_template_overrides`). A new export goes live
+  with one rename and checks that every page has the theme.
+  `include /etc/nginx/noix-error-pages-all.conf;` opts a site in to a page for every 4xx and 5xx.
+- `cloudpanel`: maintenance switch. `/usr/local/sbin/noix-maintenance on|off|status` shows the
+  maintenance page instead of the 5xx pages nginx generates, on every site of the server, and
+  reloads nginx; sites that answer are not affected. It runs `nginx -t` first and switches
+  nothing when it fails, and switches back when the reload fails. Every run sets it to
+  `cloudpanel_maintenance` (default `false`).
+- `noixdev.infra.warn`: action that shows a message as an Ansible warning without failing the
+  run (used by `cloudpanel`).
+- Tests: the Docker test suites run locally only, with `tests/all.sh` (all suites or the named
+  ones, a summary with each suite's result and runtime). CI runs `ansible-lint` and `shellcheck`.
+- Tests: a release needs a signed attestation of the full local run: `tests/attest.sh` runs every
+  suite and publishes the SSH-signed result as a git note (`refs/notes/tests`) and the commit
+  status `tests/local`; the tag workflow `release-gate.yml` verifies it
+  (`.github/scripts/verify-tests-attestation.sh`) and flags a tag without a green one.
+  `tests/attest.sh` refuses to start while a variable that narrows the suites is set (such as
+  `HOST_UBUNTU` or `STUB_ONLY`). `tests/all.sh --summary FILE` writes a machine-readable
+  summary.
+
 ## 0.4.0 — 2026-11-11
 
 - `dns`: new role that runs CoreDNS on the host network. It answers `dns_records` (names with

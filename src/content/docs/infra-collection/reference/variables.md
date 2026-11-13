@@ -90,7 +90,7 @@ Standalone Traefik with DNS-01 or HTTP-01 certificates. See the [traefik guide](
 | `traefik_network_subnet` | str | `"172.31.255.0/24"` | Subnet of the shared network. |
 | `traefik_network_range` | str | `"172.31.255.0/25"` | Part of the subnet Docker assigns from; must not contain traefik_address. |
 | `traefik_address` | str | `"172.31.255.254"` | Fixed address of Traefik on the shared network. |
-| `traefik_entrypoints` | list of dict | `[{"name": "web", "port": 80, "redirect_to": "websecure"}, {"name": "websecure", "port": 443, "tls": true, "as_default": true}]` | Entrypoints; see defaults/main.yml for the keys. Keys are name, port, host_port, bind, protocol, tls, as_default, redirect_to and middlewares. host_port publishes the container port on another host port, so two entrypoints can share a host port on different bind addresses. A redirect to such an entrypoint goes to its host_port. middlewares lists middlewares (for example name@file) that every router on the entrypoint gets; an entrypoint with redirect_to cannot have them. |
+| `traefik_entrypoints` | list of dict | `[{"name": "web", "port": 80, "redirect_to": "websecure"}, {"name": "websecure", "port": 443, "tls": true, "as_default": true}]` | Entrypoints; see defaults/main.yml for the keys. Keys are name, port, host_port, bind, protocol, tls, as_default, redirect_to, middlewares and responding_timeouts. host_port publishes the container port on another host port, so two entrypoints can share a host port on different bind addresses. A redirect to such an entrypoint goes to its host_port. middlewares lists middlewares (for example name@file) that every router on the entrypoint gets; an entrypoint with redirect_to cannot have them. responding_timeouts is a dict with the optional keys read, write and idle (Traefik durations such as 600s; 0s means no limit). They set readTimeout, writeTimeout and idleTimeout of the entrypoint transport. |
 | `traefik_acme_email` | str | `""` | ACME account e-mail; required when an entrypoint terminates TLS. |
 | `traefik_acme_ca_server` | str | `"https://acme-v02.api.letsencrypt.org/directory"` | ACME directory (use the staging directory for tests). |
 | `traefik_acme_challenge` | str | `"dns"` | ACME challenge, also the name of the cert resolver. dns uses DNS-01 through traefik_dns_provider and can issue wildcards. http uses HTTP-01 on traefik_acme_http_entrypoint. Traefik requests a certificate per router host; each host must resolve publicly to this server and reach that entrypoint on host port 80. traefik_cert_domains cannot contain wildcards then. One of: `dns`, `http`. |
@@ -126,6 +126,7 @@ Portainer server or agent. See the [portainer guide](/infra-collection/guide/por
 | `portainer_project` | str | `"portainer"` | Compose project name. |
 | `portainer_mtu` | int | `1500` | MTU of the compose network. |
 | `portainer_agent_secret` | str | `""` | Shared secret of server and agents (AGENT_SECRET). Keep it in a vault. |
+| `portainer_admin_password` | str | `""` | Server only. Password (at least 12 characters) of the user admin, which Portainer creates on a start without an admin. Keep it in a vault. Empty leaves the admin to the setup page. Changing it later does not change an existing admin's password. |
 | `portainer_host` | str | `""` | Server only. Host name Traefik routes to the UI; empty adds no route. |
 | `portainer_traefik_network` | str | `"proxy"` | Server only. External network Traefik routes on. |
 | `portainer_traefik_entrypoint` | str | `""` | Server only. Traefik entrypoint for the route; empty uses Traefik's default. |
@@ -232,9 +233,163 @@ CoreDNS for internal names, forwarding everything else. See the [dns guide](/inf
 | `dns_bind_tailscale` | bool | `false` | Also bind the addresses of `tailscale ip -4` and `tailscale ip -6`. |
 | `dns_allow` | list of str | required | Client networks (CIDR) that get answers. Every other client is refused. 0.0.0.0/0 and ::/0 are refused. |
 | `dns_upstreams` | list of str | `["1.1.1.1", "8.8.8.8"]` | Resolvers that names without a local record are forwarded to. |
-| `dns_records` | list of dict | `[]` | Names answered locally, served from a managed hosts file. Keys are name (required, lower-case host name) and addresses (required, IPv4 and IPv6 addresses of the name). |
+| `dns_records` | list of dict | `[]` | Names answered locally, served from a managed hosts file. Keys are name (required, lower-case host name) and exactly one of addresses (IPv4 and IPv6 addresses of the name) and tailscale_peer (the host name of a tailnet node, as `tailscale status --json` shows it, matched case-insensitively; the name answers that node's Tailscale addresses, read on the DNS host). A peer that is not on the tailnet yet gives a warning and no record; a host name shared by two nodes fails the run. |
 | `dns_ttl` | int | `60` | TTL of the local records in seconds. |
 | `dns_cache` | int | `300` | Seconds forwarded answers are cached; 0 turns the cache off. |
 | `dns_log_queries` | bool | `false` | Log every query. |
 | `dns_cpus` | str | `"0.25"` | CPU limit of the container. |
 | `dns_memory` | str | `"64M"` | Memory limit of the container. |
+
+## harbor
+
+Harbor container registry behind Traefik. See the [harbor guide](/infra-collection/guide/harbor/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `harbor_version` | str | `"v2.15.4"` | Harbor release tag (vX.Y.Z). Newer than the installed version upgrades (after a backup), older is refused. |
+| `harbor_installer_url` | str | `""` | Full URL of the online installer archive; empty builds the GitHub release URL from harbor_version and the host architecture. |
+| `harbor_installer_checksum` | str | `""` | Checksum of the installer in get_url form (algorithm:hash or algorithm:URL). Empty uses the release's md5sum file for the built URL and no check for harbor_installer_url. |
+| `harbor_dir` | path | `"/opt/harbor"` | Directory with the installers, harbor.yml and the compose override. |
+| `harbor_data_dir` | path | `"{{ harbor_dir }}/data"` | Harbor's data_volume (database, secret, filesystem blobs). |
+| `harbor_backup_dir` | path | `"{{ harbor_dir }}/backups"` | Directory of the pre-upgrade backups (one timestamped directory each) and of latest, which harbor-backup without an argument replaces. |
+| `harbor_backups_keep` | int | `3` | Number of pre-upgrade backups kept after a successful upgrade. |
+| `harbor_log_dir` | path | `"/var/log/harbor"` | Directory Harbor's log container writes the component logs to. |
+| `harbor_log_level` | str | `"info"` | Log level of the Harbor components. One of: `debug`, `info`, `warning`, `error`, `fatal`. |
+| `harbor_hostname` | str | required | Host name Traefik routes to Harbor. |
+| `harbor_external_url` | str | `"https://{{ harbor_hostname }}"` | URL clients reach Harbor at (external_url in harbor.yml). |
+| `harbor_admin_password` | str | required | Initial password (at least 8 characters) of the user admin, used only on the first start. Keep it in a vault. |
+| `harbor_db_password` | str | required | Password of Harbor's PostgreSQL. Set it once; do not change it after the first start (the database keeps the first one). Keep it in a vault. |
+| `harbor_storage` | str | `"filesystem"` | Where the registry stores image blobs. One of: `filesystem`, `s3`. |
+| `harbor_s3` | dict | `{"endpoint": "", "region": "", "bucket": "", "access_key": "", "secret_key": "", "secure": true, "v4auth": true, "chunksize": 5242880, "rootdirectory": "/"}` | S3 settings for harbor_storage s3; keep the keys in a vault. Keys: endpoint (URL; empty for AWS), region, bucket, access_key, secret_key, secure (HTTPS to the endpoint), v4auth (signature version 4), chunksize (multipart chunk in bytes, at least 5 MiB) and rootdirectory (prefix of all objects). |
+| `harbor_trivy` | bool | `true` | Run the Trivy scanner. |
+| `harbor_traefik_network` | str | `"proxy"` | External network Traefik routes on. |
+| `harbor_traefik_entrypoints` | list of str | `[]` | Traefik entrypoints of the route; empty uses Traefik's default ones. |
+| `harbor_traefik_priority` | int | `100` | Priority of the Traefik router; keep it above catch-all routers. |
+| `harbor_wait_timeout` | int | `900` | Seconds to wait for all Harbor services to become healthy. |
+
+## dashy
+
+Dashy start page from configuration, behind Traefik. See the [dashy guide](/infra-collection/guide/dashy/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `dashy_version` | str | `"4.9.0"` | Dashy image tag, such as 4.9.0. |
+| `dashy_image` | str | `"lissy93/dashy"` | Dashy image without a tag. |
+| `dashy_dir` | path | `"/opt/dashy"` | Directory of the compose project. |
+| `dashy_project` | str | `"dashy"` | Compose project name. |
+| `dashy_mtu` | int | `1500` | MTU of the compose network. |
+| `dashy_host` | str | required | Host name Traefik routes to the page. |
+| `dashy_traefik_network` | str | `"proxy"` | External network Traefik routes on. |
+| `dashy_traefik_entrypoint` | str | `""` | Traefik entrypoint for the route; empty uses Traefik's default. |
+| `dashy_config` | dict | required | The whole Dashy config (pageInfo, appConfig, sections) with a non-empty sections list. It is written to conf.yml and mounted read-only. The role sets appConfig.preventWriteToDisk, preventLocalSave and disableConfiguration to true, so the page cannot be edited in the browser. Dashy serves it as /conf.yml to every visitor, so it must hold no secrets. |
+| `dashy_dns` | list of str | `[]` | DNS servers of the container, so status checks resolve internal names. |
+| `dashy_cpus` | str | `"0.5"` | CPU limit of the container. |
+| `dashy_memory` | str | `"256M"` | Memory limit of the container. |
+
+## listmonk
+
+listmonk and PostgreSQL in Docker Compose, with a dump before every change. See the [listmonk guide](/infra-collection/guide/listmonk/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `listmonk_version` | str | `"v6.2.0"` | listmonk image tag (vX.Y.Z). Newer than the running version is an update; older is refused before anything changes. |
+| `listmonk_dir` | path | `"/opt/listmonk/listmonk-app"` | Directory of the compose project (docker-compose.yaml, data, backups). Its basename is the compose project name. |
+| `listmonk_name` | str | `"listmonk_app"` | Prefix of the container names `<name>_db` and `<name>_app`. |
+| `listmonk_bind` | str | `"127.0.0.1"` | Address listmonk's HTTP port is published on. |
+| `listmonk_port` | int | `9000` | Host port listmonk's HTTP port is published on. |
+| `listmonk_postgres_image` | str | `"postgres:17"` | PostgreSQL image with its tag; the role does no major upgrades. |
+| `listmonk_db_user` | str | `"listmonk"` | PostgreSQL user of listmonk. It must be allowed to drop and create its database (a superuser or CREATEDB, as the official postgres image makes it), or a rollback cannot recreate the database. |
+| `listmonk_db_name` | str | `"listmonk"` | PostgreSQL database of listmonk. |
+| `listmonk_db_password` | str | required | Password of the PostgreSQL user. An existing installation whose database uses `listmonk_db_password_old` gets this one set. Keep it in a vault. |
+| `listmonk_db_password_old` | str | `"listmonk"` | The password an existing installation's database uses when it is not `listmonk_db_password` yet (the old role used `listmonk`). |
+| `listmonk_admin_user` | str | `""` | Name of the first admin; required for a fresh install, unused otherwise. |
+| `listmonk_admin_password` | str | `""` | Password of the first admin; required for a fresh install, unused otherwise. Keep it in a vault. |
+| `listmonk_dumps_keep` | int | `3` | Number of database dumps kept in `backups/` of `listmonk_dir`. |
+| `listmonk_health_timeout` | int | `120` | Seconds to wait for listmonk to answer `/health` after a start, and for a database that is still starting. |
+| `listmonk_postpone_limit` | int | `3` | Runs in a row an update may be postponed because a campaign is sending before the run fails. |
+
+## mailcow
+
+mailcow: dockerized installed or taken over, on the latest stable release, with a backup before every update. See the [mailcow guide](/infra-collection/guide/mailcow/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `mailcow_dir` | path | `"/opt/mailcow-dockerized"` | The mailcow clone. With `mailcow.conf` it is taken over in place; without, mailcow is cloned and installed there. |
+| `mailcow_project` | str | `"mailcowdockerized"` | Compose project of the installation (`COMPOSE_PROJECT_NAME` in `mailcow.conf`); an existing installation with another one is refused. |
+| `mailcow_git_repo` | str | `"https://github.com/mailcow/mailcow-dockerized.git"` | Repository a fresh install clones (branch `master`). |
+| `mailcow_hostname` | str | `""` | Mail server host name (an FQDN with a subdomain). Required for a fresh install, unused otherwise. |
+| `mailcow_timezone` | str | `""` | Time zone of mailcow (such as `Europe/Berlin`). Required for a fresh install, unused otherwise. |
+| `mailcow_install_settings` | dict | `{}` | Fresh install only: `mailcow.conf` settings written after `generate_config.sh` and before the first start (such as `SKIP_CLAMD: "y"`). An existing `mailcow.conf` is never changed. |
+| `mailcow_update` | bool | `true` | Check for a release with `update.sh --check` every run and update with a backup first. `false` skips both. The marker `/var/lib/noix-mailcow/update-failed` is written before `update.sh --force` and removed once the health check after the update passed, so a failed update and a run that stopped during it both leave it; while it exists the role fails without changes and its backup is never pruned. A failing `update.sh --check` updates nothing and fails the run after the health and backup checks. |
+| `mailcow_health_timeout` | int | `300` | Seconds the health check waits for the containers, HTTPS, SMTP and IMAP. |
+| `mailcow_roundcube_update` | bool | `true` | Keep an integrated Roundcube (`data/web/rc`) on the newest release of its series, after mailcow's update and with the same backup. The download must match the SHA-256 digest GitHub publishes; a newer series is only reported, and a release that needs a newer PHP than `php-fpm-mailcow` runs is skipped with a warning. Does nothing without `data/web/rc/index.php` or `data/web/rc/public_html/index.php`. |
+| `mailcow_roundcube_api_url` | str | `"https://api.github.com/repos/roundcube/roundcubemail"` | Base URL of Roundcube's release list (GitHub's API format). For tests and mirrors only. It and the download URLs it lists must be https unless `mailcow_roundcube_allow_insecure_mirror` is true. |
+| `mailcow_roundcube_allow_insecure_mirror` | bool | `false` | Test-only: accept plain http for the release list and the downloads. The download then has no integrity at all, since the list, the digest and the file come over the same unprotected channel. |
+| `mailcow_backup_dir` | path | required | Where the daily and pre-update backups go; may be a symbolic link to the backup disk. Neither inside `mailcow_dir` nor containing it (compared with symbolic links resolved); with `mailcow_backup_require_mount` on another file system than `/`, `mailcow_dir` and Docker's root directory. |
+| `mailcow_backup_require_mount` | bool | `true` | Refuse a `mailcow_backup_dir` on the file system of `/`, `mailcow_dir` or Docker's root directory. |
+| `mailcow_backup_keep_days` | int | `3` | Backup folders older than this many days are removed; never the last successful backup, the newest complete one or the one named by a failed update's marker. |
+| `mailcow_backup_time` | str | `"06:25"` | Time of the daily backup (HH:MM, host time). |
+| `mailcow_backup_max_age_hours` | int | `26` | A run without an update fails when the last successful backup is older. |
+| `mailcow_backup_skip_hours` | int | `12` | The daily backup is skipped when a backup succeeded less than this many hours ago. At least 1. |
+| `mailcow_admin_allow` | list of str | `[]` | Networks (CIDRs or addresses, IPv4 and IPv6) that may reach `/admin` and `/rspamd/`; everyone else gets 403. `[]` switches the restriction off. Decided on the address that connected to nginx, so Docker must show nginx the real client address (IPv6 needs `ENABLE_IPV6=true` with Docker's ip6tables). Not for a mailcow behind a reverse proxy. List only your admins' networks: `0.0.0.0/0`, `::/0` and entries that overlap mailcow's own network (`IPV4_NETWORK` and `IPV6_NETWORK` of `mailcow.conf`, default `172.22.1.0/24` and `fd4d:6169:6c63:6f77::/64`) are refused, because proxied clients appear with an address of that network, and so are entries that do not parse as a network (leading zeros such as `000.0.0.0/0`, which nginx would read as every address). The match on the paths ignores case. |
+| `mailcow_error_pages_enabled` | bool | `true` | Branded error pages for the errors nginx generates, exported once from the image to static files in `data/conf/nginx/noix-error-pages`. With false the `error_page` lines are removed; the exported files stay. |
+| `mailcow_error_pages_image` | str | `"noixdev/error-pages:1.0.0"` | Error pages image; a new one exports the pages again. |
+| `mailcow_error_pages_theme` | str | `"classic"` | Theme of the pages: `classic`, `glass`, `terminal`, `status` or `clean` (not `random`). |
+| `mailcow_error_pages_env` | dict | `{}` | Environment of the export, as for the error pages container of the traefik role (LANGUAGES, DEFAULT_LANGUAGE, COPYRIGHT_NAME, LINKS and the rest). THEME is `mailcow_error_pages_theme` and SHOW_DETAILS is always false; MAINTENANCE, MAINTENANCE_UNTIL, LISTEN and CONFIG_FILE are ignored. |
+| `mailcow_error_pages_codes` | list of int | `[502, 504, 413, 414, 403]` | Status codes (400 to 599) nginx answers with a page. Keep to codes nginx generates itself; answers of mailcow's own PHP, SOGo and rspamd pass unchanged. |
+| `mailcow_anubis_url` | str | `""` | Anubis (the `anubis` role in nginx mode) in front of mailcow's web UI: its address, `http://` with a host name and an optional port and no path, such as `http://noixdev-anubis:8923`. Empty switches it off and removes the role's Anubis lines and compose override. Run the `anubis` role first. Fails closed: while Anubis is down every checked request answers 500, also the paths its policy allows. Refused behind a reverse proxy (`NGINX_USE_PROXY_PROTOCOL`, `TRUSTED_PROXIES`) and with a `docker-compose.override.yml` that is not the role's. See [Anubis in the mailcow guide](/infra-collection/guide/mailcow/#anubis). |
+| `mailcow_anubis_network` | str | `"noixdev-anubis"` | The Docker network `nginx-mailcow` joins to reach Anubis: the `anubis` role's `anubis_nginx_network`. Only trusted containers may join it. |
+
+## anubis
+
+Anubis proof-of-work bot protection in front of Traefik routers, entrypoints or nginx. See the [anubis guide](/infra-collection/guide/anubis/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `anubis_image` | str | `"ghcr.io/techarohq/anubis:v1.28.2"` | Anubis image with its tag. |
+| `anubis_dir` | path | `"/opt/anubis"` | Directory of the compose project (`compose.yaml`, mode `0600` as it holds `anubis_env`; `policy.yaml`, `ed25519.key`, and `staged/` where new settings are tried first). |
+| `anubis_mode` | str | `"traefik"` | `traefik` writes the Traefik objects and joins `anubis_traefik_network`; `nginx` joins `anubis_nginx_network` and `anubis_networks` and writes no Traefik objects. One mode per host: Traefik routers and an nginx cannot share one host's Anubis. One of: `traefik`, `nginx`. |
+| `anubis_traefik_network` | str | `traefik_network`, else `"proxy"` | Traefik mode: Traefik's Docker network; it must exist. |
+| `anubis_traefik_dynamic_dir` | path | `traefik_dir` + `/dynamic`, else `"/opt/traefik/dynamic"` | Traefik mode: Traefik's file provider directory; it must exist. The role writes `anubis.yml` there. |
+| `anubis_traefik_entrypoints` | list of str | `[]` | Traefik mode, required: entrypoints whose routers use `anubis@file`; each gets the `/.within.website/` router `anubis-<entrypoint>` (each must be one of `traefik_entrypoints` when that is set). TLS entrypoints only, or set `COOKIE_SECURE` through `anubis_env`. The routers have no `tls` section: the entrypoint sets TLS at entrypoint level, as the traefik role does. |
+| `anubis_nginx_network` | str | `"noixdev-anubis"` | nginx mode: Anubis's own network, created by the role as an internal bridge network when it is missing (an existing one must be internal). The nginx container joins it to reach `http://noixdev-anubis:8923`. Only containers trusted like the nginx container may join it. |
+| `anubis_networks` | list of str | `[]` | nginx mode: further Docker networks the container joins; they must exist. |
+| `anubis_redirect_domains` | list of str | `[]` | Required. Host names `pass-challenge` may redirect to, each with at least one dot, `*.example.test` for subdomains, `host:port` for another port than 80 or 443: every host Anubis protects. Without it a solved challenge could redirect anywhere. |
+| `anubis_difficulty` | int | `4` | Leading zeros of the proof of work for every client weighed above 0 (one tier, unlike Anubis's graded defaults). |
+| `anubis_policy_allow` | list of dict | `[]` | Anubis bot rules placed before the default bot list (`ALLOW` rules for API, sync and webhook paths). A `path_regex` also matches Anubis's check path; a rule that matches it lets every request through. |
+| `anubis_impressum` | dict | `{}` | Anubis's imprint block (`footer`, `page.title`, `page.body`); empty for none. |
+| `anubis_private_key` | str | `""` | Signing key, 64 hex digits (an ed25519 seed). Empty: the role generates one on the host once and keeps it. Keep a given key in a vault; it is never logged. |
+| `anubis_env` | dict | `{}` | Extra container environment (such as `COOKIE_SECURE` or `SLOG_LEVEL`). It cannot set `BIND`, `METRICS_BIND`, `TARGET`, `PUBLIC_URL`, `REDIRECT_DOMAINS`, `DIFFICULTY`, `ED25519_PRIVATE_KEY_HEX(_FILE)` or `HS512_SECRET`; names without `=` or whitespace, values without line breaks. Written to `compose.yaml` (`0600`) and a `0600` env file for the check container, never to a command line or the log; keep a secret here in a vault. |
+| `anubis_cpus` | str | `"0.5"` | CPU limit of the container. |
+| `anubis_memory` | str | `"256M"` | Memory limit of the container. |
+| `anubis_health_timeout` | int | `60` | Seconds to wait for the container's health check after a start (also for the throwaway check of new settings). |
+
+## cloudpanel
+
+CloudPanel CE v2, installed and kept updated. See the [cloudpanel guide](/infra-collection/guide/cloudpanel/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `cloudpanel_db_engine` | str | `"MARIADB_11.4"` | Database engine of a fresh install (the installer's DB_ENGINE). Ignored where CloudPanel is installed. One of: `MYSQL_8.4`, `MYSQL_8.0`, `MARIADB_10.11`, `MARIADB_11.4`, `MARIADB_11.8`, `MARIADB_12.3`. |
+| `cloudpanel_installer_url` | str | `"https://installer.cloudpanel.io/ce/v2/install.sh"` | URL of CloudPanel's v2 installer (https). |
+| `cloudpanel_installer_sha256` | str | pinned checksum | sha256 of the installer (64 lowercase hex digits), as CloudPanel publishes it. The download is verified before it runs; update it together with the URL when CloudPanel publishes a new installer. |
+| `cloudpanel_swap` | bool | `true` | Let the installer set up a 2 GB swap file. Set false where swap is managed otherwise. |
+| `cloudpanel_admin_user` | str | `""` | User name of the first admin (letters, digits, dots, dashes, underscores). With the e-mail and the password set too, the role creates the admin (name "Admin Admin", time zone UTC) right after a fresh install, never on an installed server. Set all three or none. With none, finish CloudPanel's first-visit setup at https://host:8443 right after the install. |
+| `cloudpanel_admin_email` | str | `""` | E-mail address of the first admin. |
+| `cloudpanel_admin_password` | str | `""` | Password of the first admin. Keep it in a vault. `clpctl` takes it on its command line, so it shows in the host's process list while `user:add` runs (once, on a fresh install). |
+| `cloudpanel_update` | bool | `true` | Update CloudPanel (clp-update) and all packages (apt-get dist-upgrade) on every run. An upgrade that would remove or downgrade a package fails the run before anything is upgraded and names the packages. |
+| `cloudpanel_reboot` | bool | `true` | Reboot when an update of the same run requires it and wait for nginx, PHP-FPM, the database and CloudPanel. A required reboot that is not taken (false, or `cloudpanel_update` false) is an Ansible warning and the fact `cloudpanel_reboot_pending`; the run does not fail. |
+| `cloudpanel_reboot_timeout` | int | `900` | Seconds to wait for the host, and then for its services, after a reboot. |
+| `cloudpanel_reboot_boot_time_command` | str | `"cat /proc/sys/kernel/random/boot_id"` | Command whose output changes with every boot. Change it only where the boot id stays the same across a reboot, such as a container. |
+| `cloudpanel_compose_reconcile` | bool | `true` | After a reboot, an upgrade of a Docker package or a restart of Docker, run `docker compose up -d --no-recreate` for every compose project that was running when the run started. Projects whose compose files are missing on the host are skipped with a warning; without the compose plugin the step is skipped with a warning. |
+| `cloudpanel_health_urls` | list of str | `[]` | http(s) URLs requested from the Ansible controller after the updates. Each must answer with a status below 500 within `cloudpanel_health_timeout` seconds. Certificates are validated; redirects are not followed, so a redirect passes: use the final URL. |
+| `cloudpanel_ui_check` | bool | `true` | Also request the CloudPanel UI at https://`cloudpanel_ui_host`:8443, without validating its certificate. |
+| `cloudpanel_ui_host` | str | `"{{ inventory_hostname }}"` | Host name or address of the CloudPanel UI check. |
+| `cloudpanel_health_timeout` | int | `60` | Seconds each health check URL may take in all. Each request waits at most 10 seconds (at most this value when it is smaller); a 5xx or no answer is asked again 5 seconds later while another request fits in. URLs are checked one after another. |
+| `cloudpanel_error_pages_enabled` | bool | `true` | Add the noix error pages to CloudPanel's nginx. The pages are exported once from the image with Docker (run the docker role first) to static files; no container keeps running. With false the role leaves the error pages alone and removes nothing. |
+| `cloudpanel_error_pages_image` | str | `"noixdev/error-pages:1.0.0"` | Error pages image; a new one exports the pages again. |
+| `cloudpanel_error_pages_theme` | str | `"classic"` | Theme of the pages: `classic`, `glass`, `terminal`, `status` or `clean` (not `random`). |
+| `cloudpanel_error_pages_env` | dict | `{}` | Environment of the export, as for the error pages container of the traefik role (LANGUAGES, DEFAULT_LANGUAGE, COPYRIGHT_NAME, LINKS and the rest). THEME is `cloudpanel_error_pages_theme` and SHOW_DETAILS is always false; MAINTENANCE, MAINTENANCE_UNTIL, LISTEN and CONFIG_FILE are ignored. |
+| `cloudpanel_error_pages_default_codes` | list of int | `[502, 504, 413, 414]` | Status codes (400 to 599) every site gets a page for, at http level. Keep to codes nginx generates itself: CloudPanel's PHP vhosts intercept the application's error answers, so a page for 404, 422 or 503 would replace the application's. |
+| `cloudpanel_error_pages_dir` | path | `"/var/www/noix-error-pages"` | Directory of the exported pages (absolute, not under /home). |
+| `cloudpanel_maintenance` | bool | `false` | Show the maintenance page instead of the 5xx pages nginx generates, on every site. Every run sets the switch to this value, so a manual `noix-maintenance on` lasts until the next run. |

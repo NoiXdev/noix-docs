@@ -12,6 +12,7 @@ The `portainer` role runs either the Portainer server or an agent, chosen by `po
 - **Server mode (default):** runs the Portainer server. With `portainer_host` set it adds Traefik labels so the UI is reachable on that host name through the shared Traefik network. With `portainer_bind` set it also publishes the UI port 9443 on those addresses.
 - **Agent mode:** runs the agent and publishes port 9001 on the addresses in `portainer_agent_bind`. A server connects to it.
 - Writes the shared secret (`AGENT_SECRET`) to a file with mode `0600` and starts the project.
+- **Server mode with `portainer_admin_password`:** writes the password to a file with mode `0600` and starts Portainer with `--admin-password-file`, so the user `admin` exists from the first start.
 
 ## Key variables
 
@@ -20,6 +21,7 @@ The `portainer` role runs either the Portainer server or an agent, chosen by `po
 | `portainer_mode` | `server` | `server` or `agent`. |
 | `portainer_version` | pinned release | Version of both images. Server and agents must match. |
 | `portainer_agent_secret` | empty | Shared secret of the server and every agent. Keep it in a vault. |
+| `portainer_admin_password` | empty | Server only. Password of the user `admin`, at least 12 characters. Keep it in a vault. |
 | `portainer_host` | empty | Server only. Host name Traefik routes to the UI. Empty adds no route. |
 | `portainer_traefik_network` | `proxy` | Server only. Network Traefik routes on. |
 | `portainer_traefik_entrypoint` | empty | Server only. Entrypoint of the route; empty uses Traefik's default. |
@@ -41,6 +43,7 @@ A server behind Traefik, and an agent on another host:
     - role: noixdev.infra.portainer
       vars:
         portainer_host: portainer.example.com
+        portainer_admin_password: "{{ vault_portainer_admin_password }}"
         portainer_agent_secret: "{{ vault_portainer_agent_secret }}"
 
 - hosts: workers
@@ -58,5 +61,7 @@ A server behind Traefik, and an agent on another host:
 
 - **An agent needs both `portainer_agent_bind` and `portainer_agent_secret`.** The role stops without them. There is no default bind address; use a private address.
 - **Set the secret on the server too.** Without it an agent accepts the first server that connects to it.
+- **Without `portainer_admin_password`, create the admin within five minutes of the first start.** After that Portainer locks the setup page until it is restarted.
+- **`portainer_admin_password` only sets the first password.** Portainer reads it only while no admin exists; to change the password later, change it in Portainer.
 - **Keep server and agents on the same `portainer_version`.**
 - **Do not publish the UI port on a public address** unless you mean to. Prefer `portainer_host` behind Traefik, or bind `portainer_bind` to a private network address.

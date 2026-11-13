@@ -32,6 +32,7 @@ Certificates come from ACME. By default the role uses the DNS-01 challenge, whic
 | `as_default` | Routers without an explicit entrypoint use this one. |
 | `redirect_to` | Redirect HTTP on this entrypoint to another entrypoint. |
 | `middlewares` | Middlewares every router on this entrypoint gets, for example `[name@file]`. Not allowed together with `redirect_to`. |
+| `responding_timeouts` | Optional dict with the keys `read`, `write` and `idle`, each a Traefik duration such as `600s` (`0s` means no limit). Rendered as `transport.respondingTimeouts` of this entrypoint only; other entrypoints keep Traefik's defaults. `read` limits reading a request, so large uploads (for example image pushes to a registry) need a long value; `write` limits writing the response, so large downloads (image pulls) need a long value or `0s`. |
 
 The default is `web` on port 80, redirecting to `websecure` on port 443, which terminates TLS and is the default.
 
@@ -200,6 +201,32 @@ docker exec traefik-error-pages-1 /error-pages maintenance status
 
 Set `traefik_error_pages_enabled: false` (the default). The role removes `dynamic/error-pages.yml` after Traefik has restarted without the middlewares, and stops writing the container. Remove the entrypoint `middlewares` and any router labels of your own that refer to `error-pages-*@file`.
 
+## Bot protection with Anubis
+
+The [anubis](/infra-collection/guide/anubis/) role writes the middleware `anubis@file` to `anubis.yml` in Traefik's dynamic directory (the name is reserved, so `traefik_dynamic_files` cannot contain it). Give it to a whole entrypoint through `middlewares`, and every router on that entrypoint is protected by a proof-of-work challenge. Every 401 from behind it is replaced by Anubis's answer, such as the challenge page (`WWW-Authenticate` and body included), so keep registries, Basic auth and token APIs off such an entrypoint, see [Apps that answer 401](/infra-collection/guide/anubis/#apps-that-answer-401):
+
+```yaml
+- hosts: edge
+  become: true
+  roles:
+    - noixdev.infra.docker
+    - role: noixdev.infra.traefik
+      vars:
+        traefik_entrypoints:
+          - { name: web, port: 80, redirect_to: websecure }
+          - name: websecure
+            port: 443
+            tls: true
+            as_default: true
+            middlewares: [anubis@file]
+    - role: noixdev.infra.anubis
+      vars:
+        anubis_traefik_entrypoints: [websecure]
+        anubis_redirect_domains: ["*.example.test"]
+```
+
+Or leave `middlewares` out and add `anubis@file` to single routers (a label such as `traefik.http.routers.shop.middlewares=anubis@file`). Apply `traefik` first: `anubis` needs Traefik's network and its dynamic directory (it follows `traefik_network` and `traefik_dir`), and TLS set on the entrypoint (`tls: true`), since its `/.within.website/` routers have no `tls` section of their own. On an entrypoint it works behind the error pages middlewares, and while Anubis is down the protected routers answer a bare 500, which the default error pages (`502-504`) do not replace. See the [anubis guide](/infra-collection/guide/anubis/).
+
 ## Gotchas
 
 - **Traefik needs Docker on the host.** Apply `docker` first.
@@ -209,4 +236,5 @@ Set `traefik_error_pages_enabled: false` (the default). The role removes `dynami
 - **`traefik_network_range` must not contain `traefik_address`.** The fixed address is deliberately outside the pool Docker assigns from.
 - **Access logs go to stdout.** For CrowdSec to read them they must be written to a file on the host; see [crowdsec](/infra-collection/guide/crowdsec/#reading-traefik-access-logs).
 - **The MTU of the compose networks is `traefik_mtu`.** Match it to `docker_mtu` on networks that need less than 1500.
+- **`anubis.yml` is reserved** for the [anubis](/infra-collection/guide/anubis/) role: `traefik_dynamic_files` cannot contain a file of that name when you use it.
 - **`error-pages.yml` is reserved.** `traefik_dynamic_files` cannot contain a file of that name while error pages are enabled.

@@ -53,6 +53,10 @@ All variables: [fail2ban in the reference](/infra-collection/reference/variables
 
 Each entry of `fail2ban_extra_jails` is a dict with `name` and the jail's options (`enabled`, `port`, `filter`, `logpath`, `backend` and so on). Booleans are written as `true` or `false`.
 
+## Foreign jail files
+
+The role writes `/etc/fail2ban/jail.d/50-noixdev.local` only. A run warns about every other file in `/etc/fail2ban/jail.d/` that the fail2ban package did not install either, and keeps it. Remove such a file by hand, or move its jails into `fail2ban_extra_jails`.
+
 ## Gotchas
 
 - **Fill `security_allowlist` before you apply the role.** A banned management address cannot log in.
