@@ -47,7 +47,7 @@ tests/all.sh --keep-going        # do not stop at the first failing suite
 
 `tests/all.sh` knows the suites `e2e` (`tests/run.sh`), `host` (`tests/host/run.sh` for each release in `HOST_UBUNTU`, by default `24.04 26.04`), `harbor`, `anubis`, `listmonk`, `mailcow` and `cloudpanel`. It stops at the first suite that fails unless you pass `--keep-going`, and ends with a summary of each suite's result and runtime. Each suite's output is also written to `tests/output/all/<suite>.log`. With `--summary FILE` it also writes a machine-readable summary, one line per run (`<label> <pass|fail|skipped> <seconds>`, the host suite once per release); `tests/attest.sh` uses it.
 
-Harbor before v2.16 publishes amd64 images only. The harbor suite's test host runs natively; on a machine that is not amd64, such as an arm64 Mac, the Harbor images inside it run as `linux/amd64` under emulation (the suite's inventory sets the platform), which is slow.
+Harbor before v2.16 publishes amd64 images only. The harbor suite's test host runs natively; on a machine that is not amd64, such as an arm64 Mac, the Harbor images inside it run as `linux/amd64` under emulation (the suite's inventory sets the platform), which is slow. The suite checks first that the test host can run `linux/amd64` images and stops with a hint if not; `tests/attest.sh` refuses to start in that case. With Docker Desktop on Apple silicon, install Rosetta 2 (`softwareupdate --install-rosetta`), keep its Rosetta emulation turned on and restart Docker Desktop; on Linux, register QEMU for amd64 (for example with `tonistiigi/binfmt`).
 
 You can still run one suite on its own:
 
