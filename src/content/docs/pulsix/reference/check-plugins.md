@@ -26,11 +26,11 @@ produces the number or word underneath.
 | `service` | each service | `service.state`, one of `active`, `inactive`, `failed`, `activating`, or `unknown` — which covers both a name the host does not know and one in any other state, a unit shutting down included | **units** — the names to watch, one per line: systemd units on Linux, service names on Windows, launchd labels on macOS. Required |
 | `network` | each interface | `net.rx_bytes_per_s`, `net.tx_bytes_per_s` (received and sent bytes per second), `net.rx_errors_per_s`, `net.tx_errors_per_s`, `net.rx_drops_per_s`, `net.tx_drops_per_s` | **interfaces** — a list of interface names, one per line. Empty means every interface that is up, without the loopback interface and the virtual interfaces containers, bridges and tunnels create (names starting with `veth`, `docker`, `br-`, `virbr`, `cni`, `flannel`, `cali`, `vxlan`, `kube-`, `tun`, `tap`, `vnet`, `podman`, `lxcbr` or `lxdbr`). A listed interface is reported even if it is one of those; one the host does not have shows *collection failed* |
 | `uptime` | the host | `uptime.seconds`, the time since the host started | none |
-| `docker` | each container, and the host for the two counts | `docker.state`, `docker.health`, `docker.restart_count`, `docker.exit_code`, and for the host `docker.containers_running` and `docker.containers_total` — see [The docker check](#the-docker-check) | **selection**, **label** and **socket**, all optional |
+| `docker` | each container, and the host for the two counts | `docker.state`, `docker.health`, `docker.restart_count`, `docker.exit_code`, and for the host `docker.containers_running`, `docker.containers_total` and `docker.containers_unreported` — see [The docker check](#the-docker-check) | **selection**, **label** and **socket**, all optional |
 | `temperature` | each sensor, and the host for the count | `temp.celsius`, and where the sensor reports them `temp.high_celsius` and `temp.critical_celsius`; for the host `temp.sensors` — see [The hardware checks](#the-hardware-checks) | **sensors** — sensor names, one per line; empty means every sensor |
 | `smart` | each disk, and the host for the count | `smart.passed`, `smart.temperature_celsius`, `smart.power_on_hours`, `smart.reallocated_sectors`, `smart.pending_sectors`, `smart.offline_uncorrectable`, `smart.nvme_percentage_used`, `smart.nvme_available_spare_pct`, `smart.nvme_media_errors`, and for the host `smart.devices` | **devices** — device paths such as `/dev/sda`, one per line; empty means every disk smartctl finds. Needs smartmontools |
 | `raid` | each array, and the host for the count | `raid.state`, `raid.devices_total`, `raid.devices_active`, `raid.devices_failed`, `raid.sync_pct`, and for the host `raid.arrays` | **arrays** — array names such as `md0`, one per line; empty means every array. Linux software RAID only |
-| `postgres` | the server, and each database for its size | `pg.up`, `pg.connections`, `pg.max_connections`, `pg.connections_pct`, `pg.in_recovery`, `pg.replication_lag_seconds`, `pg.replication_lag_bytes`, `pg.oldest_xact_seconds`, and `pg.database_size_bytes` per database — see [The database checks](#the-database-checks) | **secret**, required; **databases** — names to report the size of, empty means all |
+| `postgres` | the server, and each database for its size | `pg.up`, `pg.connections`, `pg.max_connections`, `pg.connections_pct`, `pg.in_recovery`, `pg.replication_lag_seconds`, `pg.replication_lag_bytes`, `pg.oldest_xact_seconds`, `pg.database_size_bytes` per database, and for the server `pg.databases_unreported` — see [The database checks](#the-database-checks) | **secret**, required; **databases** — names to report the size of, empty means all |
 | `mysql` | the server | `mysql.up`, `mysql.connections`, `mysql.max_connections`, `mysql.connections_pct`, `mysql.replication_state` (`none`, `running`, `connecting` or `stopped`), `mysql.replication_lag_seconds`, `mysql.slow_queries_per_s` — MySQL and MariaDB | **secret**, required |
 | `redis` | the server | `redis.up`, `redis.memory_used_bytes`, `redis.memory_max_bytes`, `redis.memory_pct`, `redis.clients`, `redis.role`, `redis.replication_link`, `redis.replication_lag_seconds`, `redis.evicted_keys_per_s` — Redis and Valkey | **secret**, optional |
 | `nginx` | the server | `nginx.up`, `nginx.connections_active`, `nginx.connections_reading`, `nginx.connections_writing`, `nginx.connections_waiting`, `nginx.requests_per_s`, `nginx.connections_accepted_per_s`, `nginx.connections_dropped_per_s` — see [The web server checks](#the-web-server-checks) | **url**, **secret**, **verify_tls**, all optional |
@@ -146,6 +146,7 @@ the selection:
 | `docker.exit_code` | container | The container's last exit code, reported whatever its state. It is `0` while the container runs; a container that is restarting still carries the code it stopped with |
 | `docker.containers_running` | the host | How many of the watched containers are running |
 | `docker.containers_total` | the host | How many containers are watched |
+| `docker.containers_unreported` | the host | How many containers were left out because their names are refused (see below); 0 when none |
 
 `docker.state` and `docker.health` are words, so they have no graph; a failed reading
 of either has none either. The counts, `docker.restart_count` and `docker.exit_code`
@@ -171,8 +172,10 @@ What to expect:
 - A container that cannot be looked at for another reason shows *collection failed* on
   its own four readings; the others keep reporting.
 - A container whose name is longer than 512 bytes, is not valid text or contains a
-  control character is left out and not counted, so it cannot cost the host's other
-  readings. A state or health word that breaks the [limits](#limits-on-what-an-agent-reports)
+  control character is left out and not counted in the two readings above, so it cannot
+  cost the host's other readings. `docker.containers_unreported` counts these containers,
+  and it shows *collection failed* when the engine cannot be reached, like the other
+  two counts. A state or health word that breaks the [limits](#limits-on-what-an-agent-reports)
   shows *collection failed* on that reading instead.
 - A container that is gone stays listed, with its last readings marked *stale*, until it
   is [forgotten](/pulsix/user/items/#forgetting-an-item) — after seven days by default,
@@ -212,6 +215,11 @@ zones on Linux, the system's sensors on macOS and ACPI thermal zones on Windows.
 sensor is an item named after it; when two sensors have the same name the later ones
 get `#2`, `#3`, and so on. `temp.high_celsius` and `temp.critical_celsius` are the
 limits the hardware itself declares and are only reported by sensors that have them.
+If a sensor stops stating a limit while it still reports its temperature, the limit
+shows *collection failed* with "temp.high_celsius is no longer reported" (or
+"temp.critical_celsius is no longer reported") instead of its last value. After 24 hours
+without the limit the agent stops reporting this error, and the old value ages out like
+any value that is no longer sent; **Forget** on the host page removes it.
 `temp.sensors`, on the host, is the number of sensors reported. A **sensors** list that
 names something the host does not have is not an error as long as at least one entry
 matches; if nothing matches, or the host has no sensor at all, `temp.sensors` shows
@@ -235,8 +243,10 @@ needs no restart.
 - `smart.devices`, on the host, is the number of disks the check reads. Problems that
   concern no single disk show as *collection failed* on it, and the next good round
   replaces them with the count: smartctl missing, no disk found, every **devices**
-  entry unusable, and "no device with SMART data" — every disk answered but none
-  offers SMART readings and none is asleep, as on most virtual machines and USB sticks.
+  entry unusable, and "no device with SMART data" — at least one disk answered without SMART
+  readings, no other disk has any and none is asleep, as on most virtual machines and
+  USB sticks. If every disk failed to answer, `smart.devices` still shows the number of
+  disks, and each disk shows its own error.
 - Each disk is an item named after its device path. A disk behind a RAID controller
   (megaraid, cciss, 3ware, areca, aacraid, sssraid or hpt), where several disks share
   one path, is named `<device> [<type>]`, for example `/dev/sda [megaraid,0]`.
@@ -252,7 +262,13 @@ needs no restart.
   alert. The sector counters (`smart.reallocated_sectors`, `smart.pending_sectors`,
   `smart.offline_uncorrectable`) come from ATA disks; the `smart.nvme_*` readings
   (wear in percent used, remaining spare capacity in percent, media errors) from NVMe
-  drives. A reading a disk does not offer is simply absent.
+  drives. A reading a disk does not offer is simply absent. If a disk stops stating a value it
+  reported before (its temperature, say) while it still reports others, that reading
+  shows *collection failed* with "<reading> is no longer reported", for example
+  "smart.temperature_celsius is no longer reported", instead of its last value. After 24
+  hours the agent stops reporting this error and the old value ages out; **Forget** on
+  the host page removes it. A disk that is asleep or could not be read in a round is not
+  affected.
 - A **devices** list replaces the search for disks: exactly the listed disks are read.
   A disk behind a RAID controller cannot be listed — leave **devices** empty to read
   those.
@@ -326,9 +342,11 @@ until the agent is updated, and the rest of its checks keep running.
 | `pg.replication_lag_bytes` | the server | number | On a standby: the amount of received but not yet applied log, in bytes. On a primary: 0 |
 | `pg.oldest_xact_seconds` | the server | number | Age of the oldest open transaction of any other client connection; 0 when there is none. Autovacuum and other background workers are not counted |
 | `pg.database_size_bytes` | each database | number | The database's size in bytes |
+| `pg.databases_unreported` | the server | number | How many databases were left out of the report, because there are more than 256 or because their names are refused; 0 when none |
 
 Each database is an item named after it. At most 256 databases are reported; with more,
-the remainder is not reported. A database whose size the monitoring user may not read
+the remainder is not reported, and `pg.databases_unreported` counts it, so a rule such as
+`pg.databases_unreported > 0` tells you that databases are not being watched. A database whose size the monitoring user may not read
 shows *collection failed* with "no privilege to read the size" on its own reading. A
 name in **databases** that the server does not have shows "database does not exist". A
 database whose name Pulsix would refuse as an item name (longer than 512 bytes, invalid
