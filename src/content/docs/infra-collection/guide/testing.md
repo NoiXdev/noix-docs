@@ -89,6 +89,8 @@ Logs of the idempotence run are written to `tests/output/`.
 
 `tests/host/Dockerfile` builds an Ubuntu image with systemd, D-Bus, OpenSSH, Python and `iproute2`. The container runs privileged with its own cgroup namespace, so services such as sshd, fail2ban and CrowdSec start as they would on a real server. The script waits until systemd reports `running` or `degraded` before it connects.
 
+Three loop devices from sparse image files stand in for block volumes, for `base_mounts`: two are formatted and mounted by the converge, a `--check` run of the same entries must report no change, and the third device is used for the cases that must fail (wrong filesystem, partition table, data without a filesystem, fstab entry by path, link, `UUID=` or `LABEL=`, mount elsewhere, mountpoint not empty, a file or behind a symlink, repeated entries). Each of those runs must fail with its message and leave fstab, the mounts and `/srv` unchanged. Loop devices belong to the Docker host's kernel, not to the container, so the script detaches them when it ends, also after a failure. It needs three free loop devices; Docker Desktop has eight.
+
 ## The Anubis tests
 
 `tests/anubis/run.sh` runs the `anubis` role on a Docker-in-Docker host next to Traefik from the `traefik` role, with whoami backends on unrelated `.test` domains. A small browser stand-in (`tests/anubis/solve.py`) solves the proof of work and keeps cookies per host, like a browser. The suite is plain HTTP, so it works without certificates. It checks:

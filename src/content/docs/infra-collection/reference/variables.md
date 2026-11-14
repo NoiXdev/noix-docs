@@ -43,6 +43,7 @@ Baseline for Debian and Ubuntu servers. See the [base guide](/infra-collection/g
 | `base_sshd_macs` | list of str | `["hmac-sha2-512-etm@openssh.com", "hmac-sha2-256-etm@openssh.com"]` | MACs (only used by non-AEAD ciphers). |
 | `base_nonlocal_bind` | bool | `false` | Enable net.ipv4.ip_nonlocal_bind and net.ipv6.ip_nonlocal_bind, so services (sshd, published container ports) can bind an address before it is up at boot. The IPv6 key is skipped on a kernel without IPv6. Always on when base_sshd_listen_addresses is set. |
 | `base_static_routes` | list of dict | `[]` | Routes (to, via) set by a oneshot unit after the network is up, on the interface the gateway is reached through. For example a home LAN behind a private network gateway on a host that also has a public interface. |
+| `base_mounts` | list of dict | `[]` | Block devices mounted persistently through fstab, for example a Hetzner volume. A device without any filesystem is formatted with fstype once; a device is never reformatted. Every check (device present, filesystem, fstab and current mounts, mountpoint empty) runs before anything changes. |
 
 ## docker
 
