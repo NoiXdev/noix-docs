@@ -152,16 +152,22 @@ A `.cmd` or `.bat` program is run by `cmd.exe`, which also interprets `&`, `|` a
 The agent runs commands as the account it runs under, which is root or SYSTEM, so it
 refuses a program somebody else could have replaced. This is checked before **every** run.
 
-- Links are resolved and the file they lead to is what runs and what is checked. A script
-  reached through a link sees the target as its own name (`$0`), so configure the target
-  directly if the script uses its name or location.
+- The agent follows the path from the root one folder at a time, links included, and
+  checks **every folder on the way**: the folders the path names, the folders where links
+  on the way lie and the folders those links lead through. Then it checks the file.
+- The command runs exactly as written in `agent.yaml`. A program or script reached
+  through a link keeps the name it was given (`$0`), so a link such as `/bin/sh` works as
+  usual.
+- A link in a folder another account can change is refused, even when it leads to a
+  system file: that account could point it somewhere else before the run.
 - The program must be a regular, executable file.
 - **Linux and macOS:** the file must be owned by root and not writable by group or
-  others, and so must every folder from the file up to `/`. A folder that is writable by
-  everyone is refused even with the sticky bit, as `/tmp` has.
+  others, and so must every folder on its way. A folder that is writable by everyone is
+  refused even with the sticky bit, as `/tmp` has.
 - **Windows:** the owner must be SYSTEM, Administrators or TrustedInstaller. No other
-  account may have a write right on the file or its folder, and the folders above must not
-  let other accounts delete, rename or change permissions.
+  account may have a write right on the file or its folder. The other folders on the way
+  must not let other accounts delete, rename or change permissions, and a link or junction
+  on the way must belong to one of those three owners and be changeable by nobody else.
 - Unix permission lists (ACLs) are not read: only owner and mode bits count. An ACL that
   grants write access is not seen.
 
@@ -173,24 +179,24 @@ else owns the file. `/var/log/syslog` belongs to `syslog` on Ubuntu, so
 `check_log /var/log/syslog` is refused. The way around it is a small wrapper owned by
 root that makes that call itself, and the command names the wrapper.
 
-- An argument that names a file through a link is passed to the program as the link's
-  target, just like the program itself: a script handed to an interpreter through a link
-  sees the target as its own name (`$0`).
 - Only an absolute path given as an entry of its own is checked. A path inside an option
   such as `--file=/opt/check.py`, a relative path and the files inside a folder named as an
   argument are not, so give a script as its own entry with its absolute path.
-- An absolute path is refused when someone else can change the folder it is in, even when
+- An absolute path is refused when someone else can change a folder on its way, even when
   the file does not exist yet: it could appear there before the run. A path to something
-  that is not a file, such as `/`, a device or a mount point, is passed as it is when its
-  folder passes.
+  that is not a file, such as `/`, a device, a mount point or `/dev/stderr`, is passed as it
+  is when the folders on its way pass. A link that leads to nothing counts as a missing
+  file where it leads.
 - On Windows, network paths (`\\server\share\...`) are refused, as the program and as an
-  argument. So are paths in device form, such as `\\?\C:\...` or `\\?\UNC\...`: write
-  the plain path instead.
+  argument. So are paths in device form, such as `\\?\C:\...`, `\\?\UNC\...` or
+  `\\?\HarddiskVolume1\...`: write the plain path instead.
 - On Windows, an argument that starts with `\` or `/`, such as `/api/health`, is read as a
   path on the system drive and checked like one, so it can refuse the command. Pass such a
   value in a form that is not a path from the drive's root, or make the call from a script.
-- An absolute path with a link on its way that leads to nothing is refused, since it is
-  not known where the file would appear.
+- A path with more than 40 links on its way, or a loop of links, cannot be checked and
+  stops the command. On Windows so does a path through a folder where another volume is
+  mounted: name the file by that volume's drive letter instead. A path on a mapped network
+  drive is refused like a network path.
 
 A refused command shows `unknown` with the reason, for example that a folder is writable
 by others. Some systems refuse the standard locations until you change them:
