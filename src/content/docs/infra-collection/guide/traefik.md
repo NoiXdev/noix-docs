@@ -7,6 +7,8 @@ sidebar:
 
 The `traefik` role runs Traefik and a read-only Docker socket proxy as one compose project. Containers join the shared network and opt in with `traefik.enable=true`. Traefik never sees the Docker socket itself; it talks to the proxy, which allows only reads of containers and networks.
 
+**Requires Docker.** The role needs Docker with the compose plugin on the host: run the [`docker`](/infra-collection/guide/docker/) role before it, or install Docker yourself. Before it changes anything, the role checks for the `docker` CLI, the compose plugin and a daemon that answers; if one is missing it stops with `Docker is not installed or not running on <host>` and the reason. It never installs Docker itself.
+
 ## What it does
 
 - Creates the project directory (`traefik_dir`, `/opt/traefik`) with a `0700` `acme` directory for certificates.

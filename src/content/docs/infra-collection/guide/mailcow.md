@@ -9,7 +9,9 @@ The `mailcow` role manages a [mailcow: dockerized](https://mailcow.email/) insta
 
 The role drives mailcow's own tools: `generate_config.sh` (install), `update.sh` (updates) and `helper-scripts/backup_and_restore.sh` (backups). It adds only files that mailcow keeps across updates. It never creates servers, does not pin a version and does not roll back.
 
-Docker belongs to the host: install it once with Docker's own packages and keep it current with the host's package updates. mailcow's own `update.sh` adds the Docker settings mailcow needs (its IPv6 settings in `/etc/docker/daemon.json`). The role only checks for Docker 24 or newer with the Compose v2 plugin and never installs or changes Docker. **Do not run the [`docker`](/infra-collection/guide/docker/) role on a mailcow host:** it writes the whole `daemon.json` and restarts Docker when the file differs, so it and `update.sh` would undo each other's settings and restart every mailcow container on each run.
+**Requires Docker.** The role needs Docker 24 or newer with the Compose v2 plugin on the host, installed with Docker's own packages (see below). Before it changes anything, the role checks for the `docker` CLI, the compose plugin and a daemon that answers; if one is missing it stops with `Docker is not installed or not running on <host>` and the reason, and an older Docker or Compose stops it too.
+
+Docker belongs to the host: install it once with Docker's own packages and keep it current with the host's package updates. mailcow's own `update.sh` adds the Docker settings mailcow needs (its IPv6 settings in `/etc/docker/daemon.json`). The role never installs or changes Docker. **Do not run the [`docker`](/infra-collection/guide/docker/) role on a mailcow host:** it writes the whole `daemon.json` and restarts Docker when the file differs, so it and `update.sh` would undo each other's settings and restart every mailcow container on each run.
 
 ## What a run does
 

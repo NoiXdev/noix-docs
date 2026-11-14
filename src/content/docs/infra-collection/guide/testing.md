@@ -25,7 +25,7 @@ All follow the same sequence:
 2. **Idempotence.** Converge a second time. The run must report `changed=0 unreachable=0 failed=0`, or the test fails.
 3. **Verify.** A verification playbook checks the result: files, services, configuration and behaviour.
 
-The container test has one more step: a remote worker without a token must fail with the message `No enrollment token for: edge-1`, and must not start.
+The container test has more steps. A remote worker without a token must fail with the message `No enrollment token for: edge-1`, and must not start. Every role that runs on Docker must stop in its Docker check, before it changes anything, when the `docker` CLI, the daemon or the compose plugin is missing (`tests/docker_missing.yml`).
 
 ## Prerequisites
 

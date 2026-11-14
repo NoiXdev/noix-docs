@@ -7,7 +7,9 @@ sidebar:
 
 The `harbor` role installs [Harbor](https://goharbor.io/) from its online installer and runs it as the compose project `harbor`. Almost everything lives below `harbor_dir` (`/opt/harbor`; logs go to `harbor_log_dir`, see Gotchas); the data (database, Redis, secret key, registry blobs) lives in `harbor_data_dir` (`/opt/harbor/data`). Harbor's own nginx publishes no host port: Traefik routes `harbor_hostname` to it and terminates TLS.
 
-Run the `docker` and `traefik` roles first. The role needs Docker Compose 2.24.0 or newer and stops before it changes anything if it finds an older one.
+**Requires Docker.** The role needs Docker with the compose plugin on the host: run the [`docker`](/infra-collection/guide/docker/) role before it, or install Docker yourself. Before it changes anything, the role checks for the `docker` CLI, the compose plugin and a daemon that answers; if one is missing it stops with `Docker is not installed or not running on <host>` and the reason. It never installs Docker itself.
+
+Run the `traefik` role first too. The role needs Docker Compose 2.24.0 or newer and stops before it changes anything if it finds an older one.
 
 ## What it does
 

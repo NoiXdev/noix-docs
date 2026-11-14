@@ -7,6 +7,8 @@ sidebar:
 
 The `dns` role runs [CoreDNS](https://coredns.io/) as a compose project in `dns_dir` (`/opt/dns`). It answers the names in `dns_records` for the clients in `dns_allow`, forwards every other name to `dns_upstreams`, and refuses all other clients. Use it for private names, for example to resolve internal host names to private addresses for a tailnet.
 
+**Requires Docker.** The role needs Docker with the compose plugin on the host: run the [`docker`](/infra-collection/guide/docker/) role before it, or install Docker yourself. Before it changes anything, the role checks for the `docker` CLI, the compose plugin and a daemon that answers; if one is missing it stops with `Docker is not installed or not running on <host>` and the reason. It never installs Docker itself.
+
 ## What it does
 
 - Writes a Corefile, a records file and a compose file, and starts the project with Docker Compose. CoreDNS runs with host networking, so it sees the real client addresses that `dns_allow` is checked against.

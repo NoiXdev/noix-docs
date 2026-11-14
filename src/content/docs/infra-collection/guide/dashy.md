@@ -7,7 +7,9 @@ sidebar:
 
 The `dashy` role runs [Dashy](https://dashy.to/), a start page with links, groups and status checks, as the compose project `dashy` in `dashy_dir` (`/opt/dashy`). The whole page is configuration as code: you write it as `dashy_config` and the role renders it to `conf.yml`. The editor in the browser is switched off, so the playbook is the only way to change the page.
 
-Run the `docker` and `traefik` roles first. Dashy publishes no host port: Traefik routes `dashy_host` to the container and terminates TLS, so the role needs a running Traefik and its network (`dashy_traefik_network`, default `proxy`).
+**Requires Docker.** The role needs Docker with the compose plugin on the host: run the [`docker`](/infra-collection/guide/docker/) role before it, or install Docker yourself. Before it changes anything, the role checks for the `docker` CLI, the compose plugin and a daemon that answers; if one is missing it stops with `Docker is not installed or not running on <host>` and the reason. It never installs Docker itself.
+
+Run the `traefik` role first too. Dashy publishes no host port: Traefik routes `dashy_host` to the container and terminates TLS, so the role needs a running Traefik and its network (`dashy_traefik_network`, default `proxy`).
 
 ## What it does
 

@@ -7,7 +7,7 @@ sidebar:
 
 The `listmonk` role runs [listmonk](https://listmonk.app/) and its PostgreSQL database as one compose project in `listmonk_dir` (`/opt/listmonk/listmonk-app`), with the containers `<listmonk_name>_db` and `<listmonk_name>_app` (`listmonk_app_db` and `listmonk_app_app`). It installs listmonk on a new host, takes over an installation that is laid out the same way, pins the version, updates it and, when an update fails, puts the previous version and its data back. It is meant to run unattended, for example every night from a scheduler. A run with nothing to do changes nothing.
 
-Run the `docker` role first. The role does not set up a reverse proxy or TLS; see [Proxy and TLS](#proxy-and-tls).
+**Requires Docker.** The role needs Docker with the compose plugin on the host: run the [`docker`](/infra-collection/guide/docker/) role before it, or install Docker yourself. Before it changes anything, the role checks for the `docker` CLI, the compose plugin and a daemon that answers; if one is missing it stops with `Docker is not installed or not running on <host>` and the reason. It never installs Docker itself. The role does not set up a reverse proxy or TLS; see [Proxy and TLS](#proxy-and-tls).
 
 ## Key variables
 

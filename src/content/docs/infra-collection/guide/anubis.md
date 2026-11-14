@@ -7,6 +7,8 @@ sidebar:
 
 The `anubis` role runs one [Anubis](https://anubis.techaro.lol/) container and wires it in front of web applications. A browser that reaches a protected host without Anubis's cookie gets a page that solves a small proof of work and then goes on to the page it asked for. Clients that do not look like browsers (such as `curl`) pass without a challenge. Anubis only answers checks and proxies nothing (`TARGET` is a blank), so your applications stay where they are.
 
+**Requires Docker.** The role needs Docker with the compose plugin on the host: run the [`docker`](/infra-collection/guide/docker/) role before it, or install Docker yourself. Before it changes anything, the role checks for the `docker` CLI, the compose plugin and a daemon that answers; if one is missing it stops with `Docker is not installed or not running on <host>` and the reason. It never installs Docker itself.
+
 The container is the compose project `anubis` in `anubis_dir` (`/opt/anubis`), with the service and container name `noixdev-anubis`. That is its only DNS name on its networks, `http://noixdev-anubis:8923`. It runs read-only, without capabilities and with no published port. The role renders its policy and signing key and health-checks it on every run.
 
 There are two modes:

@@ -7,6 +7,8 @@ sidebar:
 
 The `portainer` role runs either the Portainer server or an agent, chosen by `portainer_mode`. The compose project lives in `portainer_dir` (`/opt/portainer`).
 
+**Requires Docker.** The role needs Docker with the compose plugin on the host: run the [`docker`](/infra-collection/guide/docker/) role before it, or install Docker yourself. Before it changes anything, the role checks for the `docker` CLI, the compose plugin and a daemon that answers; if one is missing it stops with `Docker is not installed or not running on <host>` and the reason. It never installs Docker itself.
+
 ## What it does
 
 - **Server mode (default):** runs the Portainer server. With `portainer_host` set it adds Traefik labels so the UI is reachable on that host name through the shared Traefik network. With `portainer_bind` set it also publishes the UI port 9443 on those addresses.
