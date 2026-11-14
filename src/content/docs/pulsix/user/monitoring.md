@@ -281,15 +281,16 @@ special. Changing it is the same bar as changing a host.
 
 ## Web and port monitoring
 
-Five checks run on the Pulsix server instead of on the host: `icmp` (ping), `tcp` (a
+Six checks run on the Pulsix server instead of on the host: `icmp` (ping), `tcp` (a
 port, optionally with the greeting the service sends), `http` (a web page or API, with
 its status code, response time and an optional text it must contain), `tls` (the
 certificate, including the days until it expires) and `dns` (whether a name
-resolves, optionally to an expected answer). They need no agent, so a host with
+resolves, optionally to an expected answer) and `snmp` (a device's values and
+interfaces over SNMP, see [SNMP checks](/pulsix/reference/snmp-checks/)). They need no agent, so a host with
 **monitored** switched on and an **address** — a switch, a printer, a website — is
 watched by them alone.
 
-Add them like any other check, with **plugin** set to one of the five. The form suggests
+Add them like any other check, with **plugin** set to one of the six. The form suggests
 the plugin name as the key; you can use any other key, and alert rules apply to the
 check all the same. In a URL or name, `{address}` stands for the host's address, so one
 check bound to a monitoring group covers every host in it:

@@ -1,0 +1,193 @@
+---
+title: SNMP checks
+description: Watch switches, printers, UPSs and other devices that cannot run an agent, over SNMP v2c or v3.
+sidebar:
+  order: 2.6
+---
+
+The `snmp` check asks a device for values over SNMP. It is for equipment that cannot run
+an agent: switches, routers, firewalls, printers, UPSs. The Pulsix server itself sends the
+requests to the host's **address**, so the host needs **monitored** switched on and an
+address, and no agent. It reports whether the device answers, how fast, its uptime, the
+values of the objects (OIDs) you list and, if you ask, the status, throughput and errors
+of every network interface.
+
+The check needs a [secret](/pulsix/user/organization-secrets/) that holds the device's
+credentials. Create it first under *Settings → Organization → Secrets*, then name it in
+the check.
+
+It is a check definition like any other, bound to the organization, a monitoring group or
+a host, with an interval; its readings go through the same
+[rules](/pulsix/user/rules-and-states/), alerts and graphs. Traps, walking an arbitrary
+part of the device's tree, MIB files and symbolic names, SNMP v1 and writing to a device
+are not supported.
+
+## Versions and the secret
+
+Choose the version with the **version** parameter; the secret's fields depend on it.
+
+| Version | Fields of the secret |
+|---|---|
+| `v2c` (default) | **community**: the community string |
+| `v3` | **username**, **auth_protocol** (`SHA`, `SHA-256` or `SHA-512`) and **auth_password**, at least 8 characters; optionally **priv_protocol** (`AES` or `AES-256`) and **priv_password**, at least 8 characters |
+
+With a privacy protocol and password, v3 runs authenticated and encrypted; without them,
+authenticated only. A user without authentication (no auth and no privacy) is not
+supported. Give both privacy fields or neither. `AES-256` is the variant many agents call
+`AES-256` (the Blumenthal key extension), not the `AES-256-C` some vendors offer.
+
+A missing or invalid field is reported as an error on every reading, naming the secret and
+the field and never a value.
+
+## Parameters
+
+| Parameter | Values | Default |
+|---|---|---|
+| **secret** | The name of a secret of this organization | required |
+| **version** | `v2c` or `v3` | `v2c` |
+| **port** | 1 to 65535 | 161 |
+| **timeout_seconds** | 1 to 30, for each request | 5 |
+| **oids** | Up to 32 objects to read, one per line, as `name=OID` | none |
+| **interfaces** | Report the device's network interfaces | off |
+
+A check needs at least one entry in **oids** or **interfaces** switched on.
+
+### OIDs
+
+An entry is a name, `=`, and the object's numeric identifier, for example
+`battery=1.3.6.1.2.1.33.1.2.4.0`.
+
+- The name has 1 to 64 letters, digits, `_`, `.` or `-`, and each name is used once in a
+  check. It becomes the item of the readings.
+- The OID is numbers separated by dots, with an optional leading dot, 2 to 128 numbers,
+  each at most 4294967295. Symbolic names such as `sysDescr.0` are not understood.
+- The first number is 0, 1 or 2, and after 0 or 1 the second number is at most 39.
+  Devices cannot be asked for anything else.
+
+An entry whose name is valid but whose OID SNMP cannot send shows as an error on its own
+item and does not affect the others.
+
+## Readings
+
+| Reading | Reported per | Meaning |
+|---|---|---|
+| `snmp.up` | the host | 1 when the device answered the first request, 0 when it did not |
+| `snmp.response_ms` | the host | The round trip of the first request alone. For v3 it leaves out the exchange that sets up the session |
+| `snmp.uptime_seconds` | the host | How long the device says it has been running |
+| `snmp.value` | OID name | A number: integers, counters, gauges and time ticks. A counter is reported as the raw value it has |
+| `snmp.text` | OID name | A text value: a string, an OID or an IP address. Cleaned of control characters and cut at 512 bytes; `(empty)` when empty |
+| `snmp.if.status` | interface | `up`, `down` or `admin_down` |
+| `snmp.if.in_bps` | interface | Bits per second received |
+| `snmp.if.out_bps` | interface | Bits per second sent |
+| `snmp.if.errors` | interface | Errors per second, received and sent together |
+
+`snmp.text` and `snmp.if.status` are words and have no graph; the others are numbers.
+
+## Interfaces
+
+With **interfaces** on, the check reports every interface in the device's interface table.
+
+- An interface is named by the device's `ifName`, else its `ifDescr`, else `if<index>`
+  (for example `if4`). When several interfaces share a name, each gets ` (<index>)`
+  added, as in `Port (3)`.
+- At most 128 interfaces are reported per poll, the ones with the lowest index first. The
+  rest are skipped, and the server logs that at most once an hour for each check.
+- Status: `up` when the interface works, `admin_down` when somebody switched it off on the
+  device, and `down` when it is switched on but not working (no link, for instance).
+
+## Throughput and error rates
+
+`snmp.if.in_bps`, `snmp.if.out_bps` and `snmp.if.errors` are worked out from the device's
+counters between two polls, so they have limits:
+
+- **The first poll gives no rate**; rates appear from the second poll on. After a restart
+  of the Pulsix server, or when another server takes over, they start over.
+- **A counter that went backwards gives no rate for that poll**, and so does a device
+  that rebooted (its uptime went backwards). The next poll measures normally.
+- **A failed poll** (the device did not answer) is bridged: the next successful poll
+  measures across the gap, unless the device rebooted in between.
+- Bits per second come from the device's 64-bit counters when it has them, else from its
+  32-bit counters. A 32-bit counter that wrapped around once between two polls is handled.
+- **A cleared counter on a 32-bit interface can look like a wrap.** The result is one
+  false spike for that poll. When the rate of such a wrap is higher than the speed the
+  interface advertises, the poll drops the rate (and the error rate with it). The
+  speed is used only for this: rates that did not involve a 32-bit wrap are never held
+  against it, because devices often advertise less than an interface carries. What stays
+  undetectable is a clear on a 32-bit interface whose speed is unknown or whose false
+  value stays under the speed (from about 1 Gbit/s at a 60 second interval).
+- **Two wraps of a 32-bit counter within one interval read as one.** For fast links,
+  prefer devices with 64-bit counters or a shorter interval.
+- A cleared error counter gives no error rate for that one poll.
+
+## Errors and "down"
+
+A device that does not answer the first request reports `snmp.up = 0`, like the other
+checks from the server, so a rule on it raises an alert. Some failures are not "the device
+is down" and are reported as an error on the readings instead, with a fixed text:
+
+| Cause | What you see |
+|---|---|
+| The address is one the server does not check (see [Checks from the Pulsix server](/pulsix/reference/check-plugins/#checks-from-the-pulsix-server)) | An error on every reading |
+| The secret does not exist | `secret "<name>" is not defined`, on every reading; the host page warns before the first poll |
+| A field of the secret is missing or invalid | An error naming the secret and the field |
+| A v3 device did not accept the credentials: unknown user, wrong password or wrong privacy password | `the device did not accept the credentials of secret "<name>"` on every reading |
+| An OID the device does not have | `the device has no such object` on that item; `snmp.up` stays 1 |
+| A request below the level the user needs on the device | `snmp.up` 1, and `the device answered with error AuthorizationError` on each value |
+
+With v2c, a wrong community string is not answered by most devices, so it reads as
+`snmp.up = 0`.
+
+One case of v3 can look like a refusal that was none. If the request and its retry are both
+lost just after the session was set up, that one poll reads `did not accept the credentials`.
+The next poll is normal.
+
+## Default rules
+
+New and existing organizations get two rules, which you can edit or delete:
+
+| Rule | When | Severity |
+|---|---|---|
+| SNMP device unreachable | `snmp.up` is below 1 | critical |
+| Interface down | `snmp.if.status` is `down` | warning |
+
+Existing organizations receive them with an upgrade, unless a rule of the same name is
+already there. They judge nothing until an `snmp` check reports. "Interface down" is for an interface
+that is switched on but not working; one that somebody switched off on the device is
+`admin_down` and does not trigger it. Use a [maintenance
+window](/pulsix/user/maintenance-windows/) for planned work.
+
+Existing hosts get no SNMP check by themselves; add one to a host or a monitoring group.
+
+## Examples
+
+### A switch and its ports
+
+Create a secret `switch-ro` with the field `community`. Add an `snmp` check to the switch's
+host with:
+
+```text
+secret: switch-ro
+version: v2c
+interfaces: on
+```
+
+Every port becomes an item with its status and, from the second poll, its traffic and
+errors. A rule on `snmp.if.in_bps` scoped to the item of an uplink warns when it passes
+the figure you choose.
+
+### A UPS value by OID
+
+Create a secret `ups-v3` with the fields `username`, `auth_protocol` (`SHA-256`),
+`auth_password`, `priv_protocol` (`AES`) and `priv_password`. Add a check with:
+
+```text
+secret: ups-v3
+version: v3
+oids:
+  battery_minutes=1.3.6.1.2.1.33.1.2.3.0
+  battery_status=1.3.6.1.2.1.33.1.2.1.0
+```
+
+`battery_minutes` is a number (`snmp.value`, item `battery_minutes`); a rule can warn when
+it falls below 15. The OIDs belong to the standard UPS-MIB; other devices have their own,
+which the manufacturer's MIB file lists.
