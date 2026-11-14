@@ -300,6 +300,7 @@ commands:
     - 20%
     - -c
     - 10%
+    - -p
     - /
   backup-age:
     - /usr/bin/python3
