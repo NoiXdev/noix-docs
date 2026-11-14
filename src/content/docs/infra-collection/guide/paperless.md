@@ -112,12 +112,12 @@ API tokens are not part of an export. Create them again in Paperless after the m
 
 ### A failed import or install
 
-While an install or import runs, the role keeps a marker `install-incomplete` in `paperless_dir`; an import's marker names its source. It is removed when the first admin exists (install) or the import is recorded. After a failure the marker stays, the stack is stopped and nothing is deleted, and every later run refuses and changes nothing, because the database may be half filled. The failure message says what to remove to start over; the steps are:
+While an install or import runs, the role keeps a marker `install-incomplete` in `paperless_dir`; an import's marker names its source. It is removed when the first admin exists (install) or the import is recorded. After a failure the marker stays and every later run refuses and changes nothing, because the database may be half filled. A failed import stops the stack and deletes nothing; a failed install leaves its containers as they are, which is why its message starts with `docker compose down`. The failure message says what to remove to start over, and it is the same for both:
 
-- Run `docker compose down` in `paperless_dir`.
-- Remove the compose file, `smb.conf`, `samba-pass` and the marker `install-incomplete` in `paperless_dir`, and the subdirectories `media`, `data`, `consume`, `postgres` and `redis` of `paperless_data_dir`.
-- **Keep `paperless_data_dir/export`**: it holds your export, and do not delete `paperless_data_dir` as a whole. Do not touch `backups/`.
-- Run the role again.
+- Run `docker compose down` in `paperless_dir` (for an install, only if the compose file exists).
+- Remove the compose file `compose.yaml` and the marker `install-incomplete` in `paperless_dir`, and the subdirectories `media`, `data`, `consume`, `postgres` and `redis` of `paperless_data_dir`. Only these.
+- **Keep `paperless_data_dir/export`**: it may hold your export. Do not delete `paperless_data_dir` as a whole, and do not touch `backups/`.
+- Run the role again. It writes `smb.conf` and the Samba password file again itself.
 
 ## The scanner share
 
