@@ -94,6 +94,16 @@ With **interfaces** on, the check reports every interface in the device's interf
   rest are skipped, and the server logs that at most once an hour for each check.
 - Status: `up` when the interface works, `admin_down` when somebody switched it off on the
   device, and `down` when it is switched on but not working (no link, for instance).
+- An interface that disappears from the device (a tunnel or a dial-up session that ended,
+  a module that was removed) or that the device renames stays listed as a *stale* item
+  until it is [forgotten](/pulsix/user/items/#forgetting-an-item), by the automatic expiry
+  or by hand. The same happens when a name gets an index added because a second interface
+  of that name appeared: the old name goes stale and the interface reports under the new
+  one.
+- Each interface name counts towards the host's limit of
+  [4096 distinct readings](/pulsix/user/items/#discovery), up to four per interface. A
+  device whose interfaces come and go often can reach it; readings past the limit are
+  dropped. Forgetting stale interfaces frees their share.
 
 ## Throughput and error rates
 
@@ -156,6 +166,23 @@ that is switched on but not working; one that somebody switched off on the devic
 `admin_down` and does not trigger it. Use a [maintenance
 window](/pulsix/user/maintenance-windows/) for planned work.
 
+### Unused ports and "Interface down"
+
+Many switches leave every port switched on, including the ones with nothing plugged in.
+Such a port is `down`, so "Interface down" warns about **every unused port** from the
+first poll: a 48-port switch with 20 empty ports gives 20 warnings. Choose one of these:
+
+- **Switch the unused ports off on the device.** They then report `admin_down`, which
+  the rule does not judge, and a port you plug in later has to be switched on there
+  first. This also keeps unused ports closed, which is good practice anyway.
+- **Ignore the ports' items** with an [item decision](/pulsix/user/items/#ignoring-an-item)
+  on the switch's host, one port at a time or with a pattern. Their traffic and status
+  are still recorded; they only have no state.
+- **Narrow the rule.** Bind "Interface down" to the ports that matter, such as the
+  uplinks, as [rules bound to one item](/pulsix/user/rules-and-states/#where-a-rule-applies),
+  and delete the organization-wide rule or bind it to a monitoring group of devices on
+  which every port counts.
+
 Existing hosts get no SNMP check by themselves; add one to a host or a monitoring group.
 
 ## Examples
@@ -173,7 +200,8 @@ interfaces: on
 
 Every port becomes an item with its status and, from the second poll, its traffic and
 errors. A rule on `snmp.if.in_bps` scoped to the item of an uplink warns when it passes
-the figure you choose.
+the figure you choose. Ports that are switched on but unused raise "Interface down"
+warnings; see [Unused ports and "Interface down"](#unused-ports-and-interface-down).
 
 ### A UPS value by OID
 
