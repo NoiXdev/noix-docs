@@ -184,7 +184,13 @@ root that makes that call itself, and the command names the wrapper.
   that is not a file, such as `/`, a device or a mount point, is passed as it is when its
   folder passes.
 - On Windows, network paths (`\\server\share\...`) are refused, as the program and as an
-  argument.
+  argument. So are paths in device form, such as `\\?\C:\...` or `\\?\UNC\...`: write
+  the plain path instead.
+- On Windows, an argument that starts with `\` or `/`, such as `/api/health`, is read as a
+  path on the system drive and checked like one, so it can refuse the command. Pass such a
+  value in a form that is not a path from the drive's root, or make the call from a script.
+- An absolute path with a link on its way that leads to nothing is refused, since it is
+  not known where the file would appear.
 
 A refused command shows `unknown` with the reason, for example that a folder is writable
 by others. Some systems refuse the standard locations until you change them:
