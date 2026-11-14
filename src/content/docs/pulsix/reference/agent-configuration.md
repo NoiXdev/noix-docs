@@ -378,7 +378,7 @@ There are two levels:
   `checks:` means no checks; an empty `params:` is a refusal.
 - **One entry is refused** for everything about what it says: a key without the `local-`
   prefix, a field other than the three, an unknown plugin, an interval out of range,
-  parameters the plugin does not accept, a number that is not plain decimal or not finite.
+  parameters the plugin does not accept, a number that is not plain decimal or not finite, a value containing a NUL character.
   The other entries keep running. The refusal names the entry's line.
 
 Limits: at most 32 checks (the ones after the 32nd in key order are refused) and 2048 bytes
