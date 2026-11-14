@@ -12,7 +12,7 @@ The `oh_my_zsh` role installs zsh and git, checks Oh My Zsh out once at a pinned
 - Installs `zsh` and `git`.
 - Checks Oh My Zsh out at `oh_my_zsh_version` into `oh_my_zsh_dir` (`/usr/local/share/oh-my-zsh`). One checkout serves every user. It is owned by root and not writable by anyone else.
 - Installs the theme (see below).
-- Writes `~/.zshrc` for each user. The home comes from the passwd database, so `root` (`/root`) and system users with another home work. A `~/.zshrc` that the role did not write is copied to `~/.zshrc.pre-oh_my_zsh` first, once (see the gotchas).
+- Writes `~/.zshrc` for each user, as that user. The home comes from the passwd database, so `root` (`/root`) and system users with another home work, also a home that is a symlink to a directory. A `~/.zshrc` that the role did not write is copied to `~/.zshrc.pre-oh_my_zsh` first, once (see the gotchas).
 - Points the cache of each user at `~/.cache/oh-my-zsh`. Oh My Zsh creates that directory in the user's first shell, as that user. The completion cache lives there, never in the shared checkout.
 - Sets the login shell of those users to zsh (`oh_my_zsh_login_shell`).
 
@@ -79,5 +79,6 @@ To move every host to a newer Oh My Zsh, change the SHA and run the role again. 
 - **The checkout is root's.** Users can read it but not change it, which is why the cache is in each home.
 - **Local changes in the checkout stop the run.** The role does not overwrite them: a changed Oh My Zsh file in `oh_my_zsh_dir` makes the checkout step fail (files you only added are left alone). Undo the changes with `git -C /usr/local/share/oh-my-zsh checkout .` and run the role again. Put your own theme in `oh_my_zsh_theme_content` rather than editing files in the checkout.
 - **An existing `~/.zshrc` is replaced, and kept once.** If a user's `~/.zshrc` was not written by the role, the first run copies it to `~/.zshrc.pre-oh_my_zsh` (owned by the user, with the same mode) and then writes the managed file. An existing `~/.zshrc.pre-oh_my_zsh` is never overwritten, so a file hand-written later is replaced without a copy. Move what you want to keep into `~/.zshrc.local`. A `~/.zshrc` that is a symlink is replaced by the managed file; the file it pointed to stays as it is.
+- **The backup and the write need a home the user can write.** Both run as the user. If a user cannot write their own home, or cannot read a `~/.zshrc` there that belongs to root, the run fails at this step on every run until you fix the ownership or the permissions by hand (for example `chown <user>: ~<user>`).
 - **Every run contacts `oh_my_zsh_repo`.** The checkout step asks the repository for the pinned commit, also when the checkout is already at it. A host that cannot reach the repository (GitHub by default) fails the role; point `oh_my_zsh_repo` at a mirror that the host can reach.
 - **Ubuntu only.** The role installs its packages with apt.
