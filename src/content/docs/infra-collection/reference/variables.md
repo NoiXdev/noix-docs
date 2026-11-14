@@ -404,10 +404,10 @@ zsh with one shared, pinned Oh My Zsh checkout and a managed ~/.zshrc per user. 
 | `oh_my_zsh_version` | str | `"6010fb6260f359e71d99ba25f05f9215809b3ed2"` | Full 40-character commit SHA of Oh My Zsh. No branch or tag names; there is no auto-update. |
 | `oh_my_zsh_repo` | str | `"https://github.com/ohmyzsh/ohmyzsh.git"` | Git URL of the Oh My Zsh repository. |
 | `oh_my_zsh_dir` | path | `"/usr/local/share/oh-my-zsh"` | Directory of the shared checkout, owned by root. |
-| `oh_my_zsh_users` | list of str | `["root"]` | Users that get a managed ~/.zshrc. Each must exist; the run stops before changing anything otherwise. |
-| `oh_my_zsh_theme` | str | `"noix"` | Theme name. "noix" ships with the role; any other name is an Oh My Zsh theme (or the one given in oh_my_zsh_theme_content). |
+| `oh_my_zsh_users` | list of str | `["root"]` | Users that get a managed ~/.zshrc. Each must exist and have its home directory; the run stops before changing anything otherwise. |
+| `oh_my_zsh_theme` | str | `"noix"` | Theme name. "noix" ships with the role; any other name is an Oh My Zsh theme (or the one given in oh_my_zsh_theme_content). Letters, digits, '.', '_' and '-' only. |
 | `oh_my_zsh_theme_content` | str | `""` | Content of a theme of your own. When not empty it is written as custom/themes/&lt;oh_my_zsh_theme&gt;.zsh-theme in the checkout. |
-| `oh_my_zsh_plugins` | list of str | `["git"]` | Oh My Zsh plugins to load. |
+| `oh_my_zsh_plugins` | list of str | `["git"]` | Oh My Zsh plugins to load. Letters, digits, '.', '_' and '-' only. |
 | `oh_my_zsh_login_shell` | bool | `true` | Set the login shell of the listed users to zsh. |
 
 ## motd
@@ -420,5 +420,5 @@ Login banner in /etc/update-motd.d. See the [motd guide](/infra-collection/guide
 | `motd_filename` | str | `"05-noix-managed"` | File name of the managed snippet in /etc/update-motd.d/. |
 | `motd_title` | str | `"managed by noix"` | First line of the banner. |
 | `motd_lines` | list of str | `[]` | Lines printed under the title, verbatim. |
-| `motd_sysinfo` | bool | `true` | Print host name, OS, uptime, load, memory, root disk and, when Docker answers, the running containers. |
+| `motd_sysinfo` | bool | `true` | Print host name, OS, uptime, load, memory, root disk and, when docker.service is active and Docker answers, the running containers. |
 | `motd_remove_snippets` | list of str | `["10-help-text", "50-landscape-sysinfo", "50-motd-news"]` | Names of snippets in /etc/update-motd.d/ to remove. |
