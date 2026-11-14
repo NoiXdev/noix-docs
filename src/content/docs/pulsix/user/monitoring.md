@@ -474,5 +474,6 @@ planned, as are `snmp` checks.
 
 ### Custom checks
 
-A *script* check will run a command you provide on the host and read its exit code
-and output, so an existing check script keeps working.
+A *script* check runs a command you provide on the host and reads its exit code and
+output, so an existing check script keeps working. It understands the Nagios plugin
+format and JSON. See [Script checks](/pulsix/reference/script-checks/).
