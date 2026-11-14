@@ -184,9 +184,17 @@ root that makes that call itself, and the command names the wrapper.
   argument are not, so give a script as its own entry with its absolute path.
 - An absolute path is refused when someone else can change a folder on its way, even when
   the file does not exist yet: it could appear there before the run. A path to something
-  that is not a file, such as `/`, a device, a mount point or `/dev/stderr`, is passed as it
-  is when the folders on its way pass. A link that leads to nothing counts as a missing
-  file where it leads.
+  that is not a file, such as a device or `/dev/stderr`, is passed as it is when the
+  folders on its way pass. A link that leads to nothing counts as a missing file where it
+  leads.
+- A folder given as an argument must itself be one only administrators can change, since
+  a program may run what it holds. `-p /tmp` or a user's home folder is refused; give a
+  folder owned by root, such as `/` or the mount point itself.
+- Folders on a file system that a user can mount (FUSE) are refused. Network file systems
+  such as NFS report owners the agent cannot verify, so keep scripts on local disks.
+- On Windows, a path with a name that ends in a dot or a space is refused, and a path
+  that goes on below a file cannot be checked. A stream such as `C:\data\x.txt:extra` is
+  checked as the file it belongs to.
 - On Windows, network paths (`\\server\share\...`) are refused, as the program and as an
   argument. So are paths in device form, such as `\\?\C:\...`, `\\?\UNC\...` or
   `\\?\HarddiskVolume1\...`: write the plain path instead.
