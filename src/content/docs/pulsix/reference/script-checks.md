@@ -69,10 +69,11 @@ The exit code decides: 0 is `ok`, 1 is `warn`, 2 is `crit`. 3, any other code, a
 that was killed and a timeout are `unknown`.
 
 The message is the first line of the output, up to the first `|`. Performance data is read
-from the first line after the `|` and from the lines after the first one (the "long
-output" part): each `'label'=value[unit];warn;crit;min;max` becomes a `script.value`. The
-warn, crit, min and max parts are ignored; judging a value is the job of a
-[rule](#judging-the-result).
+from the first line after the `|`, and from the lines after the first one (the "long
+output" part) after the first `|` among them, to the end of the output; the text before
+that `|` is long output and is not read. Each `'label'=value[unit];warn;crit;min;max`
+becomes a `script.value`. The warn, crit, min and max parts are ignored; judging a value is
+the job of a [rule](#judging-the-result).
 
 | Unit in the performance data | Reported as |
 |---|---|
@@ -100,8 +101,8 @@ The program prints one JSON document:
 - `message` is optional text, `metrics` an optional object of numbers. Each metric becomes
   a `script.value` item `<command>:<name>`. Beyond 64 metrics the rest are dropped.
 - Other keys are ignored.
-- Invalid JSON, a missing or unknown `status`, a metric that is not a number, or output
-  over 64 KiB give `unknown` with a fixed reason as the message.
+- Invalid JSON, a missing or unknown `status`, a metric that is not a number, a field of
+  the wrong type, or output over 64 KiB give `unknown` with a fixed reason as the message.
 - The exit code is reported but does not decide the status.
 - A leading byte-order mark is accepted, which Windows PowerShell 5.1 writes.
 
@@ -114,13 +115,13 @@ if [ "$n" -gt 1000 ]; then s=crit; elif [ "$n" -gt 200 ]; then s=warn; else s=ok
 printf '{"status":"%s","message":"%s jobs waiting","metrics":{"jobs":%s}}\n' "$s" "$n" "$n"
 ```
 
-Save it, for example, as `/usr/local/lib/pulsix/jobs.sh`, owned by root and mode `0755`
+Save it, for example, as `/opt/pulsix/jobs.sh`, owned by root and mode `0755`
 (see [Which programs are allowed](#which-programs-are-allowed)), then:
 
 ```yaml
 commands:
   jobs:
-    - /usr/local/lib/pulsix/jobs.sh
+    - /opt/pulsix/jobs.sh
 ```
 
 Use it in a check with **format** `json`.
@@ -141,6 +142,10 @@ commands:
 
 The script is checked as well as the program (next section), so keep it in a folder that
 only administrators can change, such as `C:\Program Files\Pulsix\scripts`.
+
+A `.cmd` or `.bat` program is run by `cmd.exe`, which also interprets `&`, `|` and
+`%VARIABLE%` in its arguments. Prefer an `.exe`, or a PowerShell script started with
+`powershell.exe -NoProfile -File` as above.
 
 ## Which programs are allowed
 
@@ -168,10 +173,23 @@ else owns the file. `/var/log/syslog` belongs to `syslog` on Ubuntu, so
 `check_log /var/log/syslog` is refused. The way around it is a small wrapper owned by
 root that makes that call itself, and the command names the wrapper.
 
+- An argument that names a file through a link is passed to the program as the link's
+  target, just like the program itself: a script handed to an interpreter through a link
+  sees the target as its own name (`$0`).
+- Only an absolute path given as an entry of its own is checked. A path inside an option
+  such as `--file=/opt/check.py`, a relative path and the files inside a folder named as an
+  argument are not, so give a script as its own entry with its absolute path.
+- An absolute path is refused when someone else can change the folder it is in, even when
+  the file does not exist yet: it could appear there before the run. A path to something
+  that is not a file, such as `/`, a device or a mount point, is passed as it is when its
+  folder passes.
+- On Windows, network paths (`\\server\share\...`) are refused, as the program and as an
+  argument.
+
 A refused command shows `unknown` with the reason, for example that a folder is writable
 by others. Some systems refuse the standard locations until you change them:
 
-- Debian and Ubuntu, where `/usr/local` is `root:staff` with mode 2775: keep scripts
+- Some Debian systems, where `/usr/local` is `root:staff` with mode 2775: keep scripts
   under `/opt` or `/usr/lib` instead, or tighten the folder.
 - NixOS, where `/nix/store` is writable by a group.
 - Homebrew on an Intel Mac, where `/usr/local` belongs to the user.
@@ -213,9 +231,13 @@ When the timeout passes, the agent ends the program **and everything it started*
 reading is `unknown` with `timed out after <N>s`. A process the script left running is ended
 when the command ends, so a background child does not keep the check waiting.
 
-If a command's earlier run could not be stopped, it reports `unknown` with `an earlier run
-of this command has not exited yet` until that process is gone, rather than piling up
-further runs.
+The timeout also covers checking the files before the run. If that takes too long, for
+example on a network folder that does not answer, the reading is `unknown` with
+`checking the files took longer than <N>s`.
+
+If a command's earlier run, or the check of its files, could not be stopped, it reports
+`unknown` with `an earlier run of this command has not exited yet` until it is gone,
+rather than piling up further runs.
 
 Only the first 64 KiB of the output (standard output) is read. Error output is discarded.
 
@@ -240,5 +262,5 @@ states](/pulsix/user/rules-and-states/) and [Items and decisions](/pulsix/user/i
 
 An agent from before this version does not know `commands:` and **refuses the whole
 `agent.yaml`** when it finds the key, which also drops its secrets. Update the agent on a
-host before you add `commands:` to its file. An older agent also skips a `script` check
-without a result.
+host before you add `commands:` to its file. An older agent also skips a `script` check,
+warns on every configuration push and shows no readings until it is updated.
