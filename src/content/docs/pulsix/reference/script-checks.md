@@ -190,8 +190,9 @@ root that makes that call itself, and the command names the wrapper.
 - A folder given as an argument must itself be one only administrators can change, since
   a program may run what it holds. `-p /tmp` or a user's home folder is refused; give a
   folder owned by root, such as `/` or the mount point itself.
-- Folders on a file system that a user can mount (FUSE) are refused. Network file systems
-  such as NFS report owners the agent cannot verify, so keep scripts on local disks.
+- On Linux, files and folders on a file system that a user can mount (FUSE) are refused.
+  On macOS such file systems are not recognised. Network file systems such as NFS report
+  owners the agent cannot verify, so keep scripts on local disks.
 - On Windows, a path with a name that ends in a dot or a space is refused, and a path
   that goes on below a file cannot be checked. A stream such as `C:\data\x.txt:extra` is
   checked as the file it belongs to.
