@@ -309,6 +309,47 @@ listmonk and PostgreSQL in Docker Compose, with a dump before every change. See 
 | `listmonk_health_timeout` | int | `120` | Seconds to wait for listmonk to answer `/health` after a start, and for a database that is still starting. |
 | `listmonk_postpone_limit` | int | `3` | Runs in a row an update may be postponed because a campaign is sending before the run fails. |
 
+## paperless
+
+Paperless-ngx v3 with PostgreSQL, Tika and a scanner share in Docker Compose, behind Traefik. See the [paperless guide](/infra-collection/guide/paperless/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `paperless_version` | str | `"3.4.2"` | Paperless-ngx image tag (`X.Y.Z`, no `v`); the major must be 3. Newer than the installed version is an update; older is refused before anything changes. |
+| `paperless_image` | str | `"ghcr.io/paperless-ngx/paperless-ngx"` | Paperless-ngx image without its tag. |
+| `paperless_dir` | path | `"/opt/paperless"` | Directory of the compose project (compose.yaml, smb.conf, markers). Its basename is the compose project name. |
+| `paperless_data_dir` | path | `"{{ paperless_dir }}/data"` | Directory of the data (media, data, consume, export, postgres, redis, backups); can be a mountpoint of its own, such as a volume mounted with `base_mounts`. |
+| `paperless_data_dir_mountpoint` | bool | `false` | Fail every run unless `paperless_data_dir` is a mountpoint. |
+| `paperless_hostname` | str | required | Host name of the Traefik route. |
+| `paperless_url` | str | `"https://{{ paperless_hostname }}"` | URL Paperless is reached at (`PAPERLESS_URL`). |
+| `paperless_traefik_network` | str | `"proxy"` | External network Traefik routes on. |
+| `paperless_traefik_entrypoints` | list of str | `[]` | Traefik entrypoints of the route; empty uses Traefik's default ones. |
+| `paperless_traefik_priority` | int | `100` | Priority of the Traefik router; keep it above catch-all routers. |
+| `paperless_trusted_proxy_count` | int | `1` | Proxies in front of Paperless that add to `X-Forwarded-For`; its login rate limit reads the client address from it. |
+| `paperless_secret_key` | str | required | Django secret key, at least 32 characters. Keep it in a vault. |
+| `paperless_db_password` | str | required | Password of the PostgreSQL user. Keep it in a vault. |
+| `paperless_admin_user` | str | `""` | Name of the first admin; required for a fresh install without import, unused otherwise. |
+| `paperless_admin_password` | str | `""` | Password of the first admin; required for a fresh install without import, unused otherwise. Keep it in a vault. |
+| `paperless_uid` | int | `1000` | User ID Paperless runs as and Samba writes the scans as. |
+| `paperless_gid` | int | `1000` | Group ID Paperless runs as and Samba writes the scans as. |
+| `paperless_env` | dict | `{}` | More `PAPERLESS_*` settings for the Paperless container; the settings the role sets itself are refused. |
+| `paperless_postgres_image` | str | `"docker.io/library/postgres:18"` | PostgreSQL image with its tag; the role does no major upgrades and refuses another major than the database's. |
+| `paperless_redis_image` | str | `"docker.io/valkey/valkey:9-alpine"` | Redis-compatible broker image (Valkey) with its tag. |
+| `paperless_tika_image` | str | `"docker.io/apache/tika:3.3.1.0"` | Apache Tika image with its tag. |
+| `paperless_gotenberg_image` | str | `"docker.io/gotenberg/gotenberg:8.38"` | Gotenberg image with its tag. |
+| `paperless_samba_image` | str | `"docker.io/dockurr/samba:4.23.10"` | Samba image with its tag. |
+| `paperless_tika` | bool | `true` | Run Tika and Gotenberg (Office documents and e-mails). |
+| `paperless_samba` | bool | `true` | Run the Samba share on the consume directory. |
+| `paperless_samba_bind` | str | required with Samba | Address port 445 is published on. No default: Docker bypasses the host firewall. |
+| `paperless_samba_share` | str | `"consume"` | Name of the share. |
+| `paperless_samba_user` | str | `"scanner"` | The one Samba user. |
+| `paperless_samba_password` | str | required with Samba | Password of the Samba user (one line). Keep it in a vault. |
+| `paperless_samba_min_protocol` | str | `"SMB2"` | The oldest protocol the share offers: `SMB2`, `SMB2_02`, `SMB2_10`, `SMB3`, `SMB3_00`, `SMB3_02` or `SMB3_11`. SMB1 is never offered. |
+| `paperless_import_dir` | str | `""` | An export of the same Paperless version to import once into an empty installation: a directory below `paperless_data_dir/export`, not that directory itself. Ignored once the import is recorded in `imported.yml`. |
+| `paperless_import_passphrase` | str | `""` | Passphrase the export was made with; empty for none. |
+| `paperless_dumps_keep` | int | `3` | Number of backups (dump, data and media) kept in `backups/` of `paperless_data_dir`; `<backup>-failed` directories are never pruned. |
+| `paperless_health_timeout` | int | `300` | Seconds to wait for the webserver and the database to become healthy. |
+
 ## mailcow
 
 mailcow: dockerized installed or taken over, on the latest stable release, with a backup before every update. See the [mailcow guide](/infra-collection/guide/mailcow/).

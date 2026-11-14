@@ -23,6 +23,7 @@ Every role is configured only through variables. Each variable is declared in th
 | [`harbor`](/infra-collection/guide/harbor/) | Harbor registry behind Traefik, with safe upgrades and backup scripts |
 | [`cloudpanel`](/infra-collection/guide/cloudpanel/) | CloudPanel CE v2, installed and updated nightly, with error pages and a maintenance switch |
 | [`listmonk`](/infra-collection/guide/listmonk/) | listmonk and PostgreSQL in Docker Compose, updated with a dump first and a rollback |
+| [`paperless`](/infra-collection/guide/paperless/) | Paperless-ngx v3 with PostgreSQL and a scanner share in Docker Compose behind Traefik, with a one-time import and updates with a backup first |
 | [`mailcow`](/infra-collection/guide/mailcow/) | mailcow dockerized, kept on the latest stable release with a backup before every update, a daily backup, an admin UI limited to allowed networks and an integrated Roundcube kept current |
 | [`anubis`](/infra-collection/guide/anubis/) | Anubis proof-of-work bot protection in front of Traefik routers or entrypoints, or mailcow's nginx, with a persistent signing key and a fail-closed design |
 | [`pulsix_manager`](/infra-collection/guide/pulsix-manager/) | Pulsix manager, its database and any number of local workers |
@@ -50,7 +51,7 @@ Every role is configured only through variables. Each variable is declared in th
 - **Ubuntu 24.04 or 26.04.** These are the releases the roles are tested on; the host roles (`base`, `docker`, `fail2ban`, `crowdsec`, `tailscale`) are tested on both. Other Debian-family releases may work but are not tested.
 - systemd, and `python3` for Ansible.
 - Root access through `become`.
-- The container roles (`traefik`, `portainer`, `dns`, `harbor`, `dashy`, `pulsix_manager`, `pulsix_worker`, `listmonk`, `anubis`) need Docker on the host, so apply `docker` first. The `cloudpanel` role needs Docker only to export its error pages. `mailcow` needs Docker too, but installed from Docker's own packages and not with the `docker` role, which would fight mailcow's `update.sh` over Docker's settings (see the [mailcow guide](/infra-collection/guide/mailcow/)).
+- The container roles (`traefik`, `portainer`, `dns`, `harbor`, `dashy`, `pulsix_manager`, `pulsix_worker`, `listmonk`, `paperless`, `anubis`) need Docker on the host, so apply `docker` first. The `cloudpanel` role needs Docker only to export its error pages. `mailcow` needs Docker too, but installed from Docker's own packages and not with the `docker` role, which would fight mailcow's `update.sh` over Docker's settings (see the [mailcow guide](/infra-collection/guide/mailcow/)).
 
 ## Compatibility
 
