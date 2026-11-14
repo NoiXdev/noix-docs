@@ -9,6 +9,17 @@ sidebar:
 
 New and changed:
 
+- SNMP checks: watch switches, routers, printers, UPSs and other devices without an agent.
+  The Pulsix server asks the host's address over SNMP v2c or v3 and reports whether the
+  device answers, the response time, the uptime, the values of the objects you list by
+  OID, and for every interface its status (`up`, `down`, `admin_down`), throughput and
+  errors. Two rules, "SNMP device unreachable" and "Interface down", are added to every
+  organization; existing hosts get no SNMP check until you add one. See [SNMP
+  checks](/pulsix/reference/snmp-checks/).
+- Organization secrets: *Settings → Organization → Secrets* stores the credentials of
+  such devices once for the organization. Values are write-only, only members who may
+  manage credentials can change them, and a secret that a check still uses cannot be
+  deleted. See [Organization secrets](/pulsix/user/organization-secrets/).
 - Local checks: define checks on the host itself in the `checks:` section of `agent.yaml`.
   Each has a key starting with `local-`, a plugin, an interval and parameters; a bad entry is
   refused with its line and the others keep running. They start with the agent, even while

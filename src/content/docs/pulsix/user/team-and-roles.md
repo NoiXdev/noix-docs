@@ -41,6 +41,8 @@ pages of the organization you are in:
   admins).
 - **Activity**: the activity feed (operators and above).
 - **API tokens**: see [Account and security](/pulsix/user/account-and-security/#api-tokens).
+- **Secrets**: the credentials of devices that checks from the Pulsix server read, such as
+  SNMP communities; see [Organization secrets](/pulsix/user/organization-secrets/).
 
 The *Alerting* group (notifications, alert routes and on-call rotations) is shown
 to operators and above. The *Instance* group is shown only to instance

@@ -698,9 +698,9 @@ Pulsix bounds the text an agent reports, so one host cannot fill the database wi
 
 ## Checks from the Pulsix server
 
-These five do not run on the host: the Pulsix server itself connects to the host, the
+These six do not run on the host: the Pulsix server itself connects to the host, the
 way a visitor would, and reports what it saw. They need no agent, so they also watch a
-switch, an appliance or a website — any host with **monitored** switched on and an
+switch, a printer, an appliance or a website — any host with **monitored** switched on and an
 **address**. A host that has an agent gets them as well, next to its agent's checks.
 
 They are check definitions like any other: bound to the organization, a monitoring
@@ -719,6 +719,7 @@ host in it — `https://{address}/health`, say. A host without an address shows
 | `http` | `http.up` (1 when a response came back), `http.status_code`, `http.response_ms` (until the end of the body), `http.body_match` (1 or 0, only with **body_contains** and when up) | **url** — required, `http://` or `https://`, may contain `{address}`, no user name or password in it. **method** — `GET` (default) or `HEAD`. **follow_redirects** — on by default, at most 10. **verify_tls** — on by default. **body_contains** — text looked for in the first 1 MiB of the body. **timeout_s** — 1–60, default 10 |
 | `tls` | `tls.up` (1 when the TLS handshake completed), `tls.handshake_ms` (the handshake alone, without connecting), `tls.cert_valid` (1 when the certificate chain is trusted and matches the name, else 0), `tls.cert_expiry_days` (days until the certificate expires, negative once it has) | **port** — default 443. **server_name** — the name the certificate must match, default the address. **timeout_s** — 1–30, default 10 |
 | `dns` | `dns.up` (1 when the name resolved to at least one record), `dns.resolve_ms`, `dns.answer_match` (1 or 0, only with **expect** and when up) | **name** — default `{address}`. **type** — `A` (default), `AAAA`, `CNAME`, `MX`, `TXT` or `NS`. **server** — the DNS server to ask, as an address with an optional port; default the Pulsix server's own resolver. **expect** — an answer that must be among the records, compared without regard to case or a trailing dot. **timeout_s** — 1–30, default 5 |
+| `snmp` | `snmp.up`, `snmp.response_ms`, `snmp.uptime_seconds`, `snmp.value` and `snmp.text` (per named OID), and per interface `snmp.if.status` (`up`, `down` or `admin_down`), `snmp.if.in_bps`, `snmp.if.out_bps`, `snmp.if.errors` | **secret** — required, a name from *Settings → Organization → Secrets*. **version** — `v2c` (default) or `v3`. **port** — default 161. **timeout_seconds** — 1–30, default 5. **oids** — up to 32 entries `name=OID`. **interfaces** — report every interface. At least one of **oids** and **interfaces**. See [SNMP checks](/pulsix/reference/snmp-checks/) |
 
 Things to know about them:
 
@@ -730,7 +731,7 @@ Things to know about them:
   `http` with **verify_tls** on refuses such a certificate, which reads `http.up = 0`;
   switch it off to check a service with a certificate of its own.
 - **Alert rules apply to every key.** A rule on `http.up` judges every `http` check,
-  and likewise for the other four. A second `http` check on the same host under another
+  and likewise for the other five. A second `http` check on the same host under another
   key gets the same alert rules; the forms only suggest the plugin name as the key.
 - **Some addresses are never checked.** The Pulsix server refuses to connect to
   itself (loopback), to link-local and cloud metadata addresses, and to every network
@@ -744,8 +745,12 @@ Things to know about them:
 - **One vantage point for now.** Every check of this kind runs from the Pulsix server,
   so "the site is down" and "the server's line to it is down" look the same. Checking
   from several places at once is planned.
+- **`snmp` has failures that are not "down".** A device that does not answer reports
+  `snmp.up = 0`, but a missing secret, wrong v3 credentials or an OID the device does not
+  have are errors on the readings; see [Errors and
+  "down"](/pulsix/reference/snmp-checks/#errors-and-down).
 - **Nothing is set up for you.** New organizations get no checks of this kind; add the
-  ones you want.
+  ones you want. Existing hosts get no SNMP check by themselves.
 
 ## Planned
 
@@ -756,7 +761,7 @@ and so a plugin you are waiting for is not a surprise.
 `heartbeat`, ZFS pool health, resource usage per container
 (processor, memory, network and disk I/O) for `docker`, `nginx`, `apache` and `phpfpm`.
 
-**From outside the host:** `snmp`; `http` with request headers, authentication and
+**From outside the host:** `http` with request headers, authentication and
 reading a value out of a JSON answer; and running these checks from several places at
 once — from workers and agents in other networks as well as the Pulsix server — with a
 choice of whether one, most or all of them must see a failure.
