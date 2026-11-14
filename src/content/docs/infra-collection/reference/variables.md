@@ -421,4 +421,4 @@ Login banner in /etc/update-motd.d. See the [motd guide](/infra-collection/guide
 | `motd_title` | str | `"managed by noix"` | First line of the banner. |
 | `motd_lines` | list of str | `[]` | Lines printed under the title, verbatim. |
 | `motd_sysinfo` | bool | `true` | Print host name, OS, uptime, load, memory, root disk and, when Docker answers, the running containers. |
-| `motd_remove_snippets` | list of str | `["10-help-text", "50-landscape-sysinfo", "50-motd-news", ...]` | Names of snippets in /etc/update-motd.d/ to remove. The default also lists two banner names from earlier setups; see defaults/main.yml. |
+| `motd_remove_snippets` | list of str | `["10-help-text", "50-landscape-sysinfo", "50-motd-news"]` | Names of snippets in /etc/update-motd.d/ to remove. |

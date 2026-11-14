@@ -44,6 +44,7 @@ All variables: [motd in the reference](/infra-collection/reference/variables/#mo
     - role: noixdev.infra.motd
       vars:
         motd_title: Staging, handle with care
+        motd_remove_snippets: [10-help-text, 50-landscape-sysinfo, 50-motd-news, 05-old-banner]
         motd_lines:
           - "Contact: ops@example.com"
           - 'Backups: nightly, $HOME is not expanded here'
@@ -51,7 +52,7 @@ All variables: [motd in the reference](/infra-collection/reference/variables/#mo
 
 ## Removed snippets
 
-By default the role removes Ubuntu's `10-help-text`, `50-landscape-sysinfo` and `50-motd-news`, which the banner's system information replaces, and the names of two banners that earlier setups wrote (see `defaults/main.yml`). Replace the list to remove other snippets, or set it to `[]` to keep every stock snippet. A name that does not exist is skipped.
+By default the role removes Ubuntu's `10-help-text`, `50-landscape-sysinfo` and `50-motd-news`, which the banner's system information replaces. Banners that earlier setups left in the directory stay until you list their file names too, for example `05-old-banner`. Setting the variable replaces the default list, so repeat the three stock names you still want removed, or set it to `[]` to keep every stock snippet. A name that does not exist is skipped.
 
 ## Gotchas
 
