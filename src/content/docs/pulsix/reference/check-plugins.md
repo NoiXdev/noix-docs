@@ -13,7 +13,7 @@ with which parameters, how often, and on which hosts.
 
 ## Available today
 
-These seventeen run on the host's own agent. They report readings and nothing else — no
+These eighteen run on the host's own agent. They report readings and nothing else — no
 state, no severity, no verdict of their own. [Rules](/pulsix/user/rules-and-states/)
 are what turn a reading into *ok*, *warn*, *crit* or *unknown*; a plugin only ever
 produces the number or word underneath.
@@ -36,6 +36,7 @@ produces the number or word underneath.
 | `nginx` | the server | `nginx.up`, `nginx.connections_active`, `nginx.connections_reading`, `nginx.connections_writing`, `nginx.connections_waiting`, `nginx.requests_per_s`, `nginx.connections_accepted_per_s`, `nginx.connections_dropped_per_s` — see [The web server checks](#the-web-server-checks) | **url**, **secret**, **verify_tls**, all optional |
 | `apache` | the server | `apache.up`, `apache.workers_busy`, `apache.workers_idle`, `apache.workers_busy_pct`, `apache.requests_per_s`, `apache.bytes_per_s` | **url**, **secret**, **verify_tls**, all optional |
 | `caddy` | the server | `caddy.up`, `caddy.requests_in_flight`, `caddy.requests_per_s`, `caddy.errors_5xx_per_s` | **url**, **secret**, **verify_tls**, all optional |
+| `script` | each command (and each value it reports) | `script.status` (`ok`, `warn`, `crit` or `unknown`), `script.output`, `script.exit_code`, `script.duration_seconds`, `script.value` — see [Script checks](/pulsix/reference/script-checks/) | **commands** (names from the host's `agent.yaml`), **format** (`nagios` or `json`) and **timeout_seconds** |
 | `phpfpm` | each pool, and the host for the count | `phpfpm.up`, `phpfpm.processes_active`, `phpfpm.processes_idle`, `phpfpm.processes_total`, `phpfpm.processes_busy_pct`, `phpfpm.listen_queue`, `phpfpm.requests_per_s`, `phpfpm.max_children_reached_per_s`, `phpfpm.slow_requests_per_s`, and for the host `phpfpm.pools_down` | **urls**, **secret**, **verify_tls**, all optional |
 
 Every check also has an **interval** (10 seconds to 24 hours) and can be switched off
@@ -753,8 +754,7 @@ and so a plugin you are waiting for is not a surprise.
 
 **On the host:** `inodes` as its own check, `process` by name or pattern,
 `heartbeat`, ZFS pool health, resource usage per container
-(processor, memory, network and disk I/O) for `docker`, `nginx`, `apache` and `phpfpm`, and `script` for a command of your own
-(classic exit-code-plus-performance-data output, or a JSON document).
+(processor, memory, network and disk I/O) for `docker`, `nginx`, `apache` and `phpfpm`.
 
 **From outside the host:** `snmp`; `http` with request headers, authentication and
 reading a value out of a JSON answer; and running these checks from several places at

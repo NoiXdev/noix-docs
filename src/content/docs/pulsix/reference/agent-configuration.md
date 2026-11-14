@@ -7,11 +7,12 @@ sidebar:
 
 The install script writes the agent's configuration and you rarely need to touch it.
 The agent reads its settings from environment variables, which the systemd unit loads
-from one file. A second, optional file, `agent.yaml`, holds the secrets that checks on
-that host refer to by name (see [The configuration file](#the-configuration-file-agentyaml)).
+from one file. A second, optional file, `agent.yaml`, holds the secrets and the
+commands that checks on that host refer to by name (see [The configuration
+file](#the-configuration-file-agentyaml)).
 
 :::caution[Not available yet]
-Static checks defined on the host and the `script` plugin are not in the app yet — see
+Static checks defined on the host are not in the app yet — see
 [Check plugins](/pulsix/reference/check-plugins/).
 :::
 
@@ -22,7 +23,7 @@ Static checks defined on the host and the `script` plugin are not in the app yet
 | Settings (written by the installer, owner-only) | `/etc/pulsix/agent.env` |
 | Service unit | `/etc/systemd/system/pulsix-agent.service` |
 | Identity (certificate, key, CA, metadata) | `/etc/pulsix/` |
-| Secrets for checks (optional, written by you) | `/etc/pulsix/agent.yaml` |
+| Secrets and commands for checks (optional, written by you) | `/etc/pulsix/agent.yaml` |
 
 ## Settings
 
@@ -44,9 +45,9 @@ Restart the service after editing: `systemctl restart pulsix-agent`.
 
 ## The configuration file (`agent.yaml`)
 
-`agent.yaml` holds secrets, such as a database password, that a check on this host
-needs. You write it yourself on the host; the agent does not create it. It is optional:
-without it the agent has no secrets and everything else works as before.
+`agent.yaml` holds the secrets, such as a database password, and the commands that a
+check on this host needs. You write it yourself on the host; the agent does not create it. It is optional:
+without it the agent has no secrets and no commands, and everything else works as before.
 
 ### Where it lives
 
@@ -61,7 +62,7 @@ That is `agent.yaml` in the agent's data directory. Start the agent with
 
 ### Format
 
-The only top-level key is `secrets`. Each secret has a name and, under it, named fields
+The top-level keys are `secrets` and `commands` (described [below](#commands-your-own-programs)). Each secret has a name and, under it, named fields
 with string values:
 
 ```yaml
@@ -113,7 +114,7 @@ owner.
 ### Changes take effect by themselves
 
 The agent re-reads the file every minute; you do not restart it. If the file is
-broken or too open, the agent drops **all** its secrets and the host page shows the
+broken or too open, the agent drops **all** its secrets and commands and the host page shows the
 error. A syntax error names a line, as in `line 7: not valid YAML (…)`, or a line and column,
 as in `line 7, column 3: …`. The line can point at the start of the enclosing block
 rather than the exact spot. The message never quotes a value.
@@ -284,6 +285,41 @@ check shows the reason instead of sending a database password as a web login to 
 address the check names. Use a secret of its own for each kind. Because the login is
 sent over plain `http` as it is, use an `https` URL whenever the page is not on the same
 host.
+
+## Commands: your own programs
+
+`commands:` in the same file lists programs that [script
+checks](/pulsix/reference/script-checks/) may run. A command has a name and a list of
+strings: the first is the program as an absolute path, the others are its arguments.
+
+```yaml
+commands:
+  disk-root:
+    - /usr/lib/nagios/plugins/check_disk
+    - -w
+    - 20%
+    - -c
+    - 10%
+    - /
+  backup-age:
+    - /usr/bin/python3
+    - /opt/pulsix/backup_age.py
+```
+
+- Names use letters, digits, `_`, `.` and `-`, 1 to 64 characters, like secret names.
+- At most 256 commands, 64 entries each, and 4096 bytes per entry. No entry may contain a
+  NUL character, and the program path no control characters.
+- The agent starts the program directly, without a shell, so write each argument as its
+  own entry and do not use pipes or wildcards.
+- The file has the same permissions, location and one-minute re-read as the secrets. A file that
+  is refused or broken drops the secrets **and** the commands.
+- The manager only sends the names of commands to run. Arguments always come from this
+  file, so nobody with access to Pulsix can change what runs on the host.
+
+An agent older than this version refuses the whole file when it contains `commands:`, and
+the host then loses its secrets too. Update the agent before you add the key. The programs
+themselves have to pass a safety check, described under [Which programs are
+allowed](/pulsix/reference/script-checks/#which-programs-are-allowed).
 
 ## Certificates
 

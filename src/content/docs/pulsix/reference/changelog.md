@@ -9,6 +9,14 @@ sidebar:
 
 New and changed:
 
+- Script checks: run your own programs as checks, such as an existing Nagios plugin or a
+  small script that prints JSON. You list the commands by name in the host's `agent.yaml`
+  (`commands:`) and a `script` check runs them; the status, message, exit code, duration
+  and the numbers a script reports become readings that rules can judge. Two rules, "Script
+  reports critical" and "Script reports warning", are added to every organization. Update
+  the agent before adding `commands:`: an older agent refuses the whole file and loses its
+  secrets. See [Script checks](/pulsix/reference/script-checks/) and [Commands: your own
+  programs](/pulsix/reference/agent-configuration/#commands-your-own-programs).
 - Removing the agent takes one command: run the install command with `--uninstall` on
   Linux and macOS, or `-Uninstall` in PowerShell on Windows, optionally with
   `--keep-data` (`-KeepData`) to keep the agent's identity. The agent stays registered
