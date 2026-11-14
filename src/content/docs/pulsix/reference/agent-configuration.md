@@ -353,8 +353,8 @@ Each entry is a check key and a mapping:
 | `interval_seconds` | Optional, a whole number from 10 to 86400. Default 60. |
 | `params` | Optional. The plugin's parameters, as the check dialog would take them. Without it the check has none. |
 
-- The key must start with `local-` and may use letters, digits, `_`, `.` and `-`, up to 64
-  characters in all. Pulsix refuses new check definitions whose key starts with `local-`, so
+- The key must start with `local-` and may use lowercase letters, digits and `-`, up to 63
+  characters in all (for example `local-backup`). Pulsix refuses new check definitions whose key starts with `local-`, so
   a local key never collides with one of the organization's; existing definitions keep their
   key.
 - Parameter names follow the same pattern as secret names. A parameter value is a single
