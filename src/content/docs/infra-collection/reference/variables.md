@@ -333,7 +333,7 @@ Paperless-ngx v3 with PostgreSQL, Tika and a scanner share in Docker Compose, be
 | `paperless_uid` | int | `1000` | User ID Paperless runs as and Samba writes the scans as. |
 | `paperless_gid` | int | `1000` | Group ID Paperless runs as and Samba writes the scans as. |
 | `paperless_env` | dict | `{}` | More `PAPERLESS_*` settings for the Paperless container; the settings the role sets itself are refused. |
-| `paperless_postgres_image` | str | `"docker.io/library/postgres:18"` | PostgreSQL image with its tag; the role does no major upgrades and refuses another major than the database's. |
+| `paperless_postgres_image` | str | `"docker.io/library/postgres:18"` | PostgreSQL image with its tag, major 18 or newer: older images keep the database on their own volume (`/var/lib/postgresql/data`), outside `paperless_data_dir`. The role does no major upgrades and refuses another major than the database's. |
 | `paperless_redis_image` | str | `"docker.io/valkey/valkey:9-alpine"` | Redis-compatible broker image (Valkey) with its tag. |
 | `paperless_tika_image` | str | `"docker.io/apache/tika:3.3.1.0"` | Apache Tika image with its tag. |
 | `paperless_gotenberg_image` | str | `"docker.io/gotenberg/gotenberg:8.38"` | Gotenberg image with its tag. |
@@ -345,7 +345,7 @@ Paperless-ngx v3 with PostgreSQL, Tika and a scanner share in Docker Compose, be
 | `paperless_samba_user` | str | `"scanner"` | The one Samba user. |
 | `paperless_samba_password` | str | required with Samba | Password of the Samba user (one line). Keep it in a vault. |
 | `paperless_samba_min_protocol` | str | `"SMB2"` | The oldest protocol the share offers: `SMB2`, `SMB2_02`, `SMB2_10`, `SMB3`, `SMB3_00`, `SMB3_02` or `SMB3_11`. SMB1 is never offered. |
-| `paperless_import_dir` | str | `""` | An export of the same Paperless version to import once into an empty installation: a directory below `paperless_data_dir/export`, not that directory itself. Ignored once the import is recorded in `imported.yml`. |
+| `paperless_import_dir` | str | `""` | An export of the same Paperless version to import once into an empty installation: a directory below `paperless_data_dir/export`, not that directory itself, readable by `paperless_uid:paperless_gid`. Ignored once the import is recorded in `imported.yml`. |
 | `paperless_import_passphrase` | str | `""` | Passphrase the export was made with; empty for none. |
 | `paperless_dumps_keep` | int | `3` | Number of backups (dump, data and media) kept in `backups/` of `paperless_data_dir`; `<backup>-failed` directories are never pruned. |
 | `paperless_health_timeout` | int | `300` | Seconds to wait for the webserver and the database to become healthy. |

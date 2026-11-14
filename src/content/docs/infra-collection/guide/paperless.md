@@ -68,6 +68,7 @@ A noop run still fails when a container is not running or the webserver and the 
 The role refuses, before it changes anything:
 
 - a `paperless_version` older than the installed one (Paperless cannot migrate its database down) or with another major than 3;
+- a `paperless_postgres_image` older than PostgreSQL 18. From 18 on the image keeps its cluster below `/var/lib/postgresql` (in `18/docker`), which the role binds to `paperless_data_dir/postgres`; older images declare the volume `/var/lib/postgresql/data`, so Docker would put the database on an anonymous volume outside `paperless_data_dir`, and `docker compose down` would leave the documents without it;
 - a `paperless_postgres_image` whose major differs from the database in `paperless_data_dir/postgres`: a new major does not read the old cluster, so set the image back or upgrade the cluster first. The role does no PostgreSQL major upgrades;
 - more than one PostgreSQL cluster under `paperless_data_dir/postgres`, for example one left behind by a manual `pg_upgrade`: it cannot tell which is current. Move the old cluster aside (out of `postgres/`), then run the role again;
 - left-over data without a compose file: it does not install over it;
@@ -97,14 +98,14 @@ Only an install or an import creates the subdirectories, and the containers bind
 Paperless imports an export only into an empty installation, and only from exactly the same version. The role does the import once; two steps are yours, on the old host:
 
 1. Upgrade the old installation to at least 2.20.15, then to the exact v3 release the role pins (`paperless_version`). Version 3 needs `PAPERLESS_DBENGINE`, a secret key and, with MariaDB, InnoDB tables. The old database engine stays on the old host.
-2. Run `document_exporter` there (optionally with a passphrase) and copy the export directory to the new host **below `paperless_data_dir/export`**, for example `/opt/paperless/data/export/old`. The directory must hold the `manifest.json` that the exporter writes.
+2. Run `document_exporter` there (optionally with a passphrase) and copy the export directory to the new host **below `paperless_data_dir/export`**, for example `/opt/paperless/data/export/old`. The directory must hold the `manifest.json` that the exporter writes, and everything in it must be **readable by `paperless_uid`**, because the importer runs as that user: after a copy as root, run `chown -R 1000:1000 /opt/paperless/data/export/old` (with the default `paperless_uid` and `paperless_gid`).
 
 Then set `paperless_import_dir` to that directory (and `paperless_import_passphrase` if you used one) and run the role on a host without a Paperless installation. The role:
 
-1. Checks the export: `paperless_import_dir` lies below `paperless_data_dir/export` and is not that directory itself (the role refuses otherwise); it has a `manifest.json`; its version, from `metadata.json` or `version.json`, equals `paperless_version` exactly; and a passphrase is given when the export needs one. There must be no compose file yet; an import into an existing installation is refused ("not empty") and nothing is deleted.
+1. Checks the export: `paperless_import_dir` lies below `paperless_data_dir/export` and is not that directory itself (the role refuses otherwise); it has a `manifest.json`; its version, from `metadata.json` or `version.json`, equals `paperless_version` exactly; a passphrase is given when the export needs one; and `paperless_uid:paperless_gid` can read every file and directory in it (the message names the first ones it cannot). There must be no compose file yet; an import into an existing installation is refused ("not empty") and nothing is deleted.
 2. Creates the layout and starts the stack without Samba, so no scan arrives during the import.
 3. Runs `document_importer` once Paperless is healthy.
-4. Starts Samba and writes `imported.yml` (version, source, a checksum of the manifest and the time) in `paperless_dir`.
+4. Writes `imported.yml` (version, source, a checksum of the manifest and the time) in `paperless_dir`, removes the marker, then starts Samba. If only Samba fails to start (for example because port 445 is taken on `paperless_samba_bind`), the import stays done and recorded; the run fails and says so. Fix the cause and start Samba with `docker compose up -d` in `paperless_dir`.
 
 From then on `paperless_import_dir` is ignored: the next run with the variable still set is a noop, also after later updates. Remove the variable at your leisure; keep the export until you are sure of the result.
 
@@ -112,12 +113,15 @@ API tokens are not part of an export. Create them again in Paperless after the m
 
 ### A failed import or install
 
-While an install or import runs, the role keeps a marker `install-incomplete` in `paperless_dir`; an import's marker names its source. It is removed when the first admin exists (install) or the import is recorded. After a failure the marker stays and every later run refuses and changes nothing, because the database may be half filled. A failed import stops the stack and deletes nothing; a failed install leaves its containers as they are, which is why its message starts with `docker compose down`. The failure message says what to remove to start over, and it is the same for both:
+While an install or import runs, the role keeps a marker `install-incomplete` in `paperless_dir`; an import's marker names its source. It is removed when the first admin exists (install) or the import is recorded. After a failure the marker stays and every later run refuses and changes nothing, because the database may be half filled. A failed install or import stops the stack, Samba included, so no scan is consumed into an installation you are about to remove, and deletes nothing. The failure message says what to remove to start over, and it is the same for both:
 
+- First check that nothing in the installation is worth keeping, for example that Paperless holds no documents you need (start it with `docker compose up -d` to look).
 - Run `docker compose down` in `paperless_dir` (for an install, only if the compose file exists).
 - Remove the compose file `compose.yaml` and the marker `install-incomplete` in `paperless_dir`, and the subdirectories `media`, `data`, `consume`, `postgres` and `redis` of `paperless_data_dir`. Only these.
 - **Keep `paperless_data_dir/export`**: it may hold your export. Do not delete `paperless_data_dir` as a whole, and do not touch `backups/`.
 - Run the role again. It writes `smb.conf` and the Samba password file again itself.
+
+A marker beside `imported.yml` means the import completed and the run stopped before it removed the marker. The role then refuses with a message that says so and changes nothing; check Paperless, then remove only the marker (`rm <paperless_dir>/install-incomplete`), not the data.
 
 ## The scanner share
 
@@ -129,7 +133,7 @@ With `paperless_samba` on (the default), a Samba container ([dockurr/samba](http
 - The share name may hold letters, digits, `-` and `_`; the user name lowercase letters, digits, `-` and `_`. The password must be one line.
 - Setting `paperless_samba: false` removes `smb.conf` and the password file and the container with them.
 
-After an update, Samba starts only once the new version is healthy, and during a rollback it comes back with the restored stack. A scan that arrives during an update is therefore never consumed by a version that is about to be rolled back.
+After an update, Samba starts only once the new version is healthy, and during a rollback it comes back with the restored stack, so a scan written over the share during an update waits for a version that stays. A scan that was already in the consume directory when the update started can still be consumed by the new version before it fails; after a rollback its original is then only in `backups/<backup>-failed/media`, so look there.
 
 ## Updates
 
@@ -139,13 +143,13 @@ Raise `paperless_version` and run the role. Paperless migrates its database sche
 2. Stops the webserver and Samba, so nothing writes during the backup.
 3. Makes the backup `backups/<UTC time>-<installed version>/` in `paperless_data_dir` (mode `0700`): `paperless.dump` (`pg_dump -Fc`, read back in full to check it), `data/` (a full copy of the index and classifier), `media/` (a copy made of hard links, which costs inodes but no space on the same filesystem) and the compose file it ran with. Paperless can rename or regenerate files during an update, so a database rollback alone could point at files that no longer match. The backup is made below a `.partial` name and renamed when complete.
 4. Writes the new files, starts the stack without Samba and waits up to `paperless_health_timeout` seconds for the webserver and the database to be healthy.
-5. Starts Samba, then removes the oldest backups so that the newest `paperless_dumps_keep` remain. Only complete backups named by time and version are pruned.
+5. Removes the oldest backups so that the newest `paperless_dumps_keep` remain (only complete backups named by time and version are pruned), then starts Samba. If only Samba fails to start (for example because port 445 is taken on `paperless_samba_bind`), the update stays: the run fails without a rollback and without a marker. Fix the cause and start Samba with `docker compose up -d` in `paperless_dir`.
 
 A failure before the backup is complete removes the partial backup, starts the installed version again and fails; nothing else changed and no marker is written.
 
 ### Rollback
 
-When anything fails after the backup, the role:
+When anything but the start of Samba fails after the backup, the role:
 
 1. Stops the webserver and puts the previous compose file, `smb.conf` and password file back (files the previous version did not have are removed).
 2. Starts the previous database, drops and recreates the database empty and loads the dump (not `--clean`, so tables the new version added do not survive).
@@ -167,12 +171,12 @@ A failed update writes `update-failed` in `paperless_dir`. It is YAML with `fail
 
 The webserver joins the external Docker network `paperless_traefik_network` (`proxy`) and carries the Traefik labels of a router for `paperless_hostname`. `paperless_traefik_entrypoints` selects entrypoints (empty uses Traefik's default ones) and `paperless_traefik_priority` (`100`) keeps the route above catch-all routers such as the error-page routes of the `traefik` role. Traefik terminates TLS; plain HTTP stays on the compose networks.
 
-`paperless_trusted_proxy_count` (default `1`, one Traefik) tells Paperless how many proxies add to `X-Forwarded-For`. Paperless v3 rate-limits logins by client address; without a trusted proxy count the login form behind a proxy is answered with 403. Raise it when another proxy sits in front of Traefik.
+`paperless_trusted_proxy_count` (default `1`, one Traefik) tells Paperless how many proxies add to `X-Forwarded-For`; it sets the client address the login rate limit uses. Without it, every login through the proxy would count against the proxy's address. Raise it when another proxy sits in front of Traefik.
 
 ## Gotchas
 
 - **Pin the exact release.** An export imports only into the same version, so the old installation must be brought to `paperless_version` before it is exported.
-- **No downgrades and no PostgreSQL major change.** Both are refused before any change.
+- **No downgrades and no PostgreSQL major change.** Both are refused before any change, and so is a PostgreSQL image older than 18.
 - **Dumps are not offsite backups.** The role backs up before updates only, on the data volume. Scheduled and offsite backups are yours to set up.
 - **The first admin is created once.** `paperless_admin_user` and `paperless_admin_password` are used on a fresh install only; later changes go through Paperless.
 - **Valkey instead of Redis.** The broker runs Valkey, which speaks the same protocol, as Paperless' own v3 compose file does.
