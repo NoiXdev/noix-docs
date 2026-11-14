@@ -45,8 +45,8 @@ Restart the service after editing: `systemctl restart pulsix-agent`.
 
 ## The configuration file (`agent.yaml`)
 
-`agent.yaml` holds the secrets, such as a database password, and the commands that a
-check on this host needs. You write it yourself on the host; the agent does not create it. It is optional:
+`agent.yaml` holds the secrets, such as a database password, the commands that a
+check on this host needs, and checks defined on the host itself. You write it yourself on the host; the agent does not create it. It is optional:
 without it the agent has no secrets and no commands, and everything else works as before.
 
 ### Where it lives
@@ -62,7 +62,7 @@ That is `agent.yaml` in the agent's data directory. Start the agent with
 
 ### Format
 
-The top-level keys are `secrets` and `commands` (described [below](#commands-your-own-programs)). Each secret has a name and, under it, named fields
+The top-level keys are `secrets`, `commands` (described [below](#commands-your-own-programs)) and `checks` (described [below](#checks-defined-on-the-host)). Each secret has a name and, under it, named fields
 with string values:
 
 ```yaml
@@ -114,7 +114,7 @@ owner.
 ### Changes take effect by themselves
 
 The agent re-reads the file every minute; you do not restart it. If the file is
-broken or too open, the agent drops **all** its secrets and commands and the host page shows the
+broken or too open, the agent drops **all** its secrets, commands and local checks and the host page shows the
 error. A syntax error names a line, as in `line 7: not valid YAML (…)`, or a line and column,
 as in `line 7, column 3: …`. The line can point at the start of the enclosing block
 rather than the exact spot. The message never quotes a value.
@@ -321,6 +321,96 @@ An agent older than this version refuses the whole file when it contains `comman
 the host then loses its secrets too. Update the agent before you add the key. The programs
 themselves have to pass a safety check, described under [Which programs are
 allowed](/pulsix/reference/script-checks/#which-programs-are-allowed).
+
+## Checks: defined on the host
+
+`checks:` in the same file defines checks that belong to this host alone: a [script
+check](/pulsix/reference/script-checks/) whose command only this host has, a database check
+you want running before Pulsix knows the host, or a check that whoever provisions the machine
+drops in with the file. The agent runs them next to the checks Pulsix sends.
+
+```yaml
+commands:
+  backup_age: ["/usr/local/lib/pulsix/backup-age.sh"]
+checks:
+  local-backup:
+    plugin: script
+    interval_seconds: 300
+    params:
+      commands: [backup_age]
+      format: json
+  local-pg:
+    plugin: postgres
+    params:
+      secret: pg_main
+```
+
+Each entry is a check key and a mapping:
+
+| Field | Meaning |
+|---|---|
+| `plugin` | Required. The [check plugin](/pulsix/reference/check-plugins/) to run. Plugins that Pulsix runs itself, such as the web and port probes, cannot be used here. |
+| `interval_seconds` | Optional, a whole number from 10 to 86400. Default 60. |
+| `params` | Optional. The plugin's parameters, as the check dialog would take them. Without it the check has none. |
+
+- The key must start with `local-` and may use letters, digits, `_`, `.` and `-`, up to 64
+  characters in all. Pulsix refuses new check definitions whose key starts with `local-`, so
+  a local key never collides with one of the organization's; existing definitions keep their
+  key.
+- Parameter names follow the same pattern as secret names. A parameter value is a single
+  value or a list of single values, never a mapping.
+- A plain value is typed the way YAML types it: `port: 5432` is a number, `true` and `false`
+  are booleans, and anything else is text. **Quote a value to force text**, for example
+  `"5432"` or `"true"`, or write `!!str 5432`. Numbers are written in plain decimal: no
+  leading zeros, no underscores, no `0x`, `0b` or `0o` forms, and no `.inf` or `.nan`.
+- The parameters are checked against the same rules as a check made in Pulsix, so a
+  missing or unknown parameter is refused with the plugin's own message. Secrets and commands
+  are looked up in this same file.
+
+### What a mistake costs
+
+There are two levels:
+
+- **The whole file is refused** when it is not valid in the first place: a syntax error, a
+  tag other than `!!str`, an anchor, a duplicate key, an empty value, or the wrong kind of
+  node (`checks:`, an entry or `params:` that is not a mapping, or a parameter value that is
+  a mapping). As with every other key, the agent then has no secrets, no commands and no local checks. An empty
+  `checks:` means no checks; an empty `params:` is a refusal.
+- **One entry is refused** for everything about what it says: a key without the `local-`
+  prefix, a field other than the three, an unknown plugin, an interval out of range,
+  parameters the plugin does not accept, a number that is not plain decimal or not finite.
+  The other entries keep running. The refusal names the entry's line.
+
+Limits: at most 32 checks (the ones after the 32nd in key order are refused) and 2048 bytes
+of parameters per check.
+
+### When it takes effect
+
+The agent looks at the file every 30 seconds and reads it again at most once a minute, so
+an edit applies within about a minute and you do not restart the agent. Local checks start when the agent starts, without waiting
+for Pulsix, and keep working and following edits while Pulsix cannot be reached. A refused
+file stops them, just as it drops the secrets.
+
+### Same key as a check from Pulsix
+
+If a check from Pulsix that is switched on has the same key, the agent does not run the
+local one; the check from Pulsix wins. The agent reports the problem `check "<key>": a check
+from the manager has the same key`, and the local check starts when the check from Pulsix goes
+away. A disabled definition with that key does not hide it.
+
+### What Pulsix sees
+
+The agent reports the checks it runs and its problems, at most 32 of them. The host's
+**Agent** card lists the problems under **Problems with local checks**, and the host's
+[Checks](/pulsix/user/monitoring/#local-checks) section shows the checks themselves. Pulsix
+checks what it is told again and keeps at most 32 checks per host. It never shows a
+parameter value on the Agent card. A host that is not monitored still has its values stored,
+but they are neither judged nor shown.
+
+An agent older than this version refuses the whole file when it contains `checks:`, and the
+host then loses its secrets and commands too. **Update the agent before adding `checks:`.**
+With an older Pulsix server, local checks run and their values are stored, but nothing is
+shown or judged until the server is updated.
 
 ## Certificates
 

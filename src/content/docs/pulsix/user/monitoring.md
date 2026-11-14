@@ -72,6 +72,20 @@ If the host is not **monitored**, the Checks section is replaced by a *Monitorin
 off* card and nothing is measured. Turn the Monitored capability on, with an agent
 installed, and the readings start arriving.
 
+### Local checks
+
+A check can also be defined on the host itself, in the `checks:` section of its
+[`agent.yaml`](/pulsix/reference/agent-configuration/#checks-defined-on-the-host). These
+appear after the other checks, with the source **Defined on the host**. You cannot edit,
+disable or override them in Pulsix: change the file on the host and the check follows within
+about a minute. Everything else works as for any check: readings, graphs, [rules](/pulsix/user/rules-and-states/)
+that apply to its metrics, and forgetting an item.
+
+If the agent could not use part of the file, the host's **Agent** card lists the reasons under
+**Problems with local checks**, for example an entry with an unknown plugin, or a local check
+that is not run because a check from Pulsix has the same key. On a host that is not monitored
+the readings are stored but neither judged nor shown.
+
 ### Graphs
 
 Every numeric reading has a **Graph** button. It opens a chart over the **last

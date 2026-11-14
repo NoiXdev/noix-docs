@@ -9,6 +9,16 @@ sidebar:
 
 New and changed:
 
+- Local checks: define checks on the host itself in the `checks:` section of `agent.yaml`.
+  Each has a key starting with `local-`, a plugin, an interval and parameters; a bad entry is
+  refused with its line and the others keep running. They start with the agent, even while
+  Pulsix cannot be reached, and follow edits to the file within about a minute. The host's
+  Checks section shows them as "Defined on the host", read-only, rules judge their metrics,
+  and the Agent card lists "Problems with local checks". New check definitions can no longer
+  use a key starting with `local-`. Update the agent before adding `checks:`: an older agent
+  refuses the whole file and loses its secrets and commands. See [Checks: defined on the
+  host](/pulsix/reference/agent-configuration/#checks-defined-on-the-host) and [Local
+  checks](/pulsix/user/monitoring/#local-checks).
 - Script checks: run your own programs as checks, such as an existing Nagios plugin or a
   small script that prints JSON. You list the commands by name in the host's `agent.yaml`
   (`commands:`) and a `script` check runs them; the status, message, exit code, duration
