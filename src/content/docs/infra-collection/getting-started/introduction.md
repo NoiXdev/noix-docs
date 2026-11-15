@@ -31,6 +31,7 @@ Every role is configured only through variables. Each variable is declared in th
 | [`pulsix_worker`](/infra-collection/guide/pulsix-worker/) | Any number of remote Pulsix workers, enrolled with one-time tokens |
 | [`fail2ban`](/infra-collection/guide/fail2ban/) | fail2ban on the systemd journal with nftables bans: sshd and repeat offenders |
 | [`crowdsec`](/infra-collection/guide/crowdsec/) | CrowdSec agent and its firewall bouncer, which also covers published Docker ports |
+| [`nginx`](/infra-collection/guide/nginx/) | nginx from nginx.org, pinned to a stable series, with PHP-pool, proxy and static sites, Let's Encrypt, hardening, Basic auth, rate limits, error pages and optional Anubis |
 
 `fail2ban` and `crowdsec` share one variable, `security_allowlist`, which keeps your management networks from ever being banned. Read [the lockout guard](/infra-collection/guide/security-allowlist/) before you use either.
 
@@ -52,7 +53,7 @@ Every role is configured only through variables. Each variable is declared in th
 - **Ubuntu 24.04 or 26.04.** These are the releases the roles are tested on; the host roles (`base`, `docker`, `fail2ban`, `crowdsec`, `tailscale`) are tested on both. Other Debian-family releases may work but are not tested.
 - systemd, and `python3` for Ansible.
 - Root access through `become`.
-- The container roles (`traefik`, `portainer`, `dns`, `harbor`, `dashy`, `pulsix_manager`, `pulsix_worker`, `listmonk`, `paperless`, `tandoor`, `anubis`) need Docker on the host, so apply `docker` first. The `cloudpanel` role needs Docker only to export its error pages. `mailcow` needs Docker too, but installed from Docker's own packages and not with the `docker` role, which would fight mailcow's `update.sh` over Docker's settings (see the [mailcow guide](/infra-collection/guide/mailcow/)).
+- The container roles (`traefik`, `portainer`, `dns`, `harbor`, `dashy`, `pulsix_manager`, `pulsix_worker`, `listmonk`, `paperless`, `tandoor`, `anubis`) need Docker on the host, so apply `docker` first. The `cloudpanel` role needs Docker only to export its error pages. So does `nginx`, unless it sets `nginx_error_pages: false` and no site uses Anubis. `mailcow` needs Docker too, but installed from Docker's own packages and not with the `docker` role, which would fight mailcow's `update.sh` over Docker's settings (see the [mailcow guide](/infra-collection/guide/mailcow/)).
 
 ## Compatibility
 

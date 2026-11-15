@@ -455,12 +455,13 @@ Anubis proof-of-work bot protection in front of Traefik routers, entrypoints or 
 |---|---|---|---|
 | `anubis_image` | str | `"ghcr.io/techarohq/anubis:v1.28.2"` | Anubis image with its tag. |
 | `anubis_dir` | path | `"/opt/anubis"` | Directory of the compose project (`compose.yaml`, mode `0600` as it holds `anubis_env`; `policy.yaml`, `ed25519.key`, and `staged/` where new settings are tried first). |
-| `anubis_mode` | str | `"traefik"` | `traefik` writes the Traefik objects and joins `anubis_traefik_network`; `nginx` joins `anubis_nginx_network` and `anubis_networks` and writes no Traefik objects. One mode per host: Traefik routers and an nginx cannot share one host's Anubis. One of: `traefik`, `nginx`. |
+| `anubis_mode` | str | `"traefik"` | `traefik` writes the Traefik objects and joins `anubis_traefik_network`; `nginx` joins `anubis_nginx_network` and `anubis_networks` and writes no Traefik objects; `host` publishes `127.0.0.1:anubis_host_port` only, for the host's own [nginx](/infra-collection/guide/nginx/#anubis), and writes no Traefik objects. One mode per host: Traefik routers, an nginx in a container and the host's nginx cannot share one host's Anubis. One of: `traefik`, `nginx`, `host`. |
 | `anubis_traefik_network` | str | `traefik_network`, else `"proxy"` | Traefik mode: Traefik's Docker network; it must exist. |
 | `anubis_traefik_dynamic_dir` | path | `traefik_dir` + `/dynamic`, else `"/opt/traefik/dynamic"` | Traefik mode: Traefik's file provider directory; it must exist. The role writes `anubis.yml` there. |
 | `anubis_traefik_entrypoints` | list of str | `[]` | Traefik mode, required: entrypoints whose routers use `anubis@file`; each gets the `/.within.website/` router `anubis-<entrypoint>` (each must be one of `traefik_entrypoints` when that is set). TLS entrypoints only, or set `COOKIE_SECURE` through `anubis_env`. The routers have no `tls` section: the entrypoint sets TLS at entrypoint level, as the traefik role does. |
 | `anubis_nginx_network` | str | `"noixdev-anubis"` | nginx mode: Anubis's own network, created by the role as an internal bridge network when it is missing (an existing one must be internal). The nginx container joins it to reach `http://noixdev-anubis:8923`. Only containers trusted like the nginx container may join it. |
 | `anubis_networks` | list of str | `[]` | nginx mode: further Docker networks the container joins; they must exist. |
+| `anubis_host_port` | int | `8923` | Host mode: the port on `127.0.0.1` Anubis is published on; the `nginx` role's `nginx_anubis_port` must match it. |
 | `anubis_redirect_domains` | list of str | `[]` | Required. Host names `pass-challenge` may redirect to, each with at least one dot, `*.example.test` for subdomains, `host:port` for another port than 80 or 443: every host Anubis protects. Without it a solved challenge could redirect anywhere. |
 | `anubis_difficulty` | int | `4` | Leading zeros of the proof of work for every client weighed above 0 (one tier, unlike Anubis's graded defaults). |
 | `anubis_policy_allow` | list of dict | `[]` | Anubis bot rules placed before the default bot list (`ALLOW` rules for API, sync and webhook paths). A `path_regex` also matches Anubis's check path; a rule that matches it lets every request through. |
@@ -573,6 +574,35 @@ Composer at a pinned version, with Composer 1 on request and per-user `auth.json
 | `composer1_sha256` | str | `"230d28fb29f3c6c07ab2382390bef313e36de17868b2bd23b2e070554cae23d2"` | SHA-256 of that version's `composer.phar`. |
 | `composer_download_url` | str | `"https://getcomposer.org/download"` | Base URL of the downloads; the phar is `<base>/<version>/composer.phar`. |
 | `composer_auth` | list of dict | `[]` | `auth.json` files, one per user: `user` (required, must exist), `auth` (the content, required unless `state` is `absent`) and `state` (`present` or `absent`). The role owns the whole file. |
+
+## nginx
+
+nginx from nginx.org, pinned to a stable series, with PHP, proxy and static sites. See the [nginx guide](/infra-collection/guide/nginx/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `nginx_version` | str | `"1.30"` | Stable series to install, `major.minor`. Quote it: an unquoted `1.30` becomes `"1.3"` in YAML. An installed nginx of another series is refused. |
+| `nginx_apt_url` | str | `"https://nginx.org/packages/ubuntu"` | The repository URL. |
+| `nginx_apt_suite` | str | the host's release codename | Suite of the repository. |
+| `nginx_apt_key_url` | str | `"https://nginx.org/keys/nginx_signing.key"` | Where the repository key is downloaded from. |
+| `nginx_apt_key_fingerprint` | str | `"8540A6F18833A80E9C1653A42FD21310B49F6B46"` | Fingerprint the key must carry; any other key is removed and the run fails. |
+| `nginx_sites` | list of dict | `[]` | The complete list of sites; a site that leaves it loses its config (web root, logs and certificate stay). Keys: `name` and `domains` and `user` (required), `redirect_domains`, `group`, `php_pool` or `proxy` (one at most), `root` (required for `php_pool` and static sites), `php_front_controller` (`index.php`), `php_scripts`, `tls` (`letsencrypt`, `off` or `{cert, key}`), `hardening` (`true`), `hsts` (`true`), `headers`, `rate_limit`, `client_max_body_size` (`64m`), `basic_auth` (`{users: [{name, password}], allow: [...]}`), `anubis` (`false`), `user_includes` (`false`, not supported yet: `true` is refused) and `extra`. Unknown keys are refused. |
+| `nginx_http_extra` | str | `""` | Raw config at `http` level. |
+| `nginx_real_ip_from` | list of str | `[]` | Proxies (addresses or CIDRs) whose `X-Forwarded-For` is trusted. Only proxies you control; a range of every address is refused. |
+| `nginx_resolvers` | list of str | `["127.0.0.53"]` | DNS resolvers (`host` or `host:port`) for the OCSP responder of a `{cert, key}` site. The default is systemd-resolved's stub; other hosts set it. |
+| `nginx_rate_limit_zones` | list of dict | `[{name: default, rate: 10r/s, burst: 20}]` | Zones per client address: `name` (`^[a-z0-9_]+$`, unique), `rate` (`10r/s`, `60r/m`) and `burst`. A request over the limit answers 429. |
+| `nginx_error_pages` | bool | `true` | The noix error pages for nginx's own errors. Needs Docker; `false` removes the `error_page` lines (the exported files stay). |
+| `nginx_error_pages_image` | str | `"noixdev/error-pages:1.0.0"` | The error pages image. |
+| `nginx_error_pages_theme` | str | `"classic"` | The theme of the pages. |
+| `nginx_error_pages_env` | dict | `{}` | The export's environment (`LANGUAGES`, `DEFAULT_LANGUAGE`, ...). `THEME` and `SHOW_DETAILS` are set by the role; `MAINTENANCE`, `MAINTENANCE_UNTIL`, `LISTEN` and `CONFIG_FILE` are ignored. Sites serve the default language only. |
+| `nginx_error_pages_codes` | list of int | `[403, 404, 413, 414, 429, 500, 502, 503, 504]` | Status codes that get a noix page, 4xx and 5xx only; 401 is refused while a site has `anubis`. |
+| `nginx_error_pages_dir` | path | `"/var/www/noix-error-pages"` | Where the pages are exported. A site root overlapping it is refused. |
+| `nginx_error_pages_export_script` | path | `"/usr/local/sbin/noix-error-pages-export"` | The export script. |
+| `nginx_anubis_port` | int | `8923` | The port on `127.0.0.1` Anubis answers on for sites with `anubis`; must equal the `anubis` role's `anubis_host_port` (kept in sync by hand). |
+| `nginx_user_includes` | bool | `false` | Deploy snippets for every site. Not supported yet: `true` is refused before any change. |
+| `nginx_include_user` | str | `""` | The user whose snippets are included at `http` level. Not supported yet: a user name is refused before any change. |
+| `nginx_acme_email` | str | `""` | The Let's Encrypt account address; required when a site uses `tls: letsencrypt`. |
+| `nginx_acme_server` | str | `"https://acme-v02.api.letsencrypt.org/directory"` | The ACME directory (an `https` URL). certbot keeps it per certificate for the renewals. |
 
 ## redis
 

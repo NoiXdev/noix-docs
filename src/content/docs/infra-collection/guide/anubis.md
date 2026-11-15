@@ -34,13 +34,14 @@ A run with nothing to do changes nothing.
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `anubis_mode` | `traefik` | `traefik` or `nginx`. |
+| `anubis_mode` | `traefik` | `traefik`, `nginx` or `host`. |
 | `anubis_redirect_domains` | `[]` | **Required.** Hosts a solved challenge may redirect to. See [Redirect domains](#redirect-domains). |
 | `anubis_traefik_entrypoints` | `[]` | Traefik mode, required: every entrypoint with a router that uses `anubis@file`. |
 | `anubis_traefik_network` | `traefik_network`, else `proxy` | Traefik mode: Traefik's Docker network; it must exist. |
 | `anubis_traefik_dynamic_dir` | `traefik_dir` + `/dynamic`, else `/opt/traefik/dynamic` | Traefik mode: Traefik's file provider directory; it must exist. |
 | `anubis_nginx_network` | `noixdev-anubis` | nginx mode: Anubis's own network, created by the role. |
 | `anubis_networks` | `[]` | nginx mode: further existing networks to join. |
+| `anubis_host_port` | `8923` | Host mode: the port on `127.0.0.1` Anubis is published on. |
 | `anubis_policy_allow` | `[]` | Bot rules (usually `ALLOW`) placed before Anubis's default bot list. See [The policy](#the-policy). |
 | `anubis_difficulty` | `4` | Leading zeros of the proof of work. |
 | `anubis_impressum` | `{}` | Anubis's imprint block (`footer`, `page.title`, `page.body`). |
@@ -215,6 +216,18 @@ The role creates the Docker network `anubis_nginx_network` (default `noixdev-anu
 The nginx container joins the network and asks `http://noixdev-anubis:8923` through `auth_request`; the mailcow role does that for you. Nothing else connects Anubis to nginx.
 
 **Only containers that you trust like the nginx container itself may join this network.** Every member reaches nginx's listeners on it, including internal ones (such as mailcow's rspamd and auth listeners), and 80 and 443 from a private address whose `X-Forwarded-For` mailcow's nginx believes.
+
+## Host mode
+
+```yaml
+- role: noixdev.infra.anubis
+  vars:
+    anubis_mode: host
+    anubis_host_port: 8923
+    anubis_redirect_domains: [shop.example.test]
+```
+
+Host mode is for the [`nginx`](/infra-collection/guide/nginx/#anubis) role's sites with `anubis: true`, where nginx runs on the host itself. The container publishes `127.0.0.1:anubis_host_port` and nothing else, joins none of the other modes' networks (only Compose's own project network, which the published port needs) and writes no Traefik objects; the role's own `anubis.yml` of Traefik mode is removed. nginx asks `http://127.0.0.1:<anubis_host_port>` through `auth_request`. The `nginx` role's `nginx_anubis_port` must be the same number; the two are kept in sync by hand. While Anubis is down every checked request fails closed. The challenge is a 401, so a site cannot also use Basic auth, and the `nginx` role refuses 401 among its error page codes while a site uses Anubis.
 
 ## The client address
 

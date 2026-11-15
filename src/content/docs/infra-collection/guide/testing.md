@@ -19,6 +19,7 @@ This page is for contributors. Every role is tested end to end on a real target,
 | `tests/paperless/run.sh` | `traefik`, `paperless` | A throwaway Docker-in-Docker host (`docker:29-dind`) per scenario, with Samba (about 4 GB of images, about 30 minutes) |
 | `tests/tandoor/run.sh` | `traefik`, `tandoor` | A throwaway Docker-in-Docker host (`docker:29-dind`) per scenario, with Mailpit as the SMTP catcher and RustFS as the S3 service (about 2 GB of images) |
 | `tests/n8n/run.sh` | `traefik`, `n8n` | A throwaway Docker-in-Docker host (`docker:29-dind`) per scenario (about 3 GB of images) |
+| `tests/services/run.sh` | `nodejs`, `redis`, `mariadb`, `mysql`, `php`, `composer`, `nginx` | One fresh systemd Ubuntu container per role (`NOIXDEV_INFRA_SERVICES` selects the roles, `UBUNTU` the release). The `nginx` container runs Docker inside for the error pages and Anubis and uses a Pebble ACME server for Let's Encrypt |
 | `tests/mailcow/run.sh` | `docker`, `mailcow` | A systemd Ubuntu 24.04 container with Docker inside, running real mailcow and a stub mailcow (needs network access and about 5 GB of images) |
 | `tests/host/run.sh` | `base`, `docker`, `fail2ban`, `crowdsec`, `tailscale` | A systemd Ubuntu container, per release |
 
@@ -62,6 +63,7 @@ tests/listmonk/run.sh            # listmonk role, Docker-in-Docker
 tests/paperless/run.sh           # paperless role, Docker-in-Docker, about 4 GB of images
 tests/tandoor/run.sh             # tandoor role, Docker-in-Docker, about 2 GB of images
 tests/n8n/run.sh                 # n8n role, Docker-in-Docker, about 3 GB of images
+NOIXDEV_INFRA_SERVICES=nginx UBUNTU=24.04 tests/services/run.sh   # nginx role, systemd container with Docker inside
 tests/mailcow/run.sh             # mailcow role, real and stub mailcow, needs network and about 5 GB of images
 tests/cloudpanel/run.sh          # cloudpanel role, real installer, about 25 minutes
 UBUNTU=24.04 tests/host/run.sh   # host roles on Ubuntu 24.04
