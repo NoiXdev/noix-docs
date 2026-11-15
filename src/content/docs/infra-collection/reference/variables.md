@@ -509,6 +509,38 @@ Node.js from NodeSource with pinned global npm packages. See the [nodejs guide](
 | `nodejs_apt_key_url` | str | `"https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key"` | Where the repository key is downloaded from. |
 | `nodejs_apt_key_fingerprint` | str | `"6F71F525282841EEDAF851B42F59B5F99B1BE0B4"` | Fingerprint the key must carry; any other key is removed and the run fails. |
 
+## php
+
+PHP from the ondrej/php PPA with one PHP-FPM master per pool. See the [php guide](/infra-collection/guide/php/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `php_versions` | list of dict | `[]` | Versions to install: `version` (required, `"major.minor"`) and `extensions` (package suffixes such as `intl`). A version that leaves the list stays installed, its `php<v>-fpm` service is stopped. |
+| `php_cli_version` | str | first entry of `php_versions` | The version `php` on the shell runs. |
+| `php_ini` | dict | `{}` | Settings for every version's CLI and FPM (`conf.d/90-noixdev.ini`). |
+| `php_pools` | list of dict | `[]` | The complete list of pools: `name` and `version` and `user` (required), `group`, `pm` (`mode`, `max_children`, `start_servers`, `min_spare_servers`, `max_spare_servers`), `open_basedir`, `tmp_dir`, `ini`, `env`. A pool that leaves the list is stopped and its config removed. |
+| `php_fpm_per_pool_service` | bool | `true` | `true` for one master per pool (`php-fpm@<name>`), `false` for classic mode (pools in the packages' `php<v>-fpm`). |
+| `php_fpm_listen_group` | str | `"www-data"` | The group of every pool socket besides the pool user. |
+| `php_fpm_restart_timeout` | int | `30` | One master per pool: seconds a pool's restart after a PHP update may take, and again the seconds it has to answer its ping, before the rolling restart stops. |
+| `php_apt_url` | str | `"https://ppa.launchpadcontent.net/ondrej/php/ubuntu"` | The PPA's URL. |
+| `php_apt_suite` | str | the host's release codename | Suite of the PPA. |
+| `php_apt_key_url` | str | `"https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x{{ php_apt_key_fingerprint }}"` | Where the PPA's key is downloaded from. |
+| `php_apt_key_fingerprint` | str | `"B8DC7E53946656EFBCE4C1DD71DAEAAB4AD4CAB6"` | Fingerprint the key must carry; any other key is removed and the run fails. |
+
+## composer
+
+Composer at a pinned version, with Composer 1 on request and per-user `auth.json`. See the [composer guide](/infra-collection/guide/composer/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `composer_version` | str | `"2.11.2"` | Composer 2 version. |
+| `composer_sha256` | str | `"dd158c0afd41d15fac89e1b4e47b5d42911fe316c3687cd5edac98319b25d028"` | SHA-256 of that version's `composer.phar`, as published by getcomposer.org; change it with the version. |
+| `composer1_enabled` | bool | `false` | Install Composer 1 as `/usr/local/bin/composer1`; `false` removes it. |
+| `composer1_version` | str | `"1.10.27"` | Composer 1 version. |
+| `composer1_sha256` | str | `"230d28fb29f3c6c07ab2382390bef313e36de17868b2bd23b2e070554cae23d2"` | SHA-256 of that version's `composer.phar`. |
+| `composer_download_url` | str | `"https://getcomposer.org/download"` | Base URL of the downloads; the phar is `<base>/<version>/composer.phar`. |
+| `composer_auth` | list of dict | `[]` | `auth.json` files, one per user: `user` (required, must exist), `auth` (the content, required unless `state` is `absent`) and `state` (`present` or `absent`). The role owns the whole file. |
+
 ## redis
 
 Redis from packages.redis.io, as one instance or one per environment. See the [redis guide](/infra-collection/guide/redis/).
