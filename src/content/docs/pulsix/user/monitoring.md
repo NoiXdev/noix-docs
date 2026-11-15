@@ -382,9 +382,10 @@ reading.
 
 ## Watching hardware
 
-Three checks watch the machine itself: `temperature` (the sensors the system reports),
-`smart` (disk health, from smartmontools, which you install on the host) and `raid`
-(Linux software RAID). They are not set up for you: add a check with that **plugin** to
+Four checks watch the machine itself: `temperature` (the sensors the system reports),
+`smart` (disk health, from smartmontools, which you install on the host), `raid`
+(Linux software RAID) and `zfs` (ZFS pools on Linux, which needs the OpenZFS tools on
+the host). They are not set up for you: add a check with that **plugin** to
 the hosts, or to a [monitoring group](#monitoring-groups), that have the hardware. The
 agent on the host must be up to date; with an older one the checks show no readings
 until it is updated.
@@ -396,6 +397,9 @@ Rules you might add:
 - `raid.state == "degraded"` — an array has lost a member.
 - `raid.devices_failed > 0` — an array has a failed member, also while it rebuilds
   (`raid.state` is then `recovering`, for example after a hot spare took over).
+- `zfs.state != "ONLINE"` — a pool is degraded, faulted or otherwise not healthy.
+- `zfs.data_errors > 0` — a pool has files with permanent data errors.
+- `zfs.scrub_age_days > 35` — a pool has not been scrubbed for five weeks.
 - `temp.celsius > 85` — a sensor is running hot.
 
 A failing disk is a reading, so these rules fire like any other; they do not wait for

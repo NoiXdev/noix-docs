@@ -9,6 +9,12 @@ sidebar:
 
 New and changed:
 
+- ZFS pool health: the new `zfs` check reports, for each ZFS pool on a Linux host, its
+  state, fill level, read, write and checksum errors, files with data errors, disks that
+  are not online, scrub and resilver progress and the days since the last scrub. It
+  needs the OpenZFS tools on the host; a host without ZFS reports zero pools. Nothing is
+  added automatically; the [monitoring guide](/pulsix/user/monitoring/#watching-hardware)
+  has example rules. See [Check plugins](/pulsix/reference/check-plugins/#the-hardware-checks).
 - HTTP checks can read values out of a JSON answer and send credentials. **json_values**
   lists entries such as `queue_depth=$.queues[0].depth`; a number becomes a graphable
   reading, a string or boolean a text reading. Paths use a supported subset of JSONPath,

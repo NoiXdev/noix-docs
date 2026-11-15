@@ -30,6 +30,7 @@ produces the number or word underneath.
 | `temperature` | each sensor, and the host for the count | `temp.celsius`, and where the sensor reports them `temp.high_celsius` and `temp.critical_celsius`; for the host `temp.sensors` — see [The hardware checks](#the-hardware-checks) | **sensors** — sensor names, one per line; empty means every sensor |
 | `smart` | each disk, and the host for the count | `smart.passed`, `smart.temperature_celsius`, `smart.power_on_hours`, `smart.reallocated_sectors`, `smart.pending_sectors`, `smart.offline_uncorrectable`, `smart.nvme_percentage_used`, `smart.nvme_available_spare_pct`, `smart.nvme_media_errors`, and for the host `smart.devices` | **devices** — device paths such as `/dev/sda`, one per line; empty means every disk smartctl finds. Needs smartmontools |
 | `raid` | each array, and the host for the count | `raid.state`, `raid.devices_total`, `raid.devices_active`, `raid.devices_failed`, `raid.sync_pct`, and for the host `raid.arrays` | **arrays** — array names such as `md0`, one per line; empty means every array. Linux software RAID only |
+| `zfs` | each pool, and the host for the count | `zfs.state`, `zfs.capacity_pct`, `zfs.size_bytes`, `zfs.free_bytes`, `zfs.fragmentation_pct`, `zfs.errors_read`, `zfs.errors_write`, `zfs.errors_checksum`, `zfs.data_errors`, `zfs.devices_unhealthy`, `zfs.scan`, `zfs.scan_pct`, `zfs.scrub_age_days`, and for the host `zfs.pools` — see [The hardware checks](#the-hardware-checks) | **pools** — pool names, one per line; empty means every pool. Linux only; needs the OpenZFS tools |
 | `postgres` | the server, and each database for its size | `pg.up`, `pg.connections`, `pg.max_connections`, `pg.connections_pct`, `pg.in_recovery`, `pg.replication_lag_seconds`, `pg.replication_lag_bytes`, `pg.oldest_xact_seconds`, `pg.database_size_bytes` per database, and for the server `pg.databases_unreported` — see [The database checks](#the-database-checks) | **secret**, required; **databases** — names to report the size of, empty means all |
 | `mysql` | the server | `mysql.up`, `mysql.connections`, `mysql.max_connections`, `mysql.connections_pct`, `mysql.replication_state` (`none`, `running`, `connecting` or `stopped`), `mysql.replication_lag_seconds`, `mysql.slow_queries_per_s` — MySQL and MariaDB | **secret**, required |
 | `redis` | the server | `redis.up`, `redis.memory_used_bytes`, `redis.memory_max_bytes`, `redis.memory_pct`, `redis.clients`, `redis.role`, `redis.replication_link`, `redis.replication_lag_seconds`, `redis.evicted_keys_per_s` — Redis and Valkey | **secret**, optional |
@@ -204,11 +205,11 @@ shortcut such as `~/.docker/run/docker.sock` is refused; spell out
 
 ### The hardware checks
 
-`temperature`, `smart` and `raid` watch the machine itself. None of them is set up for
+`temperature`, `smart`, `raid` and `zfs` watch the machine itself. None of them is set up for
 you: add the ones you want to the hosts they apply to, or to a [monitoring
 group](/pulsix/user/monitoring/#monitoring-groups). A host without that hardware shows
-*collection failed* for `temperature` and `smart` (and for `raid` outside Linux; on Linux
-without software RAID, `raid` reports 0 arrays), so add them only where the hardware
+*collection failed* for `temperature` and `smart` (and for `raid` and `zfs` outside Linux; on Linux
+without software RAID, `raid` reports 0 arrays, and without ZFS, `zfs` reports 0 pools), so add them only where the hardware
 exists.
 
 **`temperature`** reads the sensors the operating system exposes: hwmon and thermal
@@ -300,7 +301,43 @@ start, and 100 otherwise. `raid.arrays` is the number of arrays found: on a host
 without any RAID it is 0, not an error. Intel RST/VROC and DDF containers are
 skipped, while the arrays inside them are reported. Hardware RAID controllers are not
 read by this check; their disks are visible through `smart` where the controller
-allows it. ZFS pools are not covered yet.
+allows it. ZFS pools are read by `zfs`, below.
+
+**`zfs`** reads the health of ZFS pools on Linux, one item per pool. It needs the
+OpenZFS command line tools (`zpool` and `zfs`) on the host and a loaded ZFS module; the
+agent finds the tools in the usual system folders or on its `PATH`, also after you
+install them later. A host without ZFS is not an error: `zfs.pools`, the number of pools
+reported, is then 0. The **pools** parameter limits the check to the pools you list;
+empty means every pool. Pulsix only reads; it never starts or stops a scrub.
+
+| Reading | Meaning |
+|---|---|
+| `zfs.state` | The pool's health: `ONLINE`, `DEGRADED`, `FAULTED`, `OFFLINE`, `UNAVAIL`, `REMOVED` or `SUSPENDED` |
+| `zfs.capacity_pct` | How full the pool is, in percent |
+| `zfs.size_bytes`, `zfs.free_bytes` | The pool's size and its free space, in bytes |
+| `zfs.fragmentation_pct` | Free-space fragmentation, in percent; not reported where ZFS prints none |
+| `zfs.errors_read`, `zfs.errors_write`, `zfs.errors_checksum` | Read, write and checksum errors, added up over the pool, its groups of disks and its disks |
+| `zfs.data_errors` | Files with permanent data errors |
+| `zfs.devices_unhealthy` | Disks that are not `ONLINE` (spares waiting for work are not counted) |
+| `zfs.scan` | What the pool is doing: `none`, `scrub`, `resilver` (a rebuild after replacing a disk counts as one) or `scrub_paused` |
+| `zfs.scan_pct` | Progress of the running scrub or resilver, in percent; 100 when none runs |
+| `zfs.scrub_age_days` | Days since the pool was last scrubbed, with fractions |
+| `zfs.pools` | For the host: the number of pools reported |
+
+**How the scrub age is counted.** While no scrub runs, `zfs.scrub_age_days` is the time
+since the last scrub finished. While a scrub runs or is paused it is the time since that
+scrub started, so a routine monthly scrub does not make the pool look neglected. After a
+resilver, a cancelled scrub or a scrub that only checks for errors, which are not full
+scrubs, the agent keeps the last finished scrub it saw. A pool that has never been
+scrubbed, or whose last scrub the agent has not seen, counts from the day the pool was
+created, so the age is always a number and never an error. The agent remembers the last
+scrub only while it runs: after an agent restart the age counts from the pool's creation
+(or from a running scrub's start) until the next scrub finishes. A pool that is
+re-created under the same name starts counting again.
+
+If `zpool` fails or times out, the pool readings turn *stale* and the host *unknown*. If
+only part of the information cannot be read, the affected readings show *collection
+failed* and the rest keep their values.
 
 An agent from before these checks existed does not run them: they show no readings on
 the host page until the agent is updated. The rest of its checks keep running
@@ -758,7 +795,7 @@ None of the following exists yet. It is listed so you can see where checks are g
 and so a plugin you are waiting for is not a surprise.
 
 **On the host:** `inodes` as its own check, `process` by name or pattern,
-`heartbeat`, ZFS pool health, resource usage per container
+`heartbeat`, resource usage per container
 (processor, memory, network and disk I/O) for `docker`, `nginx`, `apache` and `phpfpm`.
 
 **From outside the host:** `http` with other request headers, `POST` and request
