@@ -24,7 +24,7 @@ The `n8n` role runs [n8n](https://docs.n8n.io/) 2 as one compose project in `n8n
 | `n8n_data_dir_mountpoint` | `false` | Fail every run unless `n8n_data_dir` is a mountpoint. |
 | `n8n_traefik_middlewares`, `n8n_traefik_webhook_middlewares` | `[]` | Middlewares of the UI router and of the public router, see [Proxy and TLS](#proxy-and-tls). |
 | `n8n_traefik_public_api` | `false` | Put n8n's public API (`/api/v1/`) on the public router. |
-| `n8n_env` | `{}` | More settings for the n8n containers. `N8N_PROXY_HOPS` defaults to `1`. |
+| `n8n_env` | `{}` | More settings for the n8n containers. `N8N_PROXY_HOPS` defaults to `1`, `N8N_RESTRICT_FILE_ACCESS_TO` to `/files`. |
 | `n8n_dumps_keep` | `3` | Backups kept before updates. |
 | `n8n_health_timeout` | `300` | Seconds to wait for n8n, its workers, Valkey and the database to become healthy. |
 | `n8n_rollback_timeout` | `n8n_health_timeout` | Seconds a rollback waits for the previous version and its database. |
@@ -50,7 +50,7 @@ See the [variable reference](/infra-collection/reference/variables/#n8n) for the
           GENERIC_TIMEZONE: Europe/Berlin
 ```
 
-The compose file is `compose.yaml` in `n8n_dir` with mode `0600`, because it holds the encryption key, the database password and the owner's password hash. Values reach the containers verbatim, a `$` included. `n8n_env` takes any other setting of the n8n containers (the main instance and the workers share them); `true` and `false` become `true` and `false`. The role refuses, naming the key, the settings it sets itself: `EXECUTIONS_MODE`, `N8N_ENCRYPTION_KEY`, `N8N_HOST`, `N8N_PROTOCOL`, `N8N_PORT`, `N8N_PATH`, `WEBHOOK_URL`, `N8N_USER_FOLDER` and every key that starts with `DB_`, `QUEUE_`, `N8N_INSTANCE_OWNER_` or `N8N_ENDPOINT_` (the endpoint settings would move the paths that the routers and the health check expect). Use the role's variables for them. A key without a value (`KEY:` in YAML, which is null) is refused too, because it would reach n8n as the text `None`; write `''` for an empty value. The role sets `N8N_PROXY_HOPS` to `1` (Traefik adds one entry to `X-Forwarded-For`, which n8n's rate limits read the client address from); set it in `n8n_env` when more proxies are in front.
+The compose file is `compose.yaml` in `n8n_dir` with mode `0600`, because it holds the encryption key, the database password and the owner's password hash. Values reach the containers verbatim, a `$` included. `n8n_env` takes any other setting of the n8n containers (the main instance and the workers share them); `true` and `false` become `true` and `false`. The role refuses, naming the key, the settings it sets itself: `EXECUTIONS_MODE`, `N8N_ENCRYPTION_KEY`, `N8N_HOST`, `N8N_PROTOCOL`, `N8N_PORT`, `N8N_PATH`, `WEBHOOK_URL`, `N8N_USER_FOLDER` and every key that starts with `DB_`, `QUEUE_`, `N8N_INSTANCE_OWNER_` or `N8N_ENDPOINT_` (the endpoint settings would move the paths that the routers and the health check expect). Use the role's variables for them. A key without a value (`KEY:` in YAML, which is null) is refused too, because it would reach n8n as the text `None`; write `''` for an empty value. The role sets `N8N_PROXY_HOPS` to `1` (Traefik adds one entry to `X-Forwarded-For`, which n8n's rate limits read the client address from); set it in `n8n_env` when more proxies are in front. It also sets `N8N_RESTRICT_FILE_ACCESS_TO` to `/files`, see [Data on a volume](#data-on-a-volume).
 
 ## States
 
@@ -119,7 +119,9 @@ The owner is the account the role creates. Other users are invited from the edit
 
 ## Data on a volume
 
-`n8n_data_dir` holds three subdirectories, `postgres` (the database), `home` (n8n's home, `/home/node/.n8n`) and `files` (the directory `/files` for workflows that read and write files), and the `backups` of updates. It can be the mountpoint of a block volume that you mount with `base_mounts` of the [`base`](/infra-collection/guide/base/) role:
+`n8n_data_dir` holds three subdirectories, `postgres` (the database), `home` (n8n's home, `/home/node/.n8n`) and `files` (the directory `/files` for workflows that read and write files), and the `backups` of updates.
+
+The Read/Write Files from Disk nodes may use only `/files` and its subdirectories: the role sets `N8N_RESTRICT_FILE_ACCESS_TO` to `/files` on the main instance and every worker, which all see the same directory. n8n's own default, `~/.n8n-files`, is inside the container and would be lost on every recreate (a reconfigure, an update, a rollback). To allow more directories, set `N8N_RESTRICT_FILE_ACCESS_TO` in `n8n_env` to a list separated by `;`, and keep each of them on storage that outlives the container; the role binds only `/files`. It can be the mountpoint of a block volume that you mount with `base_mounts` of the [`base`](/infra-collection/guide/base/) role:
 
 ```yaml
 base_mounts:
