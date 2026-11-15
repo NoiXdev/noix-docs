@@ -162,10 +162,10 @@ The run then fails with "update to X failed, rolled back to Y". If the rollback 
 
 ### The marker of a failed update
 
-A failed update writes `update-failed` in `paperless_dir`. It is YAML with `failed_version`, `rolled_back_to` (empty when the rollback failed), `backup`, `time` and, when the rollback failed, `restore_error`. While the marker names the pinned version, every run fails before it changes anything, so a nightly run does not try the same broken update again. A marker without a `failed_version` blocks every version; one that is not YAML stops the run too. To go on:
+A failed update writes `update-failed` in `paperless_dir`. It is YAML with `failed_version`, `rolled_back_to` (empty when the rollback failed), `backup`, `time` and, when the rollback failed, `restore_error`. While the marker names the pinned version, every run fails before it changes anything, so a nightly run does not try the same broken update again. A marker without a `failed_version` blocks every version; one that is not YAML stops the run too. **A marker whose rollback failed too (an empty `rolled_back_to`) blocks every version**, not only the failed one: the database may be empty or half restored, and any version would take a fresh backup of that state and remove the marker, the last pointer to the real backup. The run then refuses every `paperless_version`, before it changes anything, and its message names the backup and the steps to restore by hand. Restore from the named backup (`paperless.dump`, `data/` and `media/`), start Paperless and check it, then remove the marker (`rm <paperless_dir>/update-failed`). Pinning another version does not help until then. For a rollback that worked, go on like this:
 
 - Pin another version. The first successful run with it removes the marker.
-- Or remove the marker (`rm <paperless_dir>/update-failed`) to try the same version again, once the cause is fixed. After a failed rollback, restore first and remove the marker once Paperless runs again.
+- Or remove the marker (`rm <paperless_dir>/update-failed`) to try the same version again, once the cause is fixed.
 
 ## Proxy and TLS
 
