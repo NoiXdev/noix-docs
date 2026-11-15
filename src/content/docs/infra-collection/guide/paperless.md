@@ -16,7 +16,7 @@ The `paperless` role runs [Paperless-ngx](https://docs.paperless-ngx.com/) v3 as
 | `paperless_version` | pinned release | Paperless-ngx tag, `X.Y.Z` without a `v`. The major must be 3. Newer than the installed version updates, older is refused. |
 | `paperless_hostname` | required | Host name of the Traefik route; `paperless_url` (`https://<hostname>`) is derived from it. |
 | `paperless_secret_key` | required | Django secret key, at least 32 characters. Keep it in a vault. |
-| `paperless_db_password` | required | Password of the PostgreSQL user. Keep it in a vault. |
+| `paperless_db_password` | required | Password of the PostgreSQL user. Keep it in a vault. To change it later, see [Changing the database password](#changing-the-database-password). |
 | `paperless_admin_user`, `paperless_admin_password` | empty | First admin. Needed for a fresh install without import only. Keep the password in a vault. |
 | `paperless_dir` | `/opt/paperless` | Directory of the compose project. Its basename is the project name. |
 | `paperless_data_dir` | `<paperless_dir>/data` | The data. Can be a mountpoint of its own, see [Data on a volume](#data-on-a-volume). |
@@ -72,7 +72,16 @@ The role refuses, before it changes anything:
 - a `paperless_postgres_image` whose major differs from the database in `paperless_data_dir/postgres`: a new major does not read the old cluster, so set the image back or upgrade the cluster first. The role does no PostgreSQL major upgrades;
 - more than one PostgreSQL cluster under `paperless_data_dir/postgres`, for example one left behind by a manual `pg_upgrade`: it cannot tell which is current. Move the old cluster aside (out of `postgres/`), then run the role again;
 - left-over data without a compose file: it does not install over it;
+- a `paperless_db_password` that the database does not take, see [Changing the database password](#changing-the-database-password);
+- a compose file that is not YAML. The message names the file but not the parser's error, which could quote a line of the file and with it a secret; `docker compose config --quiet` in `paperless_dir` shows the error;
 - a missing `paperless_secret_key`, `paperless_db_password`, first admin (fresh install) or Samba setting, and a `paperless_env` that holds a key the role owns.
+
+### Changing the database password
+
+PostgreSQL takes the password from the compose file only when it creates the database. A new `paperless_db_password` alone would reach Paperless but not the database, and Paperless could not log in. So when `paperless_db_password` differs from the password in the compose file, the role asks the database whether it takes the new one, and if it does not, refuses before it changes anything. To change the password:
+
+1. Set it in the database first: in `paperless_dir`, run `docker compose exec db psql -U paperless -d postgres` and enter `\password paperless` (an `ALTER USER paperless PASSWORD` that keeps the password off the command line and out of the shell history).
+2. Put the same password into `paperless_db_password` and run the role. The run is a reconfigure that recreates the containers with the new password.
 
 ## Data on a volume
 
@@ -178,6 +187,7 @@ The webserver joins the external Docker network `paperless_traefik_network` (`pr
 - **Pin the exact release.** An export imports only into the same version, so the old installation must be brought to `paperless_version` before it is exported.
 - **No downgrades and no PostgreSQL major change.** Both are refused before any change, and so is a PostgreSQL image older than 18.
 - **Dumps are not offsite backups.** The role backs up before updates only, on the data volume. Scheduled and offsite backups are yours to set up.
+- **A new database password goes into the database first.** See [Changing the database password](#changing-the-database-password).
 - **The first admin is created once.** `paperless_admin_user` and `paperless_admin_password` are used on a fresh install only; later changes go through Paperless.
 - **Valkey instead of Redis.** The broker runs Valkey, which speaks the same protocol, as Paperless' own v3 compose file does.
 - **Tika and Gotenberg are on by default.** Set `paperless_tika: false` to run without them.

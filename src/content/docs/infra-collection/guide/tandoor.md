@@ -16,7 +16,7 @@ The `tandoor` role runs [Tandoor Recipes](https://docs.tandoor.dev/) 2 as one co
 | `tandoor_version` | pinned release | Tandoor tag, `X.Y.Z` without a `v`. The major must be 2. Newer than the installed version updates, older is refused. |
 | `tandoor_hostname` | required | Host name of both Traefik routers; `tandoor_url` (`https://<hostname>`) is derived from it. |
 | `tandoor_secret_key` | required | Django secret key, at least 32 characters. Keep it in a vault. |
-| `tandoor_db_password` | required | Password of the PostgreSQL user. Keep it in a vault. |
+| `tandoor_db_password` | required | Password of the PostgreSQL user. Keep it in a vault. To change it later, see [Changing the database password](#changing-the-database-password). |
 | `tandoor_admin_user`, `tandoor_admin_password`, `tandoor_admin_email` | empty | First admin. All three are needed for a fresh install only. Keep the password in a vault. |
 | `tandoor_dir` | `/opt/tandoor` | Directory of the compose project. Its basename is the project name. |
 | `tandoor_data_dir` | `<tandoor_dir>/data` | The data. Can be a mountpoint of its own, see [Data on a volume](#data-on-a-volume). |
@@ -33,7 +33,7 @@ The `tandoor` role runs [Tandoor Recipes](https://docs.tandoor.dev/) 2 as one co
 See the [variable reference](/infra-collection/reference/variables/#tandoor) for the full list.
 
 ```yaml
-- hosts: docs
+- hosts: recipes
   become: true
   roles:
     - role: noixdev.infra.docker
@@ -54,7 +54,7 @@ See the [variable reference](/infra-collection/reference/variables/#tandoor) for
           TZ: Europe/Berlin
 ```
 
-The compose file is `compose.yaml` in `tandoor_dir` with mode `0600`, because it holds the secret key and the passwords. Values reach the containers verbatim, a `$` included. `tandoor_env` takes any other setting of the Tandoor container; `true` and `false` become `1` and `0`. The role refuses, naming the key, the settings it sets itself: the secret key, the database (`DB_ENGINE`, `DATABASE_URL`, every `POSTGRES_*`), `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `ENABLE_SIGNUP`, the media and static paths, the port, `ALLAUTH_TRUSTED_PROXY_COUNT`, `DEFAULT_FROM_EMAIL` and every `EMAIL_*` and `S3_*` key. `DATABASE_URL` and `SECRET_KEY_FILE` are on that list because either would override the database or the secret key the role configures.
+The compose file is `compose.yaml` in `tandoor_dir` with mode `0600`, because it holds the secret key and the passwords. Values reach the containers verbatim, a `$` included. `tandoor_env` takes any other setting of the Tandoor container; `true` and `false` become `1` and `0`. A key without a value (`KEY:` in YAML, which is null) is refused, naming the key, because it would reach Tandoor as the text `None`; write `''` for an empty value. The role refuses, naming the key, the settings it sets itself: the secret key, the database (`DB_ENGINE`, `DATABASE_URL`, every `POSTGRES_*`), `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `ENABLE_SIGNUP`, the media and static paths, the port, `ALLAUTH_TRUSTED_PROXY_COUNT`, `DEFAULT_FROM_EMAIL` and every `EMAIL_*` and `S3_*` key. `DATABASE_URL` and `SECRET_KEY_FILE` are on that list because either would override the database or the secret key the role configures.
 
 ## States
 
@@ -64,7 +64,7 @@ Each run reads the host and picks one state:
 |---|---|---|
 | install | There is no compose file and none of the data subdirectories | Creates the layout, starts the stack, waits for it to be healthy, then creates the first admin and the admin's first space. |
 | update | `tandoor_version` is newer than the installed version | Backs up, starts the new version and checks it. See [Updates](#updates). |
-| reconfigure | Same version, but the compose file (or, with S3, the secret file) differs from what the role writes | Writes the files, brings the stack to the compose file and checks health. It takes no backup: the version and so the schema stay. |
+| reconfigure | Same version, but the compose file (or, with S3, the secret file, or the key the Tandoor container was started with) differs from what the role writes | Writes the files, brings the stack to the compose file and checks health. It takes no backup: the version and so the schema stay. |
 | noop | Nothing differs | Starts and restarts nothing. |
 
 A noop run still fails when a container is not running or Tandoor and the database are not both healthy within `tandoor_health_timeout` seconds, so a scheduler notices a dead Tandoor. It starts nothing itself; start the project with `docker compose up -d` in `tandoor_dir`.
@@ -76,7 +76,16 @@ The role refuses, before it changes anything:
 - a `tandoor_postgres_image` whose major differs from the database's: a new major does not read the old cluster, so set the image back or upgrade the cluster first. The role does no PostgreSQL major upgrades;
 - left-over data without a compose file: it does not install over it;
 - a switch between local media and S3, see [Media: local or S3](#media-local-or-s3);
-- a missing `tandoor_secret_key`, `tandoor_db_password`, `tandoor_hostname` or first admin (fresh install), and a `tandoor_env` that holds a key the role owns.
+- a `tandoor_db_password` that the database does not take, see [Changing the database password](#changing-the-database-password);
+- a compose file that is not YAML. The message names the file but not the parser's error, which could quote a line of the file and with it a secret; `docker compose config --quiet` in `tandoor_dir` shows the error;
+- a missing `tandoor_secret_key`, `tandoor_db_password`, `tandoor_hostname` or first admin (fresh install), and a `tandoor_env` that holds a key the role owns or a key without a value.
+
+### Changing the database password
+
+PostgreSQL takes the password from the compose file only when it creates the database. A new `tandoor_db_password` alone would reach Tandoor but not the database, and Tandoor could not log in. So when `tandoor_db_password` differs from the password in the compose file, the role asks the database whether it takes the new one, and if it does not, refuses before it changes anything. To change the password:
+
+1. Set it in the database first: in `tandoor_dir`, run `docker compose exec db psql -U tandoor -d postgres` and enter `\password tandoor` (an `ALTER USER tandoor PASSWORD` that keeps the password off the command line and out of the shell history).
+2. Put the same password into `tandoor_db_password` and run the role. The run is a reconfigure that recreates both containers with the new password.
 
 ## Users and e-mail
 
@@ -109,7 +118,7 @@ tandoor_s3:
 ```
 
 - **`access_key` turns S3 on**, and `secret_key` and `bucket` are then required. `endpoint` is the URL of an S3-compatible service (empty for AWS), `region` the region, `querystring_auth` (`true`) signs the media URLs and `custom_domain` serves them from another host than the endpoint. Setting `secret_key`, `bucket`, `endpoint`, `region` or `custom_domain` without an `access_key` is refused, because the media would silently stay local.
-- **The secret key is not in the compose file.** The role writes it to `s3-secret` in `tandoor_dir` (mode `0600`) and the container reads it from there, so it is neither in `compose.yaml` nor in `docker inspect`. Docker keeps a bind-mounted single file as it was when the container started, so **a new secret key recreates the whole stack, the database included**, with a short downtime. Plan it for a quiet moment.
+- **The secret key is not in the compose file.** The role writes it to `s3-secret` in `tandoor_dir` (mode `0600`) and the container reads it from there, so it is neither in `compose.yaml` nor in `docker inspect`. Docker keeps a bind-mounted single file as it was when the container started, so **a new secret key recreates the Tandoor container**, with a short downtime; the database keeps running. The Tandoor container carries a label with a hash of the key (salted with `tandoor_secret_key`, so it does not reveal the key): a run after a failed start, which left the container with the old key, sees the difference and recreates it.
 - **The media mode is fixed at install.** The compose file records it. A run that would switch between local media and S3 is refused before any change, because the files would stay behind in the old place. Run the role with the `tandoor_s3` of the installation; moving media between the two is yours to do.
 - **The role neither creates the bucket nor backs it up.** Create the bucket first. The backup before an update holds no media in this mode, and it does not hold `s3-secret` either.
 - With S3, `/media/` is not routed to Tandoor at all: the browser fetches the media from the bucket (or `custom_domain`).
@@ -175,7 +184,7 @@ A failed update writes `update-failed` in `tandoor_dir`. It is YAML with `failed
 - Pin another version. The first successful run with it removes the marker.
 - Or remove the marker (`rm <tandoor_dir>/update-failed`) to try the same version again, once the cause is fixed.
 
-**A marker whose rollback failed too blocks every version.** With an empty `rolled_back_to`, the database may be empty or half restored, and any version would take a fresh backup of that state and remove the marker, the last pointer to the real backup. The role therefore refuses every `tandoor_version` and changes nothing. Its message names the backup and the steps. Restore by hand from the named backup: stop the web container, put the backup's `compose.yaml` back, recreate the database and load `tandoor.dump` with `pg_restore`, with local media put `mediafiles/` back from the backup, then start the stack with `docker compose up -d`. With S3, the backup does not hold `s3-secret`: if the update changed `tandoor_s3.secret_key`, put the previous key back into it. When Tandoor runs again, check it and remove the marker. A marker that is not YAML stops the run too.
+**A marker whose rollback failed too blocks every version.** With an empty `rolled_back_to`, the database may be empty or half restored, and any version would take a fresh backup of that state and remove the marker, the last pointer to the real backup. The role therefore refuses every `tandoor_version`, an older one too (this refusal comes before the downgrade refusal), and changes nothing. Its message names the backup and the steps. Restore by hand from the named backup: stop the web container, put the backup's `compose.yaml` back, recreate the database and load `tandoor.dump` with `pg_restore`, with local media put `mediafiles/` back from the backup, then start the stack with `docker compose up -d`. With S3, the backup does not hold `s3-secret`: if the update changed `tandoor_s3.secret_key`, put the previous key back into it. When Tandoor runs again, check it and remove the marker. A marker that is not YAML stops the run too.
 
 ## Proxy and TLS
 
@@ -204,5 +213,6 @@ tandoor_traefik_middlewares: [anubis@file]
 - **No downgrades and no PostgreSQL major change.** Both are refused before any change, and so is a PostgreSQL image older than 18.
 - **Dumps are not offsite backups.** The role backs up before updates only, on the data volume. Scheduled and offsite backups are yours to set up; with S3, the bucket is yours to back up.
 - **The first admin is created once.** The `tandoor_admin_*` variables are used on a fresh install only.
-- **A changed S3 secret key restarts everything.** The database container is recreated too.
+- **A changed S3 secret key restarts Tandoor.** The Tandoor container is recreated; the database keeps running.
+- **A new database password goes into the database first.** See [Changing the database password](#changing-the-database-password).
 - **Media mode is for life.** Local to S3 or back is refused; decide before the first install.
