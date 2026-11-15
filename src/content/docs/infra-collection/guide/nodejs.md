@@ -10,7 +10,7 @@ The `nodejs` role installs the `nodejs` package of one major series from the [No
 ## What it does
 
 1. Checks the variables and reads the installed `nodejs` package. If it is of another series, the run stops before any change.
-2. Adds the NodeSource key (checked against `nodejs_apt_key_fingerprint`; any other key is removed and the run fails) and the repository of the series.
+2. Adds the NodeSource key (checked against `nodejs_apt_key_fingerprint`; any other key is removed and the run fails) and the repository of the series, and pins `nodejs` to the series and Ubuntu's `nodejs` out (`/etc/apt/preferences.d/nodesource`).
 3. Installs `nodejs` (it brings `npm`).
 4. Installs each package of `nodejs_npm_packages` globally at its exact version.
 
@@ -51,4 +51,5 @@ Changing the series is your decision: remove the installed package yourself (and
 ## Gotchas
 
 - **Ubuntu's Node.js is not adopted.** Neither 24.04 (18.x) nor 26.04 (22.x) ships the pinned series, so a host that has the distro package is refused until you remove it.
+- **Ubuntu's Node.js is never installed.** The pin gives Ubuntu's `nodejs` priority -1. A run that cannot reach NodeSource (its package lists missing) fails at the install instead of installing the distro's package, and the next run refreshes the lists.
 - **npm versions are exact.** Changing the version of a listed package installs the new one; a package that leaves the list stays installed.

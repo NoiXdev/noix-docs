@@ -72,6 +72,7 @@ This page mirrors `CHANGELOG.md` of the [collection repository](https://github.c
   default `"24"`) and global npm packages at exact versions (`nodejs_npm_packages`, each with
   `name` and `version`; ranges and tags are refused). A `nodejs` of another series (Ubuntu's own,
   another NodeSource series) is refused before any change: a series change is a separate step.
+  Ubuntu's `nodejs` is pinned to -1, so a run that cannot reach NodeSource never installs it.
 - `redis`: new role that installs Redis from packages.redis.io, pinned to `redis_version`
   (default `"8"`). Without `redis_instances` the package's `redis-server` runs on
   `redis_bind_address:6379` (`redis_password`, `redis_maxmemory`, `redis_maxmemory_policy`,
@@ -80,7 +81,8 @@ This page mirrors `CHANGELOG.md` of the [collection repository](https://github.c
   `redis-<name>`, `clients` added to the group). Entries are checked before any change. An
   instance without a password on a port is open to every local user: set a password or use a
   socket instance. An instance that leaves the list is stopped and disabled; its data stays. A
-  `redis-server` of another series is refused before any change.
+  `redis-server` of another series, or one that is not from packages.redis.io (Ubuntu 26.04's
+  own 8, for example), is refused before any change; Ubuntu's Redis packages are pinned to -1.
 - `mariadb`: new role that installs MariaDB from mariadb.org, pinned to `mariadb_version`
   (default `"11.8"`), on `mariadb_bind_address` (default `127.0.0.1`), with `mariadb_settings`,
   `mariadb_databases` and `mariadb_users`. root has no password and uses the unix socket. On
@@ -93,7 +95,8 @@ This page mirrors `CHANGELOG.md` of the [collection repository](https://github.c
   (`mysql_settings`, `mysql_databases`, `mysql_users`). The repository has amd64 packages only:
   other architectures are refused. The role pins Ubuntu's `mysql-*` and `libmysqlclient*`
   packages to -1 host-wide, accounts use `caching_sha2_password`, and the X protocol listens on
-  the bind address too. Another series, a server from Ubuntu's archive or MariaDB on the host is
+  the bind address too (both addresses are written before the package is installed). A privilege
+  the server does not know stops the run naming the user, in both database roles. Another series, a server from Ubuntu's archive or MariaDB on the host is
   refused before any change.
 
 ## 0.5.0 — 2026-11-14

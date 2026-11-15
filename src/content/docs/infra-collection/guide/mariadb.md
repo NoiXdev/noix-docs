@@ -59,7 +59,7 @@ Limits to know:
 - **Users that leave the list stay**, with their grants.
 - **Role grants and PROXY grants are not revoked.** Only the listed privileges are enforced; roles and PROXY privileges given by hand stay.
 - The server's own accounts (`root`, `mysql`, `mariadb.sys`) cannot be listed.
-- Passwords are never printed; the user tasks run without logging.
+- Passwords are never printed: the task that sets them runs without logging. The task that sets the privileges shows each user's name, so a privilege the server does not know (a typo such as `SELEKT`) stops the run at that user with the server's message.
 
 ## Another series, or a server from elsewhere
 
@@ -78,5 +78,6 @@ Before any change the role refuses:
 ## Gotchas
 
 - **The listen address is one address.** Set `mariadb_bind_address` to a private address, not a public one; the role opens no firewall.
+- **Ubuntu's MariaDB packages are pinned out host-wide.** The role pins Ubuntu's `mariadb-*`, `libmariadb*`, `libmysqlclient18` and `mysql-common` to priority -1 in `/etc/apt/preferences.d/mariadb`. Software that needs the distro's versions of them cannot be installed on the same host.
 - **An unknown setting stops the run.** The config is checked with the server before it is written, so a typo does not take the server down at the restart.
 - **A changed config restarts MariaDB** (a handler, at the end of the config step).

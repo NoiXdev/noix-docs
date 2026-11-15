@@ -15,7 +15,7 @@ The `mysql` role installs MySQL Community Server of one major.minor series from 
 
 - **amd64 only.** MySQL's apt repository has amd64 packages only. The role refuses any other architecture before it changes anything: `mysql: this host is <arch>; MySQL's apt repository has amd64 packages only`.
 - **Ubuntu's MySQL packages are pinned out host-wide.** The role pins Ubuntu's `mysql-*` and `libmysqlclient*` packages to priority -1 in `/etc/apt/preferences.d/mysql`. Software that needs the distro's `libmysqlclient` cannot be installed on the same host.
-- **Accounts use `caching_sha2_password`.** MySQL 8.4 has no `mysql_native_password`; clients must support the default plugin.
+- **Accounts use `caching_sha2_password`.** MySQL 8.4 does not load `mysql_native_password` by default; clients must support the default plugin.
 - **The X protocol listens on the bind address too** (port 33060), through `mysqlx-bind-address`.
 - `root` logs in through the unix socket only (`auth_socket`), with no password.
 
@@ -56,6 +56,7 @@ Databases are created when missing and keep their charset when they exist; the c
 - **Databases and users that leave a list stay.**
 - **Role grants and PROXY grants are not revoked.** Only the listed privileges are enforced.
 - The server's own accounts (`root`, `mysql.sys`, `mysql.session`, `mysql.infoschema`, `debian-sys-maint`) cannot be listed.
+- Passwords are never printed. A privilege the server does not know (a typo such as `SELEKT`) stops the run at that user, with the user's name and the server's message.
 
 ## Another series, or a server from elsewhere
 
@@ -70,4 +71,5 @@ It also refuses a server that does not come from MySQL's repository, even of the
 ## Gotchas
 
 - **Use a private bind address.** The role opens no firewall; the X protocol port follows the bind address.
+- **The address is set before MySQL is installed.** MySQL's own config sets no address (the server would listen on every interface), so the role writes `bind-address` and `mysqlx-bind-address` first. A first run that stops before the end (at an unknown setting, say) leaves the server on the bind address only.
 - **An unknown setting stops the run.** The config is validated before the server restarts.

@@ -13,7 +13,7 @@ The `redis` role installs `redis-server` of one major series from `packages.redi
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `redis_version` | `"8"` | Major series. The role pins apt to it. |
+| `redis_version` | `"8"` | Major series. The role pins apt to it, and Ubuntu's Redis packages out. |
 | `redis_bind_address` | `127.0.0.1` | Address of the default instance and of every port instance. |
 | `redis_password` | empty | `requirepass` of the default instance; empty for none. |
 | `redis_maxmemory`, `redis_maxmemory_policy` | empty, `noeviction` | Memory limit (for example `256mb`) and eviction policy of the default instance. |
@@ -69,6 +69,8 @@ redis_instances:
 
 A socket instance runs with the group `redis-<name>`. The socket (`redis:redis-<name>`, mode `0660`) and its runtime directory belong to that group, and `clients` are added to it, so a user in `clients` can open the socket and nobody else can. The users must exist already; the role does not create them, and it never removes a user from the group.
 
+A process gets its groups when it starts. One that runs already when its user is added to `clients` (php-fpm, a queue worker) gets `Permission denied` on the socket until it restarts, so restart it after the role's first run for that user.
+
 ### Port instances need a password
 
 A port instance listens on `redis_bind_address`, which is the loopback address by default. **Without a password every local user can use it.** Give each port instance a `password`, or use a socket instance with `clients`, whose access follows the group.
@@ -77,18 +79,24 @@ A port instance listens on `redis_bind_address`, which is the loopback address b
 
 An instance that leaves `redis_instances` is stopped and disabled. Its data directory (`/var/lib/redis/<name>`), config, log, group and group members stay; remove them by hand if you do not need them. Logs are `/var/log/redis/redis-server-<name>.log`, so the package's logrotate rule rotates them.
 
-## Another series is a separate step
+## Another series, or a server from elsewhere
 
-If a `redis-server` of another series is installed (Ubuntu 24.04 ships 7, for example), the run fails before any change:
+Before any change the role refuses:
 
-```
-redis: installed redis-server 7.0.15-1ubuntu0.24.04.1 is series 7, redis_version is 8; a series change is a separate, deliberate step
-```
+- an installed `redis-server` of another series (Ubuntu 24.04 ships 7):
 
-Remove the installed package yourself after checking what depends on it, then run the role.
+  ```
+  redis: installed redis-server 5:7.0.15-1ubuntu0.24.04.5 is series 7, redis_version is 8; a series change is a separate, deliberate step
+  ```
+
+- a `redis-server` that does not come from `packages.redis.io`, **even of the pinned series** (Ubuntu 26.04's own package is 8): `the role manages Redis's own packages only`.
+
+Remove the installed package yourself after checking what depends on it (and after a snapshot of its data), then run the role.
+
+The role pins Ubuntu's `redis`, `redis-server`, `redis-tools` and `redis-sentinel` to priority -1 in `/etc/apt/preferences.d/redis`, so they are never installed, even when a run cannot reach `packages.redis.io` and its package lists are missing: the install then fails instead, and the next run refreshes the lists.
 
 ## Gotchas
 
 - **Secrets stay out of the logs.** Passwords are only in the config files (mode `0640`) and in tasks that do not log them.
-- **A changed password restarts that instance.** The restart is a handler, so it happens at the end of the run.
+- **A changed password restarts that instance.** The restart is a handler that runs when the role applies the configs, before the role finishes, so the new password is live for the tasks that follow in the play.
 - **Redis 8 modules are loaded.** The configs load the modules the package ships (JSON, search, bloom, time series), as the package's own config does.

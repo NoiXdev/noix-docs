@@ -470,7 +470,7 @@ Node.js from NodeSource with pinned global npm packages. See the [nodejs guide](
 
 | Variable | Type | Default | Description |
 |---|---|---|---|
-| `nodejs_version` | str | `"24"` | Major series to install. Another installed series is refused. |
+| `nodejs_version` | str | `"24"` | Major series to install, pinned; Ubuntu's `nodejs` is pinned out. Another installed series is refused. |
 | `nodejs_npm_packages` | list of dict | `[]` | Global npm packages; each has `name` and an exact `version` (`x.y.z`), both required. |
 | `nodejs_apt_url` | str | `"https://deb.nodesource.com/node_{{ nodejs_version }}.x"` | NodeSource repository URL of the series. |
 | `nodejs_apt_suite` | str | `"nodistro"` | Suite of the repository. |
@@ -483,7 +483,7 @@ Redis from packages.redis.io, as one instance or one per environment. See the [r
 
 | Variable | Type | Default | Description |
 |---|---|---|---|
-| `redis_version` | str | `"8"` | Major series to install. Another installed series is refused. |
+| `redis_version` | str | `"8"` | Major series to install, pinned; Ubuntu's Redis packages are pinned out. Another installed series, or a `redis-server` not from packages.redis.io, is refused. |
 | `redis_apt_url` | str | `"https://packages.redis.io/deb"` | Repository URL. |
 | `redis_apt_suite` | str | the host's release codename | Suite of the repository. |
 | `redis_apt_key_url` | str | `"https://packages.redis.io/gpg"` | Where the repository key is downloaded from. |
