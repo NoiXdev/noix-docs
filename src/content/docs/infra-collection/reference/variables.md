@@ -382,6 +382,39 @@ Tandoor Recipes 2 with PostgreSQL in Docker Compose, behind Traefik. See the [ta
 | `tandoor_health_timeout` | int | `300` | Seconds to wait for Tandoor and the database to become healthy. |
 | `tandoor_rollback_timeout` | int | `tandoor_health_timeout` | Seconds a rollback after a failed update waits for the previous version and its database. |
 
+## n8n
+
+n8n 2 with PostgreSQL in Docker Compose, behind Traefik, in normal or queue mode. See the [n8n guide](/infra-collection/guide/n8n/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `n8n_version` | str | `"2.47.7"` | n8n image tag (`X.Y.Z`, no `v`); the major must be 2, and 2.17.0 or newer (the owner from the environment). Newer than the installed version is an update; older is refused before anything changes. |
+| `n8n_image` | str | `"docker.n8n.io/n8nio/n8n"` | n8n image without its tag. |
+| `n8n_dir` | path | `"/opt/n8n"` | Directory of the compose project (compose.yaml, markers, the fingerprint of the encryption key). Its basename is the compose project name. |
+| `n8n_data_dir` | path | `"{{ n8n_dir }}/data"` | Directory of the data (`postgres`, `home`, `files`, plus `backups/`); can be a mountpoint of its own, such as a volume mounted with `base_mounts`. |
+| `n8n_data_dir_mountpoint` | bool | `false` | Fail every run unless `n8n_data_dir` is a mountpoint. |
+| `n8n_hostname` | str | required | Host name of both Traefik routers. |
+| `n8n_url` | str | `"https://{{ n8n_hostname }}"` | Origin the browser and webhook callers reach n8n at, without a path (`N8N_HOST`, `N8N_PROTOCOL`, `WEBHOOK_URL`). |
+| `n8n_traefik_network` | str | `"proxy"` | External network Traefik routes on. |
+| `n8n_traefik_entrypoints` | list of str | `[]` | Traefik entrypoints of both routers; empty uses Traefik's default ones. |
+| `n8n_traefik_priority` | int | `100` | Priority of the UI router; the public router gets this plus 1. Keep it above catch-all routers. |
+| `n8n_traefik_middlewares` | list of str | `[]` | Traefik middlewares (`name@provider`) of the UI router: the editor, `/rest/` and every path on `n8n_hostname` except those of the public router (an IP allowlist, for example). |
+| `n8n_traefik_webhook_middlewares` | list of str | `[]` | Traefik middlewares of the public router: `/webhook/`, `/webhook-test/`, `/webhook-waiting/`, `/form/`, `/form-test/`, `/form-waiting/`, `/mcp/`, `/mcp-test/` and, with `n8n_traefik_public_api`, `/api/v1/`. |
+| `n8n_traefik_public_api` | bool | `false` | Put n8n's public API (`/api/v1/`, API keys) on the public router instead of the UI router. |
+| `n8n_workers` | int | `0` | Worker containers; `0` runs n8n in its normal mode, `1` or more in queue mode with Valkey and that many workers. A change is a reconfigure; executions that run at that moment are lost. |
+| `n8n_encryption_key` | str | required | `N8N_ENCRYPTION_KEY`, which encrypts the credentials in the database. Keep it in a vault and back it up; an installation keeps the key it was made with, and another one is refused. |
+| `n8n_db_password` | str | required | Password of the PostgreSQL user. Keep it in a vault. A new one must be set in the database first. |
+| `n8n_owner_email` | str | required | E-mail address of the owner, on every run. |
+| `n8n_owner_first_name` | str | required | First name of the owner, on every run. |
+| `n8n_owner_last_name` | str | required | Last name of the owner, on every run. |
+| `n8n_owner_password` | str | required | Password of the owner, on every run; the role writes its bcrypt hash and n8n locks the owner in the UI. A new one is applied on the next start. Keep it in a vault. |
+| `n8n_postgres_image` | str | `"docker.io/library/postgres:18"` | PostgreSQL image with its tag, major 18 or newer: older images keep the database on their own volume, outside `n8n_data_dir`. The role does no major upgrades and refuses another major than the database's. |
+| `n8n_redis_image` | str | `"docker.io/valkey/valkey:9-alpine"` | Valkey image for the queue (`n8n_workers` 1 or more); it keeps no data on disk. |
+| `n8n_env` | dict | `{}` | More settings for the n8n containers (`GENERIC_TIMEZONE`, execution pruning, SMTP, ...); the settings the role sets itself and every `DB_`, `QUEUE_`, `N8N_INSTANCE_OWNER_` and `N8N_ENDPOINT_` key are refused, and so is a key without a value. `true` and `false` become `true` and `false`. `N8N_PROXY_HOPS` defaults to `1`; `N8N_GRACEFUL_SHUTDOWN_TIMEOUT` (seconds, default `30`) is how long n8n waits for running executions on a stop, and Docker waits 15 seconds more before it kills n8n. |
+| `n8n_dumps_keep` | int | `3` | Number of backups (dump and copy of the n8n home) kept in `backups/` of `n8n_data_dir`; leftover `.partial` and `-failed` directories are never pruned. |
+| `n8n_health_timeout` | int | `300` | Seconds to wait for n8n, its workers, Valkey and the database to become healthy. |
+| `n8n_rollback_timeout` | int | `n8n_health_timeout` | Seconds a rollback after a failed update waits for the previous version and its database. |
+
 ## mailcow
 
 mailcow: dockerized installed or taken over, on the latest stable release, with a backup before every update. See the [mailcow guide](/infra-collection/guide/mailcow/).

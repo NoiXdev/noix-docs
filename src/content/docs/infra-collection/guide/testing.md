@@ -18,6 +18,7 @@ This page is for contributors. Every role is tested end to end on a real target,
 | `tests/listmonk/run.sh` | `listmonk` | A throwaway Docker-in-Docker host (`docker:29-dind`) |
 | `tests/paperless/run.sh` | `traefik`, `paperless` | A throwaway Docker-in-Docker host (`docker:29-dind`) per scenario, with Samba (about 4 GB of images, about 30 minutes) |
 | `tests/tandoor/run.sh` | `traefik`, `tandoor` | A throwaway Docker-in-Docker host (`docker:29-dind`) per scenario, with Mailpit as the SMTP catcher and RustFS as the S3 service (about 2 GB of images) |
+| `tests/n8n/run.sh` | `traefik`, `n8n` | A throwaway Docker-in-Docker host (`docker:29-dind`) per scenario (about 3 GB of images) |
 | `tests/mailcow/run.sh` | `docker`, `mailcow` | A systemd Ubuntu 24.04 container with Docker inside, running real mailcow and a stub mailcow (needs network access and about 5 GB of images) |
 | `tests/host/run.sh` | `base`, `docker`, `fail2ban`, `crowdsec`, `tailscale` | A systemd Ubuntu container, per release |
 
@@ -47,7 +48,7 @@ tests/all.sh mailcow listmonk    # only the named suites
 tests/all.sh --keep-going        # do not stop at the first failing suite
 ```
 
-`tests/all.sh` knows the suites `e2e` (`tests/run.sh`), `host` (`tests/host/run.sh` for each release in `HOST_UBUNTU`, by default `24.04 26.04`), `harbor`, `listmonk`, `paperless`, `tandoor`, `anubis`, `mailcow` and `cloudpanel`. It stops at the first suite that fails unless you pass `--keep-going`, and ends with a summary of each suite's result and runtime. Each suite's output is also written to `tests/output/all/<suite>.log`. With `--summary FILE` it also writes a machine-readable summary, one line per run (`<label> <pass|fail|skipped> <seconds>`, the host suite once per release); `tests/attest.sh` uses it.
+`tests/all.sh` knows the suites `e2e` (`tests/run.sh`), `host` (`tests/host/run.sh` for each release in `HOST_UBUNTU`, by default `24.04 26.04`), `harbor`, `listmonk`, `paperless`, `tandoor`, `n8n`, `anubis`, `mailcow` and `cloudpanel`. It stops at the first suite that fails unless you pass `--keep-going`, and ends with a summary of each suite's result and runtime. Each suite's output is also written to `tests/output/all/<suite>.log`. With `--summary FILE` it also writes a machine-readable summary, one line per run (`<label> <pass|fail|skipped> <seconds>`, the host suite once per release); `tests/attest.sh` uses it.
 
 Harbor before v2.16 publishes amd64 images only. The harbor suite's test host runs natively; on a machine that is not amd64, such as an arm64 Mac, the Harbor images inside it run as `linux/amd64` under emulation (the suite's inventory sets the platform), which is slow. The suite checks first that the test host can run `linux/amd64` images and stops with a hint if not; `tests/attest.sh` refuses to start in that case. With Docker Desktop on Apple silicon, install Rosetta 2 (`softwareupdate --install-rosetta`), keep its Rosetta emulation turned on and restart Docker Desktop; on Linux, register QEMU for amd64 (for example with `tonistiigi/binfmt`).
 
@@ -60,6 +61,7 @@ tests/anubis/run.sh              # anubis role, Docker-in-Docker
 tests/listmonk/run.sh            # listmonk role, Docker-in-Docker
 tests/paperless/run.sh           # paperless role, Docker-in-Docker, about 4 GB of images
 tests/tandoor/run.sh             # tandoor role, Docker-in-Docker, about 2 GB of images
+tests/n8n/run.sh                 # n8n role, Docker-in-Docker, about 3 GB of images
 tests/mailcow/run.sh             # mailcow role, real and stub mailcow, needs network and about 5 GB of images
 tests/cloudpanel/run.sh          # cloudpanel role, real installer, about 25 minutes
 UBUNTU=24.04 tests/host/run.sh   # host roles on Ubuntu 24.04
@@ -90,6 +92,9 @@ Without `UBUNTU`, the host test uses 26.04.
 | `NOIXDEV_INFRA_TANDOOR_TEST_HOST` | Name of the test container of `tests/tandoor/run.sh`. |
 | `NOIXDEV_INFRA_TANDOOR_TEST_OUT` | Directory of the logs and image tarballs of `tests/tandoor/run.sh` (default `tests/output/tandoor`); with another host name it lets two runs go side by side. |
 | `NOIXDEV_INFRA_TANDOOR_TESTS` | Scenarios `tests/tandoor/run.sh` runs (default all: `settings install router s3 update failed_update missing_data mountpoint`). |
+| `NOIXDEV_INFRA_N8N_TEST_HOST` | Name of the test container of `tests/n8n/run.sh`. |
+| `NOIXDEV_INFRA_N8N_TEST_OUT` | Directory of the logs and image tarballs of `tests/n8n/run.sh` (default `tests/output/n8n`). |
+| `NOIXDEV_INFRA_N8N_TESTS` | Scenarios `tests/n8n/run.sh` runs (default all: `refusals install router queue update queue_update failed_update missing_data mountpoint`). |
 | `UBUNTU` | Ubuntu release of the host test (`24.04` or `26.04`). |
 | `HOST_UBUNTU` | Ubuntu releases `tests/all.sh` runs the host test on (default `24.04 26.04`). |
 
