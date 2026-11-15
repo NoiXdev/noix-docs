@@ -350,6 +350,38 @@ Paperless-ngx v3 with PostgreSQL, Tika and a scanner share in Docker Compose, be
 | `paperless_dumps_keep` | int | `3` | Number of backups (dump, data and media) kept in `backups/` of `paperless_data_dir`; `<backup>-failed` directories are never pruned. |
 | `paperless_health_timeout` | int | `300` | Seconds to wait for the webserver and the database to become healthy. |
 
+## tandoor
+
+Tandoor Recipes 2 with PostgreSQL in Docker Compose, behind Traefik. See the [tandoor guide](/infra-collection/guide/tandoor/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `tandoor_version` | str | `"2.7.2"` | Tandoor image tag (`X.Y.Z`, no `v`); the major must be 2. Newer than the installed version is an update; older is refused before anything changes. |
+| `tandoor_image` | str | `"vabene1111/recipes"` | Tandoor image without its tag. |
+| `tandoor_dir` | path | `"/opt/tandoor"` | Directory of the compose project (compose.yaml, markers). Its basename is the compose project name. |
+| `tandoor_data_dir` | path | `"{{ tandoor_dir }}/data"` | Directory of the data (PostgreSQL data and, without S3, the media files, plus `backups/`); can be a mountpoint of its own, such as a volume mounted with `base_mounts`. |
+| `tandoor_data_dir_mountpoint` | bool | `false` | Fail every run unless `tandoor_data_dir` is a mountpoint. |
+| `tandoor_hostname` | str | required | Host name of both Traefik routers; Django's `ALLOWED_HOSTS`. |
+| `tandoor_url` | str | `"https://{{ tandoor_hostname }}"` | Origin the browser reaches Tandoor at (`CSRF_TRUSTED_ORIGINS`), without a path. |
+| `tandoor_traefik_network` | str | `"proxy"` | External network Traefik routes on. |
+| `tandoor_traefik_entrypoints` | list of str | `[]` | Traefik entrypoints of both routers; empty uses Traefik's default ones. |
+| `tandoor_traefik_priority` | int | `100` | Priority of the pages router; the API router gets this plus 1. Keep it above catch-all routers. |
+| `tandoor_traefik_middlewares` | list of str | `[]` | Traefik middlewares (`name@provider`) of the pages router: every path on `tandoor_hostname` except those of the API router. |
+| `tandoor_traefik_api_middlewares` | list of str | `[]` | Traefik middlewares of the API router: `/api/`, `/_allauth/` and, with local media, `/media/`. These paths answer 401 or 403 without a session, so a challenge middleware that replaces such answers (Anubis) belongs on the pages router only. |
+| `tandoor_trusted_proxy_count` | int | `1` | Proxies in front of Tandoor that add to `X-Forwarded-For` (Traefik: 1); the role adds the image's own nginx. The login, signup and password reset rate limits read the client address from it. |
+| `tandoor_secret_key` | str | required | Django secret key, at least 32 characters. Keep it in a vault. |
+| `tandoor_db_password` | str | required | Password of the PostgreSQL user. Keep it in a vault. |
+| `tandoor_admin_user` | str | `""` | Name of the first admin; required for a fresh install, unused otherwise. |
+| `tandoor_admin_password` | str | `""` | Password of the first admin; required for a fresh install, unused otherwise. Keep it in a vault. |
+| `tandoor_admin_email` | str | `""` | E-mail address of the first admin; required for a fresh install, unused otherwise. |
+| `tandoor_postgres_image` | str | `"docker.io/library/postgres:18"` | PostgreSQL image with its tag, major 18 or newer: older images keep the database on their own volume, outside `tandoor_data_dir`. The role does no major upgrades and refuses another major than the database's. |
+| `tandoor_email` | dict | mail off | SMTP for invites and password resets; off while `host` is empty. Keys: `host`, `port` (`587`), `user`, `password` (keep it in a vault), `tls` (`true`, STARTTLS), `ssl` (`false`, implicit TLS; not together with `tls`) and `from` (sender address, required with a host). |
+| `tandoor_s3` | dict | local media | Media in an S3 bucket instead of `tandoor_data_dir`; on when `access_key` is set, with `secret_key` and `bucket` then required. Keys: `access_key`, `secret_key` (written to `tandoor_dir/s3-secret`, mode 0600, not to the compose file; a new one recreates the whole stack; keep it in a vault), `bucket` (not created by the role), `endpoint` (empty for AWS), `region`, `querystring_auth` (`true`) and `custom_domain`. A run that switches between local media and S3 is refused. |
+| `tandoor_env` | dict | `{}` | More settings for the Tandoor container (`TZ`, `GUNICORN_WORKERS`, ...); the settings the role sets itself, `DATABASE_URL` and `SECRET_KEY_FILE` among them, are refused. `true` and `false` become `1` and `0`. |
+| `tandoor_dumps_keep` | int | `3` | Number of backups (dump and local media copy) kept in `backups/` of `tandoor_data_dir`; leftover `.partial` and `-failed` directories are never pruned. |
+| `tandoor_health_timeout` | int | `300` | Seconds to wait for Tandoor and the database to become healthy. |
+| `tandoor_rollback_timeout` | int | `tandoor_health_timeout` | Seconds a rollback after a failed update waits for the previous version and its database. |
+
 ## mailcow
 
 mailcow: dockerized installed or taken over, on the latest stable release, with a backup before every update. See the [mailcow guide](/infra-collection/guide/mailcow/).
