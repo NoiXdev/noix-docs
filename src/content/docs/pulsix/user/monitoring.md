@@ -407,7 +407,9 @@ a collection error. A sleeping disk is not woken, so it reports nothing while it
 sleeps: its readings turn *stale* and *unknown*, which makes the host *unknown*, and
 after seven days asleep (the default) the disk is forgotten with its open alerts. On a
 host whose disks spin down, list only the always-on disks in the check's **devices**,
-or [ignore](/pulsix/user/items/#ignoring-an-item) the sleeping ones.
+or [ignore](/pulsix/user/items/#ignoring-an-item) the sleeping ones. A ZFS pool that is exported
+turns *stale* and the host *unknown* until it is imported again; for pools imported only
+now and then, list the always-imported pools in the check's **pools**.
 On macOS, read the note about who can replace `smartctl` in the [plugin
 reference](/pulsix/reference/check-plugins/#the-hardware-checks) before you add a
 `smart` check. The reference also lists every reading and parameter.
