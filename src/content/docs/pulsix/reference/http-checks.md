@@ -51,7 +51,10 @@ Pulsix supports a subset of JSONPath (RFC 9535) and means the same by what it ac
 | Indexes, also from the end | `$.items[0]`, `$.items[-1]` |
 | Wildcards | `$.items[*].id`, `$.*` |
 | One descendant segment `..` per path | `$..depth`, `$..[0]` |
-| Filters with `== != < <= > >=` against a number, a string, `true`, `false` or `null`, an existence test `@.field`, combined with `&&`, `||`, `!` and parentheses | `$.checks[?@.name == 'db' && @.ok].status` |
+| Filters with `== != < <= > >=` against a number, a string, `true`, `false` or `null`, an existence test `@.field`, combined with `&&`, `||`, `!` and parentheses | `$.checks[?@.name == 'db' && @.ok == true].status` |
+
+`@.field` on its own tests that the field exists, whatever its value: `@.ok` also
+matches `"ok": false` and `"ok": null`. To test a value, compare it, as in `@.ok == true`.
 
 These do not work, so that a service you monitor cannot make Pulsix do an unbounded
 amount of work with a document it writes itself:
@@ -121,8 +124,11 @@ secret holds exactly one of these forms; other fields are ignored.
 | Bearer | **token** | `Authorization: Bearer <token>` |
 | Header | **header** and **value** | The header you name, with your value. The name may not be `Host`, `Content-Length`, `Transfer-Encoding`, `Connection` or `User-Agent` |
 
-A secret with none of the forms, or with parts of two, is reported as an error on every
-reading of the check, naming the secret and the field and never a value. A secret that
+A secret with none of the forms, with parts of two, or with only part of one (a
+**username** without a **password**, say) is reported as an error on every reading of the
+check: `secret "<name>" must hold username and password, token, or header and value`. A
+form whose field is invalid (a **username** with `:`, a **header** that is reserved) names
+the secret and that field. Neither ever shows a value. A secret that
 does not exist reads `secret "<name>" is not defined`.
 
 - **Credentials never leave the origin.** When a redirect changes the scheme, the host or
