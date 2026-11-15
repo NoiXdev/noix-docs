@@ -88,15 +88,18 @@ This page mirrors `CHANGELOG.md` of the [collection repository](https://github.c
   `mariadb_databases` and `mariadb_users`. root has no password and uses the unix socket. On
   every run each listed user gets its password and exactly its listed privileges (`_` and `%` in
   `<db>.*` are escaped); role grants and PROXY grants are not revoked, and databases and users
-  that leave a list stay. For fresh servers: another series, a server from Ubuntu's archive (even
-  of the pinned series) or MySQL on the host is refused before any change.
+  that leave a list stay. A privilege the server does not know stops the run naming the user (the
+  passwords are set in a task of their own, without logging). For fresh servers: another series,
+  a server from Ubuntu's archive (even of the pinned series) or MySQL on the host is refused
+  before any change.
 - `mysql`: new role that installs MySQL Community Server from MySQL's apt repository, pinned to
   `mysql_version` (default `"8.4"`), with the same variables and rules as `mariadb`
   (`mysql_settings`, `mysql_databases`, `mysql_users`). The repository has amd64 packages only:
   other architectures are refused. The role pins Ubuntu's `mysql-*` and `libmysqlclient*`
   packages to -1 host-wide, accounts use `caching_sha2_password`, and the X protocol listens on
-  the bind address too (both addresses are written before the package is installed). A privilege
-  the server does not know stops the run naming the user, in both database roles. Another series, a server from Ubuntu's archive or MariaDB on the host is
+  the bind address too. Both addresses are written before the package is installed (its own
+  config sets none), so a first run that stops early never leaves MySQL on every interface.
+  Another series, a server from Ubuntu's archive or MariaDB on the host is
   refused before any change.
 
 ## 0.5.0 — 2026-11-14
