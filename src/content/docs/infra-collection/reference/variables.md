@@ -463,3 +463,67 @@ Login banner in /etc/update-motd.d. See the [motd guide](/infra-collection/guide
 | `motd_lines` | list of str | `[]` | Lines printed under the title, verbatim. |
 | `motd_sysinfo` | bool | `true` | Print host name, OS, uptime, load, memory, root disk and, when docker.service is active and Docker answers, the running containers. |
 | `motd_remove_snippets` | list of str | `["10-help-text", "50-landscape-sysinfo", "50-motd-news"]` | Names of snippets in /etc/update-motd.d/ to remove. |
+
+## nodejs
+
+Node.js from NodeSource with pinned global npm packages. See the [nodejs guide](/infra-collection/guide/nodejs/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `nodejs_version` | str | `"24"` | Major series to install. Another installed series is refused. |
+| `nodejs_npm_packages` | list of dict | `[]` | Global npm packages; each has `name` and an exact `version` (`x.y.z`), both required. |
+| `nodejs_apt_url` | str | `"https://deb.nodesource.com/node_{{ nodejs_version }}.x"` | NodeSource repository URL of the series. |
+| `nodejs_apt_suite` | str | `"nodistro"` | Suite of the repository. |
+| `nodejs_apt_key_url` | str | `"https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key"` | Where the repository key is downloaded from. |
+| `nodejs_apt_key_fingerprint` | str | `"6F71F525282841EEDAF851B42F59B5F99B1BE0B4"` | Fingerprint the key must carry; any other key is removed and the run fails. |
+
+## redis
+
+Redis from packages.redis.io, as one instance or one per environment. See the [redis guide](/infra-collection/guide/redis/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `redis_version` | str | `"8"` | Major series to install. Another installed series is refused. |
+| `redis_apt_url` | str | `"https://packages.redis.io/deb"` | Repository URL. |
+| `redis_apt_suite` | str | the host's release codename | Suite of the repository. |
+| `redis_apt_key_url` | str | `"https://packages.redis.io/gpg"` | Where the repository key is downloaded from. |
+| `redis_apt_key_fingerprint` | str | `"54318FA4052D1E61A6B6F7BB5F4349D6BF53AA0C"` | Fingerprint the key must carry. |
+| `redis_bind_address` | str | `"127.0.0.1"` | Address of the default instance and of every port instance. |
+| `redis_password` | str | `""` | `requirepass` of the default instance; empty for none. |
+| `redis_maxmemory` | str | `""` | `maxmemory` of the default instance (for example `256mb`); empty for no limit. |
+| `redis_maxmemory_policy` | str | `"noeviction"` | `maxmemory-policy` of the default instance (`noeviction`, `allkeys-lru`, `allkeys-lfu`, `allkeys-random`, `volatile-lru`, `volatile-lfu`, `volatile-random`, `volatile-ttl`). |
+| `redis_persistence` | str | `"rdb"` | `rdb`, `aof` or `none`. |
+| `redis_instances` | list of dict | `[]` | One instance per entry instead of the default instance: `name` (required), exactly one of `port` and `unixsocket`, and `password`, `maxmemory`, `maxmemory_policy`, `persistence`, `clients`. |
+
+## mariadb
+
+MariaDB from mariadb.org with its databases and users. See the [mariadb guide](/infra-collection/guide/mariadb/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `mariadb_version` | str | `"11.8"` | Series (major.minor). Another installed series is refused. |
+| `mariadb_apt_url` | str | `"https://deb.mariadb.org/{{ mariadb_version }}/ubuntu"` | Repository URL. |
+| `mariadb_apt_suite` | str | the host's release codename | Suite of the repository. |
+| `mariadb_apt_key_url` | str | `"https://mariadb.org/mariadb_release_signing_key.pgp"` | Where the repository key is downloaded from. |
+| `mariadb_apt_key_fingerprint` | str | `"177F4010FE56CA3336300305F1656F24C74CD1D8"` | Fingerprint the key must carry. |
+| `mariadb_bind_address` | str | `"127.0.0.1"` | The server listens on this address only (port 3306). |
+| `mariadb_settings` | dict | `{}` | More settings under `[mysqld]`; `bind-address`, `port` and `socket` are refused. |
+| `mariadb_databases` | list of dict | `[]` | Databases: `name`, `encoding` (`utf8mb4`), `collation` (`utf8mb4_unicode_ci`). |
+| `mariadb_users` | list of dict | `[]` | Users: `name`, `password` (required), `host` (`localhost`), `privileges` (`"<db>.<table>:<privs>"`; `["<name>.*:ALL"]` when a database of that name is listed, otherwise required). |
+
+## mysql
+
+MySQL Community Server from MySQL's apt repository (amd64 only) with its databases and users. See the [mysql guide](/infra-collection/guide/mysql/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `mysql_version` | str | `"8.4"` | Series (major.minor). Another installed series is refused. |
+| `mysql_apt_url` | str | `"https://repo.mysql.com/apt/ubuntu"` | Repository URL. |
+| `mysql_apt_suite` | str | the host's release codename | Suite of the repository. |
+| `mysql_apt_component` | str | `"mysql-{{ mysql_version }}-lts"` | Component of the series in the repository. |
+| `mysql_apt_key_url` | str | `"https://repo.mysql.com/RPM-GPG-KEY-mysql-2025"` | Where the repository key is downloaded from. |
+| `mysql_apt_key_fingerprint` | str | `"BCA43417C3B485DD128EC6D4B7B3B788A8D3785C"` | Fingerprint the key must carry. |
+| `mysql_bind_address` | str | `"127.0.0.1"` | The server listens on this address only (port 3306 and the X protocol's 33060). |
+| `mysql_settings` | dict | `{}` | More settings under `[mysqld]`; `bind-address`, `mysqlx-bind-address`, `port` and `socket` are refused. |
+| `mysql_databases` | list of dict | `[]` | Databases: `name`, `encoding` (`utf8mb4`), `collation` (`utf8mb4_unicode_ci`). |
+| `mysql_users` | list of dict | `[]` | Users: `name`, `password` (required), `host` (`localhost`), `privileges` (`"<db>.<table>:<privs>"`; `["<name>.*:ALL"]` when a database of that name is listed, otherwise required). |
