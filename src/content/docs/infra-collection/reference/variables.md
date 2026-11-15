@@ -401,7 +401,7 @@ n8n 2 with PostgreSQL in Docker Compose, behind Traefik, in normal or queue mode
 | `n8n_traefik_middlewares` | list of str | `[]` | Traefik middlewares (`name@provider`) of the UI router: the editor, `/rest/` and every path on `n8n_hostname` except those of the public router (an IP allowlist, for example). |
 | `n8n_traefik_webhook_middlewares` | list of str | `[]` | Traefik middlewares of the public router: `/webhook/`, `/webhook-test/`, `/webhook-waiting/`, `/form/`, `/form-test/`, `/form-waiting/`, `/mcp/`, `/mcp-test/` and, with `n8n_traefik_public_api`, `/api/v1/`. |
 | `n8n_traefik_public_api` | bool | `false` | Put n8n's public API (`/api/v1/`, API keys) on the public router instead of the UI router. |
-| `n8n_workers` | int | `0` | Worker containers; `0` runs n8n in its normal mode, `1` or more in queue mode with Valkey and that many workers. A change is a reconfigure; executions that run at that moment are lost. |
+| `n8n_workers` | int | `0` | Worker containers; `0` runs n8n in its normal mode, `1` or more in queue mode with Valkey and that many workers. A change is a reconfigure; switching between normal and queue mode loses the executions that run at that moment. |
 | `n8n_encryption_key` | str | required | `N8N_ENCRYPTION_KEY`, which encrypts the credentials in the database. Keep it in a vault and back it up; an installation keeps the key it was made with, and another one is refused. |
 | `n8n_db_password` | str | required | Password of the PostgreSQL user. Keep it in a vault. A new one must be set in the database first. |
 | `n8n_owner_email` | str | required | E-mail address of the owner, on every run. |

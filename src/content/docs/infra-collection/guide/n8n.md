@@ -58,7 +58,7 @@ Each run reads the host and picks one state:
 
 | State | When | What the role does |
 |---|---|---|
-| install | There is no compose file and none of the data subdirectories | Creates the layout, writes the key's fingerprint, starts the stack and waits for it to be healthy. n8n creates the owner on its first start. |
+| install | There is no compose file | Creates the layout (data subdirectories that exist are reused), writes the key's fingerprint, starts the stack and waits for it to be healthy. n8n creates the owner on its first start. |
 | update | `n8n_version` is newer than the installed version | Backs up, starts the new version and checks it. See [Updates](#updates). |
 | reconfigure | Same version, but the compose file differs from what the role writes | Writes the file and brings the stack to it. It takes no backup: the version and so the schema stay. |
 | noop | Nothing differs | Starts and restarts nothing. |
@@ -105,8 +105,8 @@ n8n_env:
 
 - **Valkey keeps no data on disk** (`n8n_redis_image`, no snapshot, no append-only file, no volume, no password, reachable on the compose network only). The executions themselves live in PostgreSQL.
 - **Each worker is a service of its own**, `worker-1` to `worker-<n8n_workers>`, so each has its own line in the health check. Lowering `n8n_workers` removes the extra workers.
-- **The workers start after the main instance is healthy**, because the main instance migrates the database on start and a worker must not run against a schema that is not the new version's. The same order applies on an install, an update and a restart.
-- **Switching modes is a reconfigure** that moves no data, and workflows stay active. **Executions that run at that moment are lost**: the main instance and the workers are recreated. Switch when nothing important runs.
+- **The workers start after the main instance is healthy**, because the main instance migrates the database on start and a worker must not run against a schema that is not the new version's. The same order applies on an install and an update. A reconfigure and a rollback start the whole stack at once; no migration runs there.
+- **Switching modes is a reconfigure** that moves no data, and workflows stay active. **Executions that run at that moment are lost** when you switch between normal and queue mode, because n8n's settings change and the main instance is recreated (raising or lowering a number of workers only adds or removes workers). Switch when nothing important runs.
 - **Community nodes from the UI are not on the workers.** A worker has no n8n home of its own on disk; packages that you install from the UI land in the main instance's home. Set `N8N_REINSTALL_MISSING_PACKAGES` to `true` in `n8n_env` so that n8n installs the missing ones when a worker starts.
 
 ### Stops take time
@@ -115,7 +115,7 @@ When n8n stops, it waits for running executions to finish: `N8N_GRACEFUL_SHUTDOW
 
 ## Users and sign-in
 
-The owner is the account the role creates. Other users are invited from the editor, as in any n8n. The role configures no e-mail: set n8n's SMTP settings (`N8N_EMAIL_MODE`, `N8N_SMTP_HOST` and the rest) through `n8n_env`, for example for invitations and password resets, keeping their secrets in a vault.
+The owner is the account the role creates. Other users are invited from the editor, as in any n8n. The role configures no e-mail: set n8n's SMTP settings (`N8N_EMAIL_MODE`, `N8N_SMTP_HOST` and the rest) through `n8n_env`, for example for invitations to other users (the owner's password is locked in the UI), keeping their secrets in a vault.
 
 ## Data on a volume
 
@@ -163,7 +163,7 @@ A failure before the backup is complete removes the partial backup, starts the i
 
 When the update fails after the backup, the role:
 
-1. Stops n8n and its workers and puts the previous compose file back.
+1. Stops the whole stack (n8n, workers, Valkey and the database) and puts the previous compose file back.
 2. Starts the previous database, drops and recreates the database empty and loads the dump (not `--clean`, so tables the new version added do not survive).
 3. Moves the `home` of the failed attempt to `backups/<backup>-failed/` and copies the backup's `home` back.
 4. Starts the previous stack and waits up to `n8n_rollback_timeout` seconds for it to be healthy. The default is `n8n_health_timeout`; raise it when the previous version boots slowly.
