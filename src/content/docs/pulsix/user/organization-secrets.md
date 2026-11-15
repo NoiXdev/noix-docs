@@ -16,7 +16,10 @@ A secret has a **name** and one to 16 **fields**, each a field name and a value.
   in the organization.
 - A value has 1 to 4096 bytes of text. Which field names a check reads depends on the
   check; for SNMP see [Versions and the
-  secret](/pulsix/reference/snmp-checks/#versions-and-the-secret).
+  secret](/pulsix/reference/snmp-checks/#versions-and-the-secret). An HTTP check reads
+  one of three forms: **username** and **password** (Basic), **token** (Bearer), or
+  **header** and **value** (a header of its own); see
+  [Credentials](/pulsix/reference/http-checks/#credentials).
 
 A check names the secret in its **secret** parameter, so one secret serves any number of
 checks and hosts.
@@ -65,4 +68,4 @@ different thing: they live in a file on the host, are read only by that host's a
 never reach Pulsix. They serve checks that run on the host, such as a database
 check. Organization secrets live in Pulsix and serve checks the Pulsix server runs. A
 check's **secret** parameter names the one or the other depending on where the check runs:
-for an agent check it is a name in the host's file, for an `snmp` check a name here.
+for an agent check it is a name in the host's file, for an `snmp` or `http` check a name here.

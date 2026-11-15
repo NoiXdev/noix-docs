@@ -9,6 +9,12 @@ sidebar:
 
 New and changed:
 
+- HTTP checks can read values out of a JSON answer and send credentials. **json_values**
+  lists entries such as `queue_depth=$.queues[0].depth`; a number becomes a graphable
+  reading, a string or boolean a text reading. Paths use a supported subset of JSONPath,
+  with limits that keep a monitored service from overloading Pulsix. **secret** names an
+  organization secret with a login, a bearer token or a header of its own; credentials are
+  never sent to another host after a redirect. See [HTTP checks](/pulsix/reference/http-checks/).
 - SNMP checks: watch switches, routers, printers, UPSs and other devices without an agent.
   The Pulsix server asks the host's address over SNMP v2c or v3 and reports whether the
   device answers, the response time, the uptime, the values of the objects you list by
