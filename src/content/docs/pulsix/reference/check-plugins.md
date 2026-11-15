@@ -330,9 +330,9 @@ scrub started, so a routine monthly scrub does not make the pool look neglected.
 resilver, a cancelled scrub or a scrub that only checks for errors, which are not full
 scrubs, the agent keeps the last finished scrub it saw. A pool that has never been
 scrubbed, or whose last scrub the agent has not seen, counts from the day the pool was
-created, so a pool that was never scrubbed is not an error (for a pool that is not
-`ONLINE` or `DEGRADED` the creation date is not read, and its age shows *collection
-failed*). The agent remembers the last
+created, so a pool that was never scrubbed is not an error. Only when the age would
+count from the creation date of a pool that is not `ONLINE` or `DEGRADED` does it show
+*collection failed*, because that date is not read then. The agent remembers the last
 scrub only while it runs: after an agent restart the age counts from the pool's creation
 (or from a running scrub's start) until the next scrub finishes. A pool that is
 re-created under the same name starts counting again.
