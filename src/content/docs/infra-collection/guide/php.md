@@ -30,14 +30,14 @@ All variables: [php in the reference](/infra-collection/reference/variables/#php
 
 | Key | Meaning |
 |---|---|
-| `name` | Required. `^[a-z0-9_-]+$`, unique, not `www`. The unit is `php-fpm@<name>`, the socket `/run/php/<name>.sock`. |
+| `name` | Required. `^[a-z0-9_-]+$`, at most 64 characters, unique, not `www`. The unit is `php-fpm@<name>`, the socket `/run/php/<name>.sock`. |
 | `version` | Required. One of the versions in `php_versions`. |
 | `user` | Required. The user the workers run as. It must exist (the role does not create users) and must not be root. |
-| `group` | The workers' group; the user's primary group by default. |
+| `group` | The workers' group; the user's primary group by default. Never root. |
 | `pm` | `mode` (`dynamic`, `ondemand` or `static`; `dynamic` by default), `max_children` (5), `start_servers` (2), `min_spare_servers` (1) and `max_spare_servers` (3); the last three apply to `dynamic` only. |
 | `open_basedir` | Absolute paths the pool may open; empty for no restriction. `tmp_dir` is added. |
-| `tmp_dir` | An absolute path. The role creates `session`, `upload` and `sys` in it (owned by the pool user, mode `0770`) and points `session.save_path`, `upload_tmp_dir` and `sys_temp_dir` there. |
-| `ini` | `php_admin_value` settings of the pool. `open_basedir`, `error_log`, `session.save_path`, `upload_tmp_dir` and `sys_temp_dir` belong to the role and are refused here. |
+| `tmp_dir` | An absolute path, not `/` and without `.` or `..`. The role creates `session`, `upload` and `sys` in it (owned by the pool user, mode `0770`) and points `session.save_path`, `upload_tmp_dir` and `sys_temp_dir` there. It follows no link, see [tmp_dir and links](#tmp_dir-and-links). |
+| `ini` | `php_admin_value` settings of the pool, never printed. `open_basedir`, `error_log`, `session.save_path`, `upload_tmp_dir` and `sys_temp_dir` belong to the role and are refused here. |
 | `env` | Environment variables of the pool's workers, never printed. |
 
 ```yaml
@@ -73,9 +73,13 @@ All variables: [php in the reference](/infra-collection/reference/variables/#php
               APP_ENV: staging
 ```
 
-The users must exist before the role runs; everything is checked before the first change. A pool whose user does not exist, a duplicate or `www` name, a version that is not in `php_versions`, numbers FPM would reject (for example `start_servers` above `max_children`) and `ini` keys that belong to the role all stop the run with a message that names the entry.
+The users must exist before the role runs; everything is checked before the first change. A pool whose user does not exist, a pool that would run as root or with the root group (also as the user's primary group), a duplicate or `www` name, a name longer than 64 characters (the socket path must fit 108 bytes), a version that is not in `php_versions`, numbers FPM would reject (for example `start_servers` above `max_children`) and `ini` keys that belong to the role all stop the run with a message that names the entry.
 
-Values of `env` are written to the pool's config in quotes and never appear in the run's output or diffs. A value that starts with `$` is refused: FPM would expand it as a variable of its own environment, and it cannot be escaped.
+Values of `env` and of a pool's `ini` are written to the pool's config and never appear in the run's output or diffs, also with `-v` or `--diff`, so credentials (an API key, a `session.save_path` with a password) belong there. `php_ini` is not secret: its file shows in `--diff`. A value of `env` that starts with `$` is refused: FPM would expand it as a variable of its own environment, and it cannot be escaped.
+
+### `tmp_dir` and links
+
+`tmp_dir` usually sits in a directory the pool user owns, so the user, or PHP code running as the user, can replace any part of it with a link. The role never follows one: it opens every part of the path without following links and changes only the directory it holds, and it creates `session`, `upload` and `sys` as the pool user. A link in `tmp_dir`, in its path or as one of the three dirs stops the run with `php: php_pools entry <name>: <path> is a link or not a directory; the role follows no link in tmp_dir`, and nothing outside `tmp_dir` changes. Remove the link and run again. Give `tmp_dir` as its real path (`/data/srv/prod/tmp`, not `/srv/prod/tmp` when `/srv` is a link). Missing parents of `tmp_dir` are created owned by root (`0755`).
 
 ### `php_pools` is the complete list
 
@@ -103,6 +107,8 @@ location ~ \.php$ {
 
 The socket belongs to the pool user and `php_fpm_listen_group` (mode `0660`). A web server that runs as `www-data` needs no change; for another group, set `php_fpm_listen_group` to it. A change of the pool user or of `php_fpm_listen_group` restarts the pool, because a reload keeps the old socket owner.
 
+**Keep site users out of `php_fpm_listen_group`.** Its members can open every pool's socket, and with it run a script as any pool's user, for example one planted in `/tmp` for another environment. Only the web server's user belongs in that group; share files between site users and the web server another way.
+
 Each pool also answers `/php-fpm-ping` (the body is `pong`) and `/php-fpm-status` on its socket. The role uses the ping to check that a restarted pool is back. Do not route these paths from the internet; they are meant for local checks, for example with `cgi-fcgi` from `libfcgi-bin`, which the role installs.
 
 ## Upgrading a pool to another PHP version
@@ -118,7 +124,7 @@ Change `version` of the pool in `php_pools` (the new version must be in `php_ver
 | A config change | reloads that pool | reloads that version's service |
 | A new version, socket owner or group | restarts that pool | restarts that version's service (all its pools) |
 | Package services | stopped and disabled | `php<v>-fpm` runs, for versions that have pools only |
-| Security updates | rolling restart, one pool at a time | the package's own restart |
+| Security updates | rolling restart, one pool at a time | the package's own restart (and needrestart's) |
 
 Switching `php_fpm_per_pool_service` moves every pool to the other mode in one run. Files in `pool.d` that do not carry the role's header are left alone in both modes (in classic mode they run in the version's service, as pools of your own). A config FPM itself rejects never replaces a running one: the role tests every new config with `php-fpm<v> -t` before it switches anything, so a broken pool keeps its old config and the run fails.
 
@@ -127,6 +133,8 @@ Switching `php_fpm_per_pool_service` moves every pool to the other mode in one r
 The PPA is added to `unattended-upgrades` in both modes (`/etc/apt/apt.conf.d/52noixdev-php-ppa`), so security updates of PHP arrive without a run of the role. The role also pins Ubuntu's own `php<v>-*` packages to priority -1 and prefers the PPA: even a run that cannot reach the PPA never installs Ubuntu's PHP, it fails instead and the next run refreshes the lists.
 
 A running master keeps the old PHP code in memory until it restarts. With one master per pool the role therefore installs an apt hook (`/etc/apt/apt.conf.d/99noixdev-php-fpm-restart`) and a script, `/usr/local/sbin/php-fpm-rolling-restart`. After every dpkg run that upgraded any `php<v>-*` package (FPM, CLI or an extension such as `php8.3-redis`), the hook restarts the pools of that version **one at a time**, in the order of their names. Each pool must answer its ping before the next one restarts. In classic mode there is no hook; the package's own restart applies.
+
+Ubuntu servers come with **needrestart**, whose own apt hook runs first and would restart every pool of the updated version at once. With one master per pool the role writes `/etc/needrestart/conf.d/50noixdev-php-fpm.conf`, which leaves the `php-fpm@` units to the rolling restart: needrestart lists them under "Service restarts being deferred" (and `needrestart -b` still names them as outdated). The file does nothing without needrestart, and classic mode removes it. An update of a library alone (OpenSSL, libc) is not a `php<v>-*` package, so it restarts no pool: needrestart lists the pools as deferred, and `php-fpm-rolling-restart <version>` restarts them one at a time.
 
 Each restart is bounded by `php_fpm_restart_timeout` seconds, and after it the pool has as many seconds to answer its ping, so a pool takes about twice the value at worst. A pool that does not come back stops the rolling restart: the pools not restarted yet keep running on the old code, and the failure is logged. apt and unattended-upgrades still succeed; the hook never fails the package run.
 
@@ -154,3 +162,5 @@ A failure ends with `<name> did not come back; stopping` and `PHP <v>: the rolli
 - **No detection of an earlier PHP.** A host that already has Ubuntu's PHP gets the PPA's packages over it; the role does not detect or migrate an earlier setup.
 - **The log of a pool stays** when the pool leaves the list, and so does `tmp_dir`.
 - **`php` on the shell** is the version of `php_cli_version`, set through the alternatives system; it does not follow any pool.
+- **A restart cuts the requests in flight** of that pool: a version change, a new socket owner or group, and the rolling restart after an update. A reload (a config, `php_ini` or extension change) lets the workers finish their requests, for up to 10 seconds.
+- **A failed run still applies what it changed.** When a task fails after others changed something (a new extension for 8.3, then a typo in 8.4's list), the role reloads or restarts the pools for those changes before the run fails, so the next, green run does not leave them on their old state. A run that is cut off (Ctrl-C, a lost SSH connection) between a change and its reload or restart cannot do that: restart the affected pools by hand (`systemctl restart php-fpm@<name>`, or `php-fpm-rolling-restart <version>`).

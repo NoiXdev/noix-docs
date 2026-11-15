@@ -518,7 +518,7 @@ PHP from the ondrej/php PPA with one PHP-FPM master per pool. See the [php guide
 | `php_versions` | list of dict | `[]` | Versions to install: `version` (required, `"major.minor"`) and `extensions` (package suffixes such as `intl`). A version that leaves the list stays installed, its `php<v>-fpm` service is stopped. |
 | `php_cli_version` | str | first entry of `php_versions` | The version `php` on the shell runs. |
 | `php_ini` | dict | `{}` | Settings for every version's CLI and FPM (`conf.d/90-noixdev.ini`). |
-| `php_pools` | list of dict | `[]` | The complete list of pools: `name` and `version` and `user` (required), `group`, `pm` (`mode`, `max_children`, `start_servers`, `min_spare_servers`, `max_spare_servers`), `open_basedir`, `tmp_dir`, `ini`, `env`. A pool that leaves the list is stopped and its config removed. |
+| `php_pools` | list of dict | `[]` | The complete list of pools: `name` (at most 64 characters) and `version` and `user` (required), `group` (never root), `pm` (`mode`, `max_children`, `start_servers`, `min_spare_servers`, `max_spare_servers`), `open_basedir`, `tmp_dir` (no links), `ini`, `env` (both never printed). A pool that leaves the list is stopped and its config removed. |
 | `php_fpm_per_pool_service` | bool | `true` | `true` for one master per pool (`php-fpm@<name>`), `false` for classic mode (pools in the packages' `php<v>-fpm`). |
 | `php_fpm_listen_group` | str | `"www-data"` | The group of every pool socket besides the pool user. |
 | `php_fpm_restart_timeout` | int | `30` | One master per pool: seconds a pool's restart after a PHP update may take, and again the seconds it has to answer its ping, before the rolling restart stops. |
