@@ -134,6 +134,42 @@ This page mirrors `CHANGELOG.md` of the [collection repository](https://github.c
   `imported.yml` with a message to remove only the marker). The admin password and the import
   passphrase reach the container through stdin, so they are not in the output even at `-vvv`. See
   the role's guide in the docs.
+- `paperless`: Paperless counts as healthy only when it can use its database. Once the webserver
+  and the database are healthy, `manage.py migrate --check` and a read of the documents run in the
+  webserver container as the `paperless` user, each bounded by what is left of
+  `paperless_health_timeout`. So an update whose new release starts healthy while a migration is
+  not applied is rolled back and recorded in `update-failed`, and a run without changes fails,
+  within the health timeout, while the database does not answer.
+- `paperless`: an update that did not finish is no longer taken for a finished one. From its first
+  change until it is healthy or rolled back, an update keeps `update-in-progress` in
+  `paperless_dir` (root, `0600`: the versions, the step and the backup, with copies of the compose
+  file and the Samba files). A run that stopped during the backup changed nothing else: the next
+  run removes the partial backup and the marker and updates again. A run that stopped after it
+  makes every later run refuse before any change, naming both versions and the backup, until
+  either `paperless_restore_interrupted: true` for one run restores the backup with the files from
+  before the update (and ends without trying the update again; the next run does), or the marker
+  is removed to keep Paperless as it is. A restore that fails writes `update-failed` as a failed
+  rollback does. The variable is refused without an interrupted update, a marker that is not YAML
+  or lacks its keys is refused, a marker beside an `install-incomplete` marker is refused naming
+  both files, and a marker beside `update-failed` (a rollback that stopped after it wrote that) is
+  removed, `update-failed` deciding. A rollback restored again keeps the data of the failed
+  attempt in `<backup>-failed` and sets the newer ones aside in `<backup>-failed-<time>`.
+- `n8n`: an update that did not finish is no longer taken for a finished one. From its first
+  change until it is healthy or rolled back, an update keeps `update-in-progress` in `n8n_dir`
+  (root, `0600`: the versions, the step and the backup, with a copy of the compose file). A run
+  that stopped during the backup changed nothing else: the next run removes the partial backup and
+  the marker and updates again. A run that stopped after it makes every later run refuse before
+  any change, naming both versions and the backup, until either `n8n_restore_interrupted: true`
+  for one run restores the backup with the compose file from before the update (the database and
+  the n8n home too, workers among the services; the run ends without trying the update again, and
+  the next one does), or the marker is removed to keep n8n as it is. A restore that fails writes
+  `update-failed` as a failed rollback does. The variable is refused without an interrupted
+  update, a marker that is not YAML or lacks its keys is refused, and a marker beside
+  `update-failed` (a rollback that stopped after it wrote that) is removed, `update-failed`
+  deciding. A rollback restored again keeps the home of the failed attempt in `<backup>-failed` and
+  sets the newer one aside in `<backup>-failed-<time>`. No database check of its own is added:
+  n8n's readiness (`/healthz/readiness`) already fails while a migration is not applied or the
+  database does not answer.
 - `tandoor`: new role that runs Tandoor Recipes 2 (`tandoor_version`, pinned, major 2 only) and
   PostgreSQL 18 or newer as one compose project in `tandoor_dir` (default `/opt/tandoor`), behind
   Traefik with no published port. It needs Docker. `tandoor_hostname`, `tandoor_secret_key` (at
@@ -170,6 +206,25 @@ This page mirrors `CHANGELOG.md` of the [collection repository](https://github.c
   database first, as the message says) and a compose file that is not YAML (the parser's error,
   which could quote a line with a secret, is not shown). The admin password reaches the container
   through stdin, so it is not in the output even at `-vvv`. See the role's guide in the docs.
+- `tandoor`: Tandoor counts as healthy only when it can use its database. Once the containers are
+  healthy, `manage.py migrate --check` and a read of the spaces run in the web container, each
+  bounded by what is left of the health wait (`tandoor_health_timeout`, or
+  `tandoor_rollback_timeout` in a rollback). So an update whose new release starts healthy while a
+  migration is not applied is rolled back and recorded in `update-failed`, and a run without
+  changes fails, within the health timeout, while the database does not answer.
+- `tandoor`: an update that did not finish is no longer taken for a finished one. From its first
+  change until it is healthy or rolled back, an update keeps `update-in-progress` in `tandoor_dir`
+  (root, `0600`: the versions, the step and the backup, with copies of the compose file and, with
+  S3, the secret file). A run that stopped during the backup changed nothing else: the next run
+  removes the partial backup and the marker and updates again. A run that stopped after it makes
+  every later run refuse before any change, naming both versions and the backup, until either
+  `tandoor_restore_interrupted: true` for one run restores the backup with the files from before
+  the update (and ends without trying the update again; the next run does), or the marker is
+  removed to keep Tandoor as it is. A restore that fails writes `update-failed` as a failed rollback
+  does. The variable is refused without an interrupted update, a marker that is not YAML or lacks
+  its keys is refused, and a marker beside `update-failed` (a rollback that stopped after it wrote
+  that) is removed, `update-failed` deciding. A rollback restored again keeps the media of the
+  failed attempt in `<backup>-failed` and sets the newer ones aside in `<backup>-failed-<time>`.
 - `nodejs`: new role that installs one Node.js major series from NodeSource (`nodejs_version`,
   default `"24"`) and global npm packages at exact versions (`nodejs_npm_packages`, each with
   `name` and `version`; ranges and tags are refused). A `nodejs` of another series (Ubuntu's own,

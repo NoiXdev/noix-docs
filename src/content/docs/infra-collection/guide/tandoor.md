@@ -160,6 +160,8 @@ Raise `tandoor_version` and run the role. Tandoor migrates its database schema o
 4. Writes the new files, starts the stack and waits up to `tandoor_health_timeout` seconds for Tandoor and the database to be healthy.
 5. Removes the oldest backups so that the newest `tandoor_dumps_keep` remain.
 
+After the containers are healthy, the role checks that Tandoor can use its database: `manage.py migrate --check` and a read of the spaces run in the web container, each bounded by what is left of `tandoor_health_timeout` (`tandoor_rollback_timeout` in a rollback), but at least 10 seconds. An update whose new release starts healthy while a migration is not applied counts as failed and is rolled back. A run without changes fails the same way while the database does not answer, so a broken database stays red instead of passing on running containers.
+
 A failure before the backup is complete removes the partial backup, starts the installed version again and fails; nothing else changed and no marker is written.
 
 **Leftover `.partial` and `-failed` directories in `backups/` are never pruned.** Only complete backups, named by time and version, are. A `.partial` directory stays when a run was killed in the middle of a backup; look at it and remove it by hand (`rm -rf`). `<backup>-failed` is described below.
@@ -185,6 +187,21 @@ A failed update writes `update-failed` in `tandoor_dir`. It is YAML with `failed
 - Or remove the marker (`rm <tandoor_dir>/update-failed`) to try the same version again, once the cause is fixed.
 
 **A marker whose rollback failed too blocks every version.** With an empty `rolled_back_to`, the database may be empty or half restored, and any version would take a fresh backup of that state and remove the marker, the last pointer to the real backup. The role therefore refuses every `tandoor_version`, an older one too (this refusal comes before the downgrade refusal), and changes nothing. Its message names the backup and the steps. Restore by hand from the named backup: stop the web container, put the backup's `compose.yaml` back, recreate the database and load `tandoor.dump` with `pg_restore`, with local media put `mediafiles/` back from the backup, then start the stack with `docker compose up -d`. With S3, the backup does not hold `s3-secret`: if the update changed `tandoor_s3.secret_key`, put the previous key back into it. When Tandoor runs again, check it and remove the marker. A marker that is not YAML stops the run too.
+
+### An update that did not finish
+
+From its first change until it is healthy or rolled back, an update keeps a marker `update-in-progress` in `tandoor_dir`. It is YAML (root, mode `0600`) with `from_version`, `to_version`, `step` (`backup` or `update`), `backup` (once the step is `update`) and `time`. It comes with a copy of the compose file from before the update (`update-in-progress.compose.yaml`) and, with S3, a copy of the secret file (`update-in-progress.s3-secret`). The copies hold secrets, so they are readable by root only; all of these files are removed when the update is healthy or rolled back.
+
+A run that was killed or lost its connection leaves the marker behind, and the next run does not take the half-done update for a finished one:
+
+- **The step is `backup`.** Nothing but the backup was touched. The next run removes the partial backup and the marker and updates again.
+- **The step is `update`.** Every later run refuses and changes nothing. Its message names both versions and the backup. Tandoor may be stopped, running the new version or half migrated, so look at it first, then choose:
+  - Restore: set `tandoor_restore_interrupted: true` for one run. The role restores the backup and puts back the files from before the update: the compose file and, with S3, the secret file, then the database and, with local media, `mediafiles/` from the backup; media in S3 stay as they are. The run ends there and does not try the update again; the next run, without the variable, does.
+  - Or keep Tandoor as it is: check that it works, remove the marker (`rm <tandoor_dir>/update-in-progress`) and run the role again.
+
+If the restored stack is not healthy, the role writes `update-failed` as a failed rollback does and fails, see [The marker of a failed update](#the-marker-of-a-failed-update). A restore that finds a `<backup>-failed` directory of an earlier rollback of the same backup keeps it and moves what it finds now to `<backup>-failed-<UTC time>`. The media of the failed attempt are in `<backup>-failed`.
+
+`tandoor_restore_interrupted` is for one run: remove it after the run. It is refused when there is no interrupted update, and so is a marker that is not YAML or lacks its keys, and a restore whose copies or dump are missing; the message names the file. If `update-failed` stands beside `update-in-progress` (a rollback that stopped after it wrote the first), the role removes `update-in-progress` and `update-failed` decides.
 
 ## Proxy and TLS
 

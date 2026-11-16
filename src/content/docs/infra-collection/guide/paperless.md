@@ -154,6 +154,8 @@ Raise `paperless_version` and run the role. Paperless migrates its database sche
 4. Writes the new files, starts the stack without Samba and waits up to `paperless_health_timeout` seconds for the webserver and the database to be healthy.
 5. Removes the oldest backups so that the newest `paperless_dumps_keep` remain (only complete backups named by time and version are pruned), then starts Samba. If only Samba fails to start (for example because port 445 is taken on `paperless_samba_bind`), the update stays: the run fails without a rollback and without a marker. Fix the cause and start Samba with `docker compose up -d` in `paperless_dir`.
 
+After the containers are healthy, the role checks that Paperless can use its database: `manage.py migrate --check` and a read of the documents run in the webserver container as the `paperless` user, each bounded by what is left of `paperless_health_timeout`, but at least 10 seconds. An update whose new release starts healthy while a migration is not applied counts as failed and is rolled back. A run without changes fails the same way while the database does not answer, so a broken database stays red instead of passing on running containers.
+
 A failure before the backup is complete removes the partial backup, starts the installed version again and fails; nothing else changed and no marker is written.
 
 ### Rollback
@@ -175,6 +177,21 @@ A failed update writes `update-failed` in `paperless_dir`. It is YAML with `fail
 
 - Pin another version. The first successful run with it removes the marker.
 - Or remove the marker (`rm <paperless_dir>/update-failed`) to try the same version again, once the cause is fixed.
+
+### An update that did not finish
+
+From its first change until it is healthy or rolled back, an update keeps a marker `update-in-progress` in `paperless_dir`. It is YAML (root, mode `0600`) with `from_version`, `to_version`, `step` (`backup` or `update`), `backup` (once the step is `update`) and `time`. It comes with copies of the compose file (`update-in-progress.compose.yaml`), of `smb.conf` (`update-in-progress.smb.conf`) and of the Samba password file (`update-in-progress.samba-pass`), where they exist. The copies hold secrets, so they are readable by root only; all of these files are removed when the update is healthy or rolled back.
+
+A run that was killed or lost its connection leaves the marker behind, and the next run does not take the half-done update for a finished one:
+
+- **The step is `backup`.** Nothing but the backup was touched. The next run removes the partial backup and the marker and updates again.
+- **The step is `update`.** Every later run refuses and changes nothing. Its message names both versions and the backup. Paperless may be stopped, running the new version or half migrated, so look at it first, then choose:
+  - Restore: set `paperless_restore_interrupted: true` for one run. The role restores the backup and puts back the files from before the update: the compose file, `smb.conf` and the Samba password file, then the database, `data/` and `media/` from the backup. The run ends there and does not try the update again; the next run, without the variable, does.
+  - Or keep Paperless as it is: check that it works, remove the marker (`rm <paperless_dir>/update-in-progress`) and run the role again.
+
+If the restored stack is not healthy, the role writes `update-failed` as a failed rollback does and fails, see [The marker of a failed update](#the-marker-of-a-failed-update). A restore that finds a `<backup>-failed` directory of an earlier rollback of the same backup keeps it and moves what it finds now to `<backup>-failed-<UTC time>`. What the failed attempt left in `data/` and `media/` is in `<backup>-failed`.
+
+`paperless_restore_interrupted` is for one run: remove it after the run. It is refused when there is no interrupted update, and so is a marker that is not YAML or lacks its keys, and a restore whose copies or dump are missing; the message names the file. A marker beside the `install-incomplete` marker of an import is refused too, naming both files. If `update-failed` stands beside `update-in-progress` (a rollback that stopped after it wrote the first), the role removes `update-in-progress` and `update-failed` decides.
 
 ## Proxy and TLS
 

@@ -349,6 +349,7 @@ Paperless-ngx v3 with PostgreSQL, Tika and a scanner share in Docker Compose, be
 | `paperless_import_passphrase` | str | `""` | Passphrase the export was made with; empty for none. |
 | `paperless_dumps_keep` | int | `3` | Number of backups (dump, data and media) kept in `backups/` of `paperless_data_dir`; `<backup>-failed` directories are never pruned. |
 | `paperless_health_timeout` | int | `300` | Seconds to wait for the webserver and the database to become healthy. |
+| `paperless_restore_interrupted` | bool | `false` | For one run only: after an update that did not finish (`paperless_dir/update-in-progress`), restore the backup from before it and end the run. Refused when there is no such update; remove it after the run. |
 
 ## tandoor
 
@@ -381,6 +382,7 @@ Tandoor Recipes 2 with PostgreSQL in Docker Compose, behind Traefik. See the [ta
 | `tandoor_dumps_keep` | int | `3` | Number of backups (dump and local media copy) kept in `backups/` of `tandoor_data_dir`; leftover `.partial` and `-failed` directories are never pruned. |
 | `tandoor_health_timeout` | int | `300` | Seconds to wait for Tandoor and the database to become healthy. |
 | `tandoor_rollback_timeout` | int | `tandoor_health_timeout` | Seconds a rollback after a failed update waits for the previous version and its database. |
+| `tandoor_restore_interrupted` | bool | `false` | For one run only: after an update that did not finish (`tandoor_dir/update-in-progress`), restore the backup from before it and end the run. Refused when there is no such update; remove it after the run. |
 
 ## n8n
 
@@ -414,6 +416,7 @@ n8n 2 with PostgreSQL in Docker Compose, behind Traefik, in normal or queue mode
 | `n8n_dumps_keep` | int | `3` | Number of backups (dump and copy of the n8n home) kept in `backups/` of `n8n_data_dir`; leftover `.partial` and `-failed` directories are never pruned. |
 | `n8n_health_timeout` | int | `300` | Seconds to wait for n8n, its workers, Valkey and the database to become healthy. |
 | `n8n_rollback_timeout` | int | `n8n_health_timeout` | Seconds a rollback after a failed update waits for the previous version and its database. |
+| `n8n_restore_interrupted` | bool | `false` | For one run only: after an update that did not finish (`n8n_dir/update-in-progress`), restore the backup from before it and end the run. Refused when there is no such update; remove it after the run. |
 
 ## mailcow
 
