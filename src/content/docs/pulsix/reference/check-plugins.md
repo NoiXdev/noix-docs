@@ -780,6 +780,7 @@ Things to know about them:
   your administrator has excluded; such a check shows *collection failed* with "target
   address not allowed". Private networks are allowed — watching your own network is
   the point. See [`PULSIX_PROBE_DENY_CIDRS`](/pulsix/admin/configuration/environment-variables/).
+  Agents probing as [vantage points](#vantage-points) refuse fewer addresses.
 - **`icmp` needs permission to ping.** The Pulsix server pings without special
   privileges, which Linux allows only to the groups listed in
   `net.ipv4.ping_group_range`. The standard container setup allows it; where it is
@@ -796,21 +797,21 @@ Things to know about them:
 ### Vantage points
 
 By default these checks run from the Pulsix server alone, so "the site is down" and "the
-server's line to it is down" look the same. A **vantage point** is a place a check is
-probed from: the Pulsix server, or an agent in one of your
+server's line to it is down" look the same. A **vantage point** (*Probing points* in the
+app) is a place a check is probed from: the Pulsix server, or an agent in one of your
 [monitoring groups](/pulsix/user/monitoring/#monitoring-groups). Every synthetic check has
-four parameters for it:
+four parameters for it, under *Probing points* in the check form:
 
-| Parameter | Default | Meaning |
-|---|---|---|
-| **vantage_manager** | on | The Pulsix server probes the host too |
-| **vantage_groups** | none | Monitoring groups whose agents probe the host, at most 8 |
-| **agents_per_group** | 3 | How many agents of each group probe, 1 to 10 |
-| **fail_policy** | `any` | When the check as a whole counts as down: `any`, `majority` or `all` |
+| Parameter | In the form | Default | Meaning |
+|---|---|---|---|
+| **vantage_manager** | *Probe from the Pulsix server* | on | The Pulsix server probes the host too |
+| **vantage_groups** | *Probe from the agents of these groups* | none | Monitoring groups whose agents probe the host, at most 8 |
+| **agents_per_group** | *Agents per group* | 3 | How many agents of each group probe, 1 to 10 |
+| **fail_policy** | *The check is down when* | `any` | When the check as a whole counts as down: `any`, `majority` or `all` |
 
 A check that names no group behaves as before. At least one vantage point is needed, so
-**vantage_manager** can only be switched off when a group is named. In the form, **agents
-per group** and **fail policy** appear once a group is chosen.
+*Probe from the Pulsix server* can only be switched off when a group is named. In the
+form, *Agents per group* and *The check is down when* appear once a group is chosen.
 
 **Which agents probe.** For each group, Pulsix takes the agents of the hosts in the group
 that are online and up to date enough to probe (agents from before this feature are
@@ -824,11 +825,11 @@ reported for more than two intervals plus 30 seconds, or whose probe failed to r
 example a plugin error), is left out of the vote. Of the rest, a vantage point is *down*
 when its `….up` reading is 0.
 
-| Policy | The check is down when |
-|---|---|
-| `any` | at least one vantage point is down |
-| `majority` | more than half of them are down |
-| `all` | every one of them is down |
+| Policy | The check is down when | In the form |
+|---|---|---|
+| `any` | at least one vantage point is down | *any probing point sees it down* |
+| `majority` | more than half of them are down | *most probing points see it down* |
+| `all` | every one of them is down | *every probing point sees it down* |
 
 For example, a check probed from the Pulsix server and from two agents in a group
 `branch-offices`: with `any`, one office losing its line is enough to mark the site down;
@@ -842,10 +843,11 @@ as they always did. When the verdict is down, the readings are those of the firs
 vantage point that saw it down; when it is up, those of the first one that saw it up. The
 order is the Pulsix server first, then agents by host name.
 
-**On the host page.** Under a check with vantage points you see one row per location with
-its status (*up*, *down* or *no result*), the response time where the check has one, and the
-age of the result. The graph has a selector to show one location's history; the history of
-a location is kept for 90 days. Rules and alerts on a single location do not exist yet:
+**On the host page.** Under a check with vantage points, the table *Probing points of*
+the check shows one row per location with its status (*up*, *down* or *no result*), the
+response time where the check has one, and the age of the result. The graph has a
+*Probing point* selector to show one location's history; the history of a location is
+kept for 90 days. Rules and alerts on a single location do not exist yet:
 they judge the combined readings.
 
 Things to know about vantage points:
@@ -855,9 +857,11 @@ Things to know about vantage points:
   checks always run from the Pulsix server. The checks shared by the whole installation
   are also probed from the server only, and their form has no vantage parameters.
 - **An agent probes from where it is.** The result describes the network path from that
-  agent's machine, with its firewall and DNS, not from the Pulsix server. The same
-  addresses are refused as for the server (loopback, link-local, cloud metadata and the
-  networks your administrator excluded).
+  agent's machine, with its firewall and DNS, not from the Pulsix server. An agent
+  refuses only loopback, link-local and cloud metadata addresses. The networks your
+  administrator excluded for the server do not apply on agents, so a check with agent
+  vantage points can reach whatever the agent's network reaches — choose the groups
+  accordingly.
 - **Agents carry extra work.** An agent takes at most 200 probes and runs at most four at
   a time, and a few checks per host add little traffic. If a host would exceed 200, other
   agents of the group take the rest.
