@@ -9,6 +9,14 @@ sidebar:
 
 New and changed:
 
+- Vantage points for synthetic checks: `icmp`, `tcp`, `http`, `tls` and `dns` checks can
+  now be probed from agents of your monitoring groups as well as from the Pulsix server.
+  Choose the groups, how many agents of each probe and a fail policy (`any`, `majority` or
+  `all`) that decides when the check as a whole is down. The check's own readings carry
+  that verdict, so existing rules and alerts keep working; the host page shows each
+  location's status, response time and graph. Checks with a secret (so `snmp`) are probed
+  from the server only. Agents need this release to probe, and a group used this way
+  cannot be deleted. See [Vantage points](/pulsix/reference/check-plugins/#vantage-points).
 - ZFS pool health: the new `zfs` check reports, for each ZFS pool on a Linux host, its
   state, fill level, read, write and checksum errors, files with data errors, disks that
   are not online, scrub and resilver progress and the days since the last scrub. It

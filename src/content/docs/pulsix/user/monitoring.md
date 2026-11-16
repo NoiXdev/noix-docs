@@ -184,6 +184,10 @@ they stop, so a newly enrolled machine is covered as soon as it is tagged. Each 
 host: the higher priority wins, and between equals the older group does. Leave it at
 zero until you actually have overlapping groups.
 
+A group that a check uses as a [vantage point](/pulsix/reference/check-plugins/#vantage-points)
+cannot be deleted: *Delete…* is refused and names the checks. Take the group out of
+those checks first.
+
 Monitoring groups are separate from inventory groups. Inventory groups organize what
 playbooks do; monitoring groups organize what is measured.
 
@@ -301,7 +305,8 @@ check bound to a monitoring group covers every host in it:
 
 A failed attempt — refused, timed out, no reply — reads `….up = 0`, which a rule such
 as `http.up == 0` turns into an alert. Nothing of this kind is set up for a new
-organization. The [plugin reference](/pulsix/reference/check-plugins/#checks-from-the-pulsix-server)
+organization. To probe from several places, name monitoring groups in the check's
+**vantage_groups** and choose a fail policy. The [plugin reference](/pulsix/reference/check-plugins/#checks-from-the-pulsix-server)
 lists every parameter and reading, and which addresses are never checked.
 
 ## Watching Docker containers
@@ -488,10 +493,11 @@ states](/pulsix/user/rules-and-states/), [Items and decisions](/pulsix/user/item
 
 ### Checking from several places
 
-The checks under [Web and port monitoring](#web-and-port-monitoring) run from the
-Pulsix server alone today. Running them from workers and agents in other networks as
-well — so "the site is down" can be told apart from "our line to it is down" — is
-planned, as are `snmp` checks.
+The checks under [Web and port monitoring](#web-and-port-monitoring) can be probed from
+agents in other networks as well as from the Pulsix server, so "the site is down" can be
+told apart from "our line to it is down"; see [Vantage
+points](/pulsix/reference/check-plugins/#vantage-points). Probing from workers, a second
+look from another place before an alert, and rules on a single location are planned.
 
 ### Custom checks
 
