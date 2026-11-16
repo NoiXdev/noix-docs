@@ -70,7 +70,7 @@ The nginx.org origin joins unattended-upgrades, so updates within the series arr
 
 ## Sites
 
-`nginx_sites` is the **complete** list. Pass every site of the host in one call. A site that leaves the list loses its config (`/etc/nginx/sites/<name>.conf`); its web root, logs and certificate stay, so removing a site never deletes data. Each site logs to `/var/log/nginx/<name>.access.log` and `<name>.error.log`.
+`nginx_sites` is the **complete** list. Pass every site of the host in one call. A site that leaves the list loses its config (`/etc/nginx/sites/<name>.conf`); its web root, logs and certificate stay, so removing a site never deletes data. A Let's Encrypt certificate that stays (of a removed site, or of one switched to `tls: off` or `{cert, key}`) is still renewed by `certbot.timer`, and each renewal fails, because its challenge no longer reaches a site: delete it with `certbot delete --cert-name <name>`. Each site logs to `/var/log/nginx/<name>.access.log` and `<name>.error.log`.
 
 | Key | Default | Meaning |
 |---|---|---|
@@ -97,9 +97,9 @@ The nginx.org origin joins unattended-upgrades, so updates within the series arr
 
 An entry takes exactly these keys; an unknown key is refused and the message names the entry. The role checks the entries itself, so each message names the site.
 
-The role refuses, before it changes anything: a missing or unknown `user` or `group`, a user or group that is root, a site with both `php_pool` and `proxy`, a site without a backend and without a `root`, a domain that two sites list, a `root`, `proxy`, `php_pool` or script path with spaces, quotes, `;`, `{`, `}`, `$` or `.` and `..` parts, and a `rate_limit` that names no zone.
+The role refuses, before it changes anything: a missing or unknown `user` or `group`, a user or group that is root, the user or group `www-data` (the nginx workers), a privileged group (`root`, `sudo`, `admin`, `wheel`, `adm`, `shadow`, `disk`, `kmem`, `docker`, `lxd`, `incus-admin`, `libvirt`, `systemd-journal`) as a site's group, a site with both `php_pool` and `proxy`, a site without a backend and without a `root`, a domain that two sites list, a `root`, `proxy`, `php_pool` or script path with spaces, quotes, `;`, `{`, `}`, `$` or `.` and `..` parts, and a `rate_limit` that names no zone.
 
-`www-data` (the nginx workers) joins each site's group and leaves a group that no listed site uses any more. **Web roots must therefore be group-readable** (`g+rX`), and a site's files should not be world-readable. A link below a root is followed only when its owner is the owner of its target (`disable_symlinks if_not_owner`); the path of the root itself is not checked, so a `current -> releases/N` link works.
+`www-data` (the nginx workers) joins each site's group and leaves a group that no listed site uses any more. **Web roots must therefore be group-readable** (`g+rX`), and a site's files should not be world-readable. A link is followed only when its owner is the owner of its target (`disable_symlinks if_not_owner`). nginx checks every part of the path, the root's own path included, so a site user cannot point a link at another site's files, below the root or in the path to it. A deploy's `current -> releases/N` link works when the site user owns the link and the release. A root reached through a link of one owner to a tree of another (a root-owned `/srv/app` pointing at a site user's directory, say) is not served (404 or 403): use the real path, or a link of the same owner.
 
 Unknown host names get no site: port 80 closes the connection (444) and port 443 rejects the TLS handshake.
 
@@ -113,8 +113,9 @@ A site has one backend at most.
 
 ## TLS
 
-- **`letsencrypt`** (the default) needs `nginx_acme_email`. The role installs certbot from Ubuntu's archive and gets one certificate per site, named after the site (`/etc/letsencrypt/live/<name>/`), for its domains and redirect domains. The challenge is HTTP-01 through a webroot (`/var/lib/noixdev/acme`), served on port 80 for every TLS site. A site first gets its HTTP block, then its certificate, then its TLS block. A run asks again only when the certificate is missing or its names differ from the site's. `certbot.timer` renews, and a deploy hook (`/etc/letsencrypt/renewal-hooks/deploy/noixdev-nginx`) tests the config and reloads nginx. `nginx_acme_server` changes the ACME directory.
-- **A failed request** does not stop the other sites. The run goes on, then fails at the end naming each site and domain that failed. Those sites keep what they had (the HTTP block of a new site, or the TLS block with the certificate it has) and the next run asks again.
+- **`letsencrypt`** (the default) needs `nginx_acme_email`. The role installs certbot from Ubuntu's archive and gets one certificate per site, named after the site (`/etc/letsencrypt/live/<name>/`), for its domains and redirect domains. The challenge is HTTP-01 through a webroot (`/var/lib/noixdev/acme`), served on port 80 for every TLS site. A site first gets its HTTP block, then its certificate, then its TLS block. A run asks again only when the certificate is missing, its names differ from the site's, or its renewal config names another ACME server than `nginx_acme_server`. `certbot.timer` renews, and a deploy hook (`/etc/letsencrypt/renewal-hooks/deploy/noixdev-nginx`) tests the config and reloads nginx. `nginx_acme_server` changes the ACME directory; certbot renews each certificate from the server it came from, so the next run reissues every certificate of another server from `nginx_acme_server`. A switch from Let's Encrypt's staging directory to production thus replaces the staging certificates. The role passes `--agree-tos` to certbot: with `tls: letsencrypt` it accepts the ACME CA's subscriber agreement (Let's Encrypt's by default) on your behalf.
+- **A failed request** does not stop the other sites. The run goes on, then fails at the end naming each site and domain that failed, and the next run asks again. A site that has a certificate already (and asked for one with new names) keeps its TLS block with that certificate. A site without one serves only its HTTP block: the ACME challenge and a redirect to HTTPS, none of its content.
+- **Switching a site that serves content to `letsencrypt`** (from `off` or `{cert, key}`, or under a new `name`) leaves it with only that HTTP block until its certificate is there, and for good if the request fails. Make sure its domains point to the host first. Where the site must not go down, get the certificate before the switch: while the site still has `{cert, key}`, its port 80 already answers the challenge path, so `certbot certonly --webroot -w /var/lib/noixdev/acme --cert-name <name> -d <domains and redirect domains> --server <nginx_acme_server>` issues it, and the switch then finds it and writes the TLS block at once.
 - **`{cert, key}`** serves a certificate you provide (absolute paths of existing files). The site gets OCSP stapling; nginx asks the responder through `nginx_resolvers`, which defaults to `127.0.0.53` and so **assumes systemd-resolved**. A host with another resolver sets it (`host` or `host:port`). An empty list makes nginx use the responder's addresses from its last config load and log `no resolver defined` on each update.
 - **`off`** serves HTTP only, without a redirect. (YAML reads an unquoted `off` as `false`; the role accepts both.)
 
@@ -125,9 +126,9 @@ With TLS, port 80 answers the ACME path and a 301 to HTTPS for everything else. 
 Globally: `server_tokens off`, workers as `www-data`, and the default server above. Per site, `hardening: true` (the default) adds:
 
 - the headers `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` and `X-Frame-Options: SAMEORIGIN`, and `Strict-Transport-Security: max-age=31536000` (no `includeSubDomains`) on TLS sites;
-- 404 for dotfiles and dot-directories (`.env`, `.git`, ...) except `/.well-known/`, for `composer.json` and `composer.lock`, for `*.sql`, `*.bak`, `*.swp` and for names ending in `~`.
+- 404 for dotfiles and dot-directories (`.env`, `.git`, ...) except `/.well-known/`, for `composer.json` and `composer.lock`, for `*.sql`, `*.bak`, `*.swp` and their compressed copies (`.gz`, `.bz2`, `.xz`, `.zst`, `.zip`, `.7z`, `.lz4`, `.lzma`, such as `dump.sql.gz`), in any case, and for names ending in `~`.
 
-To turn parts off: `hsts: false` drops the HSTS header; `headers` replaces a header by name (in any case) or removes it with an empty value (`headers: {X-Frame-Options: ""}`); `hardening: false` drops the headers and the blocked paths together.
+To turn parts off: `hsts: false` drops the HSTS header; `headers` replaces a header by name (in any case) or removes it with an empty value (`headers: {X-Frame-Options: ""}`); `hardening: false` drops the headers and the blocked paths together. Put a site's headers in its `headers`: nginx passes `add_header` lines of an outer level only to a server block that has none of its own, and every hardened site has its own, so an `add_header` in `nginx_http_extra` never reaches it.
 
 `rate_limit` names a zone of `nginx_rate_limit_zones` (`name`, `rate` such as `10r/s` or `60r/m`, `burst`). The zone counts per client address; a request over rate and burst answers **429**.
 
@@ -147,6 +148,8 @@ nginx_sites:
 ```
 
 `basic_auth` protects the whole site except the ACME challenge, which port 80 answers. The role hashes the passwords as SHA-512 crypt (the salt is taken from the site and user name, so a rerun changes nothing) into `/etc/nginx/noixdev/htpasswd/<site>` (`root:www-data`, `0640`). **The Ansible controller needs `passlib`** (`pip install passlib`); without it the run stops before any change. A site that drops `basic_auth` or leaves the list loses its file. Passwords are handled in `no_log` tasks only and never appear in a message.
+
+Basic auth sends the password with every request, readable to anyone on the way: use it with TLS, and with `tls: off` only behind a TLS proxy (listed in `nginx_real_ip_from`).
 
 With `allow`, those addresses pass without a password and everyone else must log in (`satisfy any`); without `allow` every address needs a password. User names have no `:` and no control characters and are listed once; passwords are one-line strings (quote a number).
 
@@ -191,6 +194,7 @@ A site with `anubis: true` is checked by [Anubis](/infra-collection/guide/anubis
 - **The role refuses 401 in `nginx_error_pages_codes` while any site has `anubis`**: the challenge is a 401 and a noix page would replace it.
 - The run is refused before any change when nothing answers on `127.0.0.1:nginx_anubis_port`, so run the `anubis` role first. While Anubis is down every checked request answers 500 (fail closed).
 - nginx sets the client address Anubis sees (`$remote_addr`, which is the address `nginx_real_ip_from` yields); a client's own `X-Real-Ip` or `X-Forwarded-For` never reaches it.
+- Anubis's cookies are `Secure`, so a browser sends them back over HTTPS only. A site with `anubis` and `tls: off` works only behind a TLS proxy; reached over plain HTTP, it shows the challenge again on every request.
 - One mode per host: Traefik routers, an nginx in a container (mailcow's) and the host's nginx cannot share one host's Anubis.
 
 ## IPv6
@@ -199,10 +203,10 @@ The role listens on `[::]` only when the host has an IPv6 address beyond link-lo
 
 ## Deploy snippets
 
-Letting deploy users add small nginx snippets for their own site is planned and **not available yet**. The role refuses `user_includes: true` on a site, `nginx_user_includes: true` and a non-empty `nginx_include_user` with `deploy snippets are not supported yet by this version of the role`. Until then, use a site's `extra` (inside its server block), `headers`, and `nginx_http_extra` (at `http` level).
+Letting deploy users add small nginx snippets for their own site is planned and **not available yet**. The role refuses `user_includes: true` on a site, `nginx_user_includes: true` and a non-empty `nginx_include_user` with `deploy snippets are not supported yet by this version of the role`. Until then, use a site's `extra` (inside its server block), `headers`, and `nginx_http_extra` (at `http` level). Headers go in a site's `headers`, not in `nginx_http_extra`, see [Hardening](#hardening).
 
 ## Safe config changes
 
-Every change to the config is tested with `nginx -t` before nginx reloads. A config nginx rejects is never left in place: the run puts the previous files back and fails naming nginx's error, with the file and line. A reload keeps the master process and replaces the workers, so connections finish.
+Every change to the config is tested with `nginx -t` before nginx reloads. The global files and the sites are tested together, so a rate limit zone or an `nginx_http_extra` definition can leave in the same run as the site that stops using it. A config nginx rejects is never left in place: the run puts the previous files back and fails naming nginx's error, with the file and line. A reload keeps the master process and replaces the workers, so connections finish.
 
 The role's own files are `/etc/nginx/nginx.conf`, `conf.d/00-default.conf` (the package's `conf.d/default.conf` is removed) and `/etc/nginx/noixdev/`; each site is `/etc/nginx/sites/<name>.conf`. They are overwritten on every run, so put your own config in `extra`, `headers` or `nginx_http_extra`.

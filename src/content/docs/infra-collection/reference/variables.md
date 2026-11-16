@@ -586,8 +586,8 @@ nginx from nginx.org, pinned to a stable series, with PHP, proxy and static site
 | `nginx_apt_suite` | str | the host's release codename | Suite of the repository. |
 | `nginx_apt_key_url` | str | `"https://nginx.org/keys/nginx_signing.key"` | Where the repository key is downloaded from. |
 | `nginx_apt_key_fingerprint` | str | `"8540A6F18833A80E9C1653A42FD21310B49F6B46"` | Fingerprint the key must carry; any other key is removed and the run fails. |
-| `nginx_sites` | list of dict | `[]` | The complete list of sites; a site that leaves it loses its config (web root, logs and certificate stay). Keys: `name` and `domains` and `user` (required), `redirect_domains`, `group`, `php_pool` or `proxy` (one at most), `root` (required for `php_pool` and static sites), `php_front_controller` (`index.php`), `php_scripts`, `tls` (`letsencrypt`, `off` or `{cert, key}`), `hardening` (`true`), `hsts` (`true`), `headers`, `rate_limit`, `client_max_body_size` (`64m`), `basic_auth` (`{users: [{name, password}], allow: [...]}`), `anubis` (`false`), `user_includes` (`false`, not supported yet: `true` is refused) and `extra`. Unknown keys are refused. |
-| `nginx_http_extra` | str | `""` | Raw config at `http` level. |
+| `nginx_sites` | list of dict | `[]` | The complete list of sites; a site that leaves it loses its config (web root, logs and certificate stay). Keys: `name` and `domains` and `user` (required; not `www-data`), `redirect_domains`, `group` (not `www-data` or a privileged group such as `docker` or `sudo`), `php_pool` or `proxy` (one at most), `root` (required for `php_pool` and static sites), `php_front_controller` (`index.php`), `php_scripts`, `tls` (`letsencrypt`, `off` or `{cert, key}`), `hardening` (`true`), `hsts` (`true`), `headers`, `rate_limit`, `client_max_body_size` (`64m`), `basic_auth` (`{users: [{name, password}], allow: [...]}`), `anubis` (`false`), `user_includes` (`false`, not supported yet: `true` is refused) and `extra`. Unknown keys are refused. |
+| `nginx_http_extra` | str | `""` | Raw config at `http` level. Its `add_header` lines never reach a hardened site (it has headers of its own): set headers in a site's `headers`. |
 | `nginx_real_ip_from` | list of str | `[]` | Proxies (addresses or CIDRs) whose `X-Forwarded-For` is trusted. Only proxies you control; a range of every address is refused. |
 | `nginx_resolvers` | list of str | `["127.0.0.53"]` | DNS resolvers (`host` or `host:port`) for the OCSP responder of a `{cert, key}` site. The default is systemd-resolved's stub; other hosts set it. |
 | `nginx_rate_limit_zones` | list of dict | `[{name: default, rate: 10r/s, burst: 20}]` | Zones per client address: `name` (`^[a-z0-9_]+$`, unique), `rate` (`10r/s`, `60r/m`) and `burst`. A request over the limit answers 429. |
@@ -601,8 +601,8 @@ nginx from nginx.org, pinned to a stable series, with PHP, proxy and static site
 | `nginx_anubis_port` | int | `8923` | The port on `127.0.0.1` Anubis answers on for sites with `anubis`; must equal the `anubis` role's `anubis_host_port` (kept in sync by hand). |
 | `nginx_user_includes` | bool | `false` | Deploy snippets for every site. Not supported yet: `true` is refused before any change. |
 | `nginx_include_user` | str | `""` | The user whose snippets are included at `http` level. Not supported yet: a user name is refused before any change. |
-| `nginx_acme_email` | str | `""` | The Let's Encrypt account address; required when a site uses `tls: letsencrypt`. |
-| `nginx_acme_server` | str | `"https://acme-v02.api.letsencrypt.org/directory"` | The ACME directory (an `https` URL). certbot keeps it per certificate for the renewals. |
+| `nginx_acme_email` | str | `""` | The Let's Encrypt account address; required when a site uses `tls: letsencrypt`. The role passes `--agree-tos`, accepting the ACME CA's subscriber agreement on your behalf. |
+| `nginx_acme_server` | str | `"https://acme-v02.api.letsencrypt.org/directory"` | The ACME directory (an `https` URL). certbot keeps it per certificate for the renewals; a certificate whose renewal config names another server is reissued from this one on the next run. |
 
 ## redis
 
