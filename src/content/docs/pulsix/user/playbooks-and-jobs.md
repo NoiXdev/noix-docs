@@ -417,6 +417,8 @@ preselected. Deselect some or add others, and the change applies to this run onl
 template keeps its own list. Schedules and webhook triggers always use the template's
 list, and editing a template does not change the follow-ups of a run already under way.
 
+A run that an assistant requested starts follow-ups when you approve it only if your organization allows that; see [Assistant access](/pulsix/user/assistant-access/).
+
 On the run page, a follow-up's own run says *Follow-up of* and links to the run that
 started it, and its trigger is *Follow-up*. The **Follow-ups** section of the first
 run lists each follow-up with its state — *Waiting* until the run ends, then *Started*
