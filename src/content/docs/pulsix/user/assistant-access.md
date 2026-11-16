@@ -108,8 +108,16 @@ Code fetches it with a small command each time it connects (`headersHelper`).
 4. Start Claude Code and run `/mcp`: *pulsix* is listed as connected, with the tools
    the token's areas allow.
 
+Claude Code runs the helper only in a folder you have trusted (it asks the first time
+you open a folder). In a folder you have not trusted, the token is never sent.
+
 The endpoint is `/api/mcp` on the address you open Pulsix at. Requests from a web
 browser are refused there.
+
+If `/mcp` shows *pulsix* as failed with a message about client registration, Pulsix
+did not get a token it accepts. Check that the helper prints the token when you run it
+yourself, that the folder is trusted, that the token is neither revoked nor expired,
+and that assistant access is turned on for the organization.
 
 ## Good to know
 
