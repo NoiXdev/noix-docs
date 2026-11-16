@@ -74,7 +74,9 @@ they follow the schedule: its maintenance guard applies to the hosts of each fol
 (*skip* skips the follow-up if any of them is in a window, *leave those hosts out*
 drops them, *run anyway* changes nothing), and its notifications cover them, with a
 line naming the run they followed. The overlap guard applies to the scheduled run
-only: a follow-up whose template is still running waits instead.
+only: a follow-up whose template is still running waits instead. *Run now* starts its
+own run regardless of maintenance windows, but that run's follow-ups still follow the
+schedule's maintenance setting, because the chain started from the schedule.
 
 ## Overrides
 
