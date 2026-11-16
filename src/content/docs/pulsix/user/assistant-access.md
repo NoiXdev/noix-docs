@@ -83,29 +83,40 @@ approves expires after one hour.
 A template can name [follow-ups](/pulsix/user/playbooks-and-jobs/#follow-up-runs): other
 templates that start when the run succeeds. An approved assistant run starts them only
 when your organization allows it. The switch is *Approved runs start follow-ups* under
-*Settings → Organization → General → Assistant access*; owners and admins can change it,
-and it is off by default.
+*Settings → Organization → General → Assistant access*; it is off by default. Only owners
+and admins signed in to the web interface can change it, no token can, and it can be
+changed whether assistant access is on or off.
 
 - **Off.** The request page still lists the follow-ups, by name, with a note that
   approving starts none of them. The approved run is the only run that starts.
 - **On.** The **Follow-ups** section of the request page shows each follow-up with its
-  template revision, and the follow-ups they have in turn, all preselected. Deselect the
-  ones you do not want: the follow-ups you leave selected start, the others do not. A
-  follow-up the chain would skip is marked with the reason (*already in this chain*,
-  *chain too long* or *template deleted*). If a template has more follow-ups than the
-  page can show, the page says so and approving starts none of them.
+  template revision, and the follow-ups they have in turn. Only the direct follow-ups of
+  the requested run have a checkbox, and they are all preselected: the ones you leave
+  selected start, the ones you deselect do not. The follow-ups listed below a direct
+  follow-up are shown for information and start, or not, together with it; deselecting a
+  direct follow-up also drops everything below it. A follow-up marked *already in this
+  chain*, *chain too long* or *template deleted* has no checkbox and never starts. If the
+  whole chain below the run is too large to show (more than 100 entries in total), the
+  page says so and approving starts none of them.
 
 Follow-ups start later, when the approved run succeeds, and only on the hosts that run
 played on, exactly like follow-ups of a run you start yourself. A request that retries an
 earlier run shows the follow-ups that run had planned.
 
+The switch is a choice you make before approving. If someone turns it off or on after an
+approval but before the approved run starts, that run fails with a note that what it uses
+changed after it was approved, and the assistant has to ask again. Once the approved run
+has started, the follow-ups planned at approval start when it succeeds, whatever the switch
+says by then.
+
 Two limits to keep in mind. The page shows follow-ups by template name and revision, not
 what they run, so open a follow-up's template if you need to know. And a follow-up starts
 with whatever its template holds at that moment: an assistant that may edit job templates
 can change a follow-up's template after you approved, and the changed template then runs.
-Turn the switch off, or deselect the follow-up, if you do not want that. If a template's
-follow-ups or their revisions change before you approve, the approval is refused and the
-page reloads, like any other change.
+If you do not want that, deselect the follow-up before you approve, or leave the switch
+off so that approved runs start no follow-ups. If a template's follow-ups or their
+revisions change before you approve, the approval is refused and the page reloads, like
+any other change.
 
 ## Connect Claude Code
 
