@@ -10,6 +10,8 @@ sidebar:
 New and changed:
 
 - The Pulsix version is shown in the sidebar header, next to the name.
+- The API explorer can be opened from the account menu in the sidebar and from the
+  API tokens page.
 - Web assertions and failure reasons for synthetic checks. Every `icmp`, `tcp`, `http`,
   `tls`, `dns` and `snmp` check now says why it failed (`timeout`, `refused`, `dns`,
   `certificate` and so on) in a new `….failure` reading. The `http` check splits its

@@ -14,6 +14,11 @@ uses nothing else.
 try requests with your session or a token. The machine-readable description is at
 `/api/openapi.json`.
 
+To open it from the web interface, use **API explorer** in the account menu at the
+bottom of the sidebar, or the link on **Settings → API tokens**. It opens in a new tab.
+Like the rest of Pulsix, it is only available once you are signed in with your second
+factor.
+
 ## Authentication
 
 - Browser sessions use a cookie; API clients send `Authorization: Bearer <token>`.
