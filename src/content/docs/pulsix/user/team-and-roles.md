@@ -36,7 +36,9 @@ pages of the organization you are in:
   large amount can take a few hours); raising it does not bring deleted data back.
   Alerts, the activity log and the current values of checks are not affected. Everyone
   in the organization can see the choice; owners and admins can change it. See
-  [Retention](/pulsix/admin/configuration/retention/).
+  [Retention](/pulsix/admin/configuration/retention/). The **Assistant access** section
+  turns on whether assistant tokens of this organization may be used; everyone can see
+  it, owners and admins can change it. See [Assistant access](/pulsix/user/assistant-access/).
 - **Members**: the members and open invitations, described below (owners and
   admins).
 - **Activity**: the activity feed (operators and above).

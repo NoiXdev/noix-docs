@@ -9,6 +9,15 @@ sidebar:
 
 New and changed:
 
+- Assistant access: an AI assistant such as Claude can set up inventory, repositories,
+  playbooks and job templates and read job logs through the Model Context Protocol, at
+  `/api/mcp`. It needs an assistant token, which works only there and only within the
+  areas chosen for it, and an owner or admin must turn assistant access on for the
+  organization. The assistant never starts a run: it asks, and a person approves each
+  run request in Pulsix against exactly what the run would use. Secrets stay out of its
+  reach. See [Assistant access](/pulsix/user/assistant-access/).
+- The activity feed names the API token a change was made with.
+
 - Vantage points for synthetic checks: `icmp`, `tcp`, `http`, `tls` and `dns` checks can
   now be probed from agents of your monitoring groups as well as from the Pulsix server.
   Choose the groups, how many agents of each probe and a fail policy (`any`, `majority` or
