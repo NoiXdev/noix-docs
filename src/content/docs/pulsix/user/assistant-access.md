@@ -78,6 +78,35 @@ would use changes in between, the run fails with a note saying so instead of run
 something you did not see, and the assistant has to ask again. A request that nobody
 approves expires after one hour.
 
+### Follow-ups of an approved run
+
+A template can name [follow-ups](/pulsix/user/playbooks-and-jobs/#follow-up-runs): other
+templates that start when the run succeeds. An approved assistant run starts them only
+when your organization allows it. The switch is *Approved runs start follow-ups* under
+*Settings → Organization → General → Assistant access*; owners and admins can change it,
+and it is off by default.
+
+- **Off.** The request page still lists the follow-ups, by name, with a note that
+  approving starts none of them. The approved run is the only run that starts.
+- **On.** The **Follow-ups** section of the request page shows each follow-up with its
+  template revision, and the follow-ups they have in turn, all preselected. Deselect the
+  ones you do not want: the follow-ups you leave selected start, the others do not. A
+  follow-up the chain would skip is marked with the reason (*already in this chain*,
+  *chain too long* or *template deleted*). If a template has more follow-ups than the
+  page can show, the page says so and approving starts none of them.
+
+Follow-ups start later, when the approved run succeeds, and only on the hosts that run
+played on, exactly like follow-ups of a run you start yourself. A request that retries an
+earlier run shows the follow-ups that run had planned.
+
+Two limits to keep in mind. The page shows follow-ups by template name and revision, not
+what they run, so open a follow-up's template if you need to know. And a follow-up starts
+with whatever its template holds at that moment: an assistant that may edit job templates
+can change a follow-up's template after you approved, and the changed template then runs.
+Turn the switch off, or deselect the follow-up, if you do not want that. If a template's
+follow-ups or their revisions change before you approve, the approval is refused and the
+page reloads, like any other change.
+
 ## Connect Claude Code
 
 Keep the token out of every configuration file and out of the conversation: Claude
