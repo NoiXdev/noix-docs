@@ -402,7 +402,9 @@ settled.
   is due, it waits and starts as soon as that run has ended.
 - **Chains.** A follow-up can have follow-ups of its own, up to ten steps deep. Saving
   a template whose follow-ups would lead back to itself is refused and names the
-  loop, for example *follow-ups would form a cycle: a → b → a*.
+  loop, for example *follow-ups would form a cycle: a → b → a*. The run dialog's
+  override is refused the same way if it would put a template on the chain's path
+  twice.
 - **Deleting.** A template that another template names as a follow-up cannot be
   deleted; the refusal lists the templates (*this template is a follow-up of: …*).
   Remove it from their follow-ups first.
@@ -415,10 +417,11 @@ list, and editing a template does not change the follow-ups of a run already und
 On the run page, a follow-up's own run says *Follow-up of* and links to the run that
 started it, and its trigger is *Follow-up*. The **Follow-ups** section of the first
 run lists each follow-up with its state — *Waiting* until the run ends, then *Started*
-with a link to its run, or *Skipped* or *Dismissed* with the reason — such as *the run
-failed*, *none of the hosts is in this template's scope*, *every host is in a
-maintenance window* or *waiting for the active run of* a template. While a run is
-live, **Do not start follow-ups** in its sidebar drops the ones still waiting;
+with a link to its run, or *Skipped* or *Dismissed* with the reason, such as *the run
+failed*, *none of the hosts is in this template's scope* or *every host is in a
+maintenance window*. If the follow-up's template is still running when the follow-up
+comes due, it shows *Due* with the reason *waiting for the active run of …* until that
+run ends. While a run is live, **Do not start follow-ups** in its sidebar drops the ones still waiting;
 follow-ups already started are ordinary runs and are cancelled like any other.
 
 *Retry failed* on a run that had follow-ups starts those follow-ups, once the retry

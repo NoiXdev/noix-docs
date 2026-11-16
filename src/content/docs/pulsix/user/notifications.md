@@ -203,8 +203,8 @@ output, variables or secrets. *Run now* runs are reported like scheduled ones.
 [Follow-up runs](/pulsix/user/playbooks-and-jobs/#follow-up-runs) of a scheduled run
 are reported under the same schedule's rules, with a line saying which run they
 followed. A follow-up skipped for a maintenance window counts as *skipped*; one that
-cannot start (its template was deleted, or Pulsix gave up after several attempts)
-counts as a failure. A follow-up with no host in its scope, or after a run that
+cannot start (its template was deleted, the chain looped or ran too deep, or Pulsix
+gave up after several attempts) counts as a failure. A follow-up with no host in its scope, or after a run that
 already reported its failure, sends nothing. Chains started by hand or by a webhook
 send no notifications.
 

@@ -73,8 +73,8 @@ When a scheduled run has [follow-up runs](/pulsix/user/playbooks-and-jobs/#follo
 they follow the schedule: its maintenance guard applies to the hosts of each follow-up
 (*skip* skips the follow-up if any of them is in a window, *leave those hosts out*
 drops them, *run anyway* changes nothing), and its notifications cover them, with a
-line naming the run they followed. A run started by hand from a template ignores windows. The overlap guard applies to
-the scheduled run only: a follow-up whose template is still running waits instead.
+line naming the run they followed. The overlap guard applies to the scheduled run
+only: a follow-up whose template is still running waits instead.
 
 ## Overrides
 
