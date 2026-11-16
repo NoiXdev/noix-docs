@@ -305,8 +305,9 @@ check bound to a monitoring group covers every host in it:
 
 A failed attempt — refused, timed out, no reply — reads `….up = 0`, which a rule such
 as `http.up == 0` turns into an alert. Nothing of this kind is set up for a new
-organization. To probe from several places, name monitoring groups in the check's
-**vantage_groups** and choose a fail policy. The [plugin reference](/pulsix/reference/check-plugins/#checks-from-the-pulsix-server)
+organization. To probe from several places, choose monitoring groups under *Probing
+points* in the check form (*Probe from the agents of these groups*) and set *The check is
+down when*. The [plugin reference](/pulsix/reference/check-plugins/#checks-from-the-pulsix-server)
 lists every parameter and reading, and which addresses are never checked.
 
 ## Watching Docker containers
