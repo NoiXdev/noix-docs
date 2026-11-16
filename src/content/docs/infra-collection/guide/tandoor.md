@@ -172,7 +172,7 @@ When the update fails after the backup, the role:
 
 1. Stops the web container and puts the previous compose file (and, with S3, the previous secret file) back.
 2. Starts the previous database, drops and recreates the database empty and loads the dump (not `--clean`, so tables the new version added do not survive).
-3. With local media, moves what the failed attempt left in `mediafiles/` to `backups/<backup>-failed/mediafiles/` and puts the backup's media in its place (as hard links again), entry by entry: `mediafiles/` itself never goes missing, so a rollback or restore stopped there can simply be run again. Media in S3 stay as they are.
+3. With local media, moves what the failed attempt left in `mediafiles/` to `backups/<backup>-failed/mediafiles/` and puts the backup's media in its place (as hard links again), entry by entry: `mediafiles/` itself never goes missing, so a rollback or restore stopped there can simply be run again. A move that fails stops it before the backup's copy is put in place, so nothing of the failed attempt is lost; the rollback then fails as described below. Media in S3 stay as they are.
 4. Starts the previous stack and waits up to `tandoor_rollback_timeout` seconds for it to be healthy. The default is `tandoor_health_timeout`; raise it when the previous version boots slowly.
 
 The run then fails with "update to X failed, rolled back to Y". If the rollback fails too, the message names the backup and the steps to restore by hand.

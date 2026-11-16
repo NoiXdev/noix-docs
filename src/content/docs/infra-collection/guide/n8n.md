@@ -169,7 +169,7 @@ When the update fails after the backup, the role:
 
 1. Stops the whole stack (n8n, workers, Valkey and the database), then every other container of the project that still runs (one of a service the compose file on disk does not name, such as a worker of another `n8n_workers`), so that nothing writes to the database while it is restored, and puts the previous compose file back.
 2. Starts the previous database, drops and recreates the database empty and loads the dump (not `--clean`, so tables the new version added do not survive).
-3. Moves what the failed attempt left in `home` to `backups/<backup>-failed/home/` and puts the backup's `home` in its place, entry by entry: `home` itself never goes missing, so a rollback or restore stopped there can simply be run again.
+3. Moves what the failed attempt left in `home` to `backups/<backup>-failed/home/` and puts the backup's `home` in its place, entry by entry: `home` itself never goes missing, so a rollback or restore stopped there can simply be run again. A move that fails stops it before the backup's copy is put in place, so nothing of the failed attempt is lost; the rollback then fails as described below.
 4. Starts the previous stack and waits up to `n8n_rollback_timeout` seconds for it to be healthy. The default is `n8n_health_timeout`; raise it when the previous version boots slowly.
 
 The run then fails with "update to X failed, rolled back to Y". If the rollback fails too, the message names the backup and the steps to restore by hand.
