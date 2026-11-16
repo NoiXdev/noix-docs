@@ -790,7 +790,8 @@ Things to know about them:
 - **`snmp` has failures that are not "down".** A device that does not answer reports
   `snmp.up = 0`, but a missing secret or an OID the device does not
   have are errors on the readings (v3 credentials the device refuses read `snmp.up = 0`
-  with the failure `auth`); see [Errors and
+  with the failure `auth`, so the default rule *SNMP device unreachable* raises a critical
+  alert with the reason `auth`); see [Errors and
   "down"](/pulsix/reference/snmp-checks/#errors-and-down).
 - **A down check alerts at once.** Every organization has a rule `<plugin>.up < 1` for
   `icmp`, `tcp`, `http`, `tls` and `dns`, critical, so a failing check raises an alert that
@@ -923,14 +924,17 @@ Besides `http.response_ms`, an `http` check splits the time up:
 | `http.ttfb_ms` | from sending the last request to the first byte of the answer |
 | `http.transfer_ms` | from the first byte to the end of the body |
 | `http.redirects` | redirects followed (0 when **follow_redirects** is off) |
-| `http.content_bytes` | body size, counted after decompression, up to 16 MiB; a larger body makes this reading an error "larger than 16 MiB" |
+| `http.content_bytes` | body size, counted after decompression; see below for bodies over 1 MiB. Never an error |
 | `http.cert_expiry_days` | days until the final https hop's certificate expires (negative once it has); only for https |
 | `http.cert_issuer` | who issued that certificate (its common name, else its organization); only for https |
 
 `tls` reports `tls.cert_issuer` the same way. The host page draws the latest split as a bar.
 A failed attempt reports `http.failure` and none of these; they go stale until the check
-is up again. The body is now always read to its end, up to 16 MiB, to count its size;
-only the first 1 MiB is kept for **body_contains**, **json_values** and assertions.
+is up again. The body is read up to 1 MiB, as before, and kept for **body_contains**,
+**json_values** and assertions. For a longer body, `http.content_bytes` is the length the
+server declared (its `Content-Length`), or 1 MiB when it declared none. Only a check with
+a `size` assertion reads further, up to 16 MiB, to count the body; past that the same
+rule applies with 16 MiB.
 
 ### Assertions
 
@@ -963,7 +967,7 @@ number, a range `a..b` or a JSON-style quoted string.
 
 | Subject | What it is | Operators |
 |---|---|---|
-| `status`, `response_ms`, `ttfb_ms`, `size`, `redirects`, `cert_days` | the number of the reading of the same name (`size` is `http.content_bytes`) | `<` `<=` `>` `>=` `==` `!=` `in a..b` (inclusive) |
+| `status`, `response_ms`, `ttfb_ms`, `size`, `redirects`, `cert_days` | the number of the reading of the same name (`size` is `http.content_bytes`, with the body counted up to 16 MiB) | `<` `<=` `>` `>=` `==` `!=` `in a..b` (inclusive) |
 | `html("selector") count` | how many elements match | the same |
 | `cert_issuer`, `body` | the certificate issuer; the first 1 MiB of the body as text | `==` `!=` `contains` `!contains` `matches` `!matches` |
 | `header("Name")` | the final response's header, name without regard to case, several values joined with ", " | text operators, and `exists` `!exists` |
@@ -986,11 +990,12 @@ Details:
 `html(...)` takes a supported subset of CSS selectors: type names and `*`, `#id`, `.class`,
 `[attr]`, `[attr="v"]` and the forms `~=` `^=` `$=` `*=`, combinations of these, descendant
 (space) and child (`>`) combinators, groups separated by commas, `:first-child`,
-`:last-child` and `:nth-child(N)`, `nth-child(odd)` and `nth-child(even)`. Anything else
+`:last-child` and `:nth-child(N)`, `:nth-child(odd)` and `:nth-child(even)`. Anything else
 is refused when the check is saved and the message names it. At most 256 bytes, 8
 compound selectors per group and 16 simple selectors per compound.
 
-Tag and attribute names are compared without regard to case; attribute values with it.
+Tag and attribute names ignore case; attribute values, ids and classes are
+case-sensitive.
 Pulsix reads the page with a simple parser: it does not add `html`, `head` or `body`
 that the page leaves out, and broken markup can group differently than in a browser.
 
@@ -1008,8 +1013,13 @@ instead, and the assertion rows go stale until it is up again. An assertion that
 judged is an error on its readings, not a failure. This happens when:
 
 - the body is longer than 1 MiB and the statement needs the whole body (`!contains`,
-  `!matches`, `!exists`, `==`, `!=`, anything on `json` or `html`); `contains`, `matches`
-  and `exists` still pass when they find what they look for in the first 1 MiB;
+  `!matches`, `!exists`, anything on `json` or `html`); `contains`, `matches` and
+  `exists` still pass when they find what they look for in the first 1 MiB, and `==` and
+  `!=` on `body` are still judged, since such a body equals no statement;
+- the body's transfer broke off ("the response was cut short"): then `==` and `!=` on
+  `body` cannot be judged either;
+- `size` is asked of a body longer than 16 MiB whose server declared no length ("the
+  response is larger than 16 MiB");
 - the JSON or HTML cannot be read;
 - `cert_days` or `cert_issuer` is asked of an `http://` URL;
 - a limit is hit: "the selector took too much work", "the page is too complex to

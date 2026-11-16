@@ -130,7 +130,8 @@ alert](/pulsix/user/alerting/#the-reason-on-an-alert)). It appears in the text o
 and chat messages. In a webhook body each entry of `alerts.items` carries it as the field
 `detail`, left out when there is none; `alerts.items | json` includes it and the
 readable line of `alerts.items` shows it after the check. An escalation message carries
-the alert's latest reason.
+the alert's latest reason. The reason is the one taken when the alert opened or last
+changed severity, not refreshed in between.
 
 ### Headers and signature
 

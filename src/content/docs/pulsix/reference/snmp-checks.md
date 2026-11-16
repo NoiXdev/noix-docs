@@ -140,16 +140,17 @@ is down" and are reported as an error on the readings instead, with a fixed text
 | The address is one the server does not check (see [Checks from the Pulsix server](/pulsix/reference/check-plugins/#checks-from-the-pulsix-server)) | An error on every reading |
 | The secret does not exist | `secret "<name>" is not defined`, on every reading; the host page warns before the first poll |
 | A field of the secret is missing or invalid | An error naming the secret and the field |
-| A v3 device did not accept the credentials: unknown user, wrong password or wrong privacy password | `the device did not accept the credentials of secret "<name>"` on every reading |
 | An OID the device does not have | `the device has no such object` on that item; `snmp.up` stays 1 |
 | A request below the level the user needs on the device | `snmp.up` 1, and `the device answered with error AuthorizationError` on each value |
 
-With v2c, a wrong community string is not answered by most devices, so it reads as
-`snmp.up = 0`.
+A v3 device that does not accept the credentials (unknown user, wrong password or wrong
+privacy password) reads `snmp.up = 0` with the failure reason `auth`, so the default rule
+*SNMP device unreachable* raises a critical alert whose reason is `auth`. With v2c, a wrong
+community string is not answered by most devices, so it reads as `snmp.up = 0` as well.
 
 One case of v3 can look like a refusal that was none. If the request and its retry are both
-lost just after the session was set up, that one poll reads `did not accept the credentials`.
-The next poll is normal.
+lost just after the session was set up, that one poll reads `snmp.up = 0` with the reason
+`auth`. The next poll is normal.
 
 ## Default rules
 

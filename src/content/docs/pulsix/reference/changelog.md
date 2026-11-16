@@ -14,7 +14,7 @@ New and changed:
   `tls`, `dns` and `snmp` check now says why it failed (`timeout`, `refused`, `dns`,
   `certificate` and so on) in a new `….failure` reading. The `http` check splits its
   time into name lookup, connect, TLS, first byte and transfer, counts redirects and the
-  size of the body (up to 16 MiB) and reports the certificate's expiry and issuer; `tls`
+  size of the body and reports the certificate's expiry and issuer; `tls`
   reports the issuer too. The new **assertions** parameter states what a good response is:
   status, timing, size, certificate, headers, body text or patterns, JSON values and
   HTML selectors, each as `pass`, `warn` or `crit` with the value seen. Alerts show the
@@ -23,7 +23,8 @@ New and changed:
   `detail`). Seven rules are added to every organization, including `icmp.up`,
   `tcp.up`, `http.up`, `tls.up` and `dns.up` below 1 as critical, so a failing check now
   alerts at once, also right after the upgrade. SNMP v3 credentials the device refuses now
-  read `snmp.up = 0` with the failure `auth` instead of an error. See [Check
+  read `snmp.up = 0` with the failure `auth` instead of an error, so the default rule
+  *SNMP device unreachable* now raises a critical alert for them. See [Check
   plugins](/pulsix/reference/check-plugins/#assertions).
 - Vantage points for synthetic checks: `icmp`, `tcp`, `http`, `tls` and `dns` checks can
   now be probed from agents of your monitoring groups as well as from the Pulsix server.

@@ -52,7 +52,11 @@ such as `timeout` or `refused`. For a failed [web assertion](/pulsix/reference/c
 it is the statement and what was seen, for example `status == 200 — saw 503`. Other
 alerts have no reason.
 
-The reason is taken when the alert opens or changes severity and kept as of that moment.
+The reason is taken when the alert opens and when its severity changes, and kept as of
+that moment; it is not updated while the severity stays the same. A down check's alert
+that opened with `timeout` keeps saying `timeout` even if the check later fails with
+`refused`, and an alert that opened before the check reported any reason has none until
+its severity changes.
 It shows under the alert in the alert list, on the host's Alerts card and per event in the
 timeline, and it is part of notifications. An escalation carries the latest reason.
 
