@@ -400,11 +400,14 @@ settled.
   the follow-up is skipped.
 - **Waiting.** If a run of the follow-up template is still active when the follow-up
   is due, it waits and starts as soon as that run has ended.
-- **Chains.** A follow-up can have follow-ups of its own, up to ten steps deep. Saving
-  a template whose follow-ups would lead back to itself is refused and names the
-  loop, for example *follow-ups would form a cycle: a → b → a*. The run dialog's
-  override is refused the same way if it would put a template on the chain's path
-  twice.
+- **Chains.** A follow-up can have follow-ups of its own: at most ten runs in a row,
+  the first one included. After that, the next follow-up is skipped with *the chain
+  is too long*. Saving a template whose follow-ups would lead back to itself is
+  refused and names the loop, for example *follow-ups would form a cycle: a → b → a*.
+  The run dialog's choice of follow-ups only refuses the template itself: a loop
+  through other templates is accepted when the run starts and stopped while the chain
+  runs, where the template that would come round again is skipped with *the template
+  is already in this chain*.
 - **Deleting.** A template that another template names as a follow-up cannot be
   deleted; the refusal lists the templates (*this template is a follow-up of: …*).
   Remove it from their follow-ups first.
@@ -421,8 +424,9 @@ with a link to its run, or *Skipped* or *Dismissed* with the reason, such as *th
 failed*, *none of the hosts is in this template's scope* or *every host is in a
 maintenance window*. If the follow-up's template is still running when the follow-up
 comes due, it shows *Due* with the reason *waiting for the active run of …* until that
-run ends. While a run is live, **Do not start follow-ups** in its sidebar drops the ones still waiting;
-follow-ups already started are ordinary runs and are cancelled like any other.
+run ends. While a run is live, **Do not start follow-ups** in its sidebar drops the
+ones still waiting; follow-ups already started are ordinary runs and are cancelled
+like any other.
 
 *Retry failed* on a run that had follow-ups starts those follow-ups, once the retry
 succeeds, on the hosts the retry ran on. The hosts that succeeded the first time get
