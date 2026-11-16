@@ -784,15 +784,90 @@ Things to know about them:
   privileges, which Linux allows only to the groups listed in
   `net.ipv4.ping_group_range`. The standard container setup allows it; where it is
   not allowed, `icmp` shows *collection failed* naming that setting.
-- **One vantage point for now.** Every check of this kind runs from the Pulsix server,
-  so "the site is down" and "the server's line to it is down" look the same. Checking
-  from several places at once is planned.
+- **Several places are possible.** By default a check runs from the Pulsix server
+  alone. See [Vantage points](#vantage-points) to probe from agents in other networks too.
 - **`snmp` has failures that are not "down".** A device that does not answer reports
   `snmp.up = 0`, but a missing secret, wrong v3 credentials or an OID the device does not
   have are errors on the readings; see [Errors and
   "down"](/pulsix/reference/snmp-checks/#errors-and-down).
 - **Nothing is set up for you.** New organizations get no checks of this kind; add the
   ones you want. Existing hosts get no SNMP check by themselves.
+
+### Vantage points
+
+By default these checks run from the Pulsix server alone, so "the site is down" and "the
+server's line to it is down" look the same. A **vantage point** is a place a check is
+probed from: the Pulsix server, or an agent in one of your
+[monitoring groups](/pulsix/user/monitoring/#monitoring-groups). Every synthetic check has
+four parameters for it:
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| **vantage_manager** | on | The Pulsix server probes the host too |
+| **vantage_groups** | none | Monitoring groups whose agents probe the host, at most 8 |
+| **agents_per_group** | 3 | How many agents of each group probe, 1 to 10 |
+| **fail_policy** | `any` | When the check as a whole counts as down: `any`, `majority` or `all` |
+
+A check that names no group behaves as before. At least one vantage point is needed, so
+**vantage_manager** can only be switched off when a group is named. In the form, **agents
+per group** and **fail policy** appear once a group is chosen.
+
+**Which agents probe.** For each group, Pulsix takes the agents of the hosts in the group
+that are online and up to date enough to probe (agents from before this feature are
+skipped), never the checked host itself, and picks up to **agents_per_group** of them. The
+choice is stable: it does not change from one moment to the next, and when an agent goes
+offline only the checks it was probing move to another agent. An agent that two of the
+check's groups both choose probes once. The choice is renewed about every 30 seconds.
+
+**The fail policy.** Only vantage points with a recent result count: one that has not
+reported for more than two intervals plus 30 seconds, or whose probe failed to run (for
+example a plugin error), is left out of the vote. Of the rest, a vantage point is *down*
+when its `….up` reading is 0.
+
+| Policy | The check is down when |
+|---|---|
+| `any` | at least one vantage point is down |
+| `majority` | more than half of them are down |
+| `all` | every one of them is down |
+
+For example, a check probed from the Pulsix server and from two agents in a group
+`branch-offices`: with `any`, one office losing its line is enough to mark the site down;
+with `majority`, two of the three must see the failure; with `all`, only when nobody can
+reach it. If no vantage point has a recent result, the check reports *collection failed*
+("no vantage point has a recent result"), like a check that cannot be probed.
+
+**What the check's own readings show.** The readings of the check (`http.up`,
+`http.response_ms`, and so on) carry the verdict, so rules, alerts and the fleet view work
+as they always did. When the verdict is down, the readings are those of the first
+vantage point that saw it down; when it is up, those of the first one that saw it up. The
+order is the Pulsix server first, then agents by host name.
+
+**On the host page.** Under a check with vantage points you see one row per location with
+its status (*up*, *down* or *no result*), the response time where the check has one, and the
+age of the result. The graph has a selector to show one location's history; the history of
+a location is kept for 90 days. Rules and alerts on a single location do not exist yet:
+they judge the combined readings.
+
+Things to know about vantage points:
+
+- **A check with a secret is probed from the Pulsix server only.** Credentials are never
+  sent to agents. A check that names a **secret** cannot name groups, which means `snmp`
+  checks always run from the Pulsix server. The checks shared by the whole installation
+  are also probed from the server only, and their form has no vantage parameters.
+- **An agent probes from where it is.** The result describes the network path from that
+  agent's machine, with its firewall and DNS, not from the Pulsix server. The same
+  addresses are refused as for the server (loopback, link-local, cloud metadata and the
+  networks your administrator excluded).
+- **Agents carry extra work.** An agent takes at most 200 probes and runs at most four at
+  a time, and a few checks per host add little traffic. If a host would exceed 200, other
+  agents of the group take the rest.
+- **The verdict can lag.** The combined result follows the agents' results with a delay
+  of up to one interval, so a failure seen from an agent may take that long to show in
+  the check's own readings.
+- **A group used as a vantage point cannot be deleted.** Remove it from the checks that
+  name it first; the error lists them.
+- **ICMP from an agent** needs the same permission to ping as on the server, on the
+  agent's machine.
 
 ## Planned
 
@@ -804,9 +879,9 @@ and so a plugin you are waiting for is not a surprise.
 (processor, memory, network and disk I/O) for `docker`, `nginx`, `apache` and `phpfpm`.
 
 **From outside the host:** `http` with other request headers, `POST` and request
-bodies; and running these checks from several places at
-once — from workers and agents in other networks as well as the Pulsix server — with a
-choice of whether one, most or all of them must see a failure.
+bodies; and running these checks from workers in other networks, confirming a failure
+by an immediate second look from another place, and rules on a single location (agents
+and the fail policy exist, see [Vantage points](#vantage-points)).
 
 Rules now exist (see [Rules and states](/pulsix/user/rules-and-states/)), and every
 new organization starts with a starter rule set covering `cpu`, `memory` and `disk` —
