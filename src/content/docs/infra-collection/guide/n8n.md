@@ -159,9 +159,9 @@ Raise `n8n_version` and run the role. n8n migrates its database schema on start,
 
 n8n needs no database check of its own: its readiness check (`/healthz/readiness`) already fails while a migration is not applied or the database does not answer. So an update that leaves n8n unable to use its database is rolled back, and a run without changes fails while it stays so.
 
-A failure before the backup is complete removes the partial backup, starts the installed version again and fails; nothing else changed and no marker is written.
+A failure before the backup is complete removes the partial backup, starts the installed version again and fails; nothing else changed: the role removes `update-in-progress` again and writes no `update-failed`.
 
-**Leftover `.partial` and `-failed` directories in `backups/` are never pruned.** Only complete backups, named by time and version, are. A `.partial` directory stays when a run was killed in the middle of a backup; look at it and remove it by hand (`rm -rf`). `<backup>-failed` is described below.
+**Leftover `.partial` and `-failed` directories in `backups/` are never pruned.** Only complete backups, named by time and version, are. A `.partial` directory is left when a run was killed in the middle of a backup. With the marker of that update (step `backup`, see [An update that did not finish](#an-update-that-did-not-finish)), the next run that gets past its checks removes it; one without the marker, left by a version of the collection before `update-in-progress`, stays: look at it and remove it by hand (`rm -rf`). `<backup>-failed` is described below.
 
 ### Rollback
 
@@ -191,14 +191,14 @@ From its first change until it is healthy or rolled back, an update keeps a mark
 
 A run that was killed or lost its connection leaves the marker behind, and the next run does not take the half-done update for a finished one:
 
-- **The step is `backup`.** Nothing but the backup was touched. The next run removes the partial backup and the marker and updates again.
+- **The step is `backup`.** Nothing but the backup was touched. The next run removes the partial backup and the marker, then goes on as any run does: it updates only while `n8n_version` is still newer than the installed version.
 - **The step is `update`.** Every later run refuses and changes nothing. Its message names both versions and the backup. n8n may be stopped, running the new version or half migrated, so look at it first, then choose:
   - Restore: set `n8n_restore_interrupted: true` for one run. The role restores the backup and puts back the files from before the update: the compose file, then the database and the n8n home from the backup, the workers among the services. The run ends there and does not try the update again; the next run, without the variable, does.
   - Or keep n8n as it is: check that it works, remove the marker (`rm <n8n_dir>/update-in-progress`) and run the role again.
 
 If the restored stack is not healthy, the role writes `update-failed` as a failed rollback does and fails, see [The marker of a failed update](#the-marker-of-a-failed-update). A restore that finds a `<backup>-failed` directory of an earlier rollback of the same backup keeps it and moves what it finds now to `<backup>-failed-<UTC time>`. The home of the failed attempt is in `<backup>-failed`.
 
-`n8n_restore_interrupted` is for one run: remove it after the run. It is refused when there is no interrupted update, and so is a marker that is not YAML or lacks its keys, and a restore whose copies or dump are missing; the message names the file. If `update-failed` stands beside `update-in-progress` (a rollback that stopped after it wrote the first), the role removes `update-in-progress` and `update-failed` decides.
+`n8n_restore_interrupted` is for one run: remove it after the run. It is refused when there is no interrupted update, and so is a marker that is not YAML or lacks its keys, and a restore whose copies or dump are missing; the message names the file. If `update-failed` stands beside `update-in-progress` and both name the same backup (a rollback that stopped after it wrote the first), the role removes `update-in-progress` and its copies, and `update-failed` decides. An `update-failed` of another backup is left from an earlier update that was rolled back; the role then handles `update-in-progress` as described above, so a marker with step `update` is still refused, or restored with `n8n_restore_interrupted`.
 
 ### Changing the database password
 

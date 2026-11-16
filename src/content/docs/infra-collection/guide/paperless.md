@@ -156,7 +156,7 @@ Raise `paperless_version` and run the role. Paperless migrates its database sche
 
 After the containers are healthy, the role checks that Paperless can use its database: `manage.py migrate --check` and a read of the documents run in the webserver container as the `paperless` user, each bounded by what is left of `paperless_health_timeout`, but at least 10 seconds. An update whose new release starts healthy while a migration is not applied counts as failed and is rolled back. A run without changes fails the same way while the database does not answer, so a broken database stays red instead of passing on running containers.
 
-A failure before the backup is complete removes the partial backup, starts the installed version again and fails; nothing else changed and no marker is written.
+A failure before the backup is complete removes the partial backup, starts the installed version again and fails; nothing else changed: the role removes `update-in-progress` again and writes no `update-failed`.
 
 ### Rollback
 
@@ -184,14 +184,14 @@ From its first change until it is healthy or rolled back, an update keeps a mark
 
 A run that was killed or lost its connection leaves the marker behind, and the next run does not take the half-done update for a finished one:
 
-- **The step is `backup`.** Nothing but the backup was touched. The next run removes the partial backup and the marker and updates again.
+- **The step is `backup`.** Nothing but the backup was touched. The next run removes the partial backup and the marker, then goes on as any run does: it updates only while `paperless_version` is still newer than the installed version.
 - **The step is `update`.** Every later run refuses and changes nothing. Its message names both versions and the backup. Paperless may be stopped, running the new version or half migrated, so look at it first, then choose:
   - Restore: set `paperless_restore_interrupted: true` for one run. The role restores the backup and puts back the files from before the update: the compose file, `smb.conf` and the Samba password file, then the database, `data/` and `media/` from the backup. The run ends there and does not try the update again; the next run, without the variable, does.
   - Or keep Paperless as it is: check that it works, remove the marker (`rm <paperless_dir>/update-in-progress`) and run the role again.
 
 If the restored stack is not healthy, the role writes `update-failed` as a failed rollback does and fails, see [The marker of a failed update](#the-marker-of-a-failed-update). A restore that finds a `<backup>-failed` directory of an earlier rollback of the same backup keeps it and moves what it finds now to `<backup>-failed-<UTC time>`. What the failed attempt left in `data/` and `media/` is in `<backup>-failed`.
 
-`paperless_restore_interrupted` is for one run: remove it after the run. It is refused when there is no interrupted update, and so is a marker that is not YAML or lacks its keys, and a restore whose copies or dump are missing; the message names the file. A marker beside the `install-incomplete` marker of an import is refused too, naming both files. If `update-failed` stands beside `update-in-progress` (a rollback that stopped after it wrote the first), the role removes `update-in-progress` and `update-failed` decides.
+`paperless_restore_interrupted` is for one run: remove it after the run. It is refused when there is no interrupted update, and so is a marker that is not YAML or lacks its keys, and a restore whose copies or dump are missing; the message names the file. A marker beside the `install-incomplete` marker of an import is refused too, naming both files. If `update-failed` stands beside `update-in-progress` and both name the same backup (a rollback that stopped after it wrote the first), the role removes `update-in-progress` and its copies, and `update-failed` decides. An `update-failed` of another backup is left from an earlier update that was rolled back; the role then handles `update-in-progress` as described above, so a marker with step `update` is still refused, or restored with `paperless_restore_interrupted`.
 
 ## Proxy and TLS
 
