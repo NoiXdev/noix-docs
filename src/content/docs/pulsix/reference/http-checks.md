@@ -12,6 +12,9 @@ secret](/pulsix/user/organization-secrets/). The basic parameters (**url**, **me
 **follow_redirects**, **verify_tls**, **body_contains**, **timeout_s**) are described in
 [Checks from the Pulsix server](/pulsix/reference/check-plugins/#checks-from-the-pulsix-server).
 
+For statements about the whole response (status, timing, headers, body, selectors), see
+[Assertions](/pulsix/reference/check-plugins/#assertions).
+
 ## JSON values
 
 **json_values** lists up to 32 entries, one per line, each `name=path`:

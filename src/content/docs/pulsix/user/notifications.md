@@ -122,6 +122,16 @@ The body template is not secret: do not put credentials in it — use a header (
 Pulsix checks a template when you save the channel. A misspelled field is refused
 right away, not with the first real message.
 
+### The reason of an alert
+
+An alert message names the reason after the check, when the alert has one: the failure
+reason of a down check or the failed assertion with the value seen (see [The reason on an
+alert](/pulsix/user/alerting/#the-reason-on-an-alert)). It appears in the text of e-mail
+and chat messages. In a webhook body each entry of `alerts.items` carries it as the field
+`detail`, left out when there is none; `alerts.items | json` includes it and the
+readable line of `alerts.items` shows it after the check. An escalation message carries
+the alert's latest reason.
+
 ### Headers and signature
 
 Every request carries:

@@ -44,6 +44,18 @@ last non-*ok* value rather than chasing the check down to *ok* on every dip. Tha
 also why an alert can show **Open** with a severity next to it even though the check
 happens to read *ok* at the exact moment you look.
 
+## The reason on an alert
+
+An alert on a check from the Pulsix server can say why. For a down check (`….up`) it is
+the check's [failure reason](/pulsix/reference/check-plugins/#failure-reasons) at the time,
+such as `timeout` or `refused`. For a failed [web assertion](/pulsix/reference/check-plugins/#assertions)
+it is the statement and what was seen, for example `status == 200 — saw 503`. Other
+alerts have no reason.
+
+The reason is taken when the alert opens or changes severity and kept as of that moment.
+It shows under the alert in the alert list, on the host's Alerts card and per event in the
+timeline, and it is part of notifications. An escalation carries the latest reason.
+
 ## Where to find alerts
 
 **Alerts** in the sidebar lists every alert in the organization, newest first, with
@@ -162,7 +174,7 @@ off](/pulsix/user/monitoring/#when-a-client-is-off).
 ## The timeline
 
 Opening an alert shows its timeline: every severity change the check went through,
-interleaved with everything a person did to the alert — acknowledged, overtaken by a
+each with the reason it had at that moment, interleaved with everything a person did to the alert — acknowledged, overtaken by a
 worse severity, snoozed, unsnoozed, closed — in the order it actually happened. It is
 the answer to "what happened, and when did someone notice", for one episode start to
 finish.

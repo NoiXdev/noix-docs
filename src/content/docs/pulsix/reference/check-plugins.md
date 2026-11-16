@@ -756,18 +756,18 @@ host in it — `https://{address}/health`, say. A host without an address shows
 
 | Plugin | Readings | Parameters |
 |---|---|---|
-| `icmp` | `icmp.up` (1 when at least one reply came back, else 0), `icmp.loss_pct` (0–100), `icmp.rtt_ms` (average round trip, only when up) | **count** — pings per check, 1–10, default 3. **timeout_s** — 1–30, default 5 |
-| `tcp` | `tcp.up`, `tcp.connect_ms` (only when up), `tcp.banner_match` (1 or 0, only with **expect** and when up) | **port** — required. **send** — text written after connecting; in the form, write `\r\n` for a line break, `\t` for a tab and `\\` for a backslash. **expect** — text looked for in what the service sends first (its first 4 KiB). **timeout_s** — 1–30, default 5 |
-| `http` | `http.up` (1 when a response came back), `http.status_code`, `http.response_ms` (until the end of the body), `http.body_match` (1 or 0, only with **body_contains** and when up), `http.json.value` and `http.json.text` (per **json_values** entry) | **url** — required, `http://` or `https://`, may contain `{address}`, no user name or password in it. **method** — `GET` (default) or `HEAD`. **follow_redirects** — on by default, at most 10. **verify_tls** — on by default. **body_contains** — text looked for in the first 1 MiB of the body. **json_values** — up to 32 entries `name=JSONPath`, only with `GET`. **secret** — credentials from *Settings → Organization → Secrets*. **timeout_s** — 1–60, default 10. See [HTTP checks](/pulsix/reference/http-checks/) |
-| `tls` | `tls.up` (1 when the TLS handshake completed), `tls.handshake_ms` (the handshake alone, without connecting), `tls.cert_valid` (1 when the certificate chain is trusted and matches the name, else 0), `tls.cert_expiry_days` (days until the certificate expires, negative once it has) | **port** — default 443. **server_name** — the name the certificate must match, default the address. **timeout_s** — 1–30, default 10 |
-| `dns` | `dns.up` (1 when the name resolved to at least one record), `dns.resolve_ms`, `dns.answer_match` (1 or 0, only with **expect** and when up) | **name** — default `{address}`. **type** — `A` (default), `AAAA`, `CNAME`, `MX`, `TXT` or `NS`. **server** — the DNS server to ask, as an address with an optional port; default the Pulsix server's own resolver. **expect** — an answer that must be among the records, compared without regard to case or a trailing dot. **timeout_s** — 1–30, default 5 |
-| `snmp` | `snmp.up`, `snmp.response_ms`, `snmp.uptime_seconds`, `snmp.value` and `snmp.text` (per named OID), and per interface `snmp.if.status` (`up`, `down` or `admin_down`), `snmp.if.in_bps`, `snmp.if.out_bps`, `snmp.if.errors` | **secret** — required, a name from *Settings → Organization → Secrets*. **version** — `v2c` (default) or `v3`. **port** — default 161. **timeout_seconds** — 1–30, default 5. **oids** — up to 32 entries `name=OID`. **interfaces** — report every interface. At least one of **oids** and **interfaces**. See [SNMP checks](/pulsix/reference/snmp-checks/) |
+| `icmp` | `icmp.up` (1 when at least one reply came back, else 0), `icmp.failure` (why not, see [Failure reasons](#failure-reasons)), `icmp.loss_pct` (0–100), `icmp.rtt_ms` (average round trip, only when up) | **count** — pings per check, 1–10, default 3. **timeout_s** — 1–30, default 5 |
+| `tcp` | `tcp.up`, `tcp.failure`, `tcp.connect_ms` (only when up), `tcp.banner_match` (1 or 0, only with **expect** and when up) | **port** — required. **send** — text written after connecting; in the form, write `\r\n` for a line break, `\t` for a tab and `\\` for a backslash. **expect** — text looked for in what the service sends first (its first 4 KiB). **timeout_s** — 1–30, default 5 |
+| `http` | `http.up` (1 when a response came back), `http.status_code`, `http.failure`, `http.response_ms` (until the end of the body), `http.dns_ms`, `http.connect_ms`, `http.tls_ms`, `http.ttfb_ms`, `http.transfer_ms`, `http.redirects`, `http.content_bytes`, `http.cert_expiry_days`, `http.cert_issuer` (see [Timing and certificate](#timing-and-certificate)), `http.assertion` and `http.assertion_actual` (per **assertions** entry), `http.body_match` (1 or 0, only with **body_contains** and when up), `http.json.value` and `http.json.text` (per **json_values** entry) | **url** — required, `http://` or `https://`, may contain `{address}`, no user name or password in it. **method** — `GET` (default) or `HEAD`. **follow_redirects** — on by default, at most 10. **verify_tls** — on by default. **body_contains** — text looked for in the first 1 MiB of the body. **json_values** — up to 32 entries `name=JSONPath`, only with `GET`. **assertions** — up to 32 statements about the response, see [Assertions](#assertions). **secret** — credentials from *Settings → Organization → Secrets*. **timeout_s** — 1–60, default 10. See [HTTP checks](/pulsix/reference/http-checks/) |
+| `tls` | `tls.up` (1 when the TLS handshake completed), `tls.failure`, `tls.cert_issuer` (who issued the certificate), `tls.handshake_ms` (the handshake alone, without connecting), `tls.cert_valid` (1 when the certificate chain is trusted and matches the name, else 0), `tls.cert_expiry_days` (days until the certificate expires, negative once it has) | **port** — default 443. **server_name** — the name the certificate must match, default the address. **timeout_s** — 1–30, default 10 |
+| `dns` | `dns.up` (1 when the name resolved to at least one record), `dns.failure`, `dns.resolve_ms`, `dns.answer_match` (1 or 0, only with **expect** and when up) | **name** — default `{address}`. **type** — `A` (default), `AAAA`, `CNAME`, `MX`, `TXT` or `NS`. **server** — the DNS server to ask, as an address with an optional port; default the Pulsix server's own resolver. **expect** — an answer that must be among the records, compared without regard to case or a trailing dot. **timeout_s** — 1–30, default 5 |
+| `snmp` | `snmp.up`, `snmp.failure`, `snmp.response_ms`, `snmp.uptime_seconds`, `snmp.value` and `snmp.text` (per named OID), and per interface `snmp.if.status` (`up`, `down` or `admin_down`), `snmp.if.in_bps`, `snmp.if.out_bps`, `snmp.if.errors` | **secret** — required, a name from *Settings → Organization → Secrets*. **version** — `v2c` (default) or `v3`. **port** — default 161. **timeout_seconds** — 1–30, default 5. **oids** — up to 32 entries `name=OID`. **interfaces** — report every interface. At least one of **oids** and **interfaces**. See [SNMP checks](/pulsix/reference/snmp-checks/) |
 
 Things to know about them:
 
 - **Down is a reading, not a gap.** A refused connection, a timeout or no reply reports
-  `….up = 0`, so a rule on it raises an alert. The reason is not stored; the readings
-  that only exist when up are simply absent.
+  `….up = 0`, so a rule on it raises an alert, and `….failure` says why (see [Failure
+  reasons](#failure-reasons)). The readings that only exist when up are simply absent.
 - **`tls` and `http` judge a certificate differently.** `tls` reports a certificate it
   does not trust as up, with `tls.cert_valid` 0 — it is there to watch the certificate.
   `http` with **verify_tls** on refuses such a certificate, which reads `http.up = 0`;
@@ -788,9 +788,14 @@ Things to know about them:
 - **Several places are possible.** By default a check runs from the Pulsix server
   alone. See [Vantage points](#vantage-points) to probe from agents in other networks too.
 - **`snmp` has failures that are not "down".** A device that does not answer reports
-  `snmp.up = 0`, but a missing secret, wrong v3 credentials or an OID the device does not
-  have are errors on the readings; see [Errors and
+  `snmp.up = 0`, but a missing secret or an OID the device does not
+  have are errors on the readings (v3 credentials the device refuses read `snmp.up = 0`
+  with the failure `auth`); see [Errors and
   "down"](/pulsix/reference/snmp-checks/#errors-and-down).
+- **A down check alerts at once.** Every organization has a rule `<plugin>.up < 1` for
+  `icmp`, `tcp`, `http`, `tls` and `dns`, critical, so a failing check raises an alert that
+  names the reason. Upgrading adds them to existing organizations too, and a check that is
+  failing then alerts on the next evaluation. Delete or disable a rule you do not want.
 - **Nothing is set up for you.** New organizations get no checks of this kind; add the
   ones you want. Existing hosts get no SNMP check by themselves.
 
@@ -873,6 +878,153 @@ Things to know about vantage points:
 - **ICMP from an agent** needs the same permission to ping as on the server, on the
   agent's machine.
 
+### Failure reasons
+
+Every one of these checks reports a text reading `<plugin>.failure` next to `<plugin>.up`:
+`none` while the check is up, otherwise one of these words. It is a fixed list; no error
+text from the target is kept.
+
+| Reason | Meaning | Checks |
+|---|---|---|
+| `dns` | the target's name did not resolve | all |
+| `refused` | the connection was refused | `tcp`, `http`, `tls`, `dns`, `snmp` |
+| `timeout` | no answer within the timeout | all |
+| `unreachable` | no route to the network or host | all |
+| `reset` | the connection was reset or closed early | `tcp`, `http`, `tls` |
+| `tls` | the TLS handshake failed | `http`, `tls` |
+| `certificate` | the certificate did not verify (only with **verify_tls**) | `http` |
+| `protocol` | the answer was not valid HTTP | `http` |
+| `redirects` | more redirects than the check follows | `http` |
+| `nxdomain` | the name does not exist, or has no record of the type asked | `dns` |
+| `servfail` | the DNS server answered with an error | `dns` |
+| `auth` | the device refused the SNMP v3 credentials | `snmp` |
+| `error` | any other failure | all |
+
+Notes:
+
+- `unreachable` is reported for `icmp` only when the sending host itself has no route.
+  An "unreachable" reply sent by a router on the way reads `timeout`.
+- Where the Pulsix server or an agent runs on Windows, a closed UDP port is not reported
+  as such, so `dns` and `snmp` read `timeout` instead of `refused`.
+- A check that could not be made at all (a missing secret, an address that is not
+  allowed) is still *collection failed*, not a failure reason.
+- The reason shows next to the check on the host page and on the alert that
+  `<plugin>.up` raises, see [Alerting](/pulsix/user/alerting/#the-reason-on-an-alert).
+
+### Timing and certificate
+
+Besides `http.response_ms`, an `http` check splits the time up:
+
+| Reading | Meaning |
+|---|---|
+| `http.dns_ms` | looking up names, summed over every hop; absent when the URL is an IP address |
+| `http.connect_ms` | opening the connection, summed over hops |
+| `http.tls_ms` | the TLS handshake, summed over hops; absent without https |
+| `http.ttfb_ms` | from sending the last request to the first byte of the answer |
+| `http.transfer_ms` | from the first byte to the end of the body |
+| `http.redirects` | redirects followed (0 when **follow_redirects** is off) |
+| `http.content_bytes` | body size, counted after decompression, up to 16 MiB; a larger body makes this reading an error "larger than 16 MiB" |
+| `http.cert_expiry_days` | days until the final https hop's certificate expires (negative once it has); only for https |
+| `http.cert_issuer` | who issued that certificate (its common name, else its organization); only for https |
+
+`tls` reports `tls.cert_issuer` the same way. The host page draws the latest split as a bar.
+A failed attempt reports `http.failure` and none of these; they go stale until the check
+is up again. The body is now always read to its end, up to 16 MiB, to count its size;
+only the first 1 MiB is kept for **body_contains**, **json_values** and assertions.
+
+### Assertions
+
+**assertions** states what a good response looks like, one statement per line, with a
+severity each:
+
+```
+name=expression
+name=expression @warn
+```
+
+The name follows the rule for **json_values** names and must be unique across both
+lists. The default severity is `crit`; `@warn` makes it a warning. At most 32 entries of
+512 bytes. Examples:
+
+```
+ok=status == 200
+fast=response_ms < 800 @warn
+cert=cert_days > 14 @warn
+no_error=body !contains "Internal Server Error"
+version=json("$.version") matches "^2\\."
+title=html("h1") == "Welcome"
+cards=html("ul.products > li") count in 3..50
+cache=header("Cache-Control") exists
+redirect_free=redirects == 0
+```
+
+An expression is a **subject**, an **operator** and, except for `exists`, an operand: a
+number, a range `a..b` or a JSON-style quoted string.
+
+| Subject | What it is | Operators |
+|---|---|---|
+| `status`, `response_ms`, `ttfb_ms`, `size`, `redirects`, `cert_days` | the number of the reading of the same name (`size` is `http.content_bytes`) | `<` `<=` `>` `>=` `==` `!=` `in a..b` (inclusive) |
+| `html("selector") count` | how many elements match | the same |
+| `cert_issuer`, `body` | the certificate issuer; the first 1 MiB of the body as text | `==` `!=` `contains` `!contains` `matches` `!matches` |
+| `header("Name")` | the final response's header, name without regard to case, several values joined with ", " | text operators, and `exists` `!exists` |
+| `json("$.path")` | the value at a JSONPath, as in **json_values** | text operators, and `exists` `!exists` |
+| `html("selector")` | the text of the first matching element, whitespace collapsed | text operators, and `exists` `!exists` |
+
+Details:
+
+- `matches` uses regular expressions without backtracking constructs such as lookahead or
+  backreferences. A pattern is at most 256 bytes and must not be too large once compiled
+  (otherwise it is refused with "the pattern is too complex").
+- A JSON string compares by its value, a number by its text, `true`, `false` and `null`
+  as such. A JSON object or array is never equal to or containing anything; `exists`
+  still passes. Several matches of a path are an error for the comparisons.
+- When nothing is found, `exists` fails, `!exists` and `!=` pass, every other operator fails.
+- `body`, `json`, `html` and `size` need `GET`; a check with `HEAD` is refused.
+
+#### Selectors
+
+`html(...)` takes a supported subset of CSS selectors: type names and `*`, `#id`, `.class`,
+`[attr]`, `[attr="v"]` and the forms `~=` `^=` `$=` `*=`, combinations of these, descendant
+(space) and child (`>`) combinators, groups separated by commas, `:first-child`,
+`:last-child` and `:nth-child(N)`, `nth-child(odd)` and `nth-child(even)`. Anything else
+is refused when the check is saved and the message names it. At most 256 bytes, 8
+compound selectors per group and 16 simple selectors per compound.
+
+Tag and attribute names are compared without regard to case; attribute values with it.
+Pulsix reads the page with a simple parser: it does not add `html`, `head` or `body`
+that the page leaves out, and broken markup can group differently than in a browser.
+
+#### Results
+
+Each assertion gives two readings with its name as the item:
+
+| Reading | Value |
+|---|---|
+| `http.assertion` | `pass`, or the entry's severity (`warn` or `crit`) when it failed |
+| `http.assertion_actual` | what was seen: a number as is, a text in quotes (at most 128 bytes), `absent` when the header, path or selector matched nothing, `(hidden)` for `Set-Cookie` |
+
+Assertions are judged only when the check is up. A down check reports its failure reason
+instead, and the assertion rows go stale until it is up again. An assertion that cannot be
+judged is an error on its readings, not a failure. This happens when:
+
+- the body is longer than 1 MiB and the statement needs the whole body (`!contains`,
+  `!matches`, `!exists`, `==`, `!=`, anything on `json` or `html`); `contains`, `matches`
+  and `exists` still pass when they find what they look for in the first 1 MiB;
+- the JSON or HTML cannot be read;
+- `cert_days` or `cert_issuer` is asked of an `http://` URL;
+- a limit is hit: "the selector took too much work", "the page is too complex to
+  parse", "the pattern is too complex" or "the pattern takes too much work for this
+  response".
+
+#### Rules for assertions
+
+Every organization has two rules on `http.assertion`: **Web assertion failed** (warn) and
+**Web assertion failed (critical)**. They judge the `warn` and `crit` results, so a
+failed assertion alerts with the severity you gave it, and the alert says which
+statement failed and what was seen. Upgrading adds them to existing organizations.
+Together with the five `<plugin>.up < 1` rules (one for each of `icmp`, `tcp`, `http`,
+`tls`, `dns`) these are the seven rules that arrive with this feature.
+
 ## Planned
 
 None of the following exists yet. It is listed so you can see where checks are going,
@@ -883,7 +1035,7 @@ and so a plugin you are waiting for is not a surprise.
 (processor, memory, network and disk I/O) for `docker`, `nginx`, `apache` and `phpfpm`.
 
 **From outside the host:** `http` with other request headers, `POST` and request
-bodies; and running these checks from workers in other networks, confirming a failure
+bodies, multi-step flows, page rendering and assertions on the other checks; and running these checks from workers in other networks, confirming a failure
 by an immediate second look from another place, and rules on a single location (agents
 and the fail policy exist, see [Vantage points](#vantage-points)).
 
