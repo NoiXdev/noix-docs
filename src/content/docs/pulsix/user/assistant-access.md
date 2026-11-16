@@ -17,7 +17,8 @@ the same limits:
 - It reaches only the **areas** you chose when you created it, and never more than its
   role allows.
 - It never sees or sets a secret: credentials appear by name only, and secret variables
-  read as *set*. A person sets secrets in Pulsix.
+  read as *set*. It may mark a new variable secret only while that variable holds no
+  value. A person sets secrets in Pulsix.
 - It cannot delete anything except a host's membership in a group, and it cannot touch
   hosts directly (no ad hoc commands, no bootstrap, no connection test).
 - Every change it makes appears in the activity feed with the token's name.
@@ -72,7 +73,10 @@ and the extra variables with secrets masked.
 Approving needs the operator role or higher and a signed-in browser session; no token
 can approve. If anything the run would use changed after you opened the page, the
 approval is refused and the page reloads, so you never approve something you did not
-see. A request that nobody approves expires after one hour.
+see. The run stays bound to what you approved until a worker starts it: if anything it
+would use changes in between, the run fails with a note saying so instead of running
+something you did not see, and the assistant has to ask again. A request that nobody
+approves expires after one hour.
 
 ## Connect Claude Code
 
