@@ -67,6 +67,15 @@ A schedule decides what happens when a host it would run on is in a
 If Pulsix cannot check the windows at that moment, the run does not start and is
 recorded as failed — a guard that cannot be evaluated never lets a run through.
 
+## Follow-ups
+
+When a scheduled run has [follow-up runs](/pulsix/user/playbooks-and-jobs/#follow-up-runs),
+they follow the schedule: its maintenance guard applies to the hosts of each follow-up
+(*skip* skips the follow-up if any of them is in a window, *leave those hosts out*
+drops them, *run anyway* changes nothing), and its notifications cover them, with a
+line naming the run they followed. A run started by hand from a template ignores windows. The overlap guard applies to
+the scheduled run only: a follow-up whose template is still running waits instead.
+
 ## Overrides
 
 A schedule can override the template's `limit` pattern and extra variables for its
