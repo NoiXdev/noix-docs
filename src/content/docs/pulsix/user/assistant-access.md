@@ -163,6 +163,40 @@ did not get a token it accepts. Check that the helper prints the token when you 
 yourself, that the folder is trusted, that the token is neither revoked nor expired,
 and that assistant access is turned on for the organization.
 
+### Several Pulsix instances
+
+To connect one Claude Code to more than one Pulsix (for example your own and a
+customer's), give each instance its own name and keep everything per instance: one
+token, one keychain item, one helper and one server entry. For an instance called
+`customer-a`:
+
+1. Store its token under its own name:
+
+   ```sh
+   security add-generic-password -a "$USER" -s pulsix-assistant-customer-a -w
+   ```
+
+2. Give it its own helper, `~/.config/pulsix/customer-a-headers.sh` (`chmod 700`),
+   that reads that item:
+
+   ```sh
+   #!/bin/sh
+   token=$(security find-generic-password -a "$USER" -s pulsix-assistant-customer-a -w)
+   printf '{"Authorization": "Bearer %s"}' "$token"
+   ```
+
+3. Register it under its own server name:
+
+   ```sh
+   claude mcp add-json --scope user pulsix-customer-a '{"type": "http", "url": "https://pulsix.customer-a.example/api/mcp", "headersHelper": "/Users/you/.config/pulsix/customer-a-headers.sh"}'
+   ```
+
+`/mcp` then lists `pulsix-customer-a` beside your other instances, each with the tools
+its own token allows. A helper never reads another instance's token, so each
+instance sees only its own. To retire one, run `claude mcp remove pulsix-customer-a`,
+delete its keychain item (`security delete-generic-password -a "$USER" -s
+pulsix-assistant-customer-a`) and its helper, and revoke the token in that Pulsix.
+
 ## Good to know
 
 - Turning assistant access off does not withdraw open run requests: they still need a
