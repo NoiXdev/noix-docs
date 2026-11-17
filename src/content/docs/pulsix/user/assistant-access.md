@@ -123,6 +123,27 @@ any other change.
 Keep the token out of every configuration file and out of the conversation: Claude
 Code fetches it with a small command each time it connects (`headersHelper`).
 
+### With the setup script
+
+The Pulsix repository ships `scripts/assistant-mcp.sh` (from the release after
+0.1.0-rc.3), which does the steps below for you, for one instance or several. Download
+it from the release you run, read it, and make it executable:
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/NoiXdev/pulsix/<release-tag>/scripts/assistant-mcp.sh
+chmod 700 assistant-mcp.sh
+./assistant-mcp.sh add main https://pulsix.example.org   # asks for the token
+./assistant-mcp.sh check main                            # does Pulsix accept it?
+```
+
+Each instance gets a name (lowercase letters, digits and `-`) and its own server
+`pulsix-<name>`, token and helper. The token goes into the macOS keychain, or elsewhere
+into `~/.config/pulsix/<name>.token` (mode `600`). `list` shows the instances set up,
+`token <name>` replaces a rotated token, and `remove <name>` takes one out again (revoke
+its token in Pulsix as well). Then start Claude Code and run `/mcp`.
+
+### By hand
+
 1. Store the token. On macOS, in the keychain:
 
    ```sh
@@ -167,8 +188,9 @@ and that assistant access is turned on for the organization.
 
 To connect one Claude Code to more than one Pulsix (for example your own and a
 customer's), give each instance its own name and keep everything per instance: one
-token, one keychain item, one helper and one server entry. For an instance called
-`customer-a`:
+token, one keychain item, one helper and one server entry. The setup script does this
+with `./assistant-mcp.sh add customer-a https://pulsix.customer-a.example`. By hand, for
+an instance called `customer-a`:
 
 1. Store its token under its own name:
 
