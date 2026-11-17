@@ -214,6 +214,8 @@ The age is measured at check time, so a release check can fail days after a good
 
 To release, attest the last commit before the version bump (after a real amd64 mysql test by hand when the run would use the `systemctl` shim), then bump `version` in `galaxy.yml` and the changelog in a commit that changes nothing else. Do not attest the bump commit itself: it changes `galaxy.yml`, a shared file, so every entry would run again (hours).
 
+Maintainers cut releases with the `release` workflow, started by hand from the Actions tab. It runs this same check on the commit and on the bump commit before it creates the tag, so the tag it creates does not need `release-gate.yml` to run. The steps by hand are in `CONTRIBUTING.md` of the collection repository.
+
 Run the same check yourself before you tag:
 
 ```bash
