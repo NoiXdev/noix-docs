@@ -13,7 +13,7 @@ of their own.
   choice as the instance default; see [First setup](/pulsix/admin/installation/first-setup/).
 - **Later.** Instance administrators change it under *Settings → Instance → Language*. The
   change applies to everyone who uses the instance default.
-- **Per user.** Each person can override the default on their *Account → Security*
+- **Per user.** Each person can override the default on their *Settings → Appearance*
   page; see [Account and security](/pulsix/user/account-and-security/#language).
   Their own choice always wins over the instance default.
 

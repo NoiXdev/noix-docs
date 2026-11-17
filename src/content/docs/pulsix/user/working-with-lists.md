@@ -1,0 +1,74 @@
+---
+title: Working with lists
+description: Sort, page and filter every list, choose its columns, use the row menu and right-click, and set the density.
+sidebar:
+  order: 1.5
+---
+
+Every table in Pulsix (hosts, runs, alerts, members, tokens and the rest) works the
+same way. This page describes what all lists share.
+
+## Sorting
+
+Click a column name to sort by it. The first click sorts ascending, the second
+descending, and the third goes back to the list's default order. The arrow next to the
+name shows the current direction. Columns without an arrow cannot be sorted.
+
+The sort is part of the address (`?sort=name&order=desc`), so you can bookmark or share
+it, and the Back button returns to it. Changing a filter keeps the sort.
+
+## Pages and page size
+
+A list shows one page at a time. The footer reads, for example, *1–25 of 137 hosts*,
+and has the page buttons and a *Rows per page* choice of 10, 25, 50 or 100. The page
+size is one setting for all lists; changing it in any footer changes it everywhere, and
+it is saved with your account (see [Appearance](/pulsix/user/account-and-security/#appearance)).
+Changing a filter or the search goes back to page 1.
+
+The big lists (hosts, runs, alerts, users, activity) are paged by the server, so the
+total in the footer is always the number of rows that match your filter, not only the
+rows loaded so far. Smaller lists are sorted and paged in the browser.
+
+## Columns
+
+*Columns* above a list opens a menu with one checkbox per column. Untick a column to hide
+it, tick it to show it, and use the arrows (or drag a row) to change the order. The
+first column, the one that names the row, is always shown. *Restore defaults* brings back
+the columns a list starts with.
+
+Your choice is saved with your account, so it applies in every browser. The
+*Appearance* settings page lists every list with its saved columns and a *Reset*.
+
+## The row menu
+
+The **…** button at the end of a row opens the actions for that row. Actions that used
+to be buttons inside a row are here now:
+
+- **Alerts:** *Acknowledge* and *Unacknowledge*, *Snooze* and *Unsnooze*, and *Show
+  timeline*, which opens the alert's history in a dialog.
+- **Jump hosts:** *Pin host key* and *Unpin host key*.
+- **Repositories, job templates and schedules:** their run, sync, edit and delete
+  actions.
+- **Alert routes:** *Enable* and *Disable*.
+- **Hosts:** the capability switches, *Run template*, *View active runs* (when the
+  host has any) and *Delete*.
+
+You only see the actions your role may use; a viewer's menu is shorter. Actions that
+destroy something still ask for confirmation.
+
+**Right-click** a row for the same menu at the pointer. When the row opens a page, it
+also offers *Open in new tab* and *Copy link*.
+
+## Density
+
+Density sets how much space a row takes: *Comfortable* (the address of a host under its
+name, more air), *Standard* and *Compact* (tight rows, smaller type). Choose it under
+*Settings → Appearance*; it applies to every list.
+
+## Active runs on the hosts list
+
+The *Active runs* column shows how many runs on a host have not finished yet (queued,
+claimed, running or being cancelled), for example **2 running**. The number is a link
+to the runs list, filtered to that host's live runs. A **With active runs** chip above
+the list shows only the hosts that have some, and the runs list has *Active* in its
+status filter.

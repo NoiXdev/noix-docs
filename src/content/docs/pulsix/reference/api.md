@@ -25,6 +25,14 @@ factor.
 - Tokens are created under *Settings → Organization → API tokens* and are bound to one
   organization and a maximum role. A token can never do more than the user who
   created it.
+- **Personal tokens** (`pxp_…`) belong to a person and are created under *Settings →
+  API tokens* in your personal settings. Each has a grant per organization with a role
+  cap; the token acts with the lower of the cap and the person's current role there, and
+  works only in granted organizations (`403`, *token is scoped to another organization*,
+  otherwise). An organization can turn personal tokens off (*personal tokens are turned
+  off for this organization*), and an administrator's revocation blocks the person there
+  until an administrator unblocks. Managing personal tokens needs a signed-in browser
+  session.
 - Creating API tokens, creating worker and agent enrollment tokens, inviting members,
   changing a member's role and removing a member need a signed-in browser session; a
   token gets `403` there, whatever its role. Listing and withdrawing enrollment tokens
@@ -37,13 +45,27 @@ factor.
 
 - Base path `/api/v1`, JSON bodies, UTC timestamps in RFC 3339.
 - Organization-scoped resources live under `/api/v1/orgs/{slug}/…`.
-- Lists use cursor pagination: `?limit=50&cursor=…`, responses carry `next_cursor`.
+- The big lists (hosts, runs, alerts, users, activity) use page numbers: `?page=1&per_page=25`
+  (`per_page` is 10, 25, 50 or 100), `?sort=<column>&order=asc|desc`, and the answer carries
+  `total`, the number of matching rows. The other lists use cursor pagination:
+  `?limit=50&cursor=…`, responses carry `next_cursor`.
 - Errors are `application/problem+json` with `status`, `title`, `detail` and, for
   validation errors, an `errors` array with field locations.
 - Config objects support `If-Match` with the `ETag` returned on read, so concurrent
   edits do not overwrite each other.
 - A running job's log is available as server-sent events at
   `/api/v1/orgs/{slug}/jobs/{id}/stream`.
+
+## Assistant endpoint
+
+The assistant endpoint is `https://<your pulsix>/api/mcp`. A personal assistant token
+connects per organization at `https://<your pulsix>/api/mcp/o/<organization>`; the bare
+address accepts a personal token only while it holds exactly one grant (grants in
+organizations that turned personal tokens off count), otherwise it answers `400`. An
+organization's own assistant token keeps `/api/mcp` and may also name its own
+organization in the second form. Every request is checked again, so a revoked or blocked
+token, a changed role or a switched-off organization takes effect on the next call. See
+[Account and security](/pulsix/user/account-and-security/#assistant-tokens).
 
 ## Members and invitations
 

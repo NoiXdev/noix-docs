@@ -9,6 +9,30 @@ sidebar:
 
 New and changed:
 
+- Every list works the same way: click a column name to sort (and bookmark the sort),
+  choose and reorder the columns with *Columns*, page with a page size of 10, 25, 50 or
+  100, and open the row menu with the **…** button or a right-click. Hosts, runs, alerts,
+  users and activity are paged by the server and show the real total; "Load more" is gone
+  from them. Actions that were buttons inside a row moved into the row menu: alert
+  *Acknowledge*, *Snooze* and *Show timeline* (a dialog), jump host *Pin host key* and
+  *Unpin host key*, and *Enable* and *Disable* on alert routes. See [Working with
+  lists](/pulsix/user/working-with-lists/).
+- The hosts list has an *Active runs* column that links to the host's live runs, a *With
+  active runs* chip and the row entry *View active runs*; the runs list can filter by
+  *Active*.
+- *Settings* in the account menu opens a personal settings area with *Security*,
+  *Appearance*, *Profile*, *API tokens* and *My activity*. *Appearance* sets the density
+  (comfortable, standard, compact), the page size and the language, and lists your saved
+  column choices. Instance administrators create organizations from the organization
+  switcher. See [Account and security](/pulsix/user/account-and-security/#your-settings).
+- Personal API and assistant tokens: create tokens of your own with a role cap per
+  organization, shown once. Organizations can turn them off (*Allow personal tokens*),
+  list them on the API tokens page and revoke them, which blocks the person there until
+  an administrator unblocks them. An assistant uses one address per organization
+  (`/api/mcp/o/<organization>`); the connect script takes `--org`. An organization's
+  assistant token now sees only the tools its owner's current role allows, and an owner
+  who left the organization is refused when connecting. See [Personal
+  tokens](/pulsix/user/account-and-security/#personal-tokens).
 - The event log of a live run follows the newest event, with a **Follow** switch to turn
   that off. See [Playbooks and jobs](/pulsix/user/playbooks-and-jobs/).
 - Lock your session with a PIN from the lock icon at the top of the page; the lock holds

@@ -158,7 +158,7 @@ host's own SSH access card and as the *Jump host* line in the host page's sideba
 A connection test that runs through a jump host reports what that jump host's SSH
 server presented: its fingerprint shows up in the test result and on the *Jump
 hosts* page. Like a host key, the jump host's key is trusted on first
-use until you pin it — **Pin** stores exactly the fingerprint a test observed.
+use until you pin it — **Pin host key** (in the jump host's row menu) stores exactly the fingerprint a test observed.
 
 A pinned jump host is verified on every connection through it:
 
@@ -174,6 +174,6 @@ A pinned jump host is verified on every connection through it:
   connection test completes it automatically, the same way the daily re-test completes
   host pins.
 
-**Unpin** removes the pin; the jump host's key goes back to trust on first use until
+**Unpin host key** removes the pin; the jump host's key goes back to trust on first use until
 the next connection test is pinned. The newest observation stays visible on the jump
 host's row even without a pin.

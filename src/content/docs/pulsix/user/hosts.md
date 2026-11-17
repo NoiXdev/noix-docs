@@ -19,18 +19,25 @@ lets you filter on them.
 
 ## The host list
 
-*Hosts* lists every host with its zone, tags, capabilities and when it was last seen.
-Filter the list by name, by zone, or with a tag selector such as `role = db`.
+*Hosts* lists every host with its zone, tags, capabilities, how many runs are active
+on it and when it was last seen. Filter the list by name, by zone, with the chips
+(*Managed*, *Monitored*, *With active runs*) or with a tag selector such as
+`role = db`. Click a column name to sort, choose the columns with *Columns* and the
+page size in the footer; see [Working with lists](/pulsix/user/working-with-lists/).
 
-- **The whole row is a link** to the host's page. It highlights when you hover it or
-  move to it with the keyboard, and Cmd-click or middle-click opens the host in a new
-  tab.
+- **The host's name is a link** to its page; the row highlights when you hover it or move
+  to it with the keyboard, and Cmd-click or middle-click on the name opens the host in a
+  new tab. Right-click anywhere on the row for the same menu as the ⋯ button, plus
+  *Open in new tab* and *Copy link*.
+- **Active runs** shows, for example, **2 running** for a host with unfinished runs (queued,
+  running or being cancelled). It is a link to the runs list filtered to that host's
+  live runs; the row menu has *View active runs (2)* for the same.
 - **Capabilities are shown as read-only labels** — "Managed" or "not managed",
   "Monitored" or "not monitored" — never as switches, so clicking a row can never
   change anything by accident.
 - **The ⋯ menu** at the end of a row offers *Open*, *Edit*, *Run command*, *Run
   template…*, *Switch monitoring on/off*, *Switch management on/off* and *Delete…*,
-  which asks for confirmation. Opening the menu does not open the host. *Run command*
+  which asks for confirmation (and *View active runs* when the host has some). Opening the menu does not open the host. *Run command*
   opens the *Run command* dialog, which runs one shell command, with this host
   already selected. *Run template…* starts a job template on this host only (see
   [Running a template on one host](#running-a-template-on-one-host)). Both are

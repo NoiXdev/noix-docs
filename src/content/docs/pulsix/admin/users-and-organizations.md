@@ -120,11 +120,16 @@ administrator does not give you access to an organization's data.
 
 Only instance administrators can create organizations. Use **New organization**
 on the *Organizations* page or at the end of the organization switcher at the
-top of the sidebar. Enter a name and a slug. The slug is part of every address
+top of the organization's sidebar (your personal settings have no switcher). Enter a name and a slug. The slug is part of every address
 (`/o/<slug>/…`) and API token scope of the organization and cannot be changed
 later; the name can, under *Settings → Organization → General*. You become the
 owner of the new organization, and the interface switches to it. Then invite its
 members; see [Team and roles](/pulsix/user/team-and-roles/#inviting-members).
+
+Every member can create personal API tokens for the organizations they belong to; turn
+that off for an organization with *Allow personal tokens* under *Settings →
+Organization → General*, and revoke or unblock a member's tokens on the organization's
+*API tokens* page. See [Personal tokens](/pulsix/user/account-and-security/#personal-tokens).
 
 Other accounts do not see the *New organization* entry, and creating an
 organization through the API is refused for them as well.

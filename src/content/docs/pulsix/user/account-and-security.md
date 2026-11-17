@@ -1,15 +1,52 @@
 ---
 title: Account and security
-description: Passwords, forgotten passwords, authenticator apps, passkeys, recovery codes, locking and renewing your session, and API tokens.
+description: Your settings area, appearance, passwords, authenticator apps, passkeys, recovery codes, locking and renewing your session, and personal and organization API tokens.
 sidebar:
   order: 9
 ---
+
+## Your settings
+
+*Settings* in the account menu (at the bottom of the sidebar) opens your personal settings.
+They have a sidebar of their own: *Back to <organization>* returns to the organization
+you came from, and below it are *Security*, *Appearance*, *Profile*, *API tokens* and
+*My activity*. They belong to you, not to an organization, and they look the same in
+every organization.
+
+- **Security:** password, second factor, passkeys, recovery codes and the lock PIN,
+  described below.
+- **Appearance:** see [Appearance](#appearance).
+- **Profile:** your name, e-mail address and organizations, read only; an administrator
+  changes your name and e-mail address.
+- **API tokens:** your personal tokens, see [Personal tokens](#personal-tokens).
+- **My activity:** everything you did, across every organization you belong to, with
+  the time, the organization, the action and the object. It is a list like any other;
+  see [Working with lists](/pulsix/user/working-with-lists/).
+
+Instance administrators create organizations from the organization switcher in the
+organization's sidebar; the settings area has no switcher.
+
+## Appearance
+
+*Settings → Appearance* sets how lists look. Everything on it is saved with your account,
+so it follows you to every browser and device.
+
+- **Density:** *Comfortable*, *Standard* or *Compact*; it changes the row height and the
+  type size of every list.
+- **Page size:** how many rows a list shows per page (10, 25, 50 or 100).
+- **Language:** see [Language](#language).
+- **Saved column choices:** every list with the columns you chose, for example *2 of 9
+  columns*, and a *Reset* that brings back its default columns. A list you never changed
+  reads *Standard*.
+
+A list uses the columns you saved as they are. If a later version adds a column to a
+list you already customized, you add it yourself through *Columns* or *Reset*.
 
 ## Password
 
 A password has at least 12 characters.
 
-To change yours, open *Account → Security* and use the *Password* card: enter your
+To change yours, open *Settings → Security* and use the *Password* card: enter your
 current password and the new one twice. If you have not confirmed your second factor
 in the last few minutes, Pulsix asks for a code first (*Confirm it is you*), so a
 screen left unattended is not enough to change the password. Changing the password
@@ -70,7 +107,7 @@ code or a passkey. If you lost your second factor as well, see below.
 
 ## Second factor
 
-Every account needs at least one second factor. Under *Account → Security*:
+Every account needs at least one second factor. Under *Settings → Security*:
 
 - **Authenticator app**: scan the QR code with any TOTP app, confirm with a code,
   and store the eight recovery codes shown once.
@@ -95,7 +132,7 @@ up the new second factor.
 
 ## Language
 
-The *Language* card on *Account → Security* sets the language of the interface for
+The *Language* card on *Settings → Appearance* sets the language of the interface for
 your account. The choices are *Instance default* (the language the administrators
 chose for the installation), *English* and *Deutsch*. The choice is stored with your
 account, so it follows you to every browser and device, and it applies as soon as
@@ -121,13 +158,13 @@ after you sign in for the first time, Pulsix offers to set one (*Set a lock PIN*
 your account existed before lock PINs were introduced, you see the offer once, the next
 time you open Pulsix. *Skip* leaves it for later; the offer only comes back after an
 administrator resets your second factor. You can set, change or remove the PIN at any
-time in the *Lock PIN* card under *Account → Security*.
+time in the *Lock PIN* card under *Settings → Security*.
 Changing or removing it asks for your second factor first, the same way changing the
 password does.
 
 If an administrator resets your second factor, your lock PIN is removed with it.
 Pulsix offers to set a new one after your next sign-in, or you set one under
-*Account → Security*.
+*Settings → Security*.
 
 ### Locking your session
 
@@ -175,10 +212,96 @@ page may no longer match the server.
 
 ## API tokens
 
-Tokens are created per organization under *Settings → Organization → API tokens* with a name, a
-maximum role and an optional expiry. The token value is shown once. Use it as
-`Authorization: Bearer <token>`. See the [API reference](/pulsix/reference/api/).
+There are two kinds, and both are used as `Authorization: Bearer <token>`. See the
+[API reference](/pulsix/reference/api/).
+
+- **Organization tokens** belong to one organization. An owner or admin creates them under
+  *Settings → Organization → API tokens* with a name, a maximum role and an optional
+  expiry. The token value is shown once.
+- **Personal tokens** belong to you and can work in several organizations; see below.
 
 A token cannot create credentials of its own: creating tokens, creating worker and
 agent enrollment tokens, inviting members, changing a member's role and removing a
 member all need you signed in, whatever the token's role. A token can still list members and pending invitations.
+
+## Personal tokens
+
+*Settings → API tokens* lists your own tokens. *Create token* asks for:
+
+- a **name** and the **kind**: an *API token* for scripts, which can do everything its
+  role allows, or an *Assistant token* for an AI assistant (see
+  [Assistant tokens](#assistant-tokens)). The kind cannot be changed later;
+- the **organizations** the token works in: tick each one and choose the highest role
+  the token may have there. You can offer a role up to your own, never more, and the
+  token always works with the lower of its cap and your current role. If you are later
+  demoted, the token follows; if you leave an organization, its grant disappears;
+- an optional **expiry date**; leave it empty for a token that never expires.
+
+The token value, which starts with `pxp_`, is shown once. Copy it before you press
+*Done*. A list shows each token with its organizations (for example `acme: Operator`),
+when it was last used, when it expires and when it was created.
+
+Use *…* → *Edit* to change the name, the organizations and their roles or the expiry,
+and *Revoke…* to end the token in every organization at once. You can have 50 tokens, and a
+token can hold grants in 50 organizations.
+
+A request outside the grants is refused. A personal token that has no grant in an
+organization gets `403` with *token is scoped to another organization*, the same answer
+for an organization it never had and one it lost.
+
+### What organizations can do about them
+
+- **The switch.** Owners and admins turn *Allow personal tokens* on or off under
+  *Settings → Organization → General*. It is on by default. While it is off, personal
+  tokens are refused in that organization with *personal tokens are turned off for this
+  organization*, and nobody can add the organization to a token or raise a role there.
+  Existing grants stay and show *Turned off*; they work again when the switch is turned
+  back on, and the owner can still lower or remove them.
+- **The list.** *Settings → Organization → API tokens* also lists the members' personal
+  tokens that hold a grant there, with the owner in an *Owner* column and a *Personal*
+  tag. An administrator cannot create or widen a personal token, only end it.
+- **Revoke for this organization.** The row menu's *Revoke for this organization…*
+  ends the token's grant there and **blocks the person** in this organization. The
+  entry reads *Blocked*, and every other personal token of the same person that has a
+  grant there reads *Blocked (person)* and is refused as well. The owner cannot add the
+  organization to a token again; the block holds even after the token is revoked.
+  Tokens in other organizations are not affected.
+- **Unblock.** *Unblock…* on any entry of the blocked person lifts the block for the
+  person, and the owner can add the organization again. Only owners and admins can
+  do this, and only from a signed-in browser session.
+
+### Assistant tokens
+
+An assistant token works only through the assistant access of an organization, for the
+areas ticked when it is created, and never above the role of its grant. Assistant access
+has to be on in the organization (*Settings → Organization → General*), and the
+assistant's tool list follows the effective role: tools the role cannot use are not
+offered. Runs an assistant requests still need a person's approval.
+
+A personal assistant token connects to **one address per organization**:
+`https://<your pulsix>/api/mcp/o/<organization>`, where `<organization>` is the slug. The
+same token can be registered once per organization. The plain `/api/mcp` address works
+for an organization's own tokens, and for a personal token only while it holds exactly
+one grant. Grants in organizations where personal tokens are switched off count for that,
+so such a token can answer `400` (*valid for several organizations*) at `/api/mcp`
+until you use the address with the organization. The other answers:
+
+| Answer | Meaning |
+|---|---|
+| `400` | the personal token has several grants; use `/api/mcp/o/<organization>` |
+| `403` *token is scoped to another organization* | no grant in that organization, or it is blocked |
+| `403` *personal tokens are turned off for this organization* | the organization's switch is off |
+| `403` *assistant access is turned off for this organization* | the organization's assistant access is off |
+| `404` | the organization does not exist |
+
+The connect script `assistant-mcp.sh` takes the organization with `--org`:
+
+```
+assistant-mcp.sh add prod-acme https://pulsix.example.com --org acme
+assistant-mcp.sh add prod-beta https://pulsix.example.com --org beta
+```
+
+Each command registers one server and asks for the token (it is never part of a
+command line). Without `--org` the script registers `<url>/api/mcp`, which is right for
+an organization's own token. `assistant-mcp.sh check <name>` asks the address whether
+it accepts the token and explains a refusal.

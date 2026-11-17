@@ -98,6 +98,10 @@ reading the old nod as still covering what came after it.
 
 **Unacknowledge** reverses it by hand, if it was given by mistake.
 
+On the Alerts page these actions are in the row's **…** menu (right-click the row opens
+the same menu): *Acknowledge* or *Unacknowledge*, *Snooze* or *Unsnooze* and *Show
+timeline*.
+
 ## Muting: snooze and silence
 
 Two different ways to stop an alert bothering you, shown the same way on the list —
@@ -177,7 +181,7 @@ off](/pulsix/user/monitoring/#when-a-client-is-off).
 
 ## The timeline
 
-Opening an alert shows its timeline: every severity change the check went through,
+*Show timeline* in an alert's row menu opens its timeline in a dialog: every severity change the check went through,
 each with the reason it had at that moment, interleaved with everything a person did to the alert — acknowledged, overtaken by a
 worse severity, snoozed, unsnoozed, closed — in the order it actually happened. It is
 the answer to "what happened, and when did someone notice", for one episode start to

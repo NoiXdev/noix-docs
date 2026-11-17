@@ -392,6 +392,8 @@ If Pulsix was down at the digest's time, it sends the digest when it is back, as
 long as that is within a day; a digest more than a day late is skipped, and the next
 one follows on schedule. Admins change the digest; operators see it.
 
+Each alert route's row menu has *Enable* or *Disable* next to *Edit* and *Delete*.
+
 ## Who may do what
 
 **Operators** see the channels and their delivery logs, pick channels for their

@@ -23,6 +23,10 @@ password?*; see [Account and security](/pulsix/user/account-and-security/#forgot
 - **Top bar**: a host search (`⌘K` / `Ctrl+K` jumps to it) that opens the host list
   filtered by what you typed.
 - An organization opens on its host list.
+- **Account menu**: at the bottom of the sidebar. *Settings* there opens your personal
+  settings (security, appearance, API tokens, activity), which are separate from the
+  organization's settings below; see [Account and security](/pulsix/user/account-and-security/#your-settings).
+  Every table works the same way, see [Working with lists](/pulsix/user/working-with-lists/).
 - **Settings**: a navigation on the left groups the pages into *Organization*
   (General, Members, Activity, API tokens), *Alerting* (Notifications, Alert routes,
   On-call rotations; operators and above) and *Instance* (instance administrators
