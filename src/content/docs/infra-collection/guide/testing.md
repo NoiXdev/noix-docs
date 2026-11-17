@@ -19,7 +19,7 @@ This page is for contributors. Every role is tested end to end on a real target,
 | `tests/paperless/run.sh` | `traefik`, `paperless` | A throwaway Docker-in-Docker host (`docker:29-dind`) per scenario, with Samba (about 4 GB of images, about 30 minutes) |
 | `tests/tandoor/run.sh` | `traefik`, `tandoor` | A throwaway Docker-in-Docker host (`docker:29-dind`) per scenario, with Mailpit as the SMTP catcher and RustFS as the S3 service (about 2 GB of images) |
 | `tests/n8n/run.sh` | `traefik`, `n8n` | A throwaway Docker-in-Docker host (`docker:29-dind`) per scenario (about 3 GB of images) |
-| `tests/services/run.sh` | `nodejs`, `redis`, `mariadb`, `mysql`, `php`, `composer`, `nginx` | One fresh systemd Ubuntu container per role (`NOIXDEV_INFRA_SERVICES` selects the roles, `UBUNTU` the release). The `nginx` container runs Docker inside for the error pages and Anubis and uses a Pebble ACME server for Let's Encrypt |
+| `tests/services/run.sh` | `nodejs`, `redis`, `mariadb`, `mysql`, `php`, `composer`, `nginx` | One fresh systemd Ubuntu container per role (`NOIXDEV_INFRA_SERVICES` selects the roles, `UBUNTU` the release; `tests/all.sh` runs it once per release in `SERVICES_UBUNTU`, default `24.04 26.04`). The `nginx` container runs Docker inside for the error pages and Anubis and uses a Pebble ACME server for Let's Encrypt |
 | `tests/mailcow/run.sh` | `docker`, `mailcow` | A systemd Ubuntu 24.04 container with Docker inside, running real mailcow and a stub mailcow (needs network access and about 5 GB of images) |
 | `tests/host/run.sh` | `base`, `docker`, `fail2ban`, `crowdsec`, `tailscale` | A systemd Ubuntu container, per release |
 
@@ -46,10 +46,11 @@ ansible-lint                     # lint, configured in .ansible-lint (production
 shellcheck tests/**/*.sh         # the test scripts (bash with globstar)
 tests/all.sh                     # every Docker suite, one after the other
 tests/all.sh mailcow listmonk    # only the named suites
+tests/all.sh host-24.04          # or entries by label (host-<release>, services-<release>)
 tests/all.sh --keep-going        # do not stop at the first failing suite
 ```
 
-`tests/all.sh` knows the suites `e2e` (`tests/run.sh`), `host` (`tests/host/run.sh` for each release in `HOST_UBUNTU`, by default `24.04 26.04`), `harbor`, `listmonk`, `paperless`, `tandoor`, `n8n`, `anubis`, `mailcow` and `cloudpanel`. It stops at the first suite that fails unless you pass `--keep-going`, and ends with a summary of each suite's result and runtime. Each suite's output is also written to `tests/output/all/<suite>.log`. With `--summary FILE` it also writes a machine-readable summary, one line per run (`<label> <pass|fail|skipped> <seconds>`, the host suite once per release); `tests/attest.sh` uses it.
+`tests/all.sh` knows the suites `e2e` (`tests/run.sh`), `host` (`tests/host/run.sh` for each release in `HOST_UBUNTU`, by default `24.04 26.04`), `services` (`tests/services/run.sh` for each release in `SERVICES_UBUNTU`, by default `24.04 26.04`), `harbor`, `listmonk`, `paperless`, `tandoor`, `n8n`, `anubis`, `mailcow` and `cloudpanel`. It accepts suite names and entry labels (`host-24.04`, `services-26.04`). It stops at the first suite that fails unless you pass `--keep-going`, and ends with a summary of each suite's result and runtime. Each suite's output is also written to `tests/output/all/<suite>.log`. With `--summary FILE` it also writes a machine-readable summary, one line per run (`<label> <pass|fail|skipped> <seconds>[ <note>...]`, the host and services suites once per release); `tests/attest.sh` uses it.
 
 Harbor before v2.16 publishes amd64 images only. The harbor suite's test host runs natively; on a machine that is not amd64, such as an arm64 Mac, the Harbor images inside it run as `linux/amd64` under emulation (the suite's inventory sets the platform), which is slow. The suite checks first that the test host can run `linux/amd64` images and stops with a hint if not; `tests/attest.sh` refuses to start in that case. With Docker Desktop on Apple silicon, install Rosetta 2 (`softwareupdate --install-rosetta`), keep its Rosetta emulation turned on and restart Docker Desktop; on Linux, register QEMU for amd64 (for example with `tonistiigi/binfmt`).
 
@@ -98,9 +99,15 @@ Without `UBUNTU`, the host test uses 26.04.
 | `NOIXDEV_INFRA_N8N_TEST_OUT` | Directory of the logs and image tarballs of `tests/n8n/run.sh` (default `tests/output/n8n`). |
 | `NOIXDEV_INFRA_N8N_TESTS` | Scenarios `tests/n8n/run.sh` runs (default all: `refusals install router queue update queue_update failed_update missing_data mountpoint`). |
 | `UBUNTU` | Ubuntu release of the host test (`24.04` or `26.04`). |
+| `SERVICES_UBUNTU` | Ubuntu releases `tests/all.sh` runs the services test on (default `24.04 26.04`). |
+| `NOIXDEV_INFRA_SERVICES` | Roles `tests/services/run.sh` tests (default all). |
 | `HOST_UBUNTU` | Ubuntu releases `tests/all.sh` runs the host test on (default `24.04 26.04`). |
 
 Logs of the idempotence run are written to `tests/output/`.
+
+## Writing a suite
+
+Every suite sources `tests/lib/suite.sh`, links the collection with `noix_link_collection`, calls `noix_exit_guard` near the top, and calls `noix_done` at its end and before any intended `exit 0`. The guard is needed because bash 3.2 on macOS exits 0 on a `set -u` error under an EXIT trap, which would make a broken run look green; without `noix_done` the guard turns such an exit into a failure.
 
 ## The host container
 
@@ -129,16 +136,48 @@ The mailcow suite has its own Anubis scenarios (the `anubis` role in nginx mode,
 
 ## CI
 
-The GitHub Actions workflow `ci.yml` runs only the cheap checks, on pushes to `main` and on pull requests: `ansible-lint`, `shellcheck` over the test scripts, the release check's scripts (`.github/scripts`) and the stubs' shell scripts, and the self-test of the signed test run (`tests/attest/selftest.sh`, no Docker). The Docker suites do not run in CI; run them locally with `tests/all.sh`. A release needs a signed test run, see below.
+The GitHub Actions workflow `ci.yml` runs only the cheap checks, on pushes to `main` and on pull requests: `ansible-lint`, `shellcheck` over the test scripts, the release check's scripts (`.github/scripts`) and the stubs' shell scripts, and the self-test of the signed test run (`tests/attest/selftest.sh`, no Docker). The Docker suites do not run in CI; run them locally with `tests/all.sh`. A release needs a signed test run, see below. The selftest also runs `check-map` on the attestation's map (see below).
 
 ## Signed test run
 
-Because the Docker suites run only on a maintainer's machine, a release has to prove that all of them passed on the released code. `tests/attest.sh` runs every suite (`tests/all.sh --keep-going`, the `harbor` and `anubis` suites included; it takes no suite arguments) and publishes a signed result for the commit it ran on.
+Because the Docker suites run only on a maintainer's machine, a release has to prove that all of them passed on the released code. `tests/attest.sh` runs the entries that need running (`tests/all.sh --keep-going`), carries the others from an earlier signed run, and publishes a signed result for the commit.
+
+### Run or carry
+
+The entries are those of `tests/all.sh`: each suite, with `host` and `services` once per Ubuntu release (`host-24.04`, `services-26.04`). For each entry, `tests/attest.sh` either runs it or carries it from the newest valid signed run of an ancestor commit that ran it. An entry runs when any of these holds:
+
+- a file of its suite changed since that run;
+- that run was red (HEAD's own red run counts too);
+- that run is older than 28 days;
+- a shared path changed;
+- a changed file is in no section of the map.
+
+```bash
+tests/attest.sh --plan           # one line per entry; runs and changes nothing
+tests/attest.sh                  # run what needs running, carry the rest, sign
+tests/attest.sh --all            # run every entry, carry nothing
+```
+
+`--plan` prints `run <reason>` or `carry from <sha7> (<N> days)` per entry. A commit that changes only ignored files, such as `CHANGELOG.md`, is attested without running anything and without Docker.
+
+### The map
+
+`tests/suites.conf` says which files each suite depends on. It has the sections `[ignore]`, `[shared]` and `[suite <name>]`. A changed file is matched in this order: ignore (it touches no suite), shared (every suite), the suites (each one that lists it), and a file that matches nothing means all suites. Ignore patterns match segment by segment, and `check-map` allows only narrow ignore patterns. `tests/suites.conf`, `tests/all.sh`, `tests/attest.sh`, `tests/attest/`, `tests/lib/` and `.github/scripts/` always mean all suites, whatever the map says.
+
+A suite section lists its test files, every role its playbooks converge (with the roles those pull in) and the fixtures it reads. A new suite or role needs a map entry. Check the map with:
+
+```bash
+python3 -I .github/scripts/attest_carry.py check-map --repo . --commit HEAD
+```
+
+It checks that every suite has a section, every role is in some suite, and each suite lists every role that its roles and test files reference as `noixdev.infra.X`. The selftest in CI runs it, and `tests/attest.sh` runs it before it starts.
 
 ### What it publishes
 
-- A git note on the commit, under `refs/notes/tests`, pushed to GitHub. It holds the payload, one line of JSON in base64, and an SSH signature over it (`ssh-keygen -Y sign`, namespace `noixdev-infra-tests`). The payload lists the commit and its tree, the signer, each run's result and runtime, the number of passed and failed runs (the host suite counts once per Ubuntu release), the machine's architecture and operating system, the Docker version and the start and end time. It contains no host names, user names or paths.
-- A commit status `tests/local` on GitHub, success or failure, with the counts and the runtime.
+- A git note on the commit, under `refs/notes/tests`, pushed to GitHub. It holds the payload, one line of JSON in base64, and an SSH signature over it (`ssh-keygen -Y sign`, namespace `noixdev-infra-tests`). The payload lists the commit and its tree, the signer, each entry that ran with its result, runtime and notes, each carried entry with the commit it was carried from, the numbers of passed, failed and carried entries (the host and services suites count once per Ubuntu release), the machine's architecture and operating system, the Docker version and the start and end time. It contains no host names, user names or paths.
+- A commit status `tests/local` on GitHub, success or failure. It reads "<ran> ran, <passed> passed, <failed> failed, <carried> carried (...)", with the runtime and the machine's architecture.
+
+On Apple silicon the `services` entries run mysql through a `systemctl` shim, because the amd64 emulation has no working `mysql.service`. Their entry carries the note "mysql via systemctl shim", which the status and the release check's OK line show. A real amd64 mysql run stays a manual step before a release.
 
 A failed run is published too (the script then exits with 1), so the commit shows the red result.
 
@@ -146,10 +185,10 @@ A failed run is published too (the script then exits with 1), so the commit show
 
 ```bash
 git push                         # the commit has to be on GitHub first
-tests/attest.sh                  # every suite, then sign and publish
+tests/attest.sh                  # run or carry each entry, then sign and publish
 ```
 
-Before any suite starts, the script checks that no variable that narrows or changes what the suites run is set (such as `HOST_UBUNTU`, `UBUNTU`, `KEEP` or `STUB_ONLY`), that the working tree is clean (untracked files included), that the commit is on a branch of the GitHub repository, that Docker, `python3`, `ssh-keygen` and the GitHub CLI `gh` are available and `gh` is logged in, and that a signing key is there. It refuses to publish when the commit moved or the working tree is not clean at the end of the run (it compares the end state only). Before it pushes the note it starts from the notes on GitHub, so a note that exists only on your machine is never pushed.
+Before any suite starts, the script checks that no variable that narrows or changes what the suites run is set (such as `HOST_UBUNTU`, `SERVICES_UBUNTU`, `UBUNTU`, `KEEP`, `STUB_ONLY`, `NOIXDEV_INFRA_SERVICES`, `NOIXDEV_INFRA_N8N_TESTS`, `NOIXDEV_INFRA_PAPERLESS_TESTS`, `NOIXDEV_INFRA_TANDOOR_TESTS` or `NOIXDEV_INFRA_MAILCOW_DOCKER_VOLUME`), that the working tree is clean (untracked files included), that the commit is on a branch of the GitHub repository, that Docker, `python3`, `ssh-keygen` and the GitHub CLI `gh` are available and `gh` is logged in, and that a signing key is there. It refuses to publish when the commit moved or the working tree is not clean at the end of the run (it compares the end state only). Before it pushes the note it starts from the notes on GitHub, so a note that exists only on your machine is never pushed.
 
 | Variable | Effect |
 |---|---|
@@ -163,8 +202,13 @@ The signer and its public key have to be listed in `.github/tests-allowed-signer
 Pushing a version tag starts the workflow `release-gate.yml` (check "tests attestation"). It flags a tag without a green signed test run; it cannot stop the tag, so run the check yourself before you tag (below). It runs `.github/scripts/verify-tests-attestation.sh` on the tagged commit, which:
 
 - takes the note of the tagged commit or, when it has none, of its parent, but only if nothing but `CHANGELOG.md` and the `version:` line of `galaxy.yml` differ between the two (so you can attest before the version bump);
-- verifies the signature against `.github/tests-allowed-signers` as of the tagged commit;
-- requires that the note belongs to the tested commit, that it comes from a real run on Docker, that nothing failed and that every suite of `tests/all.sh` at that commit passed (the host suite once for each of its default Ubuntu releases), so a suite added later cannot be skipped by an older result.
+- verifies the signature against `.github/tests-allowed-signers` as of the tagged commit (schema 1 and schema 2 notes are accepted);
+- requires that the note belongs to the tested commit, that it comes from a real run on Docker, that nothing failed and that every entry of `tests/all.sh` at that commit passed, ran or carried (the host and services suites once for each of their default Ubuntu releases), so a suite added later cannot be skipped by an older result;
+- re-verifies every carried entry against the signature of its source note, using the release commit's allowed-signers file: the source is an ancestor, the entry ran and passed there, no newer valid run ran it, no relevant file changed since, and the source is at most 30 days old when the check runs;
+- requires every entry, the ones that ran included, to be at most 30 days old when the check runs;
+- runs `check-map` at the tested commit when anything is carried.
+
+The age is measured at check time, so a release check can fail days after a good run. That is why `tests/attest.sh` carries an entry only while its source is younger than 28 days.
 
 Run the same check yourself before you tag:
 
