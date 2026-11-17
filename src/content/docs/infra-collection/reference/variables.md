@@ -73,6 +73,7 @@ Tailscale node, optionally a subnet router. See the [tailscale guide](/infra-col
 | `tailscale_accept_dns` | bool | `false` | Let Tailscale manage DNS on this host. |
 | `tailscale_advertise_tags` | list of str | `[]` | ACL tags (tag:name) the node advertises when it joins; changing them later needs a re-join. |
 | `tailscale_ssh` | bool | `false` | Enable Tailscale SSH. |
+| `tailscale_login_timeout` | int | `120` | Seconds the first login waits for the node to come up. A login that takes longer fails the run, and names a pending device approval. 0 waits forever. |
 
 ## traefik
 
@@ -133,6 +134,11 @@ Portainer server or agent. See the [portainer guide](/infra-collection/guide/por
 | `portainer_traefik_entrypoint` | str | `""` | Server only. Traefik entrypoint for the route; empty uses Traefik's default. |
 | `portainer_bind` | list of str | `[]` | Server only. Addresses the UI port 9443 is published on. |
 | `portainer_agent_bind` | list of str | `[]` | Agent only. Addresses the agent port 9001 is published on. |
+| `portainer_agent_register_url` | str | `""` | Agent only. Base URL of the Portainer server (http:// or https://) this host registers itself on as an environment. Empty registers nothing. |
+| `portainer_agent_register_address` | str | `""` | Agent only. Address the registration URL's host name is pinned to (curl --resolve). Empty uses normal name resolution. |
+| `portainer_agent_register_api_token` | str | `""` | Agent only. Portainer access token (header X-API-Key) used to register. Required when `portainer_agent_register_url` is set. Keep it in a vault. |
+| `portainer_agent_register_name` | str | `"{{ inventory_hostname }}"` | Agent only. Name of the environment; defaults to the inventory host name. |
+| `portainer_agent_register_endpoint` | str | `"tcp://<first portainer_agent_bind address>:9001"` | Agent only. Address the server dials to reach this agent; defaults to the first `portainer_agent_bind` address on port 9001 (an IPv6 address in brackets). |
 
 ## pulsix_manager
 
