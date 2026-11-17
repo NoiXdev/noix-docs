@@ -309,7 +309,10 @@ is split into sections:
   each,
 - **Event log**: the live log, colour-coded for ok, changed, failed and skipped, with
   every secret the run used replaced by `[redacted]`
-  ([details](/pulsix/admin/security/#run-logs)); it comes last because it grows,
+  ([details](/pulsix/admin/security/#run-logs)); it comes last because it grows.
+  While the run is live the page follows the newest event; scroll up to read back and
+  following stops, or turn it off with the **Follow** switch above the log. Your browser
+  remembers the switch for the next run,
 - when the playbook's repository or template carries any, a **Vault identities**
   section listing every label the run received and whether it came from the
   repository or the template — the place to check first when a run fails to

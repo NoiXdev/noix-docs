@@ -9,6 +9,8 @@ sidebar:
 
 New and changed:
 
+- The event log of a live run follows the newest event, with a **Follow** switch to turn
+  that off. See [Playbooks and jobs](/pulsix/user/playbooks-and-jobs/).
 - Lock your session with a PIN from the lock icon at the top of the page; the lock holds
   across reloads and tabs, and five wrong PINs end the session. Five minutes before a
   session ends, a dialog renews it in place with your password and a code or a passkey.
