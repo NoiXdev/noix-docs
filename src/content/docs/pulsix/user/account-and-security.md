@@ -1,6 +1,6 @@
 ---
 title: Account and security
-description: Passwords, forgotten passwords, authenticator apps, passkeys, recovery codes and API tokens.
+description: Passwords, forgotten passwords, authenticator apps, passkeys, recovery codes, locking and renewing your session, and API tokens.
 sidebar:
   order: 9
 ---
@@ -113,6 +113,57 @@ Sessions last 12 hours. *Log out* in the account menu ends the session you are
 using. Changing your password ends all of them except the one you are using; a reset
 link or a temporary password ends all of them. To end every session of an account at
 once, ask an instance administrator (*End all sessions* on the account).
+
+### Lock PIN
+
+A lock PIN lets you lock your session when you step away. It is 4 to 8 digits. Right
+after you sign in for the first time, Pulsix offers to set one (*Set a lock PIN*);
+*Skip* leaves it for later, and the offer does not come back. You can set, change or
+remove the PIN at any time in the *Lock PIN* card under *Account → Security*.
+Changing or removing it asks for your second factor first, the same way changing the
+password does.
+
+If an administrator resets your second factor, your lock PIN is removed with it. Set
+a new one under *Account → Security*.
+
+### Locking your session
+
+Select the lock icon (*Lock session*) at the top of the page. If you have no PIN yet,
+Pulsix asks you to set one first (*Set PIN and lock*) and then locks the session.
+
+A locked session shows only *Session locked* and a field for the PIN; the page you
+were on is not displayed behind it. The lock belongs to the session, not to the
+browser tab: reloading the page, or opening Pulsix in another tab of the same
+browser, shows the lock screen as well. Nothing in Pulsix answers a request from a
+locked session until it is unlocked, including API requests made with that session.
+
+- **Unlock** with the PIN. A wrong PIN says how many attempts are left.
+- After **five wrong PINs in a row** the session ends. Pulsix takes you to the
+  sign-in page and says so; sign in again with your password and second factor.
+- **Sign out** on the lock screen ends the session without unlocking it.
+
+### When your session is about to end
+
+Five minutes before the session ends, a dialog (*Your session is about to end*)
+counts down the time left. To stay signed in without losing what you have open, enter
+your password and a code from your authenticator app (or a recovery code) and select
+*Renew session*, or use a passkey. The session then lasts another 12 hours; the page
+stays as it is. Renewing replaces the session, so any other copy of the old session
+stops working.
+
+*Later* (or Escape) closes the dialog and leaves a strip at the top of the page with
+the time left and a *Renew* button, so you can finish what you are doing first. When
+the time runs out and the session has not been renewed, Pulsix takes you to the
+sign-in page and says that your session has expired.
+
+### When Pulsix has been updated
+
+If an administrator updates Pulsix while one of your tabs stays open, the tab
+notices within a few minutes, or when you return to it, and shows *Pulsix was updated
+to vX* with a link to the release notes. *Reload* loads the new version. *Later*
+turns the message into a strip below the top bar with a *Reload* button, so it never
+covers what you are working on; it stays until you reload. Until you do, parts of the
+page may no longer match the server.
 
 ## API tokens
 

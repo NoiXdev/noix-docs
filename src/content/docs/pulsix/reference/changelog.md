@@ -9,6 +9,12 @@ sidebar:
 
 New and changed:
 
+- Lock your session with a PIN from the lock icon at the top of the page; the lock holds
+  across reloads and tabs, and five wrong PINs end the session. Five minutes before a
+  session ends, a dialog renews it in place with your password and a code or a passkey.
+  An open tab tells you when Pulsix was updated and offers a reload. An administrator's
+  second-factor reset also removes the account's lock PIN. See [Account and
+  security](/pulsix/user/account-and-security/#sessions).
 - The Pulsix version is shown in the sidebar header, next to the name.
 - The API explorer can be opened from the account menu in the sidebar and from the
   API tokens page.
