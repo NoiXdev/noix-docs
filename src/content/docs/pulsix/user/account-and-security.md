@@ -117,14 +117,17 @@ once, ask an instance administrator (*End all sessions* on the account).
 ### Lock PIN
 
 A lock PIN lets you lock your session when you step away. It is 4 to 8 digits. Right
-after you sign in for the first time, Pulsix offers to set one (*Set a lock PIN*);
-*Skip* leaves it for later, and the offer does not come back. You can set, change or
-remove the PIN at any time in the *Lock PIN* card under *Account → Security*.
+after you sign in for the first time, Pulsix offers to set one (*Set a lock PIN*). If
+your account existed before lock PINs were introduced, you see the offer once, the next
+time you open Pulsix. *Skip* leaves it for later; the offer only comes back after an
+administrator resets your second factor. You can set, change or remove the PIN at any
+time in the *Lock PIN* card under *Account → Security*.
 Changing or removing it asks for your second factor first, the same way changing the
 password does.
 
-If an administrator resets your second factor, your lock PIN is removed with it. Set
-a new one under *Account → Security*.
+If an administrator resets your second factor, your lock PIN is removed with it.
+Pulsix offers to set a new one after your next sign-in, or you set one under
+*Account → Security*.
 
 ### Locking your session
 
@@ -134,13 +137,18 @@ Pulsix asks you to set one first (*Set PIN and lock*) and then locks the session
 A locked session shows only *Session locked* and a field for the PIN; the page you
 were on is not displayed behind it. The lock belongs to the session, not to the
 browser tab: reloading the page, or opening Pulsix in another tab of the same
-browser, shows the lock screen as well. Nothing in Pulsix answers a request from a
-locked session until it is unlocked, including API requests made with that session.
+browser, shows the lock screen as well. Until it is unlocked, a locked session can
+only unlock, sign out and show which account it belongs to; Pulsix refuses everything
+else, including API requests made with that session.
 
 - **Unlock** with the PIN. A wrong PIN says how many attempts are left.
 - After **five wrong PINs in a row** the session ends. Pulsix takes you to the
   sign-in page and says so; sign in again with your password and second factor.
 - **Sign out** on the lock screen ends the session without unlocking it.
+- A locked session still ends at its normal 12-hour end. After that, the PIN no
+  longer helps: Pulsix takes you to the sign-in page, and you sign in again with your
+  password and second factor. The same happens if the session was ended in another
+  way while it was locked, for example by signing out in another tab.
 
 ### When your session is about to end
 
@@ -151,7 +159,7 @@ your password and a code from your authenticator app (or a recovery code) and se
 stays as it is. Renewing replaces the session, so any other copy of the old session
 stops working.
 
-*Later* (or Escape) closes the dialog and leaves a strip at the top of the page with
+*Later* (or Escape) closes the dialog and leaves a strip below the top bar with
 the time left and a *Renew* button, so you can finish what you are doing first. When
 the time runs out and the session has not been renewed, Pulsix takes you to the
 sign-in page and says that your session has expired.
