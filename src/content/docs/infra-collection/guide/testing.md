@@ -153,10 +153,12 @@ The entries are those of `tests/all.sh`: each suite, with `host` and `services` 
 - a changed file is in no section of the map.
 
 ```bash
-tests/attest.sh --plan           # one line per entry; runs and changes nothing
+tests/attest.sh --plan           # one line per entry; runs and signs nothing
 tests/attest.sh                  # run what needs running, carry the rest, sign
 tests/attest.sh --all            # run every entry, carry nothing
 ```
+
+`--plan` runs and signs nothing, but it still replaces your local `refs/notes/tests` with origin's first, so the plan sees what the release check will see. A note that exists only locally (for example from a run whose push was refused) is dropped.
 
 `--plan` prints `run <reason>` or `carry from <sha7> (<N> days)` per entry. A commit that changes only ignored files, such as `CHANGELOG.md`, is attested without running anything and without Docker.
 
@@ -209,6 +211,8 @@ Pushing a version tag starts the workflow `release-gate.yml` (check "tests attes
 - runs `check-map` at the tested commit when anything is carried.
 
 The age is measured at check time, so a release check can fail days after a good run. That is why `tests/attest.sh` carries an entry only while its source is younger than 28 days.
+
+To release, attest the last commit before the version bump (after a real amd64 mysql test by hand when the run would use the `systemctl` shim), then bump `version` in `galaxy.yml` and the changelog in a commit that changes nothing else. Do not attest the bump commit itself: it changes `galaxy.yml`, a shared file, so every entry would run again (hours).
 
 Run the same check yourself before you tag:
 
