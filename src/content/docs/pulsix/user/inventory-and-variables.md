@@ -15,44 +15,75 @@ organization; `all`, `ungrouped` and `_meta` are reserved, since Ansible already
 
 ## The group page
 
-*Groups* lists the groups; a whole row opens the group. The group's page has a sidebar
-and sections, the same layout as a [host's page](/pulsix/user/hosts/#host-page):
+*Groups* lists the groups; a whole row opens the group. The list has the usual
+[search and filters](/pulsix/user/working-with-lists/#search-and-filters) (parent group,
+values, *Has a jump host*).
 
-- The **sidebar** shows the group's name with *Complete* or *Incomplete*, its description,
-  and the parent group, the number of members (and how many still need values), the
-  child groups, the number of group and host fields, and the jump host. **Edit** opens
-  the *Edit group* dialog (name, description, parent and jump host); the **⋯** menu next
-  to it has *Delete group…*, which asks first and takes you back to the list.
-- The sections are *Members*, *Group values*, *Variable schema*, *Child groups* and
-  *Preview inventory*. The navigation in the sidebar jumps between them, and a link
-  that ends in a section name, such as `#schema`, opens the page at that section.
-  Older links with `?tab=` still work.
+At the top of a group's page, a **header** shows its name with *Complete* or
+*Incomplete*, its description, the parent group, the number of hosts and subgroups, and
+the jump host. **Edit** opens the *Edit group* dialog (name, description, parent and jump
+host); **Manage fields …** opens the field editor described below; the **⋯** menu has
+*Delete group…*, which asks first and takes you back to the list.
 
-Saving one section never discards what you have typed, but not yet saved, in another.
+Below the header are five tabs: **Variables**, **Members**, **Subgroups**,
+**Inheritance** and **Inventory**. The open tab is part of the address, so a link or a
+reload lands on the same tab. Older links with `?tab=` still work.
+
 Without the inventory permission, the page is read-only: no *Edit*, *Delete group…*,
-*Assign host*, *Add child group* or row actions, and the schema and values cannot be
+*Assign host*, *Add subgroup* or row actions, and the fields and values cannot be
 changed.
+
+### Variables
+
+The *Variables* tab lists the group's values, one row per field. Each row shows the
+field, its type, the value to enter, and where the value in effect comes from: the
+group's own value, an inherited one, or the field's default. Change as many values as
+you like, then use the card's **Save**; **Discard** drops what you typed. If someone else
+saved in the meantime, your save is refused and you are asked to reload.
+
+### Members, Subgroups and Inventory
+
+*Members* lists the hosts in the group (see [Assigning hosts](#assigning-hosts)) and
+*Subgroups* its child groups.
+
+*Inventory* shows the exact inventory Ansible receives for this group, as colour-coded
+JSON with line numbers. Sections fold and unfold, *Expand all* and *Collapse all* do it
+for the whole document, and *Copy* copies it. Secret values are masked.
+
+### Inheritance
+
+The *Inheritance* tab shows how values override each other. It has one row per variable
+and one column per level, from the weakest on the left to the strongest on the right:
+the field's default, the groups on the way down to this one, and in the host view the
+host itself. The value that wins is highlighted. Use the switch at the top to view the
+group itself or a host you choose.
+
+A field's default counts at the level of the group that defines the field. When two
+groups at the same depth set the same variable, the one whose name comes later in the
+alphabet wins.
 
 ## Variable schema
 
-Open a group and scroll to its *Variable schema* section. The same variable editor
+Open a group and choose **Manage fields …**. The same variable editor
 is used for inventory groups, for [job templates](/pulsix/user/playbooks-and-jobs/#template-variables)
-and for [shared job templates](/pulsix/admin/shared-resources/):
+and for [shared job templates](/pulsix/admin/shared-resources/). In a group, it opens as a
+dialog:
 
-- The **field list** takes the full width: one row per field with its name, type,
-  whether it is required, its default and an **Active** switch, plus buttons to move
-  the field up or down. The order is the order of the generated form.
-- **Add field**, or a field's name, opens the **field dialog**: name, type, label,
-  description, scope, required, *Hosts may override*, and whatever the type needs —
-  options, min / max, length, pattern, item type, default. **Done** takes the change
-  into the list, *Cancel* drops it, and *Delete field* removes the field.
-- A **repeater** or **object** expands in its row: its sub-fields are listed and
-  edited inline there — name, type and required in the row, everything else in the
-  sub-field's own dialog — and **Add sub-field** adds one. A nested repeater gets its
-  own list in that dialog.
-- Below the list, *Assignment form* shows, as you edit, the form an operator fills
-  in when assigning a host to the group.
-- Nothing is saved until **Save schema**.
+- On the **left**, one readable row per field: its name, label and default, and three
+  clickable badges. The **type** badge opens a menu that explains each type; the second
+  badge switches between *group* and *per host*; the third between *required* and
+  *optional*. Buttons move a field up or down (the order is the order of the generated
+  form), and **Add field** adds one.
+- On the **right**, the selected field is edited: name, label, type (shown as cards),
+  scope, required, and a default that fits the type. **More settings** holds *Active*,
+  the description, *Hosts may override*, the limits (min / max, items), the pattern,
+  and the list item type or sub-fields.
+- A **repeater** or **object** lists its sub-fields in the same editor; **Add sub-field**
+  adds one.
+- The **Assign preview** tab shows, as you edit, the form an operator fills in when
+  assigning a host to the group.
+- Nothing is saved until **Save**; **Cancel** drops the changes. Closing the dialog with
+  unsaved changes asks first.
 
 The field types:
 
@@ -71,7 +102,7 @@ count is bounded by *min items* / *max items*; a string's length by *min* / *max
 
 **Scope** decides where the value is entered:
 
-- **group**: set once in the group's *Group values* section and applied to every member.
+- **group**: set once in the group's *Variables* tab and applied to every member.
 - **host**: asked only when a host is assigned **directly** to that group, and stored
   as that host's variable. A host assigned to a child group inherits its ancestors'
   group-scoped values through Ansible's own group inheritance, but it does not answer
@@ -92,14 +123,14 @@ fields from a playbook.
 
 ## Assigning hosts
 
-Only managed hosts can join a group. In the *Members* section, **Assign host** lets you
+Only managed hosts can join a group. In the *Members* tab, **Assign host** lets you
 pick one from the managed hosts
 that are not yet members; with many hosts, type part of its name to search. Pulsix then
 shows a form generated from the schema:
 group-scoped values read-only for context, host-scoped fields to fill in, repeaters
 with *add row* buttons, validation as defined in the schema. A host cannot be saved
 into a group with missing required values; incomplete assignments are marked in the
-group's *Members* section.
+group's *Members* tab.
 
 A member row opens the host. Its **⋯** menu has *Open host*, *Edit values* (the same
 form) and *Remove from group…*, which asks first and deletes the host's values for
@@ -117,8 +148,8 @@ groups, values are merged shallowest group first, then by group name; if two gro
 disagree on a value, the preview shows a warning. Host facts are available as
 `pulsix_facts`. A host's agent reports them, so Ansible receives them as plain text:
 an expression inside a fact value is never evaluated, and the preview shows each
-fact with that marking. Secrets are decrypted only for the run. Use the *Preview
-inventory* section of a group to see the exact result.
+fact with that marking. Secrets are decrypted only for the run. Use the *Inventory*
+tab of a group to see the exact result.
 
 ## Secrets per group and per host
 
@@ -130,7 +161,7 @@ for it.
 - **One value per host:** give the field the scope *host*. Each host is asked for its
   own value when it is assigned to the group.
 - **One value for a whole group:** give the field the scope *group* and set it in the
-  group's *Group values*. Every member receives it, and so does every host in a child
+  group's *Variables* tab. Every member receives it, and so does every host in a child
   group, through Ansible's group inheritance.
 - **A different value for a child group:** add a field with the same name to the
   child group's schema. Its value wins for the child group's hosts, because Ansible

@@ -23,7 +23,8 @@ lets you filter on them.
 on it and when it was last seen. Filter the list by name, by zone, with the chips
 (*Managed*, *Monitored*, *With active runs*) or with a tag selector such as
 `role = db`. Click a column name to sort, choose the columns with *Columns* and the
-page size in the footer; see [Working with lists](/pulsix/user/working-with-lists/).
+page size in the footer; see [Working with lists](/pulsix/user/working-with-lists/#search-and-filters).
+The search and filters stay in the address, so Back and reload keep them.
 
 - **The host's name is a link** to its page; the row highlights when you hover it or move
   to it with the keyboard, and Cmd-click or middle-click on the name opens the host in a

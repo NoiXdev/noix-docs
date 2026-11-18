@@ -1,6 +1,6 @@
 ---
 title: Working with lists
-description: Sort, page and filter every list, choose its columns, use the row menu and right-click, and set the density.
+description: Search, filter, sort and page every list, choose its columns, use the row menu and right-click, and set the density.
 sidebar:
   order: 1.5
 ---
@@ -15,9 +15,48 @@ descending, and the third goes back to the list's default order. The arrow next 
 name shows the current direction. Columns without an arrow cannot be sorted.
 
 The sort is part of the address (`?sort=name&order=desc`), so you can bookmark or share
-it, and the Back button returns to it. Changing a filter keeps the sort. On the host list
-the search and the filters (zone, managed, monitored, with active runs) are part of the
-address too.
+it, and the Back button returns to it. Changing a filter keeps the sort.
+
+## Search and filters
+
+Every list has the same toolbar above it:
+
+- **Search** narrows the list as you type; the cross clears it.
+- **Quick filter chips** switch the most common filters on and off with one click, for
+  example *Managed* or *Expired*. A pressed chip is active.
+- **More filters:** a few filters are pickers (status, kind, zone and so on) right in
+  the toolbar; the rarer ones sit behind **+ Filter**.
+- **Active filters** appear as small pills; the cross on a pill removes that filter.
+- **Reset** clears the search and every filter at once.
+- While anything is filtered, the toolbar shows *N of M*, for example *3 of 6 agents*.
+
+The search, the filters, the sort and the page are all part of the address. Reload the
+page, press Back, or share the link, and the list comes back exactly as it was.
+Changing a filter or the search goes back to page 1.
+
+Which filters a list offers follows what its rows contain:
+
+| List | Filters |
+|---|---|
+| Hosts | search, zone, *Managed*, *Monitored*, *With active runs* |
+| Runs | status, kind, trigger, template, schedule, host |
+| Alerts | state, severity, host; scope, acknowledged and muted under **+ Filter** |
+| Fleet | host search, state, zone, monitoring group, tag |
+| Agents | search, status, *Outdated*; enrolment tokens: *Expired* |
+| Credentials | search, kind, *Expiring soon*, *Expired*, *Unused* |
+| Checks | search, plugin, state |
+| Maintenance | search, status (active now, upcoming, past) |
+| Rules | search, severity, state |
+| Templates | search, playbook, scope |
+| Schedules | status; template under **+ Filter** |
+| Members | search, role, status |
+| Activity | person, time range, object type |
+| Tokens | search, kind, organization, *Expired* |
+| Secrets | search, *Unused* |
+| Notifications | channels: kind, status; alert routes: status |
+| Users (instance) | search |
+| Backups (instance) | kind, status |
+| Groups | search, parent group, values, *Has a jump host* |
 
 ## Pages and page size
 
@@ -25,8 +64,6 @@ A list shows one page at a time. The footer reads, for example, *1–25 of 137 h
 and has the page buttons and a *Rows per page* choice of 10, 25, 50 or 100. The page
 size is one setting for all lists; changing it in any footer changes it everywhere, and
 it is saved with your account (see [Appearance](/pulsix/user/account-and-security/#appearance)).
-Changing a filter or the search goes back to page 1.
-
 The big lists (hosts, runs, alerts, users, activity) are paged by the server, so the
 total in the footer is always the number of rows that match your filter, not only the
 rows loaded so far. Smaller lists are sorted and paged in the browser.

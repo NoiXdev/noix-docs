@@ -333,11 +333,12 @@ leaving such a field unchanged when you save the variables keeps the stored valu
 Runs are kept for the configured [retention](/pulsix/admin/configuration/retention/)
 period and listed under *Runs*. A whole row opens the run, and its **⋯** menu has
 *Open* and, for a run that is queued or still running, *Cancel run*. Filter the list
-by status, kind and what started a run — by hand, a schedule (and which one), a
+by status, kind, template and what started a run — by hand, a schedule (and which one), a
 webhook or Pulsix itself. You can also filter by host: the *Runs* section of a [host's page](/pulsix/user/hosts/#runs-for-a-host)
 links to the runs that targeted that host, shown as a removable *Host: name* chip that
 works together with the other filters. After a host is deleted, filtering by it lists
-nothing; its runs stay in the unfiltered list.
+nothing; its runs stay in the unfiltered list. Like every list, the runs list keeps its
+filters in the address (see [Working with lists](/pulsix/user/working-with-lists/#search-and-filters)).
 
 ### Cancelling a run
 
