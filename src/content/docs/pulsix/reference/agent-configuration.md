@@ -403,7 +403,12 @@ away. A disabled definition with that key does not hide it.
 The agent reports the checks it runs and its problems, at most 32 of them. The host's
 **Agent** card lists the problems under **Problems with local checks**, and the host's
 [Checks](/pulsix/user/monitoring/#local-checks) section shows the checks themselves. Pulsix
-checks what it is told again and keeps at most 32 checks per host. It never shows a
+checks what it is told again and keeps at most 32 checks per host. A check the agent runs
+but this Pulsix server does not accept, usually because the agent is newer than the server
+(a plugin or parameter the server does not know yet), is listed there too, after the
+agent's own problems, as `<key>: not supported by this manager (<reason>)`, for example
+`local-new: not supported by this manager (an unknown plugin)`. Its values are stored but
+not shown or judged until the server is updated. It never shows a
 parameter value on the Agent card. A host that is not monitored still has its values stored,
 but they are neither judged nor shown.
 

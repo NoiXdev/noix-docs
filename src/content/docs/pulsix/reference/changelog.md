@@ -9,6 +9,11 @@ sidebar:
 
 New and changed:
 
+- A local check the agent runs but the Pulsix server does not accept (usually an agent
+  newer than the server) is now listed on the host's **Agent** card under **Problems with
+  local checks** as *not supported by this manager*, with the reason. See [Agent
+  configuration](/pulsix/reference/agent-configuration/).
+- The activity log says whether a secret was *created* or *replaced*.
 - Every list works the same way: click a column name to sort (and bookmark the sort),
   choose and reorder the columns with *Columns*, page with a page size of 10, 25, 50 or
   100, and open the row menu with the **…** button or a right-click. Hosts, runs, alerts,
