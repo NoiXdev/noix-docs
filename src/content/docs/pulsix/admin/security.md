@@ -8,7 +8,8 @@ sidebar:
 ## Users
 
 - Every account needs a second factor: an authenticator app (TOTP) or a passkey.
-  Passkey logins count as a completed second factor.
+  Passkey logins count as a completed second factor. Demo and test instances can make it
+  optional; see [below](#optional-second-factor-demo-and-test-instances-only).
 - Roles per organization: owner, admin, operator, viewer. See
   [Team and roles](/pulsix/user/team-and-roles/).
 - API tokens are scoped to one organization and a maximum role, and are stored
@@ -19,6 +20,33 @@ sidebar:
 - Only instance administrators create organizations, from *New organization* in the
   organization switcher or on *Settings → Instance → Organizations*; the API refuses
   everyone else. See [Users and organizations](/pulsix/admin/users-and-organizations/).
+
+## Optional second factor (demo and test instances only)
+
+By default every account needs a second factor. Setting `PULSIX_MFA_OPTIONAL=1` (or
+`true`) makes it optional. **Use it only on demo and test instances, never in
+production.** Every page, the sign-in page included, shows a notice that the second
+factor is optional, and the manager logs a warning at every start.
+
+- An account **without** a second factor signs in with its password alone, with no
+  enrolment step; so do the administrator created by the first-run wizard and an
+  invited new account. Each such sign-in is recorded in the account's activity.
+- For such an account the password takes the factor's place: sensitive account actions
+  ask for it again after five minutes, and renewing a session asks for the password only.
+- An account **with** a second factor still has to prove it at sign-in, for those
+  actions and for a renewal, exactly as without the setting. Adding a factor stays
+  possible; removing the last one is still refused.
+- When an account adds its **first** factor, every session that was signed in with the
+  password alone falls back to needing the new factor on its next request (the session
+  that added it carries on), and every API token of the account is revoked. Someone who
+  knew the password and signed in earlier keeps neither session nor token. Invitations,
+  memberships and other changes made in the meantime stay, so review them.
+- Every manager instance needs the same value; otherwise a sign-in is complete on one
+  instance and pending on another.
+
+Turning the setting off again does not end the sessions it opened: they stay usable
+until they expire or are revoked. See
+[Environment variables](/pulsix/admin/configuration/environment-variables/).
 
 ## Helping someone who is locked out
 
