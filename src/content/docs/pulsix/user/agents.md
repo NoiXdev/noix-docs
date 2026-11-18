@@ -57,7 +57,7 @@ expires or is used up.
 *Agents → Enrol agent* always creates a new host, and an enrolment is refused if a
 host with that name already exists. To attach an agent to a host you already added —
 one you have been running playbooks against, say — open the host's page and use
-**Enrol agent** on its **Agent** card, under *Connection & SSH*. The button shows
+**Enrol agent** on its **Agent** card, on its *Connection* tab. The button shows
 while the host has no agent and you may enrol agents. Its token is bound to that host
 and used once: the agent joins the existing host, which keeps its name, zone,
 inventory, variables and run history, and the host switches **Monitored** on.
