@@ -19,8 +19,14 @@ owner role.
 
 ## Settings
 
-*Settings* opens with a navigation on the left. Its *Organization* group holds the
-pages of the organization you are in:
+Opening *Settings*, from the organization's sidebar or the account menu, switches the
+left sidebar to the settings navigation: *← Back to <organization>* and then the groups
+*My account* (Security, Appearance, Profile, API tokens, My activity; see [Account and
+security](/pulsix/user/account-and-security/#your-settings)), *Organization · <name>*,
+*Alerting* and *Instance*. Pages are one column of cards; switches apply at once, and
+forms save with the *Save* button at the bottom of their card (see [How settings are
+saved](/pulsix/user/account-and-security/#how-settings-are-saved)). The *Organization*
+group holds the pages of the organization you are in:
 
 - **General**: the organization's name and its slug. Owners and admins can rename
   the organization. The slug is part of every address and API token scope, so it

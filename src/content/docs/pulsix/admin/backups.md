@@ -52,7 +52,7 @@ Choose where backups are stored:
   need it. The secret key is stored encrypted, is never shown again and stays when
   you leave the field empty.
 
-Use **Test connection** before saving to check that Pulsix can write to the
+Use **Test connection** before saving the card to check that Pulsix can write to the
 destination.
 
 Do not share a backup folder or bucket path between Pulsix instances: each instance
@@ -73,7 +73,9 @@ prefix.
   backup. It is the largest part of a backup; leave it out if you only need the
   configuration.
 
-Save with **Save backup settings**.
+Each card saves on its own: *Destination* and *Schedule and retention* each have a
+*Save* button, active after a change, and *Discard* undoes it. Saving one card does not
+save unsaved changes in the other.
 
 ### Back up now, download, delete
 

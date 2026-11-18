@@ -25,6 +25,15 @@ New and changed:
   (comfortable, standard, compact), the page size and the language, and lists your saved
   column choices. Instance administrators create organizations from the organization
   switcher. See [Account and security](/pulsix/user/account-and-security/#your-settings).
+- A new lock PIN is exactly 4 digits, entered in four boxes. The lock screen unlocks as
+  soon as the fourth digit is in. A PIN set under an earlier version keeps working and is
+  marked *Older PIN* under *Settings → Security*. See [Lock
+  PIN](/pulsix/user/account-and-security/#lock-pin).
+- One navigation for all settings, in the sidebar, with *← Back to <organization>* on
+  top. Settings pages are one column of cards: switches apply at once, forms save with a
+  *Save* button that is active only after a change (with *Discard*), and bigger steps
+  open a dialog. See [How settings are
+  saved](/pulsix/user/account-and-security/#how-settings-are-saved).
 - Personal API and assistant tokens: create tokens of your own with a role cap per
   organization, shown once. Organizations can turn them off (*Allow personal tokens*),
   list them on the API tokens page and revoke them, which blocks the person there until

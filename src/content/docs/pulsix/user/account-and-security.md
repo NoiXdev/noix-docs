@@ -7,11 +7,13 @@ sidebar:
 
 ## Your settings
 
-*Settings* in the account menu (at the bottom of the sidebar) opens your personal settings.
-They have a sidebar of their own: *Back to <organization>* returns to the organization
-you came from, and below it are *Security*, *Appearance*, *Profile*, *API tokens* and
-*My activity*. They belong to you, not to an organization, and they look the same in
-every organization.
+*Settings* in the account menu (at the bottom of the sidebar), or in the organization's
+sidebar, opens your personal settings. All settings share one navigation: the left
+sidebar switches to *← Back to <organization>*, which returns to the organization you came
+from, and the groups *My account*, *Organization*, *Alerting* and *Instance*. Your
+personal pages are in *My account*: *Security*, *Appearance*, *Profile*, *API tokens*
+and *My activity*. They belong to you, not to an organization, and they look the same in
+every organization. The other groups are described under [Settings](/pulsix/user/team-and-roles/#settings).
 
 - **Security:** password, second factor, passkeys, recovery codes and the lock PIN,
   described below.
@@ -25,6 +27,18 @@ every organization.
 
 Instance administrators create organizations from the organization switcher in the
 organization's sidebar; the settings area has no switcher.
+
+### How settings are saved
+
+Settings pages are one column of cards, and every card saves the same way:
+
+- A **switch** applies as soon as you flip it.
+- A **form** saves with the *Save* button at the bottom of its card. *Save* is active
+  only after you changed something; *Discard* undoes your changes. If you leave a page
+  with unsaved changes, Pulsix asks first.
+- A **bigger step** opens a dialog instead of growing the page: changing the password,
+  setting up the authenticator app, regenerating recovery codes, adding a passkey and
+  setting or changing the lock PIN.
 
 ## Appearance
 
@@ -110,9 +124,11 @@ code or a passkey. If you lost your second factor as well, see below.
 Every account needs at least one second factor. Under *Settings → Security*:
 
 - **Authenticator app**: scan the QR code with any TOTP app, confirm with a code,
-  and store the eight recovery codes shown once.
+  and store the eight recovery codes shown once. Setting it up, like regenerating the
+  recovery codes, happens in a dialog; the codes stay on screen until you select
+  *I have saved these*.
 - **Passkeys**: register a passkey (platform authenticator, security key or password
-  manager). Passkeys log you in without a password and count as a completed second
+  manager), in a dialog. Passkeys log you in without a password and count as a completed second
   factor. You can register several and name them.
 
 Lost your authenticator? Use a recovery code at the second-factor prompt, then
@@ -153,14 +169,21 @@ once, ask an instance administrator (*End all sessions* on the account).
 
 ### Lock PIN
 
-A lock PIN lets you lock your session when you step away. It is 4 to 8 digits. Right
+A lock PIN lets you lock your session when you step away. A new PIN is exactly 4 digits,
+entered in four boxes; avoid 1234 or 0000. Right
 after you sign in for the first time, Pulsix offers to set one (*Set a lock PIN*). If
 your account existed before lock PINs were introduced, you see the offer once, the next
 time you open Pulsix. *Skip* leaves it for later; the offer only comes back after an
 administrator resets your second factor. You can set, change or remove the PIN at any
-time in the *Lock PIN* card under *Settings → Security*.
-Changing or removing it asks for your second factor first, the same way changing the
+time in the *Lock PIN* card under *Settings → Security*, in a dialog.
+Setting a PIN takes two rows of boxes, *New PIN* and *Repeat PIN*. There is no button to
+press: when the second row matches the first, the PIN is saved. If it does not match, the
+second row clears and says so. Changing or removing it asks for your second factor first, the same way changing the
 password does.
+
+A PIN set under an earlier version of Pulsix may be longer than 4 digits. It keeps
+working, and the *Lock PIN* card marks it *Older PIN* with a prompt to set a new 4-digit
+one.
 
 If an administrator resets your second factor, your lock PIN is removed with it.
 Pulsix offers to set a new one after your next sign-in, or you set one under
@@ -171,14 +194,18 @@ Pulsix offers to set a new one after your next sign-in, or you set one under
 Select the lock icon (*Lock session*) at the top of the page. If you have no PIN yet,
 Pulsix asks you to set one first (*Set PIN and lock*) and then locks the session.
 
-A locked session shows only *Session locked* and a field for the PIN; the page you
+A locked session shows only *Session locked* and the four PIN boxes; the page you
 were on is not displayed behind it. The lock belongs to the session, not to the
 browser tab: reloading the page, or opening Pulsix in another tab of the same
 browser, shows the lock screen as well. Until it is unlocked, a locked session can
 only unlock, sign out and show which account it belongs to; Pulsix refuses everything
 else, including API requests made with that session.
 
-- **Unlock** with the PIN. A wrong PIN says how many attempts are left.
+- **Unlock** with the PIN. The session unlocks as soon as you enter the fourth digit;
+  there is no *Unlock* button. A wrong PIN clears the boxes and says how many attempts
+  are left. If your PIN is an older one with more than 4 digits, the lock screen shows a
+  single field with an *Unlock* button instead, and a note that you can set a new 4-digit
+  PIN under *Settings → Security*.
 - After **five wrong PINs in a row** the session ends. Pulsix takes you to the
   sign-in page and says so; sign in again with your password and second factor.
 - **Sign out** on the lock screen ends the session without unlocking it.
