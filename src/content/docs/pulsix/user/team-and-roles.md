@@ -19,11 +19,10 @@ owner role.
 
 ## Settings
 
-Opening *Settings*, from the organization's sidebar or the account menu, switches the
-left sidebar to the settings navigation: *← Back to <organization>* and then the groups
-*My account* (Security, Appearance, Profile, API tokens, My activity; see [Account and
-security](/pulsix/user/account-and-security/#your-settings)), *Organization · <name>*,
-*Alerting* and *Instance*. Pages are one column of cards; switches apply at once, and
+Opening *Settings* in the organization's sidebar switches the left sidebar to the
+settings navigation: *← Back to <organization>* and then the groups *Organization*,
+*Alerting* and *Instance*. Your personal pages are not here but under *My account* in
+the account menu (see [Account and security](/pulsix/user/account-and-security/#your-settings)). Pages are one column of cards; switches apply at once, and
 forms save with the *Save* button at the bottom of their card (see [How settings are
 saved](/pulsix/user/account-and-security/#how-settings-are-saved)). The *Organization*
 group holds the pages of the organization you are in:

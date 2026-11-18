@@ -7,13 +7,12 @@ sidebar:
 
 ## Your settings
 
-*Settings* in the account menu (at the bottom of the sidebar), or in the organization's
-sidebar, opens your personal settings. All settings share one navigation: the left
-sidebar switches to *← Back to <organization>*, which returns to the organization you came
-from, and the groups *My account*, *Organization*, *Alerting* and *Instance*. Your
-personal pages are in *My account*: *Security*, *Appearance*, *Profile*, *API tokens*
-and *My activity*. They belong to you, not to an organization, and they look the same in
-every organization. The other groups are described under [Settings](/pulsix/user/team-and-roles/#settings).
+*My account* in the account menu (at the bottom of the sidebar) opens your personal
+pages. The left sidebar switches to *← Back to <organization>*, which returns to the
+organization you came from, then your name and role, and the pages *Security*,
+*Appearance*, *Profile*, *API tokens* and *My activity*. They belong to you, not to an
+organization, and they look the same in every organization. The organization's and the
+instance's settings have a sidebar of their own, see [Settings](/pulsix/user/team-and-roles/#settings).
 
 - **Security:** password, second factor, passkeys, recovery codes and the lock PIN,
   described below.
