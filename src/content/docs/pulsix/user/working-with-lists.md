@@ -15,7 +15,9 @@ descending, and the third goes back to the list's default order. The arrow next 
 name shows the current direction. Columns without an arrow cannot be sorted.
 
 The sort is part of the address (`?sort=name&order=desc`), so you can bookmark or share
-it, and the Back button returns to it. Changing a filter keeps the sort.
+it, and the Back button returns to it. Changing a filter keeps the sort. On the host list
+the search and the filters (zone, managed, monitored, with active runs) are part of the
+address too.
 
 ## Pages and page size
 
@@ -36,8 +38,11 @@ it, tick it to show it, and use the arrows (or drag a row) to change the order. 
 first column, the one that names the row, is always shown. *Restore defaults* brings back
 the columns a list starts with.
 
-Your choice is saved with your account, so it applies in every browser. The
-*Appearance* settings page lists every list with its saved columns and a *Reset*.
+Your choice is saved with your account, so it applies in every browser, and a tab that
+comes back to the foreground picks up a change made in another tab. When a later version
+of Pulsix adds a column that a list shows by default, it appears in your list too; the
+columns you hid stay hidden. The *Appearance* settings page lists every list with its
+saved columns and a *Reset*.
 
 ## The row menu
 

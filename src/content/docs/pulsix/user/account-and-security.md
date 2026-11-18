@@ -13,6 +13,8 @@ organization you came from, then your name and role, and the pages *Security*,
 *Appearance*, *Profile*, *API tokens* and *My activity*. They belong to you, not to an
 organization, and they look the same in every organization. The organization's and the
 instance's settings have a sidebar of their own, see [Settings](/pulsix/user/team-and-roles/#settings).
+Your pages open even while you belong to no organization yet; the sidebar then has no
+way back to an organization.
 
 - **Security:** password, second factor, passkeys, recovery codes and the lock PIN,
   described below.
