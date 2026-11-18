@@ -85,7 +85,7 @@ If the agent could not use part of the file, the host's **Agent** card lists the
 **Problems with local checks**, for example an entry with an unknown plugin, or a local check
 that is not run because a check from Pulsix has the same key. A local check that the
 Pulsix server does not accept, usually because the agent is newer than the server, shows
-there as *not supported by this manager* with the reason. On a host that is not monitored
+there as *ignored by the server* with the reason. On a host that is not monitored
 the readings are stored but neither judged nor shown.
 
 ### Graphs
