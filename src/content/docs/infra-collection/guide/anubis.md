@@ -13,7 +13,7 @@ The container is the compose project `anubis` in `anubis_dir` (`/opt/anubis`), w
 
 There are two modes:
 
-- **`traefik`** (the default): the container joins Traefik's network and the role writes a middleware, `anubis@file`, that you add to single routers or to a whole entrypoint. One Anubis serves any number of hosts on any number of domains.
+- **`traefik`** (the default): the container joins Traefik's network and the role writes a middleware, `anubis@file`, that you add to single routers or to a whole entrypoint. One Anubis serves any number of hosts on any number of domains. By default the challenge is shown on the protected host itself; with [redirect mode](#redirect-mode) the visitor is sent to a separate Anubis host instead, which lets apps that answer 401 sit behind Anubis.
 - **`nginx`**: for nginx's `auth_request`. The container joins its own internal network, which the nginx container joins too. The [mailcow](/infra-collection/guide/mailcow/#anubis) role uses it for mailcow's web UI.
 
 A host runs **one mode**. The container is `noixdev-anubis` in both, and `anubis_networks` applies to nginx mode only, so Traefik routers and mailcow's nginx cannot share one host's Anubis. Put them on separate hosts.
@@ -36,7 +36,9 @@ A run with nothing to do changes nothing.
 |---|---|---|
 | `anubis_mode` | `traefik` | `traefik`, `nginx` or `host`. |
 | `anubis_redirect_domains` | `[]` | **Required.** Hosts a solved challenge may redirect to. See [Redirect domains](#redirect-domains). |
-| `anubis_traefik_entrypoints` | `[]` | Traefik mode, required: every entrypoint with a router that uses `anubis@file`. |
+| `anubis_traefik_entrypoints` | `[]` | Traefik mode, required: every entrypoint with a router that uses `anubis@file`. In redirect mode: the entrypoints that serve the Anubis host. |
+| `anubis_public_url` | `""` | Traefik mode: switches on [redirect mode](#redirect-mode). The Anubis host's URL, `https://host[:port]` without a path. Empty: the challenge is shown on the protected host. |
+| `anubis_cookie_domain` | `""` | Redirect mode, required: the domain the pass cookie is valid for, such as `example.test`. Refused without `anubis_public_url`. |
 | `anubis_traefik_network` | `traefik_network`, else `proxy` | Traefik mode: Traefik's Docker network; it must exist. |
 | `anubis_traefik_dynamic_dir` | `traefik_dir` + `/dynamic`, else `/opt/traefik/dynamic` | Traefik mode: Traefik's file provider directory; it must exist. |
 | `anubis_nginx_network` | `noixdev-anubis` | nginx mode: Anubis's own network, created by the role. |
@@ -45,7 +47,7 @@ A run with nothing to do changes nothing.
 | `anubis_policy_allow` | `[]` | Bot rules (usually `ALLOW`) placed before Anubis's default bot list. See [The policy](#the-policy). |
 | `anubis_difficulty` | `4` | Leading zeros of the proof of work. |
 | `anubis_impressum` | `{}` | Anubis's imprint block (`footer`, `page.title`, `page.body`). |
-| `anubis_private_key` | `""` | Signing key, 64 hex digits. Empty: generated once on the host. |
+| `anubis_private_key` | `""` | Signing key, 64 hex digits. Empty: generated once on the host. Required in redirect mode. |
 | `anubis_env` | `{}` | Extra container environment, such as `COOKIE_SECURE` or `SLOG_LEVEL`. |
 | `anubis_image` | `ghcr.io/techarohq/anubis:v1.28.2` | Anubis image. |
 | `anubis_cpus`, `anubis_memory` | `0.5`, `256M` | Container limits. |
@@ -118,11 +120,105 @@ The challenge is a **401** page at the requested URL (the address in the browser
 
 So:
 
-- **Routers whose legitimate clients get a 401 must not use `anubis@file`**: container registries (`docker login` and pulls need the registry's `WWW-Authenticate`), Basic auth (the browser never shows its login prompt), token APIs and single-page apps that answer 401 to a missing or expired session. An `ALLOW` rule does not help, because the 401 comes after Anubis.
-- **Entrypoint mode only suits entrypoints that carry no such router.** An entrypoint middleware cannot be left out per router; put such apps on another entrypoint, or use per-router mode and leave them out.
+- **In the default same-host mode, routers whose legitimate clients get a 401 must not use `anubis@file`**: container registries (`docker login` and pulls need the registry's `WWW-Authenticate`), Basic auth (the browser never shows its login prompt), token APIs and single-page apps that answer 401 to a missing or expired session. An `ALLOW` rule does not help, because the 401 comes after Anubis.
+- **In the default same-host mode, entrypoint mode only suits entrypoints that carry no such router.** An entrypoint middleware cannot be left out per router; put such apps on another entrypoint, or use per-router mode and leave them out.
 - **nginx mode is not affected**: nginx passes upstream 401s through (see [mailcow](/infra-collection/guide/mailcow/#anubis)).
 
-A redirect mode with its own Anubis host (Anubis's `PUBLIC_URL` setup, where the check answers a redirect instead of a 401) would avoid this. It is **not part of the role yet**.
+[Redirect mode](#redirect-mode) avoids all of this: the visitor is sent to a separate Anubis host instead of getting a 401, so `anubis-challenge` is not used and a 401 from behind `anubis@file` reaches the client unchanged, with its `WWW-Authenticate` header and body. Apps that answer 401 to their clients can sit behind `anubis@file` there.
+
+## Redirect mode
+
+Redirect mode is for apps that answer 401 to legitimate clients: container registries, Basic auth, token APIs and single-page apps. In the default mode `anubis@file` replaces such a 401 with the challenge page, see [Apps that answer 401](#apps-that-answer-401). In redirect mode a visitor without a cookie is sent (a 307) to a separate **Anubis host**, such as `https://anubis-a.example.test`, solves the challenge there and is sent back. The cookie is valid for a whole cookie domain, so the protected apps recognise it. Because the check no longer answers with a 401, the backend's 401 and its `WWW-Authenticate` header reach the client untouched, and these apps can use `anubis@file`.
+
+What a visitor sees: a browser without a cookie lands on the Anubis host's challenge page, solves it, and returns to the page it asked for. With the cookie nothing is shown. Clients that do not look like browsers, such as `curl` or `docker`, pass without a challenge, as before.
+
+It is off by default. **Without `anubis_public_url` nothing changes**: the same-host mode described above stays the default, and its files and container are the same as before.
+
+### Example for two servers
+
+Each server serves its own Anubis host. Servers stay independent: one that is down does not stop visitors of the other from solving. Both share one signing key and one cookie domain, so a cookie earned on one server is accepted on the other.
+
+Server A:
+
+```yaml
+- hosts: server_a
+  become: true
+  roles:
+    - noixdev.infra.docker
+    - role: noixdev.infra.traefik
+      vars:
+        traefik_entrypoints:
+          - { name: web, port: 80, redirect_to: websecure }
+          - { name: websecure, port: 443, tls: true, as_default: true }
+    - role: noixdev.infra.anubis
+      vars:
+        anubis_public_url: https://anubis-a.example.test
+        anubis_cookie_domain: example.test
+        anubis_private_key: "{{ vault_anubis_private_key }}"
+        anubis_traefik_entrypoints: [websecure]
+        anubis_redirect_domains:
+          - registry.example.test
+          - "*.apps.example.test"
+```
+
+Server B is the same with `anubis_public_url: https://anubis-b.example.test` and its own `anubis_redirect_domains`. The `anubis_private_key` is the same vault variable on both. A router uses the middleware as before:
+
+```yaml
+# a container's labels
+labels:
+  - traefik.enable=true
+  - traefik.http.routers.registry.rule=Host(`registry.example.test`)
+  - traefik.http.routers.registry.middlewares=anubis@file
+```
+
+What the variables do here:
+
+- `anubis_public_url` is `https://host[:port]` without a path or trailing slash. `http://` is refused: a browser drops Anubis's `Secure` cookie there and would loop.
+- `anubis_cookie_domain` is the domain the pass cookie is valid for: no port, at least one dot. Use the narrowest domain that covers your protected apps.
+- `anubis_redirect_domains` lists the protected hosts, as in [Redirect domains](#redirect-domains).
+- `anubis_traefik_entrypoints` names the entrypoints that **serve the Anubis host**. The role adds a router there for the Anubis host and `/.within.website/`. Routers on other entrypoints can use `anubis@file` without being listed.
+
+### Before you switch it on
+
+The role creates neither DNS records nor certificates. Before the first run:
+
+1. Point the Anubis host's DNS name at the server.
+2. Make sure Traefik has a valid certificate for it.
+
+Protected apps must be served over HTTPS as well: on a plain-HTTP entrypoint the browser never sends the `Secure` cookie and is sent to the Anubis host again and again. The role cannot see an app's scheme.
+
+### What the role refuses
+
+Each refusal stops the run before anything changes, with a message that names the variable:
+
+- `anubis_public_url` with `anubis_mode` other than `traefik`.
+- An `anubis_public_url` that is malformed or does not use `https`.
+- A missing `anubis_cookie_domain`, a malformed one, or one set while `anubis_public_url` is empty.
+- A missing `anubis_private_key`. Servers that share a cookie domain must share the key; a key generated per host would make them delete each other's cookies.
+- An Anubis host outside the cookie domain: its name must equal `anubis_cookie_domain` or end in `.` and the cookie domain.
+- An `anubis_redirect_domains` entry outside the cookie domain, compared the same way after dropping a leading `*.` and a `:port`. The browser never sends the cookie to such a host and would be sent to the Anubis host after every solve.
+- `COOKIE_DOMAIN` or `COOKIE_DYNAMIC_DOMAIN` in `anubis_env`.
+- An entry of `anubis_traefik_entrypoints` that lists `anubis@file` among its `middlewares` in `traefik_entrypoints`: the Anubis host would check itself and redirect to itself forever. Without `traefik_entrypoints` the role cannot see the entrypoint, so keep `anubis@file` off any entrypoint that serves the Anubis host.
+
+Host names are compared in lower case.
+
+### Limits and security
+
+- **One cookie domain per server.** Several servers can share one domain, but one server has one.
+- **The pass cookie reaches every host under the cookie domain**, also hosts without Anubis, and scripts on those hosts can read it. Pick the narrowest domain that covers the protected apps. A public suffix such as `co.uk` is rejected by browsers; the role does not check for it.
+- **The signing key is shared.** Every server with the same cookie domain holds the same `anubis_private_key`, and anyone with it can forge passes for all of them. Keep it in a vault. Two servers with one cookie domain and different keys would delete each other's cookies.
+- **HTTPS only.** The Anubis host and the protected apps must use HTTPS.
+- **Do not put `anubis@file` on an entrypoint that serves the Anubis host.** The Anubis host would check itself and redirect to itself forever.
+- **A `POST` without a cookie loses its body.** The visitor is redirected to the challenge and ends on a `GET` of the original URL. Give API and webhook paths an `ALLOW` rule, as in [Allow rules](#allow-rules).
+- **A CDN or proxy in front of Traefik is not tested with redirect mode.** Do not rely on it. See also [The client address](#the-client-address).
+
+The role's policy leaves out the rule that lets Anubis's own paths pass in redirect mode, because on a protected host those paths go to the app and the rule would let visitors reach it without solving. The Anubis host answers its own paths itself.
+
+### Switching
+
+**From same-host to redirect mode:** set the three variables above after DNS and the certificate of the Anubis host are in place. Old and new parts work together while the run is in progress. **Every visitor solves the challenge once more**, because the cookie name changes with the cookie domain.
+
+**Back to same-host mode:** remove `anubis_public_url` and `anubis_cookie_domain` (the key may stay). The files and the container are the ones of same-host mode again. Between the restart of the container and the update of Traefik's file, a browser without a cookie can see Anubis's plain 401 for a moment. Routers of apps that answer 401 must leave `anubis@file` first, see [Apps that answer 401](#apps-that-answer-401).
 
 ## The policy
 
@@ -176,7 +272,7 @@ anubis_redirect_domains:
   - admin.example.test:8443    # a host on another port than 80 or 443 with its port
 ```
 
-Each entry has at least one dot. `*.example.test` covers the subdomains; a bare `*` or `*.*` is refused. A host that is missing shows the challenge, but `pass-challenge` then answers 400.
+Each entry has at least one dot. `*.example.test` covers the subdomains; a bare `*` or `*.*` is refused. A host that is missing shows the challenge, but `pass-challenge` then answers 400. In [redirect mode](#redirect-mode) every entry must also lie within `anubis_cookie_domain`.
 
 ## TLS and cookies
 
@@ -186,7 +282,7 @@ Anubis's cookies are `Secure`, and the role leaves `COOKIE_SECURE` at Anubis's d
 
 Anubis signs its cookies with an ed25519 key.
 
-- With `anubis_private_key` empty (the default) the role generates the key **once** on the host, in `anubis_dir/ed25519.key` (mode `0600`, owned by the container's user). The key is written by the host's Python, so it never passes through Ansible, and it is never logged. A later run keeps it, also when it was written from `anubis_private_key` earlier.
+- With `anubis_private_key` empty (the default, not allowed in [redirect mode](#redirect-mode)) the role generates the key **once** on the host, in `anubis_dir/ed25519.key` (mode `0600`, owned by the container's user). The key is written by the host's Python, so it never passes through Ansible, and it is never logged. A later run keeps it, also when it was written from `anubis_private_key` earlier.
 - With `anubis_private_key` set (64 hex digits, keep it in a vault) the role writes that key. A different value replaces the running key, after the new settings have passed the throwaway check.
 - A restart or a recreate of the container keeps the key, so cookies stay valid. **A new key ends every cookie that was issued**: every client solves the challenge again.
 
@@ -241,7 +337,7 @@ A client whose address changes (mobile networks, a dual-stack client that flips 
 
 ## Gotchas
 
-- **Cookies are per host and bound to the client address.** The cookie is set for the host name only (no `Domain`, checked by the role's tests), so `www.example.test` and `example.test` are solved separately, and one solve does not carry over to another host. A cookie copied to another client address is challenged again (tested in nginx mode; behind Traefik, Anubis v1.28.2 behaviour). The signing key is the same for every host.
+- **Cookies are per host and bound to the client address.** The cookie is set for the host name only (no `Domain`, checked by the role's tests), so `www.example.test` and `example.test` are solved separately, and one solve does not carry over to another host. A cookie copied to another client address is challenged again (tested in nginx mode; behind Traefik, Anubis v1.28.2 behaviour). The signing key is the same for every host. In [redirect mode](#redirect-mode) the cookie is valid for the whole cookie domain instead.
 - **An empty User-Agent gets 403.** That is Anubis's default policy. A default `curl` User-Agent passes without a challenge, so `curl` is not a test of a rule: send a browser User-Agent.
 - **One or two Anubis calls per request.** Every request costs a local call to Anubis; in nginx mode an internal redirect (and SOGo's auth check) runs the check again.
 - **WebSockets** are ordinary requests when they start: the handshake is checked like any other request, so a browser that has passed the challenge connects. A WebSocket client that is not a browser cannot solve a challenge and needs an `ALLOW` rule for its path. WebSockets are not covered by the role's tests.
