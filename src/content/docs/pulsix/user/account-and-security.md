@@ -321,14 +321,77 @@ until you use the address with the organization. The other answers:
 | `403` *assistant access is turned off for this organization* | the organization's assistant access is off |
 | `404` | the organization does not exist |
 
-The connect script `assistant-mcp.sh` takes the organization with `--org`:
+The next section sets an assistant token up in Claude Code with the connect script.
 
-```
-assistant-mcp.sh add prod-acme https://pulsix.example.com --org acme
-assistant-mcp.sh add prod-beta https://pulsix.example.com --org beta
-```
+### Connect an assistant
 
-Each command registers one server and asks for the token (it is never part of a
-command line). Without `--org` the script registers `<url>/api/mcp`, which is right for
-an organization's own token. `assistant-mcp.sh check <name>` asks the address whether
-it accepts the token and explains a refusal.
+The connect script `assistant-mcp.sh` registers your Pulsix as an assistant server in
+Claude Code, one server per Pulsix address and organization. It stores the token for
+you and makes Claude Code send it on every connection, so the token never appears in a
+command line, in your shell history or in the Claude Code configuration.
+
+**You need**
+
+- macOS or Linux, and Claude Code installed.
+- An assistant token (see [Assistant tokens](#assistant-tokens)).
+- *Assistant access* switched on in the organization (*Settings → Organization →
+  General*).
+
+**The click guide.** Right after you create an assistant token, the dialog shows the
+steps below under the token, each command with its own copy button. Later, open the
+token's row menu and choose *Connect an assistant…* to see the same guide again. It then
+does not show the token: paste the one you saved when you created it, or create a new
+token.
+
+**Step by step**
+
+1. **Download the script** from your Pulsix:
+
+   ```
+   mkdir -p ~/.local/bin && curl -fsSL https://<your pulsix>/assistant-mcp.sh -o ~/.local/bin/assistant-mcp.sh && chmod +x ~/.local/bin/assistant-mcp.sh
+   ```
+
+2. **Register the server.** Pick a name of lowercase letters, digits and `-`:
+
+   ```
+   ~/.local/bin/assistant-mcp.sh add <name> https://<your pulsix> [--org <slug>]
+   ```
+
+   An organization's own token needs no `--org`. A personal token needs one `add` per
+   organization, each under its own name with `--org <slug>`:
+
+   ```
+   assistant-mcp.sh add prod-acme https://pulsix.example.com --org acme
+   assistant-mcp.sh add prod-beta https://pulsix.example.com --org beta
+   ```
+
+   Run it in a terminal window. The script asks for the token at a hidden prompt: paste
+   the token and press Return. On macOS the keychain asks twice.
+
+3. **Check the connection:**
+
+   ```
+   assistant-mcp.sh check <name>
+   ```
+
+   The script asks the address whether it accepts the token and explains a refusal
+   (see the table above for what the answers mean).
+
+4. Start a new Claude Code session and run `/mcp`. The server is listed as
+   `pulsix-<name>`.
+
+**Other commands**
+
+| Command | What it does |
+|---|---|
+| `assistant-mcp.sh token <name>` | replaces the stored token, for example after you rotated it in Pulsix; Claude Code uses it on its next connection |
+| `assistant-mcp.sh check <name>` | tests the stored token against the address |
+| `assistant-mcp.sh list` | shows the servers set up on this computer with their addresses |
+| `assistant-mcp.sh remove <name>` | removes the server from Claude Code and deletes the stored token and helper; revoke the token in Pulsix as well |
+
+**Where things are kept.** The server is named `pulsix-<name>` and registered for your
+user in Claude Code. The token is kept in a macOS keychain item (`pulsix-assistant-<name>`),
+or, where there is no keychain, in `~/.config/pulsix/<name>.token` with mode 600. The same
+folder holds a small helper that Claude Code runs to read the token (it contains no
+secret) and the address. Set `PULSIX_MCP_DIR` to use another folder instead of
+`~/.config/pulsix`, or `PULSIX_MCP_STORE=file` to use the token file on macOS as well.
