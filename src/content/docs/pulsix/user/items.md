@@ -57,6 +57,13 @@ administrator can change the period (at least two days) or turn this off with
 `PULSIX_ITEM_EXPIRY` (see
 [Environment variables](/pulsix/admin/configuration/environment-variables/)).
 
+The same period applies to a single value of an item that is still reporting: a value
+the item stopped sending (shown as *No longer reported*) is forgotten once it is that
+much older than the item's newest real reading. Its rule states and state history go
+with it and an alert still open on it closes as *forgotten*; the item and its other
+values stay. With a period shorter than three of a check's intervals, such a value can
+be forgotten before it is ever shown as *No longer reported*.
+
 **By hand.** On the host page, a **Forget** action appears on an item once all of its
 values are stale. A confirmation asks first, and the action is recorded in the audit
 log. It is not offered on rows for the whole host; those are left to the automatic
@@ -64,6 +71,12 @@ expiry. It needs the same role as item decisions (operator and above). Through t
 API: `DELETE /api/v1/orgs/{org}/hosts/{id}/items?check_key=…&item=…` answers 204, or
 404 when there is nothing to forget, and 400 when `item` is missing or a parameter is
 repeated. An empty `item=` means the item of the whole host.
+
+A row marked *No longer reported* has its own **Forget**, which removes only that value
+and keeps the item and its other values — also on rows for the whole host. Through the
+API, add `&metric=…` to the same request. It answers 409 when that value is the item's
+last one (forget the item instead), 404 when there is nothing to forget, and 400 when
+`metric` is empty or repeated.
 
 Forgetting is not ignoring: a forgotten item that reports again is watched as usual,
 while an [ignored](#ignoring-an-item) one stays out of sight.

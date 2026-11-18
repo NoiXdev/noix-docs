@@ -64,6 +64,7 @@ Things a reading can say instead of a number:
 | Marker | Meaning |
 |---|---|
 | **stale** | No new reading for more than three of the check's own intervals. The number beside it is the last one that arrived — treat it as old, not as current. |
+| **No longer reported** | The check still reports this item, but not this value any more — for example after a change to the check's settings, or a value a disk stopped stating. Shown greyed out with its last value; it is not judged, does not count towards the host's state, and an alert open on it closes as *stale*. It is forgotten automatically after the item expiry period, or at once with **Forget** on the row. |
 | **collection failed** | The host tried and could not measure this, and says why. The last known number is deliberately *not* shown in its place. |
 | **value is not a finite number** / **value is out of range** | The check produced a number Pulsix cannot keep (infinite, undefined, or beyond ±10¹⁰⁰). That is a fault in the check, not a reading; it is shown in place of the number like a failed collection. |
 | **No reading yet** | The check is known but has not reported for the first time — normal for the first minutes after an agent is installed, and for a disk check for its first five minutes. |
@@ -219,6 +220,17 @@ When you take an item off a check's list (a mount, an interface, a service, a da
 sensor, a disk or an array), Pulsix stops judging it: it no longer counts towards the host's state,
 and an alert open on it closes as *stale*. Its last values stay on the host page until
 the item is [forgotten](/pulsix/user/items/#forgetting-an-item).
+
+The same holds for a single value an item stops sending while its other values keep
+arriving — removing `body_contains` from a web check, say, or a URL that changed from a
+name to an address (no DNS time any more). Once that value is more than three of the
+check's intervals behind the item's newest reading, it is shown as *No longer reported*,
+it is no longer judged and an alert open on it closes as *stale*. Until then it reads
+*stale* and *unknown* like any other old value. Only a real reading counts as the item's
+newest: when a collection fails (a disk the agent cannot open, say), the other values of
+that item stay *unknown* and their alerts stay open. A value that stops because the check
+itself is down (a web check's timings while the site does not answer) behaves the same,
+while the check's own *up* and failure readings carry the outage.
 
 ## When a client is off
 

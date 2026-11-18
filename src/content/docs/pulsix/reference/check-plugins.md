@@ -220,8 +220,8 @@ limits the hardware itself declares and are only reported by sensors that have t
 If a sensor stops stating a limit while it still reports its temperature, the limit
 shows *collection failed* with "temp.high_celsius is no longer reported" (or
 "temp.critical_celsius is no longer reported") instead of its last value. After 24 hours
-without the limit the agent stops reporting this error, and the old value ages out like
-any value that is no longer sent; **Forget** on the host page removes it. This needs an up-to-date agent.
+without the limit the agent stops reporting this error, and the old value is shown as *No longer reported*, is no longer judged, and is forgotten after
+the item expiry period; **Forget** on its row removes it at once. This needs an up-to-date agent.
 `temp.sensors`, on the host, is the number of sensors reported. A **sensors** list that
 names something the host does not have is not an error as long as at least one entry
 matches; if nothing matches, or the host has no sensor at all, `temp.sensors` shows
@@ -268,8 +268,8 @@ needs no restart.
   reported before (its temperature, say), or states it in a form the agent cannot read as a number or flag, while it still reports others, that reading
   shows *collection failed* with "<reading> is no longer reported", for example
   "smart.temperature_celsius is no longer reported", instead of its last value. After 24
-  hours the agent stops reporting this error and the old value ages out; **Forget** on
-  the host page removes it. This and the `smart.devices` text need an up-to-date agent. A disk that is asleep or could not be read in a round is not
+  hours the agent stops reporting this error and the old value is shown as *No longer reported* and is
+  forgotten after the item expiry period; **Forget** on its row removes it at once. This and the `smart.devices` text need an up-to-date agent. A disk that is asleep or could not be read in a round is not
   affected.
 - A **devices** list replaces the search for disks: exactly the listed disks are read.
   A disk behind a RAID controller cannot be listed — leave **devices** empty to read
@@ -1000,6 +1000,8 @@ Pulsix reads the page with a simple parser: it does not add `html`, `head` or `b
 that the page leaves out, and broken markup can group differently than in a browser.
 
 #### Results
+
+On the host page the assertions of a web check are listed in one table — name, result, what was seen — with the actions for each assertion in the row: **Ignore …**, **Rules** (the rules that judge it) and **Forget** once its readings are stale. They are not listed again among the check's other values.
 
 Each assertion gives two readings with its name as the item:
 

@@ -9,6 +9,15 @@ sidebar:
 
 New and changed:
 
+- A value an item stops sending while its other values keep arriving (after a change to a
+  check's settings, for example removing `body_contains`) is shown as *No longer
+  reported*, is no longer judged, closes its open alert as *stale* and no longer keeps the
+  host *unknown*. It is forgotten after the item expiry period (`PULSIX_ITEM_EXPIRY`), or at
+  once with **Forget** on its row, which removes only that value. A failed collection does
+  not count as a reading, so a disk the agent cannot open keeps its alerts open. See
+  [Forgetting an item](/pulsix/user/items/#forgetting-an-item).
+- On a web check, each assertion's actions (**Ignore …**, **Rules**, **Forget**) are in the
+  assertion table; assertions are no longer listed a second time among the check's values.
 - A local check the agent runs but the Pulsix server does not accept (usually an agent
   newer than the server) is now listed on the host's **Agent** card under **Problems with
   local checks** as *ignored by the server*, with the reason. See [Agent
