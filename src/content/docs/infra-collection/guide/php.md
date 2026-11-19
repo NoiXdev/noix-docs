@@ -1,13 +1,30 @@
 ---
 title: php
-description: The php role installs PHP versions from the ondrej/php PPA and runs every pool as its own PHP-FPM master, with a rolling restart after security updates.
+description: The php role installs PHP versions from packages.sury.org and runs every pool as its own PHP-FPM master, with a rolling restart after security updates.
 sidebar:
   order: 27
 ---
 
-The `php` role installs one or more PHP versions from Ondřej Surý's PPA (`ppa.launchpadcontent.net/ondrej/php`) and runs your pools. By default every pool is a PHP-FPM master of its own (`php-fpm@<name>`): its own version, user, socket, log and settings. A config change reloads that pool only, a version change restarts that pool only, and the other pools keep serving. A run with nothing to do changes nothing.
+The `php` role installs one or more PHP versions from Ondřej Surý's own repository, `packages.sury.org/php`, and runs your pools. By default every pool is a PHP-FPM master of its own (`php-fpm@<name>`): its own version, user, socket, log and settings. A config change reloads that pool only, a version change restarts that pool only, and the other pools keep serving. A run with nothing to do changes nothing.
 
-**Fresh servers only, Ubuntu 24.04 only for now.** The role installs PHP; it does not migrate or take over an existing setup. The PPA has no packages for Ubuntu 26.04 yet, so on any other release the run stops before it changes anything with `php: Ubuntu <version> is not supported yet: the ondrej/php PPA has no packages for <codename>`. Support for a release is added when the PPA publishes for it.
+**Ubuntu 24.04 and 26.04.** The role installs PHP from packages.sury.org on both releases. On any other release the run stops before it changes anything with `php: Ubuntu <version> is not supported yet: packages.sury.org has no packages for <codename>`.
+
+The role takes over no PHP setup you built by hand. It refuses, before any change, a host that already has Ubuntu's own `php<v>-*` packages of a version in `php_versions` (`php: <packages> are Ubuntu's own packages of a version php_versions lists; remove them or drop the version from php_versions`), and a host where another source already enables `packages.sury.org/php`, for example a `php.list` written after upstream's instructions (`php: <files> already enable packages.sury.org/php; remove them, the role adds its own source (two entries with different keys stop apt for every source)`). Remove those first, then run the role.
+
+### A host set up from the PPA
+
+Earlier versions of the role installed PHP from the ondrej/php PPA. Such a host switches on its next run, without a downgrade, a purge or a reinstall:
+
+- The run adds packages.sury.org, then removes the PPA's source, key, pin and `unattended-upgrades` file (`/etc/apt/sources.list.d/ondrej-php.sources`, `/etc/apt/keyrings/ondrej-php.asc`, `/etc/apt/preferences.d/ondrej-php`, `/etc/apt/apt.conf.d/52noixdev-php-ppa`). A PPA you added by hand (for example with `add-apt-repository`) stays; packages.sury.org wins over it.
+- The run changes no PHP package and restarts or reloads no pool. Every pool keeps serving.
+- The PHP packages move to packages.sury.org's versions with the next `unattended-upgrades` run (or `apt upgrade`). That is an ordinary update, so the pools restart one at a time as described in [Security updates](#security-updates-and-the-rolling-restart).
+- An installed version that is newer than packages.sury.org's is kept until packages.sury.org catches up; it is never downgraded.
+
+If packages.sury.org lacks a package the host has from the PPA, the run stops, removes what it added and leaves the host on the PPA as it found it: `php: packages.sury.org has no <packages>, which this host has from the ondrej/php PPA; the host stays on the PPA`. On Ubuntu 24.04 packages.sury.org lacks these packages the PPA has: the `sqlsrv`, `libvirt-php` and `tideways` extensions, `pinba` for 8.2, `opentelemetry` and `swoole` for 8.0 and 8.1, and `php-imap`, `php-pspell` and `php-pear`. On Ubuntu 26.04 it lacks `uopz` and `zmq`, which 24.04 has. Remove the package from the host, or drop it from your setup, and run again.
+
+### Overrides that point at the PPA
+
+The four `php_apt_*` variables now default to packages.sury.org. An inventory that still points one of them at the PPA stops the run before any change, with `php: <variable> points at the ondrej/php PPA (<value>); the role installs from packages.sury.org now, remove the override`. That covers `php_apt_url` on `ppa.launchpadcontent.net` or `ppa.launchpad.net`, `php_apt_key_fingerprint` set to the PPA's fingerprint, and `php_apt_key_url` on `keyserver.ubuntu.com` with that fingerprint or on Launchpad. A mirror of packages.sury.org works through `php_apt_url`.
 
 ## Key variables
 
@@ -20,7 +37,7 @@ The `php` role installs one or more PHP versions from Ondřej Surý's PPA (`ppa.
 | `php_fpm_per_pool_service` | `true` | One master per pool; `false` for classic mode, see [One master per pool, or classic mode](#one-master-per-pool-or-classic-mode). |
 | `php_fpm_listen_group` | `www-data` | The group of every pool socket, besides the pool user. Set it to the group of your web server. |
 | `php_fpm_restart_timeout` | `30` | Seconds a pool's restart may take after an update, and again the seconds it has to answer, see [Security updates](#security-updates-and-the-rolling-restart). |
-| `php_apt_url`, `php_apt_suite`, `php_apt_key_url`, `php_apt_key_fingerprint` | the PPA's | Repository and key; the suite is the host's release codename. |
+| `php_apt_url`, `php_apt_suite`, `php_apt_key_url`, `php_apt_key_fingerprint` | packages.sury.org's | Repository and key; the suite is the host's release codename. |
 
 All variables: [php in the reference](/infra-collection/reference/variables/#php).
 
@@ -130,7 +147,11 @@ Switching `php_fpm_per_pool_service` moves every pool to the other mode in one r
 
 ## Security updates and the rolling restart
 
-The PPA is added to `unattended-upgrades` in both modes (`/etc/apt/apt.conf.d/52noixdev-php-ppa`), so security updates of PHP arrive without a run of the role. The role also pins Ubuntu's own `php<v>-*` packages to priority -1 and prefers the PPA: even a run that cannot reach the PPA never installs Ubuntu's PHP, it fails instead and the next run refreshes the lists.
+packages.sury.org is added to `unattended-upgrades` in both modes (`/etc/apt/apt.conf.d/52noixdev-php-sury`, origin `deb.sury.org`), so security updates of PHP arrive without a run of the role. The role also pins Ubuntu's own `php<v>-*` packages to priority -1 and prefers packages.sury.org: even a run that cannot reach it never installs Ubuntu's PHP, it fails instead and the next run refreshes the lists.
+
+The role fetches the repository key on every run and checks it against `php_apt_key_fingerprint`. A different key stops the run with `php: <php_apt_key_url> does not carry the key <php_apt_key_fingerprint>; the key in place stays`, and a key that has expired with `php: the key <fingerprint> from <php_apt_key_url> expired on <YYYY-MM-DD>`. Upstream extends the key's expiry from time to time; the next run picks the new one up.
+
+packages.sury.org's other repositories (apache2, nginx) carry the same origin. If a host also has one of them, added by hand, `unattended-upgrades` updates its packages too.
 
 A running master keeps the old PHP code in memory until it restarts. With one master per pool the role therefore installs an apt hook (`/etc/apt/apt.conf.d/99noixdev-php-fpm-restart`) and a script, `/usr/local/sbin/php-fpm-rolling-restart`. After every dpkg run that upgraded any `php<v>-*` package (FPM, CLI or an extension such as `php8.3-redis`), the hook restarts the pools of that version **one at a time**, in the order of their names. Each pool must answer its ping before the next one restarts. In classic mode there is no hook; the package's own restart applies.
 
@@ -159,7 +180,7 @@ A failure ends with `<name> did not come back; stopping` and `PHP <v>: the rolli
 ## Gotchas
 
 - **A pool user needs to exist first.** Create users before the role, for example in the same play.
-- **No detection of an earlier PHP.** A host that already has Ubuntu's PHP gets the PPA's packages over it; the role does not detect or migrate an earlier setup.
+- **Ubuntu's own PHP is refused.** A host that has Ubuntu's `php<v>-*` packages of a listed version stops the run before any change; the role does not take them over.
 - **The log of a pool stays** when the pool leaves the list, and so does `tmp_dir`.
 - **`php` on the shell** is the version of `php_cli_version`, set through the alternatives system; it does not follow any pool.
 - **A restart cuts the requests in flight** of that pool: a version change, a new socket owner or group, and the rolling restart after an update. A reload (a config, `php_ini` or extension change) lets the workers finish their requests, for up to 10 seconds.

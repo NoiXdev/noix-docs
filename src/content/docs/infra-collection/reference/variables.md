@@ -572,7 +572,7 @@ Node.js from NodeSource with pinned global npm packages. See the [nodejs guide](
 
 ## php
 
-PHP from the ondrej/php PPA with one PHP-FPM master per pool. See the [php guide](/infra-collection/guide/php/).
+PHP from packages.sury.org (Ubuntu 24.04 and 26.04) with one PHP-FPM master per pool. See the [php guide](/infra-collection/guide/php/).
 
 | Variable | Type | Default | Description |
 |---|---|---|---|
@@ -583,10 +583,10 @@ PHP from the ondrej/php PPA with one PHP-FPM master per pool. See the [php guide
 | `php_fpm_per_pool_service` | bool | `true` | `true` for one master per pool (`php-fpm@<name>`), `false` for classic mode (pools in the packages' `php<v>-fpm`). |
 | `php_fpm_listen_group` | str | `"www-data"` | The group of every pool socket besides the pool user. |
 | `php_fpm_restart_timeout` | int | `30` | One master per pool: seconds a pool's restart after a PHP update may take, and again the seconds it has to answer its ping, before the rolling restart stops. |
-| `php_apt_url` | str | `"https://ppa.launchpadcontent.net/ondrej/php/ubuntu"` | The PPA's URL. |
-| `php_apt_suite` | str | the host's release codename | Suite of the PPA. |
-| `php_apt_key_url` | str | `"https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x{{ php_apt_key_fingerprint }}"` | Where the PPA's key is downloaded from. |
-| `php_apt_key_fingerprint` | str | `"B8DC7E53946656EFBCE4C1DD71DAEAAB4AD4CAB6"` | Fingerprint the key must carry; any other key is removed and the run fails. |
+| `php_apt_url` | str | `"https://packages.sury.org/php/"` | The repository's URL; a mirror works. A value that points at the ondrej/php PPA is refused. |
+| `php_apt_suite` | str | the host's release codename | Suite of the repository. |
+| `php_apt_key_url` | str | `"https://packages.sury.org/php/apt.gpg"` | Where the key is downloaded from, on every run. A value that points at the PPA's key is refused. |
+| `php_apt_key_fingerprint` | str | `"15058500A0235D97F5D10063B188E2B695BD4743"` | Fingerprint the key must carry; any other key, and a key that has expired, fails the run. The PPA's fingerprint is refused. |
 
 ## composer
 
