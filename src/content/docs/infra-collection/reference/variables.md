@@ -253,7 +253,7 @@ Harbor container registry behind Traefik. See the [harbor guide](/infra-collecti
 
 | Variable | Type | Default | Description |
 |---|---|---|---|
-| `harbor_version` | str | `"v2.15.4"` | Harbor release tag (vX.Y.Z). Newer than the installed version upgrades (after a backup), older is refused. |
+| `harbor_version` | str | `"v2.16.0"` | Harbor release tag (vX.Y.Z). Newer than the installed version upgrades (after a backup), older is refused. |
 | `harbor_installer_url` | str | `""` | Full URL of the online installer archive; empty builds the GitHub release URL from harbor_version and the host architecture. |
 | `harbor_installer_checksum` | str | `""` | Checksum of the installer in get_url form (algorithm:hash or algorithm:URL). Empty uses the release's md5sum file for the built URL and no check for harbor_installer_url. |
 | `harbor_dir` | path | `"/opt/harbor"` | Directory with the installers, harbor.yml and the compose override. |

@@ -69,7 +69,7 @@ Harbor behind Traefik with S3 storage. Large image layers need long Traefik time
               write: 0s
     - role: noixdev.infra.harbor
       vars:
-        harbor_version: v2.15.4
+        harbor_version: v2.16.0
         harbor_hostname: registry.example.test
         harbor_admin_password: "{{ vault_harbor_admin_password }}"
         harbor_db_password: "{{ vault_harbor_db_password }}"
