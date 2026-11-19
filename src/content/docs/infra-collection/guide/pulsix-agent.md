@@ -94,7 +94,7 @@ For each tool the role stops and disables its services, purges its packages (als
 Three rules keep a removal from breaking other things:
 
 - **A shared Zabbix host keeps the shared parts.** If any other `zabbix-*` package is still on the host, in any state other than not installed, the shared configuration (`/etc/zabbix`), the package sources, `zabbix-release` and the `zabbix` user stay. This includes a Zabbix server that was removed but kept its configuration files, and a `zabbix-sender` or `zabbix-get` that someone installed by hand. `zabbix-release` itself does not count as another Zabbix package. A `zabbix-sender` or `zabbix-get` that apt installed on its own as a dependency of the agent is removed with it.
-- **Packages that depend on a tool stay.** If purging a tool's packages would also remove another package that depends on them (a package of your own that pulls in `zabbix-agent`, for example), the run stops before that purge and names those packages. Decide about them, then run the role again.
+- **Packages that depend on a tool stay.** If purging a tool's packages would also remove another package that depends on them (a package of your own that pulls in `zabbix-agent`, for example), or would install or upgrade one to keep its dependencies met, the run stops before that purge and names those packages. Decide about them, then run the role again.
 - **With a running xinetd, the Checkmk agent's entry is removed and xinetd is reloaded**, so that port 6556 stops answering.
 
 Dependencies that those tools pulled in stay on the host; the role does not run `apt autoremove`. The only exceptions are the `zabbix-sender` and `zabbix-get` helpers above.
