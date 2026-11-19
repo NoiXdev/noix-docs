@@ -42,7 +42,7 @@ group holds the pages of the organization you are in:
   Alerts, the activity log and the current values of checks are not affected. Everyone
   in the organization can see the choice; owners and admins can change it. See
   [Retention](/pulsix/admin/configuration/retention/).
-- **Members**: the members and open invitations, described below (owners and
+- **Members**: the members and invitations, described below (owners and
   admins).
 - **Activity**: the activity feed (operators and above).
 - **API tokens**: see [Account and security](/pulsix/user/account-and-security/#api-tokens).
@@ -62,8 +62,15 @@ who already have a Pulsix account (in another organization, for example) sign in
 which account they are signed in as and joins it with one click. Opening the link
 without signing in asks them to sign in; the invitation stays valid until then.
 
-Pending invitations are listed under the member table with the address, role, who
-sent them and when they expire. *Revoke* withdraws one, and its link stops working.
+Invitations are listed under the member table with the address, role, who sent
+them and when they expire. *Revoke* withdraws one, and its link stops working.
+*Resend invitation* in a row's menu sends the invitation again with a new link: the
+old link stops working, the new one is valid for another seven days, and you become
+the invitation's sender. When the installation sends no mail, the new link is shown
+for you to pass on, just as when inviting. If the mail cannot be sent, the
+invitation stays exactly as it was. An invitation that expired without being
+accepted stays in the list, marked *Expired* and with its own *Resend* button, for
+30 days after it expired.
 An invitation also lapses on its own when the person who sent it can no longer
 manage members: when they are removed from the organization, lose the admin or
 owner role, or have their account deactivated.

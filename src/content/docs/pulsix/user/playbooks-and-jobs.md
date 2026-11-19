@@ -59,14 +59,7 @@ over HTTPS have no server key to pin.
 
 - **Editor**: small ad-hoc playbooks can be written directly in the browser. They are
   versioned inside Pulsix and suit one-off tasks; anything substantial belongs in a
-  repository. The editor is a code editor with line numbers, YAML colouring, matching
-  brackets and folding. **Tab** and **Shift+Tab** indent by two spaces, **Ctrl+F** (**⌘F**
-  on a Mac) searches, **Ctrl+S** (**⌘S**) saves once the check below the editor passes,
-  and the full-screen button gives the playbook the whole window. A problem the check
-  finds is shown under the editor, and marked on its line where it can tell which one.
-  Because **Tab** indents inside the editor, press **Esc** first and then **Tab** to move on
-  to the next control; a second **Esc** closes the dialog, which asks first if you have
-  unsaved changes.
+  repository. See [Playbook pages](#playbook-pages) below.
 
 ### Shared with you by the installation
 
@@ -85,6 +78,48 @@ you supply your own, and nothing about the credential you add is ever visible
 from any other organization on the installation, or to the installation's own
 administrators. If the repository's branch or path changes, you see the
 update immediately; your own credential is never touched by it.
+
+## Playbook pages
+
+Every playbook has a page of its own: click its row under *Playbooks*. The header
+shows the playbook's name, whether it is valid, *Unsaved* while you have changes, and
+where it comes from — *Editor*, or the repository and branch. **Run…** picks one of
+the job templates that use the playbook and starts it; it always runs the saved
+version, and says so while you have unsaved changes. When no template uses the
+playbook yet, it points you to creating one. The **…** menu deletes the playbook,
+which is refused while templates still use it.
+
+The page has three tabs:
+
+- **Editor** — a code editor with line numbers, YAML colouring, matching brackets and
+  folding. **Tab** and **Shift+Tab** indent by two spaces, **Ctrl+F** (**⌘F** on a Mac)
+  searches, and **Ctrl+S** (**⌘S**) saves once the check passes. Because **Tab** indents
+  inside the editor, press **Esc** first and then **Tab** to move on to the next
+  control. Next to the editor:
+  - **Check** shows the problem the check finds, marked on its line where it can
+    tell which one, and the reason when a save is refused.
+  - **Variables** lists the variables the playbook uses and whether the playbook sets
+    them itself (in a play's `vars:`, or a task through `register` or `set_fact`) or
+    they need a value from the job template or the inventory. It is a hint: variables
+    from `vars_files` are not read, and the panel says so when the playbook has any.
+  - **Latest runs** shows the last three runs.
+
+  A playbook from a repository is read-only here: the page names the repository and
+  branch, and changes come through Git.
+- **Runs** — the runs of the job templates that use the playbook, with the same
+  status filter and paging as the run list. A template that was switched to another
+  playbook takes its earlier runs with it.
+- **Used by** — the job templates that use the playbook, with their schedules and
+  webhook triggers. **Create template…** opens a new job template with this playbook
+  already chosen.
+
+Leaving the page with unsaved changes asks first; switching tabs keeps them. While
+you have not changed anything, the page picks up a newer version someone else saved.
+
+**New playbook** opens a page where you choose where the playbook comes from: write
+it in the editor — four starters (an empty play, installing packages, a file from a
+template, restarting a service) fill in a skeleton — or choose one from a
+repository. After *Create* the playbook's page opens.
 
 ## Job templates
 

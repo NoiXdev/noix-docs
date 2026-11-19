@@ -9,6 +9,17 @@ sidebar:
 
 New and changed:
 
+- Playbooks have pages of their own instead of a dialog: an **Editor** tab with a check,
+  the variables the playbook uses and its latest runs, a **Runs** tab with the
+  playbook's runs, and a **Used by** tab with its job templates, schedules and webhook
+  triggers. **New playbook** offers starters and choosing a playbook from a repository,
+  and **Run…** starts one of the playbook's templates. See [Playbook
+  pages](/pulsix/user/playbooks-and-jobs/#playbook-pages).
+- Clicking anywhere in a row opens it: the item's page, or its edit dialog for lists
+  without pages. See [Opening a row](/pulsix/user/working-with-lists/#opening-a-row).
+- **Resend invitation** sends an invitation again with a new link. Expired invitations
+  stay listed for 30 days, with their own *Resend* button. See [Inviting
+  members](/pulsix/user/team-and-roles/#inviting-members).
 - A host's *Inventory & facts* tab manages its group memberships: **Add to group…**,
   **Edit values…** and **Remove from group…**, with groups it is in through a subgroup
   listed greyed out. See [Hosts](/pulsix/user/hosts/).

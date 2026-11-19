@@ -81,6 +81,20 @@ of Pulsix adds a column that a list shows by default, it appears in your list to
 columns you hid stay hidden. The *Appearance* settings page lists every list with its
 saved columns and a *Reset*.
 
+## Opening a row
+
+Click anywhere in a row to open it. A row that has a page of its own — a host, a
+group, a run, a playbook — opens that page; **Ctrl**-click (**⌘**-click on a Mac) or a
+middle click on its name opens it in a new tab. A row without a page opens the dialog
+you would otherwise reach through *Edit* in the row menu: checks, rules, maintenance
+windows, alert routes, channels, rotations, repositories, job templates, secrets,
+jump hosts and tokens. Alerts open their timeline, credentials their details.
+Links and buttons inside a row keep doing their own thing, and with the keyboard
+**Tab** reaches each row's name and **Enter** opens it.
+
+When your role may not edit an item, its row does not open the edit dialog; the
+row menu still shows what you may do.
+
 ## The row menu
 
 The **…** button at the end of a row opens the actions for that row. Actions that used
