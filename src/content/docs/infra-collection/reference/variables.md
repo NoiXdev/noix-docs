@@ -679,18 +679,18 @@ Backrest (a web UI and scheduler for restic) as a systemd service, backing up ap
 | `backrest_users` | list of dict | none, required | Logins of the web UI, a non-empty list of `name` and `password_bcrypt` (the base64 of the bcrypt hash; see [The login](/infra-collection/guide/backrest/#the-login)). |
 | `backrest_repo_uri` | str | none, required | restic repository URI, for example `s3:https://host/bucket/prefix`. |
 | `backrest_repo_password` | str | none, required | Repository password. Without a copy outside the host and the vault the snapshots cannot be read. Keep it in a vault. |
-| `backrest_repo_env` | dict | `{}` | Environment of restic for the repository, for example the S3 keys. Keep it in a vault. |
-| `backrest_apps` | list of dict | `[]` | Apps to back up: `name` (required), `requires_path`, `paths`, `dump` (`{type: postgres, project, service, user, database}` or `{type: command, command, output}`). The output of a command dump must be a directory. See [Apps](/infra-collection/guide/backrest/#apps). |
-| `backrest_extra_paths` | list of path | `[]` | More paths in the plan. |
+| `backrest_repo_env` | dict | `{}` | Environment of restic for the repository, for example the S3 keys. Keep it in a vault. A value with `${...}` is refused. |
+| `backrest_apps` | list of dict | `[]` | Apps to back up: `name` (required), `requires_path`, `paths`, `dump` (`{type: postgres, project, service, user, database}` or `{type: command, command, output}`). `dump.command` is one executable path without arguments; the output of a command dump must be a directory with something in it, and no path may lie in `backrest_dump_dir`. See [Apps](/infra-collection/guide/backrest/#apps). |
+| `backrest_extra_paths` | list of path | `[]` | More paths to back up; one that is missing fails the backup, the rest is still saved. |
 | `backrest_excludes` | list of str | `[]` | Exclude patterns of the plan. |
-| `backrest_schedule` | str | `"0 2 * * *"` | Cron expression of the backup. |
+| `backrest_schedule` | str | `"0 2 * * *"` | Cron expression of the backup, five fields. |
 | `backrest_retention` | dict | `{daily: 7, weekly: 4, monthly: 6}` | Snapshots to keep, with the keys `daily`, `weekly` and `monthly`. |
-| `backrest_prune_schedule` | str | `"0 5 * * 0"` | Cron expression of the prune. |
-| `backrest_check_schedule` | str | `"0 6 1 * *"` | Cron expression of the repository check. |
+| `backrest_prune_schedule` | str | `"0 5 * * 0"` | Cron expression of the prune, five fields. |
+| `backrest_check_schedule` | str | `"0 6 1 * *"` | Cron expression of the repository check, five fields. |
 | `backrest_check_read_percent` | int | `5` | Share of the data in percent a check reads. |
 | `backrest_dump_dir` | path | `"/var/lib/backrest-dumps"` | Directory of the database dumps (mode `0700`). |
 | `backrest_dump_timeout` | int | `3600` | Seconds a dump may take. |
 | `backrest_notify_type` | str | `"discord"` | Report type, `discord` or `healthchecks`. Generic webhooks are not supported. |
-| `backrest_notify_url` | str | `""` | Report target (an http(s) URL); nothing is sent while it is empty. Keep it in a vault. |
+| `backrest_notify_url` | str | `""` | Report target (an http(s) URL without whitespace, quotes or backslashes); nothing is sent while it is empty. For `healthchecks` failures go to `/fail` and a complete backup pings the URL itself. Keep it in a vault. |
 | `backrest_max_age_hours` | int | `25` | Oldest allowed age in hours of the last good backup before the role run fails. |
 | `backrest_restart_wait` | int | `1800` | Seconds to wait for a running backup before a restart. |
