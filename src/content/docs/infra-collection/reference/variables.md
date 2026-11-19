@@ -185,6 +185,22 @@ Remote Pulsix workers enrolled with one-time tokens. See the [pulsix_worker guid
 | `pulsix_worker_enroll_tokens` | dict | `{}` | One-time tokens by worker name, for workers without identity. Pass at run time. |
 | `pulsix_worker_enroll_timeout` | int | `120` | Seconds to wait for a new worker's identity after the start. |
 
+## pulsix_agent
+
+The Pulsix agent, enrolled with a token, with optional removal of other monitoring tools. See the [pulsix_agent guide](/infra-collection/guide/pulsix-agent/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `pulsix_agent_version` | str | `"0.1.0-rc.4"` | Agent release, without a leading v. |
+| `pulsix_agent_download_url` | str | GitHub release URL | URL of the binary; `<url>.sha256` must sit next to it. May use `{{ pulsix_agent_arch }}` (`amd64` or `arm64`). |
+| `pulsix_agent_manager_addr` | str | `""` | **Required.** The manager's agent endpoint, `host:port`; an IPv6 host in brackets. |
+| `pulsix_agent_server_name` | str | `""` | Name in the manager's certificate, when it differs from the dialed host. |
+| `pulsix_agent_name` | str | `""` | Agent name; empty uses the host name. |
+| `pulsix_agent_enroll_token` | str | `""` | A token shared by several new hosts. Pass at run time. |
+| `pulsix_agent_enroll_tokens` | dict | `{}` | Tokens by inventory host name; wins over the shared token, and an empty entry falls back to it. Pass at run time. |
+| `pulsix_agent_enroll_timeout` | int | `120` | Seconds to wait for a new agent's certificate. |
+| `pulsix_agent_remove` | list of str | `[]` | Tools to remove once the agent is proven connected: `netdata`, `zabbix_agent`, `checkmk_agent`. |
+
 ## fail2ban
 
 fail2ban with nftables bans for sshd and repeat offenders. See the [fail2ban guide](/infra-collection/guide/fail2ban/).

@@ -12,6 +12,7 @@ This page is for contributors. Every role is tested end to end on a real target,
 | Test | Roles | Target |
 |---|---|---|
 | `tests/run.sh` | `traefik`, `portainer`, `pulsix_manager`, `pulsix_worker`, `dns`, `dashy` | A throwaway Docker-in-Docker host (`docker:29-dind`) |
+| `tests/pulsix_agent/run.sh` | `pulsix_agent` | A systemd Ubuntu container per release, with a stub agent and a stub manager (no real Pulsix is involved) |
 | `tests/harbor/run.sh` | `traefik`, `harbor` | A throwaway Docker-in-Docker host (`docker:29-dind`) |
 | `tests/cloudpanel/run.sh` | `base`, `docker`, `fail2ban`, `crowdsec`, `cloudpanel` | A systemd Ubuntu 24.04 container that runs CloudPanel's real installer (about 25 minutes) |
 | `tests/anubis/run.sh` | `traefik`, `anubis` | A throwaway Docker-in-Docker host (`docker:29-dind`) with Traefik and whoami backends on unrelated `.test` domains, plus a second host for nginx mode |
@@ -59,6 +60,7 @@ You can still run one suite on its own:
 
 ```bash
 tests/run.sh                     # container roles, Docker-in-Docker
+UBUNTU=24.04 tests/pulsix_agent/run.sh   # pulsix_agent role, stub agent and manager; without UBUNTU both releases
 tests/harbor/run.sh              # harbor role, Docker-in-Docker
 tests/anubis/run.sh              # anubis role, Docker-in-Docker
 tests/listmonk/run.sh            # listmonk role, Docker-in-Docker

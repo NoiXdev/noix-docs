@@ -29,6 +29,7 @@ Every role is configured only through variables. Each variable is declared in th
 | [`anubis`](/infra-collection/guide/anubis/) | Anubis proof-of-work bot protection in front of Traefik routers or entrypoints, or mailcow's nginx, with a persistent signing key and a fail-closed design |
 | [`pulsix_manager`](/infra-collection/guide/pulsix-manager/) | Pulsix manager, its database and any number of local workers |
 | [`pulsix_worker`](/infra-collection/guide/pulsix-worker/) | Any number of remote Pulsix workers, enrolled with one-time tokens |
+| [`pulsix_agent`](/infra-collection/guide/pulsix-agent/) | The Pulsix agent on a host, enrolled with a token, with optional removal of Netdata, the Zabbix agent and the Checkmk agent |
 | [`fail2ban`](/infra-collection/guide/fail2ban/) | fail2ban on the systemd journal with nftables bans: sshd and repeat offenders |
 | [`crowdsec`](/infra-collection/guide/crowdsec/) | CrowdSec agent and its firewall bouncer, which also covers published Docker ports |
 | [`nginx`](/infra-collection/guide/nginx/) | nginx from nginx.org, pinned to a stable series, with PHP-pool, proxy and static sites, Let's Encrypt, hardening, Basic auth, rate limits, error pages and optional Anubis |
