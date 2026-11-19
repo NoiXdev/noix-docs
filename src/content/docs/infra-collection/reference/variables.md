@@ -583,10 +583,10 @@ PHP from packages.sury.org (Ubuntu 24.04 and 26.04) with one PHP-FPM master per 
 | `php_fpm_per_pool_service` | bool | `true` | `true` for one master per pool (`php-fpm@<name>`), `false` for classic mode (pools in the packages' `php<v>-fpm`). |
 | `php_fpm_listen_group` | str | `"www-data"` | The group of every pool socket besides the pool user. |
 | `php_fpm_restart_timeout` | int | `30` | One master per pool: seconds a pool's restart after a PHP update may take, and again the seconds it has to answer its ping, before the rolling restart stops. |
-| `php_apt_url` | str | `"https://packages.sury.org/php/"` | The repository's URL; a mirror works. A value that points at the ondrej/php PPA is refused. |
+| `php_apt_url` | str | `"https://packages.sury.org/php/"` | The repository's URL; a mirror works (set `php_apt_key_url` too when the host reaches only the mirror). A value that points at the ondrej/php PPA is refused, and so is a URL that another source on the host already enables. |
 | `php_apt_suite` | str | the host's release codename | Suite of the repository. |
-| `php_apt_key_url` | str | `"https://packages.sury.org/php/apt.gpg"` | Where the key is downloaded from, on every run. A value that points at the PPA's key is refused. |
-| `php_apt_key_fingerprint` | str | `"15058500A0235D97F5D10063B188E2B695BD4743"` | Fingerprint the key must carry; any other key, and a key that has expired, fails the run. The PPA's fingerprint is refused. |
+| `php_apt_key_url` | str | `"https://packages.sury.org/php/apt.gpg"` | Where the key is downloaded from, on every run, also when `php_apt_url` names a mirror. A value that points at the PPA's key is refused. |
+| `php_apt_key_fingerprint` | str | `"15058500A0235D97F5D10063B188E2B695BD4743"` | Fingerprint the key must carry; any other key, a file with another key besides it, and a key that has expired fail the run. The PPA's fingerprint is refused. |
 
 ## composer
 
