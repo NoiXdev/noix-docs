@@ -48,6 +48,79 @@ This page mirrors `CHANGELOG.md` of the [collection repository](https://github.c
   reserved characters there.
 - `n8n`: the rollback of a failed update now fails when `docker stop` of a container of the stack
   fails without a message; only "No such container" (it exited meanwhile) is still ignored.
+- `pulsix_agent` (new role): installs the Pulsix agent from a pinned release (`pulsix_agent_version`,
+  default `0.1.0-rc.4`; `pulsix_agent_download_url` for another source) on Ubuntu 24.04 and 26.04,
+  `x86_64` and `aarch64`. The binary is checked against its `.sha256` before it is used, runs as a
+  systemd unit, and is enrolled with `pulsix_agent_manager_addr` (IPv6 hosts in brackets) and a
+  token. Tokens are per host (`pulsix_agent_enroll_tokens`, keyed by inventory host name, wins) or
+  shared (`pulsix_agent_enroll_token`); they are passed at run time, never stored, and are not left
+  in the agent's environment file or process after enrollment. When the agent does not start or
+  does not enroll, the run fails, the token is removed from the host and the agent is stopped; the
+  message points to `journalctl -u pulsix-agent`. An agent that does not stay up for 10 seconds
+  fails the run as well. Removing other monitoring is opt-in: list `netdata`, `zabbix_agent` and/or
+  `checkmk_agent` in `pulsix_agent_remove`. Only then does the role also prove that the agent holds
+  a connection to the manager; a lost connection, a stream failure or a refused certificate fails
+  the run, and nothing is removed. After the proof the role removes exactly the listed tools
+  completely. It refuses a purge that would also remove, install or upgrade other packages
+  because they depend on a tool's packages, and names them. On a shared Zabbix host (any other
+  `zabbix-*` package except `zabbix-release` in a state other than `not-installed`, including a
+  server that was removed with its configuration files kept and a manually installed
+  `zabbix-sender` or `zabbix-get`) the shared configuration, package sources, `zabbix-release` and
+  `zabbix` user stay, while auto-installed `zabbix-sender` and `zabbix-get` are purged with the
+  agent. The test suite `pulsix_agent` runs against a stub agent and manager, not a real one: enrollment against a
+  real manager is not part of the tests. Its scenario `release_match` runs on the controller, once
+  per run, needs network access, and fails when the pinned release and the role's unit file or
+  failure lines disagree.
+- `backrest`: new role that installs Backrest 1.14.1 (restic with a web UI) from the
+  checksum-verified release as the systemd service `backrest`, and owns its `config.json`: one
+  repository (`backrest_repo_uri`, `backrest_repo_password`, `backrest_repo_env`), one plan with
+  retention, prune and check schedules, and the web logins of `backrest_users` (the base64 of a
+  bcrypt hash; the UI always requires a login). `backrest_apps` lists the apps to back up: paths,
+  a PostgreSQL dump from a running Compose service, or a command dump whose `dump.output` must be
+  a directory. An app that fails is left out of the snapshot while the healthy apps are still
+  backed up; the backup then shows as failed and one report goes out (`backrest_notify_type`
+  `discord` or `healthchecks`, no generic webhooks; the URL is a secret kept in `0600` files;
+  Healthchecks also gets a success ping after every complete backup). A dump that the backup did
+  not write never enters a snapshot, and an app whose `requires_path` vanishes after it was
+  active fails the backup until the next run. The plan lists only the dump directory; the other
+  paths reach restic at each backup through a file of the paths that exist, so one missing path
+  does not stop the snapshot of the rest.
+  Plans changed in the UI are put back by the next run; a new app is backed up after the next run;
+  a changed configuration waits for a running backup. The run fails when the last good backup is
+  older than `backrest_max_age_hours`. Nothing secret reaches the output or a process list.
+  Needs `docker` only for Compose dumps.
+- `php`: the role installs PHP from packages.sury.org instead of the ondrej/php PPA, and supports
+  Ubuntu 24.04 and 26.04 (`noble` and `resolute`). The source is
+  `/etc/apt/sources.list.d/sury-php.sources`, the key `/etc/apt/keyrings/sury-php.gpg`, the pin
+  `/etc/apt/preferences.d/sury-php` and the unattended-upgrades file
+  `/etc/apt/apt.conf.d/52noixdev-php-sury`; the four files of the PPA setup (`ondrej-php.sources`,
+  `ondrej-php.asc`, `preferences.d/ondrej-php`, `52noixdev-php-ppa`) are removed on the switch. A
+  host that has PHP from the PPA switches on its next run. The switch itself changes no PHP
+  package and restarts or reloads no pool, and the unattended-upgrades file for packages.sury.org
+  is in place before the PPA goes, so a run that fails after the switch leaves PHP with its
+  security updates. The packages move to packages.sury.org with the next unattended-upgrades run;
+  in the default per-pool mode the apt hook restarts the pools of a version one at a time; in
+  classic mode (`php_fpm_per_pool_service: false`) the package's own restart applies. Many
+  extensions (such as `redis`, `apcu`, `imagick`, `igbinary`, `memcached`, `xdebug` and `mongodb`)
+  have a build on packages.sury.org that sorts below the PPA's build of the same release: they
+  keep the PPA's build until packages.sury.org has a newer release of them, and are never
+  downgraded. The run is refused, and the host stays on the PPA, when packages.sury.org lacks a
+  package the host has from the PPA, also an installed build the PPA has replaced since (checked
+  2026-11-19, on 24.04: `sqlsrv`, `libvirt-php`, `tideways`, `pinba` for 8.2, `opentelemetry` and
+  `swoole` for 8.0 and 8.1, `php-imap`, `php-pspell` and `php-pear`). On 26.04 packages.sury.org
+  also lacks extensions that 24.04 has (`uopz` and `zmq`, checked 2026-11-19); listing one makes
+  the install fail, naming the package. A host with `php_versions` empty keeps the PPA; the role
+  does not touch the repository then. `php_apt_key_url` is fetched and checked against
+  `php_apt_key_fingerprint` on every run, from packages.sury.org by default also when
+  `php_apt_url` names a mirror (a host that reaches only the mirror sets it as well); a file with a
+  different key, or with another key besides the pinned one, leaves the key in place and stops
+  the run, and so does an expired key. The run is refused, before any change, for the PPA's
+  values in `php_apt_url`, `php_apt_key_url` or `php_apt_key_fingerprint`, for another source
+  file that enables packages.sury.org/php or the URL in `php_apt_url` (two entries with different
+  keys stop apt for every source; this also catches a `php_apt_url` that points at a mirror of
+  the PPA), and for Ubuntu's own `php<v>-*` packages of a version in `php_versions`, also at a
+  version an Ubuntu update has replaced. The unattended-upgrades origin is `deb.sury.org`; it
+  also matches another repository of packages.sury.org that a host added itself.
 
 ## 0.6.0 — 2026-11-17
 
