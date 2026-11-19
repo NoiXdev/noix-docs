@@ -9,6 +9,64 @@ This page mirrors `CHANGELOG.md` of the [collection repository](https://github.c
 
 ## Unreleased
 
+- `anubis`: redirect mode for traefik mode. Set `anubis_public_url` to the Anubis host's own URL
+  (`https://anubis.example.test`, `https://` only, no path or trailing slash) and Anubis answers
+  the challenge on that host and sends the browser back to the protected one, so 401s from
+  protected apps pass through unchanged (no `anubis-challenge`; the chain is `anubis-strip` and
+  `anubis-check`). `anubis_cookie_domain` (new; the domain the pass cookie is valid for, no port,
+  at least one dot) is required with it, the Anubis host and every `anubis_redirect_domains` entry
+  must lie within it, and `anubis_private_key` must be set (servers that share a cookie domain
+  must share the key). In redirect mode `anubis_traefik_entrypoints` names the entrypoints that
+  serve the Anubis host, the `/.within.website/` routers match that host only, and such an
+  entrypoint must not carry `anubis@file` (refused when `traefik_entrypoints` is set); routers on
+  other entrypoints may use `anubis@file` without being listed. The role's policy drops the
+  `anubis-own-paths` rule in this mode. The run is refused, before any change, for
+  `anubis_public_url` outside traefik mode or not `https://host[:port]`, an empty
+  `anubis_cookie_domain` or `anubis_private_key`, `anubis_cookie_domain` without
+  `anubis_public_url`, hosts outside the cookie domain, and `COOKIE_DOMAIN` or
+  `COOKIE_DYNAMIC_DOMAIN` in `anubis_env` (same-host mode may still set `COOKIE_DOMAIN`), a line
+  break in `anubis_public_url` or `anubis_cookie_domain`, and a port outside 1 to 65535. With
+  `traefik_entrypoints` defined (as a play or group variable) it also refuses a TCP entrypoint that
+  publishes the port of `anubis_public_url` (`host_port`, else `port`; 443 without a port) and
+  carries `anubis@file`, whether `anubis_traefik_entrypoints` names it or not (the Anubis host
+  would redirect to itself), and an `anubis_traefik_entrypoints` that names none of the entrypoints
+  publishing that port (no router for the Anubis host); when none publishes it, the check passes.
+  The Anubis host needs the same address families (A and AAAA) as every protected host, because
+  Anubis ties the pass cookie to the visitor's address. The
+  protected apps must be served over HTTPS as well; DNS and the certificate of the Anubis host are
+  not handled by the role. Existing setups without `anubis_public_url` are unchanged.
+- `pulsix_manager`: starting the finished enrollment containers of the workers is no longer reported
+  as a change on every run; a recreate of them or a change to any other service still is.
+- `harbor`: Harbor v2.16.0 is supported and covered by the test suite; the default version stays.
+  From v2.16.0 Harbor blocks webhooks to loopback, link-local and cloud metadata addresses.
+- `portainer`: the errors of a failed registration no longer show credentials in
+  `portainer_agent_register_url` (`https://user:password@host`) and mask the access token in the
+  answer of the server. The registration itself still uses the URL as given. A URL with an
+  unencoded `/`, `?` or `#` in its user name or password is refused up front; percent-encode
+  reserved characters there.
+- `n8n`: the rollback of a failed update now fails when `docker stop` of a container of the stack
+  fails without a message; only "No such container" (it exited meanwhile) is still ignored.
+
+## 0.6.0 — 2026-11-17
+
+- `portainer`: an agent registers itself as an environment on a Portainer server. Set
+  `portainer_agent_register_url` (the server, e.g. `https://portainer.example.com`) and
+  `portainer_agent_register_api_token` (an access token; the run fails before any change when it is
+  empty); `portainer_agent_register_address` pins the URL's host name to an address (curl
+  `--resolve`, IPv6 allowed, TLS is still verified), `portainer_agent_register_name` (default the
+  inventory host name) names the environment and `portainer_agent_register_endpoint` (default the
+  first `portainer_agent_bind` address, port 9001) is where the server dials the agent. The
+  environment is matched by exact name: missing is created (retried while the agent starts), the
+  same name with the same endpoint is left alone, and the same name with another endpoint fails
+  the run naming both and changes nothing. Nothing is created in check mode. The token only lives
+  in a temporary 0600 header file that curl reads and that is removed afterwards, never on a
+  command line or in the output. An existing environment of another name for the same agent is
+  not detected (the match is by name only). Removing or editing environments is not handled; the host needs
+  curl (the `base` role installs it).
+- `tailscale`: the first login gives up after `tailscale_login_timeout` seconds (default 120)
+  instead of waiting forever. The run then fails with what `tailscale up` reported or, when the
+  tailnet requires device approval, names the node to approve in the admin console. The auth key
+  file is removed either way.
 - Releases are cut by the `release` workflow (Actions tab, `bump` patch, minor or major, `dry_run`
   on by default): it checks main, CI, the signed test run and the changelog, then bumps
   `galaxy.yml` and `CHANGELOG.md`, tags `vX.Y.Z`, publishes the release, updates the README
@@ -37,6 +95,27 @@ This page mirrors `CHANGELOG.md` of the [collection repository](https://github.c
   `anubis` and `basic_auth`, and 401 must not be among `nginx_error_pages_codes` while a site has
   Anubis. Deploy snippets (`user_includes`, `nginx_user_includes`, `nginx_include_user`) are not
   supported yet and are refused. `nginx_ipv6` ignores link-local addresses.
+- `nginx`: a link is followed only to a file of its own owner in every part of a path, the web
+  root's own path too (`disable_symlinks if_not_owner` without `from=`): a site user's link in its
+  root path (a deploy's `current`) re-pointed at another site's tree is not served. A deploy's
+  `current -> releases/N` works when the site user owns both; a root reached through a link of one
+  owner to another owner's tree is not served, so use the real path or a link of the same owner.
+- `nginx`: the global config (`nginx.conf`, the default server, the hardening) is written and
+  tested with the site configs in one `nginx -t`, and put back with them when nginx rejects the
+  config: a rate limit zone or an `nginx_http_extra` definition leaves in the same run as the site
+  that stops using it.
+- `nginx`: a Let's Encrypt certificate whose renewal config names another ACME server than
+  `nginx_acme_server` is reissued from `nginx_acme_server` on the next run, so a switch from
+  Let's Encrypt's staging directory to production replaces the staging certificates.
+- `nginx`: hardened sites also answer 404 for compressed dumps and backups (`*.sql`, `*.bak` and
+  `*.swp` with `.gz`, `.bz2`, `.xz`, `.zst`, `.zip`, `.7z`, `.lz4` or `.lzma`, in any case).
+- `nginx`: a site with the user or group `www-data`, or with a privileged group (`root`, `sudo`,
+  `admin`, `wheel`, `adm`, `shadow`, `disk`, `kmem`, `docker`, `lxd`, `incus-admin`, `libvirt`,
+  `systemd-journal`), is refused before any change: `www-data` joins a site's group, so every
+  nginx worker would get it.
+- `nginx`: a failed certificate request says what each site serves until a run gets it: a site
+  with a certificate keeps its TLS block, a site without one (new, or switched to `letsencrypt`)
+  only its HTTP block, the ACME challenges and a redirect to HTTPS, none of its content.
 - `anubis`: new mode `host` for an nginx on the host itself (the `nginx` role's sites with
   `anubis: true`): the container publishes `127.0.0.1:anubis_host_port` (8923) only and joins none
   of the other modes' networks. One mode per host.
@@ -75,6 +154,14 @@ This page mirrors `CHANGELOG.md` of the [collection repository](https://github.c
   owns the whole file; `state: absent` removes it. A user listed twice, an unknown user and a
   `present` entry without `auth` are refused. It needs a `php` on the host and installs
   `ca-certificates`.
+- `portainer`, `traefik`, `dashy`, `pulsix_manager`, `pulsix_worker`, `dns`, `harbor`, `listmonk`,
+  `anubis` and `mailcow` check for Docker first, before they change anything: the `docker` CLI,
+  the compose plugin (`docker compose version`) and a daemon that answers (`docker version`).
+  Without them the run fails with "Docker is not installed or not running on <host>; run
+  noixdev.infra.docker (or install Docker with the compose plugin) before <role>" and the reason,
+  instead of a module error later in the role. The roles still do not depend on the `docker`
+  role: Docker comes from the playbook (the `docker` role, or Docker's own packages as on a
+  mailcow host). The check is the new internal role `docker_check`; it changes nothing.
 - `base`: new `base_mounts` list that mounts block devices persistently through fstab, for
   example a Hetzner volume (`/dev/disk/by-id/scsi-0HC_Volume_<id>`): `src`, `path`, `fstype`
   (`ext4`, the default, or `xfs`) and `opts` (default `defaults,nofail`). A device without any
@@ -187,6 +274,39 @@ This page mirrors `CHANGELOG.md` of the [collection repository](https://github.c
   while it puts the home back can be run again. No database check of its own is added: n8n's
   readiness (`/healthz/readiness`) already fails while a migration is not applied or the database
   does not answer.
+- `nodejs`: new role that installs one Node.js major series from NodeSource (`nodejs_version`,
+  default `"24"`) and global npm packages at exact versions (`nodejs_npm_packages`, each with
+  `name` and `version`; ranges and tags are refused). A `nodejs` of another series (Ubuntu's own,
+  another NodeSource series) is refused before any change: a series change is a separate step.
+  Ubuntu's `nodejs` is pinned to -1, so a run that cannot reach NodeSource never installs it.
+- `redis`: new role that installs Redis from packages.redis.io, pinned to `redis_version`
+  (default `"8"`). Without `redis_instances` the package's `redis-server` runs on
+  `redis_bind_address:6379` (`redis_password`, `redis_maxmemory`, `redis_maxmemory_policy`,
+  `redis_persistence`); with it, each entry runs as `redis-server@<name>` with its own config,
+  data directory and log, on a `port` or a `unixsocket` (`/run/redis-<name>/redis.sock`, group
+  `redis-<name>`, `clients` added to the group). Entries are checked before any change. An
+  instance without a password on a port is open to every local user: set a password or use a
+  socket instance. An instance that leaves the list is stopped and disabled; its data stays. A
+  `redis-server` of another series, or one that is not from packages.redis.io (Ubuntu 26.04's
+  own 8, for example), is refused before any change; Ubuntu's Redis packages are pinned to -1.
+- `mariadb`: new role that installs MariaDB from mariadb.org, pinned to `mariadb_version`
+  (default `"11.8"`), on `mariadb_bind_address` (default `127.0.0.1`), with `mariadb_settings`,
+  `mariadb_databases` and `mariadb_users`. root has no password and uses the unix socket. On
+  every run each listed user gets its password and exactly its listed privileges (`_` and `%` in
+  `<db>.*` are escaped); role grants and PROXY grants are not revoked, and databases and users
+  that leave a list stay. A privilege the server does not know stops the run naming the user (the
+  passwords are set in a task of their own, without logging). For fresh servers: another series,
+  a server from Ubuntu's archive (even of the pinned series) or MySQL on the host is refused
+  before any change.
+- `mysql`: new role that installs MySQL Community Server from MySQL's apt repository, pinned to
+  `mysql_version` (default `"8.4"`), with the same variables and rules as `mariadb`
+  (`mysql_settings`, `mysql_databases`, `mysql_users`). The repository has amd64 packages only:
+  other architectures are refused. The role pins Ubuntu's `mysql-*` and `libmysqlclient*`
+  packages to -1 host-wide, accounts use `caching_sha2_password`, and the X protocol listens on
+  the bind address too. Both addresses are written before the package is installed (its own
+  config sets none), so a first run that stops early never leaves MySQL on every interface.
+  Another series, a server from Ubuntu's archive or MariaDB on the host is
+  refused before any change.
 - `tandoor`: new role that runs Tandoor Recipes 2 (`tandoor_version`, pinned, major 2 only) and
   PostgreSQL 18 or newer as one compose project in `tandoor_dir` (default `/opt/tandoor`), behind
   Traefik with no published port. It needs Docker. `tandoor_hostname`, `tandoor_secret_key` (at
@@ -248,39 +368,6 @@ This page mirrors `CHANGELOG.md` of the [collection repository](https://github.c
   without one. A rollback restored again keeps the media of the failed attempt in `<backup>-failed`
   and sets the newer ones aside in `<backup>-failed-<time>`; a restore stopped while it puts the
   media back can be run again.
-- `nodejs`: new role that installs one Node.js major series from NodeSource (`nodejs_version`,
-  default `"24"`) and global npm packages at exact versions (`nodejs_npm_packages`, each with
-  `name` and `version`; ranges and tags are refused). A `nodejs` of another series (Ubuntu's own,
-  another NodeSource series) is refused before any change: a series change is a separate step.
-  Ubuntu's `nodejs` is pinned to -1, so a run that cannot reach NodeSource never installs it.
-- `redis`: new role that installs Redis from packages.redis.io, pinned to `redis_version`
-  (default `"8"`). Without `redis_instances` the package's `redis-server` runs on
-  `redis_bind_address:6379` (`redis_password`, `redis_maxmemory`, `redis_maxmemory_policy`,
-  `redis_persistence`); with it, each entry runs as `redis-server@<name>` with its own config,
-  data directory and log, on a `port` or a `unixsocket` (`/run/redis-<name>/redis.sock`, group
-  `redis-<name>`, `clients` added to the group). Entries are checked before any change. An
-  instance without a password on a port is open to every local user: set a password or use a
-  socket instance. An instance that leaves the list is stopped and disabled; its data stays. A
-  `redis-server` of another series, or one that is not from packages.redis.io (Ubuntu 26.04's
-  own 8, for example), is refused before any change; Ubuntu's Redis packages are pinned to -1.
-- `mariadb`: new role that installs MariaDB from mariadb.org, pinned to `mariadb_version`
-  (default `"11.8"`), on `mariadb_bind_address` (default `127.0.0.1`), with `mariadb_settings`,
-  `mariadb_databases` and `mariadb_users`. root has no password and uses the unix socket. On
-  every run each listed user gets its password and exactly its listed privileges (`_` and `%` in
-  `<db>.*` are escaped); role grants and PROXY grants are not revoked, and databases and users
-  that leave a list stay. A privilege the server does not know stops the run naming the user (the
-  passwords are set in a task of their own, without logging). For fresh servers: another series,
-  a server from Ubuntu's archive (even of the pinned series) or MySQL on the host is refused
-  before any change.
-- `mysql`: new role that installs MySQL Community Server from MySQL's apt repository, pinned to
-  `mysql_version` (default `"8.4"`), with the same variables and rules as `mariadb`
-  (`mysql_settings`, `mysql_databases`, `mysql_users`). The repository has amd64 packages only:
-  other architectures are refused. The role pins Ubuntu's `mysql-*` and `libmysqlclient*`
-  packages to -1 host-wide, accounts use `caching_sha2_password`, and the X protocol listens on
-  the bind address too. Both addresses are written before the package is installed (its own
-  config sets none), so a first run that stops early never leaves MySQL on every interface.
-  Another series, a server from Ubuntu's archive or MariaDB on the host is
-  refused before any change.
 - `n8n`: new role that runs n8n 2 (`n8n_version`, pinned, major 2 and 2.17.0 or newer) and
   PostgreSQL 18 or newer as one compose project in `n8n_dir` (default `/opt/n8n`), behind Traefik
   with no published port. It needs Docker. `n8n_hostname`, `n8n_encryption_key`, `n8n_db_password`
