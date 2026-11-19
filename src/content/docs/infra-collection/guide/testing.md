@@ -21,6 +21,7 @@ This page is for contributors. Every role is tested end to end on a real target,
 | `tests/n8n/run.sh` | `traefik`, `n8n` | A throwaway Docker-in-Docker host (`docker:29-dind`) per scenario (about 3 GB of images) |
 | `tests/services/run.sh` | `nodejs`, `redis`, `mariadb`, `mysql`, `php`, `composer`, `nginx` | One fresh systemd Ubuntu container per role (`NOIXDEV_INFRA_SERVICES` selects the roles, `UBUNTU` the release; `tests/all.sh` runs it once per release in `SERVICES_UBUNTU`, default `24.04 26.04`). The `nginx` container runs Docker inside for the error pages and Anubis and uses a Pebble ACME server for Let's Encrypt |
 | `tests/mailcow/run.sh` | `docker`, `mailcow` | A systemd Ubuntu 24.04 container with Docker inside, running real mailcow and a stub mailcow (needs network access and about 5 GB of images) |
+| `tests/backrest/run.sh` | `docker`, `backrest` | A systemd Ubuntu container per release (`BACKREST_UBUNTU`, by default `24.04 26.04`) with Docker inside, running MinIO as the S3 target, PostgreSQL and a server that records the reports; it measures a real Backrest release (`tests/backrest/contract.md`) and covers install, configuration, failing apps, reports, restore, rebuild and secrets (`NOIXDEV_INFRA_BACKREST_TESTS` selects scenarios) |
 | `tests/host/run.sh` | `base`, `docker`, `fail2ban`, `crowdsec`, `tailscale` | A systemd Ubuntu container, per release |
 
 All follow the same sequence:
@@ -50,7 +51,7 @@ tests/all.sh host-24.04          # or entries by label (host-<release>, services
 tests/all.sh --keep-going        # do not stop at the first failing suite
 ```
 
-`tests/all.sh` knows the suites `e2e` (`tests/run.sh`), `host` (`tests/host/run.sh` for each release in `HOST_UBUNTU`, by default `24.04 26.04`), `services` (`tests/services/run.sh` for each release in `SERVICES_UBUNTU`, by default `24.04 26.04`), `harbor`, `listmonk`, `paperless`, `tandoor`, `n8n`, `anubis`, `mailcow` and `cloudpanel`. It accepts suite names and entry labels (`host-24.04`, `services-26.04`). It stops at the first suite that fails unless you pass `--keep-going`, and ends with a summary of each suite's result and runtime. Each suite's output is also written to `tests/output/all/<suite>.log`. With `--summary FILE` it also writes a machine-readable summary, one line per run (`<label> <pass|fail|skipped> <seconds>[ <note>...]`, the host and services suites once per release); `tests/attest.sh` uses it.
+`tests/all.sh` knows the suites `e2e` (`tests/run.sh`), `host` (`tests/host/run.sh` for each release in `HOST_UBUNTU`, by default `24.04 26.04`), `services` (`tests/services/run.sh` for each release in `SERVICES_UBUNTU`, by default `24.04 26.04`), `harbor`, `listmonk`, `paperless`, `tandoor`, `n8n`, `anubis`, `mailcow`, `cloudpanel` and `backrest` (once per release in `BACKREST_UBUNTU`). It accepts suite names and entry labels (`host-24.04`, `services-26.04`). It stops at the first suite that fails unless you pass `--keep-going`, and ends with a summary of each suite's result and runtime. Each suite's output is also written to `tests/output/all/<suite>.log`. With `--summary FILE` it also writes a machine-readable summary, one line per run (`<label> <pass|fail|skipped> <seconds>[ <note>...]`, the host and services suites once per release); `tests/attest.sh` uses it.
 
 Harbor before v2.16 publishes amd64 images only. The harbor suite's test host runs natively; on a machine that is not amd64, such as an arm64 Mac, the Harbor images inside it run as `linux/amd64` under emulation (the suite's inventory sets the platform), which is slow. The suite checks first that the test host can run `linux/amd64` images and stops with a hint if not; `tests/attest.sh` refuses to start in that case. With Docker Desktop on Apple silicon, install Rosetta 2 (`softwareupdate --install-rosetta`), keep its Rosetta emulation turned on and restart Docker Desktop; on Linux, register QEMU for amd64 (for example with `tonistiigi/binfmt`).
 
@@ -67,6 +68,7 @@ tests/n8n/run.sh                 # n8n role, Docker-in-Docker, about 3 GB of ima
 NOIXDEV_INFRA_SERVICES=nginx UBUNTU=24.04 tests/services/run.sh   # nginx role, systemd container with Docker inside
 tests/mailcow/run.sh             # mailcow role, real and stub mailcow, needs network and about 5 GB of images
 tests/cloudpanel/run.sh          # cloudpanel role, real installer, about 25 minutes
+tests/backrest/run.sh            # backrest role, systemd container with Docker inside, per Ubuntu release
 UBUNTU=24.04 tests/host/run.sh   # host roles on Ubuntu 24.04
 UBUNTU=26.04 tests/host/run.sh   # host roles on Ubuntu 26.04
 ```

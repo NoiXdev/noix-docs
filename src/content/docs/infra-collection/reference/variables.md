@@ -665,3 +665,32 @@ MySQL Community Server from MySQL's apt repository (amd64 only) with its databas
 | `mysql_settings` | dict | `{}` | More settings under `[mysqld]`; `bind-address`, `mysqlx-bind-address`, `port` and `socket` are refused. |
 | `mysql_databases` | list of dict | `[]` | Databases: `name`, `encoding` (`utf8mb4`), `collation` (`utf8mb4_unicode_ci`). |
 | `mysql_users` | list of dict | `[]` | Users: `name`, `password` (required), `host` (`localhost`), `privileges` (`"<db>.<table>:<privs>"`; `["<name>.*:ALL"]` when a database of that name is listed, otherwise required). |
+
+## backrest
+
+Backrest (a web UI and scheduler for restic) as a systemd service, backing up apps to one repository. See the [backrest guide](/infra-collection/guide/backrest/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `backrest_version` | str | `"1.14.1"` | Backrest release (no leading v). A release without a known SHA-256 is refused before any change, unless `backrest_sha256` provides one. |
+| `backrest_sha256` | dict | `{}` | SHA-256 of the release archive by architecture (`x86_64`, `arm64`); overrides the role's own checksums. |
+| `backrest_bind` | str | `"127.0.0.1:9898"` | Listen address of the web UI, `host:port`. Keep it on loopback or a private address. |
+| `backrest_instance` | str | `"{{ inventory_hostname }}"` | Instance name Backrest records in its snapshots; do not change it later. |
+| `backrest_users` | list of dict | none, required | Logins of the web UI, a non-empty list of `name` and `password_bcrypt` (the base64 of the bcrypt hash; see [The login](/infra-collection/guide/backrest/#the-login)). |
+| `backrest_repo_uri` | str | none, required | restic repository URI, for example `s3:https://host/bucket/prefix`. |
+| `backrest_repo_password` | str | none, required | Repository password. Without a copy outside the host and the vault the snapshots cannot be read. Keep it in a vault. |
+| `backrest_repo_env` | dict | `{}` | Environment of restic for the repository, for example the S3 keys. Keep it in a vault. |
+| `backrest_apps` | list of dict | `[]` | Apps to back up: `name` (required), `requires_path`, `paths`, `dump` (`{type: postgres, project, service, user, database}` or `{type: command, command, output}`). The output of a command dump must be a directory. See [Apps](/infra-collection/guide/backrest/#apps). |
+| `backrest_extra_paths` | list of path | `[]` | More paths in the plan. |
+| `backrest_excludes` | list of str | `[]` | Exclude patterns of the plan. |
+| `backrest_schedule` | str | `"0 2 * * *"` | Cron expression of the backup. |
+| `backrest_retention` | dict | `{daily: 7, weekly: 4, monthly: 6}` | Snapshots to keep, with the keys `daily`, `weekly` and `monthly`. |
+| `backrest_prune_schedule` | str | `"0 5 * * 0"` | Cron expression of the prune. |
+| `backrest_check_schedule` | str | `"0 6 1 * *"` | Cron expression of the repository check. |
+| `backrest_check_read_percent` | int | `5` | Share of the data in percent a check reads. |
+| `backrest_dump_dir` | path | `"/var/lib/backrest-dumps"` | Directory of the database dumps (mode `0700`). |
+| `backrest_dump_timeout` | int | `3600` | Seconds a dump may take. |
+| `backrest_notify_type` | str | `"discord"` | Report type, `discord` or `healthchecks`. Generic webhooks are not supported. |
+| `backrest_notify_url` | str | `""` | Report target (an http(s) URL); nothing is sent while it is empty. Keep it in a vault. |
+| `backrest_max_age_hours` | int | `25` | Oldest allowed age in hours of the last good backup before the role run fails. |
+| `backrest_restart_wait` | int | `1800` | Seconds to wait for a running backup before a restart. |

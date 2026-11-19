@@ -32,6 +32,7 @@ Every role is configured only through variables. Each variable is declared in th
 | [`fail2ban`](/infra-collection/guide/fail2ban/) | fail2ban on the systemd journal with nftables bans: sshd and repeat offenders |
 | [`crowdsec`](/infra-collection/guide/crowdsec/) | CrowdSec agent and its firewall bouncer, which also covers published Docker ports |
 | [`nginx`](/infra-collection/guide/nginx/) | nginx from nginx.org, pinned to a stable series, with PHP-pool, proxy and static sites, Let's Encrypt, hardening, Basic auth, rate limits, error pages and optional Anubis |
+| [`backrest`](/infra-collection/guide/backrest/) | Backrest (restic with a web UI) as a systemd service, backing up apps' files and database dumps to an S3 repository, with failure reports and a check of the last good backup |
 
 `fail2ban` and `crowdsec` share one variable, `security_allowlist`, which keeps your management networks from ever being banned. Read [the lockout guard](/infra-collection/guide/security-allowlist/) before you use either.
 
