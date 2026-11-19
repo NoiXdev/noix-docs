@@ -207,7 +207,13 @@ the same tab. Nothing is cut off: every tab grows with its content.
 4. **Runs** — the most recent runs that targeted this host, with a link to all of
    them. See [Runs for a host](#runs-for-a-host).
 5. **Inventory & facts** — the inventory groups the host is in, and for each whether its
-   values for this host are complete; then what the agent reports about the host.
+   values for this host are complete; then what the agent reports about the host. With the
+   right to change the inventory you can manage the memberships here: **Add to group…**
+   picks a group the host is not yet in and shows that group's form for this host, **Edit
+   values…** changes the host's values in a group, and **Remove from group…** takes it out
+   after asking. Groups the host is in only through a subgroup are listed below, greyed
+   out with *via <subgroup>*; change those on the subgroup. See [Assigning
+   hosts](/pulsix/user/inventory-and-variables/#assigning-hosts).
 6. **Connection** — the SSH summary, the **connection test** and the **Agent** card
    (whether an agent reports, since when, its version and certificate).
 

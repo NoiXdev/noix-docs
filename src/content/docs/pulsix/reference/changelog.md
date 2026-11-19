@@ -9,6 +9,13 @@ sidebar:
 
 New and changed:
 
+- A host's *Inventory & facts* tab manages its group memberships: **Add to group…**,
+  **Edit values…** and **Remove from group…**, with groups it is in through a subgroup
+  listed greyed out. See [Hosts](/pulsix/user/hosts/).
+- Playbooks, ad-hoc commands and a schedule's extra variables are written in a code
+  editor with line numbers, colouring, search, two-space indenting and, for playbooks, a
+  full-screen mode and **Ctrl+S** / **⌘S** to save. See [Playbooks and
+  jobs](/pulsix/user/playbooks-and-jobs/).
 - A value an item stops sending while its other values keep arriving (after a change to a
   check's settings, for example removing `body_contains`) is shown as *No longer
   reported*, is no longer judged, closes its open alert as *stale* and no longer keeps the

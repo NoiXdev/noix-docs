@@ -132,6 +132,10 @@ with *add row* buttons, validation as defined in the schema. A host cannot be sa
 into a group with missing required values; incomplete assignments are marked in the
 group's *Members* tab.
 
+The same works from the other side: on a host's page, the *Inventory & facts* tab has
+**Add to group…** with the same form, and **Edit values…** and **Remove from group…** for
+each group the host is directly in.
+
 A member row opens the host. Its **⋯** menu has *Open host*, *Edit values* (the same
 form) and *Remove from group…*, which asks first and deletes the host's values for
 this group.

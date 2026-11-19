@@ -70,7 +70,8 @@ recorded as failed — a guard that cannot be evaluated never lets a run through
 ## Overrides
 
 A schedule can override the template's `limit` pattern and extra variables for its
-own runs, without changing the template itself. A *secret*-typed extra variable is
+own runs, without changing the template itself. The extra variables are edited as JSON
+in a code editor. A *secret*-typed extra variable is
 stored encrypted, exactly like on the template, and is shown only as *set* — leaving
 it unchanged when you edit the schedule keeps the stored value. Running a schedule
 manually with *Run now* applies the schedule's own overrides to that run. A run's

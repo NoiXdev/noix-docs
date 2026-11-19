@@ -59,7 +59,14 @@ over HTTPS have no server key to pin.
 
 - **Editor**: small ad-hoc playbooks can be written directly in the browser. They are
   versioned inside Pulsix and suit one-off tasks; anything substantial belongs in a
-  repository.
+  repository. The editor is a code editor with line numbers, YAML colouring, matching
+  brackets and folding. **Tab** and **Shift+Tab** indent by two spaces, **Ctrl+F** (**⌘F**
+  on a Mac) searches, **Ctrl+S** (**⌘S**) saves once the check below the editor passes,
+  and the full-screen button gives the playbook the whole window. A problem the check
+  finds is shown under the editor, and marked on its line where it can tell which one.
+  Because **Tab** indents inside the editor, press **Esc** first and then **Tab** to move on
+  to the next control; a second **Esc** closes the dialog, which asks first if you have
+  unsaved changes.
 
 ### Shared with you by the installation
 
@@ -379,7 +386,7 @@ same host at the same time, which is usually worse than the situation you cancel
 host list — runs a single shell command against the managed hosts you pick in the
 dialog, without a playbook or a template — useful for a one-off check or
 fix. It streams to the same run page as a template run, with the same per-host
-results.
+results. The command is entered in the same code editor as playbooks.
 
 ## Where a job runs
 
