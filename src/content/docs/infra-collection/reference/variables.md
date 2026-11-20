@@ -651,6 +651,31 @@ Redis from packages.redis.io, as one instance or one per environment. See the [r
 | `redis_persistence` | str | `"rdb"` | `rdb`, `aof` or `none`. |
 | `redis_instances` | list of dict | `[]` | One instance per entry instead of the default instance: `name` (required), exactly one of `port` and `unixsocket`, and `password`, `maxmemory`, `maxmemory_policy`, `persistence`, `clients`. |
 
+## varnish
+
+Varnish Cache from Varnish Software's repository, as a cache in front of the nginx role's sites. See the [varnish guide](/infra-collection/guide/varnish/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `varnish_version` | str | `"9.1"` | Series to install, `major.minor`, pinned. An installed Varnish of another series, or Ubuntu's, is refused. |
+| `varnish_apt_url` | str | `"https://packages.varnish-software.com/varnish/ubuntu"` | The repository URL. |
+| `varnish_apt_suite` | str | the host's release codename | Suite of the repository. |
+| `varnish_apt_key_url` | str | `"https://packages.varnish-software.com/varnish/varnish.pub.asc"` | Where the repository key is downloaded from. |
+| `varnish_apt_key_fingerprint` | str | `"694566269779DFAC975ED9BDD0525EAE838B3344"` | Fingerprint the key must carry. |
+| `varnish_port` | int | `6081` | The port Varnish listens on, on `127.0.0.1`; keep the nginx role's `nginx_varnish_port` equal to it. |
+| `varnish_admin_port` | int | `6082` | The port of Varnish's admin interface, on `127.0.0.1`. |
+| `varnish_backend_host` | str | `"127.0.0.1"` | The backend host, nginx's inner server. |
+| `varnish_backend_port` | int | `8931` | The backend port, the nginx role's inner server. |
+| `varnish_memory` | str | `"512M"` | Size of the cache in memory, a number and `k`, `m` or `g`. |
+| `varnish_transient_memory` | str | `"128M"` | Size of the storage for short-lived and uncacheable answers, in the same form. |
+| `varnish_grace_healthy` | int | `30` | Seconds a stale page is served, and refreshed in the background, while the app is healthy. |
+| `varnish_grace_sick` | int | `21600` | Seconds a stale page is served while the site's health check says the app is down; a page stays in the cache this long beyond its own time. |
+| `varnish_connect_timeout` | int | `2` | Seconds to connect to the backend. |
+| `varnish_first_byte_timeout` | int | `60` | Seconds to wait for the first byte of the backend's answer. |
+| `varnish_between_bytes_timeout` | int | `60` | Seconds to wait between two bytes of the backend's answer. |
+| `varnish_sites` | list of dict | `[]` | The complete list of cached sites; a site that is not listed is not cached and its purge token stops working. Keys: `name` (required, the nginx site's), `profile` (`generic`, `shopware` or `typo3`), `purge_token` (required, at least 32 of `A-Za-z0-9._~-`, unique), `microcache` (`0` to `300` seconds, `0` with `shopware`), `health_path` and `health_host` (together), `debug_header` (`false`) and `strip_cookies` (`[]`). Unknown keys are refused. See [Sites](/infra-collection/guide/varnish/#sites). |
+| `varnish_strip_cookies` | list of str | Google Analytics, Meta, Matomo, Hotjar, Microsoft and Anubis cookies | Cookie names removed from every request before the cache decides; a trailing `*` means "starts with". No consent cookies. See [Cookies and consent](/infra-collection/guide/varnish/#cookies-and-consent). |
+
 ## mariadb
 
 MariaDB from mariadb.org with its databases and users. See the [mariadb guide](/infra-collection/guide/mariadb/).
