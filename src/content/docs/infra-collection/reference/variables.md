@@ -726,9 +726,9 @@ Vaultwarden, a password vault for the official Bitwarden apps, in Docker Compose
 | `vaultwarden_url` | str | `"https://{{ vaultwarden_hostname }}"` | Origin the clients reach Vaultwarden at (`DOMAIN`), without a path. |
 | `vaultwarden_traefik_network` | str | `"proxy"` | External network Traefik routes on. |
 | `vaultwarden_traefik_entrypoints` | list of str | `[]` | Traefik entrypoints of the vault router; empty uses Traefik's default ones. |
-| `vaultwarden_traefik_middlewares` | list of str | `[]` | Traefik middlewares (`name@provider`) of the vault router: every path on `vaultwarden_hostname` except `/admin`. Not for a challenge middleware such as Anubis: the apps cannot solve it. |
-| `vaultwarden_traefik_admin_entrypoints` | list of str | `"{{ vaultwarden_traefik_entrypoints }}"` | Traefik entrypoints of the `/admin` router. |
-| `vaultwarden_traefik_admin_middlewares` | list of str | `[]` | Traefik middlewares (`name@provider`) of the `/admin` router (an IP allowlist, for example). |
+| `vaultwarden_traefik_middlewares` | list of str | `[]` | Traefik middlewares (`name@provider`) of the vault router: every path on `vaultwarden_hostname`, except `/admin` while the admin page is on. Not for a challenge middleware such as Anubis: the apps cannot solve it. |
+| `vaultwarden_traefik_admin_entrypoints` | list of str | `"{{ vaultwarden_traefik_entrypoints }}"` | Traefik entrypoints of the `/admin` router. Together with `vaultwarden_traefik_admin_middlewares` they decide who reaches `/admin`, as the vault router does not serve it while the admin page is on. |
+| `vaultwarden_traefik_admin_middlewares` | list of str | `[]` | Traefik middlewares (`name@provider`) of the `/admin` router. Put an IP allowlist here: with the admin page on, these and the admin entrypoints alone limit `/admin`. |
 | `vaultwarden_traefik_priority` | int | `100` | Priority of the vault router; the admin router gets this plus 1. Keep it above catch-all routers. |
 | `vaultwarden_database` | str | `"sqlite"` | Where the vault lives: `sqlite` (a file), `postgres` (a PostgreSQL container of the project) or `postgres_external` (a PostgreSQL server of your own). Fixed at install; the role does not move an installation between modes. |
 | `vaultwarden_postgres_image` | str | `"docker.io/library/postgres:18"` | PostgreSQL image with its tag, major 18 or newer: older images keep the database on their own volume, outside `vaultwarden_data_dir`. Used with `postgres`; with `postgres_external` the role runs the client of the server's major from the same repository. |
@@ -745,7 +745,7 @@ Vaultwarden, a password vault for the official Bitwarden apps, in Docker Compose
 | `vaultwarden_push_installation_id` | str | `""` | Installation id for push notifications through Bitwarden's relay (from bitwarden.com/host); set together with the key, or neither. |
 | `vaultwarden_push_installation_key` | str | `""` | Installation key for push notifications; set together with the id, or neither. Keep it in a vault. |
 | `vaultwarden_push_region` | str | `"us"` | Region of Bitwarden's push relay: `us` or `eu`. |
-| `vaultwarden_env` | dict | `{}` | More settings for the Vaultwarden container (`SENDS_ALLOWED`, `LOG_LEVEL`, ...); the settings the role sets itself, every `PUSH_*`, `SMTP_*`, `ROCKET_*` and `*_FILE` key and keys without a value are refused. `true` and `false` become `true` and `false`. |
+| `vaultwarden_env` | dict | `{}` | More settings for the Vaultwarden container (`SENDS_ALLOWED`, `LOG_LEVEL`, ...); the settings the role sets itself, every `PUSH_*`, `SMTP_*`, `ROCKET_*` and `*_FILE` key and keys without a value are refused. YAML booleans become the strings `true` and `false`. |
 | `vaultwarden_backups_keep` | int | `3` | Number of backups (a dump of the database, a copy of the data and the compose file, taken before every update) kept in `backups/` of `vaultwarden_data_dir`. |
 | `vaultwarden_health_timeout` | int | `300` | Seconds to wait for Vaultwarden and its database to become healthy. |
 | `vaultwarden_rollback_timeout` | int | `vaultwarden_health_timeout` | Seconds a rollback after a failed update waits for the previous version. |

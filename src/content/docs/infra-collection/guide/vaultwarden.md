@@ -48,9 +48,9 @@ See the [variable reference](/infra-collection/reference/variables/#vaultwarden)
 
 This runs with the default SQLite database. The `vault_` variables are placeholders for values kept in an Ansible Vault. The admin token hash can be left out until you need the admin page.
 
-Values of `vaultwarden_env` reach the container as text; `true` and `false` become `true` and `false`. The role refuses, naming the key, the settings it sets itself (the domain, the database URL, the admin token, signups, invitations, the invitation organisation name, password hints, the data folder, the config and env files), every key that starts with `PUSH_`, `SMTP_` or `ROCKET_`, every key that ends in `_FILE`, and a key without a value. Use `vaultwarden_env` for the rest, for example `LOG_LEVEL` or `SENDS_ALLOWED`.
+Values of `vaultwarden_env` reach the container as text; YAML booleans become the strings `true` and `false`. Keys must be upper case (letters, digits and `_`) and values plain, not maps or lists. The role refuses, listing them in its message, the settings it sets itself (the domain, the database URL, the admin token, signups, invitations, the invitation organisation name, password hints, the data folder, the config and env files), every key that starts with `PUSH_`, `SMTP_` or `ROCKET_`, every key that ends in `_FILE`, and, naming it, a key without a value. Use `vaultwarden_env` for the rest, for example `LOG_LEVEL` or `SENDS_ALLOWED`.
 
-The compose file holds no secret. The admin token's hash, the database URL, the SMTP password and the push key are written to files of mode `0600` in `<vaultwarden_dir>/secrets`, which the container reads, so they are neither in the compose file, in the output of a run nor in a process list. A changed secret restarts Vaultwarden. A run that stopped before that restart leaves `restart-pending`, and the next run restarts it.
+The compose file holds no secret. The admin token's hash, the database URL, the database password of the PostgreSQL container, the SMTP password and the push key are written to files of mode `0600` in `<vaultwarden_dir>/secrets`, which the container reads, so they are neither in the compose file, in the output of a run nor in a process list. A changed secret restarts Vaultwarden. A run that stopped before that restart leaves `restart-pending`, and the next run restarts it.
 
 ## Database modes
 
@@ -64,13 +64,13 @@ The compose file holds no secret. The admin token's hash, the database URL, the 
 
 **The mode is fixed at install.** The role records it in `<vaultwarden_dir>/database-target` (for an external server also its host, port and database), and a run with another mode or another external database is refused, because Vaultwarden would start an empty vault there. The role does not move an installation from one mode to another.
 
-An external server must be **PostgreSQL 15 or newer**, and `vaultwarden_db_user` must own the database. The role creates neither the database nor the user. An install refuses a database that already holds tables. For dumps and restores the role runs the PostgreSQL client of the server's major, from the repository of `vaultwarden_postgres_image`, in a one-off container.
+An external server must be **PostgreSQL 15 or newer**, and `vaultwarden_db_user` must own the database. The role creates neither the database nor the user: create an empty database owned by the user (`CREATE DATABASE <name> OWNER <user>`) first. An install refuses a database that already holds tables. For dumps and restores the role runs the PostgreSQL client of the server's major, from the repository of `vaultwarden_postgres_image`, in a one-off container.
 
 ## The first user
 
 **Registration is off** by default (`vaultwarden_signups_allowed: false`), and invitations are always on. Without mail, and with the admin page off, nobody can join. There are two ways to the first account:
 
-- With the admin page on, open `https://vault.example.test/admin` and invite the first user. Vaultwarden sends the invitation by mail ([Mail](#mail)), or the invited person registers at the vault with the invited address.
+- With the admin page on, open `https://vault.example.test/admin` and invite the first user. With mail ([Mail](#mail)), the invited person follows the link in the invitation mail; without mail, they register at the vault with the invited address.
 - Or set `vaultwarden_signups_allowed: true` for one run, create your account in the Bitwarden app or the web vault, then set it back to `false` and run the role again. While it is `true`, anyone who reaches the vault can register.
 
 `vaultwarden_invitation_org_name` (`Vaultwarden`) is the name shown in invitation mails.
@@ -91,7 +91,7 @@ vaultwarden_admin_token_hash: "{{ vault_vaultwarden_admin_token_hash }}"
 
 A plain token is refused: the value must be an Argon2id hash. With the hash empty, the admin page is off and no `/admin` router exists.
 
-The page has a router of its own, so you can limit it without touching the vault: `vaultwarden_traefik_admin_middlewares` (for example an IP allowlist) and `vaultwarden_traefik_admin_entrypoints` (default: those of the vault) apply to `/admin` only, see [Proxy and TLS](#proxy-and-tls).
+While the admin page is on, `/admin` is served by a router of its own, and the vault router does not serve it. `vaultwarden_traefik_admin_entrypoints` (default: those of the vault) and `vaultwarden_traefik_admin_middlewares` therefore decide alone who reaches it. Put an IP allowlist in `vaultwarden_traefik_admin_middlewares`, see [Proxy and TLS](#proxy-and-tls).
 
 **Do not save settings on the admin page.** The first save writes `config.json` into the data, and Vaultwarden takes its values over every setting the role writes (the admin token, mail and its password, push among them). The role would no longer own those settings, so every run refuses while the file exists. The message names the file, lists the keys it holds (not their values, which can be secrets) and says what to do: move the settings you want to keep into the role's variables (mail, the admin token, push, signups) or `vaultwarden_env` (the other ones, in upper case: `log_level` is `LOG_LEVEL`), remove the file and run the role again. Saving settings on the admin page writes it again. Managing users there does not write it, so use the page for that.
 
@@ -187,9 +187,9 @@ A failed install leaves `install-incomplete`, and every later run refuses until 
 
 The backups before updates are on the data volume and are no replacement for scheduled, offsite backups, which are yours to set up. To back the vault up from a scheduler such as the [`backrest`](/infra-collection/guide/backrest/) role:
 
-- **SQLite:** `<vaultwarden_data_dir>/vaultwarden`, which holds the database, the attachments and the keys. Copying the database while Vaultwarden runs can give an inconsistent copy; take it from a stopped Vaultwarden or from a snapshot of the volume.
+- **SQLite:** `<vaultwarden_data_dir>/vaultwarden`, which holds the database, the attachments and the keys. Copying the live database file can give an inconsistent copy, so first let Vaultwarden write a consistent one: run `docker compose exec vaultwarden /vaultwarden backup` in `<vaultwarden_dir>` before the scheduled backup of the data directory. It writes `db_<date>_<time>.sqlite3` (for example `db_20261120_162543.sqlite3`) next to the database in `<vaultwarden_data_dir>/vaultwarden`, and prints the name. The copies pile up there, so remove old ones.
 - **PostgreSQL:** a dump of the database, plus `<vaultwarden_data_dir>/vaultwarden` for the attachments and keys. Do not back up the files of `<vaultwarden_data_dir>/postgres` of a running database.
-- `<vaultwarden_dir>/secrets` and `compose.yaml`, which hold what is not in the data: the admin token's hash, the database password, the SMTP password and the push key.
+- `<vaultwarden_dir>/secrets`, which holds what is not in the data: the admin token's hash, the database URL and password, the SMTP password and the push key. `compose.yaml` holds no secret and is written by the role.
 
 A backup that stays on the host is lost with it, so keep a copy outside it.
 
