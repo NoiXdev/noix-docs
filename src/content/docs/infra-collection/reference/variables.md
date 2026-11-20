@@ -710,3 +710,43 @@ Backrest (a web UI and scheduler for restic) as a systemd service, backing up ap
 | `backrest_notify_url` | str | `""` | Report target (an http(s) URL without whitespace, quotes or backslashes); nothing is sent while it is empty. For `healthchecks` failures go to `/fail` and a complete backup pings the URL itself. Keep it in a vault. |
 | `backrest_max_age_hours` | int | `25` | Oldest allowed age in hours of the last good backup before the role run fails. |
 | `backrest_restart_wait` | int | `1800` | Seconds to wait for a running backup before a restart. |
+
+## vaultwarden
+
+Vaultwarden, a password vault for the official Bitwarden apps, in Docker Compose behind Traefik. See the [vaultwarden guide](/infra-collection/guide/vaultwarden/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `vaultwarden_version` | str | `"1.37.5"` | Vaultwarden image tag (`X.Y.Z`, no `v`, no `latest`, no variant); 1.37.0 or newer. Newer than the installed version is an update; older is refused before anything changes. |
+| `vaultwarden_image` | str | `"docker.io/vaultwarden/server"` | Vaultwarden image without its tag. |
+| `vaultwarden_dir` | path | `"/opt/vaultwarden"` | Directory of the compose project (compose.yaml, the secrets, markers). Its basename is the compose project name. |
+| `vaultwarden_data_dir` | path | `"{{ vaultwarden_dir }}/data"` | Directory of the data (Vaultwarden's `/data` and, with `postgres`, the PostgreSQL data, plus `backups/`); can be a mountpoint of its own, such as a volume mounted with `base_mounts`. A path with a comma is refused. |
+| `vaultwarden_data_dir_mountpoint` | bool | `false` | Fail every run unless `vaultwarden_data_dir` is a mountpoint. |
+| `vaultwarden_hostname` | str | required | Host name of the Traefik routers. |
+| `vaultwarden_url` | str | `"https://{{ vaultwarden_hostname }}"` | Origin the clients reach Vaultwarden at (`DOMAIN`), without a path. |
+| `vaultwarden_traefik_network` | str | `"proxy"` | External network Traefik routes on. |
+| `vaultwarden_traefik_entrypoints` | list of str | `[]` | Traefik entrypoints of the vault router; empty uses Traefik's default ones. |
+| `vaultwarden_traefik_middlewares` | list of str | `[]` | Traefik middlewares (`name@provider`) of the vault router: every path on `vaultwarden_hostname` except `/admin`. Not for a challenge middleware such as Anubis: the apps cannot solve it. |
+| `vaultwarden_traefik_admin_entrypoints` | list of str | `"{{ vaultwarden_traefik_entrypoints }}"` | Traefik entrypoints of the `/admin` router. |
+| `vaultwarden_traefik_admin_middlewares` | list of str | `[]` | Traefik middlewares (`name@provider`) of the `/admin` router (an IP allowlist, for example). |
+| `vaultwarden_traefik_priority` | int | `100` | Priority of the vault router; the admin router gets this plus 1. Keep it above catch-all routers. |
+| `vaultwarden_database` | str | `"sqlite"` | Where the vault lives: `sqlite` (a file), `postgres` (a PostgreSQL container of the project) or `postgres_external` (a PostgreSQL server of your own). Fixed at install; the role does not move an installation between modes. |
+| `vaultwarden_postgres_image` | str | `"docker.io/library/postgres:18"` | PostgreSQL image with its tag, major 18 or newer: older images keep the database on their own volume, outside `vaultwarden_data_dir`. Used with `postgres`; with `postgres_external` the role runs the client of the server's major from the same repository. |
+| `vaultwarden_db_password` | str | required with PostgreSQL | Password of the PostgreSQL user (`postgres` and `postgres_external`). Keep it in a vault. |
+| `vaultwarden_db_host` | str | required with `postgres_external` | Host name or address of the external PostgreSQL server (15 or newer). |
+| `vaultwarden_db_port` | int | `5432` | Port of the external PostgreSQL server. |
+| `vaultwarden_db_name` | str | `"vaultwarden"` | Name of the PostgreSQL database. |
+| `vaultwarden_db_user` | str | `"vaultwarden"` | Name of the PostgreSQL user, which must own the database. |
+| `vaultwarden_db_sslmode` | str | `"prefer"` | TLS to the external server: `disable`, `prefer` or `require`. |
+| `vaultwarden_admin_token_hash` | str | `""` | Argon2id hash of the admin token, made with `docker run --rm -it vaultwarden/server:<version> /vaultwarden hash`; empty switches the admin page off. A plain token is refused. Keep it in a vault. |
+| `vaultwarden_signups_allowed` | bool | `false` | Whether anyone can register (`SIGNUPS_ALLOWED`); invitations always work. |
+| `vaultwarden_invitation_org_name` | str | `"Vaultwarden"` | Organisation name in invitation mails. |
+| `vaultwarden_smtp` | dict | mail off | SMTP for invitations and verification; off while `host` is empty. Keys: `host`, `port` (`587`), `security` (`starttls`, `force_tls` or `off`; default `starttls`), `username`, `password` (required with a `username`; keep it in a vault), `from` (sender address, required with a host) and `from_name` (`Vaultwarden`). |
+| `vaultwarden_push_installation_id` | str | `""` | Installation id for push notifications through Bitwarden's relay (from bitwarden.com/host); set together with the key, or neither. |
+| `vaultwarden_push_installation_key` | str | `""` | Installation key for push notifications; set together with the id, or neither. Keep it in a vault. |
+| `vaultwarden_push_region` | str | `"us"` | Region of Bitwarden's push relay: `us` or `eu`. |
+| `vaultwarden_env` | dict | `{}` | More settings for the Vaultwarden container (`SENDS_ALLOWED`, `LOG_LEVEL`, ...); the settings the role sets itself, every `PUSH_*`, `SMTP_*`, `ROCKET_*` and `*_FILE` key and keys without a value are refused. `true` and `false` become `true` and `false`. |
+| `vaultwarden_backups_keep` | int | `3` | Number of backups (a dump of the database, a copy of the data and the compose file, taken before every update) kept in `backups/` of `vaultwarden_data_dir`. |
+| `vaultwarden_health_timeout` | int | `300` | Seconds to wait for Vaultwarden and its database to become healthy. |
+| `vaultwarden_rollback_timeout` | int | `vaultwarden_health_timeout` | Seconds a rollback after a failed update waits for the previous version. |
+| `vaultwarden_restore_interrupted` | bool | `false` | For one run only: after an update that did not finish (`vaultwarden_dir/update-in-progress`), restore the backup from before it and end the run. Refused when there is no such update; remove it after the run. |
