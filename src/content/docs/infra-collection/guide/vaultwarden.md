@@ -50,7 +50,7 @@ This runs with the default SQLite database. The `vault_` variables are placehold
 
 Values of `vaultwarden_env` reach the container as text; YAML booleans become the strings `true` and `false`. Keys must be upper case (letters, digits and `_`) and values plain, not maps or lists. The role refuses, listing them in its message, the settings it sets itself (the domain, the database URL, the admin token, signups, invitations, the invitation organisation name, password hints, the data folder, the config and env files), every key that starts with `PUSH_`, `SMTP_` or `ROCKET_`, every key that ends in `_FILE`, and, naming it, a key without a value. Use `vaultwarden_env` for the rest, for example `LOG_LEVEL` or `SENDS_ALLOWED`.
 
-The compose file holds no secret. The admin token's hash, the database URL, the database password of the PostgreSQL container, the SMTP password and the push key are written to files of mode `0600` in `<vaultwarden_dir>/secrets`, which the container reads, so they are neither in the compose file, in the output of a run nor in a process list. A changed secret restarts Vaultwarden. A run that stopped before that restart leaves `restart-pending`, and the next run restarts it.
+The compose file holds no secret. The admin token's hash, the database URL, the database password of the PostgreSQL container, the SMTP password and the push key are written to files of mode `0600` in `<vaultwarden_dir>/secrets`, which the container reads, so they are neither in the compose file, in the output of a run nor in a process list. A changed setting restarts Vaultwarden, also a changed secret alone, which leaves the compose file as it is. A run that stopped before that restart leaves `restart-pending`, and the next run restarts it.
 
 ## Database modes
 
