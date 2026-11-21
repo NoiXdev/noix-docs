@@ -17,7 +17,7 @@ The cache is an optimization, never a gate: what Anubis, the rate limit, Basic a
 visitor → nginx (TLS, Anubis, rate limit, Basic auth) → WAF (if on) → Varnish → nginx's inner server → the app
 ```
 
-- Varnish listens on `127.0.0.1:6081` only. Apart from [purges and bans](#purging-and-banning), it answers nginx and nothing else: the role creates a key once per host (`/etc/varnish/noixdev-front.key`, root only), and nginx sends it with every request of a cached site. Any other process on the host that talks to the port gets 403, so another customer's app on the same host cannot fill your site's cache with its own pages.
+- Varnish listens on `127.0.0.1:6081` only. Apart from [purges and bans](#purging-and-banning), it answers nginx and nothing else: the role creates a key once per host (`/etc/varnish/noixdev-front.key`, root only), and nginx sends it with every request of a cached site. Any other process on the host that talks to the port gets 403, so another customer's app on the same host cannot fill your site's cache with its own pages. The one exception is the empty answer (204) Varnish itself gives to `GET /.noix-front-probe`, the path the nginx role checks the WAF with; it never reaches an app and is never cached.
 - nginx tells Varnish which site a request is for. Varnish never needs the site's domains; it uses the site's `name`.
 - What Varnish does not have, it asks nginx's inner server for (`127.0.0.1:8931`), which runs the site's PHP, static files or proxy as before.
 
@@ -39,7 +39,7 @@ All variables: [varnish in the reference](/infra-collection/reference/variables/
 
 ## Enabling a site
 
-A site is cached when two things are true: its nginx site has `varnish: true`, and `varnish_sites` has an entry with the same `name`. Run the roles in this order on the host: `php`, then `varnish`, then `nginx`.
+A site is cached when two things are true: its nginx site has `varnish: true`, and `varnish_sites` has an entry with the same `name`. Run the roles in this order on the host: `php`, then `varnish`, then `nginx` (with the [WAF](#with-the-waf): `php`, `varnish`, `waf`, `nginx`). nginx reads the key Varnish created, and checks that Varnish answers.
 
 ```yaml
 - hosts: web
@@ -77,7 +77,8 @@ A site is cached when two things are true: its nginx site has `varnish: true`, a
 - The nginx run is refused before any change while a site has `varnish: true` and nothing answers on `127.0.0.1:nginx_varnish_port`, or the key file is missing: run the `varnish` role first.
 - A site with `varnish: true` that is missing from `varnish_sites` is not cached: its requests pass through Varnish to the app. A `varnish_sites` entry without an nginx site does nothing.
 - Sites without `varnish: true` are not touched; their config stays exactly as it was.
-- While Varnish is stopped, nginx serves the site from the inner server itself, uncached. Anubis, the rate limit and Basic auth stay in place.
+- While Varnish is stopped, nginx serves the site from the inner server itself, uncached (with the WAF, the WAF does, see [With the WAF](#with-the-waf)). Anubis, the rate limit and Basic auth stay in place.
+- `PURGE` and `BAN` sent to the site's domains are answered by nginx with 405; they never reach Varnish that way (see [Purging and banning](#purging-and-banning)).
 
 ## Sites
 
@@ -110,7 +111,7 @@ Every setting is checked before any change: an unknown key, a malformed or repea
 
 For such an answer, Varnish sends the requests for that URL straight to the app for the next 10 seconds, without making them wait for each other.
 
-**Requests that always go to the app:** methods other than `GET` and `HEAD`, requests with an `Authorization` header (so sites with Basic auth are never cached), and, outside the `shopware` profile, every request that still has a cookie after the cookies of [Cookies and consent](#cookies-and-consent) are removed.
+**Requests that always go to the app:** methods other than `GET` and `HEAD`, requests with an `Authorization` header (nginx passes a visitor's Basic auth credentials on, so a logged-in visitor of a Basic auth site is never served from the cache), and, outside the `shopware` profile, every request that still has a cookie after the cookies of [Cookies and consent](#cookies-and-consent) are removed.
 
 **One object per page and site.** Two sites never share an object, even for the same URL. The host name counts in lower case and without a port, and the query string counts sorted and without the [tracking parameters](#tracking-parameters).
 
@@ -277,7 +278,7 @@ The answers:
 | 200 | Purged or banned. |
 | 400 | Invalid input: a regex with characters outside `A-Za-z0-9_.:;,\|/*+?^$()[]{}\-` or longer than 1024, a tag outside `A-Za-z0-9_.:-` or longer than 256 (tags one space apart), a URL with a quote, backslash or space, or an empty `xkey` or `X-Cache-Tags`. |
 | 401 | Missing or wrong credentials, and a site that is not (or no longer) in `varnish_sites`. |
-| 403 | The request came through nginx. nginx itself answers `PURGE` and `BAN` on a cached site's domains with 405. |
+| 403 | The request carries `X-Noix-Front`, the header nginx sends to Varnish: invalidation never goes through nginx or the WAF. nginx itself answers `PURGE` and `BAN` on a cached site's domains with 405 before they get that far. |
 
 ### Limits
 
@@ -295,7 +296,7 @@ Each cached site's access log, `/var/log/nginx/<name>.access.log`, has a `cache=
 | `PASS` | Not cacheable: it went to the app (a cookie, a POST, `private`, `Set-Cookie` ...). |
 | `SYNTH` | Answered by Varnish itself (an error, or the Shopware cart widget). |
 | `...+grace` | A stale page was served, for example `HIT+grace` while the app is down. |
-| `-` | No status came back, for example while Varnish was stopped and nginx served the site itself. |
+| `-` | No status came back: Varnish was stopped and nginx (or the WAF's fallback) served the site from the inner server, or the WAF refused the request before it reached Varnish. |
 
 ```bash
 awk '{print $NF}' /var/log/nginx/shop.access.log | sort | uniq -c
@@ -305,7 +306,7 @@ The status never reaches visitors, unless the site sets `debug_header: true`: th
 
 ## With the WAF
 
-The WAF sits before Varnish, so every request is inspected before the cache answers it, and a blocked request never reaches the cache. A site with both has `waf: true` and `varnish: true` in nginx. The WAF's site points its `backend` at Varnish and its `backend_fallback` at nginx's inner server:
+The WAF sits before Varnish, so every request is inspected before the cache answers it, and a request the WAF blocks (in its `block` mode) never reaches the cache. A site with both has `waf: true` and `varnish: true` in nginx. The WAF's site points its `backend` at Varnish and its `backend_fallback` at nginx's inner server:
 
 ```yaml
 waf_sites:
@@ -317,18 +318,22 @@ waf_sites:
 
 nginx cannot see the WAF's settings, so the two are kept in sync by hand. If Varnish is down, the WAF falls back to the app directly, with no cache, and still inspects every request.
 
+- Run the roles as `php`, `varnish`, `waf`, `nginx`: nginx checks that both the WAF and Varnish answer before it changes anything.
+- nginx still sends the site's name and the front key; the WAF passes both on to Varnish unchanged and never logs the key.
+- The `cache=` field works as without the WAF: Varnish's status comes back through the WAF. It is `-` for a request the WAF blocked, and while the WAF falls back because Varnish is down.
+
 ## Installing and updating
 
 The role adds Varnish Software's repository with its signing key (the fingerprint must match `varnish_apt_key_fingerprint`), pins `varnish` and `varnish-modules` to the series of `varnish_version` (Ubuntu's own packages of these names are never installed), and adds the repository to unattended-upgrades, so updates within the series arrive on their own. A new series is a deliberate step: the pin and the refusal of another installed series keep a run from moving it. Without the repository's package lists the install fails; it never falls back to Ubuntu's `varnish`.
 
 - A change to the cache rules (a site, a cookie list, the backend, the grace times) is compiled first. One that does not compile fails the run before the running one is touched. Otherwise it is loaded without a restart, and the cache is kept.
 - A change of `varnish_port`, `varnish_admin_port` or the memory sizes restarts Varnish, and the cache starts empty.
-- Delete `/etc/varnish/noixdev-front.key` to get a new key on the next run. Run `varnish` and `nginx` back to back then: until nginx has the new key, Varnish answers the cached sites with 403.
+- Delete `/etc/varnish/noixdev-front.key` to get a new key on the next run. Run `varnish` and `nginx` back to back then: until nginx has the new key, Varnish answers every request of the cached sites with 403 (`cache=SYNTH` in the log); nginx does not fall back on a 403.
 
 ## Gotchas
 
 - **Only what the app allows.** A site with no hits usually has an app that sends no `max-age`, sends `private`, or sets a cookie on every page. Read the `cache=` field first.
-- **Basic auth sites are never cached**, because every request carries `Authorization`.
+- **Basic auth sites are not cached for their visitors**: nginx passes the visitor's `Authorization` on to Varnish, so every logged-in request goes to the app. Addresses in `basic_auth.allow` send no credentials: their requests can be cached, and the cached pages go to visitors nginx let in, never to anyone else.
 - **Grace means a page may be up to 30 seconds old** after its time ends, while it is refreshed. Purge after a deploy when old pages matter.
 - **Memory is shared.** All sites of the host share `varnish_memory`; a large site pushes out the less used pages of the others.
 - **The tokens live in Varnish's config on the host**, readable by root and Varnish only. Treat a site's token like a deploy key: whoever has it can empty that site's cache.
