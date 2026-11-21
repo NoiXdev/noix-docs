@@ -771,7 +771,7 @@ A web application firewall per site, in front of Traefik routers or the host's n
 | `waf_paranoia` | int | `1` | The default blocking paranoia level of a site. One of: `1`, `2`, `3`, `4`. |
 | `waf_anomaly_inbound` | int | `5` | The default inbound anomaly threshold of a site. |
 | `waf_anomaly_outbound` | int | `4` | The default outbound anomaly threshold of a site. |
-| `waf_request_body_limit` | int | `13107200` | The default number of request body bytes a site's requests are inspected up to. In mode `block` a larger body answers 413; in mode `detect` a request with a larger `Content-Length`, or a chunked one, passes with only the rule set's first checks (no URI, argument or body rules) and is logged. |
+| `waf_request_body_limit` | int | `13107200` | The default number of request body bytes a site's requests are inspected up to. In mode `block` a larger body answers 413; in mode `detect` a request with a larger `Content-Length`, or a chunked one, passes without any inspection and is logged. |
 | `waf_arguments_limit` | int | `1000` | How many arguments (query string and body together) a request may have: the engine inspects none past this many, so a request with as many is refused (400) in mode `block` and logged in mode `detect`. |
 | `waf_rules_before` | str | `""` | Raw rules before the rule set; an `Include` is refused. Rule IDs 9500000-9599999 are the role's. |
 | `waf_rules_after` | str | `""` | Raw rules after the rule set; an `Include` is refused. |
