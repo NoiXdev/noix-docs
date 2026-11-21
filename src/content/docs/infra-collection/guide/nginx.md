@@ -23,7 +23,9 @@ The `nginx` role installs nginx of one stable series from nginx.org's own reposi
 | `nginx_error_pages` | `true` | The noix error pages. They need Docker, see [Error pages](#error-pages). |
 | `nginx_anubis_port` | `8923` | The port on `127.0.0.1` Anubis answers on, see [Anubis](#anubis). |
 | `nginx_waf_port` | `8930` | The port on `127.0.0.1` the WAF answers on, see [WAF](#waf). |
-| `nginx_inner_port` | `8931` | The loopback port of the inner server blocks of the sites with `waf`, see [WAF](#waf). |
+| `nginx_inner_port` | `8931` | The loopback port of the inner server blocks of the sites with `waf` or `varnish`, see [WAF](#waf) and [Varnish](#varnish). |
+| `nginx_varnish_port` | `6081` | The port on `127.0.0.1` Varnish answers on, see [Varnish](#varnish). |
+| `nginx_varnish_read_timeout` | `90` | Seconds nginx waits for Varnish's answer, see [Varnish](#varnish). |
 
 See the [variable reference](/infra-collection/reference/variables/#nginx) for the full list.
 
@@ -95,9 +97,10 @@ The nginx.org origin joins unattended-upgrades, so updates within the series arr
 | `basic_auth` | none | See [Basic auth](#basic-auth). |
 | `anubis` | `false` | See [Anubis](#anubis). |
 | `waf` | `false` | The WAF inspects every request, see [WAF](#waf). |
+| `varnish` | `false` | See [Varnish](#varnish). |
 | `user_includes` | `false` | Deploy snippets, not supported yet: `true` is refused. |
 | `extra` | `""` | Raw config inside the site's server block (with `waf`, the public one, before the WAF). |
-| `inner_extra` | `""` | With `waf` only: raw config inside the site's inner server block, behind the WAF. Refused on a site without `waf`. |
+| `inner_extra` | `""` | With `waf` or `varnish` only: raw config inside the site's inner server block, behind the WAF and Varnish. Refused on a site with neither. |
 
 An entry takes exactly these keys; an unknown key is refused and the message names the entry. The role checks the entries itself, so each message names the site.
 
@@ -239,13 +242,36 @@ The port 80 blocks (ACME challenges, the redirect to HTTPS) and the redirect dom
 - Waf sites answer `/.noix-front-probe` with 204. It is the role's check through the WAF and never reaches the app.
 - A site without `waf` is rendered exactly as before; without any waf site there is no inner listener.
 
+## Varnish
+
+A site with `varnish: true` is cached by the [`varnish`](/infra-collection/guide/varnish/) role on the same host. The site also needs an entry with the same `name` in `varnish_sites`; the [varnish guide](/infra-collection/guide/varnish/) covers what is cached and how to purge it.
+
+```yaml
+nginx_sites:
+  - name: shop
+    domains: [shop.example.test]
+    user: app_prod
+    php_pool: production
+    root: /srv/shop/public
+    varnish: true
+```
+
+- Run the roles in this order: `php`, then `varnish`, then `nginx`. The run is refused before any change while a site has `varnish: true` and nothing answers on `127.0.0.1:nginx_varnish_port`, or Varnish's key file (`/etc/varnish/noixdev-front.key`) is missing or not the one the `varnish` role creates.
+- **`nginx_varnish_port` must match the `varnish` role's `varnish_port`; the two are kept in sync by hand.** Both default to `6081`.
+- nginx's checks (Anubis, the rate limit, Basic auth) run first, for every request; Varnish only sees what they let through.
+- On a site without the WAF, nginx waits up to `nginx_varnish_read_timeout` seconds (default `90`) for Varnish. Keep it above the `varnish` role's `varnish_connect_timeout` plus `varnish_first_byte_timeout` (`2` + `60` by default), so a page the app is too slow for gets Varnish's answer and the app gets the request once.
+- While Varnish is stopped, nginx serves the site itself, uncached.
+- The site's access log gets a `cache=` field at the end of each line: `HIT`, `MISS`, `PASS`, `SYNTH`, `+grace` for a stale page, `-` when Varnish did not answer.
+- `PURGE` and `BAN` sent to the site's domains answer 405: they go to Varnish from the host, see [Purging and banning](/infra-collection/guide/varnish/#purging-and-banning).
+- Sites without `varnish: true` are unchanged.
+
 ## IPv6
 
 The role listens on `[::]` only when the host has an IPv6 address beyond link-local ones (`fe80::/10`). A host with only link-local IPv6 gets no `[::]` listeners. Docker's bridge gets a link-local address when its first container starts (the error pages export); ignoring it keeps the listeners from changing on the next run.
 
 ## Deploy snippets
 
-Letting deploy users add small nginx snippets for their own site is planned and **not available yet**. The role refuses `user_includes: true` on a site, `nginx_user_includes: true` and a non-empty `nginx_include_user` with `deploy snippets are not supported yet by this version of the role`. Until then, use a site's `extra` (inside its server block) and `inner_extra` (with `waf`), `headers`, and `nginx_http_extra` (at `http` level). Headers go in a site's `headers`, not in `nginx_http_extra`, see [Hardening](#hardening).
+Letting deploy users add small nginx snippets for their own site is planned and **not available yet**. The role refuses `user_includes: true` on a site, `nginx_user_includes: true` and a non-empty `nginx_include_user` with `deploy snippets are not supported yet by this version of the role`. Until then, use a site's `extra` (inside its server block) and `inner_extra` (with `waf` or `varnish`), `headers`, and `nginx_http_extra` (at `http` level). Headers go in a site's `headers`, not in `nginx_http_extra`, see [Hardening](#hardening).
 
 ## Safe config changes
 

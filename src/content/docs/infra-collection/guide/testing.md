@@ -24,7 +24,7 @@ This page is for contributors. Every role is tested end to end on a real target,
 | `tests/mailcow/run.sh` | `docker`, `mailcow` | A systemd Ubuntu 24.04 container with Docker inside, running real mailcow and a stub mailcow (needs network access and about 5 GB of images) |
 | `tests/backrest/run.sh` | `docker`, `backrest` | A systemd Ubuntu container per release (`BACKREST_UBUNTU`, by default `24.04 26.04`) with Docker inside, running MinIO as the S3 target, PostgreSQL and a server that records the reports; it measures a real Backrest release (`tests/backrest/contract.md`) and covers install, configuration, failing apps, reports, restore, rebuild and secrets (`NOIXDEV_INFRA_BACKREST_TESTS` selects scenarios) |
 | `tests/waf/run.sh` | `docker`, `traefik`, `anubis`, `waf`, `php`, `nginx` | A systemd Ubuntu container per release (`WAF_UBUNTU`, by default `24.04 26.04`) with Docker inside, running Traefik, Anubis, nginx with PHP and small backends that record what reaches them; attack payloads go only to the suite's own containers there, and no port is published on your machine. It covers the refusals, Traefik mode, the report and host mode (`NOIXDEV_INFRA_WAF_TESTS` selects scenarios) |
-| `tests/varnish/run.sh` | `varnish` | A systemd Ubuntu container per release (`VARNISH_UBUNTU`, by default `24.04 26.04`) with Varnish Software's packages (needs network access) and a small backend in place of nginx; it covers the refusals, the install and its key, a config that does not compile, the cache rules of each profile, the microcache, stale pages, purges and bans per site, and an installed Varnish of Ubuntu or another series (scenario names as arguments select scenarios) |
+| `tests/varnish/run.sh` | `php`, `varnish`, `nginx`, `waf` | A systemd Ubuntu container per release (`VARNISH_UBUNTU`, by default `24.04 26.04`) with Varnish Software's packages (needs network access) and Docker inside for the error pages and the WAF. The cache scenarios put a small backend behind Varnish; the `nginx` and `waf` scenarios run `php`, `varnish`, `nginx` and `waf` on one host. It covers the refusals, the install and its key (a malformed key too), a config that does not compile, the cache rules of each profile, the microcache, stale pages, purges and bans per site, cached sites through nginx and through the WAF (WebSocket connections, the path around a stopped Varnish, the refusals of the nginx run), and an installed Varnish of Ubuntu or another series (scenario names as arguments select scenarios) |
 | `tests/host/run.sh` | `base`, `docker`, `fail2ban`, `crowdsec`, `tailscale` | A systemd Ubuntu container, per release |
 
 All follow the same sequence:
@@ -74,7 +74,7 @@ tests/mailcow/run.sh             # mailcow role, real and stub mailcow, needs ne
 tests/cloudpanel/run.sh          # cloudpanel role, real installer, about 25 minutes
 tests/backrest/run.sh            # backrest role, systemd container with Docker inside, per Ubuntu release
 tests/waf/run.sh                 # waf role with Traefik and nginx, systemd container with Docker inside, per Ubuntu release
-tests/varnish/run.sh             # varnish role, systemd container, per Ubuntu release
+tests/varnish/run.sh             # varnish role with php, nginx and waf, systemd container with Docker inside, per Ubuntu release
 UBUNTU=24.04 tests/host/run.sh   # host roles on Ubuntu 24.04
 UBUNTU=26.04 tests/host/run.sh   # host roles on Ubuntu 26.04
 ```

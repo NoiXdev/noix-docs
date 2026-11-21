@@ -34,6 +34,7 @@ visitor → nginx (TLS, Anubis, rate limit, Basic auth) → WAF (if on) → Varn
 | `varnish_strip_cookies` | analytics, tracking and Anubis cookies | Cookies removed from every request before the cache decides, see [Cookies](#cookies-and-consent). |
 | `varnish_backend_port` | `8931` | nginx's inner server. |
 | nginx: `varnish` (per site), `nginx_varnish_port` | `false`, `6081` | The switch in the nginx site, and the port nginx sends it to. Keep `nginx_varnish_port` equal to `varnish_port`. |
+| nginx: `nginx_varnish_read_timeout` | `90` | Seconds nginx waits for Varnish's answer on a site without the WAF; keep it above `varnish_connect_timeout` plus `varnish_first_byte_timeout`, see [Enabling a site](#enabling-a-site). |
 
 All variables: [varnish in the reference](/infra-collection/reference/variables/#varnish).
 
@@ -75,11 +76,12 @@ A site is cached when two things are true: its nginx site has `varnish: true`, a
 ```
 
 - The nginx run is refused before any change while a site has `varnish: true` and nothing answers on `127.0.0.1:nginx_varnish_port`, or the key file is missing: run the `varnish` role first.
-- A site with `varnish: true` that is missing from `varnish_sites` is not cached: its requests pass through Varnish to the app. A `varnish_sites` entry without an nginx site does nothing.
+- A site with `varnish: true` that is missing from `varnish_sites` is not cached: every request goes through Varnish to the app, cleaned as for a cached site (the host name in lower case without a port, the [tracking parameters](#tracking-parameters) of every profile removed, the query sorted); its cookies stay. A `varnish_sites` entry without an nginx site does nothing.
 - Sites without `varnish: true` are not touched; their config stays exactly as it was.
 - While Varnish is stopped, nginx serves the site from the inner server itself, uncached (with the WAF, the WAF does, see [With the WAF](#with-the-waf)). Anubis, the rate limit and Basic auth stay in place.
 - On a site without the WAF, nginx waits up to `nginx_varnish_read_timeout` seconds (default 90) for Varnish. Keep it above Varnish's backend timeouts (`varnish_connect_timeout` plus `varnish_first_byte_timeout`): then a page the app is too slow for gets Varnish's answer (an error, or a stale page), and the app gets the request once.
 - WebSocket connections of a cached site go through Varnish straight to the app; they are never cached.
+- A location in the nginx site's `inner_extra` with its own `proxy_set_header` or `fastcgi_param` must set `proxy_set_header X-Noix-Front "";` (or `fastcgi_param HTTP_X_NOIX_FRONT "";`) itself. Otherwise Varnish's key reaches that app, and with it the app could fill the cache of every other site on the host. An `inner_extra` location without its own gets none of the `proxy_set_header` or `fastcgi_param` lines of `nginx_http_extra`: the site's inner server sets its own.
 - `PURGE` and `BAN` sent to the site's domains are answered by nginx with 405; they never reach Varnish that way (see [Purging and banning](#purging-and-banning)).
 
 ## Sites
@@ -97,7 +99,7 @@ A site is cached when two things are true: its nginx site has `varnish: true`, a
 | `debug_header` | `false` | Adds `X-Cache` to the site's answers, see [Reading the cache status](#reading-the-cache-status). |
 | `strip_cookies` | `[]` | More cookie names removed for this site, on top of `varnish_strip_cookies`; a trailing `*` means "starts with". |
 
-Every setting is checked before any change: an unknown key, a malformed or repeated name, an unknown profile, a missing, short or malformed token, two sites with the same token, a microcache outside `0` to `300` or set with `shopware`, a `health_path` that does not start with `/` or has spaces or quotes, a `health_path` without `health_host` (or the other way round), and a malformed memory size all stop the run with a message that names the entry. Tokens never appear in the output.
+Every setting is checked before any change: an unknown key, a malformed or repeated name, an unknown profile, a missing, short or malformed token, two sites with the same token, a microcache outside `0` to `300` or set with `shopware`, a `health_path` that does not start with `/` or has spaces, quotes or backslashes, a `health_path` without `health_host` (or the other way round), and a malformed memory size all stop the run with a message that names the entry. Tokens never appear in the output.
 
 ## What is cached
 
@@ -116,6 +118,8 @@ For such an answer, Varnish sends the requests for that URL straight to the app 
 **Requests that always go to the app:** methods other than `GET` and `HEAD`, requests with an `Authorization` header (nginx passes a visitor's Basic auth credentials on, so a logged-in visitor of a Basic auth site is never served from the cache), and, outside the `shopware` profile, every request that still has a cookie after the cookies of [Cookies and consent](#cookies-and-consent) are removed.
 
 **One object per page and site.** Two sites never share an object, even for the same URL. The host name counts in lower case and without a port, and the query string counts sorted and without the [tracking parameters](#tracking-parameters).
+
+**The app never sees what is removed**, on cached pages or not: the tracking parameters are removed from every request, and the stripped cookies from a listed site's requests (on a `generic` site from every request, `POST` included). An app that reads them on the server, to attribute an order to a campaign for example, gets none of them; keep such cookies out of `varnish_strip_cookies` and `strip_cookies`.
 
 Many visitors asking for the same missing page at once cause one request to the app; the others wait for its answer.
 
@@ -170,7 +174,7 @@ Shopware 6.7's own Varnish rules, in the role's frame. Unlike the other profiles
 - `/media`, `/thumbnail`, `/theme` and `/bundles` are one object for every visitor, without cookies;
 - the cart widget of a visitor without a cart is answered by Varnish;
 - ESI fragments and Shopware's bypass header work as in Shopware's own setup;
-- browsers get `Cache-Control: no-store` for pages (assets and Store API answers keep the shop's), so a browser never keeps a page that a purge would change.
+- browsers get `Cache-Control: no-store` for pages that the shop did not mark `private`, outside the asset paths (`/theme`, `/media`, `/thumbnail`, `/bundles`) and the Store API (`/store-api`), which keep the shop's, so a browser never keeps a page that a purge would change.
 
 **Set-Cookie is never stored, on shop pages too.** Shopware's own Varnish setup removes `Set-Cookie` from cacheable pages and stores them. This role does not: with several customers on one host, a stored cookie would hand one visitor's session to the next. A shop that sets cookies on otherwise cacheable pages (a session started on the first visit, for example) therefore gets fewer hits than Shopware's own Varnish setup would give: each such answer goes to the shop and is not stored. Check with the [cache status](#reading-the-cache-status) which pages hit.
 
@@ -218,7 +222,7 @@ It applies to a `GET` or `HEAD` without any cookie left after stripping and with
 
 What it does not do:
 
-- it never stores an answer with `Set-Cookie`, a 5xx or `Vary: *`;
+- it never stores an answer with `Set-Cookie`, a 5xx or `Vary: *`, nor one with `Surrogate-Control: no-store`, a header meant for the cache itself; the app's `Cache-Control` (`private`, `no-cache`, `no-store`) does not keep an answer out;
 - it never shortens what the app made cacheable: those pages keep the app's time;
 - it gets **no stale time**: once the microcache seconds are over, the page comes from the app again, also while the app is down;
 - it is not available with `shopware`.
