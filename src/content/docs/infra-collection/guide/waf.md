@@ -26,7 +26,7 @@ There are two modes, one per host:
 6. Traefik mode: writes `waf.yml` to Traefik's file provider directory, only once the WAF serves the sites, so a new router never points at a WAF that does not know its site yet. Host mode: removes a `waf.yml` the role wrote in Traefik mode (only its own file, recognised by its marker line).
 7. Installs the report, `/usr/local/sbin/noix-waf-report`.
 
-A run with nothing to do changes nothing. A run with `--check` shows what would change and changes nothing; it does not test new settings in the throwaway container.
+A run with nothing to do changes nothing. A run with `--check` shows what would change and changes nothing; it does not test new settings in the throwaway container. It needs a host where the WAF ran once, and it compares the new settings with the staged ones in `waf_dir/staged/`, so a change that was staged but never applied (after a refused test, say) does not show.
 
 The `traefik` and `nginx` roles are unchanged for setups that do not use the WAF: without the `waf` role Traefik's files stay as they are, and an nginx site without `waf: true` is rendered as before.
 
@@ -51,7 +51,7 @@ The `traefik` and `nginx` roles are unchanged for setups that do not use the WAF
 | `waf_host_backend` | `http://127.0.0.1:` + `nginx_inner_port`, else `8931` | Host mode: the backend of a site that names none, nginx's inner listener. |
 | `waf_image` | `owasp/modsecurity-crs:4.25.2-nginx-202611190211-lts@sha256:98d448750b86f5f94ca570590dd1461e3ab24efc97e7c41b271a55ac33b331fe` | The WAF image, with both a tag and an `@sha256:` digest (one alone is refused). The default is a long-term support line with security support until Q3 2027. |
 | `waf_dir` | `/opt/waf` | Directory of the compose project. |
-| `waf_cpus`, `waf_memory` | `"1.0"`, `256M` | Container limits. |
+| `waf_cpus`, `waf_memory` | `"1.0"`, `256M` | Container limits. Inspected bodies need memory, see Memory under [Request bodies](#request-bodies). |
 | `waf_workers` | `2` | Worker processes in the container. |
 | `waf_health_timeout` | `60` | Seconds to wait for the container's health check after a start. |
 
@@ -276,7 +276,7 @@ How paths work:
 - A path starts with `/` and is a **prefix**: `/webhook/` covers `/webhook/abc`. Without the trailing slash, `/webhook` also covers `/webhooks`.
 - `path: /` in `exclusions` applies to the whole site. `bypass_paths` cannot be `/`; that is `mode: off`.
 - Paths are matched on the normalized path: a crafted `/v2/../admin` is `/admin`, so it never gets the bypass or exclusion of `/v2/`. A path with `.` or `..` segments, `//`, whitespace, quotes, braces or semicolons is refused.
-- The backend gets the path as the client sent it. So a bypass or exclusion answers **400** to a request whose raw path does not itself start with the prefix, such as `/a/%2e%2e/v2/x` or `/%76%32/x` (both `/v2/x` once normalized), or that has a `..` segment (also encoded, or as `..;`). Normal clients never send such paths.
+- The backend gets the path as the client sent it. So a bypass or exclusion answers **400** to a request whose raw path does not itself start with the prefix, such as `/a/%2e%2e/v2/x` or `/%76%32/x` (both `/v2/x` once normalized), or that has a `..` segment (also encoded, or as `..;` or `..%3b`). Normal clients never send such paths; a client that percent-encodes a character of the prefix itself (`%24` for a `$` in it) is refused too.
 - A path is listed once per site, across `bypass_paths` and `exclusions`. An exclusion's path keeps the site's `request_body_limit`.
 
 **A container registry** (such as Harbor). The registry API under `/v2/` carries image layers as `PATCH` and `PUT` uploads with `application/octet-stream`; inspecting them makes no sense. Bypass it, and the web UI and its API stay inspected:
@@ -335,12 +335,12 @@ The same rule also checks a few other headers the rule set restricts (such as `P
 `request_body_limit` (default `waf_request_body_limit`, 12.5 MiB) is how much of a request body the WAF inspects. It is not a size limit for the site: what a site accepts at all stays with the proxy in front (the nginx site's `client_max_body_size`, Traefik) and the app.
 
 - **`block`:** a body over the limit answers **413**, with a `Content-Length` or chunked alike, so nothing passes uninspected. Exclusion paths keep the limit.
-- **`detect`:** a body whose `Content-Length` is over the limit passes **without inspection of the body** and is logged as its own event (rule 9599903, `Request body over the inspection limit, not inspected (mode block answers 413)`), so the report shows which uploads would get 413 after the switch. A **chunked** body (no `Content-Length`, of any size) also passes without inspection of the body, logged as rule 9599911. The request line and the headers of both are still inspected. The engine would read such a body whole into memory, so one large upload could otherwise take the WAF down for every site.
+- **`detect`:** a request whose `Content-Length` is over the limit passes **without most of the inspection** and is logged as its own event (rule 9599903, `Request body over the inspection limit, not inspected (mode block answers 413)`), so the report shows which uploads would get 413 after the switch. A request with a **chunked** body (no `Content-Length`, of any size) passes the same way, logged as rule 9599911. For both, only the rule set's first checks run (scanners and some protocol rules); its rules for the URI, the query string, the arguments and the body do not run at all. So a chunked `GET /?exec=/bin/bash` on a `detect` site shows up only as 9599911, not as an attack: **a client can hide its query string attacks from the report by sending a chunked body**, and a site whose clients upload chunked can start answering 403 to them after the switch to `block`, where they are inspected in full. The engine would read such a body whole into memory, so one large upload could otherwise take the WAF down for every site.
 - **Bypassed paths:** never inspected and never limited by the WAF.
 
 An nginx site's `client_max_body_size` is `64m` by default, so on such a site in `block` the WAF's 12.5 MiB is the smaller limit. Set the site's `request_body_limit` to what its uploads need, or bypass the upload path.
 
-**Memory.** The WAF spools request bodies to disk (`waf_dir/spool`), not to memory. But the engine holds a body it inspects in memory, about four times its size, and each worker inspects one body at a time: with the defaults (12.5 MiB, `waf_workers: 2`) that is about 100 MiB at most, beside about 30 MiB the WAF needs anyway, within `waf_memory` (256M). Raise `waf_memory` along with a site's `request_body_limit` or `waf_workers`: about `waf_workers` × 4 × the largest `request_body_limit`, plus 64M.
+**Memory.** The WAF spools request bodies to disk (`waf_dir/spool`), not to memory. But the engine holds a body it inspects in memory, **up to about 15 times its size** (measured with a 12 MiB body: about 140 MiB for an upload or a multipart file, 210 MiB for a JSON string, 225 MiB for a form field), and each worker inspects one body at a time beside about 45 MiB it needs anyway. So `waf_memory` should be at least `waf_workers` × (45M + 15 × the largest `request_body_limit`). **The defaults do not reach that** (256M, `waf_workers: 2`, 12.5 MiB, which would need about 470M): two bodies near the limit at the same time can exceed the memory limit. The kernel then kills the workers, nginx starts new ones within a second, and the requests in flight on the killed workers fail, for every site. Raise `waf_memory`, or lower `request_body_limit` or `waf_workers`, to match.
 
 **Bodies the WAF cannot read whole are refused.** In `block` (and logged in `detect`):
 
@@ -377,7 +377,8 @@ Before it changes anything, the role refuses: a site key it does not know; a mis
 - **nginx: a `location` in a site's `extra` is not behind the WAF.** `extra` stays in the public server block, before the WAF; see [the nginx guide](/infra-collection/guide/nginx/#waf).
 - **In `block`, a body over the site's `request_body_limit` answers 413**, see [Request bodies](#request-bodies).
 - **No application-specific rule packages.** Exclusions for an app's normal traffic are yours to add, from the report.
-- **In `detect`, a chunked body or one over the site's `request_body_limit` is not inspected** (its request line and headers are), see [Request bodies](#request-bodies).
+- **In `detect`, a request with a chunked body or one over the site's `request_body_limit` gets only the rule set's first checks**: no rule for its URI, query string, arguments or body runs, see [Request bodies](#request-bodies).
+- **With the default memory limit, a few parallel bodies near the inspection limit can kill workers**, see Memory under [Request bodies](#request-bodies).
 - **One mode per host**: Traefik routers and the host's nginx cannot share one host's WAF.
 
 ## Gotchas
