@@ -28,12 +28,13 @@ Every role is configured only through variables. Each variable is declared in th
 | [`vaultwarden`](/infra-collection/guide/vaultwarden/) | Vaultwarden, a password vault for the official Bitwarden apps, in Docker Compose behind Traefik, with SQLite or PostgreSQL and updates with a backup first |
 | [`mailcow`](/infra-collection/guide/mailcow/) | mailcow dockerized, kept on the latest stable release with a backup before every update, a daily backup, an admin UI limited to allowed networks and an integrated Roundcube kept current |
 | [`anubis`](/infra-collection/guide/anubis/) | Anubis proof-of-work bot protection in front of Traefik routers or entrypoints, or mailcow's nginx, with a persistent signing key and a fail-closed design |
+| [`waf`](/infra-collection/guide/waf/) | A web application firewall per site in front of Traefik routers or the host's nginx: it logs first, blocks once a site's log is clean, takes exclusions per path and reports what it matched |
 | [`pulsix_manager`](/infra-collection/guide/pulsix-manager/) | Pulsix manager, its database and any number of local workers |
 | [`pulsix_worker`](/infra-collection/guide/pulsix-worker/) | Any number of remote Pulsix workers, enrolled with one-time tokens |
 | [`pulsix_agent`](/infra-collection/guide/pulsix-agent/) | The Pulsix agent on a host, enrolled with a token, with optional removal of Netdata, the Zabbix agent and the Checkmk agent |
 | [`fail2ban`](/infra-collection/guide/fail2ban/) | fail2ban on the systemd journal with nftables bans: sshd and repeat offenders |
 | [`crowdsec`](/infra-collection/guide/crowdsec/) | CrowdSec agent and its firewall bouncer, which also covers published Docker ports |
-| [`nginx`](/infra-collection/guide/nginx/) | nginx from nginx.org, pinned to a stable series, with PHP-pool, proxy and static sites, Let's Encrypt, hardening, Basic auth, rate limits, error pages and optional Anubis |
+| [`nginx`](/infra-collection/guide/nginx/) | nginx from nginx.org, pinned to a stable series, with PHP-pool, proxy and static sites, Let's Encrypt, hardening, Basic auth, rate limits, error pages, optional Anubis and an optional WAF |
 | [`backrest`](/infra-collection/guide/backrest/) | Backrest (restic with a web UI) as a systemd service, backing up apps' files and database dumps to an S3 repository, with failure reports and a check of the last good backup |
 
 `fail2ban` and `crowdsec` share one variable, `security_allowlist`, which keeps your management networks from ever being banned. Read [the lockout guard](/infra-collection/guide/security-allowlist/) before you use either.
@@ -56,7 +57,7 @@ Every role is configured only through variables. Each variable is declared in th
 - **Ubuntu 24.04 or 26.04.** These are the releases the roles are tested on; the host roles (`base`, `docker`, `fail2ban`, `crowdsec`, `tailscale`) are tested on both. Other Debian-family releases may work but are not tested.
 - systemd, and `python3` for Ansible.
 - Root access through `become`.
-- The container roles (`traefik`, `portainer`, `dns`, `harbor`, `dashy`, `pulsix_manager`, `pulsix_worker`, `listmonk`, `paperless`, `tandoor`, `vaultwarden`, `anubis`) need Docker on the host, so apply `docker` first. The `cloudpanel` role needs Docker only to export its error pages. So does `nginx`, unless it sets `nginx_error_pages: false` and no site uses Anubis. `mailcow` needs Docker too, but installed from Docker's own packages and not with the `docker` role, which would fight mailcow's `update.sh` over Docker's settings (see the [mailcow guide](/infra-collection/guide/mailcow/)).
+- The container roles (`traefik`, `portainer`, `dns`, `harbor`, `dashy`, `pulsix_manager`, `pulsix_worker`, `listmonk`, `paperless`, `tandoor`, `vaultwarden`, `anubis`, `waf`) need Docker on the host, so apply `docker` first. The `cloudpanel` role needs Docker only to export its error pages. So does `nginx`, unless it sets `nginx_error_pages: false` and no site uses Anubis. `mailcow` needs Docker too, but installed from Docker's own packages and not with the `docker` role, which would fight mailcow's `update.sh` over Docker's settings (see the [mailcow guide](/infra-collection/guide/mailcow/)).
 
 ## Compatibility
 

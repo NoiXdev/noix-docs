@@ -1,6 +1,6 @@
 ---
 title: nginx
-description: The nginx role installs nginx from nginx.org pinned to a stable series and serves PHP, proxy and static sites with Let's Encrypt, hardening, Basic auth, rate limits, error pages and optional Anubis.
+description: The nginx role installs nginx from nginx.org pinned to a stable series and serves PHP, proxy and static sites with Let's Encrypt, hardening, Basic auth, rate limits, error pages, optional Anubis and an optional WAF.
 sidebar:
   order: 30
 ---
@@ -22,6 +22,8 @@ The `nginx` role installs nginx of one stable series from nginx.org's own reposi
 | `nginx_http_extra` | `""` | Raw config at `http` level. |
 | `nginx_error_pages` | `true` | The noix error pages. They need Docker, see [Error pages](#error-pages). |
 | `nginx_anubis_port` | `8923` | The port on `127.0.0.1` Anubis answers on, see [Anubis](#anubis). |
+| `nginx_waf_port` | `8930` | The port on `127.0.0.1` the WAF answers on, see [WAF](#waf). |
+| `nginx_inner_port` | `8931` | The loopback port of the inner server blocks of the sites with `waf`, see [WAF](#waf). |
 
 See the [variable reference](/infra-collection/reference/variables/#nginx) for the full list.
 
@@ -92,8 +94,10 @@ The nginx.org origin joins unattended-upgrades, so updates within the series arr
 | `client_max_body_size` | `64m` | Largest request body. |
 | `basic_auth` | none | See [Basic auth](#basic-auth). |
 | `anubis` | `false` | See [Anubis](#anubis). |
+| `waf` | `false` | The WAF inspects every request, see [WAF](#waf). |
 | `user_includes` | `false` | Deploy snippets, not supported yet: `true` is refused. |
-| `extra` | `""` | Raw config inside the site's server block. |
+| `extra` | `""` | Raw config inside the site's server block (with `waf`, the public one, before the WAF). |
+| `inner_extra` | `""` | With `waf` only: raw config inside the site's inner server block, behind the WAF. Refused on a site without `waf`. |
 
 An entry takes exactly these keys; an unknown key is refused and the message names the entry. The role checks the entries itself, so each message names the site.
 
@@ -197,16 +201,54 @@ A site with `anubis: true` is checked by [Anubis](/infra-collection/guide/anubis
 - Anubis's cookies are `Secure`, so a browser sends them back over HTTPS only. A site with `anubis` and `tls: off` works only behind a TLS proxy; reached over plain HTTP, it shows the challenge again on every request.
 - One mode per host: Traefik routers, an nginx in a container (mailcow's) and the host's nginx cannot share one host's Anubis.
 
+## WAF
+
+A site with `waf: true` is inspected by the [WAF](/infra-collection/guide/waf/) before its content is served. The WAF runs on the same host through the `waf` role in mode `host`, which runs before this role:
+
+```yaml
+- role: noixdev.infra.docker
+- role: noixdev.infra.waf
+  vars:
+    waf_mode: host
+    waf_sites:
+      - name: shop
+        domains: [shop.example.test]
+- role: noixdev.infra.nginx
+  vars:
+    nginx_sites:
+      - name: shop
+        domains: [shop.example.test]
+        user: app_prod
+        php_pool: production
+        root: /srv/shop/public
+        waf: true
+```
+
+Such a site has two server blocks:
+
+- **The public block** (port 443, or 80 with `tls: off`) keeps TLS, the rate limit, Basic auth, the hardening, the headers, Anubis and the error pages for nginx's own answers, and logs each request once. Then it sends every request to the WAF on `127.0.0.1:nginx_waf_port`, with its body streamed and WebSocket upgrades. The WAF's answers, its 403 too, pass unchanged. While the WAF does not answer, the site answers **502**, never its content.
+- **The inner block** on the shared loopback listener `127.0.0.1:nginx_inner_port` gets what the WAF lets through and serves the content: PHP, the proxy or the static files, with their error pages. Only the WAF reaches it. PHP sees the client's address (from `X-Forwarded-For` of the loopback), `HTTPS` and `SERVER_PORT` of the public block; a proxy backend gets the public block's `X-Forwarded-*` headers unchanged. nginx's own redirects (a directory without its `/`) name no host or port, so they never point at the loopback.
+
+The port 80 blocks (ACME challenges, the redirect to HTTPS) and the redirect domains are not sent to the WAF.
+
+- **`nginx_waf_port` must match the `waf` role's `waf_host_port`**, both `8930` by default. `nginx_inner_port` (`8931`) is the `waf` role's default backend. `nginx_anubis_port`, `nginx_waf_port` and `nginx_inner_port` must be three different ports, and `nginx_inner_port` neither 80 nor 443; the run is refused otherwise.
+- The run is refused before any change when the WAF does not answer on `127.0.0.1:nginx_waf_port`, or answers that no `waf_sites` entry lists the site's first domain. The WAF's site must list every domain of the nginx site.
+- **`extra` stays in the public block, before the WAF.** A `location` in `extra` is not behind the WAF, and the public block of a waf site has no `root`, so a `location` there that serves files from the site's root does not work. Directives for the content belong in `inner_extra`, the raw config of the inner block: `fastcgi_read_timeout`, `fastcgi_buffers`, a `location` for a PHP route or for static files.
+- **Requests that take longer than 60 seconds** need a timeout on both hops: `proxy_read_timeout` in `extra` (the hop to the WAF) and, for PHP, `fastcgi_read_timeout` in `inner_extra` (or `proxy_read_timeout` there for a proxy site).
+- A site's `client_max_body_size` applies in both blocks. In `block` mode the WAF answers 413 to a body over its own inspection limit (12.5 MiB by default), see [Request bodies](/infra-collection/guide/waf/#request-bodies).
+- Waf sites answer `/.noix-front-probe` with 204. It is the role's check through the WAF and never reaches the app.
+- A site without `waf` is rendered exactly as before; without any waf site there is no inner listener.
+
 ## IPv6
 
 The role listens on `[::]` only when the host has an IPv6 address beyond link-local ones (`fe80::/10`). A host with only link-local IPv6 gets no `[::]` listeners. Docker's bridge gets a link-local address when its first container starts (the error pages export); ignoring it keeps the listeners from changing on the next run.
 
 ## Deploy snippets
 
-Letting deploy users add small nginx snippets for their own site is planned and **not available yet**. The role refuses `user_includes: true` on a site, `nginx_user_includes: true` and a non-empty `nginx_include_user` with `deploy snippets are not supported yet by this version of the role`. Until then, use a site's `extra` (inside its server block), `headers`, and `nginx_http_extra` (at `http` level). Headers go in a site's `headers`, not in `nginx_http_extra`, see [Hardening](#hardening).
+Letting deploy users add small nginx snippets for their own site is planned and **not available yet**. The role refuses `user_includes: true` on a site, `nginx_user_includes: true` and a non-empty `nginx_include_user` with `deploy snippets are not supported yet by this version of the role`. Until then, use a site's `extra` (inside its server block) and `inner_extra` (with `waf`), `headers`, and `nginx_http_extra` (at `http` level). Headers go in a site's `headers`, not in `nginx_http_extra`, see [Hardening](#hardening).
 
 ## Safe config changes
 
 Every change to the config is tested with `nginx -t` before nginx reloads. The global files and the sites are tested together, so a rate limit zone or an `nginx_http_extra` definition can leave in the same run as the site that stops using it. A config nginx rejects is never left in place: the run puts the previous files back and fails naming nginx's error, with the file and line. A reload keeps the master process and replaces the workers, so connections finish.
 
-The role's own files are `/etc/nginx/nginx.conf`, `conf.d/00-default.conf` (the package's `conf.d/default.conf` is removed) and `/etc/nginx/noixdev/`; each site is `/etc/nginx/sites/<name>.conf`. They are overwritten on every run, so put your own config in `extra`, `headers` or `nginx_http_extra`.
+The role's own files are `/etc/nginx/nginx.conf`, `conf.d/00-default.conf` (the package's `conf.d/default.conf` is removed) and `/etc/nginx/noixdev/`; each site is `/etc/nginx/sites/<name>.conf`. They are overwritten on every run, so put your own config in `extra`, `inner_extra`, `headers` or `nginx_http_extra`.

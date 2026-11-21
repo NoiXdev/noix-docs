@@ -613,7 +613,7 @@ nginx from nginx.org, pinned to a stable series, with PHP, proxy and static site
 | `nginx_apt_suite` | str | the host's release codename | Suite of the repository. |
 | `nginx_apt_key_url` | str | `"https://nginx.org/keys/nginx_signing.key"` | Where the repository key is downloaded from. |
 | `nginx_apt_key_fingerprint` | str | `"8540A6F18833A80E9C1653A42FD21310B49F6B46"` | Fingerprint the key must carry; any other key is removed and the run fails. |
-| `nginx_sites` | list of dict | `[]` | The complete list of sites; a site that leaves it loses its config (web root, logs and certificate stay). Keys: `name` and `domains` and `user` (required; not `www-data`), `redirect_domains`, `group` (not `www-data` or a privileged group such as `docker` or `sudo`), `php_pool` or `proxy` (one at most), `root` (required for `php_pool` and static sites), `php_front_controller` (`index.php`), `php_scripts`, `tls` (`letsencrypt`, `off` or `{cert, key}`), `hardening` (`true`), `hsts` (`true`), `headers`, `rate_limit`, `client_max_body_size` (`64m`), `basic_auth` (`{users: [{name, password}], allow: [...]}`), `anubis` (`false`), `user_includes` (`false`, not supported yet: `true` is refused) and `extra`. Unknown keys are refused. |
+| `nginx_sites` | list of dict | `[]` | The complete list of sites; a site that leaves it loses its config (web root, logs and certificate stay). Keys: `name` and `domains` and `user` (required; not `www-data`), `redirect_domains`, `group` (not `www-data` or a privileged group such as `docker` or `sudo`), `php_pool` or `proxy` (one at most), `root` (required for `php_pool` and static sites), `php_front_controller` (`index.php`), `php_scripts`, `tls` (`letsencrypt`, `off` or `{cert, key}`), `hardening` (`true`), `hsts` (`true`), `headers`, `rate_limit`, `client_max_body_size` (`64m`), `basic_auth` (`{users: [{name, password}], allow: [...]}`), `anubis` (`false`), `user_includes` (`false`, not supported yet: `true` is refused), `waf` (`false`), `extra` (with `waf`: the public server block, before the WAF) and `inner_extra` (`""`, with `waf` only: the inner server block, behind the WAF). Unknown keys are refused. |
 | `nginx_http_extra` | str | `""` | Raw config at `http` level. Its `add_header` lines never reach a hardened site (it has headers of its own): set headers in a site's `headers`. |
 | `nginx_real_ip_from` | list of str | `[]` | Proxies (addresses or CIDRs) whose `X-Forwarded-For` is trusted. Only proxies you control; a range of every address is refused. |
 | `nginx_resolvers` | list of str | `["127.0.0.53"]` | DNS resolvers (`host` or `host:port`) for the OCSP responder of a `{cert, key}` site. The default is systemd-resolved's stub; other hosts set it. |
@@ -626,6 +626,8 @@ nginx from nginx.org, pinned to a stable series, with PHP, proxy and static site
 | `nginx_error_pages_dir` | path | `"/var/www/noix-error-pages"` | Where the pages are exported. A site root overlapping it is refused. |
 | `nginx_error_pages_export_script` | path | `"/usr/local/sbin/noix-error-pages-export"` | The export script. |
 | `nginx_anubis_port` | int | `8923` | The port on `127.0.0.1` Anubis answers on for sites with `anubis`; must equal the `anubis` role's `anubis_host_port` (kept in sync by hand). |
+| `nginx_waf_port` | int | `8930` | The port on `127.0.0.1` the WAF answers on for sites with `waf`; must equal the `waf` role's `waf_host_port` (kept in sync by hand). |
+| `nginx_inner_port` | int | `8931` | The port on `127.0.0.1` of the inner server blocks of the sites with `waf` (the `waf` role's default backend in host mode). Neither 80 nor 443, and not `nginx_anubis_port` or `nginx_waf_port`. A host no such site lists answers 421 there. |
 | `nginx_user_includes` | bool | `false` | Deploy snippets for every site. Not supported yet: `true` is refused before any change. |
 | `nginx_include_user` | str | `""` | The user whose snippets are included at `http` level. Not supported yet: a user name is refused before any change. |
 | `nginx_acme_email` | str | `""` | The Let's Encrypt account address; required when a site uses `tls: letsencrypt`. The role passes `--agree-tos`, accepting the ACME CA's subscriber agreement on your behalf. |
@@ -750,3 +752,30 @@ Vaultwarden, a password vault for the official Bitwarden apps, in Docker Compose
 | `vaultwarden_health_timeout` | int | `300` | Seconds to wait for Vaultwarden and its database to become healthy. |
 | `vaultwarden_rollback_timeout` | int | `vaultwarden_health_timeout` | Seconds a rollback after a failed update waits for the previous version. |
 | `vaultwarden_restore_interrupted` | bool | `false` | For one run only: after an update that did not finish (`vaultwarden_dir/update-in-progress`), restore the backup from before it and end the run. Refused when there is no such update; remove it after the run. |
+
+## waf
+
+A web application firewall per site, in front of Traefik routers or the host's nginx. See the [waf guide](/infra-collection/guide/waf/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `waf_image` | str | `"owasp/modsecurity-crs:4.25.2-nginx-202611190211-lts@sha256:98d448750b86f5f94ca570590dd1461e3ab24efc97e7c41b271a55ac33b331fe"` | The WAF image with both a tag and an `@sha256:` digest (refused otherwise). The default is a long-term support line. |
+| `waf_dir` | path | `"/opt/waf"` | Directory of the compose project (an absolute path without spaces, quotes or `.` and `..` parts); new settings are tried in `staged/` first. |
+| `waf_mode` | str | `"traefik"` | `traefik` joins `waf_traefik_network` at `waf_traefik_address` and writes the service `waf` and the sites' routers `waf-<site>-<n>` to `waf_traefik_dynamic_dir/waf.yml`; `host` serves the [nginx](/infra-collection/guide/nginx/#waf) role's sites with `waf: true` on `127.0.0.1:waf_host_port` and writes no Traefik objects. One mode per host. One of: `traefik`, `host`. |
+| `waf_traefik_network` | str | `traefik_network`, else `"proxy"` | Traefik mode: Traefik's Docker network; it must exist. |
+| `waf_traefik_dynamic_dir` | path | `traefik_dir` + `/dynamic`, else `"/opt/traefik/dynamic"` | Traefik mode: Traefik's file provider directory; it must exist. The role writes `waf.yml` there. |
+| `waf_traefik_address` | str | `"172.31.255.253"` | Traefik mode: the WAF's fixed IPv4 address on Traefik's network. Refused inside `traefik_network_range` or outside `traefik_network_subnet` when those are set, and when it is `waf_traefik_trusted`. |
+| `waf_traefik_trusted` | str | `traefik_address`, else `"172.31.255.254"` | Traefik mode: the address (or CIDR) whose `X-Forwarded-For` the WAF believes: Traefik's. |
+| `waf_host_port` | int | `8930` | Host mode: the WAF's port on `127.0.0.1`; the `nginx` role's `nginx_waf_port` must match it. |
+| `waf_host_backend` | str | `"http://127.0.0.1:"` + `nginx_inner_port`, else `8931` | Host mode: the backend of a site that names none, nginx's inner listener. |
+| `waf_paranoia` | int | `1` | The default blocking paranoia level of a site. One of: `1`, `2`, `3`, `4`. |
+| `waf_anomaly_inbound` | int | `5` | The default inbound anomaly threshold of a site. |
+| `waf_anomaly_outbound` | int | `4` | The default outbound anomaly threshold of a site. |
+| `waf_request_body_limit` | int | `13107200` | The default number of request body bytes a site's requests are inspected up to. In mode `block` a larger body answers 413; in mode `detect` it passes, and one with a larger `Content-Length` is logged. |
+| `waf_rules_before` | str | `""` | Raw rules before the rule set; an `Include` is refused. |
+| `waf_rules_after` | str | `""` | Raw rules after the rule set; an `Include` is refused. |
+| `waf_cpus` | str | `"1.0"` | CPU limit of the container. |
+| `waf_memory` | str | `"256M"` | Memory limit of the container. |
+| `waf_workers` | int | `2` | Worker processes in the container. |
+| `waf_health_timeout` | int | `60` | Seconds to wait for the container's health check after a start. |
+| `waf_sites` | list of dict | `[]` | The complete list of protected sites. Keys: `name` and `domains` (required), `backend` (required in traefik mode; host mode: `waf_host_backend`), `backend_fallback` (host mode only, none), `mode` (`detect`, `block` or `off`; `detect`), `paranoia` (`waf_paranoia`), `detection_paranoia` (`paranoia`), `anomaly_inbound` and `anomaly_outbound` (`waf_anomaly_inbound`, `waf_anomaly_outbound`), `allowed_methods` and `allowed_content_types` (`[]`), `request_body_limit` (`waf_request_body_limit`), `bypass_paths` (`[]`), `exclusions` (`[]`, each `{path, remove_tags, remove_ids, remove_targets}`) and `routers` (traefik mode only, `[]`, each `{entrypoints, middlewares, rule, priority}`). Unknown keys are refused. |
