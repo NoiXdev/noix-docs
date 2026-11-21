@@ -17,7 +17,7 @@ The cache is an optimization, never a gate: what Anubis, the rate limit, Basic a
 visitor → nginx (TLS, Anubis, rate limit, Basic auth) → WAF (if on) → Varnish → nginx's inner server → the app
 ```
 
-- Varnish listens on `127.0.0.1:6081` only. Apart from [purges and bans](#purging-and-banning), it answers nginx and nothing else: the role creates a key once per host (`/etc/varnish/noixdev-front.key`, root only), and nginx sends it with every request of a cached site. Any other process on the host that talks to the port gets 403, so another customer's app on the same host cannot fill your site's cache with its own pages. The one exception is the empty answer (204) Varnish itself gives to `GET /.noix-front-probe`, the path the nginx role checks the WAF with; it never reaches an app and is never cached.
+- Varnish listens on `127.0.0.1:6081` only. Apart from [purges and bans](#purging-and-banning), it answers nginx and nothing else: the role creates a key once per host (`/etc/varnish/noixdev-front.key`, root only), and nginx sends it with every request of a cached site. Any other process on the host that talks to the port gets 403, so another customer's app on the same host cannot fill your site's cache with its own pages. The one exception is one internal check of the nginx role, which Varnish answers itself; it never reaches an app and is never cached.
 - nginx tells Varnish which site a request is for. Varnish never needs the site's domains; it uses the site's `name`.
 - What Varnish does not have, it asks nginx's inner server for (`127.0.0.1:8931`), which runs the site's PHP, static files or proxy as before.
 
@@ -78,6 +78,8 @@ A site is cached when two things are true: its nginx site has `varnish: true`, a
 - A site with `varnish: true` that is missing from `varnish_sites` is not cached: its requests pass through Varnish to the app. A `varnish_sites` entry without an nginx site does nothing.
 - Sites without `varnish: true` are not touched; their config stays exactly as it was.
 - While Varnish is stopped, nginx serves the site from the inner server itself, uncached (with the WAF, the WAF does, see [With the WAF](#with-the-waf)). Anubis, the rate limit and Basic auth stay in place.
+- On a site without the WAF, nginx waits up to `nginx_varnish_read_timeout` seconds (default 90) for Varnish. Keep it above Varnish's backend timeouts (`varnish_connect_timeout` plus `varnish_first_byte_timeout`): then a page the app is too slow for gets Varnish's answer (an error, or a stale page), and the app gets the request once.
+- WebSocket connections of a cached site go through Varnish straight to the app; they are never cached.
 - `PURGE` and `BAN` sent to the site's domains are answered by nginx with 405; they never reach Varnish that way (see [Purging and banning](#purging-and-banning)).
 
 ## Sites
@@ -278,7 +280,7 @@ The answers:
 | 200 | Purged or banned. |
 | 400 | Invalid input: a regex with characters outside `A-Za-z0-9_.:;,\|/*+?^$()[]{}\-` or longer than 1024, a tag outside `A-Za-z0-9_.:-` or longer than 256 (tags one space apart), a URL with a quote, backslash or space, or an empty `xkey` or `X-Cache-Tags`. |
 | 401 | Missing or wrong credentials, and a site that is not (or no longer) in `varnish_sites`. |
-| 403 | The request carries `X-Noix-Front`, the header nginx sends to Varnish: invalidation never goes through nginx or the WAF. nginx itself answers `PURGE` and `BAN` on a cached site's domains with 405 before they get that far. |
+| 403 | The request came through nginx or the WAF: invalidation goes straight to Varnish from the host. nginx itself answers `PURGE` and `BAN` on a cached site's domains with 405 before they get that far. |
 
 ### Limits
 
@@ -319,7 +321,8 @@ waf_sites:
 nginx cannot see the WAF's settings, so the two are kept in sync by hand. If Varnish is down, the WAF falls back to the app directly, with no cache, and still inspects every request.
 
 - Run the roles as `php`, `varnish`, `waf`, `nginx`: nginx checks that both the WAF and Varnish answer before it changes anything.
-- nginx still sends the site's name and the front key; the WAF passes both on to Varnish unchanged and never logs the key.
+- The WAF passes on what nginx tells Varnish (which site a request is for, and the host's key), so the cache works behind it as without it; the key never appears in the WAF's logs or reports.
+- The WAF waits up to an hour for an answer, so Varnish's own timeouts and grace decide what visitors get; the WAF switches to the app directly only when Varnish refuses the connection.
 - The `cache=` field works as without the WAF: Varnish's status comes back through the WAF. It is `-` for a request the WAF blocked, and while the WAF falls back because Varnish is down.
 
 ## Installing and updating
