@@ -276,7 +276,7 @@ How paths work:
 - A path starts with `/` and is a **prefix**: `/webhook/` covers `/webhook/abc`. Without the trailing slash, `/webhook` also covers `/webhooks`.
 - `path: /` in `exclusions` applies to the whole site. `bypass_paths` cannot be `/`; that is `mode: off`.
 - Paths are matched on the normalized path: a crafted `/v2/../admin` is `/admin`, so it never gets the bypass or exclusion of `/v2/`. A path with `.` or `..` segments, `//`, whitespace, quotes, braces or semicolons is refused.
-- The backend gets the path as the client sent it. So a bypass or exclusion answers **400** to a request whose raw path does not itself start with the prefix, such as `/a/%2e%2e/v2/x` or `/%76%32/x` (both `/v2/x` once normalized), or that has a `..` segment (also encoded, or as `..;` or `..%3b`). Normal clients never send such paths; a client that percent-encodes a character of the prefix itself (`%24` for a `$` in it) is refused too.
+- The backend gets the path as the client sent it. So a bypass or exclusion answers **400** to a request whose raw path does not itself start with the prefix, such as `/a/%2e%2e/v2/x` or `/%76%32/x` (both `/v2/x` once normalized), or that has a `..` segment (also encoded, or as `..;` or `..%3b`). Normal clients never send such paths; a client that percent-encodes a character of the prefix itself (`%24` for a `$` in it) is refused too. On a `detect` site, a chunked or over-limit request passes before these checks, like any of its requests: detect refuses nothing.
 - A path is listed once per site, across `bypass_paths` and `exclusions`. An exclusion's path keeps the site's `request_body_limit`.
 
 **A container registry** (such as Harbor). The registry API under `/v2/` carries image layers as `PATCH` and `PUT` uploads with `application/octet-stream`; inspecting them makes no sense. Bypass it, and the web UI and its API stay inspected:
@@ -340,7 +340,7 @@ The same rule also checks a few other headers the rule set restricts (such as `P
 
 An nginx site's `client_max_body_size` is `64m` by default, so on such a site in `block` the WAF's 12.5 MiB is the smaller limit. Set the site's `request_body_limit` to what its uploads need, or bypass the upload path.
 
-**Memory.** The WAF spools request bodies to disk (`waf_dir/spool`), not to memory. But the engine holds a body it inspects in memory, **up to about 15 times its size** (measured with a 12 MiB body: about 140 MiB for an upload or a multipart file, 210 MiB for a JSON string, 225 MiB for a form field), and each worker inspects one body at a time beside about 45 MiB it needs anyway. So `waf_memory` should be at least `waf_workers` × (45M + 15 × the largest `request_body_limit`). **The defaults do not reach that** (256M, `waf_workers: 2`, 12.5 MiB, which would need about 470M): two bodies near the limit at the same time can exceed the memory limit. The kernel then kills the workers, nginx starts new ones within a second, and the requests in flight on the killed workers fail, for every site. Raise `waf_memory`, or lower `request_body_limit` or `waf_workers`, to match.
+**Memory.** The WAF spools request bodies to disk (`waf_dir/spool`), not to memory. But the engine holds a body it inspects in memory, and how much it needs depends on the content: measured with a 12 MiB body, about 130 MiB for an upload or a multipart file, 200 to 250 MiB for a plain form field or a JSON string, and **about 585 MiB for a form field of mixed characters that matches many rules**, which anyone can send. Each worker inspects one body at a time beside about 45 MiB it needs anyway. So size `waf_memory` for `waf_workers` × (45M + 45 × the largest `request_body_limit`). **The defaults do not reach that** (256M, `waf_workers: 2`, 12.5 MiB): **a single crafted body near the limit can exceed the memory limit.** The kernel then kills that worker, nginx starts a new one within a second, and the requests in flight on the killed worker fail, for every site. Raise `waf_memory`, or lower `request_body_limit` (by that formula, a 1 MiB limit needs about 90 MiB per worker), to match.
 
 **Bodies the WAF cannot read whole are refused.** In `block` (and logged in `detect`):
 
@@ -378,7 +378,7 @@ Before it changes anything, the role refuses: a site key it does not know; a mis
 - **In `block`, a body over the site's `request_body_limit` answers 413**, see [Request bodies](#request-bodies).
 - **No application-specific rule packages.** Exclusions for an app's normal traffic are yours to add, from the report.
 - **In `detect`, a request with a chunked body or one over the site's `request_body_limit` is not inspected at all**, only logged, see [Request bodies](#request-bodies).
-- **With the default memory limit, a few parallel bodies near the inspection limit can kill workers**, see Memory under [Request bodies](#request-bodies).
+- **With the default memory limit, a single crafted body near the inspection limit can kill a worker**, see Memory under [Request bodies](#request-bodies).
 - **One mode per host**: Traefik routers and the host's nginx cannot share one host's WAF.
 
 ## Gotchas
