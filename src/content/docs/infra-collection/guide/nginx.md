@@ -231,7 +231,7 @@ Such a site has two server blocks:
 
 The port 80 blocks (ACME challenges, the redirect to HTTPS) and the redirect domains are not sent to the WAF.
 
-- **`nginx_waf_port` must match the `waf` role's `waf_host_port`**, both `8930` by default. `nginx_inner_port` (`8931`) is the `waf` role's default backend. `nginx_anubis_port`, `nginx_waf_port` and `nginx_inner_port` must be three different ports, and `nginx_inner_port` neither 80 nor 443; the run is refused otherwise.
+- **`nginx_waf_port` must match the `waf` role's `waf_host_port`**, both `8930` by default. `nginx_inner_port` (`8931`) is the `waf` role's default backend. When a site uses `waf`, `nginx_anubis_port`, `nginx_waf_port` and `nginx_inner_port` must be three different ports, and `nginx_inner_port` neither 80 nor 443; the run is refused otherwise.
 - The run is refused before any change when the WAF does not answer on `127.0.0.1:nginx_waf_port`, or answers that no `waf_sites` entry lists the site's first domain. The WAF's site must list every domain of the nginx site.
 - **`extra` stays in the public block, before the WAF.** A `location` in `extra` is not behind the WAF, and the public block of a waf site has no `root`, so a `location` there that serves files from the site's root does not work. Directives for the content belong in `inner_extra`, the raw config of the inner block: `fastcgi_read_timeout`, `fastcgi_buffers`, a `location` for a PHP route or for static files.
 - **Requests that take longer than 60 seconds** need a timeout on both hops: `proxy_read_timeout` in `extra` (the hop to the WAF) and, for PHP, `fastcgi_read_timeout` in `inner_extra` (or `proxy_read_timeout` there for a proxy site).

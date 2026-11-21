@@ -627,7 +627,7 @@ nginx from nginx.org, pinned to a stable series, with PHP, proxy and static site
 | `nginx_error_pages_export_script` | path | `"/usr/local/sbin/noix-error-pages-export"` | The export script. |
 | `nginx_anubis_port` | int | `8923` | The port on `127.0.0.1` Anubis answers on for sites with `anubis`; must equal the `anubis` role's `anubis_host_port` (kept in sync by hand). |
 | `nginx_waf_port` | int | `8930` | The port on `127.0.0.1` the WAF answers on for sites with `waf`; must equal the `waf` role's `waf_host_port` (kept in sync by hand). |
-| `nginx_inner_port` | int | `8931` | The port on `127.0.0.1` of the inner server blocks of the sites with `waf` (the `waf` role's default backend in host mode). Neither 80 nor 443, and not `nginx_anubis_port` or `nginx_waf_port`. A host no such site lists answers 421 there. |
+| `nginx_inner_port` | int | `8931` | The port on `127.0.0.1` of the inner server blocks of the sites with `waf` (the `waf` role's default backend in host mode). When a site has `waf`: neither 80 nor 443, and not `nginx_anubis_port` or `nginx_waf_port`. A host no such site lists answers 421 there. |
 | `nginx_user_includes` | bool | `false` | Deploy snippets for every site. Not supported yet: `true` is refused before any change. |
 | `nginx_include_user` | str | `""` | The user whose snippets are included at `http` level. Not supported yet: a user name is refused before any change. |
 | `nginx_acme_email` | str | `""` | The Let's Encrypt account address; required when a site uses `tls: letsencrypt`. The role passes `--agree-tos`, accepting the ACME CA's subscriber agreement on your behalf. |
@@ -771,8 +771,9 @@ A web application firewall per site, in front of Traefik routers or the host's n
 | `waf_paranoia` | int | `1` | The default blocking paranoia level of a site. One of: `1`, `2`, `3`, `4`. |
 | `waf_anomaly_inbound` | int | `5` | The default inbound anomaly threshold of a site. |
 | `waf_anomaly_outbound` | int | `4` | The default outbound anomaly threshold of a site. |
-| `waf_request_body_limit` | int | `13107200` | The default number of request body bytes a site's requests are inspected up to. In mode `block` a larger body answers 413; in mode `detect` it passes, and one with a larger `Content-Length` is logged. |
-| `waf_rules_before` | str | `""` | Raw rules before the rule set; an `Include` is refused. |
+| `waf_request_body_limit` | int | `13107200` | The default number of request body bytes a site's requests are inspected up to. In mode `block` a larger body answers 413; in mode `detect` one with a larger `Content-Length`, and a chunked one, passes without inspection of the body and is logged. |
+| `waf_arguments_limit` | int | `1000` | How many arguments (query string and body together) a request may have: the engine inspects none past this many, so a request with as many is refused (400) in mode `block` and logged in mode `detect`. |
+| `waf_rules_before` | str | `""` | Raw rules before the rule set; an `Include` is refused. Rule IDs 9500000-9599999 are the role's. |
 | `waf_rules_after` | str | `""` | Raw rules after the rule set; an `Include` is refused. |
 | `waf_cpus` | str | `"1.0"` | CPU limit of the container. |
 | `waf_memory` | str | `"256M"` | Memory limit of the container. |

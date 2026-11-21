@@ -22,10 +22,11 @@ There are two modes, one per host:
 2. Traefik mode: checks that Traefik's file provider directory and network exist (run the `traefik` role first).
 3. Renders the new settings to `waf_dir/staged/`. If they differ from the running ones, it first tests them in a throwaway container without a network (`noixdev-waf-check`). Only when that test passes do they replace the running files and the WAF reloads (or is recreated, when the image or the container limits changed). A failed test leaves the running WAF and its files as they were and fails the run with the error.
 4. Starts the WAF, waits up to `waf_health_timeout` seconds for its health check, and then until it serves the new settings.
-5. Traefik mode: writes `waf.yml` to Traefik's file provider directory, only once the WAF serves the sites, so a new router never points at a WAF that does not know its site yet. Host mode: removes a `waf.yml` the role wrote in Traefik mode (only its own file, recognised by its marker line).
-6. Installs the report, `/usr/local/sbin/noix-waf-report`.
+5. Reports the versions of the rule set and the engine it found in `waf_image`, such as `has the Core Rule Set 4.25.2 and ModSecurity 3.0.17`, so you see what an image update changed.
+6. Traefik mode: writes `waf.yml` to Traefik's file provider directory, only once the WAF serves the sites, so a new router never points at a WAF that does not know its site yet. Host mode: removes a `waf.yml` the role wrote in Traefik mode (only its own file, recognised by its marker line).
+7. Installs the report, `/usr/local/sbin/noix-waf-report`.
 
-A run with nothing to do changes nothing.
+A run with nothing to do changes nothing. A run with `--check` shows what would change and changes nothing; it does not test new settings in the throwaway container.
 
 The `traefik` and `nginx` roles are unchanged for setups that do not use the WAF: without the `waf` role Traefik's files stay as they are, and an nginx site without `waf: true` is rendered as before.
 
@@ -39,6 +40,7 @@ The `traefik` and `nginx` roles are unchanged for setups that do not use the WAF
 | `waf_anomaly_inbound` | `5` | The default inbound anomaly threshold of a site. |
 | `waf_anomaly_outbound` | `4` | The default outbound anomaly threshold of a site. |
 | `waf_request_body_limit` | `13107200` | The default number of bytes of a request body a site's requests are inspected up to (12.5 MiB). See [Request bodies](#request-bodies). |
+| `waf_arguments_limit` | `1000` | How many arguments (query string and body together) a request may have. See [Request bodies](#request-bodies). |
 | `waf_rules_before` | `""` | Raw rules before the rule set, see [Own rules](#own-rules). |
 | `waf_rules_after` | `""` | Raw rules after the rule set. |
 | `waf_traefik_network` | `traefik_network`, else `proxy` | Traefik mode: Traefik's Docker network; it must exist. |
@@ -62,7 +64,7 @@ See the [variable reference](/infra-collection/reference/variables/#waf) for the
 | Key | Default | Meaning |
 |---|---|---|
 | `name` | required | `^[a-z0-9-]+$`, at most 64 characters, unique. The report lists events by this name. |
-| `domains` | required | Lower-case host names. A domain belongs to one site. A request belongs to the site whose domain is in its `Host` header (with or without a port). |
+| `domains` | required | Lower-case host names. A domain belongs to one site. A request belongs to the site whose domain is in its `Host` header (in any case, with or without a port or a trailing dot). |
 | `backend` | Traefik mode: required; host mode: `waf_host_backend` | Where the WAF sends what it lets through: an `http://` or `https://` URL with a host and an optional port, no path. Traefik mode: a name or address on Traefik's network, such as `http://app:8080`. Host mode: on `127.0.0.1` or `[::1]`, not on `waf_host_port`. An `https://` backend's certificate is not verified, so use it on the loopback or an internal network only. |
 | `backend_fallback` | none | Host mode only: another loopback URL with the backend's scheme, used while the backend does not answer. See [Host mode](#host-mode). |
 | `mode` | `detect` | `detect` logs what matches and blocks nothing; `block` answers 403 to a request over the anomaly threshold; `off` forwards without any inspection, for emergencies. An unquoted `off` (which YAML reads as `false`) means `off` too. |
@@ -235,7 +237,7 @@ site shop (3 events)
   932160 2 Remote Command Execution: Unix Shell Code Found
     GET /?exec=/bin/bash
     GET /search?exec=/bin/bash
-  9599903 1 Request body over the inspection limit (mode block answers 413)
+  9599903 1 Request body over the inspection limit, not inspected (mode block answers 413)
     POST /upload
 ```
 
@@ -274,6 +276,7 @@ How paths work:
 - A path starts with `/` and is a **prefix**: `/webhook/` covers `/webhook/abc`. Without the trailing slash, `/webhook` also covers `/webhooks`.
 - `path: /` in `exclusions` applies to the whole site. `bypass_paths` cannot be `/`; that is `mode: off`.
 - Paths are matched on the normalized path: a crafted `/v2/../admin` is `/admin`, so it never gets the bypass or exclusion of `/v2/`. A path with `.` or `..` segments, `//`, whitespace, quotes, braces or semicolons is refused.
+- The backend gets the path as the client sent it. So a bypass or exclusion answers **400** to a request whose raw path does not itself start with the prefix, such as `/a/%2e%2e/v2/x` or `/%76%32/x` (both `/v2/x` once normalized), or that has a `..` segment (also encoded, or as `..;`). Normal clients never send such paths.
 - A path is listed once per site, across `bypass_paths` and `exclusions`. An exclusion's path keeps the site's `request_body_limit`.
 
 **A container registry** (such as Harbor). The registry API under `/v2/` carries image layers as `PATCH` and `PUT` uploads with `application/octet-stream`; inspecting them makes no sense. Bypass it, and the web UI and its API stay inspected:
@@ -332,16 +335,25 @@ The same rule also checks a few other headers the rule set restricts (such as `P
 `request_body_limit` (default `waf_request_body_limit`, 12.5 MiB) is how much of a request body the WAF inspects. It is not a size limit for the site: what a site accepts at all stays with the proxy in front (the nginx site's `client_max_body_size`, Traefik) and the app.
 
 - **`block`:** a body over the limit answers **413**, with a `Content-Length` or chunked alike, so nothing passes uninspected. Exclusion paths keep the limit.
-- **`detect`:** a body over the limit passes, inspected up to the limit. A body whose `Content-Length` is over the limit is logged as its own event (rule 9599903, `Request body over the inspection limit (mode block answers 413)`), so the report shows which uploads would get 413 after the switch. A **chunked** body over the limit (no `Content-Length`) is not reported in `detect`, but gets 413 in `block`.
+- **`detect`:** a body whose `Content-Length` is over the limit passes **without inspection of the body** and is logged as its own event (rule 9599903, `Request body over the inspection limit, not inspected (mode block answers 413)`), so the report shows which uploads would get 413 after the switch. A **chunked** body (no `Content-Length`, of any size) also passes without inspection of the body, logged as rule 9599911. The request line and the headers of both are still inspected. The engine would read such a body whole into memory, so one large upload could otherwise take the WAF down for every site.
 - **Bypassed paths:** never inspected and never limited by the WAF.
 
-An nginx site's `client_max_body_size` is `64m` by default, so on such a site in `block` the WAF's 12.5 MiB is the smaller limit. Set the site's `request_body_limit` to what its uploads need, or bypass the upload path. A body the WAF inspects is held in the container's temporary storage, which is memory: a high limit with many parallel uploads may need a higher `waf_memory`.
+An nginx site's `client_max_body_size` is `64m` by default, so on such a site in `block` the WAF's 12.5 MiB is the smaller limit. Set the site's `request_body_limit` to what its uploads need, or bypass the upload path.
+
+**Memory.** The WAF spools request bodies to disk (`waf_dir/spool`), not to memory. But the engine holds a body it inspects in memory, about four times its size, and each worker inspects one body at a time: with the defaults (12.5 MiB, `waf_workers: 2`) that is about 100 MiB at most, beside about 30 MiB the WAF needs anyway, within `waf_memory` (256M). Raise `waf_memory` along with a site's `request_body_limit` or `waf_workers`: about `waf_workers` × 4 × the largest `request_body_limit`, plus 64M.
+
+**Bodies the WAF cannot read whole are refused.** In `block` (and logged in `detect`):
+
+- A request with `waf_arguments_limit` (1000) arguments or more, counted over the query string and the body (rule 9599907, 400). The engine inspects no argument past that many, so an attack after a thousand dummy arguments would pass every rule. A legitimately huge form or JSON body (a workflow export, say) shows up in `detect`: raise `waf_arguments_limit` for the host.
+- A multipart body that fails strict parsing (rule 9599908, 400): data before the first or after the last boundary, lines that end without a carriage return, broken quoting or headers. Multipart parsers differ, so the app's could see parts the WAF did not. A line that looks like another boundary is refused as well (rule 9599909).
+- A request the engine could not finish, such as a rule that hit the engine's regex limit (rule 9599910).
+- A JSON or XML body that cannot be parsed (rule 9599901, 400).
 
 ## Own rules
 
-`waf_rules_before` and `waf_rules_after` take raw rules (`SecRule` lines) for what the site settings cannot say: the first before the rule set and the sites' settings, the second after them. They apply to every site; a rule of your own can check the `Host` header to apply to one. An `Include` is refused, because every file the WAF reads comes from the role.
+`waf_rules_before` and `waf_rules_after` take raw rules for what the site settings cannot say: the first before the rule set and the sites' settings, the second after them. They apply to every site; a rule of your own can check the `Host` header to apply to one. An `Include` is refused, so the WAF's configuration stays in the role's files. That is not a boundary for what your rules read: operators such as `@pmFromFile` and `@ipMatchFromFile`, and `SecRemoteRules`, still read a file in the container or a URL, which is up to you.
 
-- Use rule IDs that neither the rule set nor the role uses, for example from 10000 to 99999. The role's own rules use 9500000 to 9599999.
+- Use rule IDs that neither the rule set nor the role uses, for example from 10000 to 99999. **IDs 9500000 to 9599999 are the role's own**: never use them for your rules. Rule set plugins (such as the WordPress or Nextcloud exclusion packages) are not loaded, and the role has no way to add them.
 - Your rules do not get the credential exclusions above: a rule of yours that looks at request headers can copy an `Authorization` value into the log.
 - An event of your rule names its site only when the rule has a `severity` or the answer is an error; otherwise the report lists it under `(none)`.
 
@@ -356,7 +368,7 @@ The next run starts the WAF again. A stopped container is started on every run, 
 
 ## What the role refuses
 
-Before it changes anything, the role refuses: a site key it does not know; a missing or duplicate site name; a domain that is not a lower-case host name or that two sites list; a missing `backend` in Traefik mode, or one that is not an `http(s)://` URL without a path; in host mode a `backend` or `backend_fallback` that is not on the loopback, is the WAF's own port, or (the fallback) has another scheme than the backend or is the backend itself; `backend_fallback` in Traefik mode and `routers` in host mode; a `mode` other than `detect`, `block` or `off`; a paranoia level outside 1 to 4, or a `detection_paranoia` below `paranoia`; thresholds or a body limit that are not whole numbers above 0; a method that is not a token or a content type that is not `type/subtype`; invalid paths (see [Exclusions](#exclusions)); tags outside `[A-Za-z0-9_/.-]`, rule IDs that are not whole numbers, targets with quotes, backslashes or line breaks; a router without `entrypoints`, or with an entrypoint that `traefik_entrypoints` does not list; a `waf_image` without both a tag and a digest; a `waf_traefik_address` inside `traefik_network_range`, outside `traefik_network_subnet` or equal to `waf_traefik_trusted`; `waf_rules_before` or `waf_rules_after` with an `Include`; a missing Traefik file provider directory or network in Traefik mode; and a host without Docker. Each message names the variable and the site.
+Before it changes anything, the role refuses: a site key it does not know; a missing or duplicate site name; a domain that is not a lower-case host name or that two sites list; a missing `backend` in Traefik mode, or one that is not an `http(s)://` URL without a path; in host mode a `backend` or `backend_fallback` that is not on the loopback, is the WAF's own port, or (the fallback) has another scheme than the backend or is the backend itself; `backend_fallback` in Traefik mode and `routers` in host mode; a `mode` other than `detect`, `block` or `off`; a paranoia level outside 1 to 4, or a `detection_paranoia` below `paranoia`; thresholds, a body limit or `waf_arguments_limit` that are not whole numbers above 0; a method that is not a token or a content type that is not `type/subtype`; invalid paths (see [Exclusions](#exclusions)); tags outside `[A-Za-z0-9_/.-]`, rule IDs that are not whole numbers, targets with quotes, backslashes or line breaks; a router without `entrypoints`, or with an entrypoint that `traefik_entrypoints` does not list; a `waf_image` without both a tag and a digest; a `waf_traefik_address` inside `traefik_network_range`, outside `traefik_network_subnet` or equal to `waf_traefik_trusted`; `waf_rules_before` or `waf_rules_after` with an `Include`; a missing Traefik file provider directory or network in Traefik mode; and a host without Docker. Each message names the variable and the site.
 
 ## Limits
 
@@ -365,11 +377,13 @@ Before it changes anything, the role refuses: a site key it does not know; a mis
 - **nginx: a `location` in a site's `extra` is not behind the WAF.** `extra` stays in the public server block, before the WAF; see [the nginx guide](/infra-collection/guide/nginx/#waf).
 - **In `block`, a body over the site's `request_body_limit` answers 413**, see [Request bodies](#request-bodies).
 - **No application-specific rule packages.** Exclusions for an app's normal traffic are yours to add, from the report.
+- **In `detect`, a chunked body or one over the site's `request_body_limit` is not inspected** (its request line and headers are), see [Request bodies](#request-bodies).
 - **One mode per host**: Traefik routers and the host's nginx cannot share one host's WAF.
 
 ## Gotchas
 
 - **The app's router loses its middlewares.** In Traefik mode the role's router replaces the app's own router for the site's hosts: move the app router's middlewares into the WAF router's `middlewares`.
+- **A middleware that does not exist drops the WAF router.** When a router's `middlewares` names one Traefik does not know (a typo, or `anubis@file` after Anubis was removed), Traefik leaves the router out, and the app's own router for the same host, if it has one, serves the site **without the WAF**. Traefik's log and dashboard name the broken router. Point the app's own router at `waf@file` (see [A router of your own](#traefik-mode)), or remove it, so a broken WAF router means no answer instead of an uninspected one.
 - **A domain missing from `domains`** gets 421 from the WAF, in both modes.
 - **A blocked request is a 403 from the WAF**, not from your app. When an app suddenly answers 403, look into the report first.
 - **Clients that send `Expect: 100-continue`** are refused in `block`, see the `Expect` header under [Exclusions](#exclusions).
