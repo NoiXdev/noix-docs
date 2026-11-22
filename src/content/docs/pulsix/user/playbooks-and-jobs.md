@@ -83,13 +83,15 @@ update immediately; your own credential is never touched by it.
 
 Every playbook has a page of its own: click its row under *Playbooks*. The header
 shows the playbook's name, whether it is valid, *Unsaved* while you have changes, and
-where it comes from — *Editor*, or the repository and branch. **Run…** picks one of
+where it comes from — *Editor*, or the repository and branch — followed by how many
+plays, tasks and handlers it has and the tags it uses. **Dry run…** opens the *Dry run*
+tab (see [Dry runs](#dry-runs)). **Run…** picks one of
 the job templates that use the playbook and starts it; it always runs the saved
 version, and says so while you have unsaved changes. When no template uses the
 playbook yet, it points you to creating one. The **…** menu deletes the playbook,
 which is refused while templates still use it.
 
-The page has three tabs:
+The page has four tabs:
 
 - **Editor** — a code editor with line numbers, YAML colouring, matching brackets and
   folding. **Tab** and **Shift+Tab** indent by two spaces, **Ctrl+F** (**⌘F** on a Mac)
@@ -102,10 +104,16 @@ The page has three tabs:
     them itself (in a play's `vars:`, or a task through `register` or `set_fact`) or
     they need a value from the job template or the inventory. It is a hint: variables
     from `vars_files` are not read, and the panel says so when the playbook has any.
+  - **Outline** lists the plays and, under each, its tasks, handlers, roles and
+    includes with their line and tags. Click an entry to put the cursor on its line.
+    Tasks that run for real even in a dry run (`check_mode: false`, or a value Pulsix
+    cannot read in advance) are marked. Includes, imports and roles are listed but not
+    opened, and a very long playbook is outlined only in part.
   - **Latest runs** shows the last three runs.
 
   A playbook from a repository is read-only here: the page names the repository and
   branch, and changes come through Git.
+- **Dry run** — try the playbook without changing anything; see [Dry runs](#dry-runs).
 - **Runs** — the runs of the job templates that use the playbook, with the same
   status filter and paging as the run list. A template that was switched to another
   playbook takes its earlier runs with it.
@@ -120,6 +128,40 @@ you have not changed anything, the page picks up a newer version someone else sa
 it in the editor — four starters (an empty play, installing packages, a file from a
 template, restarting a service) fill in a skeleton — or choose one from a
 repository. After *Create* the playbook's page opens.
+
+### Dry runs
+
+A dry run runs the playbook in check mode: Ansible reports what each task would
+change on each host, but changes nothing. Modules that cannot check are skipped.
+Tasks marked to run anyway (`check_mode: false`) **do run for real** — the *Dry run*
+tab lists them before you start, and the *Outline* marks them. Where the tab cannot
+tell (while the outline is loading, for a very long playbook, or for a playbook from a
+repository), it says so.
+
+On the *Dry run* tab, choose:
+
+- the **template** — it brings the hosts, credentials and variables, as for a real
+  run;
+- optionally some of the template's **hosts**; none runs on all of them;
+- optionally **Only these tags**, taken from the playbook; none runs every task;
+- **Show differences (diff)**, on by default: each change comes with the difference
+  it would make to a file. Differences show the files' contents from the hosts to
+  everyone who can read runs; tasks with `no_log` or `diff: false` hide theirs;
+- **Check the unsaved draft**, while you have unsaved changes to an editor playbook:
+  the dry run then uses the text in the editor instead of the saved version. This
+  needs the right to edit playbooks.
+
+**Start dry run** needs the right to run jobs. Below the form, **Latest dry run** shows
+the newest dry run of the playbook and follows it while it runs: counts of *ok*,
+*would change*, *skipped*, *failed* and *unreachable* over all hosts, then each task
+that would change something, per host, with its differences. When the template's
+hosts are in several zones, the counts and changes cover all of them. **Open run**
+opens the run page.
+
+A dry run needs a worker of this version or newer: an older worker never takes one,
+and the tab says so while the dry run waits. A dry run cannot be retried, starts no
+follow-up templates and sends no run notifications. While it runs, a schedule of the
+same template that skips overlapping runs skips.
 
 ## Job templates
 
@@ -347,6 +389,10 @@ is split into sections:
 - **Result**: progress by play and task, the state of each host, and a card for every
   failed task with the error and, where Pulsix can tell, a hint such as a missing
   host variable,
+- for a [dry run](#dry-runs), a **Dry run** banner with the tags it was limited to,
+  whether differences are shown and whether it checked an unsaved draft; the host
+  table then counts each host's *ok*, *changed*, *skipped*, *failed* and *unreachable*
+  tasks, and the event log shows the differences of each change,
 - **Run group**, when the run has siblings started by the same trigger, with a link to
   each,
 - **Event log**: the live log, colour-coded for ok, changed, failed and skipped, with
@@ -376,7 +422,8 @@ Runs are kept for the configured [retention](/pulsix/admin/configuration/retenti
 period and listed under *Runs*. A whole row opens the run, and its **⋯** menu has
 *Open* and, for a run that is queued or still running, *Cancel run*. Filter the list
 by status, kind, template and what started a run — by hand, a schedule (and which one), a
-webhook or Pulsix itself. You can also filter by host: the *Runs* section of a [host's page](/pulsix/user/hosts/#runs-for-a-host)
+webhook or Pulsix itself — and by mode: *Dry runs* or *Real runs*. Dry runs carry a
+*Dry run* badge. You can also filter by host: the *Runs* section of a [host's page](/pulsix/user/hosts/#runs-for-a-host)
 links to the runs that targeted that host, shown as a removable *Host: name* chip that
 works together with the other filters. After a host is deleted, filtering by it lists
 nothing; its runs stay in the unfiltered list. Like every list, the runs list keeps its

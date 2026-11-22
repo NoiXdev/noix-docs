@@ -9,6 +9,11 @@ sidebar:
 
 New and changed:
 
+- **Dry runs**: a playbook's page has a *Dry run* tab that runs it in check mode with
+  one of its templates, optionally on some hosts, some tags or the unsaved draft, and
+  shows what each task would change, with differences. The *Editor* tab gains an
+  **Outline** of plays, tasks and tags, and the run list a *Dry runs* filter. See [Dry
+  runs](/pulsix/user/playbooks-and-jobs/#dry-runs).
 - Playbooks have pages of their own instead of a dialog: an **Editor** tab with a check,
   the variables the playbook uses and its latest runs, a **Runs** tab with the
   playbook's runs, and a **Used by** tab with its job templates, schedules and webhook
