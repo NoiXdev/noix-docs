@@ -238,7 +238,7 @@ The port 80 blocks (ACME challenges, the redirect to HTTPS) and the redirect dom
 - The run is refused before any change when the WAF does not answer on `127.0.0.1:nginx_waf_port`, or answers that no `waf_sites` entry lists the site's first domain. The WAF's site must list every domain of the nginx site.
 - **`extra` stays in the public block, before the WAF.** A `location` in `extra` is not behind the WAF, and the public block of a waf site has no `root`, so a `location` there that serves files from the site's root does not work. Directives for the content belong in `inner_extra`, the raw config of the inner block: `fastcgi_read_timeout`, `fastcgi_buffers`, a `location` for a PHP route or for static files.
 - **Requests that take longer than 60 seconds** need a timeout on both hops: `proxy_read_timeout` in `extra` (the hop to the WAF) and, for PHP, `fastcgi_read_timeout` in `inner_extra` (or `proxy_read_timeout` there for a proxy site).
-- A site's `client_max_body_size` applies in both blocks. In `block` mode the WAF answers 413 to a body over its own inspection limit (12.5 MiB by default), see [Request bodies](/infra-collection/guide/waf/#request-bodies).
+- A site's `client_max_body_size` applies in both blocks. In `block` mode the WAF answers 413 to a body over its own inspection limit (4 MiB by default), see [Request bodies](/infra-collection/guide/waf/#request-bodies).
 - Waf sites answer `/.noix-front-probe` with 204. It is the role's check through the WAF and never reaches the app.
 - A site without `waf` is rendered exactly as before; without any waf site there is no inner listener.
 

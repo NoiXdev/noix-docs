@@ -39,7 +39,7 @@ The `traefik` and `nginx` roles are unchanged for setups that do not use the WAF
 | `waf_paranoia` | `1` | The default paranoia level of a site, 1 to 4. Level 1 hardly ever matches normal traffic; level 3 matches a lot of it and needs many exclusions. |
 | `waf_anomaly_inbound` | `5` | The default inbound anomaly threshold of a site. |
 | `waf_anomaly_outbound` | `4` | The default outbound anomaly threshold of a site. |
-| `waf_request_body_limit` | `13107200` | The default number of bytes of a request body a site's requests are inspected up to (12.5 MiB). See [Request bodies](#request-bodies). |
+| `waf_request_body_limit` | `4194304` | The default number of bytes of a request body a site's requests are inspected up to (4 MiB). See [Request bodies](#request-bodies). |
 | `waf_arguments_limit` | `1000` | How many arguments (query string and body together) a request may have. See [Request bodies](#request-bodies). |
 | `waf_rules_before` | `""` | Raw rules before the rule set, see [Own rules](#own-rules). |
 | `waf_rules_after` | `""` | Raw rules after the rule set. |
@@ -51,7 +51,7 @@ The `traefik` and `nginx` roles are unchanged for setups that do not use the WAF
 | `waf_host_backend` | `http://127.0.0.1:` + `nginx_inner_port`, else `8931` | Host mode: the backend of a site that names none, nginx's inner listener. |
 | `waf_image` | `owasp/modsecurity-crs:4.25.2-nginx-202611190211-lts@sha256:98d448750b86f5f94ca570590dd1461e3ab24efc97e7c41b271a55ac33b331fe` | The WAF image, with both a tag and an `@sha256:` digest (one alone is refused). The default is a long-term support line with security support until Q3 2027. |
 | `waf_dir` | `/opt/waf` | Directory of the compose project. |
-| `waf_cpus`, `waf_memory` | `"1.0"`, `256M` | Container limits. Inspected bodies need memory, see Memory under [Request bodies](#request-bodies). |
+| `waf_cpus`, `waf_memory` | `"1.0"`, `512M` | Container limits. Inspected bodies need memory, see Memory under [Request bodies](#request-bodies). |
 | `waf_workers` | `2` | Worker processes in the container. |
 | `waf_health_timeout` | `60` | Seconds to wait for the container's health check after a start. |
 
@@ -93,7 +93,7 @@ waf_sites:
     anomaly_outbound: 4
     allowed_methods: [PUT, PATCH, DELETE]
     allowed_content_types: [application/octet-stream]
-    request_body_limit: 13107200
+    request_body_limit: 4194304
     bypass_paths: [/v2/]
     exclusions:
       - path: /webhook/
@@ -216,7 +216,7 @@ A new site starts in `mode: detect`. The WAF inspects every request, logs what m
 1. Add the site with the default `mode: detect` and run the role.
 2. Let the site run with normal traffic for a while: a day, or long enough that the usual features (logins, uploads, forms, webhooks, API calls) have been used.
 3. Read the report: `sudo noix-waf-report --since 24h shop` (see [The report](#the-report)).
-4. For every rule that matches normal traffic, add an [exclusion](#exclusions) for its path, allow a method or content type, or raise the site's `request_body_limit`. Run the role and read the report again.
+4. For every rule that matches normal traffic, add an [exclusion](#exclusions) for its path, allow a method or content type, or raise the site's `request_body_limit` (and `waf_memory` with it). Run the role and read the report again.
 5. Once the report shows only attacks (or no events), switch the site to `mode: block` and run the role.
 
 In `block`, a request that reaches the site's anomaly threshold answers 403 and never reaches the backend. The 403 is the WAF's own; it passes Traefik and nginx unchanged. If a blocking site breaks something urgent, set it back to `detect` (or `off`, which forwards without inspection) and run the role.
@@ -332,15 +332,15 @@ The same rule also checks a few other headers the rule set restricts (such as `P
 
 ## Request bodies
 
-`request_body_limit` (default `waf_request_body_limit`, 12.5 MiB) is how much of a request body the WAF inspects. It is not a size limit for the site: what a site accepts at all stays with the proxy in front (the nginx site's `client_max_body_size`, Traefik) and the app.
+`request_body_limit` (default `waf_request_body_limit`, 4 MiB) is how much of a request body the WAF inspects. It is not a size limit for the site: what a site accepts at all stays with the proxy in front (the nginx site's `client_max_body_size`, Traefik) and the app.
 
 - **`block`:** a body over the limit answers **413**, with a `Content-Length` or chunked alike, so nothing passes uninspected. Exclusion paths keep the limit.
-- **`detect`:** a request whose `Content-Length` is over the limit passes **without any inspection** and is logged as its own event (rule 9599903, `Request body over the inspection limit, not inspected (mode block answers 413)`), so the report shows which uploads would get 413 after the switch. A request with a **chunked** body (no `Content-Length`, of any size) passes the same way, logged as rule 9599911. For both, no rule runs at all, neither the rule set's (scanners, protocol, URI, query string, arguments, body) nor the role's; the WAF only logs the event. So a chunked `POST /?exec=/bin/bash` on a `detect` site shows up only as 9599911, not as an attack: **a client can hide its query string attacks from the report by sending a chunked body**, and a site whose clients upload chunked can start answering 403 to them after the switch to `block`, where they are inspected in full. The engine would read such a body whole into memory, so one large upload could otherwise take the WAF down for every site.
+- **`detect`:** chunked requests and requests over the limit are **logged, not inspected**. This is deliberate. A request whose `Content-Length` is over the limit passes **without any inspection** and is logged as its own event (rule 9599903, `Request body over the inspection limit, not inspected (mode block answers 413)`), so the report shows which uploads would get 413 after the switch. A request with a **chunked** body (no `Content-Length`, of any size) passes the same way, logged as rule 9599911. For both, no rule runs at all, neither the rule set's (scanners, protocol, URI, query string, arguments, body) nor the role's; the WAF only logs the event. So a chunked `POST /?exec=/bin/bash` on a `detect` site shows up only as 9599911, not as an attack: **a client can hide its query string attacks from the report by sending a chunked body**, and a site whose clients upload chunked can start answering 403 to them after the switch to `block`, where they are inspected in full. The engine would read such a body whole into memory, so one large upload could otherwise take the WAF down for every site.
 - **Bypassed paths:** never inspected and never limited by the WAF.
 
-An nginx site's `client_max_body_size` is `64m` by default, so on such a site in `block` the WAF's 12.5 MiB is the smaller limit. Set the site's `request_body_limit` to what its uploads need, or bypass the upload path.
+An nginx site's `client_max_body_size` is `64m` by default, so on such a site in `block` the WAF's 4 MiB is the smaller limit. Set the site's `request_body_limit` to what its uploads need and raise `waf_memory` with it (see Memory below), or bypass the upload path.
 
-**Memory.** The WAF spools request bodies to disk (`waf_dir/spool`), not to memory. But the engine holds a body it inspects in memory, and how much it needs depends on the content: measured with a 12 MiB body, about 130 MiB for an upload or a multipart file, 200 to 250 MiB for a plain form field or a JSON string, and **about 585 MiB for a form field of mixed characters that matches many rules**, which anyone can send. Each worker inspects one body at a time beside about 45 MiB it needs anyway. So size `waf_memory` for `waf_workers` × (45M + 45 × the largest `request_body_limit`). **The defaults do not reach that** (256M, `waf_workers: 2`, 12.5 MiB): **a single crafted body near the limit can exceed the memory limit.** The kernel then kills that worker, nginx starts a new one within a second, and the requests in flight on the killed worker fail, for every site. Raise `waf_memory`, or lower `request_body_limit` (by that formula, a 1 MiB limit needs about 90 MiB per worker), to match.
+**Memory.** The WAF spools request bodies to disk (`waf_dir/spool`), not to memory. But the engine holds a body it inspects in memory, and how much it needs depends on the content: measured with a 12 MiB body, about 130 MiB for an upload or a multipart file, 200 to 250 MiB for a plain form field or a JSON string, and **about 585 MiB for a form field of mixed characters that matches many rules**, which anyone can send. Each worker inspects one body at a time beside about 45 MiB it needs anyway. So size `waf_memory` for `waf_workers` × (45M + 45 × the largest `request_body_limit`). The defaults fit: 2 × (45M + 45 × 4M) = 450M, within `waf_memory: 512M`. **A site that takes larger uploads raises its own `request_body_limit` and `waf_memory` with the formula**: a 10 MiB limit, say, needs 2 × (45M + 450M) = 990M, so `waf_memory: 1G`. Below the formula, **a single crafted body near the limit can exceed the memory limit.** The kernel then kills that worker, nginx starts a new one within a second, and the requests in flight on the killed worker fail, for every site. Raise `waf_memory`, or lower `request_body_limit` (by that formula, a 1 MiB limit needs about 90 MiB per worker), to match.
 
 **Bodies the WAF cannot read whole are refused.** In `block` (and logged in `detect`):
 
@@ -378,7 +378,7 @@ Before it changes anything, the role refuses: a site key it does not know; a mis
 - **In `block`, a body over the site's `request_body_limit` answers 413**, see [Request bodies](#request-bodies).
 - **No application-specific rule packages.** Exclusions for an app's normal traffic are yours to add, from the report.
 - **In `detect`, a request with a chunked body or one over the site's `request_body_limit` is not inspected at all**, only logged, see [Request bodies](#request-bodies).
-- **With the default memory limit, a single crafted body near the inspection limit can kill a worker**, see Memory under [Request bodies](#request-bodies).
+- **With `waf_memory` below the formula, a single crafted body near the inspection limit can kill a worker.** The defaults fit; a raised `request_body_limit` needs a raised `waf_memory`, see Memory under [Request bodies](#request-bodies).
 - **One mode per host**: Traefik routers and the host's nginx cannot share one host's WAF.
 
 ## Gotchas
@@ -388,5 +388,5 @@ Before it changes anything, the role refuses: a site key it does not know; a mis
 - **A domain missing from `domains`** gets 421 from the WAF, in both modes.
 - **A blocked request is a 403 from the WAF**, not from your app. When an app suddenly answers 403, look into the report first.
 - **Clients that send `Expect: 100-continue`** are refused in `block`, see the `Expect` header under [Exclusions](#exclusions).
-- **Uploads over 12.5 MiB** answer 413 in `block` unless the site's `request_body_limit` or a bypass covers them.
+- **Uploads over 4 MiB** answer 413 in `block` unless the site's `request_body_limit` or a bypass covers them.
 - **A long `--since`** reaches back only as far as Docker's rotated log.
