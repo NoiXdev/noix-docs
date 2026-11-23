@@ -9,6 +9,13 @@ sidebar:
 
 New and changed:
 
+- Smaller fixes on the playbook pages: the *Dry run* tab offers only the hosts
+  within the template's limit, explains when the templates or the outline could not
+  be loaded, and keeps long differences short; a repository playbook's text says
+  when it is kept from an earlier sync and is read again once a sync you follow
+  finishes. In the API, `If-Match: *` is accepted where `If-Match` is optional. See
+  [Playbooks and jobs](/pulsix/user/playbooks-and-jobs/) and the [API
+  reference](/pulsix/reference/api/).
 - An invitation that expired without being accepted is deleted 30 days after it
   expired, when it also leaves the member list. See [Team and
   roles](/pulsix/user/team-and-roles/).

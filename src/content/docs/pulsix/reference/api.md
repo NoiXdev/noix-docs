@@ -52,7 +52,9 @@ factor.
 - Errors are `application/problem+json` with `status`, `title`, `detail` and, for
   validation errors, an `errors` array with field locations.
 - Config objects support `If-Match` with the `ETag` returned on read, so concurrent
-  edits do not overwrite each other.
+  edits do not overwrite each other. Where `If-Match` is optional (job templates,
+  playbooks), `If-Match: *` saves whatever the current version is; where it is
+  required, only the concrete `ETag` is accepted and `*` answers `412`.
 - A running job's log is available as server-sent events at
   `/api/v1/orgs/{slug}/jobs/{id}/stream`.
 

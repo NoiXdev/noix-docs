@@ -119,8 +119,8 @@ The page has four tabs:
   itself is shown, not the files it imports or its roles. When there is no text, the
   page says why: the repository has not been synced yet, the file is over 512 KiB,
   all texts of one sync together are limited to 4 MiB and this one did not fit, the
-  file is not UTF-8 text or could not be read, or the file is gone from the
-  repository. A repository synced by a worker older than this version stores no
+  file is not UTF-8 text or could not be read (or a limit of the sync left it
+  unread), or the file is gone from the repository. A repository synced by a worker older than this version stores no
   texts; sync it again once the workers are updated. When a sync had to leave a
   playbook out, the page keeps the text from an earlier sync and says so.
 - **Dry run** — try the playbook without changing anything; see [Dry runs](#dry-runs).
@@ -166,7 +166,8 @@ On the *Dry run* tab, choose:
 
 - the **template** — it brings the hosts, credentials and variables, as for a real
   run;
-- optionally some of the template's **hosts**; none runs on all of them;
+- optionally some of the template's **hosts** (within the template's *limit*, if it
+  has one); none runs on all of them;
 - optionally **Only these tags**, taken from the playbook; none runs every task;
 - **Show differences (diff)**, on by default: each change comes with the difference
   it would make to a file. Differences show the files' contents from the hosts to
