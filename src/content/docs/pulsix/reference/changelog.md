@@ -9,6 +9,16 @@ sidebar:
 
 New and changed:
 
+- **Run requests are checked more closely.** An approval now also covers which
+  credential and jump host a run uses (not only their names), the credential the
+  repository is read with, and the current values of its variables, secrets included.
+  The request page names the token that asked and warns when that token can no longer
+  ask for runs; when the request changes while the page is open, **Approve** waits until
+  you review the new version. A request for a host outside the template's limit is
+  refused when it is made, and one token can have at most 20 requests waiting. A
+  request still waiting when you update asks once to be reviewed again. See [Assistant
+  access](/pulsix/user/assistant-access/#approve-a-run) and the [API
+  reference](/pulsix/reference/api/).
 - A repository sync started anywhere in the browser tab now refreshes the
   repository, its playbooks and the templates' variable sources when it finishes,
   without keeping its run page open. The host list in the API can read given hosts

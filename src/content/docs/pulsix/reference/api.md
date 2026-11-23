@@ -324,12 +324,15 @@ curl -H "Authorization: Bearer pxt_…" \
 |---|---|---|
 | GET | `/settings/assistant` | 200 `{settings: {assistant_enabled}}` |
 | PUT | `/settings/assistant` `{assistant_enabled}` | Admins, signed-in browser session only |
-| POST | `/job-templates/{id}/run-requests` `{reason, host_id?}` | 201 `{request, picture, fingerprint, approval_path}`; needs the operator role |
-| POST | `/jobs/{id}/retry-requests` `{reason}` | 201, as above, for a failed run's failed hosts |
+| POST | `/job-templates/{id}/run-requests` `{reason, host_id?}` | 201 `{request, picture, fingerprint, approval_path}`; needs the operator role. `422` when `host_id` is outside the template's limit or the template's hosts match nothing; `429` when the token already has 20 requests waiting |
+| POST | `/jobs/{id}/retry-requests` `{reason}` | 201, as above, for a failed run's failed hosts; `429` as above |
 | GET | `/run-requests?status=` | 200 `{requests: [...]}`; `pending`, `approved`, `rejected` or `expired` |
+| GET | `/run-requests/pending-count` | 200 `{count}`: the requests waiting for a decision |
 | GET | `/run-requests/{id}` | 200 `{request, picture, fingerprint, approval_path}`: `picture` is what the run would use now |
 | POST | `/run-requests/{id}/approve` `{fingerprint}` | 200 `{request}`; operator role, signed-in browser session only. `409` when the request expired, was decided, or its picture no longer matches the fingerprint |
 | POST | `/run-requests/{id}/reject` | 200 `{request}`; as above |
 
-A request expires one hour after it was made. Activity entries made with a token carry
-`token_name`.
+A request expires one hour after it was made. Each request carries
+`requested_by_token_name` and `token_state` (`active`, `revoked`, `expired` or
+`deleted`; `revoked` also when the token can no longer ask in this organization).
+Activity entries made with a token carry `token_name`.
