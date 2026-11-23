@@ -1,6 +1,6 @@
 ---
 title: base
-description: The base role sets up packages, time zone, unattended upgrades, swap, journald limits, static routes and a hardened sshd on Ubuntu servers.
+description: The base role sets up packages, time zone, unattended upgrades, swap, journald limits, static routes, block volumes and a hardened sshd on Ubuntu servers.
 sidebar:
   order: 1
 ---
@@ -16,6 +16,7 @@ The `base` role is the baseline every other role assumes. Apply it first.
 - Creates a swap file when `base_swap_size_mb` is greater than 0, and sets `vm.swappiness`.
 - Hardens sshd with a drop-in (on by default, see below).
 - Optionally adds static routes at boot, and lets services bind addresses that are not up yet.
+- Optionally formats and mounts block volumes (`base_mounts`, see below).
 
 ## SSH hardening
 
@@ -44,6 +45,7 @@ With `base_sshd_hardening` on (the default) the role writes `/etc/ssh/sshd_confi
 | `base_swap_size_mb` | `0` | Swap file size in MiB; 0 leaves swap alone. |
 | `base_unattended_reboot` | `false` | Reboot when an upgrade needs it, at `base_unattended_reboot_time`. |
 | `base_static_routes` | `[]` | Routes as `{to: CIDR, via: gateway}`. |
+| `base_mounts` | `[]` | Block volumes to format once and mount, see below. |
 
 All variables: [base in the reference](/infra-collection/reference/variables/#base).
 
@@ -71,6 +73,43 @@ base_static_routes:
 ```
 
 The role installs a oneshot unit that sets each route after the network is up, on the interface the gateway is reached through.
+
+## Block volumes
+
+`base_mounts` mounts block devices persistently through `/etc/fstab`, so data directories of other roles can live on a volume that outgrows the server disk and survives a rebuild of the server. Each entry has:
+
+| Key | Default | Meaning |
+|---|---|---|
+| `src` | (required) | The block device. Use a stable path, such as `/dev/disk/by-id/scsi-0HC_Volume_<id>` for a Hetzner volume. |
+| `path` | (required) | Absolute mountpoint, not `/`. |
+| `fstype` | `ext4` | `ext4` or `xfs` (the role installs `xfsprogs` for it). |
+| `opts` | `defaults,nofail` | fstab mount options. `nofail` keeps a missing volume from blocking the boot. |
+
+```yaml
+base_mounts:
+  - src: /dev/disk/by-id/scsi-0HC_Volume_12345678
+    path: /srv/data
+```
+
+A device without any filesystem is formatted with `fstype` on the first run. A device is never reformatted.
+
+Before it changes anything, the role checks every entry and stops with a message naming the problem when:
+
+- the device does not exist, or `blkid` cannot read it;
+- it has a different filesystem than `fstype`, or a partition table and no filesystem (the role takes whole devices only);
+- it has no filesystem but is not blank: a device is formatted only when its first and last MiB read as zeros, as a new volume does. Wipe a reused device yourself if it may be formatted;
+- `/etc/fstab` mounts it at another path, by device path, by a link such as `/dev/disk/by-id/...`, by `UUID=` or by `LABEL=`, or it is mounted somewhere else right now;
+- `path` is already the mountpoint of another device, is a directory that is not empty (mounting there would hide what is in it), exists as a file, or leads through a symlink;
+- `path` contains whitespace or a backslash;
+- an `src` or a `path` appears twice, or two entries name the same device.
+
+A trailing slash in `path` is dropped. The checks also run with `--check`, which then reports what would change.
+
+Run `base` before the roles whose data directories sit on the volume, so the directories are created on it.
+
+**Hetzner volumes.** When a volume is created with automatic mounting, Hetzner mounts it at `/mnt/HC_Volume_<id>` and adds an fstab line for it. Remove that line and unmount the volume before you list it in `base_mounts` under another path, or the role stops. Hetzner's server backups and snapshots do not include volumes: back the data up separately.
+
+Removing an entry from the list does not unmount the device or remove its fstab line.
 
 ## Gotchas
 

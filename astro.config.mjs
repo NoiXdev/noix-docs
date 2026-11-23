@@ -14,17 +14,17 @@ const topics = [
     link: '/inventorix/admin/introduction/',
     items: [
       {
-        label: 'admin',
+        label: 'Administration',
         items: [
           { slug: 'inventorix/admin/introduction' },
-          { label: 'installation', items: [{ autogenerate: { directory: 'inventorix/admin/installation' } }] },
-          { label: 'configuration', items: [{ autogenerate: { directory: 'inventorix/admin/configuration' } }] },
+          { label: 'Installation', items: [{ autogenerate: { directory: 'inventorix/admin/installation' } }] },
+          { label: 'Configuration', items: [{ autogenerate: { directory: 'inventorix/admin/configuration' } }] },
           { slug: 'inventorix/admin/operations' },
           { slug: 'inventorix/admin/security' },
         ],
       },
-      { label: 'user', items: [{ autogenerate: { directory: 'inventorix/user' } }] },
-      { label: 'reference', items: [{ autogenerate: { directory: 'inventorix/reference' } }] },
+      { label: 'User manual', items: [{ autogenerate: { directory: 'inventorix/user' } }] },
+      { label: 'Reference', items: [{ autogenerate: { directory: 'inventorix/reference' } }] },
     ],
   },
   {
@@ -32,27 +32,27 @@ const topics = [
     link: '/marketix/admin/introduction/',
     items: [
       {
-        label: 'admin',
+        label: 'Administration',
         items: [
           { slug: 'marketix/admin/introduction' },
-          { label: 'installation', items: [{ autogenerate: { directory: 'marketix/admin/installation' } }] },
-          { label: 'configuration', items: [{ autogenerate: { directory: 'marketix/admin/configuration' } }] },
+          { label: 'Installation', items: [{ autogenerate: { directory: 'marketix/admin/installation' } }] },
+          { label: 'Configuration', items: [{ autogenerate: { directory: 'marketix/admin/configuration' } }] },
           { slug: 'marketix/admin/user-and-project-management' },
           { slug: 'marketix/admin/operations' },
           { slug: 'marketix/admin/security' },
         ],
       },
-      { label: 'user', items: [{ autogenerate: { directory: 'marketix/user' } }] },
-      { label: 'reference', items: [{ autogenerate: { directory: 'marketix/reference' } }] },
+      { label: 'User manual', items: [{ autogenerate: { directory: 'marketix/user' } }] },
+      { label: 'Reference', items: [{ autogenerate: { directory: 'marketix/reference' } }] },
     ],
   },
   {
     label: 'macSCP',
     link: '/macscp/getting-started/introduction/',
     items: [
-      { label: 'getting-started', items: [{ autogenerate: { directory: 'macscp/getting-started' } }] },
-      { label: 'guide', items: [{ autogenerate: { directory: 'macscp/guide' } }] },
-      { label: 'reference', items: [{ autogenerate: { directory: 'macscp/reference' } }] },
+      { label: 'Getting started', items: [{ autogenerate: { directory: 'macscp/getting-started' } }] },
+      { label: 'Guide', items: [{ autogenerate: { directory: 'macscp/guide' } }] },
+      { label: 'Reference', items: [{ autogenerate: { directory: 'macscp/reference' } }] },
     ],
   },
   {
@@ -60,11 +60,11 @@ const topics = [
     link: '/pulsix/admin/introduction/',
     items: [
       {
-        label: 'admin',
+        label: 'Administration',
         items: [
           { slug: 'pulsix/admin/introduction' },
-          { label: 'installation', items: [{ autogenerate: { directory: 'pulsix/admin/installation' } }] },
-          { label: 'configuration', items: [{ autogenerate: { directory: 'pulsix/admin/configuration' } }] },
+          { label: 'Installation', items: [{ autogenerate: { directory: 'pulsix/admin/installation' } }] },
+          { label: 'Configuration', items: [{ autogenerate: { directory: 'pulsix/admin/configuration' } }] },
           { slug: 'pulsix/admin/operations' },
           { slug: 'pulsix/admin/backups' },
           { slug: 'pulsix/admin/security' },
@@ -72,62 +72,62 @@ const topics = [
           { slug: 'pulsix/admin/shared-resources' },
         ],
       },
-      { label: 'user', items: [{ autogenerate: { directory: 'pulsix/user' } }] },
-      { label: 'reference', items: [{ autogenerate: { directory: 'pulsix/reference' } }] },
+      { label: 'User manual', items: [{ autogenerate: { directory: 'pulsix/user' } }] },
+      { label: 'Reference', items: [{ autogenerate: { directory: 'pulsix/reference' } }] },
     ],
   },
   {
     label: 'S3Manager',
     link: '/s3manager/getting-started/introduction/',
     items: [
-      { label: 'getting-started', items: [{ autogenerate: { directory: 's3manager/getting-started' } }] },
-      { label: 'guide', items: [{ autogenerate: { directory: 's3manager/guide' } }] },
-      { label: 'reference', items: [{ autogenerate: { directory: 's3manager/reference' } }] },
+      { label: 'Getting started', items: [{ autogenerate: { directory: 's3manager/getting-started' } }] },
+      { label: 'Guide', items: [{ autogenerate: { directory: 's3manager/guide' } }] },
+      { label: 'Reference', items: [{ autogenerate: { directory: 's3manager/reference' } }] },
     ],
   },
   {
     label: 'dotfix',
     link: '/dotfix/getting-started/introduction/',
     items: [
-      { label: 'getting-started', items: [{ autogenerate: { directory: 'dotfix/getting-started' } }] },
-      { label: 'guide', items: [{ autogenerate: { directory: 'dotfix/guide' } }] },
-      { label: 'reference', items: [{ autogenerate: { directory: 'dotfix/reference' } }] },
+      { label: 'Getting started', items: [{ autogenerate: { directory: 'dotfix/getting-started' } }] },
+      { label: 'Guide', items: [{ autogenerate: { directory: 'dotfix/guide' } }] },
+      { label: 'Reference', items: [{ autogenerate: { directory: 'dotfix/reference' } }] },
     ],
   },
   {
     label: 'Printy',
     link: '/printy/getting-started/introduction/',
     items: [
-      { label: 'getting-started', items: [{ autogenerate: { directory: 'printy/getting-started' } }] },
-      { label: 'guide', items: [{ autogenerate: { directory: 'printy/guide' } }] },
-      { label: 'reference', items: [{ autogenerate: { directory: 'printy/reference' } }] },
+      { label: 'Getting started', items: [{ autogenerate: { directory: 'printy/getting-started' } }] },
+      { label: 'Guide', items: [{ autogenerate: { directory: 'printy/guide' } }] },
+      { label: 'Reference', items: [{ autogenerate: { directory: 'printy/reference' } }] },
     ],
   },
   {
     label: 'ddev-sync',
     link: '/ddev-sync/getting-started/introduction/',
     items: [
-      { label: 'getting-started', items: [{ autogenerate: { directory: 'ddev-sync/getting-started' } }] },
-      { label: 'guide', items: [{ autogenerate: { directory: 'ddev-sync/guide' } }] },
-      { label: 'reference', items: [{ autogenerate: { directory: 'ddev-sync/reference' } }] },
+      { label: 'Getting started', items: [{ autogenerate: { directory: 'ddev-sync/getting-started' } }] },
+      { label: 'Guide', items: [{ autogenerate: { directory: 'ddev-sync/guide' } }] },
+      { label: 'Reference', items: [{ autogenerate: { directory: 'ddev-sync/reference' } }] },
     ],
   },
   {
     label: 'Portainer GitHub Runner',
     link: '/portainer-github-runner/getting-started/introduction/',
     items: [
-      { label: 'getting-started', items: [{ autogenerate: { directory: 'portainer-github-runner/getting-started' } }] },
-      { label: 'guide', items: [{ autogenerate: { directory: 'portainer-github-runner/guide' } }] },
-      { label: 'reference', items: [{ autogenerate: { directory: 'portainer-github-runner/reference' } }] },
+      { label: 'Getting started', items: [{ autogenerate: { directory: 'portainer-github-runner/getting-started' } }] },
+      { label: 'Guide', items: [{ autogenerate: { directory: 'portainer-github-runner/guide' } }] },
+      { label: 'Reference', items: [{ autogenerate: { directory: 'portainer-github-runner/reference' } }] },
     ],
   },
   {
     label: 'Infra Collection',
     link: '/infra-collection/getting-started/introduction/',
     items: [
-      { label: 'getting-started', items: [{ autogenerate: { directory: 'infra-collection/getting-started' } }] },
-      { label: 'guide', items: [{ autogenerate: { directory: 'infra-collection/guide' } }] },
-      { label: 'reference', items: [{ autogenerate: { directory: 'infra-collection/reference' } }] },
+      { label: 'Getting started', items: [{ autogenerate: { directory: 'infra-collection/getting-started' } }] },
+      { label: 'Guide', items: [{ autogenerate: { directory: 'infra-collection/guide' } }] },
+      { label: 'Reference', items: [{ autogenerate: { directory: 'infra-collection/reference' } }] },
     ],
   },
   {
@@ -135,23 +135,23 @@ const topics = [
     link: '/error-pages/admin/introduction/',
     items: [
       {
-        label: 'admin',
+        label: 'Administration',
         items: [
           { slug: 'error-pages/admin/introduction' },
-          { label: 'installation', items: [{ autogenerate: { directory: 'error-pages/admin/installation' } }] },
+          { label: 'Installation', items: [{ autogenerate: { directory: 'error-pages/admin/installation' } }] },
           { slug: 'error-pages/admin/configuration' },
         ],
       },
-      { label: 'reference', items: [{ autogenerate: { directory: 'error-pages/reference' } }] },
+      { label: 'Reference', items: [{ autogenerate: { directory: 'error-pages/reference' } }] },
     ],
   },
   {
     label: 'NFC Keyboard Emulator',
     link: '/nfc-keyboard-emulator/getting-started/introduction/',
     items: [
-      { label: 'getting-started', items: [{ autogenerate: { directory: 'nfc-keyboard-emulator/getting-started' } }] },
-      { label: 'guide', items: [{ autogenerate: { directory: 'nfc-keyboard-emulator/guide' } }] },
-      { label: 'reference', items: [{ autogenerate: { directory: 'nfc-keyboard-emulator/reference' } }] },
+      { label: 'Getting started', items: [{ autogenerate: { directory: 'nfc-keyboard-emulator/getting-started' } }] },
+      { label: 'Guide', items: [{ autogenerate: { directory: 'nfc-keyboard-emulator/guide' } }] },
+      { label: 'Reference', items: [{ autogenerate: { directory: 'nfc-keyboard-emulator/reference' } }] },
     ],
   },
 ];
@@ -184,13 +184,18 @@ export default defineConfig({
   trailingSlash: 'ignore',
   integrations: [
     starlight({
-      title: 'NoiX Docs',
+      title: 'NoiXdev Docs',
       description:
-        'Centralized documentation for NoiX products — Inventorix, Marketix, macSCP, Pulsix, S3Manager, NFC Keyboard Emulator, dotfix, Printy, ddev-sync, Error Pages, and the Infra Collection for Ansible.',
+        'Guides for every NoiXdev tool: how to install, set up and use our open-source software for the Mac, the desktop, your own server and your development setup.',
       customCss: ['./src/styles/noix.css'],
-      // Marketix analytics. The stub queues calls made before mx.js loads
-      // (e.g. the 404 event pushed in starlightRouteData.ts).
+      favicon: '/favicon.svg',
       head: [
+        { tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' } },
+        { tag: 'meta', attrs: { name: 'theme-color', content: '#0B1524', media: '(prefers-color-scheme: dark)' } },
+        { tag: 'meta', attrs: { name: 'theme-color', content: '#FDFDFC', media: '(prefers-color-scheme: light)' } },
+        { tag: 'link', attrs: { rel: 'alternate', type: 'text/plain', title: 'llms.txt', href: '/llms.txt' } },
+        // Marketix analytics. The stub queues calls made before mx.js loads
+        // (e.g. the 404 event pushed in starlightRouteData.ts).
         {
           tag: 'script',
           content:
@@ -206,16 +211,21 @@ export default defineConfig({
         },
       ],
       social: [
+        { icon: 'discord', label: 'Discord', href: 'https://discord.gg/Wcx8qJ9bXW' },
         { icon: 'github', label: 'GitHub', href: 'https://github.com/NoiXdev' },
       ],
-      // Insert the product name into the <title> (e.g. "Requirements |
-      // Inventorix | NoiX Docs") so same-named pages across products differ.
+      // Puts the product name into the <title> and adds social images and
+      // structured data to every page (see the file for details).
       routeMiddleware: './src/starlightRouteData.ts',
       // Render the product switcher as a dropdown at the top of the sidebar.
       // This Sidebar override wins over the topics plugin's own (the plugin
       // spreads the user `components` after its default).
       components: {
         Sidebar: './src/components/Sidebar.astro',
+        SiteTitle: './src/components/SiteTitle.astro',
+        SocialIcons: './src/components/SocialIcons.astro',
+        Footer: './src/components/Footer.astro',
+        Hero: './src/components/Hero.astro',
       },
       // English-only now; i18n-ready. Add locales here later without restructuring.
       defaultLocale: 'root',

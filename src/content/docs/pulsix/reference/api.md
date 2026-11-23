@@ -37,6 +37,13 @@ factor.
   changing a member's role and removing a member need a signed-in browser session; a
   token gets `403` there, whatever its role. Listing and withdrawing enrollment tokens
   work with an API token.
+- Tokens have a kind. An **API token** works at the REST API. An **assistant token**
+  (`kind: "assistant"` with `areas`) works only at the assistant endpoint `/api/mcp`
+  and gets `403` at the REST API; see [Assistant access](/pulsix/user/assistant-access/).
+  `POST /orgs/{org}/tokens` takes `kind` (`api`, the default, or `assistant`) and, for
+  assistant tokens, `areas`: `inventory.read`, `inventory.write`, `repos.read`,
+  `repos.write`, `templates.read`, `templates.write`, `credentials.names`, `jobs.read`,
+  `jobs.request`. An area the token's role does not cover is refused with `422`.
 - Changing requests (`POST`, `PUT`, `PATCH`, `DELETE`) sent by a browser from a page
   on another origin are refused with `403`, even if that page shares your domain.
   Requests from scripts and other non-browser clients are not affected.
@@ -310,3 +317,19 @@ refused outright, and the raw body itself is never stored or shown anywhere.
 curl -H "Authorization: Bearer pxt_…" \
   "https://pulsix.example.com/api/v1/orgs/acme/hosts?managed=true&limit=20"
 ```
+
+## Assistant access and run requests
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/settings/assistant` | 200 `{settings: {assistant_enabled}}` |
+| PUT | `/settings/assistant` `{assistant_enabled}` | Admins, signed-in browser session only |
+| POST | `/job-templates/{id}/run-requests` `{reason, host_id?}` | 201 `{request, picture, fingerprint, approval_path}`; needs the operator role |
+| POST | `/jobs/{id}/retry-requests` `{reason}` | 201, as above, for a failed run's failed hosts |
+| GET | `/run-requests?status=` | 200 `{requests: [...]}`; `pending`, `approved`, `rejected` or `expired` |
+| GET | `/run-requests/{id}` | 200 `{request, picture, fingerprint, approval_path}`: `picture` is what the run would use now |
+| POST | `/run-requests/{id}/approve` `{fingerprint}` | 200 `{request}`; operator role, signed-in browser session only. `409` when the request expired, was decided, or its picture no longer matches the fingerprint |
+| POST | `/run-requests/{id}/reject` | 200 `{request}`; as above |
+
+A request expires one hour after it was made. Activity entries made with a token carry
+`token_name`.

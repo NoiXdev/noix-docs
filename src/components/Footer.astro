@@ -1,0 +1,99 @@
+---
+/**
+ * Starlight's page footer (edit link, pagination), followed by a short "where
+ * to get help" box on product pages and the NoiXdev footer with links back to
+ * the main site and its imprint and privacy policy.
+ */
+import Default from '@astrojs/starlight/components/Footer.astro';
+import Mark from './brand/Mark.astro';
+import { SITE, productBySlug } from '../data/products';
+
+const route = Astro.locals.starlightRoute;
+const isSplash = route.entry.data.template === 'splash';
+const product = productBySlug(route.id.split('/')[0]);
+const discord = 'https://discord.gg/Wcx8qJ9bXW';
+const year = new Date().getFullYear();
+---
+
+{!isSplash && <Default />}
+
+{
+  product && (
+    <aside class="help" aria-labelledby="help-title">
+      <p id="help-title" class="help-title">Stuck, or something missing?</p>
+      <p class="help-body">
+        Ask in our Discord, where we and other people who use {product.name} help out.
+        {product.repo && <>Bugs and wishes are best as an issue on GitHub.</>}
+      </p>
+      <p class="help-actions">
+        <a class="pill pill-solid" href={discord}>Ask on Discord</a>
+        {product.repo && <a class="pill" href={`${product.repo}/issues`}>Open an issue</a>}
+        {product.site && <a class="pill" href={product.site}>About {product.name}</a>}
+      </p>
+    </aside>
+  )
+}
+
+<div class="nx-footer">
+  <div class="nx-brand">
+    <Mark class="nx-mark" />
+    <p>Guides for the tools from <a href={`${SITE}/en/`}>NoiXdev</a>. Two people building software that belongs to you.</p>
+  </div>
+  <nav class="nx-links" aria-label="NoiXdev">
+    <a href={`${SITE}/en/projects`}>All projects</a>
+    <a href={`${SITE}/en/logbook`}>Logbook</a>
+    <a href={discord}>Discord</a>
+    <a href="https://github.com/NoiXdev">GitHub</a>
+    <a href="/llms.txt">llms.txt</a>
+  </nav>
+  <p class="nx-legal">
+    <span>© {year} NoiXdev</span>
+    <a href={`${SITE}/en/imprint`}>Imprint</a>
+    <a href={`${SITE}/en/privacy`}>Privacy</a>
+  </p>
+</div>
+
+<style>
+  .help {
+    margin-top: 3rem;
+    padding: 1.4rem 1.5rem;
+    border-radius: 18px;
+    background: var(--sl-color-gray-6);
+    box-shadow: inset 0 0 0 1.5px var(--nx-line);
+    border-top: 4px solid var(--nx-amber);
+  }
+  .help-title { font: 700 1.2rem/1.2 var(--nx-font-display); color: var(--sl-color-white); margin: 0; }
+  .help-body { margin: 0.5rem 0 0; color: var(--sl-color-gray-2); font-size: var(--sl-text-sm); }
+  .help-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1rem 0 0; }
+  .pill {
+    font: 600 0.85rem/1 var(--nx-font-display);
+    padding: 0.7rem 1.05rem;
+    border-radius: 999px;
+    text-decoration: none;
+    color: var(--sl-color-white);
+    box-shadow: inset 0 0 0 1.5px var(--nx-line);
+    background: var(--nx-surface);
+  }
+  .pill:hover { box-shadow: inset 0 0 0 1.5px var(--sl-color-gray-3); }
+  .pill-solid { background: var(--sl-color-white); color: var(--sl-color-black); box-shadow: none; }
+  .pill-solid:hover { box-shadow: none; opacity: 0.88; }
+
+  .nx-footer {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--nx-line);
+    display: grid;
+    gap: 1rem 2rem;
+    grid-template-columns: 1fr;
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-3);
+  }
+  @media (min-width: 50rem) { .nx-footer { grid-template-columns: 1.3fr 1fr; } }
+  .nx-brand { display: flex; gap: 0.8rem; align-items: flex-start; }
+  .nx-brand p { margin: 0; max-width: 34ch; }
+  .nx-brand :global(.nx-mark) { width: 1.8rem; height: 1.8rem; flex: none; }
+  .nx-links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; align-content: flex-start; }
+  .nx-legal { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; margin: 0; grid-column: 1 / -1; font-size: var(--sl-text-xs); }
+  .nx-footer a { color: var(--sl-color-gray-2); text-decoration: none; font-family: var(--nx-font-display); font-weight: 600; }
+  .nx-footer a:hover { color: var(--sl-color-white); text-decoration: underline; }
+</style>

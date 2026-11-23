@@ -7,6 +7,8 @@ sidebar:
 
 The `pulsix_manager` role deploys the Pulsix manager, its database (TimescaleDB) and any number of local workers as one compose project in `pulsix_manager_dir` (`/opt/pulsix`). Workers on other hosts use [`pulsix_worker`](/infra-collection/guide/pulsix-worker/).
 
+**Requires Docker.** The role needs Docker with the compose plugin on the host: run the [`docker`](/infra-collection/guide/docker/) role before it, or install Docker yourself. Before it changes anything, the role checks for the `docker` CLI, the compose plugin and a daemon that answers; if one is missing it stops with `Docker is not installed or not running on <host>` and the reason. It never installs Docker itself.
+
 ## What it does
 
 - Checks the settings first: the database password (32 or more characters), the master key (64 hex characters), a public URL with a host name, and unique, valid worker names.

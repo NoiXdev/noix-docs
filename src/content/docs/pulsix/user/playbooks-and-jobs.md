@@ -447,7 +447,7 @@ Runs are kept for the configured [retention](/pulsix/admin/configuration/retenti
 period and listed under *Runs*. A whole row opens the run, and its **⋯** menu has
 *Open* and, for a run that is queued or still running, *Cancel run*. Filter the list
 by status, kind, template and what started a run — by hand, a schedule (and which one), a
-webhook or Pulsix itself — and by mode: *Dry runs* or *Real runs*. Dry runs carry a
+webhook, a follow-up or Pulsix itself — and by mode: *Dry runs* or *Real runs*. Dry runs carry a
 *Dry run* badge. You can also filter by host: the *Runs* section of a [host's page](/pulsix/user/hosts/#runs-for-a-host)
 links to the runs that targeted that host, shown as a removable *Host: name* chip that
 works together with the other filters. After a host is deleted, filtering by it lists
@@ -500,13 +500,71 @@ results. The command is entered in the same code editor as playbooks.
 A job runs on a worker of the zone the target hosts belong to. A template that spans
 zones is split into one job per zone automatically.
 
+## Follow-up runs
+
+A job template can name **follow-ups**: other templates that Pulsix starts by itself when
+a run of this one succeeds. Set them in the template dialog under *Follow-ups on
+success* — up to ten, started in the order you list them. The typical use is a
+playbook per feature, where the second must only run on hosts the first has already
+settled.
+
+- **Only a fully successful run starts them.** A run that failed on one host of five
+  starts no follow-up at all, and neither does a cancelled run.
+- **Hosts.** A follow-up runs on *its own* scope and limit, narrowed to the hosts the
+  first run actually ran on — the hosts in its result, not every host it was aimed at.
+  A host the first run never reached (left out by a limit or by the playbook's own
+  host pattern, or unreachable) gets no follow-up, and nothing else is passed on: no
+  variables, overrides or results. If no host of the follow-up's scope is among them,
+  the follow-up is skipped.
+- **Waiting.** If a run of the follow-up template is still active when the follow-up
+  is due, it waits and starts as soon as that run has ended.
+- **Chains.** A follow-up can have follow-ups of its own: at most ten runs in a row,
+  the first one included. After that, the next follow-up is skipped with *the chain
+  is too long*. Saving a template whose follow-ups would lead back to itself is
+  refused and names the loop, for example *follow-ups would form a cycle: a → b → a*.
+  The run dialog's choice of follow-ups only refuses the template itself: a loop
+  through other templates is accepted when the run starts and stopped while the chain
+  runs, where the template that would come round again is skipped with *the template
+  is already in this chain*.
+- **Deleting.** A template that another template names as a follow-up cannot be
+  deleted; the refusal lists the templates (*this template is a follow-up of: …*).
+  Remove it from their follow-ups first.
+
+When you start a run by hand, the run dialog shows the template's follow-ups
+preselected. Deselect some or add others, and the change applies to this run only; the
+template keeps its own list. Schedules and webhook triggers always use the template's
+list, and editing a template does not change the follow-ups of a run already under way.
+
+A run that an assistant requested starts follow-ups when you approve it only if your organization allows that; see [Assistant access](/pulsix/user/assistant-access/).
+
+On the run page, a follow-up's own run says *Follow-up of* and links to the run that
+started it, and its trigger is *Follow-up*. The **Follow-ups** section of the first
+run lists each follow-up with its state — *Waiting* until the run ends, then *Started*
+with a link to its run, or *Skipped* or *Dismissed* with the reason, such as *the run
+failed*, *none of the hosts is in this template's scope* or *every host is in a
+maintenance window*. If the follow-up's template is still running when the follow-up
+comes due, it shows *Due* with the reason *waiting for the active run of …* until that
+run ends. While a run is live, **Do not start follow-ups** in its sidebar drops the
+ones still waiting; follow-ups already started are ordinary runs and are cancelled
+like any other.
+
+*Retry failed* on a run that had follow-ups starts those follow-ups, once the retry
+succeeds, on the hosts the retry ran on. The hosts that succeeded the first time get
+the follow-up at the next regular run.
+
+A follow-up of a scheduled run follows that schedule's
+[maintenance guard](/pulsix/user/schedules/#follow-ups) and notifications; a run
+started by hand or by a webhook ignores maintenance windows, as it does without
+follow-ups.
+
 ## Automating a run
 
 Besides starting a run by hand, a job template can run on its own timetable — see
 [Schedules](/pulsix/user/schedules/) — or on an incoming webhook from your Git host
 or another tool — see [Webhook triggers](/pulsix/user/webhook-triggers/). The run
-page names what started a run (*Manual*, *Schedule* or *Webhook*), and a scheduled
-or webhook-triggered run links back to what fired it.
+page names what started a run (*Manual*, *Schedule*, *Webhook* or *Follow-up*), and a
+scheduled or webhook-triggered run links back to what fired it. To start one run from
+the success of another, see [Follow-up runs](#follow-up-runs).
 
 :::note[Availability]
 Repositories, templates, live runs, ad-hoc commands, schedules and webhook triggers

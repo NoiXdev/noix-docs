@@ -47,6 +47,14 @@ does not pause scheduled runs. If you need both at once, create two windows.
 
 A note on the window is shown in the list, for example the ticket it belongs to.
 
+## Follow-up runs
+
+A [follow-up run](/pulsix/user/playbooks-and-jobs/#follow-up-runs) of a scheduled run
+checks windows too, at the moment it is due and for the hosts it would run on, using
+the schedule's own setting; if that schedule has since been deleted, the follow-up runs
+anyway. A run started by hand or by a webhook, and everything
+chained to it, ignores windows.
+
 ## Who may do what
 
 Everyone in the organization sees maintenance windows; **operators** (and above)

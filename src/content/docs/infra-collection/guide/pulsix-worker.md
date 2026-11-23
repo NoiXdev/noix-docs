@@ -7,6 +7,8 @@ sidebar:
 
 The `pulsix_worker` role runs any number of Pulsix workers on a host that is not the manager's. Each worker keeps its identity and data in a `0700` subdirectory of `pulsix_worker_dir` (`/opt/pulsix-worker`).
 
+**Requires Docker.** The role needs Docker with the compose plugin on the host: run the [`docker`](/infra-collection/guide/docker/) role before it, or install Docker yourself. Before it changes anything, the role checks for the `docker` CLI, the compose plugin and a daemon that answers; if one is missing it stops with `Docker is not installed or not running on <host>` and the reason. It never installs Docker itself.
+
 ## What it does
 
 - Checks the settings: a manager address as `host:port`, at least one worker, unique and valid worker names.

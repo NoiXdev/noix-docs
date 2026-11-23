@@ -1,0 +1,229 @@
+---
+title: Assistant access
+description: Let an AI assistant set up inventory, repositories and job templates and read job logs, while every run waits for your approval.
+sidebar:
+  order: 8.5
+---
+
+Assistant access lets an AI assistant such as Claude work in one organization through
+the Model Context Protocol (MCP): it can set up the inventory, repositories, playbooks
+and job templates, and read jobs and their logs. It can never start a run on its own:
+it asks, and a person approves each run in Pulsix.
+
+Pulsix enforces every limit itself. Whatever client uses an assistant token, it gets
+the same limits:
+
+- An assistant token works only at the assistant endpoint. The REST API refuses it.
+- It reaches only the **areas** you chose when you created it, and never more than its
+  role allows.
+- It never sees or sets a secret: credentials appear by name only, and secret variables
+  read as *set*. It may mark a new variable secret only while that variable holds no
+  value. A person sets secrets in Pulsix.
+- It cannot delete anything except a host's membership in a group, and it cannot touch
+  hosts directly (no ad hoc commands, no bootstrap, no connection test).
+- Every change it makes appears in the activity feed with the token's name.
+
+## Turn it on
+
+Assistant access is off for every organization until an owner or admin turns it on
+under *Settings → Organization → General → Assistant access*. While it is off, every
+assistant token of the organization is refused, including tokens created earlier and
+connections that are already open.
+
+## Create an assistant token
+
+1. Open *Settings → Organization → API tokens* and choose **Create token**.
+2. Choose the kind **Assistant token**, a name, a role and an expiry date.
+3. Tick the areas the assistant may use:
+
+   | Area | Lets the assistant |
+   |---|---|
+   | Inventory: read | see hosts, zones, groups with their variables and the rendered inventory |
+   | Inventory: write | also create and change hosts, their SSH settings, groups, group schemas and variables, and memberships |
+   | Repositories & playbooks: read | see repositories and playbooks |
+   | Repositories & playbooks: write | also create and change repositories, sync them and register playbooks |
+   | Job templates: read | see job templates |
+   | Job templates: write | also create and change job templates |
+   | Credentials: names only | see the names and kinds of credentials, so it can reference them |
+   | Jobs: read | see jobs, their logs and run requests |
+   | Jobs: request runs | also ask for runs and retries, and cancel the runs its own requests started |
+
+   A write area includes its read area. Areas the chosen role does not cover cannot be
+   ticked: the write areas, *Credentials: names only* and *Jobs: request runs* need the
+   operator role.
+4. Copy the token. It is shown once.
+
+Give the assistant the narrowest set that does the job. To set up an inventory and job
+templates and read the logs, *Inventory: write*, *Repositories & playbooks: write*,
+*Job templates: write*, *Credentials: names only* and *Jobs: request runs* are enough.
+
+## Approve a run
+
+When the assistant asks for a run, it gives you a link. The request also appears under
+*Runs → Run requests*, and the navigation shows how many are waiting.
+
+The request page shows the reason the assistant gave and everything the run would use:
+the template, the playbook with its repository, branch and subpath, the limit, the
+target hosts with how they are reached, the credentials and vault identities by name,
+and the extra variables with secrets masked.
+
+- **Approve** starts the run, with you as the one who started it.
+- **Reject** refuses it.
+
+Approving needs the operator role or higher and a signed-in browser session; no token
+can approve. If anything the run would use changed after you opened the page, the
+approval is refused and the page reloads, so you never approve something you did not
+see. The run stays bound to what you approved until a worker starts it: if anything it
+would use changes in between, the run fails with a note saying so instead of running
+something you did not see, and the assistant has to ask again. A request that nobody
+approves expires after one hour.
+
+### Follow-ups of an approved run
+
+A template can name [follow-ups](/pulsix/user/playbooks-and-jobs/#follow-up-runs): other
+templates that start when the run succeeds. An approved assistant run starts them only
+when your organization allows it. The switch is *Approved runs start follow-ups* under
+*Settings → Organization → General → Assistant access*; it is off by default. Only owners
+and admins signed in to the web interface can change it, no token can, and it can be
+changed whether assistant access is on or off.
+
+- **Off.** The request page still lists the follow-ups, by name, with a note that
+  approving starts none of them. The approved run is the only run that starts.
+- **On.** The **Follow-ups** section of the request page shows each follow-up with its
+  template revision, and the follow-ups they have in turn. Only the direct follow-ups of
+  the requested run have a checkbox, and they are all preselected: the ones you leave
+  selected start, the ones you deselect do not. The follow-ups listed below a direct
+  follow-up are shown for information and start, or not, together with it; deselecting a
+  direct follow-up also drops everything below it. A follow-up marked *already in this
+  chain*, *chain too long* or *template deleted* has no checkbox and never starts. If the
+  whole chain below the run is too large to show (more than 100 entries in total), the
+  page says so and approving starts none of them.
+
+Follow-ups start later, when the approved run succeeds, and only on the hosts that run
+played on, exactly like follow-ups of a run you start yourself. A request that retries an
+earlier run shows the follow-ups that run had planned.
+
+The switch is a choice you make before approving. If someone turns it off or on after an
+approval but before the approved run starts, that run fails with a note that what it uses
+changed after it was approved, and the assistant has to ask again. Once the approved run
+has started, the follow-ups planned at approval start when it succeeds, whatever the switch
+says by then.
+
+Two limits to keep in mind. The page shows follow-ups by template name and revision, not
+what they run, so open a follow-up's template if you need to know. And a follow-up starts
+with whatever its template holds at that moment: an assistant that may edit job templates
+can change a follow-up's template after you approved, and the changed template then runs.
+If you do not want that, deselect the follow-up before you approve, or leave the switch
+off so that approved runs start no follow-ups. If a template's follow-ups or their
+revisions change before you approve, the approval is refused and the page reloads, like
+any other change.
+
+## Connect Claude Code
+
+Keep the token out of every configuration file and out of the conversation: Claude
+Code fetches it with a small command each time it connects (`headersHelper`).
+
+### With the setup script
+
+The Pulsix repository ships `scripts/assistant-mcp.sh` (from the release after
+0.1.0-rc.3), which does the steps below for you, for one instance or several. Download
+it from the release you run, read it, and make it executable:
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/NoiXdev/pulsix/<release-tag>/scripts/assistant-mcp.sh
+chmod 700 assistant-mcp.sh
+./assistant-mcp.sh add main https://pulsix.example.org   # asks for the token
+./assistant-mcp.sh check main                            # does Pulsix accept it?
+```
+
+Each instance gets a name (lowercase letters, digits and `-`) and its own server
+`pulsix-<name>`, token and helper. The token goes into the macOS keychain, or elsewhere
+into `~/.config/pulsix/<name>.token` (mode `600`). `list` shows the instances set up,
+`token <name>` replaces a rotated token, and `remove <name>` takes one out again (revoke
+its token in Pulsix as well). Then start Claude Code and run `/mcp`.
+
+### By hand
+
+1. Store the token. On macOS, in the keychain:
+
+   ```sh
+   security add-generic-password -a "$USER" -s pulsix-assistant -w
+   ```
+
+   (`-w` without a value asks for it, so the token does not end up in your shell
+   history.) Elsewhere, put it in a file only you can read, for example
+   `~/.config/pulsix/assistant-token` with mode `600`.
+
+2. Create the helper, for example `~/.config/pulsix/assistant-headers.sh`, and make it
+   executable (`chmod 700`):
+
+   ```sh
+   #!/bin/sh
+   token=$(security find-generic-password -a "$USER" -s pulsix-assistant -w)
+   # or: token=$(cat "$HOME/.config/pulsix/assistant-token")
+   printf '{"Authorization": "Bearer %s"}' "$token"
+   ```
+
+3. Register the endpoint for your user, with the helper's absolute path:
+
+   ```sh
+   claude mcp add-json --scope user pulsix '{"type": "http", "url": "https://pulsix.example.org/api/mcp", "headersHelper": "/Users/you/.config/pulsix/assistant-headers.sh"}'
+   ```
+
+4. Start Claude Code and run `/mcp`: *pulsix* is listed as connected, with the tools
+   the token's areas allow.
+
+Claude Code runs the helper only in a folder you have trusted (it asks the first time
+you open a folder). In a folder you have not trusted, the token is never sent.
+
+The endpoint is `/api/mcp` on the address you open Pulsix at. Requests from a web
+browser are refused there.
+
+If `/mcp` shows *pulsix* as failed with a message about client registration, Pulsix
+did not get a token it accepts. Check that the helper prints the token when you run it
+yourself, that the folder is trusted, that the token is neither revoked nor expired,
+and that assistant access is turned on for the organization.
+
+### Several Pulsix instances
+
+To connect one Claude Code to more than one Pulsix (for example your own and a
+customer's), give each instance its own name and keep everything per instance: one
+token, one keychain item, one helper and one server entry. The setup script does this
+with `./assistant-mcp.sh add customer-a https://pulsix.customer-a.example`. By hand, for
+an instance called `customer-a`:
+
+1. Store its token under its own name:
+
+   ```sh
+   security add-generic-password -a "$USER" -s pulsix-assistant-customer-a -w
+   ```
+
+2. Give it its own helper, `~/.config/pulsix/customer-a-headers.sh` (`chmod 700`),
+   that reads that item:
+
+   ```sh
+   #!/bin/sh
+   token=$(security find-generic-password -a "$USER" -s pulsix-assistant-customer-a -w)
+   printf '{"Authorization": "Bearer %s"}' "$token"
+   ```
+
+3. Register it under its own server name:
+
+   ```sh
+   claude mcp add-json --scope user pulsix-customer-a '{"type": "http", "url": "https://pulsix.customer-a.example/api/mcp", "headersHelper": "/Users/you/.config/pulsix/customer-a-headers.sh"}'
+   ```
+
+`/mcp` then lists `pulsix-customer-a` beside your other instances, each with the tools
+its own token allows. A helper never reads another instance's token, so each
+instance sees only its own. To retire one, run `claude mcp remove pulsix-customer-a`,
+delete its keychain item (`security delete-generic-password -a "$USER" -s
+pulsix-assistant-customer-a`) and its helper, and revoke the token in that Pulsix.
+
+## Good to know
+
+- Turning assistant access off does not withdraw open run requests: they still need a
+  person, who can approve or reject them.
+- Revoke an assistant token under *Settings → Organization → API tokens* like any other
+  token. The assistant's connection ends with its next call.
+- After restoring a backup, pending run requests can be approved again until they
+  expire; reject the ones you do not want.
