@@ -113,6 +113,8 @@ Every run logs in, checks the server's version and both grants before it changes
 
 An installation has two keys: the signing key (`signing.key`, which signs the DKIM record of the return-path domain and webhooks) and the Rails secret (sessions). On a fresh install with `postal_signing_key` and `postal_rails_secret_key` empty, the role generates both, never rewrites them, and says so in its output. **Copy them into your vault** right after the install: `<postal_dir>/config/signing.key` into `postal_signing_key`, and `rails.secret_key` of `<postal_dir>/config/postal.yml` into `postal_rails_secret_key`. A new host or a restore needs them, and a new signing key breaks the published DKIM record.
 
+On an installation, a given key that differs from the installed one is refused before any change, so a wrong vault value cannot replace it. To rotate a key on purpose, write the new one into `<postal_dir>/config` yourself (for the signing key, publish its DKIM record from `docker compose run --rm runner postal default-dkim-record`), then run the role with it.
+
 The secrets (the database password, the keys, rspamd's password, the OIDC secret) are in files of mode `0440` in `<postal_dir>/config`, which the containers read, never in the compose file, in the output of a run or in a process list.
 
 ## The first admin
@@ -137,7 +139,7 @@ Postal's web server carries the API, the web interface and the tracking links. T
 | `postal-ui` | everything else on `postal_web_hostname` | `postal_traefik_ui_entrypoints` (default: the API's) | `postal_traefik_ui_middlewares` |
 | `postal-track` | the tracking domains, see [Tracking](#tracking) | `postal_traefik_entrypoints` | `postal_traefik_track_middlewares` |
 
-On an entrypoint the web interface does not listen on, its paths have no router and answer 404. Empty entrypoints use Traefik's default ones.
+On an entrypoint the web interface does not listen on, its paths have no router and answer 404. Empty entrypoints use Traefik's default ones. The split is Traefik's: other containers on Traefik's network reach the web server directly, so keep that network to the services you trust.
 
 **No challenge middleware on these routers.** Apps call the API without a browser, and mail clients open tracking links without solving a challenge, so a middleware such as [Anubis](/infra-collection/guide/anubis/) breaks them. A [WAF](/infra-collection/guide/waf/) can sit in front; raise its body limit for the API, as messages with attachments are large requests.
 
@@ -156,7 +158,7 @@ Postal's SMTP server listens on the host, on `postal_smtp_port` (`25`, mail from
 `postal_smtp_tls` sets the certificate of STARTTLS:
 
 - `traefik` (default): the certificate Traefik obtained for `postal_smtp_hostname` (a wildcard that covers it counts). When the SMTP host name differs from the web host name, the role adds a router for it so that Traefik obtains one. The role installs a script and a systemd timer that copy it twice a day from Traefik's storage (`postal_traefik_acme_file`) and restart the SMTP services when it changed; a renewal is picked up within about 13 hours. The first run waits for the certificate and fails with a message when none comes.
-- `files`: `postal_smtp_tls_cert` (with its chain) and `postal_smtp_tls_key`, files on the host, copied on every run.
+- `files`: `postal_smtp_tls_cert` (with its chain) and `postal_smtp_tls_key`, files on the host, copied on every run of the role. A renewal reaches Postal on the next run, so run the role on a schedule or from your ACME client's deploy hook.
 - `"off"`: no STARTTLS. Quote it: unquoted, YAML reads `off` as a boolean, which the role refuses.
 
 `postal_max_message_size` (14 MB) limits a message; with the own MariaDB the role sizes its log for it.
@@ -205,7 +207,7 @@ The role takes over a Postal installation (v2 or v3) on a new host: an install a
 
 ## States
 
-Each run reads the host and picks one state: install (nothing there yet), update (`postal_version` is newer than the installed one), reconfigure (same version, but a setting differs) or noop. Every run checks that Postal is healthy: its containers and health servers, the login page through Traefik's network, an SMTP greeting (with STARTTLS offered when TLS is on), and a read of its database. A run without changes therefore stays red while the database is broken.
+Each run reads the host and picks one state: install (nothing there yet), update (`postal_version` is newer than the installed one), reconfigure (same version, but a setting differs) or noop. Every run checks that Postal is healthy: its containers and health servers, the login page through Traefik's network, an SMTP greeting (with STARTTLS offered when TLS is on), and a read of its main database and of a message database. A run without changes therefore stays red while the database is broken.
 
 ## Updates
 
@@ -239,7 +241,7 @@ A failed install leaves `install-incomplete`, and every later run refuses until 
 
 ## Backups
 
-The backups before updates stay on the host and are no replacement for scheduled, offsite backups. The role installs `/usr/local/sbin/postal-dump`, the same dump an update takes, for the [`backrest`](/infra-collection/guide/backrest/) role. Without an argument it writes `<postal_data_dir>/backups/latest`: one `.sql` file per database, `postal.yml` and `signing.key`. It replaces that directory only once everything is complete, and fails otherwise, so a broken dump never replaces a good one. With an external MariaDB it logs in with `<postal_dir>/dump.cnf` (mode `0600`).
+The backups before updates stay on the host and are no replacement for scheduled, offsite backups. The role installs `/usr/local/sbin/postal-dump`, the same dump an update takes, for the [`backrest`](/infra-collection/guide/backrest/) role. Without an argument it writes `<postal_data_dir>/backups/latest`: one `.sql` file per database, `postal.yml` and `signing.key`. It replaces that directory only once everything is complete, and fails otherwise, so a broken dump never replaces a good one. Given another directory, it refuses one that exists and was not written by it (it marks its own with `.postal-dump`), so it never replaces a directory of other files. With an external MariaDB it logs in with `<postal_dir>/dump.cnf` (mode `0600`).
 
 ```yaml
 backrest_apps:
