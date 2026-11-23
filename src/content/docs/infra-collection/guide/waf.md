@@ -362,10 +362,10 @@ Official plugins are GitHub repositories with release tags. Point `url` at the r
 waf_plugins:
   - name: nextcloud-rule-exclusions
     url: https://github.com/coreruleset/nextcloud-rule-exclusions-plugin/archive/refs/tags/v1.7.1.tar.gz
-    sha256: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef   # the real hash of that archive
+    sha256: 654277708505cd3fb7ce3845f529c3b89f3d5001ea18eb59dcbdd4682a74dcbd
 ```
 
-To get the checksum, download the archive once yourself and hash it:
+For another version, download its archive once yourself and hash it:
 
 ```sh
 curl -fsSL https://github.com/coreruleset/nextcloud-rule-exclusions-plugin/archive/refs/tags/v1.7.1.tar.gz | sha256sum
@@ -439,7 +439,7 @@ The rules of a plugin do not inspect the headers and cookies that carry credenti
 
 ### A plugin that does not load
 
-The role refuses before it changes anything when `waf_plugins` or a site's `plugins` or `plugin_settings` are wrong, when an archive cannot be downloaded, or when a plugin's files break the rules above; the message starts with `waf: plugin <name>:`. A plugin that passes those checks but that the engine cannot load fails the test in the throwaway container: the run fails with the engine's error, and the running WAF and its files stay as they were. Remove a plugin from `waf_plugins` and its files and rules are gone from the WAF on the next run.
+The role refuses before it changes anything when `waf_plugins` or a site's `plugins` or `plugin_settings` are wrong, when an archive cannot be downloaded, or when a plugin's files break the rules above; each message names the plugin or the site. A wrong key, name, source, checksum or site setting is refused with `waf: waf_plugins ...` or `waf: site <site> ...`, two plugins with overlapping rule IDs with `waf: plugins <a> and <b> have overlapping rule IDs (...)`, and a failed download, a `src` that is not found or a plugin file that breaks the rules above with `waf: plugin <name>: ...`. A plugin that passes those checks but that the engine cannot load fails the test in the throwaway container: the run fails with the engine's error, and the running WAF and its files stay as they were. Remove a plugin from `waf_plugins` and its files and rules are gone from the WAF on the next run.
 
 ## Request bodies
 
