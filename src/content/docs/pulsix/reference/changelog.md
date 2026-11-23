@@ -9,6 +9,9 @@ sidebar:
 
 New and changed:
 
+- An invitation that expired without being accepted is deleted 30 days after it
+  expired, when it also leaves the member list. See [Team and
+  roles](/pulsix/user/team-and-roles/).
 - **Repository playbooks show their text**: the *Editor* tab of a playbook from a
   repository shows its text as of the last sync, read-only, with *Check*, *Variables*
   and the *Outline*. **Saving a playbook someone else saved meanwhile** is refused

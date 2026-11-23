@@ -70,7 +70,8 @@ the invitation's sender. When the installation sends no mail, the new link is sh
 for you to pass on, just as when inviting. If the mail cannot be sent, the
 invitation stays exactly as it was. An invitation that expired without being
 accepted stays in the list, marked *Expired* and with its own *Resend* button, for
-30 days after it expired.
+30 days after it expired; after that Pulsix deletes it. Accepted invitations are
+kept.
 An invitation also lapses on its own when the person who sent it can no longer
 manage members: when they are removed from the organization, lose the admin or
 owner role, or have their account deactivated.
