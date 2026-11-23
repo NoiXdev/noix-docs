@@ -9,6 +9,11 @@ sidebar:
 
 New and changed:
 
+- **Repository playbooks show their text**: the *Editor* tab of a playbook from a
+  repository shows its text as of the last sync, read-only, with *Check*, *Variables*
+  and the *Outline*. **Saving a playbook someone else saved meanwhile** is refused
+  instead of overwriting their version; a notice offers their changes, a reload, or
+  saving yours anyway. See [Playbook pages](/pulsix/user/playbooks-and-jobs/#playbook-pages).
 - **Dry runs**: a playbook's page has a *Dry run* tab that runs it in check mode with
   one of its templates, optionally on some hosts, some tags or the unsaved draft, and
   shows what each task would change, with differences. The *Editor* tab gains an

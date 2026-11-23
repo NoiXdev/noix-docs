@@ -111,8 +111,18 @@ The page has four tabs:
     opened, and a very long playbook is outlined only in part.
   - **Latest runs** shows the last three runs.
 
-  A playbook from a repository is read-only here: the page names the repository and
-  branch, and changes come through Git.
+  A playbook from a repository is read-only here: changes come through Git, and the
+  next sync brings them in. The editor shows the playbook's text as the repository's
+  last sync found it, with the date and commit of that sync above it, and *Check*,
+  *Variables* and *Outline* work on that text. *Variables* also says how many
+  variables the sync read from the playbook's variable sources. Only the playbook file
+  itself is shown, not the files it imports or its roles. When there is no text, the
+  page says why: the repository has not been synced yet, the file is over 512 KiB,
+  all texts of one sync together are limited to 4 MiB and this one did not fit, the
+  file is not UTF-8 text or could not be read, or the file is gone from the
+  repository. A repository synced by a worker older than this version stores no
+  texts; sync it again once the workers are updated. When a sync had to leave a
+  playbook out, the page keeps the text from an earlier sync and says so.
 - **Dry run** — try the playbook without changing anything; see [Dry runs](#dry-runs).
 - **Runs** — the runs of the job templates that use the playbook, with the same
   status filter and paging as the run list. A template that was switched to another
@@ -123,6 +133,20 @@ The page has four tabs:
 
 Leaving the page with unsaved changes asks first; switching tabs keeps them. While
 you have not changed anything, the page picks up a newer version someone else saved.
+
+If someone saves the playbook while you have unsaved changes, your save is refused
+instead of replacing their version. Your changes stay in the editor, and a notice
+says that someone saved it since you started editing:
+
+- **Show their changes** shows what they changed, compared with the text you started
+  from;
+- **Reload** drops your changes and takes the saved text;
+- **Save mine anyway** saves your text over theirs. If they saved yet again in the
+  meantime, the notice comes back instead.
+
+Saving through the API works the same way when the request names the version it
+started from (the `If-Match` header with the playbook's `ETag`); a request without it
+saves as before.
 
 **New playbook** opens a page where you choose where the playbook comes from: write
 it in the editor — four starters (an empty play, installing packages, a file from a
