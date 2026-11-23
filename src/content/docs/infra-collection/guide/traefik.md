@@ -47,6 +47,7 @@ The default is `web` on port 80, redirecting to `websecure` on port 443, which t
 | `traefik_acme_ca_server` | Let's Encrypt production | ACME directory. Use the staging directory for tests. |
 | `traefik_acme_challenge` | `dns` | `dns` (DNS-01) or `http` (HTTP-01). Also the name of the cert resolver. |
 | `traefik_acme_http_entrypoint` | `web` | HTTP-01 only. Entrypoint that answers the challenge; it must listen on host port 80. |
+| `traefik_acme_http_resolver` | `false` | With DNS-01, adds a second resolver `http` (HTTP-01) for routers that name it. See [HTTP-01 next to DNS-01](#http-01-next-to-dns-01). |
 | `traefik_dns_provider` | `hetzner` | lego DNS provider of the DNS-01 challenge. |
 | `traefik_dns_env` | `{}` | Environment of the DNS provider, usually an API token. |
 | `traefik_cert_domains` | `[]` | Certificates to request: `main` and `sans`. |
@@ -109,6 +110,10 @@ Requirements, which the role checks before it changes anything:
 - `traefik_cert_domains` contains no wildcard. HTTP-01 cannot issue them; use the DNS-01 challenge for wildcards.
 
 Each host must also resolve publicly to this server, and port 80 must be reachable from the internet. An entrypoint on a private address cannot answer the challenge.
+
+### HTTP-01 next to DNS-01
+
+Hosts outside your DNS provider's zone, such as the customer tracking domains of [postal](/infra-collection/guide/postal/), cannot get a DNS-01 certificate. With `traefik_acme_http_resolver: true` and the default `dns` challenge, the role adds a second resolver named `http` (HTTP-01 on `traefik_acme_http_entrypoint`, the same account and storage file). The entrypoints keep the `dns` resolver; only routers that name `http` in `tls.certresolver` use it. It needs `traefik_acme_email` and the HTTP entrypoint on host port 80, and each such host must resolve publicly to this server. With `traefik_acme_challenge: http` it changes nothing, as that resolver already is `http`.
 
 ## Error pages
 
