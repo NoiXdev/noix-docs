@@ -821,7 +821,7 @@ Forwards the host's logs (rsyslog) to syslog receivers. See the [syslog_forward 
 
 | Variable | Type | Default | Description |
 |---|---|---|---|
-| `syslog_forward_targets` | list of dict | `[]` | The receivers: `host` (required), `port` (`514`), `protocol` (`tcp`; `udp` or `tcp`), `tls` (`false`, TCP only), `ca_file` (`""` = the system's CA bundle; with TLS), `queue_size` (`10000`, TCP only). Empty removes the drop-in. |
+| `syslog_forward_targets` | list of dict | `[]` | The receivers: `host` (required), `port` (`514`), `protocol` (`tcp`; `udp` or `tcp`), `tls` (`false`, TCP only), `ca_file` (`""` = the system's CA bundle; with TLS), `queue_size` (`10000`, TCP only, in memory), `queue_max_disk` (`512m`, TCP only, on disk). Empty removes the drop-in. |
 | `syslog_forward_filter` | str | `"*.*"` | rsyslog selector of what is forwarded. |
 
 ## waf

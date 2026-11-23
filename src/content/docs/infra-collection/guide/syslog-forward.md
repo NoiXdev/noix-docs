@@ -25,7 +25,8 @@ Each target:
 | `protocol` | `tcp` | `udp` or `tcp`. |
 | `tls` | `false` | TLS, TCP only. |
 | `ca_file` | `""` | With TLS, the CA certificate on the host that signs the receiver's certificate; empty uses the system's CA bundle. |
-| `queue_size` | `10000` | TCP only: how many messages the queue holds. |
+| `queue_size` | `10000` | TCP only: how many messages the queue holds in memory. |
+| `queue_max_disk` | `512m` | TCP only: the space the queue may take on disk beyond that, with `k`, `m` or `g`. |
 
 See the [variable reference](/infra-collection/reference/variables/#syslog_forward) for the full list.
 
@@ -40,13 +41,13 @@ See the [variable reference](/infra-collection/reference/variables/#syslog_forwa
           - { host: syslog.example.test, port: 6514, tls: true }
 ```
 
-A target that is not valid (no `host`, a `protocol` other than `udp` or `tcp`, `tls` or `queue_size` on UDP, a `ca_file` that does not exist) is refused before anything changes.
+A target that is not valid (no `host`, a `protocol` other than `udp` or `tcp`, `tls`, `queue_size` or `queue_max_disk` on UDP, a `ca_file` that does not exist) is refused before anything changes.
 
 ## UDP or TCP
 
 **UDP** sends and forgets: while the receiver is down, or a packet is lost on the way, the message is gone. It never slows the host.
 
-**TCP** keeps a queue for each target, in memory and on disk under `/var/spool/rsyslog`. While the receiver is down, rsyslog keeps up to `queue_size` messages, sends them once the receiver is back and keeps them across a restart of rsyslog. Local logging never waits for the receiver: once the queue is full, new messages for that target are dropped.
+**TCP** keeps a queue for each target, in memory and on disk under `/var/spool/rsyslog`. While the receiver is down, rsyslog keeps up to `queue_size` messages in memory and up to `queue_max_disk` on disk, sends them once the receiver is back and keeps them across a restart of rsyslog. Local logging never waits for the receiver: once the queue is full, new messages for that target are dropped. Leave room for `queue_max_disk` per TCP target on the filesystem of `/var/spool/rsyslog`.
 
 ## TLS
 

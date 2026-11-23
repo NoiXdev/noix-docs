@@ -86,9 +86,9 @@ graylog_inputs:
       traefik: { hostname: syslog.example.test, entrypoints: [logs-tls] } }
 ```
 
-A sender that connects to an address, or sends no server name, does not match a router chosen by name, and Traefik drops its messages without an error. Give such senders an input with `sni: '*'` on an entrypoint of its own: a `'*'` route takes every connection of its entrypoint, so the role refuses to share it with another input or with the web interface's entrypoints. Never put it on one of Traefik's default entrypoints while `graylog_traefik_entrypoints` is empty, as the web interface then uses those. A TCP route serves the certificate Traefik holds for the name (for example one the `traefik` role obtains), else Traefik's default one.
+A sender that connects to an address, or sends no server name, does not match a router chosen by name, and Traefik drops its messages without an error. Give such senders an input with `sni: '*'` on an entrypoint of its own: a `'*'` route takes every connection of its entrypoint, so the role refuses to share it with another input or with the web interface's entrypoints. Never put it on one of Traefik's default entrypoints while `graylog_traefik_entrypoints` is empty, as the web interface then uses those. A TCP route serves the certificate Traefik holds for the name, else Traefik's default one, which senders that check the certificate refuse. Traefik obtains a certificate for a TCP route's name only when it is listed in the `traefik` role's `traefik_cert_domains` (or covered by a wildcard there): list `syslog.example.test` there.
 
-A port below 1024 is the port plus 10000 inside the container, so a syslog input on 514 listens on 10514 there.
+A port below 1024 is the port plus 10000 inside the container, so a syslog input on 514 listens on 10514 there; 514 and 10514 of one transport are therefore refused together. A TCP input on 9000 is refused: the server's web interface and API listen there.
 
 ## Container logs
 
