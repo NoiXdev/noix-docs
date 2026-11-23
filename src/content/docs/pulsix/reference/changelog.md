@@ -9,6 +9,10 @@ sidebar:
 
 New and changed:
 
+- A repository sync started anywhere in the browser tab now refreshes the
+  repository, its playbooks and the templates' variable sources when it finishes,
+  without keeping its run page open. The host list in the API can read given hosts
+  by id (`?id=…`); see the [API reference](/pulsix/reference/api/).
 - Smaller fixes on the playbook pages: the *Dry run* tab offers only the hosts
   within the template's limit, explains when the templates or the outline could not
   be loaded, and keeps long differences short; a repository playbook's text says

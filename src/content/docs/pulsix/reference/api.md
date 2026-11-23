@@ -49,6 +49,9 @@ factor.
   (`per_page` is 10, 25, 50 or 100), `?sort=<column>&order=asc|desc`, and the answer carries
   `total`, the number of matching rows. The other lists use cursor pagination:
   `?limit=50&cursor=…`, responses carry `next_cursor`.
+- The host list reads given hosts by id: `?id=…&id=…` (at most 500 ids; ids of
+  other organizations or of deleted hosts are left out). Without `page`, all of them
+  come in one answer and `limit` does not apply.
 - Errors are `application/problem+json` with `status`, `title`, `detail` and, for
   validation errors, an `errors` array with field locations.
 - Config objects support `If-Match` with the `ETag` returned on read, so concurrent
