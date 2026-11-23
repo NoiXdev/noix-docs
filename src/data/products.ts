@@ -93,6 +93,20 @@ export const products: Product[] = [
     site: `${SITE}/en/projects/s3manager`,
   },
   {
+    slug: 'betterverttabs',
+    name: 'BetterVertTabs',
+    tagline: 'Vertical tabs for Firefox, with tiles for your favourite sites.',
+    category: 'desktop',
+    runsOn: 'Firefox 139+ · Windows, macOS, Linux',
+    links: [
+      { label: 'Getting started', href: '/betterverttabs/getting-started/introduction/' },
+      { label: 'Guide', href: '/betterverttabs/guide/tiles/' },
+      { label: 'Reference', href: '/betterverttabs/reference/controls/' },
+    ],
+    repo: 'https://github.com/NoiXdev/BetterVertTabs',
+    site: `${SITE}/en/projects/betterverttabs`,
+  },
+  {
     slug: 'printy',
     name: 'Printy',
     tagline: 'Whatever lands in the folder comes out of the printer.',

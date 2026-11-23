@@ -113,6 +113,15 @@ const topics = [
     ],
   },
   {
+    label: 'BetterVertTabs',
+    link: '/betterverttabs/getting-started/introduction/',
+    items: [
+      { label: 'Getting started', items: [{ autogenerate: { directory: 'betterverttabs/getting-started' } }] },
+      { label: 'Guide', items: [{ autogenerate: { directory: 'betterverttabs/guide' } }] },
+      { label: 'Reference', items: [{ autogenerate: { directory: 'betterverttabs/reference' } }] },
+    ],
+  },
+  {
     label: 'ddev-sync',
     link: '/ddev-sync/getting-started/introduction/',
     items: [
