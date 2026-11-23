@@ -41,6 +41,7 @@ The `traefik` and `nginx` roles are unchanged for setups that do not use the WAF
 | `waf_anomaly_outbound` | `4` | The default outbound anomaly threshold of a site. |
 | `waf_request_body_limit` | `4194304` | The default number of bytes of a request body a site's requests are inspected up to (4 MiB). See [Request bodies](#request-bodies). |
 | `waf_arguments_limit` | `1000` | How many arguments (query string and body together) a request may have. See [Request bodies](#request-bodies). |
+| `waf_plugins` | `[]` | Rule set plugins that sites can load, see [Plugins](#plugins). |
 | `waf_rules_before` | `""` | Raw rules before the rule set, see [Own rules](#own-rules). |
 | `waf_rules_after` | `""` | Raw rules after the rule set. |
 | `waf_traefik_network` | `traefik_network`, else `proxy` | Traefik mode: Traefik's Docker network; it must exist. |
@@ -77,6 +78,8 @@ See the [variable reference](/infra-collection/reference/variables/#waf) for the
 | `request_body_limit` | `waf_request_body_limit` | Bytes of a request body that are inspected, see [Request bodies](#request-bodies). |
 | `bypass_paths` | `[]` | Path prefixes forwarded without any inspection, see [Exclusions](#exclusions). Not `/` (that is `mode: off`). |
 | `exclusions` | `[]` | Rules switched off for a path prefix, see [Exclusions](#exclusions). |
+| `plugins` | `[]` | Names from `waf_plugins` that this site loads, each once, see [Plugins](#plugins). |
+| `plugin_settings` | `{}` | Settings of the listed plugins for this site, see [Plugins](#plugins). |
 | `routers` | `[]` | Traefik mode only: the Traefik routers the role writes for the site, see [Traefik mode](#traefik-mode). |
 
 A full entry, with every key:
@@ -101,6 +104,10 @@ waf_sites:
         remove_ids: [913100]
         remove_targets:
           - {id: 932160, target: "ARGS:cmd"}
+    plugins: [my-rules]
+    plugin_settings:
+      my-rules:
+        greeting: hi
     routers:
       - entrypoints: [websecure]
         middlewares: [anubis@file]
@@ -108,7 +115,7 @@ waf_sites:
         priority: 1000
 ```
 
-(`backend_fallback` is host mode only and is left out here.) Most sites need far less: a `name`, its `domains`, the `backend` and one router.
+(`backend_fallback` is host mode only and is left out here; `my-rules` is a plugin from [Plugins](#plugins).) Most sites need far less: a `name`, its `domains`, the `backend` and one router.
 
 ## Traefik mode
 
@@ -237,7 +244,7 @@ site shop (3 events)
   932160 2 Remote Command Execution: Unix Shell Code Found
     GET /?exec=/bin/bash
     GET /search?exec=/bin/bash
-  9599903 1 Request body over the inspection limit, not inspected (mode block answers 413)
+  5099903 1 Request body over the inspection limit, not inspected (mode block answers 413)
     POST /upload
 ```
 
@@ -330,12 +337,116 @@ exclusions:
 
 The same rule also checks a few other headers the rule set restricts (such as `Proxy` and `Content-Encoding`); with the exclusion they are not checked on that path either.
 
+## Plugins
+
+The rule set has plugins: packages of extra rules, most of them **exclusions for one app**. The Nextcloud plugin, for example, knows which requests a Nextcloud normally makes that look like attacks, and removes the rules that would match them. Without it, you reach `block` for such an app only after you have written every exclusion yourself from the report. A plugin is a set of up to three files, `<name>-config.conf`, `<name>-before.conf` and `<name>-after.conf`, which the WAF reads before, around and after the rule set's own rules.
+
+The role ships no plugins and picks none for you. You list the plugins of a host in `waf_plugins`, and each site turns on the ones it needs. **A plugin is off for every site that does not list it.** This holds even for a plugin that would run by default: for the other sites the role removes its rules, so a Nextcloud plugin cannot loosen the checks of your registry. A request whose `Host` matches no site runs no plugin rule either.
+
+Each entry of `waf_plugins` takes exactly these keys; another key is refused.
+
+| Key | Meaning |
+|---|---|
+| `name` | Required. The plugin's own name, the prefix of its file names and settings. Lower-case letters, digits and `-` (`^[a-z0-9][a-z0-9-]*$`), at most 64 characters, unique, and not `empty`. |
+| `url` | An `https://` URL of a `.tar.gz` or `.tgz` archive, with `sha256`. Only these two archive formats are supported. |
+| `sha256` | The SHA-256 of the archive: 64 lower-case hex digits. Required with `url`, refused with `src`. |
+| `src` | A directory on the Ansible controller with the plugin's files. Looked up like a role's `src`: a relative path starts in the playbook's `files/` directory. |
+
+Give each plugin exactly one of `url` (with `sha256`) and `src`.
+
+### A release, pinned by URL and checksum
+
+Official plugins are GitHub repositories with release tags. Point `url` at the release's archive and pin it with its SHA-256:
+
+```yaml
+waf_plugins:
+  - name: nextcloud-rule-exclusions
+    url: https://github.com/coreruleset/nextcloud-rule-exclusions-plugin/archive/refs/tags/v1.7.1.tar.gz
+    sha256: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef   # the real hash of that archive
+```
+
+To get the checksum, download the archive once yourself and hash it:
+
+```sh
+curl -fsSL https://github.com/coreruleset/nextcloud-rule-exclusions-plugin/archive/refs/tags/v1.7.1.tar.gz | sha256sum
+```
+
+The role downloads the archive on the host, checks it against `sha256` and keeps it in `waf_dir/plugin-cache/<sha256>.tar.gz`. A later run with the same checksum downloads nothing, and an archive that does not have the checksum is refused, not loaded. To update a plugin, change `url` and `sha256` together. With `--check` the role downloads nothing: a plugin that is not in the cache yet shows as a change.
+
+The files are read from the `plugins/` directory of the archive if it has one of the three, else from the archive's top level. GitHub's archives wrap everything in one directory (`<repo>-<version>/`); that one directory is fine. Other files in the archive (README, tests, data files) are not used, and a plugin that needs one of them, such as a word list it reads with `@pmFromFile`, fails the test and is not applied.
+
+### Your own plugin
+
+`src` takes a directory of your playbook with the plugin's files, for rules of your own that you want to switch per site:
+
+```yaml
+waf_plugins:
+  - name: my-rules
+    src: waf/my-rules     # files/waf/my-rules/ next to the playbook
+```
+
+The role reads `my-rules-config.conf`, `my-rules-before.conf` and `my-rules-after.conf` from `<src>/plugins/` if that directory has one of them, else from `<src>` itself; there is no wrapper directory. At least one of the three files must exist, and nothing else in the directory is used.
+
+### Turning a plugin on for a site
+
+A site lists the plugins it wants in `plugins` and sets them in `plugin_settings`: the plugin's name, then the setting, then its value.
+
+```yaml
+waf_sites:
+  - name: cloud
+    domains: [cloud.example.test]
+    backend: http://nextcloud:80
+    mode: detect
+    plugins: [nextcloud-rule-exclusions]
+    plugin_settings:
+      nextcloud-rule-exclusions:
+        ios_workaround_enabled: 1
+    routers:
+      - entrypoints: [websecure]
+```
+
+`plugins` takes names from `waf_plugins`, each once. `plugin_settings` takes a mapping per plugin the site lists. A setting is the part of the plugin's variable after `<name>-plugin_` (`ios_workaround_enabled` for `tx.nextcloud-rule-exclusions-plugin_ios_workaround_enabled`), in lower-case letters, digits and `_`. `enabled` is not a setting: listing the plugin is what enables it. A value is a whole number or a string of letters, digits and `_.:/-`. The plugin's own documentation lists its settings.
+
+Start the site in `detect`, as always, read the [report](#the-report), and switch it to `block` once the log is clean.
+
+### Settings for some clients only
+
+`plugin_settings` applies to every request of a site. Some settings must hold for some clients only. The Nextcloud plugin's `server_crawler_rules_enabled`, for example, is meant for the Nextcloud server's own requests to itself and should be set for that address only. For this, put a rule that sets the plugin's variable into `waf_rules_before`, which runs before the plugin's files:
+
+```yaml
+waf_rules_before: |
+  SecRule REMOTE_ADDR "@ipMatch 192.0.2.10" \
+    "id:10100,phase:1,pass,nolog,t:none,\
+    setvar:tx.nextcloud-rule-exclusions-plugin_server_crawler_rules_enabled=1"
+```
+
+`192.0.2.10` is the address the server's own requests come from. Add a rule on `REQUEST_HEADERS:Host` as a chain when the WAF protects several sites. The rule only sets the variable: the plugin still runs only for the sites that list it.
+
+Some plugins check only whether a setting **is set**, not its value: for them any value, `0` included, turns the feature on. The role does not refuse such a value, because it cannot know what a plugin's settings mean. Set a setting only when you want its feature.
+
+### What a plugin file may contain
+
+A plugin's rules run inside the WAF for the sites that list it, so the role reads every file and refuses what a plugin must not do:
+
+- Only `SecRule`, `SecAction` and `SecMarker`. Every other directive is refused, such as `Include`, `SecRuleRemoveById`, `SecDefaultAction`, `SecRuleEngine` or `SecAuditLogParts`. Comments and blank lines are fine, and a line ending in `\` continues a directive.
+- No `ctl:auditEngine` and no `ctl:auditLogParts` in an action (in any case), as they could put request headers and bodies into the log. Other `ctl` actions, such as `ctl:ruleRemoveById`, are allowed: that is how the exclusion plugins work.
+- Every rule has exactly one `id`, and every `id` lies in **9500000 to 9999999**, the range the rule set's plugin registry reserves for plugins. The rules that follow a `chain` need no `id`, the first rule does.
+- Every plugin has at least one rule with an `id`, and two plugins do not share rule IDs: their ranges, from the lowest to the highest ID, may not overlap.
+- A `chain` has to be continued by a following rule.
+- A comment that ends in `\` and is followed by a directive is refused, because ModSecurity would read the directive as part of the comment. A run of commented-out lines that all end in `\`, as Nextcloud's own plugin has, is fine.
+
+The rules of a plugin do not inspect the headers and cookies that carry credentials, just like the rule set's (see [What the log holds](#what-the-log-holds)).
+
+### A plugin that does not load
+
+The role refuses before it changes anything when `waf_plugins` or a site's `plugins` or `plugin_settings` are wrong, when an archive cannot be downloaded, or when a plugin's files break the rules above; the message starts with `waf: plugin <name>:`. A plugin that passes those checks but that the engine cannot load fails the test in the throwaway container: the run fails with the engine's error, and the running WAF and its files stay as they were. Remove a plugin from `waf_plugins` and its files and rules are gone from the WAF on the next run.
+
 ## Request bodies
 
 `request_body_limit` (default `waf_request_body_limit`, 4 MiB) is how much of a request body the WAF inspects. It is not a size limit for the site: what a site accepts at all stays with the proxy in front (the nginx site's `client_max_body_size`, Traefik) and the app.
 
 - **`block`:** a body over the limit answers **413**, with a `Content-Length` or chunked alike, so nothing passes uninspected. Exclusion paths keep the limit.
-- **`detect`:** chunked requests and requests over the limit are **logged, not inspected**. This is deliberate. A request whose `Content-Length` is over the limit passes **without any inspection** and is logged as its own event (rule 9599903, `Request body over the inspection limit, not inspected (mode block answers 413)`), so the report shows which uploads would get 413 after the switch. A request with a **chunked** body (no `Content-Length`, of any size) passes the same way, logged as rule 9599911. For both, no rule runs at all, neither the rule set's (scanners, protocol, URI, query string, arguments, body) nor the role's; the WAF only logs the event. So a chunked `POST /?exec=/bin/bash` on a `detect` site shows up only as 9599911, not as an attack: **a client can hide its query string attacks from the report by sending a chunked body**, and a site whose clients upload chunked can start answering 403 to them after the switch to `block`, where they are inspected in full. The engine would read such a body whole into memory, so one large upload could otherwise take the WAF down for every site.
+- **`detect`:** chunked requests and requests over the limit are **logged, not inspected**. This is deliberate. A request whose `Content-Length` is over the limit passes **without any inspection** and is logged as its own event (rule 5099903, `Request body over the inspection limit, not inspected (mode block answers 413)`), so the report shows which uploads would get 413 after the switch. A request with a **chunked** body (no `Content-Length`, of any size) passes the same way, logged as rule 5099911. For both, no rule runs at all, neither the rule set's (scanners, protocol, URI, query string, arguments, body) nor the role's; the WAF only logs the event. So a chunked `POST /?exec=/bin/bash` on a `detect` site shows up only as 5099911, not as an attack: **a client can hide its query string attacks from the report by sending a chunked body**, and a site whose clients upload chunked can start answering 403 to them after the switch to `block`, where they are inspected in full. The engine would read such a body whole into memory, so one large upload could otherwise take the WAF down for every site.
 - **Bypassed paths:** never inspected and never limited by the WAF.
 
 An nginx site's `client_max_body_size` is `64m` by default, so on such a site in `block` the WAF's 4 MiB is the smaller limit. Set the site's `request_body_limit` to what its uploads need and raise `waf_memory` with it (see Memory below), or bypass the upload path.
@@ -344,16 +455,16 @@ An nginx site's `client_max_body_size` is `64m` by default, so on such a site in
 
 **Bodies the WAF cannot read whole are refused.** In `block` (and logged in `detect`):
 
-- A request with `waf_arguments_limit` (1000) arguments or more, counted over the query string and the body (rule 9599907, 400). The engine inspects no argument past that many, so an attack after a thousand dummy arguments would pass every rule. A legitimately huge form or JSON body (a workflow export, say) shows up in `detect`: raise `waf_arguments_limit` for the host.
-- A multipart body that fails strict parsing (rule 9599908, 400): data before the first or after the last boundary, lines that end without a carriage return, broken quoting or headers. Multipart parsers differ, so the app's could see parts the WAF did not. A line that looks like another boundary is refused as well (rule 9599909).
-- A request the engine could not finish, such as a rule that hit the engine's regex limit (rule 9599910).
-- A JSON or XML body that cannot be parsed (rule 9599901, 400).
+- A request with `waf_arguments_limit` (1000) arguments or more, counted over the query string and the body (rule 5099907, 400). The engine inspects no argument past that many, so an attack after a thousand dummy arguments would pass every rule. A legitimately huge form or JSON body (a workflow export, say) shows up in `detect`: raise `waf_arguments_limit` for the host.
+- A multipart body that fails strict parsing (rule 5099908, 400): data before the first or after the last boundary, lines that end without a carriage return, broken quoting or headers. Multipart parsers differ, so the app's could see parts the WAF did not. A line that looks like another boundary is refused as well (rule 5099909).
+- A request the engine could not finish, such as a rule that hit the engine's regex limit (rule 5099910).
+- A JSON or XML body that cannot be parsed (rule 5099901, 400).
 
 ## Own rules
 
 `waf_rules_before` and `waf_rules_after` take raw rules for what the site settings cannot say: the first before the rule set and the sites' settings, the second after them. They apply to every site; a rule of your own can check the `Host` header to apply to one. An `Include` is refused, so the WAF's configuration stays in the role's files. That is not a boundary for what your rules read: operators such as `@pmFromFile` and `@ipMatchFromFile`, and `SecRemoteRules`, still read a file in the container or a URL, which is up to you.
 
-- Use rule IDs that neither the rule set nor the role uses, for example from 10000 to 99999. **IDs 9500000 to 9599999 are the role's own**: never use them for your rules. Rule set plugins (such as the WordPress or Nextcloud exclusion packages) are not loaded, and the role has no way to add them.
+- Use rule IDs that neither the rule set nor the role uses, for example from 10000 to 99999. **IDs 5000000 to 5099999 are the role's own**: never use them for your rules. IDs 9500000 to 9999999 belong to plugins, see [Plugins](#plugins).
 - Your rules do not get the credential exclusions above: a rule of yours that looks at request headers can copy an `Authorization` value into the log.
 - An event of your rule names its site only when the rule has a `severity` or the answer is an error; otherwise the report lists it under `(none)`.
 
@@ -368,7 +479,7 @@ The next run starts the WAF again. A stopped container is started on every run, 
 
 ## What the role refuses
 
-Before it changes anything, the role refuses: a site key it does not know; a missing or duplicate site name; a domain that is not a lower-case host name or that two sites list; a missing `backend` in Traefik mode, or one that is not an `http(s)://` URL without a path; in host mode a `backend` or `backend_fallback` that is not on the loopback, is the WAF's own port, or (the fallback) has another scheme than the backend or is the backend itself; `backend_fallback` in Traefik mode and `routers` in host mode; a `mode` other than `detect`, `block` or `off`; a paranoia level outside 1 to 4, or a `detection_paranoia` below `paranoia`; thresholds, a body limit or `waf_arguments_limit` that are not whole numbers above 0; a method that is not a token or a content type that is not `type/subtype`; invalid paths (see [Exclusions](#exclusions)); tags outside `[A-Za-z0-9_/.-]`, rule IDs that are not whole numbers, targets with quotes, backslashes or line breaks; a router without `entrypoints`, or with an entrypoint that `traefik_entrypoints` does not list; a `waf_image` without both a tag and a digest; a `waf_traefik_address` inside `traefik_network_range`, outside `traefik_network_subnet` or equal to `waf_traefik_trusted`; `waf_rules_before` or `waf_rules_after` with an `Include`; a missing Traefik file provider directory or network in Traefik mode; and a host without Docker. Each message names the variable and the site.
+Before it changes anything, the role refuses: a site key it does not know; a missing or duplicate site name; a domain that is not a lower-case host name or that two sites list; a missing `backend` in Traefik mode, or one that is not an `http(s)://` URL without a path; in host mode a `backend` or `backend_fallback` that is not on the loopback, is the WAF's own port, or (the fallback) has another scheme than the backend or is the backend itself; `backend_fallback` in Traefik mode and `routers` in host mode; a `mode` other than `detect`, `block` or `off`; a paranoia level outside 1 to 4, or a `detection_paranoia` below `paranoia`; thresholds, a body limit or `waf_arguments_limit` that are not whole numbers above 0; a method that is not a token or a content type that is not `type/subtype`; invalid paths (see [Exclusions](#exclusions)); tags outside `[A-Za-z0-9_/.-]`, rule IDs that are not whole numbers, targets with quotes, backslashes or line breaks; a router without `entrypoints`, or with an entrypoint that `traefik_entrypoints` does not list; a `waf_image` without both a tag and a digest; a `waf_traefik_address` inside `traefik_network_range`, outside `traefik_network_subnet` or equal to `waf_traefik_trusted`; `waf_rules_before` or `waf_rules_after` with an `Include`; a plugin with an invalid or duplicate `name`, with both or neither of `url` and `src`, a `url` that is not an `https://` link to a `.tar.gz` or `.tgz` archive, or a `sha256` that is not 64 lower-case hex digits (or one given with `src`); an archive that does not download or does not have its `sha256` (`waf: plugin <name>: the archive at <url> does not have sha256 <sha256>`); a site that lists a plugin `waf_plugins` does not have, or lists one twice, or has `plugin_settings` for a plugin it does not list or a setting or value that is not allowed; a plugin without its files, or with a file that breaks the rules under [What a plugin file may contain](#what-a-plugin-file-may-contain), such as `SecRuleRemoveById is not allowed in a plugin (only SecRule, SecAction and SecMarker)`; two plugins with overlapping rule IDs; a missing Traefik file provider directory or network in Traefik mode; and a host without Docker. Each message names the variable and the site.
 
 ## Limits
 
@@ -376,7 +487,7 @@ Before it changes anything, the role refuses: a site key it does not know; a mis
 - **Response bodies are not inspected.** The WAF inspects requests; what an app answers passes unread.
 - **nginx: a `location` in a site's `extra` is not behind the WAF.** `extra` stays in the public server block, before the WAF; see [the nginx guide](/infra-collection/guide/nginx/#waf).
 - **In `block`, a body over the site's `request_body_limit` answers 413**, see [Request bodies](#request-bodies).
-- **No application-specific rule packages.** Exclusions for an app's normal traffic are yours to add, from the report.
+- **No built-in application rule packages.** The role ships no plugins. Load the rule set's own (such as the Nextcloud exclusions), see [Plugins](#plugins), or add exclusions for an app's normal traffic yourself, from the report.
 - **In `detect`, a request with a chunked body or one over the site's `request_body_limit` is not inspected at all**, only logged, see [Request bodies](#request-bodies).
 - **With `waf_memory` below the formula, a single crafted body near the inspection limit can kill a worker.** The defaults fit; a raised `request_body_limit` needs a raised `waf_memory`, see Memory under [Request bodies](#request-bodies).
 - **One mode per host**: Traefik routers and the host's nginx cannot share one host's WAF.
