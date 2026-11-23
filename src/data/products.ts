@@ -51,6 +51,20 @@ export const products: Product[] = [
     site: `${SITE}/en/projects/macscp`,
   },
   {
+    slug: 'maccommander',
+    name: 'MacCommander',
+    tagline: 'A fast file manager for the Mac, with two panes if you want them.',
+    category: 'mac',
+    runsOn: 'macOS 15+ · Apple silicon · SMB, NFS, AFP, WebDAV',
+    links: [
+      { label: 'Getting started', href: '/maccommander/getting-started/introduction/' },
+      { label: 'Guide', href: '/maccommander/guide/browsing/' },
+      { label: 'Reference', href: '/maccommander/reference/keyboard-shortcuts/' },
+    ],
+    repo: 'https://github.com/NoiXdev/mac-commander',
+    site: `${SITE}/en/projects/maccommander`,
+  },
+  {
     slug: 'dotfix',
     name: 'dotfix',
     tagline: 'Several Macs, one setup. And nothing changes without your okay.',

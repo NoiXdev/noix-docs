@@ -56,6 +56,15 @@ const topics = [
     ],
   },
   {
+    label: 'MacCommander',
+    link: '/maccommander/getting-started/introduction/',
+    items: [
+      { label: 'Getting started', items: [{ autogenerate: { directory: 'maccommander/getting-started' } }] },
+      { label: 'Guide', items: [{ autogenerate: { directory: 'maccommander/guide' } }] },
+      { label: 'Reference', items: [{ autogenerate: { directory: 'maccommander/reference' } }] },
+    ],
+  },
+  {
     label: 'Pulsix',
     link: '/pulsix/admin/introduction/',
     items: [
