@@ -429,17 +429,21 @@ Some plugins check only whether a setting **is set**, not its value: for them an
 A plugin's rules run inside the WAF for the sites that list it, so the role reads every file and refuses what a plugin must not do:
 
 - Only `SecRule`, `SecAction` and `SecMarker`. Every other directive is refused, such as `Include`, `SecRuleRemoveById`, `SecDefaultAction`, `SecRuleEngine` or `SecAuditLogParts`. Comments and blank lines are fine, and a line ending in `\` continues a directive.
+- One directive per line, the continued lines included: a word starting with `Sec` or `Include` after the first word is refused wherever it stands, in quotes too, so a `msg` that names a directive is refused as well. A word that only contains one, such as `REQUEST_HEADERS:X-SecFoo` or `tx.secret`, is fine.
+- `SecMarker` takes one name.
+- No comment inside a continued directive: a line starting with `#` right after a line that ends in `\` is refused.
+- No `%{REQUEST_HEADERS…}` or `%{REQUEST_COOKIES…}` macro (such as `logdata:'%{REQUEST_HEADERS.authorization}'`) and no `FULL_REQUEST` target, in any case, as they could copy a credential into the log. A rule may still look at a single header such as `REQUEST_HEADERS:User-Agent`, and use `%{REQUEST_HEADERS_NAMES}`, `%{MATCHED_VAR}` or `%{tx.…}`.
 - No `ctl:auditEngine` and no `ctl:auditLogParts` in an action (in any case), as they could put request headers and bodies into the log. Other `ctl` actions, such as `ctl:ruleRemoveById`, are allowed: that is how the exclusion plugins work.
 - Every rule has exactly one `id`, and every `id` lies in **9500000 to 9999999**, the range the rule set's plugin registry reserves for plugins. The rules that follow a `chain` need no `id`, the first rule does.
 - Every plugin has at least one rule with an `id`, and two plugins do not share rule IDs: their ranges, from the lowest to the highest ID, may not overlap.
 - A `chain` has to be continued by a following rule.
 - A comment that ends in `\` and is followed by a directive is refused, because ModSecurity would read the directive as part of the comment. A run of commented-out lines that all end in `\`, as Nextcloud's own plugin has, is fine.
 
-The rules of a plugin do not inspect the headers and cookies that carry credentials, just like the rule set's (see [What the log holds](#what-the-log-holds)).
+The role leaves the headers and cookies that carry credentials out of every plugin rule with an `id`, as it does for the rule set's rules (see [What the log holds](#what-the-log-holds)), and the checks above refuse the macros and the target that would copy them into the log. Beyond these checks, what a plugin does is its own business on the sites that list it: it can still log other request data there, such as a query string or a form field. Load only plugins you trust with that.
 
 ### A plugin that does not load
 
-The role refuses before it changes anything when `waf_plugins` or a site's `plugins` or `plugin_settings` are wrong, when an archive cannot be downloaded, or when a plugin's files break the rules above; each message names the plugin or the site. A wrong key, name, source, checksum or site setting is refused with `waf: waf_plugins ...` or `waf: site <site> ...`, two plugins with overlapping rule IDs with `waf: plugins <a> and <b> have overlapping rule IDs (...)`, and a failed download, a `src` that is not found or a plugin file that breaks the rules above with `waf: plugin <name>: ...`. A plugin that passes those checks but that the engine cannot load fails the test in the throwaway container: the run fails with the engine's error, and the running WAF and its files stay as they were. Remove a plugin from `waf_plugins` and its files and rules are gone from the WAF on the next run.
+The role refuses before it changes the running WAF when `waf_plugins` or a site's `plugins` or `plugin_settings` are wrong, when an archive cannot be downloaded, or when a plugin's files break the rules above; each message names the plugin or the site. A wrong key, name, source, checksum or site setting is refused with `waf: waf_plugins ...` or `waf: site <site> ...`, two plugins with overlapping rule IDs with `waf: plugins <a> and <b> have overlapping rule IDs (...)`, a failed download, a `src` that is not found or a plugin file that breaks the rules above with `waf: plugin <name>: ...`, and a download that fails without naming an archive with `waf: plugins: ...`. A plugin that passes those checks but that the engine cannot load fails the test in the throwaway container: the run fails with the engine's error, and the running WAF and its files stay as they were. Remove a plugin from `waf_plugins` and its files and rules are gone from the WAF on the next run.
 
 ## Request bodies
 
