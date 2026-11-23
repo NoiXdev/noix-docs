@@ -780,6 +780,50 @@ Vaultwarden, a password vault for the official Bitwarden apps, in Docker Compose
 | `vaultwarden_rollback_timeout` | int | `vaultwarden_health_timeout` | Seconds a rollback after a failed update waits for the previous version. |
 | `vaultwarden_restore_interrupted` | bool | `false` | For one run only: after an update that did not finish (`vaultwarden_dir/update-in-progress`), restore the backup from before it and end the run. Refused when there is no such update; remove it after the run. |
 
+## graylog
+
+Graylog with its Data Node and MongoDB in Docker Compose behind Traefik. See the [graylog guide](/infra-collection/guide/graylog/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `graylog_version` | str | `"7.2.2"` | Graylog and Data Node image tag (`X.Y.Z`, no `v`, no `latest`); 7.0.0 or newer. A newer one updates; an older one is refused. |
+| `graylog_mongodb_version` | str | `"8.0.38"` | MongoDB image tag (`X.Y.Z`, major 7 or 8). A newer one updates; an older one is refused. |
+| `graylog_image`, `graylog_datanode_image`, `graylog_mongodb_image` | str | Docker Hub repositories | Images without their tags. |
+| `graylog_dir` | path | `"/opt/graylog"` | Directory of the compose project (compose.yaml, the secrets, the versions file, markers). |
+| `graylog_project` | str | `"graylog"` | Compose project name. |
+| `graylog_data_dir` | path | `"{{ graylog_dir }}/data"` | The data (`mongodb`, `datanode`, `graylog`) and `backups/`; can be a mountpoint of its own. |
+| `graylog_data_dir_mountpoint` | bool | `false` | Fail every run unless `graylog_data_dir` is a mountpoint. |
+| `graylog_hostname` | str | required | Host name of the web interface's router. |
+| `graylog_url` | str | `"https://{{ graylog_hostname }}"` | Origin the browsers see. |
+| `graylog_traefik_network` | str | `"proxy"` | External network Traefik routes on. |
+| `graylog_traefik_entrypoints` | list of str | `[]` | Entrypoints of the web interface's router; empty uses Traefik's default ones. |
+| `graylog_traefik_middlewares` | list of str | `[]` | Middlewares of the web interface's router, an IP allowlist for example. |
+| `graylog_traefik_priority` | int | `100` | Priority of the web interface's router. |
+| `graylog_root_username` | str | `"admin"` | Root user of the web interface. |
+| `graylog_root_password` | str | required | Its password. Changing it takes a run without an update. |
+| `graylog_password_secret` | str | required | Secret of the server and the Data Node, 16 characters or more; another one than the installation's is refused. |
+| `graylog_server_heap` | str | `"1g"` | JVM heap of the server (`512m`, `2g`). |
+| `graylog_datanode_heap` | str | `"2g"` | JVM heap of the Data Node. |
+| `graylog_mongodb_cache_gb` | float | `0.5` | MongoDB's cache in GB. |
+| `graylog_inputs` | list of dict | GELF UDP 12201, syslog UDP 1514 | The inputs (`name`, `type`, `port`, `bind`, `traefik` with `hostname`, `entrypoints`, `middlewares`, `sni`, `token`, `options`); see the guide. |
+| `graylog_input_title_prefix` | str | `"ansible: "` | Title prefix of the inputs the role manages. |
+| `graylog_retention_days` | int | `30` | Indices (one a day) the default index set keeps. |
+| `graylog_env` | dict | `{}` | More settings of the server as `GRAYLOG_*` variables; the ones the role sets itself are refused. |
+| `graylog_update_backup_logs` | bool | `true` | Copy the Data Node's data before an update, so a rollback can restore it. |
+| `graylog_backups_keep` | int | `2` | Backups before updates that are kept. |
+| `graylog_health_timeout` | int | `600` | Seconds to wait until Graylog is healthy. |
+| `graylog_rollback_timeout` | int | `"{{ graylog_health_timeout }}"` | Seconds a rollback waits for the previous versions. |
+| `graylog_restore_interrupted` | bool | `false` | For one run: restore the backup of an update that did not finish. Refused without such an update. |
+
+## syslog_forward
+
+Forwards the host's logs (rsyslog) to syslog receivers. See the [syslog_forward guide](/infra-collection/guide/syslog-forward/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `syslog_forward_targets` | list of dict | `[]` | The receivers: `host` (required), `port` (`514`), `protocol` (`tcp`; `udp` or `tcp`), `tls` (`false`, TCP only), `ca_file` (`""` = the system's CA bundle; with TLS), `queue_size` (`10000`, TCP only). Empty removes the drop-in. |
+| `syslog_forward_filter` | str | `"*.*"` | rsyslog selector of what is forwarded. |
+
 ## waf
 
 A web application firewall per site, in front of Traefik routers or the host's nginx. See the [waf guide](/infra-collection/guide/waf/).
