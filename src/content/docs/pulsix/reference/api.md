@@ -43,7 +43,8 @@ factor.
   `POST /orgs/{org}/tokens` takes `kind` (`api`, the default, or `assistant`) and, for
   assistant tokens, `areas`: `inventory.read`, `inventory.write`, `repos.read`,
   `repos.write`, `templates.read`, `templates.write`, `credentials.names`, `jobs.read`,
-  `jobs.request`. An area the token's role does not cover is refused with `422`.
+  `jobs.request`. An area the token's role does not cover is refused with `422`. An empty or
+  blank `name` is refused with `422` as well.
 - Changing requests (`POST`, `PUT`, `PATCH`, `DELETE`) sent by a browser from a page
   on another origin are refused with `403`, even if that page shares your domain.
   Requests from scripts and other non-browser clients are not affected.
@@ -137,7 +138,9 @@ maintenance window's stretches were.
 
 The runs list `GET /api/v1/orgs/{slug}/jobs` also filters by `trigger` (`manual`,
 `schedule`, `webhook`, `system`) and by `trigger_ref`, the id of the schedule or
-webhook trigger that started the runs.
+webhook trigger that started the runs. Each job carries `withdrawn_at_claim`: `true` for a run
+request's job that was refused when a worker picked it up because the approval had
+been withdrawn in the meantime; such a job ran nothing and shows as *Not run*.
 
 ## Job templates and their variables
 
