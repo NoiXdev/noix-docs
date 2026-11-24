@@ -1,6 +1,6 @@
 ---
 title: Troubleshooting
-description: Fix missing organization repositories, token problems, sign-in again, an empty widget and an account that cannot be added.
+description: Fix missing organization repositories, token problems, assigning that fails, sign-in again, an empty widget and an account that cannot be added.
 sidebar:
   order: 2
 ---
@@ -19,7 +19,11 @@ Radarix may say "This organization restricts access. Some repositories may be mi
 
 ## A fine-grained token shows only one owner
 
-A fine-grained token covers one owner only: your own account or one organization. To watch several owners, use a classic token, sign in with GitHub, or add one account per token. Give the token read access to metadata, issues and pull requests.
+A fine-grained token covers one owner only: your own account or one organization. To watch several owners, use a classic token, sign in with GitHub, or add one account per token. Give the token read access to metadata, and read and write access to issues and pull requests.
+
+## This sign-in can't assign
+
+"This sign-in can't assign. A fine-grained token needs write access to issues and pull requests." means GitHub refused the change or did not apply it. Edit the token on GitHub and give it read and write access to issues and pull requests. Reading keeps working without that.
 
 ## Sign in again
 

@@ -14,7 +14,7 @@ Radarix needs a GitHub account to see your repositories. There are two ways to s
 3. Enter the code on GitHub and confirm. Radarix waits for you: it says "Waiting for you to confirm on GitHub…".
 4. Radarix adds the account and syncs it. The window closes when that is done.
 
-This is the easiest way. The sign-in asks GitHub for the `repo` and `read:org` scopes. GitHub's OAuth apps have no read-only version of `repo`. Radarix only reads. It does not change anything on GitHub.
+This is the easiest way. The sign-in asks GitHub for the `repo` and `read:org` scopes. GitHub's OAuth apps have no read-only version of `repo`. Radarix reads, and changes only what you ask for: assigning an item to yourself or removing yourself.
 
 If the code expires, start the sign-in again.
 
@@ -24,7 +24,7 @@ Use a token if your organization blocks third-party OAuth apps, or if you prefer
 
 1. Create a token on GitHub.
    - **Classic token:** the `repo` and `read:org` scopes.
-   - **Fine-grained token:** read access to metadata, issues and pull requests. A fine-grained token covers one owner only. See [Troubleshooting](/radarix/reference/troubleshooting/#a-fine-grained-token-shows-only-one-owner).
+   - **Fine-grained token:** read access to metadata, and read and write access to issues and pull requests. Write access is needed only for assigning. A fine-grained token covers one owner only. See [Troubleshooting](/radarix/reference/troubleshooting/#a-fine-grained-token-shows-only-one-owner).
 2. In **Settings → Accounts**, open **Advanced**.
 3. Paste the token into **Personal access token** and choose **Use token**.
 

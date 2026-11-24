@@ -27,6 +27,10 @@ Archived repositories are hidden. Turn on **Show archived repositories** to list
 
 A watched repository has a bell. Turn it off to stop notifications for that repository. It is on by default. See [Notifications](/radarix/guide/notifications/).
 
+## Refresh one repository
+
+Right-click a repository in the main window and choose **Refresh repository** to sync only that one. See [Main window](/radarix/guide/main-window/#refresh-one-repository).
+
 ## When a repository is first watched
 
 Radarix treats everything that exists in it as seen. Only items created after that are new. The list still shows all open items.

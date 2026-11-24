@@ -7,7 +7,7 @@ sidebar:
 
 The main window shows every open pull request and issue in your watched repositories. Items are sorted by the time of their last update, newest first.
 
-Open it from the menu bar popover with **Open Radarix**. Closing it leaves Radarix running in the menu bar.
+Open it from the menu bar popover with **Open Radarix**. Closing it leaves Radarix running in the menu bar. Only one Radarix runs per user. If you start a second copy, the running one comes to the front and the second copy quits. Clicking the Dock icon also brings the main window to the front, or opens it if none is open.
 
 ## Layouts
 
@@ -50,10 +50,23 @@ The chips above the list combine. Radarix keeps them when you quit and open it a
 
 ## Detail pane
 
-Select an item to see its status, author, labels, assignees, requested reviewers and when it was updated.
+Select an item to see its status, author, labels, assignees, requested reviewers and when it was updated. In the single list layout, this is the inspector.
 
-- **Show description** opens the description in its own window.
+- **Show description** opens the description in its own window. With **Show description** set to **In the sidebar**, the description is shown in the pane instead, and the button reads **Open in window**. See [Settings](/radarix/reference/settings/#general).
 - **Open on GitHub** opens the item in your browser.
+- **Assign to me** or **Unassign me**: see [Assign yourself](#assign-yourself).
+
+## Assign yourself
+
+Radarix can assign an item to you on GitHub, or remove you again.
+
+- The button reads **Assign to me**. If you are already an assignee, it reads **Unassign me**.
+- It is in the detail pane, in the description window and in the item's context menu. In the context menu, it is offered when one item is selected.
+- It uses the account that owns the repository in Radarix. See [Accounts](/radarix/guide/accounts/#which-account-watches-a-repository). Radarix does not show the button if no account owns the repository.
+- The list changes only after GitHub has accepted the request. While it runs, the button is disabled. Assigning does not change whether the item is new, updated or seen.
+- If it fails, Radarix shows the reason next to the button. A failure from the context menu is shown in an alert in the main window.
+
+Assigning needs write access. See [Troubleshooting](/radarix/reference/troubleshooting/#this-sign-in-cant-assign).
 
 ## Description window
 
@@ -74,7 +87,7 @@ Showing an item never marks it. An item becomes seen when you:
 - choose **Mark as seen** in its context menu, or
 - mark its repository as seen, or choose **Mark all as seen**.
 
-**Mark as unseen** in the context menu undoes it for one item. Right-click a repository in the sidebar for **Mark repository as seen** and **Open on GitHub**.
+**Mark as unseen** in the context menu undoes it for one item. Right-click a repository in the sidebar for **Mark repository as seen**, **Refresh repository** and **Open on GitHub**.
 
 Closed and merged items leave the list once they are seen. A new or updated item that was closed before you saw it stays until you do.
 
@@ -84,6 +97,10 @@ The **Refresh** button in the toolbar syncs now. The View menu has:
 
 - **Refresh**: ⌘R
 - **Mark all as seen**: ⇧⌘K
+
+### Refresh one repository
+
+Right-click a repository and choose **Refresh repository** to sync only that repository. You find it in the sidebar and on the section headers of the grouped list. A small progress indicator shows while it syncs, and the entry is disabled until it is done.
 
 ## Messages above the list
 

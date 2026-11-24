@@ -26,12 +26,28 @@ See [Repositories](/radarix/guide/repositories/).
 | Setting | Default | Options |
 |---|---|---|
 | **Open at login** | Off | On, off. If macOS needs your approval, **Open Login Items** takes you to System Settings. |
+| **Start in the background** | Off | On, off. Radarix starts without opening the main window. |
+| **Hide from the Dock when the window is closed** | Off | On, off. |
 | **Layout** | **Sidebar** | **Sidebar**, **Single list** |
+| **Show description** | **In a window** | **In a window**, **In the sidebar** |
 | **Refresh every** | 5 minutes | 2, 5, 10, 15 or 30 minutes |
 | **Bot items** | **Badge** | **Badge**, **Own group**, **Hidden** |
 | **Notify about bot items** | Off | On, off |
 | **Notify about updated items** | Off | On, off |
 | **Check for updates** | On | On, off |
+
+### Start in the background
+
+Radarix starts without opening the main window. It still runs in the menu bar and syncs. A launch at login never opens the main window. Clicking the Dock icon, or starting Radarix again while it runs, opens the main window as usual.
+
+### Hide from the Dock when the window is closed
+
+When no Radarix window is open, the Dock icon goes away and Radarix stays in the menu bar. The main window, the description window and Settings count as Radarix windows. A minimized window keeps the icon. The icon returns when you open a window, and at once when you turn the setting off.
+
+### Show description
+
+- **In a window**: **Show description** opens the description in its own window.
+- **In the sidebar**: the description is shown in the detail pane, under the item. The button there reads **Open in window**. Pressing Space or choosing **Show Description** in the context menu still opens the window.
 
 ### Kept across launches
 

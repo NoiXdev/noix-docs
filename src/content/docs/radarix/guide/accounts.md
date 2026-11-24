@@ -30,6 +30,10 @@ Radarix names an account in banners and notifications only when you have more th
 
 If two accounts can see the same repository, the account added first syncs it. In **Settings → Repositories** the other account shows "Watched via <login>" and cannot change that repository.
 
+## Assigning
+
+**Assign to me** and **Unassign me** use the account that watches the repository. A fine-grained token needs write access to issues and pull requests. See [Main window](/radarix/guide/main-window/#assign-yourself).
+
 ## Sign in again
 
 If GitHub no longer accepts a sign-in, for example because the token was revoked or expired, Radarix does not sign you out. It keeps your settings and what you have seen, pauses that account, and shows **Sign in again** in the main window, the menu bar popover and the Accounts tab. The menu bar icon shows a `!`.
