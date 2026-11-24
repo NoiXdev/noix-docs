@@ -55,7 +55,7 @@ export const products: Product[] = [
     name: 'MacCommander',
     tagline: 'A fast file manager for the Mac, with two panes if you want them.',
     category: 'mac',
-    runsOn: 'macOS 15+ · Apple silicon · SMB, NFS, AFP, WebDAV',
+    runsOn: 'macOS 15+ · Apple silicon and Intel · SMB, NFS, AFP, WebDAV',
     links: [
       { label: 'Getting started', href: '/maccommander/getting-started/introduction/' },
       { label: 'Guide', href: '/maccommander/guide/browsing/' },

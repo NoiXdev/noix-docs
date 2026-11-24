@@ -10,7 +10,7 @@ MacCommander ships as a ready-made app. You do not need any development tools to
 ## System requirements
 
 - **macOS 15 or newer.**
-- **Apple silicon or Intel.** Releases after 0.1.1 are universal. Version 0.1.1 runs on Apple silicon only.
+- **Apple silicon or Intel.** Intel Macs need version 0.2.0 or newer.
 
 ## Install with Homebrew
 

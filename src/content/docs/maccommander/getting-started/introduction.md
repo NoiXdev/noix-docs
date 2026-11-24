@@ -31,7 +31,6 @@ MacCommander has no account, no cloud of its own and no telemetry. It only asks 
 
 - **Folders opened elsewhere still open in the Finder.** macOS doesn't let another app become the default for folders, so Spotlight, `open <folder>` and Dock stacks keep using the Finder.
 - **Open and Save dialogs, the desktop and the Trash** belong to the system and stay with the Finder.
-- **Version 0.1.1 runs on Apple silicon only.** Later releases run on Intel Macs too.
 
 ## Next steps
 
