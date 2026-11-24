@@ -23,6 +23,7 @@ Open **Settings** with ⌘,. The sections are listed on the left; the window can
 
 | Setting | Default | What it does |
 |---|---|---|
+| Row size | Default | **Compact** (shorter rows), **Default** or **Large** (taller rows with bigger icons). Applies to every file list at once. |
 | Show checkbox column | On | A checkbox per row that mirrors the selection. |
 | Show hidden files | Off | Shows files that start with a dot. Same as ⇧⌘. |
 | Enable dual-pane mode | Off | Adds a second folder pane to windows. See [Dual-pane mode](/maccommander/guide/dual-pane/). |
