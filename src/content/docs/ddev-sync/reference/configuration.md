@@ -105,6 +105,7 @@ Targets are defined only in your own three files. The resolved target needs a `h
 | `deployer.host` | the only host | Read the connection from Deployer. Nothing from `host`, `ssh_alias`, `user`, `port`, `path` or `layout` may be set beside it. Not with `provider: docker`. See [Deployer](/ddev-sync/guide/deployer/). |
 | `sync_port` | | Required with `provider: docker`, refused otherwise: the port the endpoint is published on. |
 | `jump_host`, `jump_host_user`, `jump_host_port` | port `22` | A bastion. Not with `provider: docker`. |
+| `ssh_public_key` | | One public key, as in a `.pub` file (`ssh-ed25519 AAAA... you@host`). Only this key is offered from the SSH agent, to the target and any jump host. Without it every key in the agent is tried in turn, and a server stops after its `MaxAuthTries` (6 by default) with `Too many authentication failures`. A public key is not a secret, but it is yours: put it in your global file or `.ddev/ddev-sync/local.yaml`. |
 
 A target name must be text; quote `yes`, `no`, `on`, `off`, numbers and dates.
 

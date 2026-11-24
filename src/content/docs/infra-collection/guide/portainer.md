@@ -1,0 +1,108 @@
+---
+title: portainer
+description: The portainer role runs a Portainer server, optionally behind Traefik, or a Portainer agent that a server connects to.
+sidebar:
+  order: 5
+---
+
+The `portainer` role runs either the Portainer server or an agent, chosen by `portainer_mode`. The compose project lives in `portainer_dir` (`/opt/portainer`).
+
+**Requires Docker.** The role needs Docker with the compose plugin on the host: run the [`docker`](/infra-collection/guide/docker/) role before it, or install Docker yourself. Before it changes anything, the role checks for the `docker` CLI, the compose plugin and a daemon that answers; if one is missing it stops with `Docker is not installed or not running on <host>` and the reason. It never installs Docker itself.
+
+## What it does
+
+- **Server mode (default):** runs the Portainer server. With `portainer_host` set it adds Traefik labels so the UI is reachable on that host name through the shared Traefik network. With `portainer_bind` set it also publishes the UI port 9443 on those addresses.
+- **Agent mode:** runs the agent and publishes port 9001 on the addresses in `portainer_agent_bind`. A server connects to it.
+- **Agent mode with `portainer_agent_register_url`:** registers the host as an environment on that Portainer server through its API, so you do not add it by hand. See [Registering an agent](#registering-an-agent).
+- Writes the shared secret (`AGENT_SECRET`) to a file with mode `0600` and starts the project.
+- **Server mode with `portainer_admin_password`:** writes the password to a file with mode `0600` and starts Portainer with `--admin-password-file`, so the user `admin` exists from the first start.
+
+## Key variables
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `portainer_mode` | `server` | `server` or `agent`. |
+| `portainer_version` | pinned release | Version of both images. Server and agents must match. |
+| `portainer_agent_secret` | empty | Shared secret of the server and every agent. Keep it in a vault. |
+| `portainer_admin_password` | empty | Server only. Password of the user `admin`, at least 12 characters. Keep it in a vault. |
+| `portainer_host` | empty | Server only. Host name Traefik routes to the UI. Empty adds no route. |
+| `portainer_traefik_network` | `proxy` | Server only. Network Traefik routes on. |
+| `portainer_traefik_entrypoint` | empty | Server only. Entrypoint of the route; empty uses Traefik's default. |
+| `portainer_bind` | `[]` | Server only. Addresses that publish the UI port 9443. |
+| `portainer_agent_bind` | `[]` | Agent only. Addresses that publish the agent port 9001. Required. |
+| `portainer_agent_register_url` | empty | Agent only. URL of the server to register on. Empty registers nothing. |
+| `portainer_agent_register_api_token` | empty | Agent only. Access token for the registration. Required with the URL. Keep it in a vault. |
+| `portainer_agent_register_address` | empty | Agent only. Address the URL's host name is pinned to, for a server name the host cannot resolve. |
+| `portainer_agent_register_name` | inventory host name | Agent only. Name of the environment. |
+| `portainer_agent_register_endpoint` | first bind address, port 9001 | Agent only. Where the server reaches the agent. |
+
+All variables: [portainer in the reference](/infra-collection/reference/variables/#portainer).
+
+## Example
+
+A server behind Traefik, and an agent on another host:
+
+```yaml
+- hosts: control
+  become: true
+  roles:
+    - noixdev.infra.docker
+    - noixdev.infra.traefik
+    - role: noixdev.infra.portainer
+      vars:
+        portainer_host: portainer.example.com
+        portainer_admin_password: "{{ vault_portainer_admin_password }}"
+        portainer_agent_secret: "{{ vault_portainer_agent_secret }}"
+
+- hosts: workers
+  become: true
+  roles:
+    - noixdev.infra.docker
+    - role: noixdev.infra.portainer
+      vars:
+        portainer_mode: agent
+        portainer_agent_bind: [198.51.100.20]
+        portainer_agent_secret: "{{ vault_portainer_agent_secret }}"
+```
+
+## Registering an agent
+
+With `portainer_agent_register_url` set, an agent adds itself to the server after it starts:
+
+```yaml
+- hosts: workers
+  become: true
+  roles:
+    - noixdev.infra.base
+    - noixdev.infra.docker
+    - role: noixdev.infra.portainer
+      vars:
+        portainer_mode: agent
+        portainer_agent_bind: [198.51.100.20]
+        portainer_agent_secret: "{{ vault_portainer_agent_secret }}"
+        portainer_agent_register_url: https://portainer.example.com
+        portainer_agent_register_api_token: "{{ vault_portainer_register_token }}"
+        # only when the host cannot resolve the server's name:
+        portainer_agent_register_address: 198.51.100.10
+```
+
+- **The token:** create an access token in Portainer (*My account → Access tokens*). Registering needs an administrator, so the token has administrator rights; an administrator user of its own for this lets you revoke the token without touching your own access. Keep it in a vault. The token reaches the API only through a temporary header file (mode `0600`) that is removed afterwards; it is never on a command line or in the output.
+- **Matching is by environment name**, `portainer_agent_register_name`:
+  - No environment of that name: the role creates an agent environment for `portainer_agent_register_endpoint` and reports a change. While the agent is still starting, the server cannot reach it yet, so the create is retried for a short while.
+  - An environment of that name with the same address: nothing changes.
+  - An environment of that name with another address: the run fails, names both addresses and changes nothing.
+- **Pinning the server's address:** `portainer_agent_register_address` makes curl connect to that address for the URL's host name (`--resolve`), for a server name only an internal DNS knows. The TLS certificate is still checked against the host name.
+- **Check mode creates nothing.**
+- **The host needs curl.** The `base` role installs it.
+
+## Gotchas
+
+- **An agent needs both `portainer_agent_bind` and `portainer_agent_secret`.** The role stops without them. There is no default bind address; use a private address.
+- **Set the secret on the server too.** Without it an agent accepts the first server that connects to it.
+- **Without `portainer_admin_password`, create the admin within five minutes of the first start.** After that Portainer locks the setup page until it is restarted.
+- **`portainer_admin_password` only sets the first password.** Portainer reads it only while no admin exists; to change the password later, change it in Portainer.
+- **Keep server and agents on the same `portainer_version`.**
+- **An environment you added by hand under another name is not found.** Registration matches by name only, so it would add a second environment for the same agent. Delete or rename the old one first.
+- **Use the `https://` URL for registration** when Traefik redirects HTTP to HTTPS: the role does not follow redirects and fails, saying the server did not answer with a list of environments.
+- **Removing a host does not remove its environment.** Delete it in Portainer.
+- **Do not publish the UI port on a public address** unless you mean to. Prefer `portainer_host` behind Traefik, or bind `portainer_bind` to a private network address.

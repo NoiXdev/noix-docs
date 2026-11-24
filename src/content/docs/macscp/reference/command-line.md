@@ -69,6 +69,25 @@ The file commands (`ls`, `get`, `put`, `rm`, `mkdir`) do not connect through a j
 
 Error lines stay in English — all command-line output does — but a named failure now prints one fixed sentence instead of an internal description, and it is the same sentence the diagnostic log records. A line you copy out of the terminal and a line you find in the log say the same thing, which makes them worth quoting together in a bug report.
 
+### FTP sessions
+
+Since v1.7.0, `sessions add` and `sessions edit` create and change [FTP sessions](/macscp/guide/ftp/):
+
+```bash
+macscp-cli sessions add archive --kind ftp --host ftp.example.com \
+  --user alice --security explicitTLS --initial-path /public
+```
+
+| Flag | Meaning |
+|---|---|
+| `--host <host>` | The server's name or address. Required on `add`. |
+| `--port <n>` | The port. Left out on `add`, it follows the security mode: 21 for `plain` and `explicitTLS`, 990 for `implicitTLS`. On `edit`, `--security` moves the saved port only when it is the default of the mode you are leaving; a port you chose yourself stays where it is, so pass `--port` as well. |
+| `--security plain\|explicitTLS\|implicitTLS` | How the connection is protected. Left out on `add`, it is `explicitTLS`; on `edit`, the saved mode stays. Shell completion offers the three modes. |
+| `--user <user>` | The user name. For a public server enter `anonymous`, or whatever name the server documents. In v1.7.0, leaving it out does not log in anonymously: the session then has an empty user name, which servers commonly refuse. From the next release, leaving it out on `add` logs in as `anonymous`. On `edit`, leaving it out keeps the saved name, and `--user ""` is refused, so to make an existing session anonymous pass `--user anonymous`. |
+| `--initial-path <folder>` | The folder the session opens in. `--initial-path ""` on `sessions edit` clears a saved one. |
+
+The same flags work on `sessions edit`, and shell completion offers them. **No password is taken on the command line**: set the password in the app.
+
 ### `sessions rm` and forwardings
 
 `sessions rm` also deletes the session's forwardings. On a terminal it asks `Delete session prod and 2 forwardings? [y/N]` first; `--yes` skips the question. When the forwarding list cannot be read, it says so instead of counting zero — `Delete session prod? Its forwardings could not be read and will be left in the forwarding list. [y/N]` — deletes the session, and warns that the list was not changed.
@@ -148,7 +167,7 @@ With `--json`, each line is one object with sorted keys:
 A session's password or key passphrase is looked up in this order, stopping at the first one that answers:
 
 1. An explicit `--password-command <cmd>` — the command's own stdout, trimmed.
-2. An environment variable: `MACSCP_PASSWORD` for an SSH or WebDAV session, `AWS_SECRET_ACCESS_KEY` for an S3 one.
+2. An environment variable: `MACSCP_PASSWORD` for an SSH, WebDAV or FTP session, `AWS_SECRET_ACCESS_KEY` for an S3 one. An anonymous FTP session sends a password found here as its anonymous password, and over plain FTP it travels unencrypted: leave the variable unset when you connect to one.
 3. The keychain, same as the app itself uses.
 4. For a session that logs in with a key the app's key manager stores: the passphrase saved for that key.
 

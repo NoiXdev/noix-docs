@@ -22,7 +22,7 @@ A tab is named after what it shows: the saved session it is connected to, connec
 
 ## Window size
 
-The main window remembers the size you give it while it shows a connection: the next time you connect — also after quitting and relaunching — it comes back at that size, on the same display, and never smaller than a connected window needs. When a tab disconnects and only an empty tab is left, the window shrinks to a compact size until the next connect. Nothing is remembered while the window is in full screen. Windows you opened by moving a tab out keep their size only while macSCP runs.
+The main window remembers the size you give it while it shows a connection: the next time you connect — also after quitting and relaunching — it comes back at that size, on the same display, and never smaller than a connected window needs. A window that has not connected yet starts compact and grows to that size the first time you connect in it. Once a window has carried a connection, it keeps the size you gave it: closing the connection leaves the window as it is. Nothing is remembered while the window is in full screen. Windows you opened by moving a tab out keep their size only while macSCP runs.
 
 The **Settings** window can be resized, too, and remembers its size and position.
 

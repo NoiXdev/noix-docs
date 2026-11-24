@@ -10,8 +10,38 @@ sidebar:
 Press **⌘T** to open a terminal in the connected tab. It is a real shell on the same SSH connection the browser already uses — no second login, no second password. The shell is sized to match its panel whenever it opens or reopens, so lines do not wrap against the wrong width. Press **⌘T** again to hide it.
 
 :::note
-The terminal needs a shell, so it is offered only where one exists. A WebDAV or S3 session has no terminal.
+The terminal needs a shell, so it is offered only where one exists. A WebDAV, S3 or FTP session has no terminal.
 :::
+
+### Typing while the terminal opens
+
+You can type or paste into the terminal before its shell is ready. What you enter is held and sent as soon as the shell runs, in the order you entered it. The terminal holds up to 64 KB while it opens.
+
+:::note[Coming in the next release]
+In v1.7.0, input that did not fit was cut off without a word, so a long paste could reach the shell incomplete. From the next release, input that does not fit is not sent at all, and neither is anything you type after it until the shell runs, so no command reaches the shell without the text you entered before it. What was held before that is still sent. A line above the terminal says "Some input was not sent while the terminal was opening." It stays after the shell is running, until you close it with the × at its end or the shell ends. Paste the rest again once the shell is ready.
+
+The same applies to [file actions](/macscp/guide/file-actions/) that type commands into the terminal: a command that does not fit is not typed, and neither are the ones after it.
+:::
+
+### The Option key
+
+On many keyboards, German among them, the Option key is how you type `@`, the vertical bar, the braces and the brackets. In a terminal, Option can instead act as the **Meta key**: it sends an `Esc` ahead of the character, and programs such as Emacs read that as Meta. It cannot do both at once.
+
+One switch under **Settings → Terminal** decides which it does:
+
+| Setting | What it does |
+|---|---|
+| **Use Option as the Meta key** | Off, the default: Option composes characters, so `@`, the vertical bar, the braces and the brackets reach the shell. On: Option sends an `Esc` first, and programs on the server read it as Meta. |
+
+Whatever your own layout puts behind Option goes the same way: with the switch on, a layout that composes letters with Option cannot type them in the terminal either.
+
+Up to and including v1.6.0 there was no switch and Option always acted as the Meta key, which is why those characters never arrived — a shell would show something like `(arg: 7)` instead of the vertical bar.
+
+With the switch off, Meta is still within reach: press **Esc**, release it, then press the key.
+
+**⌥⌘O** switches it for the terminal you are looking at, without changing the setting — handy for one quick Meta shortcut. It affects that one terminal, and lasts until you change the setting or until that terminal is built again — hiding it with **⌘T** and showing it again does that, and so does moving its tab to another window. The setting always wins: change it and every terminal follows.
+
+The switch applies to both Option keys together; left and right cannot be set apart.
 
 ## Copy and paste with the mouse
 

@@ -24,7 +24,7 @@ Choose **Diagnose…**:
 | **Ping** | Sends an ICMP echo — without needing administrator rights. |
 | **Connect** | The connection attempt itself. |
 | **Route trace** | Follows the IPv4 route hop by hop, on unprivileged sockets. |
-| **Protocol-specific** | S3 and WebDAV get their own checks — for example the server's claims and an S3 key's access level, as contributions to the report. |
+| **Protocol-specific** | S3 and WebDAV get their own checks — for example the server's claims and an S3 key's access level, as contributions to the report. An FTP session adds an **FTP login** step and a **Server features** row; on plain FTP the login step is skipped because the check does not send your password unencrypted — see [FTP and FTPS](/macscp/guide/ftp/#connection-diagnostics). |
 | **Throughput** | Uploads and downloads a test file — only when you choose it; see [The throughput test](#the-throughput-test). |
 | **Internet speed** | Measures this Mac’s own internet line, not your server — only when you choose it; see [The internet speed test](#the-internet-speed-test). |
 

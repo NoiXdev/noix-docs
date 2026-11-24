@@ -1,0 +1,189 @@
+---
+title: Webhook triggers
+description: Start a job template run or a repository sync from an incoming webhook
+sidebar:
+  order: 4.6
+---
+
+A *trigger* is a secret-guarded URL that starts something the moment your Git host
+(or any other sender) calls it: a job template run, or a repository sync. Open
+*Triggers* from a job template's row action, or from a repository's row action, to
+manage every trigger for that target.
+
+## Creating a trigger
+
+Creating a trigger gives you a URL to POST to and a secret. **The secret is shown
+only once**, right after you create the trigger (and again after you rotate it) —
+copy it into the sender's configuration immediately, because Pulsix never shows it
+again.
+
+## Senders
+
+Each trigger authenticates with one of five presets, matching how the common Git
+hosts sign their webhooks:
+
+- **Pulsix signature** — a signed request meant for your own scripts and tools.
+- **GitHub** — a signed request matching GitHub's webhook format. Set the payload
+  URL, the secret, and set **content type to `application/json`** (GitHub's default
+  form-encoded content type is not supported).
+- **Gitea** — a signed request matching Gitea's webhook format.
+- **GitLab token** — the token GitLab sends in its own header, no signing.
+- **Bearer token** — a plain bearer token, for senders that support nothing else.
+
+Each trigger's card has a *Sender setup* box with the exact fields to fill in on the
+other side, plus a ready-to-run `curl` command for testing from a terminal.
+
+## Replay protection
+
+For a **Pulsix signature** trigger, you may add a timestamp header. When set, the
+signature covers `<timestamp>.<request body>` instead of just the body, and a
+request whose timestamp is more than **five minutes** away from the current time
+(in either direction) is rejected — so a captured request cannot be replayed later,
+even with a valid signature. The other presets sign requests the way your Git host
+does and cannot add a timestamp to that signature, so this option is only offered
+for the Pulsix signature preset.
+
+## Allowed sources
+
+Restrict a trigger to specific IP addresses or ranges (CIDR notation). Leave it
+empty to accept a valid, correctly authenticated request from anywhere — the
+signature or token is still required either way.
+
+If Pulsix sits behind a reverse proxy, the address it checks is the one the proxy
+passes on — but only when the proxy is listed in `PULSIX_TRUSTED_PROXIES` (see
+[Environment variables](/pulsix/admin/configuration/environment-variables/)).
+Otherwise every delivery seems to come from the proxy itself: an allowlist never
+matches a real sender, and the delivery log shows the proxy's address. The bundled
+Docker Compose setup already trusts its own optional proxy; a proxy of your own has
+to be added.
+
+## Mapping the payload (job template triggers)
+
+A job template trigger can pick values out of the incoming JSON body and feed them
+into the run as extra variables, or as the run's host `limit`, using a small
+JSONPath-style expression per field:
+
+| Expression | Meaning |
+|---|---|
+| `$.ref` | a single value at the top level |
+| `$.commits[*].id` | every matching value, as a list |
+| `$.hosts[*]` | used as the `limit`: a comma-separated list of hosts |
+
+A path that does not match anything in the payload simply leaves that variable
+unset for the run — it does not fail the trigger. Fields marked *secret* on the
+template, and the variables that control a connection's security (such as the SSH
+port or host key checking), can never be filled from a webhook payload — mapping
+one of those is refused when you save the trigger.
+
+### Payload values are plain text
+
+A valid signature proves which system sent a delivery, not who wrote the values in
+it: anyone who can push a branch or open a pull request chooses its name or title.
+Pulsix therefore treats every mapped value as plain text. A branch named
+`{{ lookup('pipe', 'id') }}` reaches your playbook as exactly those characters —
+Ansible never evaluates template expressions or lookups that came from a payload,
+including text inside the lists and objects of a mapped value. Your playbook's own
+`{{ … }}` expressions work as usual; they just see the payload's text as data.
+
+To keep that guarantee, a mapped value must meet two limits:
+
+- It may nest at most **32 levels** of lists and objects (`{"a": ["x"]}` is two
+  levels). Real payload fields are far shallower.
+- It may not contain an object key that starts with `__ansible` (such as
+  `__ansible_unsafe` or `__ansible_vault`), at any level — Ansible reserves those
+  names for itself.
+
+A delivery that breaks either limit is refused with `422` naming the mapped field,
+and no run starts. No template, schedule or trigger may use a variable name that
+starts with `__ansible` either, and saving a template whose variables contain such a
+key in a form Ansible cannot read is refused outright, naming the variable — so the
+mistake is caught where it is made rather than at the next run.
+
+A mapped `limit` may only contain host and group names (letters, digits, `.`, `_`
+and `-`) joined by `,` or `:`, with `!` to exclude, `&` to intersect and `*` as a
+wildcard — for example `web*:!web-03` or `webservers:&staging`. Anything else, such
+as a pattern starting with `@` (which would read a list of hosts from a file),
+`~` regular expressions or `[0:2]` ranges, is refused with `422` naming the `limit`
+field, and no run starts.
+
+Limits and variable overrides you set yourself — on the template or on a
+[schedule](/pulsix/user/schedules/) — are not restricted this way: they come from
+people who can already change the playbook.
+
+## Rate limit and concurrent runs
+
+Each trigger has its own rate limit (calls per time window, 10 per minute by
+default) — a burst beyond it is rejected until the window allows more. You also
+choose what happens when a run of the target is already active: **queue** another
+one, or **skip** this delivery.
+
+## Testing a trigger
+
+*Test call* sends a real request through the trigger, signed with its own secret,
+from the trigger's card — no external sender required. It starts a real run (or
+sync) exactly like a genuine delivery would, except the allowed-sources check is
+skipped, and it always shows up in the delivery log with reason "test call".
+
+## Delivery log
+
+Every card keeps a log of its most recent deliveries — up to the newest 500 — each
+with the time, source address, outcome and a short reason. Repeated rejections of
+the same kind from a misconfigured sender are recorded at most once per minute, so
+a flood of bad requests does not drown out everything else.
+
+The endpoint itself answers plainly to whatever sent the request:
+
+- `202` when the delivery was accepted: with the started run's id, or with
+  `{"status": "skipped"}` when the trigger is set to *skip* and a run of the target
+  was still active — nothing new started then.
+- `422` when the payload could not be mapped; the answer names the field, never its
+  value.
+- `429` when the trigger's rate limit is hit, with a `Retry-After` header.
+- `409` when the target cannot run right now, for example because its scope has no
+  hosts.
+- `404` for every call Pulsix refuses without saying why: an unknown trigger, the
+  wrong endpoint for it, a **disabled** trigger, a sender **outside the allowed
+  sources**, and a wrong or missing signature or token. All of them look the same,
+  so a guess cannot tell "wrong secret" or "not allowed from here" apart from "no
+  such trigger". The delivery log on the card shows which one it was.
+
+Refused calls from one address are also counted: after a few hundred of them in a
+minute, further refused calls from that address answer `429` instead of `404` until
+the minute is over. Deliveries with a valid signature or token are never held back
+by this — only the trigger's own rate limit applies to them — so someone flooding
+the endpoint with guesses cannot block your real sender, even when both reach
+Pulsix through the same proxy.
+
+## Retrying a triggered run
+
+The variables and limit a webhook mapped into a run belong to that run only; they
+are discarded when it ends. *Retry failed* on such a run therefore runs the failed
+hosts with the **template's own** limit and extra variables, not with the values the
+payload carried, and the run view says so next to the button. To repeat a delivery
+with its values, send it again from the sender (most Git hosts offer *Redeliver*),
+or use *Test call* with the same payload.
+
+## Rotating the secret
+
+*Rotate secret* replaces a trigger's secret immediately; the old one stops working
+the moment you do. As with creation, the new secret is shown exactly once — update
+the sender's configuration right away.
+
+## Repositories: sync on push
+
+A repository trigger has no payload mapping (there is nothing to map) — it simply
+starts a sync every time it is called, the same *content type: JSON* rule applies
+for a GitHub sender, and everything else on this page (senders, replay protection,
+allowed sources, rate limit, testing, the delivery log and rotation) works exactly
+the same as for a job template trigger.
+
+## Who may do what
+
+Job template triggers follow the same permissions as the template itself: anyone
+who can see it can see its triggers, and an **operator** (or higher) can create,
+edit, rotate and delete them; a *test call* additionally requires being able to run
+the template. Repository triggers follow the repository's own permissions the same
+way.
+
+Deleting a job template or a repository also deletes every trigger built on it,
+along with its delivery history.

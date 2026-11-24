@@ -15,7 +15,7 @@ macSCP keeps your passwords and passphrases in the macOS Keychain only. Everythi
 
 | Feature | Description |
 |---------|-------------|
-| **Three server protocols** | SFTP over SSH, S3-compatible object storage, and WebDAV (Basic, Digest, and TLS authentication; a one-click Nextcloud/ownCloud preset). Mix and match freely, including transfers between two different protocols in the same window. |
+| **Four server protocols** | SFTP over SSH, S3-compatible object storage, WebDAV (Basic, Digest, and TLS authentication; a one-click Nextcloud/ownCloud preset), and [FTP and FTPS](/macscp/guide/ftp/), with or without encryption. Mix and match freely, including transfers between two different protocols in the same window. |
 | **Two-pane browser** | Local and remote side by side, folder navigation by double-click, drag & drop in both directions (including dragging remote files straight into the Finder). A sortable Type column shows what each row is at a glance. |
 | **Saved sessions** | One-click reconnect, groups, tags, inline rename; a click on a session shows its details before connecting — connection facts, recent connections, and its snippets with a one-click Run. New groups inside a folder, and group pickers that show each group's full path. |
 | **Multiple windows** | Move a tab into a window of its own, drag it into another open window, keep a window above the rest with Keep on Top, and optionally have your windows reopen the way you left them the next time you launch. |

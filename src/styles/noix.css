@@ -1,23 +1,148 @@
-/* NoiX brand theming for Starlight.
-   Brand tokens mirror ~/PhpstormProjects/noix.dev/src/styles/global.css. */
+/* NoiXdev brand theming for Starlight.
+   Tokens mirror the noix.dev site (src/styles/global.css there): same ink,
+   same cyan and orange, same typefaces. Text colours are chosen for WCAG AA
+   against the page background in both themes; the bright brand cyan and
+   orange are for strokes, edges and fills only. */
+@import '@fontsource-variable/bricolage-grotesque/opsz.css';
+@import '@fontsource-variable/newsreader/opsz.css';
+@import '@fontsource-variable/newsreader/opsz-italic.css';
+@import '@fontsource-variable/jetbrains-mono/index.css';
+
 :root {
-  /* Light theme accent — darker cyan for AA contrast on light backgrounds. */
-  --sl-color-accent-low: #c2eef4;
-  --sl-color-accent: #009cb2;
-  --sl-color-accent-high: #06414c;
+  --nx-cyan: #00b8c8;
+  --nx-amber: #f5a524;
+  --nx-c-mac: #00b8c8;
+  --nx-c-desktop: #f5a524;
+  --nx-c-selfhosted: #ff6b6b;
+  --nx-c-devtools: #7b61ff;
+
+  --nx-font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --nx-font-body: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
+  --sl-font: var(--nx-font-display);
+  --sl-font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Dark theme (Starlight's default scheme). */
+  --sl-color-white: #f4f7fb;
+  --sl-color-gray-1: #e8eef6;
+  --sl-color-gray-2: #c4d0e0;
+  --sl-color-gray-3: #8fa1ba;
+  --sl-color-gray-4: #52668a;
+  --sl-color-gray-5: #23364f;
+  --sl-color-gray-6: #101d31;
+  --sl-color-black: #0b1524;
+
+  --sl-color-accent-low: #0c2d3a;
+  --sl-color-accent: #00b8c8;
+  --sl-color-accent-high: #5fe6f2;
+
+  --sl-hue-orange: 37;
+  --sl-color-orange-low: #2d230f;
+  --sl-color-orange: #f5a524;
+  --sl-color-orange-high: #ffc35c;
+
+  --nx-surface: #13233a;
+  --nx-line: #23364f;
+  --nx-ink-2: #a9b9cf;
+  --nx-shadow: 0 18px 34px -26px rgb(0 0 0 / 0.8);
 }
 
-:root[data-theme='dark'] {
-  /* Dark theme accent — brighter cyan. */
-  --sl-color-accent-low: #00343d;
-  --sl-color-accent: #00bcd8;
-  --sl-color-accent-high: #9beaf5;
+:root[data-theme='light'] {
+  --sl-color-white: #0e1a2b;
+  --sl-color-gray-1: #1b2a40;
+  --sl-color-gray-2: #2e3c52;
+  --sl-color-gray-3: #4a576c;
+  --sl-color-gray-4: #7d8ba0;
+  --sl-color-gray-5: #dce2ea;
+  --sl-color-gray-6: #edf1f5;
+  --sl-color-gray-7: #f3f6f9;
+  --sl-color-black: #fdfdfc;
+
+  --sl-color-accent-low: #ddf5f7;
+  --sl-color-accent: #067783;
+  --sl-color-accent-high: #04434a;
+
+  --sl-color-orange-low: #fff0d6;
+  --sl-color-orange: #f5a524;
+  --sl-color-orange-high: #8a5200;
+
+  --nx-surface: #ffffff;
+  --nx-line: #dce2ea;
+  --nx-ink-2: #4a576c;
+  --nx-shadow: 0 18px 34px -26px rgb(14 26 43 / 0.45);
 }
 
-/* Sidebar group labels are auto-generated from folder names (admin, user,
-   reference, installation, configuration) and come through lowercase. Capitalize
-   the first letter for display only — folders and URLs stay lowercase. Page-link
-   labels are <a> elements (not .group-label) and keep their author-written case. */
-.group-label {
-  text-transform: capitalize;
+::selection { background-color: color-mix(in srgb, var(--nx-cyan) 35%, transparent); }
+
+:focus-visible {
+  outline: 2px solid var(--nx-cyan);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ─── Type ─────────────────────────────────────────────────────────────
+   Headings and UI in Bricolage Grotesque, running text in Newsreader, the
+   same pairing as noix.dev. Newsreader has a small x-height, so the prose
+   runs a step larger than Starlight's default. */
+.sl-markdown-content {
+  font-family: var(--nx-font-body);
+  font-size: 1.125rem;
+  line-height: 1.7;
+}
+.sl-markdown-content :is(h1, h2, h3, h4, h5, h6),
+.sl-markdown-content :is(table, th, td, figcaption, summary, .starlight-aside__title, .tablist-wrapper),
+.sl-markdown-content :is(.card, .sl-link-card, .sl-steps) {
+  font-family: var(--nx-font-display);
+}
+.sl-markdown-content :is(td, th) { font-size: 0.95rem; }
+.sl-markdown-content :is(h2, h3, h4) {
+  letter-spacing: -0.015em;
+  font-weight: 700;
+}
+.sl-markdown-content h2 { font-variation-settings: 'opsz' 48; }
+h1[data-page-title], .content-panel h1 {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-variation-settings: 'opsz' 96;
+}
+.sl-markdown-content code { font-size: 0.86em; }
+.sl-markdown-content a { text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+.sl-markdown-content a:hover { text-decoration-thickness: 2px; }
+
+
+/* ─── Chrome ───────────────────────────────────────────────────────────── */
+header.header { border-bottom-color: var(--nx-line); }
+.sidebar-pane { border-inline-end-color: var(--nx-line); }
+
+/* The current page in the sidebar: a cyan bar like the trunk of the
+   Logbuch graph, instead of a filled block. */
+nav.sidebar a[aria-current='page'],
+nav.sidebar a[aria-current='page']:hover,
+nav.sidebar a[aria-current='page']:focus {
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-white);
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--nx-cyan);
+}
+
+/* Asides: orange for caution, cyan for notes and tips, like the two strokes. */
+.starlight-aside { border-radius: 12px; border-inline-start-width: 4px; }
+.starlight-aside--note, .starlight-aside--tip {
+  --sl-color-asides-text-accent: var(--sl-color-accent-high);
+  --sl-color-asides-border: var(--nx-cyan);
+  background-color: var(--sl-color-accent-low);
+}
+:root[data-theme='light'] .starlight-aside--note,
+:root[data-theme='light'] .starlight-aside--tip { --sl-color-asides-text-accent: var(--sl-color-accent); }
+.starlight-aside--caution {
+  --sl-color-asides-border: var(--nx-amber);
+  background-color: var(--sl-color-orange-low);
+}
+
+.expressive-code .frame { --ec-brdRad: 12px; }
+
+/* Buttons in Starlight (hero actions, link buttons) get the pill shape of noix.dev. */
+.sl-link-button { border-radius: 999px; font-family: var(--nx-font-display); font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }

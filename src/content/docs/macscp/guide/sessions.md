@@ -14,6 +14,7 @@ Sessions are the entries in the left-hand sidebar: saved connections you can rec
 - Search the session tree with the filter field.
 - A **compact mode** (a setting) changes row density only.
 - "Move to…" moves a session or a folder without dragging.
+- Since v1.7.0, a saved S3 session that starts at the bucket list has **Connect and Create Bucket…** in its context menu; see [Connect and create a bucket](/macscp/guide/s3-bucket-settings/#connect-and-create-a-bucket).
 
 ## Groups
 
@@ -46,6 +47,7 @@ The session editor holds the connection details, the login and the group. It als
 - Duplicating a session carries references, not secrets — the duplicate points at the same keychain entry rather than copying a password around.
 - A name that would replace another session warns you first. Saving then replaces exactly the session the warning named, even when the name you typed has extra spaces around it.
 - Sessions export and import with their **nesting** carried along. Importing over an existing session keeps its terminal type unless the file sets one.
+- An [FTP session](/macscp/guide/ftp/) survives a session export and a login-set export like any other. Since v1.7.0, an import skips an entry whose connection type it does not know and imports the rest, and the import result shows how many entries were skipped — a number, never their names. That protects against connection types added later: v1.6.0 and earlier refuse a file that contains an FTP session, the whole file.
 
 ## Import from Cyberduck
 

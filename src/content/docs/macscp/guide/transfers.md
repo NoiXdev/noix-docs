@@ -54,7 +54,7 @@ When a transfer fails while macSCP is in the background, or its window is not in
 
 | Setting | Default | What it does |
 |---|---|---|
-| **Maximum concurrent transfers** | 3 | 1 to 8. Applies to new transfers; running ones are unaffected. |
+| **Maximum concurrent transfers** | 3 | 1 to 8. Applies to new transfers; running ones are unaffected. On an [FTP](/macscp/guide/ftp/#parallel-transfers) connection it also sets how many transfer connections the tab opens, and a change applies to connections opened afterwards, not to a tab that is already connected. |
 | **Always show full paths** | off | Shows the source and destination path in every queue row. |
 | **Bandwidth limit upload/download** | 0 (unlimited) | Per-direction limits in KB/s. |
 | **Throughput test → Test file size** | 8 MiB | 1 to 256 MiB — the size of the file the [throughput test](/macscp/guide/diagnostics/#the-throughput-test) sends. |
