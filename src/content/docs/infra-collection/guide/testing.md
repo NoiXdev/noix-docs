@@ -49,12 +49,21 @@ Run every suite with `tests/all.sh` before you push:
 ansible-lint                     # lint, configured in .ansible-lint (production profile)
 shellcheck tests/**/*.sh         # the test scripts (bash with globstar)
 tests/all.sh                     # every Docker suite, one after the other
+tests/all.sh -j 4 --keep-going   # up to 4 entries at the same time
 tests/all.sh mailcow listmonk    # only the named suites
-tests/all.sh host-24.04          # or entries by label (host-<release>, services-<release>)
+tests/all.sh host-24.04          # or entries by label (<suite>-<release>: host-24.04, postal-26.04)
 tests/all.sh --keep-going        # do not stop at the first failing suite
 ```
 
-`tests/all.sh` knows the suites `e2e` (`tests/run.sh`), `host` (`tests/host/run.sh` for each release in `HOST_UBUNTU`, by default `24.04 26.04`), `services` (`tests/services/run.sh` for each release in `SERVICES_UBUNTU`, by default `24.04 26.04`), `harbor`, `listmonk`, `paperless`, `tandoor`, `n8n`, `anubis`, `mailcow`, `cloudpanel`, `backrest` (once per release in `BACKREST_UBUNTU`), `pulsix_agent`, `waf` (once per release in `WAF_UBUNTU`) and `varnish` (once per release in `VARNISH_UBUNTU`). It accepts suite names and entry labels (`host-24.04`, `services-26.04`). It stops at the first suite that fails unless you pass `--keep-going`, and ends with a summary of each suite's result and runtime. Each suite's output is also written to `tests/output/all/<suite>.log`. With `--summary FILE` it also writes a machine-readable summary, one line per run (`<label> <pass|fail|skipped> <seconds>[ <note>...]`, the host and services suites once per release); `tests/attest.sh` uses it.
+`tests/all.sh` knows the suites `e2e` (`tests/run.sh`), `host`, `services`, `harbor`, `listmonk`, `paperless`, `tandoor`, `n8n`, `anubis`, `mailcow`, `cloudpanel`, `pulsix_agent`, `backrest`, `vaultwarden`, `postal`, `waf`, `varnish` and `graylog` (`tests/<suite>/run.sh`). The release suites `host`, `services`, `pulsix_agent`, `vaultwarden`, `postal`, `waf`, `varnish` and `graylog` run once per Ubuntu release, as the entries `<suite>-<release>` (by default `24.04` and `26.04`); `<SUITE>_UBUNTU` (`HOST_UBUNTU`, `POSTAL_UBUNTU`, `PULSIX_AGENT_UBUNTU`, ...) selects fewer. `backrest` stays one entry that runs both releases and compares them (`BACKREST_UBUNTU`). It accepts suite names and entry labels. It stops starting entries at the first one that fails unless you pass `--keep-going`, and ends with a summary of each entry's result and runtime. Each entry's output is written to `tests/output/all/<label>.log`. With `--summary FILE` it also writes a machine-readable summary, one line per entry (`<label> <pass|fail|skipped> <seconds>[ <note>...]`); `tests/attest.sh` uses it.
+
+### Entries at the same time
+
+`-j N` runs up to N entries at the same time (default 1). The suites keep their containers, ports and output directories apart, so any entry can run beside any other; the limit is the Docker VM. An entry starts only while the memory its suite needs (`ram_gb` in `tests/all.sh`, 1 GB when not listed) fits in `ram_budget` (16 GB) beside the running ones, and the long suites (`long_first`) start first. With more than one job the terminal shows a line when an entry starts and when it ends; the output is in the logs. Ctrl-C or a TERM stops the running suites so that their cleanup runs, and writes no summary.
+
+### A retry for network errors
+
+An entry that fails and whose log names a network error upstream (a package mirror's or an image registry's 5xx, a DNS failure or a timeout on the way to a host on the internet; the tests' own hosts never count) runs once more from scratch. Only the second run counts, the first log stays as `tests/output/all/<label>.try1.log`, and the entry gets the note "retried after a network error", which the signed test run and the release check show. A second failure is final, so a real failure stays red.
 
 Harbor before v2.16 publishes amd64 images only. The harbor suite's test host runs natively; on a machine that is not amd64, such as an arm64 Mac, the Harbor images inside it run as `linux/amd64` under emulation (the suite's inventory sets the platform), which is slow. The suite checks first that the test host can run `linux/amd64` images and stops with a hint if not; `tests/attest.sh` refuses to start in that case. With Docker Desktop on Apple silicon, install Rosetta 2 (`softwareupdate --install-rosetta`), keep its Rosetta emulation turned on and restart Docker Desktop; on Linux, register QEMU for amd64 (for example with `tonistiigi/binfmt`).
 
@@ -106,7 +115,8 @@ Without `UBUNTU`, the host test uses 26.04.
 | `NOIXDEV_INFRA_N8N_TEST_HOST` | Name of the test container of `tests/n8n/run.sh`. |
 | `NOIXDEV_INFRA_N8N_TEST_OUT` | Directory of the logs and image tarballs of `tests/n8n/run.sh` (default `tests/output/n8n`). |
 | `NOIXDEV_INFRA_N8N_TESTS` | Scenarios `tests/n8n/run.sh` runs (default all: `refusals install router queue update queue_update failed_update missing_data mountpoint`). |
-| `UBUNTU` | Ubuntu release of the host test (`24.04` or `26.04`). |
+| `UBUNTU` | Ubuntu release of the host, services and pulsix_agent tests (`24.04` or `26.04`). |
+| `PULSIX_AGENT_UBUNTU`, `VAULTWARDEN_UBUNTU`, `POSTAL_UBUNTU`, `WAF_UBUNTU`, `VARNISH_UBUNTU`, `GRAYLOG_UBUNTU` | Ubuntu releases `tests/all.sh` runs that suite on (default `24.04 26.04`); a suite run on its own loops over them. |
 | `SERVICES_UBUNTU` | Ubuntu releases `tests/all.sh` runs the services test on (default `24.04 26.04`). |
 | `NOIXDEV_INFRA_SERVICES` | Roles `tests/services/run.sh` tests (default all). |
 | `HOST_UBUNTU` | Ubuntu releases `tests/all.sh` runs the host test on (default `24.04 26.04`). |
@@ -148,11 +158,11 @@ The GitHub Actions workflow `ci.yml` runs only the cheap checks, on pushes to `m
 
 ## Signed test run
 
-Because the Docker suites run only on a maintainer's machine, a release has to prove that all of them passed on the released code. `tests/attest.sh` runs the entries that need running (`tests/all.sh --keep-going`), carries the others from an earlier signed run, and publishes a signed result for the commit.
+Because the Docker suites run only on a maintainer's machine, a release has to prove that all of them passed on the released code. `tests/attest.sh` runs the entries that need running (`tests/all.sh --keep-going -j`, four at the same time unless `ATTEST_JOBS` says otherwise), carries the others from an earlier signed run, and publishes a signed result for the commit.
 
 ### Run or carry
 
-The entries are those of `tests/all.sh`: each suite, with `host` and `services` once per Ubuntu release (`host-24.04`, `services-26.04`). For each entry, `tests/attest.sh` either runs it or carries it from the newest valid signed run of an ancestor commit that ran it. An entry runs when any of these holds:
+The entries are those of `tests/all.sh`: each suite, with each release suite once per Ubuntu release (`host-24.04`, `postal-26.04`). For each entry, `tests/attest.sh` either runs it or carries it from the newest valid signed run of an ancestor commit that ran it. An entry runs when any of these holds:
 
 - a file of its suite changed since that run;
 - that run was red (HEAD's own red run counts too);
@@ -160,10 +170,13 @@ The entries are those of `tests/all.sh`: each suite, with `host` and `services` 
 - a shared path changed;
 - a changed file is in no section of the map.
 
+A change of `galaxy.yml` in its single `version:` line only, as a release's version bump makes, is no change; any other change of `galaxy.yml` is a shared path. The release check applies the same rule.
+
 ```bash
 tests/attest.sh --plan           # one line per entry; runs and signs nothing
 tests/attest.sh                  # run what needs running, carry the rest, sign
 tests/attest.sh --all            # run every entry, carry nothing
+ATTEST_JOBS=6 tests/attest.sh    # entries at the same time (default 4)
 ```
 
 `--plan` runs and signs nothing, but it still replaces your local `refs/notes/tests` with origin's first, so the plan sees what the release check will see. A note that exists only locally (for example from a run whose push was refused) is dropped.
@@ -184,7 +197,7 @@ It checks that every suite has a section, every role is in some suite, and each 
 
 ### What it publishes
 
-- A git note on the commit, under `refs/notes/tests`, pushed to GitHub. It holds the payload, one line of JSON in base64, and an SSH signature over it (`ssh-keygen -Y sign`, namespace `noixdev-infra-tests`). The payload lists the commit and its tree, the signer, each entry that ran with its result, runtime and notes, each carried entry with the commit it was carried from, the numbers of passed, failed and carried entries (the host and services suites count once per Ubuntu release), the machine's architecture and operating system, the Docker version and the start and end time. It contains no host names, user names or paths.
+- A git note on the commit, under `refs/notes/tests`, pushed to GitHub. It holds the payload, one line of JSON in base64, and an SSH signature over it (`ssh-keygen -Y sign`, namespace `noixdev-infra-tests`). The payload lists the commit and its tree, the signer, each entry that ran with its result, runtime and notes, each carried entry with the commit it was carried from, the numbers of passed, failed and carried entries (the release suites count once per Ubuntu release), the machine's architecture and operating system, the Docker version and the start and end time. It contains no host names, user names or paths.
 - A commit status `tests/local` on GitHub, success or failure. It reads "<ran> ran, <passed> passed, <failed> failed, <carried> carried (...)", with the runtime and the machine's architecture.
 
 On Apple silicon the `services` entries run mysql through a `systemctl` shim, because the amd64 emulation has no working `mysql.service`. Their entry carries the note "mysql via systemctl shim", which the status and the release check's OK line show. A real amd64 mysql run stays a manual step before a release.
@@ -198,12 +211,13 @@ git push                         # the commit has to be on GitHub first
 tests/attest.sh                  # run or carry each entry, then sign and publish
 ```
 
-Before any suite starts, the script checks that no variable that narrows or changes what the suites run is set (such as `HOST_UBUNTU`, `SERVICES_UBUNTU`, `UBUNTU`, `KEEP`, `STUB_ONLY`, `NOIXDEV_INFRA_SERVICES`, `NOIXDEV_INFRA_N8N_TESTS`, `NOIXDEV_INFRA_PAPERLESS_TESTS`, `NOIXDEV_INFRA_TANDOOR_TESTS` or `NOIXDEV_INFRA_MAILCOW_DOCKER_VOLUME`), that the working tree is clean (untracked files included), that the commit is on a branch of the GitHub repository, that Docker, `python3`, `ssh-keygen` and the GitHub CLI `gh` are available and `gh` is logged in, and that a signing key is there. It refuses to publish when the commit moved or the working tree is not clean at the end of the run (it compares the end state only). Before it pushes the note it starts from the notes on GitHub, so a note that exists only on your machine is never pushed.
+Before any suite starts, the script checks that no variable that narrows or changes what the suites run is set (such as `UBUNTU`, every `<SUITE>_UBUNTU`, `KEEP`, `STUB_ONLY`, `NOIXDEV_INFRA_SERVICES`, the `NOIXDEV_INFRA_<SUITE>_TESTS` scenario selectors, `NOIXDEV_INFRA_MAILCOW_DOCKER_VOLUME` or `NOIXDEV_INFRA_TEST_HOST`, which three suites share), that the working tree is clean (untracked files included), that the commit is on a branch of the GitHub repository, that Docker, `python3`, `ssh-keygen` and the GitHub CLI `gh` are available and `gh` is logged in, and that a signing key is there. It refuses to publish when the commit moved or the working tree is not clean at the end of the run (it compares the end state only). Before it pushes the note it starts from the notes on GitHub, so a note that exists only on your machine is never pushed.
 
 | Variable | Effect |
 |---|---|
 | `TESTS_SIGNING_KEY` | SSH key to sign with. Without it: `git config user.signingkey`, else `~/.ssh/id_ed25519.pub`. A `.pub` file signs through the SSH agent. |
 | `TESTS_SIGNER` | Signer identity. Without it: `git config user.email`. |
+| `ATTEST_JOBS` | Entries that run at the same time (default `4`), within the memory budget of `tests/all.sh`. It does not change what runs. |
 
 The signer and its public key have to be listed in `.github/tests-allowed-signers` (ssh-keygen's allowed signers format, namespace `noixdev-infra-tests`); otherwise the script warns and the release check refuses the result.
 
@@ -211,16 +225,16 @@ The signer and its public key have to be listed in `.github/tests-allowed-signer
 
 Pushing a version tag starts the workflow `release-gate.yml` (check "tests attestation"). It flags a tag without a green signed test run; it cannot stop the tag, so run the check yourself before you tag (below). It runs `.github/scripts/verify-tests-attestation.sh` on the tagged commit, which:
 
-- takes the note of the tagged commit or, when it has none, of its parent, but only if nothing but `CHANGELOG.md` and the `version:` line of `galaxy.yml` differ between the two (so you can attest before the version bump);
+- takes the note of the tagged commit or, when it has none, of its parent, but only if nothing but `CHANGELOG.md` and the single `version:` line of `galaxy.yml` differ between the two (so you can attest before the version bump);
 - verifies the signature against `.github/tests-allowed-signers` as of the tagged commit (schema 1 and schema 2 notes are accepted);
-- requires that the note belongs to the tested commit, that it comes from a real run on Docker, that nothing failed and that every entry of `tests/all.sh` at that commit passed, ran or carried (the host and services suites once for each of their default Ubuntu releases), so a suite added later cannot be skipped by an older result;
+- requires that the note belongs to the tested commit, that it comes from a real run on Docker, that nothing failed and that every entry of `tests/all.sh` at that commit passed, ran or carried (each release suite once for each of its default Ubuntu releases), so a suite added later cannot be skipped by an older result;
 - re-verifies every carried entry against the signature of its source note, using the release commit's allowed-signers file: the source is an ancestor, the entry ran and passed there, no newer valid run ran it, no relevant file changed since, and the source is at most 30 days old when the check runs;
 - requires every entry, the ones that ran included, to be at most 30 days old when the check runs;
 - runs `check-map` at the tested commit when anything is carried.
 
 The age is measured at check time, so a release check can fail days after a good run. That is why `tests/attest.sh` carries an entry only while its source is younger than 28 days.
 
-To release, attest the last commit before the version bump (after a real amd64 mysql test by hand when the run would use the `systemctl` shim), then bump `version` in `galaxy.yml` and the changelog in a commit that changes nothing else. Do not attest the bump commit itself: it changes `galaxy.yml`, a shared file, so every entry would run again (hours).
+To release, attest the last commit before the version bump (after a real amd64 mysql test by hand when the run would use the `systemctl` shim), then bump `version` in `galaxy.yml` and the changelog in a commit that changes nothing else. The bump commit needs no signed run of its own: the release check takes its parent's, and later runs carry their entries across the bump.
 
 Maintainers cut releases with the `release` workflow, started by hand from the Actions tab. It runs this same check on the commit and on the bump commit before it creates the tag, so the tag it creates does not need `release-gate.yml` to run. The steps by hand are in `CONTRIBUTING.md` of the collection repository.
 
