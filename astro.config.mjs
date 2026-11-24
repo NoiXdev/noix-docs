@@ -65,6 +65,15 @@ const topics = [
     ],
   },
   {
+    label: 'Radarix',
+    link: '/radarix/getting-started/introduction/',
+    items: [
+      { label: 'Getting started', items: [{ autogenerate: { directory: 'radarix/getting-started' } }] },
+      { label: 'User manual', items: [{ autogenerate: { directory: 'radarix/guide' } }] },
+      { label: 'Reference', items: [{ autogenerate: { directory: 'radarix/reference' } }] },
+    ],
+  },
+  {
     label: 'Pulsix',
     link: '/pulsix/admin/introduction/',
     items: [

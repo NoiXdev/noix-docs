@@ -65,6 +65,20 @@ export const products: Product[] = [
     site: `${SITE}/en/projects/maccommander`,
   },
   {
+    slug: 'radarix',
+    name: 'Radarix',
+    tagline: "New and updated pull requests and issues, without GitHub's inbox.",
+    category: 'mac',
+    runsOn: 'macOS 15+ · GitHub',
+    links: [
+      { label: 'Getting started', href: '/radarix/getting-started/introduction/' },
+      { label: 'Guide', href: '/radarix/guide/accounts/' },
+      { label: 'Reference', href: '/radarix/reference/settings/' },
+    ],
+    repo: 'https://github.com/NoiXdev/radarix',
+    site: `${SITE}/en/projects/radarix`,
+  },
+  {
     slug: 'dotfix',
     name: 'dotfix',
     tagline: 'Several Macs, one setup. And nothing changes without your okay.',
