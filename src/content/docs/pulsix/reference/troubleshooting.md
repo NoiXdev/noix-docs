@@ -24,8 +24,11 @@ the host evaluates: fewer checks or items on it, or fewer rules on its checks.
    (`journalctl -u pulsix-agent`).
 2. The host must reach the manager's agent port outbound. Agents connect to the
    manager directly (8444 by default, the port set with `PULSIX_GRPC_LISTEN`).
-3. A revoked or expired certificate is logged as such; re-run the install command
-   with a fresh token.
+3. A revoked or expired certificate is logged as such. For an expired one, re-run the
+   install command with a fresh token. A revoked agent does not use a token while its
+   certificate is still valid: remove it without `--keep-data`, then install it with a
+   fresh token (see [Removing the agent from a
+   host](/pulsix/user/agents/#removing-the-agent-from-a-host)).
 
 ## Playbook fails to connect
 

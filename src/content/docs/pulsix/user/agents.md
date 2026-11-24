@@ -83,10 +83,16 @@ host](#removing-the-agent-from-a-host).
 
 Run the install command again on the host. The agent is replaced by the version your
 Pulsix installation currently offers and restarted, on every system; on Linux the
-service definition is refreshed as well. The agent keeps its identity. The installer asks for a token every time, and stops if you enter nothing. Give the
-original one, or a new one from *Agents → Enrol agent*: while the agent's identity is valid,
-the agent never uses the token, so it does not enrol again and the token is not spent.
-The same applies to installing again after an uninstall with `--keep-data`. The host's
+service definition is refreshed as well. The agent keeps its identity, and the installer
+does not ask for a token when it finds that identity on the host: it says it reuses it
+and carries on. The same applies to installing again after an uninstall with
+`--keep-data`. If the agent's certificate has expired, the agent cannot connect; run the
+installer again with a new token from *Agents → Enrol agent* (`--token-file`, or
+`-TokenFile` on Windows). An agent that was revoked keeps its certificate and does not
+use a token, so remove it first without `--keep-data` (see [Removing the agent from a
+host](#removing-the-agent-from-a-host)) and then install it with a new token. A token you
+give on purpose is always written as before, and while the certificate is valid the
+agent does not use it. The host's
 *Version* on the *Agents* page shows the result. On
 Linux, run the command once on every host that was installed before this change: it
 also gives the agent access to the host's network interfaces, which the network

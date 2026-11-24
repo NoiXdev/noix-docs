@@ -32,6 +32,9 @@ New and changed:
   report rarely no longer reads offline between its reports. See [Assistant
   access](/pulsix/user/assistant-access/#approve-a-run) and the [API
   reference](/pulsix/reference/api/).
+- Running the agent's install command again (to upgrade it, or after removing it with
+  `--keep-data`) no longer asks for a token when the agent's identity is still on the
+  host; see [Upgrading the agent](/pulsix/user/agents/#upgrading-the-agent).
 - A repository sync started anywhere in the browser tab now refreshes the
   repository, its playbooks and the templates' variable sources when it finishes,
   without keeping its run page open. The host list in the API can read given hosts
