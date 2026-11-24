@@ -23,7 +23,9 @@ New and changed:
   undoes another admin's change to assistant access made at the same moment, and
   the settings API takes either field on its own. The token pages describe each assistant
   area and say why an expired token cannot be edited. A run that was never started because
-  its approval was withdrawn shows as *Not run*, not as failed. See [Assistant
+  its approval was withdrawn shows as *Not run*, not as failed. The inventory fields dialog asks
+  before Escape discards your changes, and a paste into a code field longer than the
+  field allows is cut to fit instead of refused. See [Assistant
   access](/pulsix/user/assistant-access/#approve-a-run) and the [API
   reference](/pulsix/reference/api/).
 - A repository sync started anywhere in the browser tab now refreshes the
