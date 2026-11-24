@@ -33,6 +33,18 @@ See [Repositories](/radarix/guide/repositories/).
 | **Notify about updated items** | Off | On, off |
 | **Check for updates** | On | On, off |
 
+### Kept across launches
+
+Radarix remembers these main window choices when you quit.
+
+| Choice | Where | Default |
+|---|---|---|
+| Filter chips: **New**, **Updated**, **Unassigned**, **Assigned to me**, **Review requested**, **Pull requests**, **Issues** | Above the list | **New** and **Updated** on, the rest off |
+| **Bots** chip | Above the list, with **Own group** | Off |
+| **Group by repository** | Toolbar, with **All** selected in the sidebar layout | Off |
+
+See [Main window](/radarix/guide/main-window/#filters).
+
 ### Bot items
 
 Radarix recognizes items opened by bots such as Dependabot or Renovate. They follow the same new, updated and seen rules.

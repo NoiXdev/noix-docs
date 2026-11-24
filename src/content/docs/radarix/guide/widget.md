@@ -27,6 +27,26 @@ Edit the widget and pick **Show**:
 
 The list comes from the last sync. If your choice is no longer watched, the widget shows all repositories.
 
+## Filter the widget
+
+The edit view has the same filters as the main window. Each one is a switch.
+
+| Switch | Default |
+|---|---|
+| **New** | On |
+| **Updated** | On |
+| **Unassigned** | Off |
+| **Assigned to me** | Off |
+| **Review requested** | Off |
+| **Pull requests** | Off |
+| **Issues** | Off |
+
+They combine as in the main window. With both **New** and **Updated** off, both count as on. With no assignment switch on, assignment does not matter. With no kind switch on, both kinds show.
+
+A widget with a filter shows a line naming it, for example "Assigned to me · Pull requests". It shows one item fewer in the medium size, because the line takes space. A widget you added with Radarix 1.0 keeps showing everything until you change its filters.
+
+A filter can leave a count too low. Radarix then adds a "+" to the count, for example "5+ new". It means the widget may be missing items.
+
 ## Click through
 
 Clicking an item opens Radarix on that item. Selecting it there marks it as seen. In the large widget, clicking a repository opens that repository in Radarix. Clicking the small widget opens its busiest repository. Anywhere else, a click opens the main window.

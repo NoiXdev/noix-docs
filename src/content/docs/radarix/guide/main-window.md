@@ -13,7 +13,7 @@ Open it from the menu bar popover with **Open Radarix**. Closing it leaves Radar
 
 Choose the layout in **Settings → General → Layout**.
 
-- **Sidebar**: the sidebar has **All** at the top and your repositories below, grouped by owner. With more than one account, they are grouped by account first. Each entry shows its count of new and updated items. The list is in the middle and the detail pane on the right.
+- **Sidebar**: the sidebar has **All** at the top and your repositories below, grouped by owner. With more than one account, they are grouped by account first. Each entry shows its badges, see [Badges](#badges). The list is in the middle and the detail pane on the right.
 - **Single list**: one list grouped by repository, with an inspector you can show or hide.
 
 ## Reading a row
@@ -25,9 +25,20 @@ A row shows a dot, the kind, the title, the repository, the number, and the time
 - An updated item shows how many new comments it has.
 - Items opened by a bot carry a badge with the bot's name.
 
+## Badges
+
+Sidebar entries and repository headers in the list show up to two badges.
+
+- One badge counts pull requests. One counts issues. A kind with nothing new or updated has no badge.
+- Each badge has a dot. The dot is **blue** when something of that kind is new. It is **amber** when items are only updated.
+
+## Group by repository
+
+With **All** selected in the sidebar layout, the toolbar has a **Group by repository** toggle. Turn it on to list the items in one section per repository. Each section header shows the repository's badges. The toggle is not shown when a repository is selected. Radarix remembers the setting.
+
 ## Filters
 
-The chips above the list combine. The chips in one group match any of them. The groups must all match.
+The chips above the list combine. Radarix keeps them when you quit and open it again. The chips in one group match any of them. The groups must all match.
 
 | Group | Chips |
 |---|---|
@@ -35,11 +46,24 @@ The chips above the list combine. The chips in one group match any of them. The 
 | Assignment | **Unassigned**, **Assigned to me**, **Review requested** |
 | Kind | **Pull requests**, **Issues** |
 
-**New** and **Updated** are on at the start. With both off, the list also shows seen items that are still listed. A **Bots** chip appears when bot items are set to **Own group**. See [Settings](/radarix/reference/settings/).
+**New** and **Updated** are on at the start. With both off, the list also shows seen items that are still listed. A **Bots** chip appears when bot items are set to **Own group**. It shows only items created by bots, and Radarix keeps it too. See [Settings](/radarix/reference/settings/).
 
 ## Detail pane
 
-Select an item to see its status, author, labels, assignees, requested reviewers, when it was updated and the start of its description. **Open on GitHub** opens it in your browser.
+Select an item to see its status, author, labels, assignees, requested reviewers, when it was updated and the start of its description.
+
+- **Show description** opens the full description in its own window.
+- **Open on GitHub** opens the item in your browser.
+
+## Description window
+
+Select an item and press Space, or choose **Show Description** in its context menu, to open the description window. Press Escape to close it. The window shows the repository, number, status and title, and has an **Open on GitHub** button. Opening the window marks the item as seen.
+
+Radarix loads the description from GitHub each time the window opens. While it loads, the window shows the start of the text. Links in the description open in your browser.
+
+If Radarix cannot load it, for example when you are offline, the window shows the start of the text and "Couldn't load the description." Choose **Try again** to load it once more. An item without a description shows "No description."
+
+A double click on a row still opens the item on GitHub.
 
 ## What counts as seen
 
