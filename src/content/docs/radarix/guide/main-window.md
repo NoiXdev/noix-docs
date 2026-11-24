@@ -50,9 +50,9 @@ The chips above the list combine. Radarix keeps them when you quit and open it a
 
 ## Detail pane
 
-Select an item to see its status, author, labels, assignees, requested reviewers, when it was updated and the start of its description.
+Select an item to see its status, author, labels, assignees, requested reviewers and when it was updated.
 
-- **Show description** opens the full description in its own window.
+- **Show description** opens the description in its own window.
 - **Open on GitHub** opens the item in your browser.
 
 ## Description window
