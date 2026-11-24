@@ -27,7 +27,9 @@ New and changed:
   before Escape discards your changes, and a paste into a code field longer than the
   field allows is cut to fit instead of refused. An agent that reconnects after a gap no
   longer closes and reopens its alerts while it sends its buffered results, and
-  forgetting a metric also removes it from the per-location breakdown. See [Assistant
+  forgetting a metric also removes it from the per-location breakdown. An agent counts as offline after three of
+  its own heartbeat intervals without contact (at least 90 seconds), so an agent set to
+  report rarely no longer reads offline between its reports. See [Assistant
   access](/pulsix/user/assistant-access/#approve-a-run) and the [API
   reference](/pulsix/reference/api/).
 - A repository sync started anywhere in the browser tab now refreshes the

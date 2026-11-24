@@ -235,7 +235,8 @@ while the check's own *up* and failure readings carry the outage.
 ## When a client is off
 
 A [client](/pulsix/user/hosts/#servers-and-clients) is a host that is off by design.
-While its agent is offline (no contact for 90 seconds), Pulsix **freezes** it:
+While its agent is offline (no contact for three of its heartbeat intervals, at
+least 90 seconds), Pulsix **freezes** it:
 
 - its checks keep the state they had and nothing turns *unknown*;
 - no host-wide alert opens. One that opened while the client was on stays open, and
