@@ -249,8 +249,9 @@ least 90 seconds), Pulsix **freezes** it:
   checks page says the readings are from before it went off. You cannot forget an
   item of an off client, because it is only off, not gone.
 
-A client that is shutting down is still in contact for up to 90 seconds, so a host-wide
-alert opens for a client only after its state has been unknown for 90 seconds.
+A client that is shutting down still counts as in contact for three of its agent's
+heartbeat intervals (at least 90 seconds), so a host-wide alert opens for a client only
+after its state has been unknown for that long.
 
 When the client is back, it is judged normally, with one difference: a reading is
 counted as stale from the start of the client's current online period at the
@@ -260,10 +261,6 @@ therefore not *unknown* the moment the notebook starts up.
 A client without an agent behaves like a server, because nothing tells Pulsix it is
 off. Synthetic checks that Pulsix itself runs against a client, such as a ping,
 are frozen along with it.
-
-Limitation: an agent whose heartbeat and configuration interval are both about 90
-seconds or longer reads as offline between its contacts, so a client set up like that
-is frozen most of the time. Keep the default intervals on clients.
 
 ### The warning for a client that stays away
 
