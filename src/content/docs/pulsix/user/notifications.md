@@ -360,7 +360,11 @@ once the interruption ends — but not every pause costs the same wait:
   covered by a silence, or inside a maintenance window. This is real silence: nobody
   was told anything while it lasted. The next step gets its full delay again once
   the mute actually ends, counted from that moment, not from wherever the clock
-  would otherwise have reached.
+  would otherwise have reached. This holds for short windows too, even one that
+  opened and closed within a minute. A recurring silence or maintenance window that
+  comes back more often than a step's delay therefore holds that step for as long as
+  it keeps recurring. A window entered afterwards with times in the past does not
+  hold a step back: only time a window actually covered counts.
 - The alert's severity moves outside what the route fires on, and later moves back
   in; or the route itself is turned off, and later turned back on (the same also
   holds for a route that is edited in any other way while a chain is running on

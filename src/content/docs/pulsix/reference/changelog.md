@@ -32,6 +32,12 @@ New and changed:
   report rarely no longer reads offline between its reports. See [Assistant
   access](/pulsix/user/assistant-access/#approve-a-run) and the [API
   reference](/pulsix/reference/api/).
+- After a maintenance window or silence ends, the next escalation step now always
+  waits its full delay again, also after very short windows that previously went
+  unnoticed; see [escalation
+  ladders](/pulsix/user/notifications/#what-stops-a-chain-and-what-only-pauses-it). A
+  result an agent collected exactly while it was reconnecting is no longer held back
+  until the following reconnect.
 - Running the agent's install command again (to upgrade it, or after removing it with
   `--keep-data`) no longer asks for a token when the agent's identity is still on the
   host; see [Upgrading the agent](/pulsix/user/agents/#upgrading-the-agent).
