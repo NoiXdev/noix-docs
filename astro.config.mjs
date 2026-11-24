@@ -140,6 +140,11 @@ const topics = [
     ],
   },
   {
+    label: 'Klubkern',
+    link: '/klubkern/training/',
+    items: [{ autogenerate: { directory: 'klubkern' } }],
+  },
+  {
     label: 'Portainer GitHub Runner',
     link: '/portainer-github-runner/getting-started/introduction/',
     items: [

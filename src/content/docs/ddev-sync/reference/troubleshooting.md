@@ -148,11 +148,19 @@ The preflight step runs before everything else, and `ddev sync doctor` shows the
 
 ### No SSH agent
 
-**What you see:** the `ssh agent` row of `doctor`: `SSH_AUTH_SOCK is not set - run 'ddev auth ssh' and restart the project`, or that the socket does not exist or is not readable and writable.
+**What you see:** the `ssh agent` row of `doctor`: `SSH_AUTH_SOCK is not set - run 'ddev auth ssh' and restart the project`, that the socket does not exist or is not readable and writable, or that it `does not answer`.
 
-**Why:** DDEV's SSH agent has no keys, or the sync container cannot use its socket.
+**Why:** DDEV's SSH agent has no keys, or the sync container cannot use its socket. A socket that does not answer is one a restarted agent left behind: DDEV v1.25.5 serves `socket` and leaves the older `proxy-socket` in place. The sync moves to the one that answers by itself, so this only shows when neither does.
 
-**Fix:** run `ddev auth ssh` and `ddev restart`.
+**Fix:** run `ddev auth ssh` and `ddev restart`. To see which keys the sync can use, run `ddev exec -s sync ssh-add -l`.
+
+### Too many authentication failures
+
+**What you see:** the `ssh connection` row of `doctor`, or a step, ends with `Too many authentication failures` or `Permission denied (publickey)`, although the right key is in your agent.
+
+**Why:** SSH offers the agent's keys one after another, and the server stops after a few. Every refused key also counts as a failed login, which fail2ban may ban you for.
+
+**Fix:** set [`ssh_public_key`](/ddev-sync/reference/configuration/#targets) on the target to the key that belongs there, or keep fewer keys in the agent.
 
 ### Web container not reachable
 
