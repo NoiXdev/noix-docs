@@ -25,6 +25,8 @@ A fine-grained token covers one owner only: your own account or one organization
 
 "This sign-in can't assign. A fine-grained token needs write access to issues and pull requests." means GitHub refused the change or did not apply it. Edit the token on GitHub and give it read and write access to issues and pull requests. Reading keeps working without that.
 
+The account also needs write access to the repository. Without it, GitHub drops the assignee silently, for classic tokens too. Ask the owner of the repository for write access, or assign from github.com.
+
 ## Sign in again
 
 "GitHub no longer accepts the sign-in for <login>. Sign in again to continue syncing." means the token was revoked, has expired or lost a permission. Radarix keeps everything and pauses that account.
