@@ -322,8 +322,8 @@ curl -H "Authorization: Bearer pxt_…" \
 
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/settings/assistant` | 200 `{settings: {assistant_enabled}}` |
-| PUT | `/settings/assistant` `{assistant_enabled}` | Admins, signed-in browser session only |
+| GET | `/settings/assistant` | 200 `{settings: {assistant_enabled, approved_runs_start_follow_ups}}` |
+| PUT | `/settings/assistant` `{assistant_enabled?, approved_runs_start_follow_ups?}` | Admins, signed-in browser session only. A field left out keeps its value; a body with neither answers 422 |
 | POST | `/job-templates/{id}/run-requests` `{reason, host_id?}` | 201 `{request, picture, fingerprint, approval_path}`; needs the operator role. `422` when `host_id` is outside the template's limit or the template's hosts match nothing; `429` when the token already has 20 requests waiting |
 | POST | `/jobs/{id}/retry-requests` `{reason}` | 201, as above, for a failed run's failed hosts; `429` as above |
 | GET | `/run-requests?status=` | 200 `{requests: [...]}`; `pending`, `approved`, `rejected` or `expired` |

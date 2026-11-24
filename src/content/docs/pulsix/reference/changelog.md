@@ -19,7 +19,9 @@ New and changed:
   page's host list follows the template's limit, a refresh of gathered host facts no
   longer stops an approved run, and approving again after a start that failed partway
   starts only the hosts that did not run. A request still waiting when you update asks
-  once to be reviewed again. See [Assistant
+  once to be reviewed again. Turning the follow-ups setting on or off no longer
+  undoes another admin's change to assistant access made at the same moment, and
+  the settings API takes either field on its own. See [Assistant
   access](/pulsix/user/assistant-access/#approve-a-run) and the [API
   reference](/pulsix/reference/api/).
 - A repository sync started anywhere in the browser tab now refreshes the
