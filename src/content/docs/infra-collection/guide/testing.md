@@ -59,7 +59,7 @@ tests/all.sh --keep-going        # do not stop at the first failing suite
 
 ### Entries at the same time
 
-`-j N` runs up to N entries at the same time (default 1). The suites keep their containers, ports and output directories apart, so any entry can run beside any other; the limit is the Docker VM. An entry starts only while the memory its suite needs (`ram_gb` in `tests/all.sh`, 1 GB when not listed) fits in `ram_budget` (16 GB) beside the running ones, and the long suites (`long_first`) start first. With more than one job the terminal shows a line when an entry starts and when it ends; the output is in the logs. Ctrl-C or a TERM stops the running suites so that their cleanup runs, and writes no summary.
+`-j N` runs up to N entries at the same time (1 to 999, default 1). The suites keep their containers, ports and output directories apart, so any entry can run beside any other; the limit is the Docker VM. An entry starts only while the memory its suite needs (`ram_gb` in `tests/all.sh`, 1 GB when not listed) fits in `ram_budget` (16 GB) beside the running ones, and the long suites (`long_first`) start first. With more than one job the terminal shows a line when an entry starts and when it ends; the output is in the logs. Ctrl-C or a TERM stops the running suites and everything they started, lets their cleanup run, and writes no summary; a second Ctrl-C ends them at once.
 
 ### A retry for network errors
 
