@@ -71,6 +71,16 @@ Show files that start with a dot with ⇧⌘. or the eye button in the toolbar. 
 
 Local folders update on their own when something changes. Folders on network shares refresh when the window becomes active. ⌘R refreshes at any time.
 
+## Tabs
+
+Like the Finder, a window can hold several tabs, and each tab is a browser of its own with its folder, history and panes.
+
+- **File → New Tab** (⌘T) opens a tab at the folder new windows start in (**Settings → General → New windows open**).
+- **Open in New Tab** in the context menu of a folder opens that folder in a tab, in the file list and for Favorites and Cloud in the sidebar. With several folders selected, each gets its own tab.
+- ⌘-double-click a folder to open it in a new tab. Files open as usual.
+
+Switching with ⌃Tab, dragging a tab out into its own window and **Window → Merge All Windows** work as in any Mac app. Tabs come back when you relaunch MacCommander.
+
 ## Path bar
 
 The path bar above the list shows where you are. Click a segment to go there. Right-click a segment for **Copy Path**.
