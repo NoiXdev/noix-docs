@@ -10,6 +10,18 @@ The full changelog lives in the MacCommander repository. It is generated from th
 **View the full changelog on GitHub:**
 [CHANGELOG.md](https://github.com/NoiXdev/mac-commander/blob/main/CHANGELOG.md)
 
+## v0.2.0 (2026-11-24)
+
+| Area | Highlights |
+|---|---|
+| Tabs | ⌘T opens a tab, and folders open in a new tab from the context menu or with ⌘-double-click. |
+| Languages | English, German, Polish and French, following your Mac or picked under Settings → General. |
+| Open With | Rules pick the app for a file extension, inside MacCommander only. |
+| Row size | Compact, Default or Large rows, with bigger icons on Large. |
+| Updates | MacCommander tells you when a new release is out and can check on request. |
+| Install | Runs on Intel Macs too, and installs with Homebrew. |
+| Settings | The Settings window has a sidebar with one section per topic. |
+
 ## v0.1.1 (2026-11-23)
 
 | Area | Highlights |
