@@ -61,7 +61,7 @@ Name, Date Modified, Size, Kind and Tags are shown by default; Date Created and 
 
 ### Checkbox column
 
-A column of checkboxes that mirrors the selection, handy for picking files by mouse without holding ⌘. The header checkbox selects all or none. It is on by default; switch it off under **View → Show Checkbox Column** or in **Settings → General**.
+A column of checkboxes that mirrors the selection, handy for picking files by mouse without holding ⌘. The header checkbox selects all or none. It is on by default; switch it off under **View → Show Checkbox Column** or in **Settings → View**.
 
 ### Hidden files
 

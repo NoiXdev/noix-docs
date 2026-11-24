@@ -23,6 +23,8 @@ sidebar:
 | New Folder | ⇧⌘N or F7 | Named “untitled folder”, then “untitled folder 2”. |
 | New Empty File | ⌥⌘N | Named after **Settings → General → Default name for new files** (`untitled.txt`). |
 | Duplicate | ⌘D | “name copy.ext”, then “name copy 2.ext”. |
+
+The generated names follow the app's language, with the Finder's wording: in German “Neuer Ordner”, “Neue Datei.txt” and “Bericht Kopie.txt”; in Polish “folder bez nazwy” and “raport-kopia.txt”; in French “dossier sans titre” and “rapport copie.txt”. A copy made in another language still counts on: “report copy.txt” duplicated in German becomes “report Kopie 2.txt”. A name you typed in Settings stays as you typed it.
 | Rename | Return | Inline, in the list. |
 | Move to Trash | ⌘⌫ or F8 | Into your Trash; undo puts the items back. |
 
@@ -71,6 +73,20 @@ If you quit while operations run, MacCommander asks whether to cancel them.
 ## Open With
 
 Right-click a file and choose **Open With** for the list of apps that can open it. The default app is marked “(default)”; **Other…** lets you pick any app.
+
+### Open With rules
+
+A rule picks the app for one file extension, for example `.md` always in Typora. It applies only inside MacCommander: the Finder and other apps keep the app macOS assigns.
+
+1. Open **Settings → Open With**.
+2. Type the extension, with or without the dot.
+3. Click **Choose App…** and pick the app.
+
+A rule is used when you open a file by double-click or ⌘↓, in search results, and for files opened from inside an archive. With several files, each goes to the app of its own extension. **Open With** then marks the rule's app “(default)”; when the selected files would go to different apps, no app is marked.
+
+- Only the last extension counts: `archive.tar.gz` follows a rule for `gz`. Upper and lower case don't matter.
+- Folders and packages such as `.app` or `.rtfd`, and archives MacCommander opens as folders, are never affected.
+- If a rule's app is gone, files open with the app macOS assigns and the rule shows **Not installed** in Settings.
 
 ## Reveal in Finder
 

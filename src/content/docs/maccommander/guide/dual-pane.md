@@ -9,7 +9,7 @@ Dual-pane mode puts a second folder next to the first one in the same window, th
 
 ## Switch it on
 
-1. Open **Settings → General**.
+1. Open **Settings → View**.
 2. Turn on **Enable dual-pane mode**.
 
 From then on, each window can switch between one and two panes:

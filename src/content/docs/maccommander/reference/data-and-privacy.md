@@ -30,7 +30,9 @@ MacCommander has no account and no cloud service of its own. Everything it store
 
 ## Network connections
 
-MacCommander connects only to the servers of the network shares you add. To check whether a server is reachable, it opens a short connection to the share's port, and it looks up bare server names on your local network. There is no update check and no telemetry. Converting, previewing and searching happen on your Mac.
+MacCommander connects to the servers of the network shares you add. To check whether a server is reachable, it opens a short connection to the share's port, and it looks up bare server names on your local network. Converting, previewing and searching happen on your Mac. There is no telemetry.
+
+The update check asks GitHub for the latest release of MacCommander: at launch at most once a day, and when you choose **Check for Updates…**. The request goes to `api.github.com` and carries only the app's version number. No account, no cookies and nothing about your files are sent. Turn it off with **Settings → General → Check for updates automatically**; the menu item still works.
 
 The Markdown preview loads images from `https` addresses that a Markdown file links to.
 
