@@ -64,8 +64,8 @@ When the assistant asks for a run, it gives you a link. The request also appears
 
 The request page shows the reason the assistant gave and everything the run would use:
 the template, the playbook with its repository, branch, subpath and the credential the
-repository is read with, the limit, the target hosts with how they are reached, the
-credentials and vault identities by name, and the extra variables with secrets masked.
+repository is read with, the limit, the hosts the run is given (the limit then decides
+which of them it plays on) with how they are reached, the credentials and vault identities by name, and the extra variables with secrets masked.
 It also names the token that asked and the person the token belongs to. If that token
 can no longer ask for runs here (it was revoked, expired or deleted, or the
 organization no longer allows it), the page says so; approving still starts the run.
@@ -80,10 +80,13 @@ see. If the page notices a change while you have it open, it shows a notice and
 **Approve** waits until you choose **Review the new version**. A change here means any
 of it: another credential or jump host, even one with the same name, a different
 credential for the repository, or a new value for any variable the run uses, secrets
-included. The run stays bound to what you approved until a worker starts it: if anything it
+included. The facts Pulsix gathers about a host are not part of it: refreshing them does
+not stop an approved run. The run stays bound to what you approved until a worker starts it: if anything it
 would use changes in between, the run fails with a note saying so instead of running
-something you did not see, and the assistant has to ask again. A request that nobody
-approves expires after one hour.
+something you did not see, and the assistant has to ask again. If starting an approved
+run fails partway, the request waits again; approving it once more starts the hosts that
+did not run, never the ones that did. A request that nobody approves expires after one
+hour.
 
 A request is checked when the assistant makes it: a host outside the template's limit,
 or a template whose hosts match nothing, is refused right away rather than at approval.

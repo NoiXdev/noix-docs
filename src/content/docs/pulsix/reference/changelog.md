@@ -15,8 +15,11 @@ New and changed:
   The request page names the token that asked and warns when that token can no longer
   ask for runs; when the request changes while the page is open, **Approve** waits until
   you review the new version. A request for a host outside the template's limit is
-  refused when it is made, and one token can have at most 20 requests waiting. A
-  request still waiting when you update asks once to be reviewed again. See [Assistant
+  refused when it is made, and one token can have at most 20 requests waiting. The
+  page's host list follows the template's limit, a refresh of gathered host facts no
+  longer stops an approved run, and approving again after a start that failed partway
+  starts only the hosts that did not run. A request still waiting when you update asks
+  once to be reviewed again. See [Assistant
   access](/pulsix/user/assistant-access/#approve-a-run) and the [API
   reference](/pulsix/reference/api/).
 - A repository sync started anywhere in the browser tab now refreshes the
