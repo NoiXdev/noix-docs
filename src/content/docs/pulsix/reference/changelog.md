@@ -22,7 +22,8 @@ New and changed:
   once to be reviewed again. Turning the follow-ups setting on or off no longer
   undoes another admin's change to assistant access made at the same moment, and
   the settings API takes either field on its own. The token pages describe each assistant
-  area and say why an expired token cannot be edited. See [Assistant
+  area and say why an expired token cannot be edited. A run that was never started because
+  its approval was withdrawn shows as *Not run*, not as failed. See [Assistant
   access](/pulsix/user/assistant-access/#approve-a-run) and the [API
   reference](/pulsix/reference/api/).
 - A repository sync started anywhere in the browser tab now refreshes the
