@@ -313,7 +313,10 @@ empty means every pool. A pool listed in **pools** that is not imported reads
 backup pool on a USB disk, in **optional_pools** instead: while such a pool is
 exported it reads `zfs.state = EXPORTED`. Its other readings are then not asked for, so
 they do not turn *stale* and the host stays as it is; once the pool is imported
-again, all its readings come back. **optional_pools** does not narrow the check: with
+again, all its readings come back. A pool counts as exported only after `zpool export`:
+a disk pulled while its pool is still imported leaves the pool `UNAVAIL` or
+`SUSPENDED`, which a rule on `zfs.state` reports, so export the pool before you unplug
+it. **optional_pools** does not narrow the check: with
 **pools** empty, every imported pool is still reported. Pulsix only reads; it never
 starts or stops a scrub.
 
