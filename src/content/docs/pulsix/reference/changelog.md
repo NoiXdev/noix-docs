@@ -32,6 +32,11 @@ New and changed:
   report rarely no longer reads offline between its reports. See [Assistant
   access](/pulsix/user/assistant-access/#approve-a-run) and the [API
   reference](/pulsix/reference/api/).
+- **Assistants can ask for schedules and webhook triggers**: a new token area lets an
+  assistant ask for a schedule or trigger to be created, changed or resumed, or for a
+  new trigger secret; a person approves each request on the run requests page, and only
+  that person sees a trigger's secret, once. Pausing and deleting stay direct. See
+  [assistant access](/pulsix/user/assistant-access/#schedules-and-webhook-triggers).
 - **Install agents with a playbook run**: a job template can *Enrol agents*. Its runs
   give each host without an agent its own single-use token as a host variable, masked
   in every log and revoked when the run ends; a person confirms the hosts when starting

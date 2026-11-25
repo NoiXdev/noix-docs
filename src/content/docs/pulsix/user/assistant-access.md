@@ -47,6 +47,7 @@ connections that are already open.
    | Credentials: names only | see the names and kinds of credentials, so it can reference them |
    | Jobs: read | see jobs, their logs and run requests |
    | Jobs: request runs | also ask for runs and retries, and cancel the runs its own requests started |
+   | Schedules & triggers: request | ask for schedules and webhook triggers to be created, changed, resumed or given a new secret (a person approves each), and pause or delete schedules and disable or delete triggers directly |
 
    A write area includes its read area. Areas the chosen role does not cover cannot be
    ticked: the write areas, *Credentials: names only* and *Jobs: request runs* need the
@@ -132,6 +133,29 @@ The assistant can also ask to **sync first**: the request then waits for a sync 
 repository (it starts one if none is waiting) and becomes ready for approval with the
 fresh commit once the sync has finished, or fails with the sync's error. A request
 waiting for a sync counts against the 20 and gives up after one hour.
+
+### Schedules and webhook triggers
+
+A schedule or a webhook trigger starts runs later without anyone approving each one, so
+the assistant cannot set one up on its own. It asks instead, and the request appears
+with the run requests under *Runs → Run requests*:
+
+- **A schedule request** shows the schedule as it would be — template, name, timetable,
+  time zone, overlap and catch-up rules, maintenance handling, limit and extra
+  variables — and, for a change, the current values next to the new ones. Values the
+  assistant set are marked, and they follow the same rules as in a run request: never
+  evaluated by Ansible, no secrets, no reserved names.
+- **A trigger request** shows the trigger as it would be: what it starts, the signature
+  preset, the timestamp header, the allowed addresses, what happens when a run is
+  already active, how the request body maps to variables and the rate limit. When you
+  approve a new trigger or a new secret, **the secret is shown to you once**, in the
+  approval dialog; copy it into the sending system then. The assistant never sees it: it
+  gets the trigger's address and settings only.
+
+Approving needs a signed-in browser session, the permission to change job templates
+(or repositories, for a repository-sync trigger) and to run them. The assistant can
+pause or delete a schedule and disable or delete a trigger without asking, because
+that only stops runs. A change it asks for keeps a trigger you disabled disabled.
 
 ### Follow-ups of an approved run
 
