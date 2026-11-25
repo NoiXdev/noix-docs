@@ -38,6 +38,8 @@ If two accounts can see the same repository, the account added first syncs it. I
 
 If GitHub no longer accepts a sign-in, for example because the token was revoked or expired, Radarix does not sign you out. It keeps your settings and what you have seen, pauses that account, and shows **Sign in again** in the main window, the menu bar popover and the Accounts tab. The menu bar icon shows a `!`.
 
+Radarix checks with GitHub once more before it does this, so a single rejected request does not pause an account. If the Keychain is locked when Radarix starts, Radarix reads it again at the next update and continues on its own.
+
 Choose **Sign in again** and sign in to the same account. Everything continues where it was.
 
 ## Remove an account
