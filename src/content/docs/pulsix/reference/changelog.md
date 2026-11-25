@@ -32,6 +32,15 @@ New and changed:
   report rarely no longer reads offline between its reports. See [Assistant
   access](/pulsix/user/assistant-access/#approve-a-run) and the [API
   reference](/pulsix/reference/api/).
+- **Assistant run requests can ask for more, and pin the commit**: a dry run (with
+  differences), fewer hosts, values for non-secret extra variables, and how long the
+  request stays open (up to 24 hours). The request page shows the commit of the
+  repository's last sync, and exactly that commit runs; approval waits while the
+  repository syncs. *Sync first* lets the assistant sync and then ask. Syncing a
+  repository that already has a sync waiting returns that sync instead of queuing
+  another. After the update, each repository needs one sync before its run requests
+  can be approved, and pinned runs need updated workers. See [assistant
+  access](/pulsix/user/assistant-access/#what-a-request-can-ask-for).
 - **Sleeping disks no longer make the host unknown**: the `smart` check reports
   `smart.power_mode` (`standby` or `active`), and while a disk sleeps its other
   readings and alerts wait as they are instead of turning *stale*; the disk is no longer

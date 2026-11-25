@@ -85,13 +85,49 @@ not stop an approved run. The run stays bound to what you approved until a worke
 would use changes in between, the run fails with a note saying so instead of running
 something you did not see, and the assistant has to ask again. If starting an approved
 run fails partway, the request waits again; approving it once more starts the hosts that
-did not run, never the ones that did. A request that nobody approves expires after one
-hour.
+did not run, never the ones that did. A request that nobody approves expires after the
+time the assistant asked for: one hour unless it says otherwise, at least 5 minutes and at
+most 24 hours.
 
 A request is checked when the assistant makes it: a host outside the template's limit,
 or a template whose hosts match nothing, is refused right away rather than at approval.
 One token can have at most 20 requests waiting; further requests are refused until some
 of them are approved, rejected or expire.
+
+### What a request can ask for
+
+Besides a reason, the assistant can ask for:
+
+- **A dry run.** The run checks what it would change without changing it, and shows
+  the differences. The request page says *Dry run* at the top. A dry run needs your
+  approval like any run (tasks that are written to run even in a dry run still do),
+  and it starts no follow-ups.
+- **Fewer hosts**: a list of hosts, or host names with `*` wildcards joined by `,` or
+  `:` and `!` before a name to leave it out. This only narrows the template's own
+  hosts; a host outside them is refused. The page lists exactly the hosts that will run.
+- **Values for the template's extra variables**, shown by value on the page. Only
+  variables that are not secret can be set this way, and names Ansible or Pulsix use
+  themselves (anything starting with `ansible_` or `pulsix_`, and Ansible's own reserved
+  names) are refused. The values are passed to the playbook as plain text: Ansible
+  never evaluates them as templates or lookups.
+
+### The commit that runs
+
+For a playbook from a repository, the request page shows the commit of the
+repository's last successful sync, and **exactly that commit runs** — not whatever the
+branch points to when a worker starts. While the request waits, a newer sync changes the
+commit, and the page asks you to review again. Approving is not possible while a sync of
+the repository is waiting or running, or when Pulsix does not know which commit the last
+sync fetched (for example right after an update of Pulsix, or after the repository's
+address, branch or subpath changed): sync the repository first. Follow-ups that use the
+same repository run the same commit; the page says which follow-ups run their own
+repository's current state instead. The run and the job page show the commit. A
+pinned run needs an up-to-date worker; with only older workers in its zone it waits.
+
+The assistant can also ask to **sync first**: the request then waits for a sync of the
+repository (it starts one if none is waiting) and becomes ready for approval with the
+fresh commit once the sync has finished, or fails with the sync's error. A request
+waiting for a sync counts against the 20 and gives up after one hour.
 
 ### Follow-ups of an approved run
 
