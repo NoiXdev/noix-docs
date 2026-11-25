@@ -108,6 +108,21 @@ The schedules list itself has a **Notify** column showing which categories
 (failure, change, success, skipped) each schedule is configured to report on, so
 you can spot one with no notifications set up without opening it.
 
+## Paused for review after an assistant's change
+
+When an assistant changes something that decides what a schedule runs — the job
+template's playbook, hosts, limit, variables or their schema, credentials, vault
+identities, follow-ups, agent enrolment or variables mode, the text of an editor
+playbook it uses, or its repository's address, branch, subpath or credentials — the
+schedule is paused in the same moment and shows *Paused: changed by an assistant, needs
+review* with a link to a review request. The review shows what changed, old next to
+new. **Approve** resumes the schedule; **Reject** leaves it paused. Resuming it
+yourself also closes the review. A schedule that was already paused stays paused after
+the review: the review only clears the notice, and resuming stays your decision. Runs
+already waiting to start when the change happened still run once. A change made by a
+person pauses nothing, and changes to the inventory (hosts joining or leaving a group)
+are not reviewed.
+
 ## Calendar
 
 Below the list of schedules, the calendar shows what ran and what will run:

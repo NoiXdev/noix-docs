@@ -37,6 +37,10 @@ New and changed:
   new trigger secret; a person approves each request on the run requests page, and only
   that person sees a trigger's secret, once. Pausing and deleting stay direct. See
   [assistant access](/pulsix/user/assistant-access/#schedules-and-webhook-triggers).
+- **Schedules and triggers stop after an assistant's change**: when an assistant
+  changes a job template, an editor playbook or a repository they use, the schedule is
+  paused and the trigger disabled until a person approves a review of the change. See
+  [schedules](/pulsix/user/schedules/#paused-for-review-after-an-assistants-change).
 - **Install agents with a playbook run**: a job template can *Enrol agents*. Its runs
   give each host without an agent its own single-use token as a host variable, masked
   in every log and revoked when the run ends; a person confirms the hosts when starting

@@ -157,6 +157,10 @@ Approving needs a signed-in browser session, the permission to change job templa
 pause or delete a schedule and disable or delete a trigger without asking, because
 that only stops runs. A change it asks for keeps a trigger you disabled disabled.
 
+If an assistant changes a job template, an editor playbook or a repository that a
+schedule or trigger uses, that schedule or trigger stops until a person reviews the
+change; see [schedules](/pulsix/user/schedules/#paused-for-review-after-an-assistants-change).
+
 ### Follow-ups of an approved run
 
 A template can name [follow-ups](/pulsix/user/playbooks-and-jobs/#follow-up-runs): other

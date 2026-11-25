@@ -177,6 +177,16 @@ for a GitHub sender, and everything else on this page (senders, replay protectio
 allowed sources, rate limit, testing, the delivery log and rotation) works exactly
 the same as for a job template trigger.
 
+## Disabled for review after an assistant's change
+
+When an assistant changes what a trigger would start — the job template's playbook,
+hosts, limit, variables, credentials and the like, or the repository's address,
+branch, subpath or credentials — the trigger is disabled in the same moment and shows
+*Disabled: changed by an assistant, needs review* with a link to a review request.
+Deliveries are refused until a person approves the review, which enables the trigger
+again, or enables it directly. See [schedules](/pulsix/user/schedules/#paused-for-review-after-an-assistants-change)
+for the full list of changes and how reviews work.
+
 ## Who may do what
 
 Job template triggers follow the same permissions as the template itself: anyone
