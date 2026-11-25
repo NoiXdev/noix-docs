@@ -100,7 +100,7 @@ The **Refresh** button in the toolbar syncs now. The View menu has:
 
 ### Refresh one repository
 
-Right-click a repository and choose **Refresh repository** to sync only that repository. You find it in the sidebar and on the section headers of the grouped list. **Repository Info…** is in the same menu. The **Window** menu has **Repository Overview** (⇧⌘O), a table of all watched repositories. A small progress indicator shows while it syncs, and the entry is disabled until it is done.
+Right-click a repository and choose **Refresh repository** to sync only that repository. You find it in the sidebar and on the section headers of the grouped list. A small progress indicator shows while it syncs, and the entry is disabled until it is done. **Repository Info…** is in the same menu. The **Window** menu has **Repository Overview** (⇧⌘O), a table of all watched repositories.
 
 ## Messages above the list
 

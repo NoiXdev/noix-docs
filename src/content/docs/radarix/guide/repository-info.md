@@ -51,6 +51,7 @@ Choose **Window → Repository Overview** or press ⇧⌘O. The window lists all
 
 - Click a column header to sort by it.
 - A repository without numbers yet shows "—".
+- **Forks** is GitHub's total. **New forks** in the info window counts direct forks only, so the two can differ.
 - Double-click a row, or press Return, to open its info window.
 - The context menu has **Repository Info…** and **Open on GitHub**.
 
