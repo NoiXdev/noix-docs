@@ -222,8 +222,12 @@ What the playbook receives, for each host that gets a token, as host variables:
 | `pulsix_agent_enroll_token` | the host's own token, masked in every log and never stored in clear |
 | `pulsix_agent_enroll_tokens` | an empty map, so a per-host map left in your inventory cannot replace the token |
 
+These are inventory host variables, so variables your repository sets for the same
+names win over them — in `host_vars/`, in the play's `vars` or `vars_files`, or with
+`include_vars`. Leave both names out of your repository so the run's token is used.
 Everything else the install needs — the address agents connect to, the server name —
-comes from your own inventory variables as before. Variables whose names start with
+comes from your own inventory variables as before. Tokens a run hands out appear under
+*Agents → Pending tokens* while the run lasts. Variables whose names start with
 `pulsix_` are reserved and cannot be set in templates, schedules or triggers. The job
 page shows how many tokens the run handed out and how many were used.
 
