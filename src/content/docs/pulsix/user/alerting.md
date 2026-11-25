@@ -153,6 +153,11 @@ An open alert closes one of three ways, and the timeline says which:
   of the one that closed stale, and its timeline says so; an acknowledgement is not
   kept when the new alert is worse than what was acknowledged. The new alert still
   notifies once, unless the kept snooze mutes it.
+
+  A check that comes back after it was not measured for a while starts afresh: the new
+  alert opens at the first new reading, and a rule that waits for a condition to last
+  a number of minutes counts those minutes again from there. A sleeping disk or an
+  exported pool is different: its readings only wait, and their alerts stay open.
 - **Forgotten** — the item the alert was about was [forgotten](/pulsix/user/items/#forgetting-an-item),
   by hand or because it delivered nothing for seven days by default. Like *stale*,
   this is not a resolution; notifications handle it as a resolve.

@@ -28,7 +28,7 @@ produces the number or word underneath.
 | `uptime` | the host | `uptime.seconds`, the time since the host started | none |
 | `docker` | each container, and the host for the three counts | `docker.state`, `docker.health`, `docker.restart_count`, `docker.exit_code`, and for the host `docker.containers_running`, `docker.containers_total` and `docker.containers_unreported` — see [The docker check](#the-docker-check) | **selection**, **label** and **socket**, all optional |
 | `temperature` | each sensor, and the host for the count | `temp.celsius`, and where the sensor reports them `temp.high_celsius` and `temp.critical_celsius`; for the host `temp.sensors` — see [The hardware checks](#the-hardware-checks) | **sensors** — sensor names, one per line; empty means every sensor |
-| `smart` | each disk, and the host for the count | `smart.passed`, `smart.temperature_celsius`, `smart.power_on_hours`, `smart.reallocated_sectors`, `smart.pending_sectors`, `smart.offline_uncorrectable`, `smart.nvme_percentage_used`, `smart.nvme_available_spare_pct`, `smart.nvme_media_errors`, and for the host `smart.devices` | **devices** — device paths such as `/dev/sda`, one per line; empty means every disk smartctl finds. Needs smartmontools |
+| `smart` | each disk, and the host for the count | `smart.power_mode`, `smart.passed`, `smart.temperature_celsius`, `smart.power_on_hours`, `smart.reallocated_sectors`, `smart.pending_sectors`, `smart.offline_uncorrectable`, `smart.nvme_percentage_used`, `smart.nvme_available_spare_pct`, `smart.nvme_media_errors`, and for the host `smart.devices` | **devices** — device paths such as `/dev/sda`, one per line; empty means every disk smartctl finds. Needs smartmontools |
 | `raid` | each array, and the host for the count | `raid.state`, `raid.devices_total`, `raid.devices_active`, `raid.devices_failed`, `raid.sync_pct`, and for the host `raid.arrays` | **arrays** — array names such as `md0`, one per line; empty means every array. Linux software RAID only |
 | `zfs` | each pool, and the host for the count | `zfs.state`, `zfs.capacity_pct`, `zfs.size_bytes`, `zfs.free_bytes`, `zfs.fragmentation_pct`, `zfs.errors_read`, `zfs.errors_write`, `zfs.errors_checksum`, `zfs.data_errors`, `zfs.devices_unhealthy`, `zfs.scan`, `zfs.scan_pct`, `zfs.scrub_age_days`, and for the host `zfs.pools` — see [The hardware checks](#the-hardware-checks) | **pools** — pool names, one per line; empty means every pool. **optional_pools** — pools that may be exported now and then, one per line. Linux only; needs the OpenZFS tools |
 | `postgres` | the server, and each database for its size | `pg.up`, `pg.connections`, `pg.max_connections`, `pg.connections_pct`, `pg.in_recovery`, `pg.replication_lag_seconds`, `pg.replication_lag_bytes`, `pg.oldest_xact_seconds`, `pg.database_size_bytes` per database, and for the server `pg.databases_unreported` — see [The database checks](#the-database-checks) | **secret**, required; **databases** — names to report the size of, empty means all |
@@ -252,13 +252,15 @@ needs no restart.
 - Each disk is an item named after its device path. A disk behind a RAID controller
   (megaraid, cciss, 3ware, areca, aacraid, sssraid or hpt), where several disks share
   one path, is named `<device> [<type>]`, for example `/dev/sda [megaraid,0]`.
-- A disk that is asleep is not woken: it reports nothing while it sleeps. After three
-  of the check's intervals its readings turn *stale* and read *unknown*, which makes
-  the host *unknown* too, until the disk wakes up. A disk that does not wake for the
-  item-expiry period (seven days by default) is
-  [forgotten](/pulsix/user/items/#forgetting-an-item), together with its open alerts.
-  If disks spin down on a host, list only the always-on disks in **devices**, or
-  [ignore](/pulsix/user/items/#ignoring-an-item) the ones that sleep.
+- A disk that is asleep is not woken. Its `smart.power_mode` reads `standby` while it
+  sleeps and `active` once it answers with readings. While it sleeps, its other
+  readings wait: they keep their last state (shown with *waiting while standby*), do
+  not turn *stale*, and their alerts stay exactly as they were; the host keeps its
+  state, and the disk is not forgotten however long it sleeps. When the disk wakes,
+  the first new reading decides. Deleting or disabling the rule that judged a waiting
+  reading still resolves it at once. An agent from before `smart.power_mode` reports
+  nothing for a sleeping disk, so its readings turn *stale* and the host *unknown*
+  until the disk wakes; update the agent on hosts whose disks spin down.
 - `smart.passed` is 1 when the disk's own health assessment passes and 0 when it
   fails. A failing disk is a **reading**, not a collection error, so a rule on it can
   alert. The sector counters (`smart.reallocated_sectors`, `smart.pending_sectors`,
@@ -311,9 +313,10 @@ reported, is then 0. The **pools** parameter limits the check to the pools you l
 empty means every pool. A pool listed in **pools** that is not imported reads
 `zfs.state = MISSING`. List pools that are imported only now and then, such as a
 backup pool on a USB disk, in **optional_pools** instead: while such a pool is
-exported it reads `zfs.state = EXPORTED`. Its other readings are then not asked for, so
-they do not turn *stale* and the host stays as it is; once the pool is imported
-again, all its readings come back. A pool counts as exported only after `zpool export`:
+exported it reads `zfs.state = EXPORTED`. Its other readings then wait, as a sleeping
+disk's do: they keep their last state and alerts, do not turn *stale*, and the host
+keeps its state; once the pool is imported again, the first new readings decide. A
+`MISSING` pool's readings wait the same way, while the `zfs.state` rule reports it. A pool counts as exported only after `zpool export`:
 a disk pulled while its pool is still imported leaves the pool `UNAVAIL` or
 `SUSPENDED`, which a rule on `zfs.state` reports, so export the pool before you unplug
 it. **optional_pools** does not narrow the check: with

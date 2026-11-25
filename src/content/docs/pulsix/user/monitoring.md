@@ -422,13 +422,11 @@ Rules you might add:
 - `temp.celsius > 85` — a sensor is running hot.
 
 A failing disk is a reading, so these rules fire like any other; they do not wait for
-a collection error. A sleeping disk is not woken, so it reports nothing while it
-sleeps: its readings turn *stale* and *unknown*, which makes the host *unknown*, and
-after seven days asleep (the default) the disk is forgotten with its open alerts. On a
-host whose disks spin down, list only the always-on disks in the check's **devices**,
-or [ignore](/pulsix/user/items/#ignoring-an-item) the sleeping ones. A ZFS pool that is imported
-only now and then belongs in the check's **optional_pools**: while it is exported it
-reads `EXPORTED` and the host stays as it is.
+a collection error. A sleeping disk is not woken: it reads `smart.power_mode =
+standby`, and its other readings wait with their last state and alerts until it wakes,
+so the host does not turn *unknown*. A ZFS pool that is imported only now and then
+belongs in the check's **optional_pools**: while it is exported it reads `EXPORTED`
+and its readings wait the same way.
 On macOS, read the note about who can replace `smartctl` in the [plugin
 reference](/pulsix/reference/check-plugins/#the-hardware-checks) before you add a
 `smart` check. The reference also lists every reading and parameter.

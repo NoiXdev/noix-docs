@@ -32,6 +32,15 @@ New and changed:
   report rarely no longer reads offline between its reports. See [Assistant
   access](/pulsix/user/assistant-access/#approve-a-run) and the [API
   reference](/pulsix/reference/api/).
+- **Sleeping disks no longer make the host unknown**: the `smart` check reports
+  `smart.power_mode` (`standby` or `active`), and while a disk sleeps its other
+  readings and alerts wait as they are instead of turning *stale*; the disk is no longer
+  forgotten after seven days asleep. Readings of an exported or missing ZFS pool wait
+  the same way. Needs an updated agent. See [the hardware
+  checks](/pulsix/reference/check-plugins/#the-hardware-checks).
+- A check switched back on after it was not measured for a while starts afresh: its
+  new alert opens at the first new reading, not at the time of the old one, and a rule
+  that waits a number of minutes waits again.
 - An item decision on a plugin's key (such as an ignore on `disk`) now also covers
   copied checks of that plugin (such as `disk-data`), as rules already did; a decision
   on the copy's own key still wins. See [items](/pulsix/user/items/).
