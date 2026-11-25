@@ -105,11 +105,15 @@ Besides a reason, the assistant can ask for:
 - **Fewer hosts**: a list of hosts, or host names with `*` wildcards joined by `,` or
   `:` and `!` before a name to leave it out. This only narrows the template's own
   hosts; a host outside them is refused. The page lists exactly the hosts that will run.
-- **Values for the template's extra variables**, shown by value on the page. Only
-  variables that are not secret can be set this way, and names Ansible or Pulsix use
-  themselves (anything starting with `ansible_` or `pulsix_`, and Ansible's own reserved
-  names) are refused. The values are passed to the playbook as plain text: Ansible
-  never evaluates them as templates or lookups.
+- **Values for the template's extra variables**, shown by value on the page. This
+  works only for templates that declare their extra variables, and only for variables
+  that are not secret: a name that is a secret anywhere the run takes values from (the
+  template, the inventory groups of its hosts, the repository) is refused, as are names
+  Ansible or Pulsix use themselves (anything starting with `ansible_` or `pulsix_`, and
+  Ansible's own reserved names). Declare vault-encrypted repository variables as secret
+  in the template so they are protected too. The values are passed to the playbook as
+  plain text: Ansible never evaluates them as templates or lookups. A retry of such a
+  run uses the same values.
 
 ### The commit that runs
 
