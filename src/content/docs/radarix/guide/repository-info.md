@@ -27,7 +27,7 @@ Choose **7 days**, **30 days** or **90 days**. The default is 30 days. Radarix r
 - Opened issues and opened pull requests.
 - Merged pull requests.
 
-Stars and forks above 500 in a period show **500+**. Watchers have no "new" count, because GitHub keeps no dates for watching.
+Stars and forks above 500 in a period show **500+**. Watchers have no "new" count, because GitHub keeps no dates for watching. New stars show "—" when GitHub does not show your sign-in who starred the repository, which happens for repositories you cannot administer.
 
 ### Loading
 
