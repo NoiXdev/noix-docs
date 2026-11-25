@@ -415,7 +415,8 @@ Rules you might add:
 - `raid.state == "degraded"` — an array has lost a member.
 - `raid.devices_failed > 0` — an array has a failed member, also while it rebuilds
   (`raid.state` is then `recovering`, for example after a hot spare took over).
-- `zfs.state != "ONLINE"` — a pool is degraded, faulted or otherwise not healthy.
+- `zfs.state != "ONLINE" and zfs.state != "EXPORTED"` — a pool is degraded, faulted,
+  missing or otherwise not healthy; a pool in **optional_pools** that is exported is fine.
 - `zfs.data_errors > 0` — a pool has files with permanent data errors.
 - `zfs.scrub_age_days > 35` — a pool has not been scrubbed for five weeks.
 - `temp.celsius > 85` — a sensor is running hot.
@@ -425,9 +426,9 @@ a collection error. A sleeping disk is not woken, so it reports nothing while it
 sleeps: its readings turn *stale* and *unknown*, which makes the host *unknown*, and
 after seven days asleep (the default) the disk is forgotten with its open alerts. On a
 host whose disks spin down, list only the always-on disks in the check's **devices**,
-or [ignore](/pulsix/user/items/#ignoring-an-item) the sleeping ones. A ZFS pool that is exported
-turns *stale* and the host *unknown* until it is imported again; for pools imported only
-now and then, list the always-imported pools in the check's **pools**.
+or [ignore](/pulsix/user/items/#ignoring-an-item) the sleeping ones. A ZFS pool that is imported
+only now and then belongs in the check's **optional_pools**: while it is exported it
+reads `EXPORTED` and the host stays as it is.
 On macOS, read the note about who can replace `smartctl` in the [plugin
 reference](/pulsix/reference/check-plugins/#the-hardware-checks) before you add a
 `smart` check. The reference also lists every reading and parameter.

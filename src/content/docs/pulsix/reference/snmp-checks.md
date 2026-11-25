@@ -144,13 +144,14 @@ is down" and are reported as an error on the readings instead, with a fixed text
 | A request below the level the user needs on the device | `snmp.up` 1, and `the device answered with error AuthorizationError` on each value |
 
 A v3 device that does not accept the credentials (unknown user, wrong password or wrong
-privacy password) reads `snmp.up = 0` with the failure reason `auth`, so the default rule
-*SNMP device unreachable* raises a critical alert whose reason is `auth`. With v2c, a wrong
+privacy password) reads `snmp.up = 0`, so the default rule *SNMP device unreachable*
+raises a critical alert. Most devices do not say why they ignore a request once the
+session is set up, and a request that was lost looks exactly the same, so Pulsix asks
+once more before it judges. If that request gets no answer either, the failure reason is
+`auth_or_lost`: the credentials were not accepted, or the requests were lost. Check the
+secret first; if it is right, the next poll is normally fine. The reason is `auth` only
+when the device says outright that it refuses the credentials. With v2c, a wrong
 community string is not answered by most devices, so it reads as `snmp.up = 0` as well.
-
-One case of v3 can look like a refusal that was none. If the request and its retry are both
-lost just after the session was set up, that one poll reads `snmp.up = 0` with the reason
-`auth`. The next poll is normal.
 
 ## Default rules
 

@@ -30,7 +30,7 @@ produces the number or word underneath.
 | `temperature` | each sensor, and the host for the count | `temp.celsius`, and where the sensor reports them `temp.high_celsius` and `temp.critical_celsius`; for the host `temp.sensors` — see [The hardware checks](#the-hardware-checks) | **sensors** — sensor names, one per line; empty means every sensor |
 | `smart` | each disk, and the host for the count | `smart.passed`, `smart.temperature_celsius`, `smart.power_on_hours`, `smart.reallocated_sectors`, `smart.pending_sectors`, `smart.offline_uncorrectable`, `smart.nvme_percentage_used`, `smart.nvme_available_spare_pct`, `smart.nvme_media_errors`, and for the host `smart.devices` | **devices** — device paths such as `/dev/sda`, one per line; empty means every disk smartctl finds. Needs smartmontools |
 | `raid` | each array, and the host for the count | `raid.state`, `raid.devices_total`, `raid.devices_active`, `raid.devices_failed`, `raid.sync_pct`, and for the host `raid.arrays` | **arrays** — array names such as `md0`, one per line; empty means every array. Linux software RAID only |
-| `zfs` | each pool, and the host for the count | `zfs.state`, `zfs.capacity_pct`, `zfs.size_bytes`, `zfs.free_bytes`, `zfs.fragmentation_pct`, `zfs.errors_read`, `zfs.errors_write`, `zfs.errors_checksum`, `zfs.data_errors`, `zfs.devices_unhealthy`, `zfs.scan`, `zfs.scan_pct`, `zfs.scrub_age_days`, and for the host `zfs.pools` — see [The hardware checks](#the-hardware-checks) | **pools** — pool names, one per line; empty means every pool. Linux only; needs the OpenZFS tools |
+| `zfs` | each pool, and the host for the count | `zfs.state`, `zfs.capacity_pct`, `zfs.size_bytes`, `zfs.free_bytes`, `zfs.fragmentation_pct`, `zfs.errors_read`, `zfs.errors_write`, `zfs.errors_checksum`, `zfs.data_errors`, `zfs.devices_unhealthy`, `zfs.scan`, `zfs.scan_pct`, `zfs.scrub_age_days`, and for the host `zfs.pools` — see [The hardware checks](#the-hardware-checks) | **pools** — pool names, one per line; empty means every pool. **optional_pools** — pools that may be exported now and then, one per line. Linux only; needs the OpenZFS tools |
 | `postgres` | the server, and each database for its size | `pg.up`, `pg.connections`, `pg.max_connections`, `pg.connections_pct`, `pg.in_recovery`, `pg.replication_lag_seconds`, `pg.replication_lag_bytes`, `pg.oldest_xact_seconds`, `pg.database_size_bytes` per database, and for the server `pg.databases_unreported` — see [The database checks](#the-database-checks) | **secret**, required; **databases** — names to report the size of, empty means all |
 | `mysql` | the server | `mysql.up`, `mysql.connections`, `mysql.max_connections`, `mysql.connections_pct`, `mysql.replication_state` (`none`, `running`, `connecting` or `stopped`), `mysql.replication_lag_seconds`, `mysql.slow_queries_per_s` — MySQL and MariaDB | **secret**, required |
 | `redis` | the server | `redis.up`, `redis.memory_used_bytes`, `redis.memory_max_bytes`, `redis.memory_pct`, `redis.clients`, `redis.role`, `redis.replication_link`, `redis.replication_lag_seconds`, `redis.evicted_keys_per_s` — Redis and Valkey | **secret**, optional |
@@ -308,11 +308,18 @@ OpenZFS command line tools (`zpool` and `zfs`) on the host and a loaded ZFS modu
 agent finds the tools in the usual system folders or on its `PATH`, also after you
 install them later. A host without ZFS is not an error: `zfs.pools`, the number of pools
 reported, is then 0. The **pools** parameter limits the check to the pools you list;
-empty means every pool. Pulsix only reads; it never starts or stops a scrub.
+empty means every pool. A pool listed in **pools** that is not imported reads
+`zfs.state = MISSING`. List pools that are imported only now and then, such as a
+backup pool on a USB disk, in **optional_pools** instead: while such a pool is
+exported it reads `zfs.state = EXPORTED`. Its other readings are then not asked for, so
+they do not turn *stale* and the host stays as it is; once the pool is imported
+again, all its readings come back. **optional_pools** does not narrow the check: with
+**pools** empty, every imported pool is still reported. Pulsix only reads; it never
+starts or stops a scrub.
 
 | Reading | Meaning |
 |---|---|
-| `zfs.state` | The pool's health: `ONLINE`, `DEGRADED`, `FAULTED`, `OFFLINE`, `UNAVAIL`, `REMOVED` or `SUSPENDED` |
+| `zfs.state` | The pool's health: `ONLINE`, `DEGRADED`, `FAULTED`, `OFFLINE`, `UNAVAIL`, `REMOVED` or `SUSPENDED`; `EXPORTED` for a pool in **optional_pools** that is not imported, `MISSING` for a pool in **pools** that is not imported |
 | `zfs.capacity_pct` | How full the pool is, in percent |
 | `zfs.size_bytes`, `zfs.free_bytes` | The pool's size and its free space, in bytes |
 | `zfs.fragmentation_pct` | Free-space fragmentation, in percent; not reported where ZFS prints none |
@@ -340,9 +347,16 @@ re-created under the same name starts counting again.
 If `zpool` fails or times out, the pool readings turn *stale* and the host *unknown*. If
 only part of the information cannot be read, the affected readings show *collection
 failed* and the rest keep their values. A pool that is unavailable shows *collection
-failed* for its size, free space and how full it is. A pool that is exported turns
-*stale* and the host *unknown* until it is imported again; for pools imported only now
-and then, list the always-imported pools in **pools**.
+failed* for its size, free space and how full it is. A pool that is exported and is
+in neither list simply stops reporting: its readings turn *stale* and the host
+*unknown* until it is imported again, so put such pools in **optional_pools**. The same
+happens to a pool you take out of **optional_pools** while it is exported, and when
+ZFS or its tools are missing from the host altogether no pool reads `EXPORTED` or
+`MISSING`.
+
+An agent from before **optional_pools** existed refuses a check in its own
+`agent.yaml` that sets it, and does not report the pools listed only there; update the
+agent before you move a pool from **pools** to **optional_pools**.
 
 An agent from before these checks existed does not run them: they show no readings on
 the host page until the agent is updated. The rest of its checks keep running
@@ -790,8 +804,8 @@ Things to know about them:
 - **`snmp` has failures that are not "down".** A device that does not answer reports
   `snmp.up = 0`, but a missing secret or an OID the device does not
   have are errors on the readings (v3 credentials the device refuses read `snmp.up = 0`
-  with the failure `auth`, so the default rule *SNMP device unreachable* raises a critical
-  alert with the reason `auth`); see [Errors and
+  with the failure `auth_or_lost` or `auth`, so the default rule *SNMP device unreachable*
+  raises a critical alert with that reason); see [Errors and
   "down"](/pulsix/reference/snmp-checks/#errors-and-down).
 - **A down check alerts at once.** Every organization has a rule `<plugin>.up < 1` for
   `icmp`, `tcp`, `http`, `tls` and `dns`, critical, so a failing check raises an alert that
@@ -898,7 +912,8 @@ text from the target is kept.
 | `redirects` | more redirects than the check follows | `http` |
 | `nxdomain` | the name does not exist, or has no record of the type asked | `dns` |
 | `servfail` | the DNS server answered with an error | `dns` |
-| `auth` | the device refused the SNMP v3 credentials | `snmp` |
+| `auth` | the device refused the SNMP v3 credentials and said so | `snmp` |
+| `auth_or_lost` | the device set up the SNMP v3 session but did not answer the request: it did not accept the credentials, or the requests were lost | `snmp` |
 | `error` | any other failure | all |
 
 Notes:

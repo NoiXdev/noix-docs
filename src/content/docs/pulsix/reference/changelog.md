@@ -32,6 +32,17 @@ New and changed:
   report rarely no longer reads offline between its reports. See [Assistant
   access](/pulsix/user/assistant-access/#approve-a-run) and the [API
   reference](/pulsix/reference/api/).
+- **ZFS pools that come and go**: the `zfs` check takes a new list **optional_pools**
+  for pools that are imported only now and then, such as a backup pool on a USB disk.
+  While such a pool is exported it reads `EXPORTED` and the host stays as it is instead
+  of turning *unknown*. A pool listed in **pools** that is not imported now reads
+  `MISSING` instead of nothing; see [the hardware
+  checks](/pulsix/reference/check-plugins/#the-hardware-checks).
+- An SNMP v3 device that sets up the session but does not answer the request is asked
+  once more before Pulsix judges it. If it still does not answer, the failure reason is
+  the new `auth_or_lost` (credentials not accepted, or requests lost) instead of `auth`;
+  a rule that lists `auth` should list `auth_or_lost` too. See [SNMP
+  checks](/pulsix/reference/snmp-checks/#errors-and-down).
 - After a maintenance window or silence ends, the next escalation step now always
   waits its full delay again, also after very short windows that previously went
   unnoticed; see [escalation
