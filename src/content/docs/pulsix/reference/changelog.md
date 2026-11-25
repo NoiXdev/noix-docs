@@ -32,6 +32,12 @@ New and changed:
   report rarely no longer reads offline between its reports. See [Assistant
   access](/pulsix/user/assistant-access/#approve-a-run) and the [API
   reference](/pulsix/reference/api/).
+- **Install agents with a playbook run**: a job template can *Enrol agents*. Its runs
+  give each host without an agent its own single-use token as a host variable, masked
+  in every log and revoked when the run ends; a person confirms the hosts when starting
+  the run or approving an assistant's request. Scheduled, webhook, follow-up and dry
+  runs get none. See [enrolling agents in a
+  run](/pulsix/user/playbooks-and-jobs/#enrolling-agents-in-a-run).
 - **Assistant run requests can ask for more, and pin the commit**: a dry run (with
   differences), fewer hosts, values for non-secret extra variables, and how long the
   request stays open (up to 24 hours). The request page shows the commit of the

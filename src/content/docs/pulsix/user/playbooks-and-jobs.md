@@ -197,6 +197,36 @@ SSH credential for hosts that do not carry their own. A template is started with
 *Run* in its row on the *Templates* page, or on one host with *Run template…* on the
 host's page or in its row of the host list.
 
+### Enrolling agents in a run
+
+A template can **Enrol agents**: switching it on needs the *Agents* permission and a
+signed-in browser session. A run of such a template gives each of its hosts that has
+no agent yet a token for exactly that host, valid once and for 24 hours, and Pulsix
+revokes every token the run did not use as soon as the run ends (and when a run is
+started again after a worker was lost).
+
+Only a person decides which hosts get a token:
+
+- Starting or retrying such a run asks first: *Will enrol agents on: …* lists the hosts
+  without an agent, and the run starts only with that confirmed list. If the list
+  changed in the meantime, you are asked again. Starting it needs the *Agents*
+  permission and a signed-in session; API tokens cannot start it.
+- A run an assistant asked for shows the same list on its request page, and only an
+  approver with the *Agents* permission can approve it.
+- Scheduled runs, webhook runs, follow-ups and dry runs never get tokens.
+
+What the playbook receives, for each host that gets a token, as host variables:
+
+| Variable | Value |
+|---|---|
+| `pulsix_agent_enroll_token` | the host's own token, masked in every log and never stored in clear |
+| `pulsix_agent_enroll_tokens` | an empty map, so a per-host map left in your inventory cannot replace the token |
+
+Everything else the install needs — the address agents connect to, the server name —
+comes from your own inventory variables as before. Variables whose names start with
+`pulsix_` are reserved and cannot be set in templates, schedules or triggers. The job
+page shows how many tokens the run handed out and how many were used.
+
 ### Choosing the playbook
 
 The template dialog picks the playbook in two steps. **Playbook source** is either

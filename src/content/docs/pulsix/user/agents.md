@@ -62,6 +62,15 @@ while the host has no agent and you may enrol agents. Its token is bound to that
 and used once: the agent joins the existing host, which keeps its name, zone,
 inventory, variables and run history, and the host switches **Monitored** on.
 
+### Installing agents with a playbook run
+
+To install agents on many existing hosts at once, run a playbook that installs the
+agent — such as a role that reads `pulsix_agent_enroll_token` — from a job template
+with **Enrol agents** switched on (see [Enrolling agents in a
+run](/pulsix/user/playbooks-and-jobs/#enrolling-agents-in-a-run)). Pulsix then gives
+each host of the run that has no agent yet its own single-use token, so nobody copies a
+token by hand.
+
 ### Options
 
 | Option | When you need it |
