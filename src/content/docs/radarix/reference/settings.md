@@ -58,8 +58,9 @@ Radarix remembers these main window choices when you quit.
 | Filter chips: **New**, **Updated**, **Unassigned**, **Assigned to me**, **Review requested**, **Pull requests**, **Issues** | Above the list | **New** and **Updated** on, the rest off |
 | **Bots** chip | Above the list, with **Own group** | Off |
 | **Group by repository** | Toolbar, with **All** selected in the sidebar layout | Off |
+| Period in the repository info window: **7 days**, **30 days** or **90 days** | Repository info window | **30 days** |
 
-See [Main window](/radarix/guide/main-window/#filters).
+See [Main window](/radarix/guide/main-window/#filters) and [Repository info](/radarix/guide/repository-info/#in-the-last-period).
 
 ### Bot items
 
