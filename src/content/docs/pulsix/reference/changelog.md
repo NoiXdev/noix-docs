@@ -32,6 +32,13 @@ New and changed:
   report rarely no longer reads offline between its reports. See [Assistant
   access](/pulsix/user/assistant-access/#approve-a-run) and the [API
   reference](/pulsix/reference/api/).
+- An item decision on a plugin's key (such as an ignore on `disk`) now also covers
+  copied checks of that plugin (such as `disk-data`), as rules already did; a decision
+  on the copy's own key still wins. See [items](/pulsix/user/items/).
+- Switching a check off and on again, or taking a host out of monitoring briefly, no
+  longer loses the alert's acknowledgement: an alert that opens again within an hour
+  of closing *stale* keeps the acknowledgement and snooze of the previous one. See
+  [when an alert closes](/pulsix/user/alerting/#when-an-alert-closes).
 - **ZFS pools that come and go**: the `zfs` check takes a new list **optional_pools**
   for pools that are imported only now and then, such as a backup pool on a USB disk.
   While such a pool is exported it reads `EXPORTED` and the host stays as it is instead

@@ -107,14 +107,19 @@ A decision names a check key as well as an item, and any check key works: an ite
 copied disk check under another key can be ignored or watched like one of the default
 check. The Items tab dialog suggests the plugin keys, and you can type any other key.
 
-A decision names exactly one check key: an ignore on `disk` does not cover the same item
-of a copy under another key such as `disk-data`. Rules follow every key, decisions do
-not, so add a decision for each key that should be silenced. After upgrading from a
-release that did not accept such keys, items of copied checks can alert until you do.
+A decision on a plugin's own key covers every check of that plugin, as rules do: an
+ignore on `disk` also covers the same item of a copy under another key such as
+`disk-data`. A decision on the copy's own key covers only that copy and wins over the
+plugin's. On the host page, an item decided by the plugin's decision says so (*via the
+plugin's decision*). If a check's key happens to be the name of another plugin (a
+`http` check under the key `tcp`), a decision on that key also covers every `tcp`
+check.
 
 A decision belongs to the whole organization or to a single host, and **the host
 wins**: a host-level decision governs over an organization-level one for the same
-item. Within the same scope, **an exact name beats a pattern**.
+item, even when the organization's decision names the copy's own key. Within the same
+scope, a decision on the check's own key beats one on the plugin's key, and **an exact
+name beats a pattern**.
 
 This is what lets an organization ignore `/mnt/scratch-*` across the fleet while one
 host says "watch `/mnt/scratch-db` anyway" — the host's decision outranks the

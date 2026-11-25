@@ -147,7 +147,12 @@ An open alert closes one of three ways, and the timeline says which:
 - **Stale** — the thing the alert was about stopped existing while the alert was still
   open: the check was removed or disabled, or the item it watched was [ignored by
   decision](/pulsix/user/items/#ignoring-an-item). Pulsix does not call that resolved
-  — nobody fixed anything, the question just stopped being asked.
+  — nobody fixed anything, the question just stopped being asked. If the same check
+  alerts again within an hour (you switched it off and on again, or took the host out
+  of monitoring for a moment), the new alert keeps the acknowledgement and the snooze
+  of the one that closed stale, and its timeline says so; an acknowledgement is not
+  kept when the new alert is worse than what was acknowledged. The new alert still
+  notifies once, unless the kept snooze mutes it.
 - **Forgotten** — the item the alert was about was [forgotten](/pulsix/user/items/#forgetting-an-item),
   by hand or because it delivered nothing for seven days by default. Like *stale*,
   this is not a resolution; notifications handle it as a resolve.
