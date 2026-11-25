@@ -87,7 +87,7 @@ Showing an item never marks it. An item becomes seen when you:
 - choose **Mark as seen** in its context menu, or
 - mark its repository as seen, or choose **Mark all as seen**.
 
-**Mark as unseen** in the context menu undoes it for one item. Right-click a repository in the sidebar for **Mark repository as seen**, **Refresh repository** and **Open on GitHub**.
+**Mark as unseen** in the context menu undoes it for one item. Right-click a repository in the sidebar for **Mark repository as seen**, **Refresh repository**, **Repository Info…** and **Open on GitHub**. See [Repository info](/radarix/guide/repository-info/).
 
 Closed and merged items leave the list once they are seen. A new or updated item that was closed before you saw it stays until you do.
 
@@ -100,7 +100,7 @@ The **Refresh** button in the toolbar syncs now. The View menu has:
 
 ### Refresh one repository
 
-Right-click a repository and choose **Refresh repository** to sync only that repository. You find it in the sidebar and on the section headers of the grouped list. A small progress indicator shows while it syncs, and the entry is disabled until it is done.
+Right-click a repository and choose **Refresh repository** to sync only that repository. You find it in the sidebar and on the section headers of the grouped list. A small progress indicator shows while it syncs, and the entry is disabled until it is done. **Repository Info…** is in the same menu. The **Window** menu has **Repository Overview** (⇧⌘O), a table of all watched repositories.
 
 ## Messages above the list
 
