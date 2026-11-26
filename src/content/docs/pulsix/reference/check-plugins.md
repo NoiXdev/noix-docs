@@ -837,9 +837,9 @@ unix:/run/php/php8.3-fpm.sock:/status
   listening on a socket. Port and path are always written out; the socket path is
   absolute and at most 103 bytes.
 - The path must be the pool's `pm.status_path` exactly. It may contain letters, digits
-  and `_ ~ / -` only — no dot and no query; the agent asks for the right format itself.
-  A path that is not the pool's status path reads "HTTP status 404", and nothing on the
-  host is run.
+  and `_ / -` only — no dot and no query; the agent asks for the right format itself.
+  A path that is not the pool's status path reads "HTTP status 404" (or "permission
+  denied (HTTP 403)" under some pool settings), and nothing on the host is run.
 - The agent's user must be allowed to open the socket (usually by being in the pool's
   `listen.group`, or through `listen.mode`), or, for a TCP pool, be allowed by
   `listen.allowed_clients`.
