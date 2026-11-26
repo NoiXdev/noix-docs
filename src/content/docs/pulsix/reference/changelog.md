@@ -110,6 +110,12 @@ New and changed:
   directly from its own address, `fcgi://127.0.0.1:9000/status` or
   `unix:/run/php/php8.3-fpm.sock:/status`, so no web server location is needed. See
   [reading a pool directly](/pulsix/reference/check-plugins/#reading-a-pool-directly).
+- **Client certificates for the database checks**: `mysql` and `redis` secrets take a
+  CA file to check the server against (`tls_ca`, `tls_server_name`) and a client
+  certificate (`tls_cert`, `tls_key`); `postgres` secrets take `sslcert` and `sslkey`.
+  On Windows, `mysql` can read a server on a named pipe (`pipe`). A relative
+  `sslrootcert` path is now refused; write it as an absolute path. See [secrets for the
+  database checks](/pulsix/reference/agent-configuration/#secrets-for-the-database-checks).
 - **More database readings**: `postgres` reports each replica's lag and state on the
   server it streams from, `redis` reports its persistence (snapshot and append-only
   file status, time since the last snapshot, unsaved changes), and `mysql` can report

@@ -161,25 +161,52 @@ error, never the value. All values are strings, as everywhere in this file.
 | | `password` | empty | |
 | | `database` | `postgres` | The database to connect to |
 | | `sslmode` | `prefer` | `disable`, `prefer`, `require`, `verify-ca` or `verify-full`. `prefer` encrypts when the server offers it and does not check the certificate; use `verify-full` when the server is not on this host |
-| | `sslrootcert` | the system's trusted roots | Path to a CA certificate file, for `verify-ca` and `verify-full`. A file the agent cannot read fails the check with "secret field `sslrootcert` cannot be read", and one that holds no certificate with "secret field `sslrootcert` is not a CA file" |
+| | `sslrootcert` | the system's trusted roots | Absolute path to a CA certificate file, or `system`, for `verify-ca` and `verify-full`. A file the agent cannot read fails the check with "secret field `sslrootcert` cannot be read", and one that holds no certificate with "secret field `sslrootcert` is not a CA file" |
+| | `sslcert`, `sslkey` | none | A client certificate and its private key, absolute paths, always together. Not with `sslmode: disable`, and not when `host` is a socket directory. The key must be the first block in its file |
 | `mysql` | `host` | `127.0.0.1` | Host name or address; an IPv6 address may be written with or without brackets |
 | | `port` | `3306` | 1 to 65535 |
 | | `socket` | none | Path of a Unix socket (Linux and macOS); when set, `host` and `port` are not used |
 | | `user` | required | The login |
 | | `password` | empty | |
-| | `tls` | `preferred` | `false`, `preferred`, `true` or `skip-verify`. `preferred` neither verifies the server's certificate nor refuses an unencrypted connection: use `true` whenever the server is not on this host. `true` needs a server certificate this host trusts; MySQL's automatically generated one is self-signed, so use `skip-verify` (encrypted, not verified) unless the server has a certificate from a CA the host trusts |
+| | `pipe` | none | Windows only: the name of a named pipe the server listens on, `MySQL` (the server's default) or `\\.\pipe\MySQL`. Same machine only; not together with `socket`; `host` and `port` are not used. Use `tls: true` with `tls_ca` (see below) |
+| | `tls` | `preferred` | `false`, `preferred`, `true` or `skip-verify`. `preferred` neither verifies the server's certificate nor refuses an unencrypted connection: use `true` whenever the server is not on this host. `true` needs a server certificate this host trusts — the system's, or the one in `tls_ca`; MySQL's automatically generated one is self-signed, so use `skip-verify` (encrypted, not verified) or give its CA in `tls_ca` |
+| | `tls_ca` | the system's trusted roots | Absolute path to a CA certificate file the server's certificate is checked against. Only with `tls: true` |
+| | `tls_server_name` | `host` | The name expected in the server's certificate, when it differs from `host` (an address, a socket or a pipe). Only with `tls: true` |
+| | `tls_cert`, `tls_key` | none | A client certificate and its private key, absolute paths, always together. With any `tls` other than `false` |
 | `redis` | `host` | `127.0.0.1` | Host name or address; an IPv6 address may be written with or without brackets |
 | | `port` | `6379` | 1 to 65535 |
 | | `socket` | none | Path of a Unix socket (Linux and macOS) |
 | | `user` | none | An ACL user (Redis 6 and newer). Needs `password` |
 | | `password` | none | Without one, no login is attempted |
 | | `tls` | `false` | `false`, `true` or `skip-verify`. Cannot be combined with `socket`. With `false` the password is sent unencrypted: use `true` or `skip-verify` when the server is not on this host |
+| | `tls_ca`, `tls_server_name` | system roots, `host` | As for `mysql`. Only with `tls: true` |
+| | `tls_cert`, `tls_key` | none | A client certificate and its private key, absolute paths, always together. With `tls: true` or `skip-verify` |
 
 The `redis` secret is optional, and so is every field of it: a `redis` check without a
 secret reads `127.0.0.1:6379` without logging in. `postgres` and `mysql` need a secret
 with at least a `user`. `skip-verify` encrypts but accepts any certificate; prefer
-`true` (or `verify-full` for PostgreSQL). Client certificates and custom CA files for
-`mysql` and `redis` are not supported yet.
+`true` (or `verify-full` for PostgreSQL).
+
+**Certificate and key files** follow the same rules in all three checks:
+
+- An absolute path the agent's service account can read, in PEM format, at most 1 MiB.
+  The files are read again on every check run, so a renewed certificate is picked up
+  without restarting the agent.
+- The key must not be protected by a password; convert it once, for example with
+  `openssl pkey -in protected.key -out plain.key`. For `mysql` and `redis` a key file
+  written by `openssl ecparam -genkey` works as is; for `postgres` the key must be the
+  first block, so remove the `EC PARAMETERS` block or convert the key with `openssl pkey`.
+- On Linux and macOS the key file must not be readable by other users (`chmod 600`, or
+  `640` with the agent in the file's group). On Windows this is not checked: keep key
+  files where only administrators and the agent's service account can read them — the
+  default permissions of folders such as `C:\ProgramData` let every local user read.
+- Errors name the field and the problem, for example "secret field `tls_key` does not
+  match `tls_cert`", never the path or the contents.
+
+**A MySQL server on a named pipe** (Windows) needs named pipes switched on in the server
+and an agent account allowed to open the pipe. Use `tls: true` with `tls_ca`: while the
+server is stopped, any local user could create a pipe with its name, and only a verified
+certificate makes the agent refuse such an impostor instead of sending it the password.
 
 One example each:
 
@@ -195,6 +222,14 @@ secrets:
     user: monitor
     password: "…"
     tls: true
+  mysql-mtls:
+    host: db2.example.com
+    user: monitor
+    password: "…"
+    tls: true
+    tls_ca: /etc/pulsix/db-ca.pem
+    tls_cert: /etc/pulsix/monitor.crt
+    tls_key: /etc/pulsix/monitor.key
   cache:
     host: 127.0.0.1
     user: monitor
