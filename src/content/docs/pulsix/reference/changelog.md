@@ -100,6 +100,12 @@ New and changed:
   of turning *unknown*. A pool listed in **pools** that is not imported now reads
   `MISSING` instead of nothing; see [the hardware
   checks](/pulsix/reference/check-plugins/#the-hardware-checks).
+- **Web checks send more than GET**: the `http` check takes a **method** (`HEAD`,
+  `OPTIONS`, and with the new server setting `PULSIX_PROBE_WRITE_METHODS` also `POST`,
+  `PUT`, `PATCH`, `DELETE`), up to 16 request **headers** and a **body**. Credentials
+  still belong in a secret; header names that carry credentials or routing information
+  are refused, and so is a secret whose header is one of the routing headers. See
+  [method, headers and body](/pulsix/reference/http-checks/#method-headers-and-body).
 - **PHP-FPM pools without a web server**: the `phpfpm` check can read a pool's status
   directly from its own address, `fcgi://127.0.0.1:9000/status` or
   `unix:/run/php/php8.3-fpm.sock:/status`, so no web server location is needed. See

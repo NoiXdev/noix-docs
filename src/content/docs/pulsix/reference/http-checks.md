@@ -15,6 +15,49 @@ secret](/pulsix/user/organization-secrets/). The basic parameters (**url**, **me
 For statements about the whole response (status, timing, headers, body, selectors), see
 [Assertions](/pulsix/reference/check-plugins/#assertions).
 
+## Method, headers and body
+
+By default the check sends a plain `GET`. Three optional parameters shape the request:
+
+| Parameter | Values |
+|---|---|
+| **method** | `GET` (default), `HEAD`, `OPTIONS`, `POST`, `PUT`, `PATCH` or `DELETE` |
+| **headers** | Up to 16 lines `Name: value`, each at most 1 024 bytes |
+| **body** | Text sent with `POST`, `PUT` or `PATCH`, at most 8 KiB, UTF-8 without NUL characters |
+| **content_type** | The body's media type; `application/json` when left empty |
+
+**`POST`, `PUT`, `PATCH`, `DELETE` and any body are off unless the operator of your
+Pulsix server turns them on** with
+[`PULSIX_PROBE_WRITE_METHODS`](/pulsix/admin/configuration/environment-variables/). Such
+a request changes something on the target at every interval, and the Pulsix server can
+reach networks your members cannot. While the setting is off, saving such a check is
+refused with a message naming the setting. A check stored while it was on shows that
+reason on every reading and sends nothing; you can still pause, rename or retime it, or
+turn it into a `GET`. `GET`, `HEAD` and `OPTIONS` with headers always work.
+
+Header names follow these rules:
+
+- Headers Pulsix sets itself are refused: `Host`, `Content-Length`, `Transfer-Encoding`,
+  `Connection`, `User-Agent`, `Keep-Alive`, `Proxy-Connection`, `TE`, `Trailer`,
+  `Upgrade`, `Expect`, `Accept-Encoding`, and `Content-Type` (use **content_type**).
+- Headers that tell a server or proxy where a request came from or which method to use
+  are refused: `Forwarded`, every `X-Forwarded-…`, `X-Real-IP`, `X-Original-URL`,
+  `X-Rewrite-URL`, `X-HTTP-Method-Override`, `X-HTTP-Method` and `X-Method-Override`.
+- Credentials do not belong in plain headers: `Authorization`, `Proxy-Authorization`,
+  `Cookie`, and any name containing `token`, `secret`, `password`, `apikey`, `api-key`,
+  `api_key`, `access-key`, `access_key` or `session`, or with `auth` as a part of its
+  own (`X-Auth`, `X-Auth-User`; `X-Author` is fine), are refused. Put the credential in a
+  [secret](#credentials) with the header-and-value form instead, so it is stored
+  encrypted and never shown.
+
+Redirects: `301`, `302` and `303` turn the request into a `GET` without the body;
+`307` and `308` repeat it with the body. Your headers, like the secret, are not sent on
+once a redirect leads to another scheme, host or port.
+
+A check with headers, a body or a method other than `GET` and `HEAD` runs from the
+Pulsix server only; monitoring groups as probing points cannot be set for it, because an
+agent from an earlier release would send a plain `GET` instead.
+
 ## JSON values
 
 **json_values** lists up to 32 entries, one per line, each `name=path`:
@@ -125,7 +168,7 @@ secret holds exactly one of these forms; other fields are ignored.
 |---|---|---|
 | Basic | **username** and **password** | `Authorization: Basic …`. The username may not contain `:` |
 | Bearer | **token** | `Authorization: Bearer <token>` |
-| Header | **header** and **value** | The header you name, with your value. The name may not be `Host`, `Content-Length`, `Transfer-Encoding`, `Connection` or `User-Agent` |
+| Header | **header** and **value** | The header you name, with your value. The name follows the rules for [plain headers](#method-headers-and-body), except that credential names are what this form is for |
 
 A secret with none of the forms, with parts of two, or with only part of one (a
 **username** without a **password**, say) is reported as an error on every reading of the
