@@ -302,6 +302,21 @@ instance sees only its own. To retire one, run `claude mcp remove pulsix-custome
 delete its keychain item (`security delete-generic-password -a "$USER" -s
 pulsix-assistant-customer-a`) and its helper, and revoke the token in that Pulsix.
 
+## What the assistant can read and set
+
+- **Waiting instead of asking again**: when the assistant waits for a job or a request
+  to change, it can wait up to 25 seconds per call for the status to move.
+- **Searching a job's log**: the assistant can read a job's log for one host, for tasks
+  whose name contains a text, for one role, or for some outcomes only (for example
+  *changed* or *failed*), and can ask for a list of the changed tasks per host.
+- **Values per host**: with *Inventory: write* the assistant can set a host's values in
+  a group — the fields the group's schema declares for each host or lets a host
+  override — and read a host's values as its runs receive them, with the group each
+  comes from. Secret values stay masked; the assistant can keep them but never set
+  them.
+- **Repositories**: the assistant sees the commit of a repository's last successful
+  sync and when it happened.
+
 ## Good to know
 
 - Turning assistant access off does not withdraw open run requests: they still need a

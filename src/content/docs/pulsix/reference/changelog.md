@@ -37,6 +37,13 @@ New and changed:
   new trigger secret; a person approves each request on the run requests page, and only
   that person sees a trigger's secret, once. Pausing and deleting stay direct. See
   [assistant access](/pulsix/user/assistant-access/#schedules-and-webhook-triggers).
+- **Assistants wait, search logs and set per-host values**: a job or request read can
+  wait up to 25 seconds for a change; a job's log can be filtered by host, task, role
+  and outcome (also in the API: `limit`, `host`, `task`, `role`, `state`, and
+  `next_after` for paging); per-host group values can be set with a revision check and
+  read merged per host; a repository shows its last synced commit. The host form says
+  that the name is the inventory name. See [assistant
+  access](/pulsix/user/assistant-access/#what-the-assistant-can-read-and-set).
 - **Schedules and triggers stop after an assistant's change**: when an assistant
   changes a job template, an editor playbook or a repository they use, the schedule is
   paused and the trigger disabled until a person approves a review of the change. See
