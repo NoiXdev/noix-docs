@@ -114,8 +114,10 @@ When an assistant changes something that decides what a schedule runs — the jo
 template's playbook, hosts, limit, variables or their schema, credentials, vault
 identities, follow-ups, agent enrolment or variables mode, the text of an editor
 playbook it uses, or its repository's address, branch, subpath or credentials, also
-for a template the schedule's template starts as a follow-up, or an inventory value
-(group value, host value or field default) its run would receive — the
+for a template the schedule's template starts as a follow-up, an inventory value
+(group value, host value or field default) its run would receive, or which hosts the
+run reaches and how (group membership, a group's position or name, a host's jump host,
+SSH settings or zone) — the
 schedule is paused in the same moment and shows *Paused: changed by an assistant, needs
 review* with a link to a review request. The review shows what changed, old next to
 new. **Approve** resumes the schedule; **Reject** leaves it paused. Resuming it
@@ -123,8 +125,7 @@ yourself also closes the review. A schedule that was already paused stays paused
 the review: the review only clears the notice, and resuming stays your decision. Runs
 already waiting to start when the change happened still run once. A schedule or trigger
 request whose template has such unreviewed changes says so on its approval page. A change made by a
-person pauses nothing, and changes to the inventory (hosts joining or leaving a group)
-are not reviewed.
+person pauses nothing.
 
 ## Calendar
 

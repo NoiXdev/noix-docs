@@ -322,7 +322,15 @@ pulsix-assistant-customer-a`) and its helper, and revoke the token in that Pulsi
   The assistant cannot create fields whose names Ansible or Pulsix use themselves
   (`ansible_…`, `pulsix_…`). When an assistant changes such a value, the schedules and
   triggers whose runs would receive it stop until a person reviews the change, as for
-  template changes (a host newly added to a group is not reviewed).
+  template changes.
+- **Which hosts a run reaches, and how.** When an assistant adds a host to a group,
+  removes one, moves or renames a group, creates a host that falls into a template's
+  hosts, or changes a host's jump host, SSH user, port, credential or zone, the
+  schedules and triggers whose runs would reach other hosts, or reach them another way,
+  stop until a person reviews the change. An assistant cannot change where a *managed*
+  host is reached — its address, or its name while it has no address; a person does
+  that. An assistant can test a connection with a password only to a host whose key is
+  pinned. Host addresses must be an IP address or a host name.
 - **Repositories**: the assistant sees the commit of a repository's last successful
   sync and when it happened.
 
