@@ -314,6 +314,15 @@ pulsix-assistant-customer-a`) and its helper, and revoke the token in that Pulsi
   override — and read a host's values as its runs receive them, with the group each
   comes from. Secret values stay masked; the assistant can keep them but never set
   them.
+- **Inventory values an assistant writes are plain text.** Group values, host values
+  and field defaults the assistant sets are marked *written by an assistant* and reach
+  a run as plain text: Ansible never evaluates them as templates or lookups. They stay
+  marked until a person changes the value or chooses **Accept as live** on it in a
+  signed-in browser session; saving a form without changing the value keeps the mark.
+  The assistant cannot create fields whose names Ansible or Pulsix use themselves
+  (`ansible_…`, `pulsix_…`). When an assistant changes such a value, the schedules and
+  triggers whose runs would receive it stop until a person reviews the change, as for
+  template changes (a host newly added to a group is not reviewed).
 - **Repositories**: the assistant sees the commit of a repository's last successful
   sync and when it happened.
 

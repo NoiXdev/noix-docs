@@ -37,6 +37,11 @@ New and changed:
   new trigger secret; a person approves each request on the run requests page, and only
   that person sees a trigger's secret, once. Pausing and deleting stay direct. See
   [assistant access](/pulsix/user/assistant-access/#schedules-and-webhook-triggers).
+- **Inventory values from assistants are plain text**: group values, host values and
+  field defaults an assistant writes are marked and reach runs as plain text until a
+  person changes them or accepts them as live, and changing them stops the schedules
+  and triggers that would use them until a person reviews the change. See [assistant
+  access](/pulsix/user/assistant-access/#what-the-assistant-can-read-and-set).
 - **Assistants wait, search logs and set per-host values**: a job or request read can
   wait up to 25 seconds for a change; a job's log can be filtered by host, task, role
   and outcome (also in the API: `limit`, `host`, `task`, `role`, `state`, and

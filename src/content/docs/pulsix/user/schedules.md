@@ -114,7 +114,8 @@ When an assistant changes something that decides what a schedule runs — the jo
 template's playbook, hosts, limit, variables or their schema, credentials, vault
 identities, follow-ups, agent enrolment or variables mode, the text of an editor
 playbook it uses, or its repository's address, branch, subpath or credentials, also
-for a template the schedule's template starts as a follow-up — the
+for a template the schedule's template starts as a follow-up, or an inventory value
+(group value, host value or field default) its run would receive — the
 schedule is paused in the same moment and shows *Paused: changed by an assistant, needs
 review* with a link to a review request. The review shows what changed, old next to
 new. **Approve** resumes the schedule; **Reject** leaves it paused. Resuming it
