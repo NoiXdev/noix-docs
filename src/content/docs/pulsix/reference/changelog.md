@@ -100,6 +100,13 @@ New and changed:
   of turning *unknown*. A pool listed in **pools** that is not imported now reads
   `MISSING` instead of nothing; see [the hardware
   checks](/pulsix/reference/check-plugins/#the-hardware-checks).
+- **Webhook mappings never replace a secret**: a job template trigger may no longer
+  map a payload value onto a variable that holds a secret elsewhere — an inventory
+  secret of one of the template's hosts, a variable the playbook declares as secret,
+  or a variable the repository stores encrypted. Such a mapping is refused on save,
+  and checked again on every delivery and when a waiting run is due; a refused
+  delivery starts no run. See [mapping the
+  payload](/pulsix/user/webhook-triggers/#mapping-the-payload-job-template-triggers).
 - An SNMP v3 device that sets up the session but does not answer the request is asked
   once more before Pulsix judges it. If it still does not answer, the failure reason is
   the new `auth_or_lost` (credentials not accepted, or requests lost) instead of `auth`;

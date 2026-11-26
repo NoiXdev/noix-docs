@@ -75,6 +75,18 @@ template, and the variables that control a connection's security (such as the SS
 port or host key checking), can never be filled from a webhook payload — mapping
 one of those is refused when you save the trigger.
 
+The same goes for any variable that holds a secret somewhere else the run takes
+values from: a secret field of an inventory group that reaches one of the
+template's hosts, a variable the playbook declares as secret, or a variable your
+repository stores encrypted with Ansible Vault. A payload value would replace that
+secret for the run, so mapping onto such a name is refused when you save the
+trigger. Because a secret can be added later — a new inventory field, a playbook
+change, a repository sync that finds an encrypted value — Pulsix checks again on
+every delivery, and once more when a run that waited for a
+[quiet moment](#waiting-for-a-quiet-moment) is due. A delivery refused this way
+starts no run; the delivery log names the variable (never a value). Rename the
+mapping's target to fix it.
+
 ### Payload values are plain text
 
 A valid signature proves which system sent a delivery, not who wrote the values in
