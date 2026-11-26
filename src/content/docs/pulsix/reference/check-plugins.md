@@ -26,7 +26,7 @@ produces the number or word underneath.
 | `service` | each service | `service.state`, one of `active`, `inactive`, `failed`, `activating`, or `unknown` — which covers both a name the host does not know and one in any other state, a unit shutting down included | **units** — the names to watch, one per line: systemd units on Linux, service names on Windows, launchd labels on macOS. Required |
 | `network` | each interface | `net.rx_bytes_per_s`, `net.tx_bytes_per_s` (received and sent bytes per second), `net.rx_errors_per_s`, `net.tx_errors_per_s`, `net.rx_drops_per_s`, `net.tx_drops_per_s` | **interfaces** — a list of interface names, one per line. Empty means every interface that is up, without the loopback interface and the virtual interfaces containers, bridges and tunnels create (names starting with `veth`, `docker`, `br-`, `virbr`, `cni`, `flannel`, `cali`, `vxlan`, `kube-`, `tun`, `tap`, `vnet`, `podman`, `lxcbr` or `lxdbr`). A listed interface is reported even if it is one of those; one the host does not have shows *collection failed* |
 | `uptime` | the host | `uptime.seconds`, the time since the host started | none |
-| `docker` | each container, and the host for the three counts | `docker.state`, `docker.health`, `docker.restart_count`, `docker.exit_code`, and for the host `docker.containers_running`, `docker.containers_total` and `docker.containers_unreported` — see [The docker check](#the-docker-check) | **selection**, **label** and **socket**, all optional |
+| `docker` | each container, and the host for the three counts | `docker.state`, `docker.health`, `docker.restart_count`, `docker.exit_code`, and for the host `docker.containers_running`, `docker.containers_total` and `docker.containers_unreported`; with **resources** on also CPU, memory, network and disk use per container — see [The docker check](#the-docker-check) | **selection**, **label**, **socket** and **resources**, all optional |
 | `temperature` | each sensor, and the host for the count | `temp.celsius`, and where the sensor reports them `temp.high_celsius` and `temp.critical_celsius`; for the host `temp.sensors` — see [The hardware checks](#the-hardware-checks) | **sensors** — sensor names, one per line; empty means every sensor |
 | `smart` | each disk, and the host for the count | `smart.power_mode`, `smart.passed`, `smart.temperature_celsius`, `smart.power_on_hours`, `smart.reallocated_sectors`, `smart.pending_sectors`, `smart.offline_uncorrectable`, `smart.nvme_percentage_used`, `smart.nvme_available_spare_pct`, `smart.nvme_media_errors`, and for the host `smart.devices` | **devices** — device paths such as `/dev/sda`, one per line; empty means every disk smartctl finds. Needs smartmontools |
 | `raid` | each array, and the host for the count | `raid.state`, `raid.devices_total`, `raid.devices_active`, `raid.devices_failed`, `raid.sync_pct`, and for the host `raid.arrays` | **arrays** — array names such as `md0`, one per line; empty means every array. Linux software RAID only |
@@ -127,6 +127,7 @@ watched container is one item, named as Docker names it (without the leading sla
 | **selection** | **All containers** (`all`) or **Only labeled containers** (`labeled`) | all |
 | **label** | A label key, or `key=value` | `pulsix.monitor=true` |
 | **socket** | An absolute path to the engine's socket, or `npipe:////./pipe/` followed by a pipe name on Windows | Linux and macOS `/var/run/docker.sock`; Windows `npipe:////./pipe/docker_engine` |
+| **resources** | **Measure resource usage**: on or off | off |
 
 The label is a key of at most 255 characters made of letters, digits and `.`, `_`, `/` and
 `-`, optionally followed by `=` and a value of at most 255 bytes. How it is used depends on
@@ -158,6 +159,36 @@ Because `docker.exit_code` is reported in every state, a rule on it alone also m
 a container caught in the middle of a restart, which still carries its crash code. To
 catch a container that has stopped with an error, combine it with the state:
 `docker.state == "exited" and docker.exit_code != 0`.
+
+#### Resource usage
+
+With **resources** on, the check also measures what each running container uses. It
+is off by default, because asking the engine for a container's usage is its most
+expensive request and adds up to seven readings per container.
+
+| Reading | Reported per | Meaning |
+|---|---|---|
+| `docker.cpu_percent` | container | Processor use; 100 means one full core, so a container busy on two cores reads 200 |
+| `docker.memory_bytes` | container | Memory in use, without the file cache |
+| `docker.memory_percent` | container | `docker.memory_bytes` against the container's memory limit, or the host's memory when it has none; not for Windows containers |
+| `docker.net_rx_bytes_per_s`, `docker.net_tx_bytes_per_s` | container | Bytes received and sent per second; only for containers with a network of their own, not for those that share the host's or another container's |
+| `docker.block_read_bytes_per_s`, `docker.block_write_bytes_per_s` | container | Bytes read from and written to disk per second |
+| `docker.containers_unsampled` | the host | How many running containers were not measured this round (see below) |
+
+- Processor use and the per-second readings appear one check interval after you turn
+  the option on, and again one interval after a container is recreated.
+- A stopped container reads 0 for the values it showed while running, instead of no
+  data. A container the agent has not seen running since the agent started shows no
+  usage until it runs.
+- At most **100** running containers per check are measured, the first by name;
+  `docker.containers_unsampled` counts the rest. This limit is fixed. To choose which
+  containers are measured, use **Only labeled containers**.
+- With many containers on a slow engine, some readings may show *did not answer in
+  time*.
+- Turning the option off stops these readings, and alerts on them close.
+
+Example rules: `docker.memory_percent > 90` for 5 minutes, or `docker.cpu_percent > 180`
+(close to two full cores) for 10 minutes.
 
 What to expect:
 

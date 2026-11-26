@@ -100,6 +100,10 @@ New and changed:
   of turning *unknown*. A pool listed in **pools** that is not imported now reads
   `MISSING` instead of nothing; see [the hardware
   checks](/pulsix/reference/check-plugins/#the-hardware-checks).
+- **Container resource usage**: the `docker` check has a new option **resources**
+  (off by default) that measures each running container's processor, memory, network
+  and disk use, for up to 100 containers per host. See [resource
+  usage](/pulsix/reference/check-plugins/#resource-usage).
 - **More of CSS in page assertions**: `html(...)` selectors take the sibling
   combinators `+` and `~`, and new helpers such as `:only-child`, `:nth-last-child()`,
   the `-of-type` forms, `:empty`, `:root` and `:not()`; the `nth` forms take patterns
