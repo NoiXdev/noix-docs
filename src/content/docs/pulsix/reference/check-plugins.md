@@ -497,7 +497,8 @@ replica items are reported that round; the rest of the check is unaffected. Exam
   out, only `mysql.schemas_unreported` shows the error and the rest of the check keeps
   working. The login needs to see the tables: `GRANT SHOW VIEW ON *.* TO '<user>'@'%'`
   is enough and does not let it read any data. Schemas it cannot see are not reported,
-  and a schema whose tables it cannot see reads 0, like a schema without tables.
+  and a schema whose tables it cannot see reads 0, like a schema without tables. If
+  every schema reads 0, the login is most likely missing `SHOW VIEW`.
   On MySQL 8 the sizes come from the server's statistics cache, which refreshes about
   once a day by default (`information_schema_stats_expiry`).
 
