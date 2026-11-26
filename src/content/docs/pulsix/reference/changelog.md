@@ -100,6 +100,10 @@ New and changed:
   of turning *unknown*. A pool listed in **pools** that is not imported now reads
   `MISSING` instead of nothing; see [the hardware
   checks](/pulsix/reference/check-plugins/#the-hardware-checks).
+- **PHP-FPM pools without a web server**: the `phpfpm` check can read a pool's status
+  directly from its own address, `fcgi://127.0.0.1:9000/status` or
+  `unix:/run/php/php8.3-fpm.sock:/status`, so no web server location is needed. See
+  [reading a pool directly](/pulsix/reference/check-plugins/#reading-a-pool-directly).
 - **More database readings**: `postgres` reports each replica's lag and state on the
   server it streams from, `redis` reports its persistence (snapshot and append-only
   file status, time since the last snapshot, unsaved changes), and `mysql` can report

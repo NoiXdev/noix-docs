@@ -605,7 +605,7 @@ are reported, never its text.
 | `nginx` | nginx with the `stub_status` module, which the usual packages include | **url**, default `http://127.0.0.1/nginx_status` |
 | `apache` | Apache httpd 2.4 with `mod_status` | **url**, default `http://127.0.0.1/server-status?auto`. The agent adds `?auto` when the URL has no such query key |
 | `caddy` | Caddy 2.6 and newer | **url**, default `http://127.0.0.1:2019/metrics`, the admin endpoint. A `metrics` handler served by a site works as well |
-| `phpfpm` | PHP-FPM 7.4 and newer | **urls**, a list of status page URLs, one per line and one pool each, at most 16. The agent adds `?json` when a URL has no such query key |
+| `phpfpm` | PHP-FPM 7.4 and newer | **urls**, one pool per line, at most 16: a status page URL (the agent adds `?json` when a URL has no such query key), or the pool's own address with its status path, see [Reading a pool directly](#reading-a-pool-directly) |
 
 All four also take these parameters, all optional:
 
@@ -821,7 +821,35 @@ location = /status {
 
 Use the URL of that location, for example `http://127.0.0.1/status`. A server with
 several pools needs one `pm.status_path` and one location per pool, and each URL is
-listed in **urls**. Talking to PHP-FPM without a web server in between is planned.
+listed in **urls**.
+
+#### Reading a pool directly
+
+The agent can also ask the pool itself, with no web server location in between. Write
+the pool's listen address and its status path as one line in **urls**:
+
+```text
+fcgi://127.0.0.1:9000/status
+unix:/run/php/php8.3-fpm.sock:/status
+```
+
+- `fcgi://HOST:PORT/PATH` for a pool listening on a TCP port, `unix:SOCKET:PATH` for one
+  listening on a socket. Port and path are always written out; the socket path is
+  absolute and at most 103 bytes.
+- The path must be the pool's `pm.status_path` exactly. It may contain letters, digits
+  and `_ ~ / -` only — no dot and no query; the agent asks for the right format itself.
+  A path that is not the pool's status path reads "HTTP status 404", and nothing on the
+  host is run.
+- The agent's user must be allowed to open the socket (usually by being in the pool's
+  `listen.group`, or through `listen.mode`), or, for a TCP pool, be allowed by
+  `listen.allowed_clients`.
+- **secret** and **verify_tls** apply to URL lines only. URL lines and direct lines can
+  be mixed.
+- Reasons a direct line can show: "socket not found", "permission denied" (the agent may
+  not open the socket), "connection refused", "HTTP status 404", "permission denied
+  (HTTP 403)" and "timed out".
+- Agents need the release that brought this form. An older agent shows such a pool as
+  down with "connection failed" until it is updated.
 
 ### Limits on what an agent reports
 
