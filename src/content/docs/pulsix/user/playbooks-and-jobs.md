@@ -197,6 +197,22 @@ SSH credential for hosts that do not carry their own. A template is started with
 *Run* in its row on the *Templates* page, or on one host with *Run template…* on the
 host's page or in its row of the host list.
 
+Each template has its own page: open it from its name on the *Templates* page. The
+header shows its playbook, repository and branch, the commit of the last sync and the
+hosts it targets, with **Run**, **Dry run** and **Edit**. Its tabs:
+
+- **Overview** — recent runs, the schedules, triggers and follow-ups it starts, and
+  run requests waiting for it.
+- **Variables** — the template's variables (see [Template
+  variables](#template-variables)).
+- **Schedules** and **Triggers** — the template's schedules and webhook triggers, to
+  create, change, pause or rotate a secret right there.
+- **Runs** — the template's runs, newest first.
+- **Settings** — the template's form; **Edit** makes it editable, **Save** or
+  **Cancel** ends it. Leaving with unsaved changes asks first.
+
+A new template is still created from *New template* on the *Templates* page.
+
 ### Enrolling agents in a run
 
 A template can **Enrol agents**: switching it on needs the *Agents* permission and a
