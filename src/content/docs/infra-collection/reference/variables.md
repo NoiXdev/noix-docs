@@ -310,6 +310,29 @@ Dashy start page from configuration, behind Traefik. See the [dashy guide](/infr
 | `dashy_cpus` | str | `"0.5"` | CPU limit of the container. |
 | `dashy_memory` | str | `"256M"` | Memory limit of the container. |
 
+## watchtower
+
+Watchtower that updates containers which opt in by label, on a schedule. See the [watchtower guide](/infra-collection/guide/watchtower/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `watchtower_state` | str | `"present"` | present runs Watchtower; absent stops it and removes watchtower_dir. |
+| `watchtower_version` | str | `"1.23.2"` | Watchtower image tag, such as 1.23.2. |
+| `watchtower_image` | str | `"nickfedor/watchtower"` | Watchtower image without a tag. |
+| `watchtower_dir` | path | `"/opt/watchtower"` | Directory of the compose project. |
+| `watchtower_project` | str | `"watchtower"` | Compose project name. |
+| `watchtower_schedule` | str | `"0 0 5 * * *"` | Cron expression with 6 fields, seconds first, or a descriptor such as @daily, in watchtower_timezone. |
+| `watchtower_timezone` | str | `""` | IANA time zone of the schedule; empty uses the host's zone, else Etc/UTC. |
+| `watchtower_label_enable` | bool | `true` | Only update containers labelled com.centurylinklabs.watchtower.enable=true. |
+| `watchtower_cleanup` | bool | `true` | Remove the old image after an update. |
+| `watchtower_include_stopped` | bool | `false` | Also update stopped containers. |
+| `watchtower_notification_url` | str | `""` | shoutrrr notification URL; empty sends nothing. Secret. |
+| `watchtower_registry_config_dir` | path | `"/root/.docker"` | Host directory of the Docker config, mounted read-only as /config (DOCKER_CONFIG) when it exists. |
+| `watchtower_env` | dict | `{}` | Further environment variables of the container; not one the role sets itself. Secret. |
+| `watchtower_mtu` | int | `1500` | MTU of the compose network. |
+| `watchtower_cpus` | str | `"0.5"` | CPU limit of the container. |
+| `watchtower_memory` | str | `"128M"` | Memory limit of the container, such as 128M. |
+
 ## listmonk
 
 listmonk and PostgreSQL in Docker Compose, with a dump before every change. See the [listmonk guide](/infra-collection/guide/listmonk/).
