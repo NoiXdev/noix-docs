@@ -84,9 +84,14 @@ credential for the repository, or a new value for any variable the run uses, sec
 included. The facts Pulsix gathers about a host are not part of it: refreshing them does
 not stop an approved run. The run stays bound to what you approved until a worker starts it: if anything it
 would use changes in between, the run fails with a note saying so instead of running
-something you did not see, and the assistant has to ask again. If starting an approved
-run fails partway, the request waits again; approving it once more starts the hosts that
-did not run, never the ones that did. A request that nobody approves expires after the
+something you did not see, and the assistant has to ask again. An approved run also only
+ever reaches the hosts you approved: if a host joins the template's hosts in the moment
+between your approval and the run being queued, the run stops with "the run's hosts
+changed after it was approved" — ask for the run again to see the new host list. A host
+that left in the meantime is simply skipped. If starting an approved run fails partway,
+the request waits again; approving it once more starts every host that did not run
+exactly once, never the ones that did, even if a worker picked up part of the first
+attempt in the meantime. A request that nobody approves expires after the
 time the assistant asked for: one hour unless it says otherwise, at least 5 minutes and at
 most 24 hours.
 

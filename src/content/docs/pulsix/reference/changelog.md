@@ -110,6 +110,10 @@ New and changed:
   directly from its own address, `fcgi://127.0.0.1:9000/status` or
   `unix:/run/php/php8.3-fpm.sock:/status`, so no web server location is needed. See
   [reading a pool directly](/pulsix/reference/check-plugins/#reading-a-pool-directly).
+- **Approved runs stay on the approved hosts**: a run an assistant asked for stops with
+  "the run's hosts changed after it was approved" if a host joined its targets between
+  the approval and the run being queued, and approving a request again after a start
+  that failed partway now always runs every remaining host once.
 - **Client certificates for the database checks**: `mysql` and `redis` secrets take a
   CA file to check the server against (`tls_ca`, `tls_server_name`) and a client
   certificate (`tls_cert`, `tls_key`); `postgres` secrets take `sslcert` and `sslkey`.
