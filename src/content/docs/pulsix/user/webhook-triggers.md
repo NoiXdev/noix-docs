@@ -117,6 +117,24 @@ default) — a burst beyond it is rejected until the window allows more. You als
 choose what happens when a run of the target is already active: **queue** another
 one, or **skip** this delivery.
 
+## Waiting for a quiet moment
+
+A system that sends the same notification several times in a row — ten pushes in five
+minutes, say — does not have to start ten runs. Set **Wait for a quiet moment** (in
+seconds, 5 to 3600; 0 turns it off): each delivery then joins a waiting run instead
+of starting one, and the run starts once no further delivery has arrived for that
+long. **Run at the latest after** (10 × the wait unless you set it) makes a steady
+stream of deliveries still start a run regularly. The run gets the values of the
+**last** delivery. If a run this trigger started is still active when the wait ends,
+the collected run starts once that run has finished.
+
+The delivery log shows such deliveries as *Collected* while they wait and *Collapsed
+into run …* once the run started. The trigger shows the waiting run with its number of
+deliveries and when it will start; **Run now** starts it at once and **Discard** drops
+it. Turning the wait off while a run is waiting starts the waiting run at the next
+check; a delivery that arrives first replaces it, so older values never run after
+newer ones. With a wait set, **queue**/**skip** above no longer apply to that trigger.
+
 ## Testing a trigger
 
 *Test call* sends a real request through the trigger, signed with its own secret,

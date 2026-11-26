@@ -37,6 +37,10 @@ New and changed:
   new trigger secret; a person approves each request on the run requests page, and only
   that person sees a trigger's secret, once. Pausing and deleting stay direct. See
   [assistant access](/pulsix/user/assistant-access/#schedules-and-webhook-triggers).
+- **Webhook triggers can wait for a quiet moment**: deliveries in quick succession
+  collapse into one run that starts once the sender has been quiet for the time you
+  set (and at the latest after a maximum wait), with the last delivery's values. See
+  [webhook triggers](/pulsix/user/webhook-triggers/#waiting-for-a-quiet-moment).
 - A repository's sync now also reports the names of its vault-encrypted variables
   (never their values); an assistant cannot set an extra variable of such a name.
   Needs updated workers and a fresh sync.
