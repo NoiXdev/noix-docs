@@ -442,7 +442,7 @@ until the agent is updated, and the rest of its checks keep running.
 | `pg.databases_unreported` | the server | number | How many databases were left out of the report, because there are more than 256 or because their names are refused; 0 when none |
 | `pg.replicas` | the server | number | How many replicas stream from this server right now |
 | `pg.replica_lag_bytes` | each replica | number | How much of this server's log the replica has not yet applied, in bytes |
-| `pg.replica_lag_seconds` | each replica | number | How far behind the replica is in time |
+| `pg.replica_lag_seconds` | each replica | number | How far behind the replica is in time; 0 when it has applied everything |
 | `pg.replica_state` | each replica | word | `streaming`, `catchup`, `startup` or `stopping` |
 
 Each database is an item named after it. At most 256 databases are reported; with more,
@@ -457,9 +457,14 @@ Any server that streams to replicas reports them, a primary as well as a standby
 passes its log on. Each replica is an item named `replica:<name>@<address>`: the name is
 the replica's application name, and the address is `local` when it connects over a
 local socket, so two replicas that keep the default name stay apart. **databases** does
-not limit them. A replica that has not reported its position yet shows *collection
-failed* on its lag readings rather than 0. Without `pg_monitor`, `pg.replicas` shows
-*collection failed* with "no privilege to see replication". Example rules:
+not limit them. Backup and archiving tools that stream the log (`pg_basebackup`,
+`pg_receivewal`, `barman_receive_wal`) and the short-lived workers that copy tables for
+a new subscription are not replicas and are left out; subscriptions themselves count.
+A standby that has just connected counts from its first reply. Right after a write
+that follows a quiet spell, the server may not know the time lag yet; that round
+leaves `pg.replica_lag_seconds` out rather than showing an error. Without `pg_monitor`,
+or if the replicas cannot be read, `pg.replicas` shows *collection failed* and no
+replica items are reported that round; the rest of the check is unaffected. Example rules:
 `pg.replica_lag_seconds > 60`, or `pg.replicas < 2` on the server item.
 
 #### Readings of `mysql`
@@ -491,7 +496,8 @@ failed* on its lag readings rather than 0. Without `pg_monitor`, `pg.replicas` s
   with very many tables; the server stops it after 4.5 seconds. If it fails or times
   out, only `mysql.schemas_unreported` shows the error and the rest of the check keeps
   working. The login needs to see the tables: `GRANT SHOW VIEW ON *.* TO '<user>'@'%'`
-  is enough and does not let it read any data. Schemas it cannot see are not reported.
+  is enough and does not let it read any data. Schemas it cannot see are not reported,
+  and a schema whose tables it cannot see reads 0, like a schema without tables.
   On MySQL 8 the sizes come from the server's statistics cache, which refreshes about
   once a day by default (`information_schema_stats_expiry`).
 
