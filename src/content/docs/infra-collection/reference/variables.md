@@ -348,7 +348,7 @@ listmonk and PostgreSQL in Docker Compose, with a dump before every change. See 
 | `listmonk_db_user` | str | `"listmonk"` | PostgreSQL user of listmonk. It must be allowed to drop and create its database (a superuser or CREATEDB, as the official postgres image makes it), or a rollback cannot recreate the database. |
 | `listmonk_db_name` | str | `"listmonk"` | PostgreSQL database of listmonk. |
 | `listmonk_db_password` | str | required | Password of the PostgreSQL user. An existing installation whose database uses `listmonk_db_password_old` gets this one set. Keep it in a vault. |
-| `listmonk_db_password_old` | str | `"listmonk"` | The password an existing installation's database uses when it is not `listmonk_db_password` yet (the old role used `listmonk`). |
+| `listmonk_db_password_old` | str | `""` | The password an existing installation's database uses when it is not `listmonk_db_password` yet. Empty uses the old role's password, `listmonk`. |
 | `listmonk_admin_user` | str | `""` | Name of the first admin; required for a fresh install, unused otherwise. |
 | `listmonk_admin_password` | str | `""` | Password of the first admin; required for a fresh install, unused otherwise. Keep it in a vault. |
 | `listmonk_dumps_keep` | int | `3` | Number of database dumps kept in `backups/` of `listmonk_dir`. |

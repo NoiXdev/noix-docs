@@ -20,7 +20,7 @@ The `listmonk` role runs [listmonk](https://listmonk.app/) and its PostgreSQL da
 | `listmonk_postgres_image` | `postgres:17` | PostgreSQL image. The role does no major upgrades. |
 | `listmonk_db_user`, `listmonk_db_name` | `listmonk` | PostgreSQL user and database. |
 | `listmonk_db_password` | required | Password of the database user. Keep it in a vault. |
-| `listmonk_db_password_old` | `listmonk` | Password an existing installation's database uses until the role changes it. |
+| `listmonk_db_password_old` | empty (the old role's `listmonk`) | Password an existing installation's database uses until the role changes it. |
 | `listmonk_admin_user`, `listmonk_admin_password` | empty | First admin. Needed for a fresh install only. Keep the password in a vault. |
 | `listmonk_dumps_keep` | `3` | Dumps kept in `backups/`. |
 | `listmonk_health_timeout` | `120` | Seconds to wait for `/health` after a start. |
@@ -74,7 +74,7 @@ docker exec <app container> ./listmonk --version
 
 - Set `listmonk_dir` and `listmonk_name` to the directory and the container prefix you found.
 - **Pin `listmonk_version` to the running version or newer.** An image tag such as `latest` is not a version, so the role reads the version from the listmonk binary of the running image. A pin lower than that version fails before anything changes, because listmonk cannot migrate its database down. Pinning the running version only reconfigures; a newer pin also updates, in the same run.
-- Set `listmonk_db_password`. Installations of the old role used the database password `listmonk`; that is the default of `listmonk_db_password_old`. If the password was changed by hand, set `listmonk_db_password_old` to it, or the role refuses to start: a database that takes neither password is never touched.
+- Set `listmonk_db_password`. Installations of the old role used the database password `listmonk`; an empty `listmonk_db_password_old` (the default) means that one. If the password was changed by hand, set `listmonk_db_password_old` to it, or the role refuses to start: a database that takes neither password is never touched.
 
 The first run dumps the database, **changes the database password** to `listmonk_db_password` (and writes it into the compose file), recreates what changed and waits for `/health`. This also happens when the first run is an update: the password is changed after the dump and before the upgrade. Whatever else reads the password, such as a script of your own, needs the new one afterwards. If anything fails, the role puts the old compose file and the old password back along with the data.
 
