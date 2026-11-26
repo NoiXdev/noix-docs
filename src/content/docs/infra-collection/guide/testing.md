@@ -93,6 +93,30 @@ The tests link the checkout into `tests/output/ansible_collections/noixdev/infra
 
 Without `UBUNTU`, the host test uses 26.04.
 
+### A local cache for packages and images
+
+Before the first entry, `tests/all.sh` starts a small cache next to the test hosts (`tests/cache.sh up`), and every test host uses it:
+
+- **Ubuntu packages** that apt fetches over http come from a local apt-cacher-ng.
+- **Docker Hub images** come through a local pull-through registry, so a full run pulls each image version once and stays clear of Docker Hub's pull limits.
+- **Name lookups** go through a resolver that logs every query.
+
+The caches live in Docker volumes and outlive the run. https sources (Docker CE, sury, nginx.org, NodeSource, MySQL) and registries other than Docker Hub go direct.
+
+After the run, `tests/all.sh` writes a report to `tests/output/cache-report-<time>.txt` and prints its first lines. It lists the names the hosts reached directly, with counts, and the caches' hits, rate limits and server errors. The report is a lower bound: a resolver that a role brings itself, such as the dns role's, is not seen. The report never fails a run.
+
+```bash
+tests/cache.sh status
+```
+
+```bash
+tests/cache.sh report
+```
+
+`tests/cache.sh down` stops the cache and keeps its volumes. `NOIXDEV_INFRA_TEST_CACHE=0` runs everything without it.
+
+To pull from Docker Hub as a user, put `REGISTRY_PROXY_USERNAME` and `REGISTRY_PROXY_PASSWORD` in `~/.config/noixdev-infra/test-cache-hub.env` (mode `0600`); never put them in the repository.
+
 ## Options
 
 | Variable | Effect |
