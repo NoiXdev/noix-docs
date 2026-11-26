@@ -133,7 +133,10 @@ into run …* once the run started. The trigger shows the waiting run with its n
 deliveries and when it will start; **Run now** starts it at once and **Discard** drops
 it. Turning the wait off while a run is waiting starts the waiting run at the next
 check; a delivery that arrives first replaces it, so older values never run after
-newer ones. With a wait set, **queue**/**skip** above no longer apply to that trigger.
+newer ones. With a wait set, **queue**/**skip** above no longer apply to that trigger. A test
+call on such a trigger joins the waiting run like any delivery and replaces its values.
+Through the API, an update that leaves out the wait keeps it, unlike the other
+settings, which an update replaces.
 
 ## Testing a trigger
 
