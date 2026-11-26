@@ -100,6 +100,10 @@ New and changed:
   of turning *unknown*. A pool listed in **pools** that is not imported now reads
   `MISSING` instead of nothing; see [the hardware
   checks](/pulsix/reference/check-plugins/#the-hardware-checks).
+- **More of CSS in page assertions**: `html(...)` selectors take the sibling
+  combinators `+` and `~`, and new helpers such as `:only-child`, `:nth-last-child()`,
+  the `-of-type` forms, `:empty`, `:root` and `:not()`; the `nth` forms take patterns
+  like `2n+1`. See [selectors](/pulsix/reference/check-plugins/#selectors).
 - **Webhook mappings never replace a secret**: a job template trigger may no longer
   map a payload value onto a variable that holds a secret elsewhere — an inventory
   secret of one of the template's hosts, a variable the playbook declares as secret,

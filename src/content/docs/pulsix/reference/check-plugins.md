@@ -1009,11 +1009,38 @@ Details:
 #### Selectors
 
 `html(...)` takes a supported subset of CSS selectors: type names and `*`, `#id`, `.class`,
-`[attr]`, `[attr="v"]` and the forms `~=` `^=` `$=` `*=`, combinations of these, descendant
-(space) and child (`>`) combinators, groups separated by commas, `:first-child`,
-`:last-child` and `:nth-child(N)`, `:nth-child(odd)` and `:nth-child(even)`. Anything else
-is refused when the check is saved and the message names it. At most 256 bytes, 8
-compound selectors per group and 16 simple selectors per compound.
+`[attr]`, `[attr="v"]` and the forms `~=` `^=` `$=` `*=`, and combinations of these.
+Elements combine with four combinators: descendant (space), child (`>`), the element
+directly after another at the same level (`+`) and any later element at the same level
+(`~`). Groups are separated by commas.
+
+The position and state helpers are `:first-child`, `:last-child`, `:only-child`,
+`:nth-child()` and `:nth-last-child()` (counted from the end); `:first-of-type`,
+`:last-of-type`, `:only-of-type`, `:nth-of-type()` and `:nth-last-of-type()`, which count
+only elements with the same tag name; `:empty` (no child elements and no text); `:root`
+(the page's top element); and `:not()`, which leaves out elements matching any of one or
+more simple selectors separated by commas, such as `li:not(.ad, [hidden])`. The `nth`
+forms take a number, `odd`, `even` or a pattern `An+B`: `2n+1` is every second element
+starting with the first, `-n+3` the first three.
+
+Examples:
+
+```text
+html("h2 + p") contains "In stock"
+html("tr:nth-child(2n) td:last-child") count == 10
+html("li:not(.ad)") count >= 5
+```
+
+Not supported, and refused when the check is saved with a message naming the part:
+`:has`, `:is`, `:where`, `:nth-child(… of S)`, states such as `:hover`, `:checked` or
+`:disabled`, `:lang`, `:dir`, `:link`, pseudo-elements, and combinators or another `:not`
+inside `:not()`. At most 256 bytes, 8 compound selectors per group and 16 simple selectors
+per compound; inside `:not()` every simple selector counts toward the 16, and the `:not`
+itself as one more.
+
+An agent used as a probing point reads the sibling combinators and the newer helpers
+only once it runs the release that brought them. Until it is updated, it reports such an
+assertion as not valid rather than judging it differently.
 
 Tag and attribute names ignore case; attribute values, ids and classes are
 case-sensitive.
