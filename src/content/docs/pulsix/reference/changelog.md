@@ -37,6 +37,9 @@ New and changed:
   new trigger secret; a person approves each request on the run requests page, and only
   that person sees a trigger's secret, once. Pausing and deleting stay direct. See
   [assistant access](/pulsix/user/assistant-access/#schedules-and-webhook-triggers).
+- A repository's sync now also reports the names of its vault-encrypted variables
+  (never their values); an assistant cannot set an extra variable of such a name.
+  Needs updated workers and a fresh sync.
 - **A page per job template**: overview, variables, schedules, triggers, runs and the
   template's settings on one page with tabs, like a host's page. The job list in the
   API also gives each run's number of hosts (`host_count`).

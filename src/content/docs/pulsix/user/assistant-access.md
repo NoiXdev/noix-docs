@@ -111,8 +111,11 @@ Besides a reason, the assistant can ask for:
   that are not secret: a name that is a secret anywhere the run takes values from (the
   template, the inventory groups of its hosts, the repository) is refused, as are names
   Ansible or Pulsix use themselves (anything starting with `ansible_` or `pulsix_`, and
-  Ansible's own reserved names). Declare vault-encrypted repository variables as secret
-  in the template so they are protected too. The values are passed to the playbook as
+  Ansible's own reserved names). Names of vault-encrypted repository variables count as
+  secrets too: workers report them (names only, never values) with each sync, and the
+  repository's playbook list shows them. A repository last synced by an older worker
+  does not have them yet — sync it again after updating the workers, and until then
+  declare such names as secret in the template. The values are passed to the playbook as
   plain text: Ansible never evaluates them as templates or lookups. A retry of such a
   run uses the same values.
 
