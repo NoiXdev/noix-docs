@@ -416,7 +416,7 @@ anything in a database.
 | Plugin | Servers | Parameters |
 |---|---|---|
 | `postgres` | PostgreSQL 10 and newer | **secret**, required. **databases** — database names to report the size of, one per line, at most 64 of at most 63 bytes each; empty means every database that accepts connections, without the templates |
-| `mysql` | MySQL 8.0 and newer, MariaDB 10.5.9 and newer | **secret**, required |
+| `mysql` | MySQL 8.0 and newer, MariaDB 10.5.9 and newer | **secret**, required. **schema_sizes** — *Report the size of each schema*, off by default |
 | `redis` | Redis 5 and newer, Valkey, and other servers that speak the Redis protocol | **secret**, optional. Without one the check reads `127.0.0.1:6379` without logging in |
 
 All three run on Linux, macOS and Windows. A Unix socket can be used on Linux and
@@ -437,6 +437,10 @@ until the agent is updated, and the rest of its checks keep running.
 | `pg.oldest_xact_seconds` | the server | number | Age of the oldest open transaction of any other client connection; 0 when there is none. Autovacuum and other background workers are not counted |
 | `pg.database_size_bytes` | each database | number | The database's size in bytes |
 | `pg.databases_unreported` | the server | number | How many databases were left out of the report, because there are more than 256 or because their names are refused; 0 when none |
+| `pg.replicas` | the server | number | How many replicas stream from this server right now |
+| `pg.replica_lag_bytes` | each replica | number | How much of this server's log the replica has not yet applied, in bytes |
+| `pg.replica_lag_seconds` | each replica | number | How far behind the replica is in time |
+| `pg.replica_state` | each replica | word | `streaming`, `catchup`, `startup` or `stopping` |
 
 Each database is an item named after it. At most 256 databases are reported; with more,
 the remainder is not reported, and `pg.databases_unreported` counts it, so a rule such as
@@ -445,6 +449,15 @@ shows *collection failed* with "no privilege to read the size" on its own readin
 name in **databases** that the server does not have shows "database does not exist". A
 database whose name Pulsix would refuse as an item name (longer than 512 bytes, invalid
 text or a control character) is left out.
+
+Any server that streams to replicas reports them, a primary as well as a standby that
+passes its log on. Each replica is an item named `replica:<name>@<address>`: the name is
+the replica's application name, and the address is `local` when it connects over a
+local socket, so two replicas that keep the default name stay apart. **databases** does
+not limit them. A replica that has not reported its position yet shows *collection
+failed* on its lag readings rather than 0. Without `pg_monitor`, `pg.replicas` shows
+*collection failed* with "no privilege to see replication". Example rules:
+`pg.replica_lag_seconds > 60`, or `pg.replicas < 2` on the server item.
 
 #### Readings of `mysql`
 
@@ -457,6 +470,8 @@ text or a control character) is left out.
 | `mysql.replication_state` | the server | word | `none` (not a replica), `running` (both replication threads run), `connecting` (the server is connecting to its source) or `stopped` (anything else) |
 | `mysql.replication_lag_seconds` | the server | number | Seconds behind the source; 0 on a server that is not a replica |
 | `mysql.slow_queries_per_s` | the server | number | Slow queries per second, by the server's own slow-query counter |
+| `mysql.schema_size_bytes` | each schema | number | With **schema_sizes** on: the schema's data and index size in bytes |
+| `mysql.schemas_unreported` | the server | number | With **schema_sizes** on: how many schemas were left out, because there are more than 256 or their names are refused; 0 when none |
 
 - With several replication sources — every channel on MySQL, every named connection on
   MariaDB — all of them are judged: the state is the worst one and the lag is the
@@ -468,6 +483,14 @@ text or a control character) is left out.
   server restarted or its counter was reset, and the next reading reports again.
 - Error texts from the replication threads (`Last_Error`) are never reported, because
   they can quote statements and data.
+- **schema_sizes** reports each schema as an item named after it, without the system
+  schemas, at most 256. It is off by default because the query can be slow on servers
+  with very many tables; the server stops it after 4.5 seconds. If it fails or times
+  out, only `mysql.schemas_unreported` shows the error and the rest of the check keeps
+  working. The login needs to see the tables: `GRANT SHOW VIEW ON *.* TO '<user>'@'%'`
+  is enough and does not let it read any data. Schemas it cannot see are not reported.
+  On MySQL 8 the sizes come from the server's statistics cache, which refreshes about
+  once a day by default (`information_schema_stats_expiry`).
 
 #### Readings of `redis`
 
@@ -482,9 +505,20 @@ text or a control character) is left out.
 | `redis.replication_link` | the server | word | `none` on a primary, `up` or `down` on a replica |
 | `redis.replication_lag_seconds` | the server | number | On a replica, seconds since it last heard from its primary; on a primary, 0. While the link is down it shows *collection failed* with "replication link is down" |
 | `redis.evicted_keys_per_s` | the server | number | Keys the server removed per second to stay within `maxmemory`; absent on the first reading and after a restart or counter reset |
+| `redis.rdb_last_bgsave_status` | the server | word | `ok` or `err`: how the last snapshot to disk went |
+| `redis.rdb_last_save_age_seconds` | the server | number | Seconds since the last successful snapshot, or since the server started when there has been none |
+| `redis.rdb_changes_since_last_save` | the server | number | Changes not yet in a snapshot |
+| `redis.aof_enabled` | the server | number | 1 when the append-only file is on, 0 when not |
+| `redis.aof_last_write_status` | the server | word | `ok` or `err`: the last write to the append-only file |
+| `redis.aof_last_bgrewrite_status` | the server | word | `ok` or `err`: the last rewrite of the append-only file |
+| `redis.loading` | the server | number | 1 while the server loads its data from disk, 0 otherwise |
 
 A server that leaves a field out of its answer gives *collection failed* on the
 readings that need it, for example "memory limit unknown", and the rest keep reporting.
+The persistence readings need no permission beyond the one the check already has. A
+server with snapshots switched off shows an ever-growing `redis.rdb_last_save_age_seconds`,
+so do not alert on it there; `redis.rdb_last_bgsave_status` is `err` is the rule to start
+with.
 
 #### When the server cannot be read
 
@@ -534,8 +568,11 @@ readings that need it, for example "memory limit unknown", and the rest keep rep
   encrypted connection that is not verified).
 - **`redis` with `tls` left at `false`** sends the password unencrypted. When the server
   is not on the same host, use `true` or `skip-verify`.
-- `postgres` reports replication lag on a standby only; a primary reports 0. Lag per
-  standby on the primary, Redis persistence status and MySQL schema sizes are planned.
+- `pg.replication_lag_seconds` and `pg.replication_lag_bytes` describe the server's own
+  position as a standby; a primary reports 0 there and its replicas' lag under each
+  `replica:…` item.
+- The new readings need an updated agent. Update the Pulsix server before turning on
+  **schema_sizes**: an older server refuses the option.
 - To watch one database server from another host, run the agent on the host that can
   reach it and point the secret's `host` there; the server does not need an agent of
   its own.

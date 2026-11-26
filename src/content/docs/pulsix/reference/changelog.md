@@ -100,6 +100,11 @@ New and changed:
   of turning *unknown*. A pool listed in **pools** that is not imported now reads
   `MISSING` instead of nothing; see [the hardware
   checks](/pulsix/reference/check-plugins/#the-hardware-checks).
+- **More database readings**: `postgres` reports each replica's lag and state on the
+  server it streams from, `redis` reports its persistence (snapshot and append-only
+  file status, time since the last snapshot, unsaved changes), and `mysql` can report
+  the size of each schema with the new option **schema_sizes**. See [the database
+  checks](/pulsix/reference/check-plugins/#the-database-checks).
 - **Container resource usage**: the `docker` check has a new option **resources**
   (off by default) that measures each running container's processor, memory, network
   and disk use, for up to 100 containers per host. See [resource
