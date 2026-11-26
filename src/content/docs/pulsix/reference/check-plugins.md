@@ -168,23 +168,26 @@ expensive request and adds up to seven readings per container.
 
 | Reading | Reported per | Meaning |
 |---|---|---|
-| `docker.cpu_percent` | container | Processor use; 100 means one full core, so a container busy on two cores reads 200 |
+| `docker.cpu_percent` | container | Processor use; 100 means one full core, so a container busy on two cores reads 200. This holds on Windows too, where the engine's own figure counts all cores as 100 |
 | `docker.memory_bytes` | container | Memory in use, without the file cache |
 | `docker.memory_percent` | container | `docker.memory_bytes` against the container's memory limit, or the host's memory when it has none; not for Windows containers |
 | `docker.net_rx_bytes_per_s`, `docker.net_tx_bytes_per_s` | container | Bytes received and sent per second; only for containers with a network of their own, not for those that share the host's or another container's |
 | `docker.block_read_bytes_per_s`, `docker.block_write_bytes_per_s` | container | Bytes read from and written to disk per second |
-| `docker.containers_unsampled` | the host | How many running containers were not measured this round (see below) |
+| `docker.containers_unsampled` | the host | How many containers were not measured this round (see below) |
 
 - Processor use and the per-second readings appear one check interval after you turn
   the option on, and again one interval after a container is recreated.
 - A stopped container reads 0 for the values it showed while running, instead of no
   data. A container the agent has not seen running since the agent started shows no
   usage until it runs.
-- At most **100** running containers per check are measured, the first by name;
-  `docker.containers_unsampled` counts the rest. This limit is fixed. To choose which
+- At most **100** containers per check carry these readings: running containers first,
+  by name, then stopped ones that still show their zeros, by name.
+  `docker.containers_unsampled` counts the ones left over; a stopped container past the
+  limit stops reporting usage altogether. This limit is fixed. To choose which
   containers are measured, use **Only labeled containers**.
-- With many containers on a slow engine, some readings may show *did not answer in
-  time*.
+- A container that restarts starts its per-second readings afresh.
+- With many containers on a slow engine, some readings may show *engine did not answer
+  in time*.
 - Turning the option off stops these readings, and alerts on them close.
 
 Example rules: `docker.memory_percent > 90` for 5 minutes, or `docker.cpu_percent > 180`
