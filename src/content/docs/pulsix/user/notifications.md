@@ -298,6 +298,13 @@ hear about which [alerts](/pulsix/user/alerting/). Each route picks:
   that picks the channel by the clock. The list names whichever of the two a route
   uses.
 
+A route is matched against the alert's severity at the moment it hears about it.
+The one exception is the closing: a route that fires on "closed" and has already
+told somebody about an alert also tells them when it closes, even if the alert
+calmed down to a severity the route does not fire on first. A Critical-only route
+that reported an alert opening therefore always reports it resolving, also when the
+alert dropped to Warning on its way back to normal.
+
 A host's own page lists every route that currently covers it, together with what
 each one fires on, so "why did nobody hear about this?" and "why did three
 channels?" both have a visible answer right there — including the common answer,

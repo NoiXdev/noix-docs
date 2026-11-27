@@ -110,6 +110,10 @@ New and changed:
   directly from its own address, `fcgi://127.0.0.1:9000/status` or
   `unix:/run/php/php8.3-fpm.sock:/status`, so no web server location is needed. See
   [reading a pool directly](/pulsix/reference/check-plugins/#reading-a-pool-directly).
+- **Resolve messages reach whoever was paged**: a route that reported an alert now
+  always reports it closing, also when the alert dropped to a lower severity on its way
+  back to normal. Before, a Critical-only route stayed silent about such an alert's
+  resolution.
 - **ntfy, Pushover, Twilio SMS and PagerDuty**: four more services for webhook
   channels. PagerDuty opens an incident per alert and resolves it when the alert
   closes. See [ntfy, Pushover, Twilio SMS and
