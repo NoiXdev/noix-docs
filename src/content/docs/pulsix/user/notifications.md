@@ -426,8 +426,9 @@ never fires a second time, however the alert moves afterwards. The exception is 
 end of the story: when the alert closes, is acknowledged, or its acknowledgement is
 voided, every step that fired hears about it too, through the channels the step names
 at that moment, together with the route's own channels. A channel that is both the
-route's and a step's gets the message once. If the ladder was edited meanwhile, a step
-that no longer exists hears nothing. Such a message goes through the route's delivery
+route's and a step's gets the message once. Steps are counted by position: if the ladder
+was edited while the alert was open, the steps now at the positions that fired hear
+about it, and a position the ladder no longer has reaches nobody. Such a message goes through the route's delivery
 window like any other: a step that woke somebody outside the window can therefore
 miss the resolve while the window is still closed.
 
