@@ -156,6 +156,14 @@ New and changed:
   to, the TLS version or days until expiry — with a severity per statement, as for web
   checks. Six new starter rules alert on them. See [assertions on the TCP, DNS and TLS
   checks](/pulsix/reference/check-plugins/#assertions-on-the-tcp-dns-and-tls-checks).
+- **See what the agent collects**: an agent can show a read-only status page on its
+  host — connection, identity, every check with the values as sent, facts, probes and
+  recent log lines — turned on in `agent.yaml`. See [Status
+  page](/pulsix/reference/agent-configuration/#status-page-what-the-agent-collects).
+  The host's *Agent* card shows whether it is on.
+- **Secret values stay on the host**: the agent replaces the values of secret fields
+  with `[secret]` in everything it sends, so a database error that repeats a password no
+  longer carries it to Pulsix.
 - **Approvals bind follow-ups too**: the request page shows each follow-up's hosts and
   extra variables, and a follow-up whose hosts or variables changed after the approval
   fails instead of running. Approving a request again is refused when it would add a

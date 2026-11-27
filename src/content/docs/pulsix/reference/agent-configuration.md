@@ -131,6 +131,21 @@ values; those stay on the host. The host's **Agent** card shows the state:
 | An error | The file was refused; the text says why |
 | Unknown | The agent is older than this version, or has not sent a heartbeat since it connected |
 
+### Secret values never leave the host
+
+Before the agent sends anything — check results and their errors, probe results, host
+facts — it replaces the value of every secret field with `[secret]`. A database error
+that repeats a password therefore reaches Pulsix without it. This happens whether or
+not the [status page](#status-page-what-the-agent-collects) is on.
+
+Connection settings are not secret and stay readable: `host`, `port`, `user`,
+`username`, `database`, `socket`, `pipe`, `tls`, `tls_server_name`, `sslmode`, the
+certificate and key file paths (`tls_ca`, `tls_cert`, `tls_key`, `sslrootcert`,
+`sslcert`, `sslkey`) and `basic_auth_user`. Every other field, including any field
+name the agent does not know, counts as secret. Values shorter than 4 characters are
+not replaced, because they would turn up in nearly every line. A result that would
+become too long through the replacement is left out, and the agent log says so.
+
 ### Using a secret in a check
 
 A check refers to a secret by name through its `secret` parameter, and the agent hands
@@ -546,6 +561,78 @@ An agent older than this version refuses the whole file once it contains `probes
 the host loses its secrets, commands and local checks. **Update the agent before adding
 `probes:`.** To keep a host out of just one check, leave it out of that check's
 monitoring groups instead.
+
+## Status page: what the agent collects
+
+The agent can show, on the host itself, a read-only page with everything it does and
+sends: for support when something is wrong, and for anyone who wants to know what the
+agent collects. It is **off** by default, and only the host's own `agent.yaml` turns it
+on — never Pulsix.
+
+```yaml
+status_page:
+  listen: "127.0.0.1:8742"
+```
+
+Then open `http://127.0.0.1:8742/` on the host, or through an SSH tunnel. Without a
+token the page answers only when it is opened as `localhost`, `127.0.0.1` or `[::1]`.
+
+To reach it from other machines, give a network address and a token of at least 32
+characters:
+
+```yaml
+status_page:
+  listen: "0.0.0.0:8742"
+  token: "a-long-random-string-of-at-least-32-characters"
+  tls_cert: /etc/pulsix/status.crt   # optional, together with tls_key
+  tls_key:  /etc/pulsix/status.key
+```
+
+- On a network address the page is served over **HTTPS** only. Without `tls_cert` and
+  `tls_key` the agent creates its own certificate once and keeps it in its data
+  directory (`status-page.crt`, `status-page.key`), so the browser warns once; it
+  renews it before it expires. Delete both files to get a new one.
+- Sign in with the token through the page's form, or send it as
+  `Authorization: Bearer <token>`, for example for `/status.json`. A sign-in lasts
+  12 hours; changing the token signs everyone out. Five wrong tokens in a minute block
+  that address for the rest of the minute.
+- A token set on a loopback address is required there as well.
+- Choose a port above 1024 and open it in the host's firewall (Windows Defender
+  Firewall, firewalld, ufw or pf). The page works the same on Linux, Windows and macOS.
+- Changes apply within about a minute, without a restart. A mistake in the section
+  keeps only the page off; everything else in `agent.yaml` still applies, and the agent
+  log says what is wrong.
+
+The page refreshes every 10 seconds, is in German or English following the browser, and
+offers the same data as JSON at `/status.json`. It shows:
+
+- the agent's version, system and start time;
+- the server it reports to, whether it is connected, since when, its last contact and
+  last heartbeat;
+- its identity: the organization and host as Pulsix names them (only their IDs with an
+  older Pulsix server), and when its certificate expires and is renewed;
+- every check with its interval, last run and the values exactly as last sent, errors
+  included;
+- the host facts and the last heartbeat as sent;
+- the checks it probes for other hosts, with their target addresses and last results,
+  and the address ranges it never reaches;
+- that the agent itself never runs playbooks or remote commands — Pulsix manages a
+  server over SSH, separately from the agent;
+- the commands script checks may run, the state of `agent.yaml` and the secret names,
+  never their values;
+- results waiting to be sent, and the last 100 lines of the agent log, with secret
+  values replaced.
+
+One difference from what Pulsix receives: the page also hides secret values typed
+directly into a local check's parameters.
+
+The page changes nothing: it has no buttons that act on the agent. The host's *Agent*
+card shows *Status page: Off*, *On, local only*, *On, network* or *Failed* (the section
+was refused or the page could not start; the agent log says why). Address, port and
+token are never shown in Pulsix.
+
+An agent older than this version refuses the whole file once it contains
+`status_page:`. **Update the agent before adding `status_page:`.**
 
 ## Certificates
 
