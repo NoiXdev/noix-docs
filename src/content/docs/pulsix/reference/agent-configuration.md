@@ -349,8 +349,67 @@ commands:
   own entry and do not use pipes or wildcards.
 - The file has the same permissions, location and one-minute re-read as the secrets. A file that
   is refused or broken drops the secrets **and** the commands.
-- The manager only sends the names of commands to run. Arguments always come from this
-  file, so nobody with access to Pulsix can change what runs on the host.
+- The manager only sends the names of commands to run, and values for the placeholders
+  you declare below. Everything else always comes from this file.
+
+### Commands that take values
+
+A command can also be written with `run` and `args`. Then a check may pass a value for
+each placeholder you declare, such as a port or a path, and the agent only runs the
+command when the value passes your rule:
+
+```yaml
+commands:
+  tcp-port:
+    run: [/usr/lib/nagios/plugins/check_tcp, -H, 127.0.0.1, -p, "{port}"]
+    args:
+      port: {min: 1, max: 65535}
+  app-log:
+    run: [/opt/pulsix/log_errors.sh, "{file}"]
+    args:
+      file: {pattern: "/var/log/myapp/[a-z0-9._-]+", default: /var/log/myapp/app.log}
+  mode:
+    run: [/opt/pulsix/check_mode, "{mode}"]
+    args:
+      mode: {values: [fast, full]}
+```
+
+- `{name}` stands for a whole argument only; it cannot be part of an argument or the
+  program. The list form above keeps passing everything literally, `{…}` included.
+- Every placeholder has exactly one rule: `pattern` (the whole value must match),
+  `min` and `max` (a whole number in that range) or `values` (a fixed list). `default`
+  is used when a check passes no value; without one, a missing value stops the run.
+- Values are plain ASCII (letters, digits, punctuation, spaces) unless the rule sets
+  `unicode: true`. Invisible characters (soft hyphens, direction overrides, zero-width
+  characters, line separators) are never accepted. **On Windows, `unicode: true` can let
+  a program that reads its command line in the system's legacy code page see different
+  characters** — a fullwidth quote as `"`, a soft hyphen as `-` — so use it only for
+  programs known to read Unicode.
+- A value starting with `-` (on Windows also `/`) is refused unless the rule sets
+  `allow_leading_dash: true`, so a value cannot turn into an option. A value with a `..`
+  path step is refused unless the rule sets `allow_dotdot: true`.
+- Values for batch files (`.bat`, `.cmd`) may not contain `" % ^ & | < > ! ( ) , ; =`.
+  On Windows the program path may not contain `:` after the drive letter.
+- A value that is an absolute path has to pass the same safety check as a path written
+  in this file.
+- A mistake in `args:` makes the agent refuse the whole file, like any other mistake.
+
+:::caution
+A value reaches the program as one argument, exactly as written and never through a
+shell. But a program that runs its arguments as code turns the value into code: `sh -c`,
+`bash -c`, PowerShell `-Command`, `cmd /c`, `ssh`, or any tool that evaluates its input.
+Use only a `values` list or a very tight pattern there, and keep the value out of the
+script text: for PowerShell use `-File script.ps1 "{value}"`, for a shell
+`sh -c '… "$1"' sh "{value}"`.
+
+A pattern that admits any absolute path lets everyone who may edit checks point the
+command at any file the program can read, and the agent inspects that path before every
+run, which can trigger an automount (for example under `/net/`). Keep path patterns
+under a fixed directory, as in `app-log` above.
+:::
+
+An agent older than this version refuses the whole file when a command uses `run` and
+`args`; update the agent first.
 
 An agent older than this version refuses the whole file when it contains `commands:`, and
 the host then loses its secrets too. Update the agent before you add the key. The programs

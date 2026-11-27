@@ -110,6 +110,11 @@ New and changed:
   directly from its own address, `fcgi://127.0.0.1:9000/status` or
   `unix:/run/php/php8.3-fpm.sock:/status`, so no web server location is needed. See
   [reading a pool directly](/pulsix/reference/check-plugins/#reading-a-pool-directly).
+- **Script checks pass values**: a command in `agent.yaml` can declare placeholders
+  with a rule each (a pattern, a number range or a list), and a `script` check can pass
+  values for them, such as a port or a log file; the host refuses anything its rule does
+  not allow. See [commands that take
+  values](/pulsix/reference/agent-configuration/#commands-that-take-values).
 - **Assertions on TCP, DNS and TLS checks**: state what a good port, lookup or
   certificate looks like — the first line a service sends, the answers a name resolves
   to, the TLS version or days until expiry — with a severity per statement, as for web
