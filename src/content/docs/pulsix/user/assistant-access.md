@@ -91,7 +91,10 @@ changed after it was approved" — ask for the run again to see the new host lis
 that left in the meantime is simply skipped. If starting an approved run fails partway,
 the request waits again; approving it once more starts every host that did not run
 exactly once, never the ones that did, even if a worker picked up part of the first
-attempt in the meantime. A request that nobody approves expires after the
+attempt in the meantime. Approving again is refused, and nothing starts, if it would add
+a host to a zone where the first attempt's run is already queued or ran: the page names
+the zones and the hosts that run does not cover. File a new request for those hosts, or
+approve again once the earlier run in that zone has been withdrawn. A request that nobody approves expires after the
 time the assistant asked for: one hour unless it says otherwise, at least 5 minutes and at
 most 24 hours.
 
@@ -181,7 +184,9 @@ changed whether assistant access is on or off.
 - **Off.** The request page still lists the follow-ups, by name, with a note that
   approving starts none of them. The approved run is the only run that starts.
 - **On.** The **Follow-ups** section of the request page shows each follow-up with its
-  template revision, and the follow-ups they have in turn. Only the direct follow-ups of
+  template revision, the hosts it can run on (its own targets among the hosts the run
+  before it covers), its extra variables with secrets masked, and the follow-ups it has
+  in turn. Only the direct follow-ups of
   the requested run have a checkbox, and they are all preselected: the ones you leave
   selected start, the ones you deselect do not. The follow-ups listed below a direct
   follow-up are shown for information and start, or not, together with it; deselecting a
@@ -200,12 +205,17 @@ changed after it was approved, and the assistant has to ask again. Once the appr
 has started, the follow-ups planned at approval start when it succeeds, whatever the switch
 says by then.
 
-Two limits to keep in mind. The page shows follow-ups by template name and revision, not
-what they run, so open a follow-up's template if you need to know. And a follow-up starts
-with whatever its template holds at that moment: an assistant that may edit job templates
-can change a follow-up's template after you approved, and the changed template then runs.
-If you do not want that, deselect the follow-up before you approve, or leave the switch
-off so that approved runs start no follow-ups. If a template's follow-ups or their
+Approving binds each follow-up to the hosts and variables the page showed, the same way
+the run itself is bound. If a follow-up's hosts or variables change before it starts, or
+a follow-up was added to a template after the approval, that follow-up fails with a note
+that what it uses changed after it was approved, and has to be requested again. A change
+to any follow-up the page shows, even one you deselected, before the run itself starts
+fails the run.
+
+One limit to keep in mind: after the approved run has started, a change to a follow-up's
+playbook or credentials is not caught, and the changed template then runs. An assistant
+that may edit job templates could do that. If you do not want it, deselect the follow-up
+before you approve, or leave the switch off so that approved runs start no follow-ups. If a template's follow-ups or their
 revisions change before you approve, the approval is refused and the page reloads, like
 any other change.
 
