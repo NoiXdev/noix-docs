@@ -197,7 +197,7 @@ fresh=uptime > 3600
 
 ## Default rules
 
-New and existing organizations get two rules, which you can edit or delete:
+New and existing organizations get these rules, which you can edit or delete:
 
 | Rule | When | Severity |
 |---|---|---|
