@@ -303,7 +303,10 @@ The one exception is the closing: a route that fires on "closed" and has already
 told somebody about an alert also tells them when it closes, even if the alert
 calmed down to a severity the route does not fire on first. A Critical-only route
 that reported an alert opening therefore always reports it resolving, also when the
-alert dropped to Warning on its way back to normal.
+alert dropped to Warning on its way back to normal. Muting and delivery windows still
+apply, but a resolve breaks through a window wherever the page about the same alert
+did. A route that uses an on-call rotation sends it to whoever is on call when it goes
+out.
 
 A host's own page lists every route that currently covers it, together with what
 each one fires on, so "why did nobody hear about this?" and "why did three
