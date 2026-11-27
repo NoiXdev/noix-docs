@@ -9,6 +9,16 @@ sidebar:
 
 New and changed:
 
+- **Proxmox VE monitoring.** A new *Proxmox VE* check watches each node, its
+  guests, storages and the cluster's quorum, high availability, Ceph and
+  replication. It needs no setup in Proxmox VE. The node's host page offers to
+  turn it on when it finds Proxmox VE. The new **Clusters** page groups the nodes
+  of a cluster automatically and shows every guest with the node it runs on.
+  A guest that runs its own agent is linked to its host page, and that page says
+  which node and cluster it runs on. The agent reports three new facts:
+  `machine_uuid`, `macs` and `pve_version`. Proxmox VE's per-guest network
+  interfaces no longer show up in the network check. See
+  [Proxmox VE](/pulsix/user/proxmox/).
 - **Run requests are checked more closely.** An approval now also covers which
   credential and jump host a run uses (not only their names), the credential the
   repository is read with, and the current values of its variables, secrets included.

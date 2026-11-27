@@ -290,6 +290,16 @@ Remove-Item -Recurse -Force "C:\Program Files\Pulsix", "C:\ProgramData\Pulsix"
 A host keeps at most 128 reported facts. A fact name uses lowercase letters, digits
 and underscores, up to 32 characters.
 
+Some facts exist to tell hosts apart or to find related ones:
+
+- `machine_uuid`: the machine's hardware UUID, on Linux and Windows. In a VM it
+  is the UUID the hypervisor gave the VM. Containers do not report it.
+- `macs`: the host's network hardware addresses.
+- `pve_version`: the Proxmox VE version, only on a Proxmox VE node.
+
+Pulsix uses them to link a guest to the node it runs on (see
+[Proxmox VE](/pulsix/user/proxmox/)).
+
 ## What the agent measures
 
 Besides the heartbeat and the facts, an enrolled agent runs the host's
