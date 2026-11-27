@@ -1294,8 +1294,7 @@ and so a plugin you are waiting for is not a surprise.
 **On the host:** `inodes` as its own check, `process` by name or pattern, and
 `heartbeat`.
 
-**From outside the host:** multi-step `http` flows, page rendering and assertions on
-`snmp`; and running these checks from workers in other networks, confirming a failure
+**From outside the host:** multi-step `http` flows and page rendering; and running these checks from workers in other networks, confirming a failure
 by an immediate second look from another place, and rules on a single location (agents
 and the fail policy exist, see [Vantage points](#vantage-points)).
 

@@ -119,6 +119,10 @@ New and changed:
   values for them, such as a port or a log file; the host refuses anything its rule does
   not allow. See [commands that take
   values](/pulsix/reference/agent-configuration/#commands-that-take-values).
+- **Assertions on device checks**: `snmp` checks take assertions on their values
+  (`value("name")`), the response time and the device's uptime, with two new starter
+  rules. Decimal values a device sends as floating point now read as written (`0.15`
+  instead of `0.15000000596046448`). See [assertions](/pulsix/reference/snmp-checks/#assertions).
 - **Assertions on TCP, DNS and TLS checks**: state what a good port, lookup or
   certificate looks like — the first line a service sends, the answers a name resolves
   to, the TLS version or days until expiry — with a severity per statement, as for web
