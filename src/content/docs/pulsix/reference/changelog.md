@@ -110,6 +110,11 @@ New and changed:
   directly from its own address, `fcgi://127.0.0.1:9000/status` or
   `unix:/run/php/php8.3-fpm.sock:/status`, so no web server location is needed. See
   [reading a pool directly](/pulsix/reference/check-plugins/#reading-a-pool-directly).
+- **Assertions on TCP, DNS and TLS checks**: state what a good port, lookup or
+  certificate looks like — the first line a service sends, the answers a name resolves
+  to, the TLS version or days until expiry — with a severity per statement, as for web
+  checks. Six new starter rules alert on them. See [assertions on the TCP, DNS and TLS
+  checks](/pulsix/reference/check-plugins/#assertions-on-the-tcp-dns-and-tls-checks).
 - **Approved runs stay on the approved hosts**: a run an assistant asked for stops with
   "the run's hosts changed after it was approved" if a host joined its targets between
   the approval and the run being queued, and approving a request again after a start

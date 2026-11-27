@@ -1189,19 +1189,64 @@ Every organization has two rules on `http.assertion`: **Web assertion failed** (
 failed assertion alerts with the severity you gave it, and the alert says which
 statement failed and what was seen. Upgrading adds them to existing organizations.
 Together with the five `<plugin>.up < 1` rules (one for each of `icmp`, `tcp`, `http`,
-`tls`, `dns`) these are the seven rules that arrive with this feature.
+`tls`, `dns`) these are the seven rules that arrive with this feature. The `tcp`, `dns`
+and `tls` checks have the same pair each (**TCP assertion failed**, **DNS assertion
+failed**, **TLS assertion failed**, each with a *(critical)* twin); upgrading adds them
+unless the organization already has a rule of that name.
+
+#### Assertions on the TCP, DNS and TLS checks
+
+The `tcp`, `dns` and `tls` checks take **assertions** too, with the same syntax, the same
+`@warn` and the same results (`tcp.assertion` and `tcp.assertion_actual`, and likewise
+for `dns` and `tls`). An assertion is only judged while the check is up; a check that is
+down alerts through its *check down* rule. Each check has its own subjects:
+
+| Check | Subject | What it is |
+|---|---|---|
+| `tcp` | `connect_ms` | Time to connect |
+| | `response_ms` | Time until the first line of the reply arrived, counted from the start of the connection |
+| | `response` | The first line the server sends (after **send**, if set) |
+| `dns` | `resolve_ms` | Time the lookup took |
+| | `answer_count` | Number of answers |
+| | `answers` | All answers, sorted and joined with ", "; names in lower case without the trailing dot, text records as received |
+| | `answer("value")` | With `exists` or `!exists` only: whether one answer equals the value, compared like **expect** (case and trailing dot ignored, IPv6 spellings equal) |
+| `tls` | `handshake_ms` | The handshake alone, without connecting |
+| | `cert_valid` | 1 when the chain verifies |
+| | `cert_days` | Days until the certificate expires |
+| | `cert_issuer`, `cert_subject` | Who issued it and whom it is for, as shown: the common name, else the organization, else the full name, cleaned and cut to 128 bytes — so `==` against a longer name never holds |
+| | `cert_sans` | The names in the certificate, joined with ", " |
+| | `version` | `1.0`, `1.1`, `1.2` or `1.3` |
+| | `cipher` | The cipher suite's standard name |
+
+```
+ssh=response matches "^SSH-2\.0"
+fast=connect_ms < 200 @warn
+ip=answer("192.0.2.1") exists
+two=answer_count >= 2
+modern=version >= 1.2
+renew=cert_days > 21 @warn
+```
+
+A `tcp` check with assertions on the reply waits for the first line (or the **expect**
+text) and stops reading there; if nothing arrives, a `response_ms` limit fails and shows
+*absent*.
+
+An agent used as a probing point needs the release that brought these assertions.
+Pulsix notices an older agent once it has answered twice after the assertions were set
+or changed without evaluating them, and shows each such assertion as *the vantage point
+that answered did not evaluate this assertion; update its agent*. This applies to web
+checks too.
 
 ## Planned
 
 None of the following exists yet. It is listed so you can see where checks are going,
 and so a plugin you are waiting for is not a surprise.
 
-**On the host:** `inodes` as its own check, `process` by name or pattern,
-`heartbeat`, resource usage per container
-(processor, memory, network and disk I/O) for `docker`, `nginx`, `apache` and `phpfpm`.
+**On the host:** `inodes` as its own check, `process` by name or pattern, and
+`heartbeat`.
 
-**From outside the host:** `http` with other request headers, `POST` and request
-bodies, multi-step flows, page rendering and assertions on the other checks; and running these checks from workers in other networks, confirming a failure
+**From outside the host:** multi-step `http` flows, page rendering and assertions on
+`snmp`; and running these checks from workers in other networks, confirming a failure
 by an immediate second look from another place, and rules on a single location (agents
 and the fail policy exist, see [Vantage points](#vantage-points)).
 
