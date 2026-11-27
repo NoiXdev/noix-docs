@@ -16,7 +16,7 @@ routes](#alert-routes) decide it for alerts.
 | Kind | What it sends |
 |---|---|
 | **E-mail** | A plain-text message to each recipient of the channel (up to 20 addresses), through the instance's outgoing mail settings. Everyone gets their own copy addressed only to them, so recipients of the same channel do not see each other's addresses. If the mail server refuses one address, the others are still delivered, and only the address that was refused is tried again. |
-| **Webhook** | An HTTP `POST` (or `PUT`) to a URL of your choice, with your own headers and an optional signature. Set to **Slack**, **Mattermost** or **Telegram**, Pulsix writes the message for that service itself; see [Slack, Mattermost and Telegram](#slack-mattermost-and-telegram). |
+| **Webhook** | An HTTP `POST` (or `PUT`) to a URL of your choice, with your own headers and an optional signature. Set to a service — **Slack**, **Mattermost**, **Telegram**, **ntfy**, **Pushover**, **Twilio SMS** or **PagerDuty** — Pulsix writes the message for it itself; see [Slack, Mattermost and Telegram](#slack-mattermost-and-telegram) and [ntfy, Pushover, Twilio SMS and PagerDuty](#ntfy-pushover-twilio-sms-and-pagerduty). |
 
 E-mail channels need the instance's outgoing mail settings. Without them the e-mail
 kind cannot be chosen, and a note above the channel list says so. An instance administrator sets them up
@@ -53,6 +53,39 @@ mention people (`@channel`, `@here`) or turn into links. **Send test** sends a t
 message in the chosen format, which confirms the URL — and for Telegram the chat ID.
 Headers and the signature still work with a format, for setups with a relay in front
 of the service; a `Content-Type` header is not allowed, because the format sets it.
+
+### ntfy, Pushover, Twilio SMS and PagerDuty
+
+The same **Format** list has four more services. Their secrets are stored encrypted and
+never shown again; leave the fields empty when editing to keep them, and enter them again
+when you change a channel's format.
+
+- **ntfy:** paste the topic's address, for example `https://ntfy.sh/your-topic`; your
+  own server works too. For a protected topic add a header `Authorization` with the
+  value `Bearer <access token>` — it goes with every message to the channel's URL, also
+  after you change the URL, until you remove the header. Messages carry a title, a
+  priority by severity, an icon and a link back to Pulsix.
+- **Pushover:** no URL. Enter the application token and the user or group key. Critical
+  messages go out at high priority, good news at low priority; emergency priority is
+  never used. Messages follow Pushover's own length limits.
+- **Twilio SMS:** enter the Account SID, the auth token, the sender (a Twilio number or
+  an alphanumeric sender ID) and one recipient number in international format — one
+  channel per recipient. **Every message, Send test included, is a billed SMS**; the
+  page asks before a test. A message is at most two SMS segments and is shortened with
+  "… and N more" when needed. Changing the Account SID needs the auth token again.
+- **PagerDuty:** enter the integration (routing) key of an Events API v2 integration and
+  choose the region (US or EU). Each alert opens its own incident; acknowledging or
+  snoozing it in Pulsix acknowledges the incident, and closing it resolves the incident.
+  An alert that is already closed when its message goes out — for example after
+  PagerDuty itself was unreachable — is sent as resolved, so no incident is left open
+  for it. Failed runs and schedules that could not start open an incident, skipped
+  schedules a warning; successful runs, the weekly digest and **Send test** are change
+  events, which page nobody. One message carries at most 50 alerts; alerts beyond that
+  in the same moment get no PagerDuty event.
+
+A message that has to reach a service in several requests (PagerDuty, one per alert)
+continues where it stopped when a request fails: nothing that already arrived is sent
+twice, and the delivery log names the requests that failed.
 
 ### Webhook body
 

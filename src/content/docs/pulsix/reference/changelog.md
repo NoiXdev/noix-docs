@@ -110,6 +110,12 @@ New and changed:
   directly from its own address, `fcgi://127.0.0.1:9000/status` or
   `unix:/run/php/php8.3-fpm.sock:/status`, so no web server location is needed. See
   [reading a pool directly](/pulsix/reference/check-plugins/#reading-a-pool-directly).
+- **ntfy, Pushover, Twilio SMS and PagerDuty**: four more services for webhook
+  channels. PagerDuty opens an incident per alert and resolves it when the alert
+  closes. See [ntfy, Pushover, Twilio SMS and
+  PagerDuty](/pulsix/user/notifications/#ntfy-pushover-twilio-sms-and-pagerduty).
+- **Resend after a partly failed e-mail** now goes only to the recipients the last
+  attempt missed.
 - **Hosts decide whether they probe for others**: a new `probes:` section in
   `agent.yaml` turns probing for other hosts off or adds address ranges the host never
   connects to. The host's *Agent* card shows whether it probes for others. The Pulsix
