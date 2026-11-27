@@ -110,6 +110,10 @@ New and changed:
   directly from its own address, `fcgi://127.0.0.1:9000/status` or
   `unix:/run/php/php8.3-fpm.sock:/status`, so no web server location is needed. See
   [reading a pool directly](/pulsix/reference/check-plugins/#reading-a-pool-directly).
+- **Revoking a worker reaches every server**: a revoked worker's open runs are cut off
+  on every Pulsix server instance within about a second, not only on the one that
+  handled the revocation. Each instance with the worker endpoint keeps one more
+  database connection open.
 - **More from web servers**: `apache` reports its worker limit and busy workers against
   it; `nginx` reads the nginx Plus API (new **api_url**) for each server zone and
   upstream; `caddy` reads its upstreams' health (new **upstreams_url**). See [the web
