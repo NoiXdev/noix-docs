@@ -16,7 +16,7 @@ routes](#alert-routes) decide it for alerts.
 | Kind | What it sends |
 |---|---|
 | **E-mail** | A plain-text message to each recipient of the channel (up to 20 addresses), through the instance's outgoing mail settings. Everyone gets their own copy addressed only to them, so recipients of the same channel do not see each other's addresses. If the mail server refuses one address, the others are still delivered, and only the address that was refused is tried again. |
-| **Webhook** | An HTTP `POST` (or `PUT`) to a URL of your choice, with your own headers and an optional signature. |
+| **Webhook** | An HTTP `POST` (or `PUT`) to a URL of your choice, with your own headers and an optional signature. Set to **Slack**, **Mattermost** or **Telegram**, Pulsix writes the message for that service itself; see [Slack, Mattermost and Telegram](#slack-mattermost-and-telegram). |
 
 E-mail channels need the instance's outgoing mail settings. Without them the e-mail
 kind cannot be chosen, and a note above the channel list says so. An instance administrator sets them up
@@ -25,6 +25,34 @@ under *Settings → Instance → Outgoing mail*.
 A webhook's URL, its header values and its signing secret are stored encrypted and
 are never shown again. The channel list shows only the URL's scheme and host. When
 you edit a channel, leave these fields empty to keep what is stored.
+
+### Slack, Mattermost and Telegram
+
+A webhook channel has a **Format**: **Generic webhook** (you write the body, see below)
+or one of the services. With a service chosen, Pulsix writes the message itself — with
+a colour by severity, the alerts or run details as a short list and a link to Pulsix —
+so no body template is needed and the template field is hidden. Changing the format of
+an existing channel needs the URL entered again.
+
+- **Slack:** create an incoming webhook in Slack and paste its URL. The message shows a
+  colour bar (red critical, yellow warning, grey unknown, green resolved or succeeded)
+  and an *Open in Pulsix* button.
+- **Mattermost:** create an incoming webhook in Mattermost and paste its URL. The
+  message is a coloured card whose title links to Pulsix.
+- **Telegram:** create a bot with BotFather and add it to the group or channel. Enter
+  the URL `https://api.telegram.org/bot<your bot token>/sendMessage` — the token is part
+  of the URL, stored encrypted and never shown again — and the **chat ID**: a number
+  such as `-1001234567890` for groups and channels, or a public `@username`. The message
+  starts with a coloured dot for the severity.
+
+A message about several alerts takes the colour of the most severe one that is still
+open; alerts that closed count as resolved. Each service limits the size of a message:
+when there is more than fits, the message lists as many entries as fit and ends with
+"… and N more". Names and texts from your hosts and checks are written so they cannot
+mention people (`@channel`, `@here`) or turn into links. **Send test** sends a test
+message in the chosen format, which confirms the URL — and for Telegram the chat ID.
+Headers and the signature still work with a format, for setups with a relay in front
+of the service; a `Content-Type` header is not allowed, because the format sets it.
 
 ### Webhook body
 

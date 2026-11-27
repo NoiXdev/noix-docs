@@ -110,6 +110,10 @@ New and changed:
   directly from its own address, `fcgi://127.0.0.1:9000/status` or
   `unix:/run/php/php8.3-fpm.sock:/status`, so no web server location is needed. See
   [reading a pool directly](/pulsix/reference/check-plugins/#reading-a-pool-directly).
+- **Slack, Mattermost and Telegram**: a webhook channel can be set to one of these
+  services, and Pulsix writes a formatted message with severity colours, the alert list
+  and a link — no body template needed. See [Slack, Mattermost and
+  Telegram](/pulsix/user/notifications/#slack-mattermost-and-telegram).
 - **Revoking a worker reaches every server**: a revoked worker's open runs are cut off
   on every Pulsix server instance within about a second, not only on the one that
   handled the revocation. Each instance with the worker endpoint keeps one more
