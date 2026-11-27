@@ -1233,7 +1233,7 @@ text) and stops reading there; if nothing arrives, a `response_ms` limit fails a
 
 An agent used as a probing point needs the release that brought these assertions.
 Pulsix notices an older agent when it has answered twice without evaluating them,
-counting only answers from about twelve minutes after the assertions were set or
+counting only answers from about half an hour after the assertions were set or
 changed (or after the Pulsix server started), so an agent that simply has not received
 the change yet is never blamed. It then shows each such assertion as *the vantage point
 that answered did not evaluate this assertion; update its agent*. This applies to web
