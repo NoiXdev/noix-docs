@@ -34,9 +34,9 @@ produces the number or word underneath.
 | `postgres` | the server, and each database for its size | `pg.up`, `pg.connections`, `pg.max_connections`, `pg.connections_pct`, `pg.in_recovery`, `pg.replication_lag_seconds`, `pg.replication_lag_bytes`, `pg.oldest_xact_seconds`, `pg.database_size_bytes` per database, and for the server `pg.databases_unreported` — see [The database checks](#the-database-checks) | **secret**, required; **databases** — names to report the size of, empty means all |
 | `mysql` | the server | `mysql.up`, `mysql.connections`, `mysql.max_connections`, `mysql.connections_pct`, `mysql.replication_state` (`none`, `running`, `connecting` or `stopped`), `mysql.replication_lag_seconds`, `mysql.slow_queries_per_s` — MySQL and MariaDB | **secret**, required |
 | `redis` | the server | `redis.up`, `redis.memory_used_bytes`, `redis.memory_max_bytes`, `redis.memory_pct`, `redis.clients`, `redis.role`, `redis.replication_link`, `redis.replication_lag_seconds`, `redis.evicted_keys_per_s` — Redis and Valkey | **secret**, optional |
-| `nginx` | the server | `nginx.up`, `nginx.connections_active`, `nginx.connections_reading`, `nginx.connections_writing`, `nginx.connections_waiting`, `nginx.requests_per_s`, `nginx.connections_accepted_per_s`, `nginx.connections_dropped_per_s` — see [The web server checks](#the-web-server-checks) | **url**, **secret**, **verify_tls**, all optional |
-| `apache` | the server | `apache.up`, `apache.workers_busy`, `apache.workers_idle`, `apache.workers_busy_pct`, `apache.requests_per_s`, `apache.bytes_per_s` | **url**, **secret**, **verify_tls**, all optional |
-| `caddy` | the server | `caddy.up`, `caddy.requests_in_flight`, `caddy.requests_per_s`, `caddy.errors_5xx_per_s` | **url**, **secret**, **verify_tls**, all optional |
+| `nginx` | the server | `nginx.up`, `nginx.connections_active`, `nginx.connections_reading`, `nginx.connections_writing`, `nginx.connections_waiting`, `nginx.requests_per_s`, `nginx.connections_accepted_per_s`, `nginx.connections_dropped_per_s`; with **api_url** also per zone and upstream — see [The web server checks](#the-web-server-checks) | **url**, **api_url**, **secret**, **verify_tls**, all optional |
+| `apache` | the server | `apache.up`, `apache.workers_busy`, `apache.workers_idle`, `apache.workers_busy_pct`, `apache.workers_max`, `apache.workers_busy_max_pct`, `apache.requests_per_s`, `apache.bytes_per_s` | **url**, **secret**, **verify_tls**, all optional |
+| `caddy` | the server | `caddy.up`, `caddy.requests_in_flight`, `caddy.requests_per_s`, `caddy.errors_5xx_per_s`; with **upstreams_url** also per upstream | **url**, **upstreams_url**, **secret**, **verify_tls**, all optional |
 | `script` | each command (and each value it reports) | `script.status` (`ok`, `warn`, `crit` or `unknown`), `script.output`, `script.exit_code`, `script.duration_seconds`, `script.value` — see [Script checks](/pulsix/reference/script-checks/) | **commands** (names from the host's `agent.yaml`), **format** (`nagios` or `json`) and **timeout_seconds** |
 | `phpfpm` | each pool, and the host for the count | `phpfpm.up`, `phpfpm.processes_active`, `phpfpm.processes_idle`, `phpfpm.processes_total`, `phpfpm.processes_busy_pct`, `phpfpm.listen_queue`, `phpfpm.requests_per_s`, `phpfpm.max_children_reached_per_s`, `phpfpm.slow_requests_per_s`, and for the host `phpfpm.pools_down` | **urls**, **secret**, **verify_tls**, all optional |
 
@@ -639,6 +639,26 @@ keep running.
 | `nginx.connections_accepted_per_s` | the server | number | Accepted connections per second |
 | `nginx.connections_dropped_per_s` | the server | number | Connections per second that were accepted but not handled, for example because a limit was reached. Above 0 means nginx is refusing clients |
 
+**nginx Plus.** Set **api_url** to the API base including its version, for example
+`http://127.0.0.1/api/9`, and the check also reports each server zone as an item
+`zone:<name>` and each upstream as `upstream:<name>`, at most 64 of each:
+
+| Reading | Reported per | Kind | Meaning |
+|---|---|---|---|
+| `nginx.api_up` | the server | number | 1 when the API was read, 0 when not; the zones and upstreams then show why |
+| `nginx.api_items_unreported` | the server | number | Zones and upstreams left out beyond 64 |
+| `nginx.zone_processing` | each zone | number | Requests in progress |
+| `nginx.zone_requests_per_s`, `nginx.zone_responses_4xx_per_s`, `nginx.zone_responses_5xx_per_s` | each zone | number | Requests, and answers with 4xx and 5xx statuses, per second |
+| `nginx.zone_received_bytes_per_s`, `nginx.zone_sent_bytes_per_s` | each zone | number | Bytes received and sent per second |
+| `nginx.upstream_peers`, `nginx.upstream_peers_up`, `nginx.upstream_peers_unavailable` | each upstream | number | Servers in the upstream, those available, and those marked failed |
+| `nginx.upstream_active` | each upstream | number | Active connections to its servers |
+| `nginx.upstream_requests_per_s`, `nginx.upstream_responses_5xx_per_s`, `nginx.upstream_fails_per_s` | each upstream | number | Requests, 5xx answers and failed attempts per second |
+
+The status page in **url** still applies; nginx Plus offers it too, so keep a
+`stub_status` location next to the `api` one, both reachable from this host only. The
+login from **secret** is sent to the API as well. An agent from before this release
+ignores **api_url**.
+
 #### Readings of `apache`
 
 | Reading | Reported per | Kind | Meaning |
@@ -647,12 +667,18 @@ keep running.
 | `apache.workers_busy` | the server | number | Workers serving a request |
 | `apache.workers_idle` | the server | number | Workers waiting for one |
 | `apache.workers_busy_pct` | the server | number | Busy workers as a percentage of busy plus idle ones. 100 means no worker is free and new requests wait |
+| `apache.workers_max` | the server | number | The most workers the server may run (`MaxRequestWorkers`), as its status page shows it |
+| `apache.workers_busy_max_pct` | the server | number | Busy workers against that limit. 100 means every allowed worker is busy and new requests queue |
 | `apache.requests_per_s` | the server | number | Requests per second |
 | `apache.bytes_per_s` | the server | number | Bytes sent per second |
 
-The percentage is measured against the workers Apache has started, not against
-`MaxRequestWorkers`, which the status page does not state. It can therefore read 100
-while Apache could still start more workers. The two rates need `ExtendedStatus On`,
+`apache.workers_busy_pct` is measured against the workers Apache has started, so it can
+read 100 while Apache could still start more; `apache.workers_busy_max_pct` is the one
+to alert on, for example above 90. After a graceful reload — especially one that lowers
+the limit — the status page can keep showing the old, higher limit until the worker
+processes started before are replaced; a full restart corrects it. Until then
+`apache.workers_busy_max_pct` reads lower than it is, never above 100. Figures per site
+(virtual host) are not available from the status page. The two rates need `ExtendedStatus On`,
 which is the default since Apache 2.3.6; with `ExtendedStatus Off` they show *collection
 failed* with "not reported by the server (ExtendedStatus Off)" and the rest keeps
 reporting.
@@ -673,6 +699,27 @@ are switched on in Caddy; without them `caddy.up` is 1 and the other three show
 *collection failed* with "HTTP metrics are not enabled in Caddy". When the metrics page
 is served by a site's `metrics` handler instead of the admin endpoint, the agent's own
 request is counted too, so `caddy.requests_in_flight` is at least 1.
+
+**Upstreams.** Set **upstreams_url** to the admin endpoint's upstream list, for example
+`http://127.0.0.1:2019/reverse_proxy/upstreams`, and each reverse-proxy upstream becomes
+an item `upstream:<address>`, at most 64:
+
+| Reading | Reported per | Kind | Meaning |
+|---|---|---|---|
+| `caddy.admin_up` | the server | number | 1 when the upstream list was read, 0 when not |
+| `caddy.upstreams_unhealthy` | the server | number | Upstreams Caddy considers unhealthy |
+| `caddy.upstreams_unreported` | the server | number | Upstreams left out beyond 64 |
+| `caddy.upstream_healthy` | each upstream | number | 1 when healthy, 0 when not |
+| `caddy.upstream_requests` | each upstream | number | Requests in flight to it |
+| `caddy.upstream_fails` | each upstream | number | Failures currently counted against it |
+
+Health comes from the metrics page the check already reads, so it only means something
+when active or passive health checks are configured in Caddy; failures are counted only
+with passive health checking (`fail_duration`). Upstreams whose addresses come from a
+dynamic source (DNS lookups, service discovery) appear as new items whenever their
+addresses change, count toward the host's item limit until they expire, and read "not
+reported by the server" for health. A good first rule: `caddy.upstreams_unhealthy > 0`.
+An agent from before this release ignores **upstreams_url**.
 
 #### Readings of `phpfpm`
 
