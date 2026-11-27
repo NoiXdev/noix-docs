@@ -184,8 +184,12 @@ its alert history stays. When its nodes report again, it comes back with its
 routes and windows.
 
 This also happens when a standalone node joins a cluster or a cluster is
-renamed: the old entry stays with its history next to the new one. A cluster
-with nothing attached disappears.
+renamed: the old entry stays with its history next to the new one. Routes and
+maintenance windows for the old entry do not move along, so point them at the
+new one. A cluster with nothing attached disappears.
+
+You can delete a cluster with no nodes reporting from its page. Its alert
+history, its routes and its maintenance windows are deleted with it.
 
 ## Limits
 
