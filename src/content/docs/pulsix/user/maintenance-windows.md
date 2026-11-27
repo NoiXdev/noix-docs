@@ -19,7 +19,13 @@ active right now.
 |---|---|
 | **One host** | that host |
 | **An inventory group** | every managed host in the group and in its subgroups — the same hosts a job template scoped to that group would run on |
+| **A cluster** | a [Proxmox VE cluster](/pulsix/user/proxmox/): the cluster's own alerts and the alerts of all its nodes |
 | **The whole organization** | every host |
+
+A guest's alert is also muted by a window on the node the guest runs on at
+that moment. On a standalone node, a window on the node's host also mutes its
+guests' alerts. A cluster window does not hold back scheduled runs; use a
+host or group window for that.
 
 Deleting a host or a group deletes its maintenance windows.
 

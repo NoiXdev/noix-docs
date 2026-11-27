@@ -9,6 +9,12 @@ sidebar:
 
 New and changed:
 
+- **Alerts for Proxmox VE clusters.** Eleven ready-made rules watch quorum,
+  offline nodes, storages, guests that should run, backup age, high
+  availability, Ceph and replication. A cluster-wide problem alerts once for
+  the cluster, not once per node. Alert routes and maintenance windows can
+  cover every cluster or one cluster. See
+  [Proxmox VE](/pulsix/user/proxmox/#default-alerts).
 - **Proxmox VE monitoring.** A new *Proxmox VE* check watches each node, its
   guests, storages and the cluster's quorum, high availability, Ceph and
   replication. It needs no setup in Proxmox VE. The node's host page offers to

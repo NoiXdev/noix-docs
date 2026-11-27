@@ -73,6 +73,9 @@ filters for:
 | **Acknowledged** | Whether a human has acknowledged it |
 | **Muted** | Whether it is currently snoozed, silenced, or inside a maintenance window |
 
+An alert about a [Proxmox VE cluster](/pulsix/user/proxmox/#default-alerts)
+names the cluster instead of a host, and the cluster's page lists its alerts.
+
 A host's own page has an **Alerts** card listing its currently open alerts; a link
 beside it opens the full history for that host, including closed alerts, on the
 Alerts page.

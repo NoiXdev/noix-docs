@@ -133,7 +133,10 @@ happened. A very large batch lists only fifty alerts, those that closed first, t
 the others in the order they happened; `count` is still the
 full number, so a template can say how many were left out. The item of the warning for a
 [client that stays away](/pulsix/user/alerting/#when-a-client-stays-away) also carries
-`not_seen_since`, the time of the client's last contact.
+`not_seen_since`, the time of the client's last contact. The item of a
+[cluster alert](/pulsix/user/proxmox/#default-alerts) carries `cluster_id`;
+its `host_id` is all zeros, its host name is the cluster's name, and its link
+opens the cluster's page.
 
 A **body template** shapes the body for a receiver that expects its own format, such
 as a chat tool. It is plain text with placeholders drawn from this list:
@@ -290,8 +293,8 @@ schedule sees them.
 An **alert route**, managed under *Settings → Alerting → Alert routes*, says which channels
 hear about which [alerts](/pulsix/user/alerting/). Each route picks:
 
-- **What it applies to** — the whole organization, one monitoring group, or one
-  host.
+- **What it applies to** — the whole organization, one monitoring group, one
+  host, every [Proxmox VE cluster](/pulsix/user/proxmox/), or one cluster.
 - **Which severities** it fires on — Warning, Critical or Unknown.
 - **Which moments** in an alert's life it fires on — opened, worsened or closed, or
   something a person did to it (acknowledged, acknowledgement voided, snoozed,
@@ -312,6 +315,12 @@ unsnoozing still follow the alert's current severity. Muting and delivery window
 apply, but a resolve or an acknowledgement breaks through a window wherever the page
 about the same alert did. A route that uses an on-call rotation sends it to whoever is on call when it goes
 out.
+
+Cluster alerts reach a route for the whole organization and a route for every
+cluster or for that cluster. Host and monitoring-group routes do not reach
+them, with two exceptions: a node's "node offline" alert also reaches the
+routes of that node's host and groups, and on a standalone node the routes of
+its host and groups also reach its guests' alerts.
 
 A host's own page lists every route that currently covers it, together with what
 each one fires on, so "why did nobody hear about this?" and "why did three
