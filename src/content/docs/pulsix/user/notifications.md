@@ -81,7 +81,8 @@ when you change a channel's format.
   for it. Failed runs and schedules that could not start open an incident, skipped
   schedules a warning; successful runs, the weekly digest and **Send test** are change
   events, which page nobody. One message carries at most 50 alerts; alerts beyond that
-  in the same moment get no PagerDuty event.
+  in the same moment get no PagerDuty event. Alerts that closed are kept first when a
+  message is cut, so an incident Pulsix opened is still resolved.
 
 A message that has to reach a service in several requests (PagerDuty, one per alert)
 continues where it stopped when a request fails: nothing that already arrived is sent
@@ -128,7 +129,8 @@ for a finished run, `decision` (`outcome`, `reason`, `due_at`) for a skipped or 
 occurrence, `digest` for the weekly digest, and `alerts` for a batch of alerts an
 alert route sent here. An `alerts` section carries `count` — how many alerts the batch
 is about — and `items`, one entry per alert with its host, check, severity and what
-happened. A very large batch lists only the first fifty alerts; `count` is still the
+happened. A very large batch lists only fifty alerts, those that closed first, then
+the others in the order they happened; `count` is still the
 full number, so a template can say how many were left out. The item of the warning for a
 [client that stays away](/pulsix/user/alerting/#when-a-client-stays-away) also carries
 `not_seen_since`, the time of the client's last contact.
@@ -299,13 +301,16 @@ hear about which [alerts](/pulsix/user/alerting/). Each route picks:
   uses.
 
 A route is matched against the alert's severity at the moment it hears about it.
-The one exception is the closing: a route that fires on "closed" and has already
-told somebody about an alert also tells them when it closes, even if the alert
-calmed down to a severity the route does not fire on first. A Critical-only route
-that reported an alert opening therefore always reports it resolving, also when the
-alert dropped to Warning on its way back to normal. Muting and delivery windows still
-apply, but a resolve breaks through a window wherever the page about the same alert
-did. A route that uses an on-call rotation sends it to whoever is on call when it goes
+The exceptions are the closing and acknowledgements: a route that has already told
+somebody about an alert also tells them when it closes, when somebody acknowledges it,
+and when an acknowledgement is voided, as long as the route fires on that moment, even
+if the alert calmed down to a severity the route does not fire on first. A
+Critical-only route that reported an alert opening therefore always reports it
+resolving, also when the alert dropped to Warning on its way back to normal, and the
+person it paged learns that somebody else has taken the alert. Snoozing and
+unsnoozing still follow the alert's current severity. Muting and delivery windows still
+apply, but a resolve or an acknowledgement breaks through a window wherever the page
+about the same alert did. A route that uses an on-call rotation sends it to whoever is on call when it goes
 out.
 
 A host's own page lists every route that currently covers it, together with what
@@ -417,7 +422,14 @@ while never arrives as a sudden burst of messages once it resumes.
 
 Each step fires once. Earlier steps are not told again when a later one fires — they
 already said their piece at their own moment — and a step that has already fired
-never fires a second time, however the alert moves afterwards.
+never fires a second time, however the alert moves afterwards. The exception is the
+end of the story: when the alert closes, is acknowledged, or its acknowledgement is
+voided, every step that fired hears about it too, through the channels the step names
+at that moment, together with the route's own channels. A channel that is both the
+route's and a step's gets the message once. If the ladder was edited meanwhile, a step
+that no longer exists hears nothing. Such a message goes through the route's delivery
+window like any other: a step that woke somebody outside the window can therefore
+miss the resolve while the window is still closed.
 
 #### What stops a chain, and what only pauses it
 
