@@ -114,6 +114,11 @@ New and changed:
   always reports it closing, also when the alert dropped to a lower severity on its way
   back to normal. Before, a Critical-only route stayed silent about such an alert's
   resolution.
+- **Acknowledgements and resolves reach everyone who was told**: an acknowledgement, or
+  a voided one, now reaches every route that reported the alert, whatever its severity
+  is now, and the channels of every escalation step that fired hear about the
+  resolve and acknowledgements too, each channel once. When a message has to be cut to
+  50 alerts, the alerts that closed are kept first.
 - **ntfy, Pushover, Twilio SMS and PagerDuty**: four more services for webhook
   channels. PagerDuty opens an incident per alert and resolves it when the alert
   closes. See [ntfy, Pushover, Twilio SMS and
