@@ -156,6 +156,10 @@ New and changed:
   to, the TLS version or days until expiry — with a severity per statement, as for web
   checks. Six new starter rules alert on them. See [assertions on the TCP, DNS and TLS
   checks](/pulsix/reference/check-plugins/#assertions-on-the-tcp-dns-and-tls-checks).
+- **Approvals bind follow-ups too**: the request page shows each follow-up's hosts and
+  extra variables, and a follow-up whose hosts or variables changed after the approval
+  fails instead of running. Approving a request again is refused when it would add a
+  host to a zone the first attempt already covers; the page names the zones and hosts.
 - **Approved runs stay on the approved hosts**: a run an assistant asked for stops with
   "the run's hosts changed after it was approved" if a host joined its targets between
   the approval and the run being queued, and approving a request again after a start
