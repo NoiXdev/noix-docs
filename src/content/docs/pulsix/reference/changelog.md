@@ -110,6 +110,11 @@ New and changed:
   directly from its own address, `fcgi://127.0.0.1:9000/status` or
   `unix:/run/php/php8.3-fpm.sock:/status`, so no web server location is needed. See
   [reading a pool directly](/pulsix/reference/check-plugins/#reading-a-pool-directly).
+- **Hosts decide whether they probe for others**: a new `probes:` section in
+  `agent.yaml` turns probing for other hosts off or adds address ranges the host never
+  connects to. The host's *Agent* card shows whether it probes for others. The Pulsix
+  server's excluded networks now also apply to IPv6 addresses that carry an excluded
+  IPv4 address. See [probes](/pulsix/reference/agent-configuration/#probes-probing-for-other-hosts).
 - **Slack, Mattermost and Telegram**: a webhook channel can be set to one of these
   services, and Pulsix writes a formatted message with severity colours, the alert list
   and a link — no body template needed. See [Slack, Mattermost and

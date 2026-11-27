@@ -998,6 +998,8 @@ skipped), never the checked host itself, and picks up to **agents_per_group** of
 choice is stable: it does not change from one moment to the next, and when an agent goes
 offline only the checks it was probing move to another agent. An agent that two of the
 check's groups both choose probes once. The choice is renewed about every 30 seconds.
+A host whose owner turned probing off in its `agent.yaml` is never chosen; see
+[Probes: probing for other hosts](/pulsix/reference/agent-configuration/#probes-probing-for-other-hosts).
 
 **The fail policy.** Only vantage points with a recent result count: one that has not
 reported for more than two intervals plus 30 seconds, or whose probe failed to run (for

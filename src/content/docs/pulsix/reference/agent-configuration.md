@@ -511,6 +511,42 @@ host then loses its secrets and commands too. **Update the agent before adding `
 With an older Pulsix server, local checks run and their values are stored, but nothing is
 shown or judged until the server is updated.
 
+## Probes: probing for other hosts
+
+An agent in a monitoring group can be a [vantage
+point](/pulsix/reference/check-plugins/#vantage-points) and probe other hosts' checks.
+The `probes:` section lets the host's owner turn that off or narrow it:
+
+```yaml
+probes:
+  enabled: true
+  deny_cidrs:
+    - 10.20.0.0/16
+    - fd00::/8
+    - 192.0.2.7/32
+```
+
+- **`enabled`** (default `true`): `false` means this host never probes other hosts for
+  Pulsix. Pulsix stops picking it as a vantage point within about a minute, and the
+  host's *Agent* card shows *Probes other hosts: No*.
+- **`deny_cidrs`**, up to 256 address ranges: probes from this host never connect to
+  them — including the addresses a name resolves to and the targets of redirects. An
+  IPv6 address that carries an IPv4 address (such as `64:ff9b::…`) is judged by that
+  IPv4 address. The list comes on top of what an agent always refuses (its own loopback,
+  link-local and cloud metadata addresses).
+- A target refused by the list shows *target address not allowed by the agent's local
+  policy* for this vantage point, which counts as having no result: it never makes the
+  check down on its own. The list itself is not sent to Pulsix, but whoever can assign
+  checks to this host can tell from that text which targets it refuses.
+- The host's own DNS resolver, and the content of DNS answers, are outside the list.
+- A mistake in the section makes the agent refuse the whole file, as with the other
+  sections; while the file is refused, the agent does not probe other hosts.
+
+An agent older than this version refuses the whole file once it contains `probes:`, and
+the host loses its secrets, commands and local checks. **Update the agent before adding
+`probes:`.** To keep a host out of just one check, leave it out of that check's
+monitoring groups instead.
+
 ## Certificates
 
 Certificates are renewed automatically at two thirds of their lifetime. Revoke a
