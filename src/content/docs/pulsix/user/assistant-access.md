@@ -61,7 +61,12 @@ templates and read the logs, *Inventory: write*, *Repositories & playbooks: writ
 ## Approve a run
 
 When the assistant asks for a run, it gives you a link. The request also appears under
-*Runs → Run requests*, and the navigation shows how many are waiting.
+*Runs → Run requests*, and the navigation shows how many are waiting. If you may approve
+runs, the browser tab shows it too: its title starts with the number of waiting
+requests, for example `(2) Pulsix`, and its icon gets a blue dot, both gone once nothing
+waits. Only the organization open in that tab counts, and the number refreshes about
+every 30 seconds. Some browsers show a different tab icon and then no dot; the number
+in the title still appears.
 
 The request page shows the reason the assistant gave and everything the run would use:
 the template, the playbook with its repository, branch, subpath and the credential the

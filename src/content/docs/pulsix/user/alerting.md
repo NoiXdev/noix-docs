@@ -76,6 +76,11 @@ filters for:
 An alert about a [Proxmox VE cluster](/pulsix/user/proxmox/#default-alerts)
 names the cluster instead of a host, and the cluster's page lists its alerts.
 
+While alerts in the organization are open and nobody has acknowledged or muted them,
+the browser tab's icon shows a **red dot**, for everyone who can see alerts — so a
+background tab tells you something needs attention. Acknowledging, snoozing or muting
+the alerts clears it. Only the organization open in that tab counts.
+
 A host's own page has an **Alerts** card listing its currently open alerts; a link
 beside it opens the full history for that host, including closed alerts, on the
 Alerts page.
