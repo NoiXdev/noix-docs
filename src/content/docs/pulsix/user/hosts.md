@@ -62,6 +62,9 @@ a host. A client shows a small *Client* tag beside its name. A client without an
 agent behaves like a server: nothing tells Pulsix it is switched off, so the form
 reminds you of that when you choose *Client* on a host that has no agent.
 
+A [monitoring group](/pulsix/user/monitoring/#monitoring-groups) can select by kind:
+`host.kind = client` covers every client, with no tag needed.
+
 ## Adding a host
 
 *Hosts → Add host* opens one dialog with everything a host needs to exist:
@@ -264,6 +267,8 @@ which you make your change again on the current state.
 Tags are `key=value` pairs. Some are set by you (`role=db`, `env=prod`); others come
 from facts (`os=debian`, `arch=arm64`) and are updated automatically. Tags drive
 filters, the fleet overview and [monitoring groups](/pulsix/user/monitoring/#monitoring-groups).
+Tag keys may not start with `host.`, which is kept for [host
+properties in selectors](/pulsix/reference/selector-syntax/).
 
 ## Removing a host
 
