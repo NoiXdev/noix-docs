@@ -322,7 +322,9 @@ points* in the check form (*Probe from the agents of these groups*) and set *The
 down when*. The [plugin reference](/pulsix/reference/check-plugins/#checks-from-the-pulsix-server)
 lists every parameter and reading, and which addresses are never checked.
 
-An agent that probes for others keeps its interval as an upper limit, not a promise.
+An agent that probes for others sends results that wait for delivery together, so
+many small probes keep up with what Pulsix accepts even over a slow connection. It
+keeps its interval as an upper limit, not a promise.
 When it produces probe results faster than Pulsix accepts them, or while it sends
 the results it kept during an outage, it skips rounds instead of queueing them. Its
 own log then shows a warning, at most once a minute, with the number of skipped
