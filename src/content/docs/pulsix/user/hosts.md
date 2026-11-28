@@ -215,7 +215,9 @@ the same tab. Nothing is cut off: every tab grows with its content.
    out with *via <subgroup>*; change those on the subgroup. See [Assigning
    hosts](/pulsix/user/inventory-and-variables/#assigning-hosts).
 6. **Connection** — the SSH summary, the **connection test** and the **Agent** card
-   (whether an agent reports, since when, its version and certificate).
+   (whether an agent reports, since when, its version and certificate, and how many
+   readings it had to drop — see [When a host goes
+   quiet](/pulsix/user/monitoring/#when-a-host-goes-quiet)).
 
 ### When a capability is off
 

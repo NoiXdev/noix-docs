@@ -203,6 +203,18 @@ of readings and sends them when it gets back, with the times they were actually
 taken — so a short outage of the Pulsix server, or of the host's network, leaves a
 gap in the graph of at most that window, not a gap for the whole outage.
 
+If it stays cut off for longer, the oldest readings are dropped, and Pulsix tells you so:
+
+- The **Agent** card on the host's *Connection* tab has a **Dropped results** row: how
+  many of the host's own check results, and how many results of web and port checks it
+  runs for other hosts, the agent had to drop. The counts run from the agent's last
+  start, which the row names; after a restart or an update they begin again from zero.
+  *Not reported* means the agent is too old to report this, or has not checked in yet —
+  update the agent to see it.
+- When the agent recently dropped check results, the host's *Checks* tab says how many
+  and from when to when. The graphs have a gap in exactly that span. The note disappears
+  30 days after the loss.
+
 Readings older than three of the check's intervals are marked *stale*. A host that
 never returns keeps its history and stops gaining new points. An item that is gone
 while its host keeps reporting is [forgotten](/pulsix/user/items/#forgetting-an-item)
