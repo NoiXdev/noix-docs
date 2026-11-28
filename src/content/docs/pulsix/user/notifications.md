@@ -143,7 +143,7 @@ as a chat tool. It is plain text with placeholders drawn from this list:
 
 | Placeholder | Present for | Value |
 |---|---|---|
-| `event.kind` | every message | `run.finished`, `schedule.skipped`, `schedule.failed`, `digest.weekly`, `alert.batch` or `test` |
+| `event.kind` | every message | `run.finished`, `schedule.skipped`, `schedule.failed`, `digest.weekly`, `alert.batch`, `run_request.waiting`, `run_request.closed` or `test` |
 | `event.at` | every message | when the message was created |
 | `event.url` | every message that links back into Pulsix | that link |
 | `org.id`, `org.slug`, `org.name` | every message | the organization the message is about |
@@ -164,6 +164,11 @@ as a chat tool. It is plain text with placeholders drawn from this list:
 | `alerts.count` | a batch of alerts | how many alerts the batch is about, before any shortening of the list |
 | `alerts.items` | a batch of alerts | the alerts themselves — one readable line each, or the full structured list with `\| json` |
 | `alerts.items_note` | a batch of alerts | "… and N more" when the batch lists fewer alerts than it counts, otherwise empty |
+| `request.id`, `request.kind`, `request.status` | a run request message | the request, what it asks for and where it stands |
+| `request.requested_by`, `request.via_token` | a run request message | who asked, and the assistant token it came through |
+| `request.hosts` | a run request message | how many hosts the run would be given, when known |
+| `request.expires_at` | a run request message | when the request expires unanswered |
+| `request.decided_by` | a closed run request | who approved or rejected it, empty when it expired |
 
 Every placeholder that is a point in time is written in the usual machine-readable
 form, so a receiver can parse it directly. Times that belong to a particular
@@ -505,10 +510,30 @@ one follows on schedule. Admins change the digest; operators see it.
 
 Each alert route's row menu has *Enable* or *Disable* next to *Edit* and *Delete*.
 
+## Run requests
+
+A [run request](/pulsix/user/assistant-access/#approve-a-run) waits until someone
+approves it. So that nobody has to keep the app open for that, the **Run requests**
+card next to the weekly digest announces every waiting request on the channels you
+pick — any kind of channel works — and, optionally, on whoever an [on-call
+rotation](#on-call-rotations) has on call. Each message names what is asked for, the
+template, who asked and how many hosts it would touch, when it expires, and links to
+the request's approval page. It never contains the request's reason or any values.
+
+Once the request is approved, rejected or expires, a short follow-up goes to the same
+channels, so a chat does not keep showing a request as waiting. On a paging service the
+follow-up also closes the incident the announcement opened.
+
+The card can carry a [delivery window](#delivery-windows) like an alert route's. A
+request made while the window is shut is announced when it next opens; if it is decided
+before then, the announcement is dropped and nothing is sent. A follow-up to a channel
+that did get the announcement always goes out at once, even outside the window.
+
 ## Who may do what
 
 **Operators** see the channels and their delivery logs, pick channels for their
 schedules, and see alert routes and on-call rotations. **Admins** add, edit, test and
 delete channels, and add, edit, enable, disable and delete alert routes and on-call
 rotations — a route or a rotation decides where alert data leaves the organization,
-which carries the same weight as the channel itself.
+which carries the same weight as the channel itself. The same goes for the run request
+notifications: operators see the setting, admins change it.

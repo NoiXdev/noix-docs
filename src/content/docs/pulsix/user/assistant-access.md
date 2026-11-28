@@ -68,6 +68,10 @@ waits. Only the organization open in that tab counts, and the number refreshes a
 every 30 seconds. Some browsers show a different tab icon and then no dot; the number
 in the title still appears.
 
+To hear about waiting requests without the app open, have them announced on your
+channels — see [Notifications → Run
+requests](/pulsix/user/notifications/#run-requests).
+
 The request page shows the reason the assistant gave and everything the run would use:
 the template, the playbook with its repository, branch, subpath and the credential the
 repository is read with, the limit, the hosts the run is given (the limit then decides
