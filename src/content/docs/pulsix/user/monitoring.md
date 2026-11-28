@@ -543,8 +543,9 @@ states](/pulsix/user/rules-and-states/), [Items and decisions](/pulsix/user/item
 The checks under [Web and port monitoring](#web-and-port-monitoring) can be probed from
 agents in other networks as well as from the Pulsix server, so "the site is down" can be
 told apart from "our line to it is down"; see [Vantage
-points](/pulsix/reference/check-plugins/#vantage-points). Probing from workers, a second
-look from another place before an alert, and rules on a single location are planned.
+points](/pulsix/reference/check-plugins/#vantage-points). A rule can also [judge one
+location on its own](/pulsix/user/rules-and-states/#rules-on-single-probing-points).
+Probing from workers and a second look from another place before an alert are planned.
 
 ### Custom checks
 

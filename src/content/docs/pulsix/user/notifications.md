@@ -204,6 +204,11 @@ readable line of `alerts.items` shows it after the check. An escalation message 
 the alert's latest reason. The reason is the one taken when the alert opened or last
 changed severity, not refreshed in between.
 
+An alert from a [rule on a single probing
+point](/pulsix/user/rules-and-states/#rules-on-single-probing-points) names its location
+the same way ("from <host>", "from the Pulsix server"); its entry in `alerts.items`
+carries `vantage` and `vantage_name`, left out for every other alert.
+
 ### Headers and signature
 
 Every request carries:

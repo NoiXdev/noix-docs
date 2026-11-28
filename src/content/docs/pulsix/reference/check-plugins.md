@@ -1028,8 +1028,8 @@ order is the Pulsix server first, then agents by host name.
 the check shows one row per location with its status (*up*, *down* or *no result*), the
 response time where the check has one, and the age of the result. The graph has a
 *Probing point* selector to show one location's history; the history of a location is
-kept for 90 days. Rules and alerts on a single location do not exist yet:
-they judge the combined readings.
+kept for 90 days. A *Rules* column shows the verdict of the [rules on single
+locations](/pulsix/user/rules-and-states/#rules-on-single-probing-points) for each row.
 
 Things to know about vantage points:
 

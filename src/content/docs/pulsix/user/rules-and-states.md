@@ -107,6 +107,30 @@ of a state — a rule can still be bound to it, it just produces nothing while t
 stays ignored. See [Items and decisions](/pulsix/user/items/) for ignoring, patterns,
 and where a decision applies.
 
+### Rules on single probing points
+
+Web, port, ping, certificate and name-lookup checks can be [probed from several
+places](/pulsix/reference/check-plugins/#vantage-points). A rule normally judges their
+combined result. Tick **Judge each probing point separately** to judge every probing
+point on its own instead — or pick one: *Pulsix server* or a single agent. For example:
+"response time from the Frankfurt agent above 500 ms".
+
+Each probing point that crosses the threshold opens **its own alert**, and the alert
+says where it was seen from ("from <host>", "from the Pulsix server") in the list, the
+detail and every notification. Rules on the combined result are unchanged, and the host's
+colour keeps following the combined result: one slow or failing location does not turn
+the host red. The verdicts per location show in the *Rules* column of the host's probing
+point table.
+
+- Time-window functions (average over 5 minutes and so on) are not available for these
+  rules; use **For** to require that a problem lasts.
+- When a probing point goes away — its agent removed, offline long enough to be
+  replaced, opted out of probing, or out of the monitoring group — its alert closes as
+  stale. If it comes back within an hour, an acknowledgement carries over.
+- A silence or maintenance window on the probing agent's own host also mutes that
+  agent's alerts of this kind: while the probing point is being worked on, what it sees
+  says more about it than about the target.
+
 ## Duration and clear values
 
 A rule with a **duration** only takes effect once its condition has held for that
