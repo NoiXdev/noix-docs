@@ -333,6 +333,39 @@ Watchtower that updates containers which opt in by label, on a schedule. See the
 | `watchtower_cpus` | str | `"0.5"` | CPU limit of the container. |
 | `watchtower_memory` | str | `"128M"` | Memory limit of the container, such as 128M. |
 
+## teamspeak
+
+A TeamSpeak 3 or 6 voice server in Docker Compose, with updates, snapshots and the import of an existing one. See the [teamspeak guide](/infra-collection/guide/teamspeak/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `teamspeak_edition` | str | `"ts3"` | ts3 or ts6; fixed once installed (there is no migration). |
+| `teamspeak_version` | str | `""` | Image tag (no latest); ts3 3.13.0 or newer, ts6 6.0.0-betaN or a later stable one. Empty uses the edition's default. |
+| `teamspeak_image` | str | `""` | Image without its tag; empty uses the edition's own. |
+| `teamspeak_license_accepted` | bool | `false` | Must be true, or the role installs nothing. |
+| `teamspeak_license_file` | path | `""` | Path on the controller of a licensekey.dat to install. |
+| `teamspeak_dir` | path | `"/opt/teamspeak"` | Directory of the compose project (compose.yaml, the env file, markers, snapshots). Its basename is the compose project name. |
+| `teamspeak_data_dir` | path | `"{{ teamspeak_dir }}/data"` | Directory of the server's data; can be a mountpoint of its own. |
+| `teamspeak_data_dir_mountpoint` | bool | `false` | Fail every run unless teamspeak_data_dir is a mountpoint. |
+| `teamspeak_bind_ip` | str | `""` | Host address of voice and file transfer; empty is all. |
+| `teamspeak_voice_port` | int | `9987` | Host UDP port of the voice server. |
+| `teamspeak_filetransfer_port` | int | `30033` | Host TCP port of the file transfer. |
+| `teamspeak_query_bind_ip` | str | `"127.0.0.1"` | Host address of the SSH query; empty is all addresses. The plaintext queries are always on 127.0.0.1 only. |
+| `teamspeak_query_ssh_port` | int | `10022` | Host port of the SSH query. |
+| `teamspeak_query_raw_port` | int | `10011` | ts3 only, host port of the raw query (127.0.0.1 only). |
+| `teamspeak_query_http_port` | int | `10080` | ts6 only, host port of the HTTP query (127.0.0.1 only). |
+| `teamspeak_query_allowlist` | list of str | `[]` | IPs and CIDRs of the query allowlist, besides 127.0.0.1, ::1 and the compose network's gateway. It exempts from flood protection only. |
+| `teamspeak_query_admin_password` | str | required | The serveradmin's query password (required), set on every start; no whitespace, quote or backslash. Keep it in a vault. Secret. |
+| `teamspeak_query_api_key` | str | required with ts6 | ts6 only (required there): the serveradmin's HTTP query API key, set on every start; same character rules. Keep it in a vault. Secret. |
+| `teamspeak_env` | dict | `{}` | Extra environment of the container, written to the env file (mode 0600). Secret. |
+| `teamspeak_license_warn_days` | int | `21` | ts6, warn when the license's end date is closer (days) or has passed; 0 turns the warning off. |
+| `teamspeak_import_dir` | path | `""` | Directory on the target host with the data of an existing server of the same edition (a copy of its data directory, made with the server stopped), imported once into an empty installation, without a new privilege key; ignored once the import is recorded. Outside teamspeak_dir and teamspeak_data_dir, without symbolic links. |
+| `teamspeak_snapshots_keep` | int | `3` | Snapshots taken before updates; the newest N are kept. |
+| `teamspeak_restore_snapshot` | str | `""` | Name of a snapshot directory below teamspeak_dir/snapshots to restore, for one run; empty restores nothing. |
+| `teamspeak_restore_interrupted` | bool | `false` | Restore, for one run, the snapshot of an update that stopped after it; refused when there is no such update. |
+| `teamspeak_health_timeout` | int | `120` | Seconds to wait for the server to answer after a start. |
+| `teamspeak_ts3_allow_emulation` | bool | `false` | Let ts3 run on a host that is not x86_64, as linux/amd64 under the host's emulation. |
+
 ## listmonk
 
 listmonk and PostgreSQL in Docker Compose, with a dump before every change. See the [listmonk guide](/infra-collection/guide/listmonk/).
