@@ -129,9 +129,9 @@ Two different ways to stop an alert bothering you, shown the same way on the lis
   are independent: a maintenance window does not silence alerts, and a silence does
   not pause scheduled runs.
 
-A silence on a monitoring group follows the group's selector: it covers the hosts
-that match at the moment an alert comes up, so a host tagged into the group later is
-silenced too.
+A silence on a monitoring group follows the group: it covers the hosts in it at the
+moment an alert comes up, so a host tagged or added into the group later is silenced
+too.
 
 If more than one of a snooze, a silence and a maintenance window covers the same
 alert at once, Pulsix shows whichever one lasts the longest — the fact that matters is
