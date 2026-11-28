@@ -172,18 +172,28 @@ removing it entirely is the installation's call.
 
 ## Monitoring groups
 
-A **monitoring group** is a saved name for a [tag
-selector](/pulsix/reference/selector-syntax/), plus a priority. Checks, rules and
-alert routes bind to it — "every host tagged `role=db` measures these disks every 30
-seconds" — and a [maintenance window or
+A **monitoring group** is a named set of hosts with a priority. Its hosts are the
+hosts its [tag selector](/pulsix/reference/selector-syntax/) matches, **plus** hosts
+you add by hand, **minus** hosts you exclude by hand. Checks, rules and alert routes
+bind to it — "every host tagged `role=db` measures these disks every 30 seconds" — and
+a [maintenance window or
 silence](/pulsix/user/maintenance-windows/#what-a-window-covers) can target it. All of
-them always use the group's current selector.
+them, probing from a group's agents and the fleet view's group filter included, use
+the same hosts, as they are right now.
 
 Open **Checks → Monitoring groups**, give the group a name, write the selector, and
-the page tells you immediately how many hosts it currently matches and which ones.
-Membership is never manual — a host joins the moment its tags match and leaves when
-they stop, so a newly enrolled machine is covered as soon as it is tagged. Each row's
-**⋯** menu has *Edit* and *Delete…*.
+the page tells you immediately how many hosts the group has and which ones. A host the
+selector matches joins the moment its tags match and leaves when they stop, so a newly
+enrolled machine is covered as soon as it is tagged. The selector may also be left
+empty, for a group of hand-picked hosts only. Each row's **⋯** menu has *Hosts*,
+*Edit* and *Delete…*.
+
+*Hosts* lists every host of the group with why it is there — *via selector*, *added*
+or *excluded* — and lets you add any host, exclude one the selector matches, remove an
+added one, or include an excluded one again. Changes apply at once and are recorded in
+the activity log. Excluding wins: an excluded host stays out even if the selector
+matches it later. Deleting a host removes it from every group's hand-made entries;
+deleting a group removes its entries.
 
 **Priority** matters only when two groups bind a check with the same key to the same
 host: the higher priority wins, and between equals the older group does. Leave it at
