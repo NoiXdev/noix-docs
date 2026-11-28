@@ -122,8 +122,10 @@ colour keeps following the combined result: one slow or failing location does no
 the host red. The verdicts per location show in the *Rules* column of the host's probing
 point table.
 
-- Time-window functions (average over 5 minutes and so on) are not available for these
-  rules; use **For** to require that a problem lasts.
+- Time-window functions (average over 5 minutes and so on) work here too: they read
+  only that probing point's own history, kept for 90 days. An agent whose clock runs
+  behind by more than the window has an empty window, and the rule does not match for
+  it.
 - When a probing point goes away — its agent removed, offline long enough to be
   replaced, opted out of probing, or out of the monitoring group — its alert closes as
   stale. If it comes back within an hour, an acknowledgement carries over.
