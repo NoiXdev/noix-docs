@@ -322,6 +322,15 @@ points* in the check form (*Probe from the agents of these groups*) and set *The
 down when*. The [plugin reference](/pulsix/reference/check-plugins/#checks-from-the-pulsix-server)
 lists every parameter and reading, and which addresses are never checked.
 
+An agent that probes for others keeps its interval as an upper limit, not a promise.
+When it produces probe results faster than Pulsix accepts them, or while it sends
+the results it kept during an outage, it skips rounds instead of queueing them. Its
+own log then shows a warning, at most once a minute, with the number of skipped
+rounds and the longest wait for delivery. A long wait means Pulsix is the
+bottleneck. A short wait means the agent has more probes assigned than it can run
+at their interval. Right after a long outage, the probe history of that agent can
+have a gap of up to about a minute while it sends what it kept.
+
 ## Watching Docker containers
 
 The `docker` check shows each container on a host with its state (`running`, `exited`,
