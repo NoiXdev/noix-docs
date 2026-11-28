@@ -114,7 +114,9 @@ Two different ways to stop an alert bothering you, shown the same way on the lis
   severity next changes" for a snooze that lifts itself the moment anything does.
   **Unsnooze** lifts it early.
 - **Silence** is wider: it mutes every alert matching a host, an [inventory
-  group](/pulsix/user/inventory-and-variables/) or the whole organization, for as long
+  group](/pulsix/user/inventory-and-variables/), a [monitoring
+  group](/pulsix/user/monitoring/#monitoring-groups) — for example every database
+  server at once — or the whole organization, for as long
   as a window is active. A silence *is* a [maintenance
   window](/pulsix/user/maintenance-windows/) — create one and set its reason to
   *Silence* instead of *Maintenance* — so it has a start and end, or a recurring
@@ -122,11 +124,9 @@ Two different ways to stop an alert bothering you, shown the same way on the lis
   are independent: a maintenance window does not silence alerts, and a silence does
   not pause scheduled runs.
 
-:::note[Not yet]
-A silence can target a host, an inventory group or the whole organization — not yet a
-[monitoring group](/pulsix/user/monitoring/#monitoring-groups); that needs a
-membership lookup Pulsix does not do for this purpose yet.
-:::
+A silence on a monitoring group follows the group's selector: it covers the hosts
+that match at the moment an alert comes up, so a host tagged into the group later is
+silenced too.
 
 If more than one of a snooze, a silence and a maintenance window covers the same
 alert at once, Pulsix shows whichever one lasts the longest — the fact that matters is
@@ -216,7 +216,5 @@ what](/pulsix/user/maintenance-windows/#who-may-do-what).
 - **A notification inbox inside Pulsix itself**, separate from the channels an alert
   route sends to.
 - **Bulk acknowledge.** Each alert is acknowledged on its own.
-- **Silencing a monitoring group.** Today a silence targets a host, an inventory group
-  or the whole organization.
 - **Creating an incident from an alert**, and announcing a silence on a status page —
   both arrive with [status pages](/pulsix/user/status-pages/).

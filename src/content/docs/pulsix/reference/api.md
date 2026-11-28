@@ -244,7 +244,7 @@ them; operators (and above) change them.
 | PUT | `/maintenance-windows/{id}` | 200 + `ETag` — requires `If-Match` |
 | DELETE | `/maintenance-windows/{id}` | 200 `{}` |
 
-A body names `target_kind` (`host`, `inventory_group`, `org`) and, except for `org`, a
+A body names `target_kind` (`host`, `inventory_group`, `monitoring_group`, `cluster`, `org`) and, except for `org`, a
 `target_id`, then either `starts_at` and `ends_at`, or `cron`, `duration` (for example
 `"90m"`) and `timezone`.
 

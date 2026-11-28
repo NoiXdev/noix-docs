@@ -173,9 +173,11 @@ removing it entirely is the installation's call.
 ## Monitoring groups
 
 A **monitoring group** is a saved name for a [tag
-selector](/pulsix/reference/selector-syntax/), plus a priority. Its whole job today
-is to be something checks can bind to: "every host tagged `role=db` measures these
-disks every 30 seconds".
+selector](/pulsix/reference/selector-syntax/), plus a priority. Checks, rules and
+alert routes bind to it — "every host tagged `role=db` measures these disks every 30
+seconds" — and a [maintenance window or
+silence](/pulsix/user/maintenance-windows/#what-a-window-covers) can target it. All of
+them always use the group's current selector.
 
 Open **Checks → Monitoring groups**, give the group a name, write the selector, and
 the page tells you immediately how many hosts it currently matches and which ones.

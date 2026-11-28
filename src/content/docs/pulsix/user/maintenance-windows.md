@@ -1,6 +1,6 @@
 ---
 title: Maintenance windows
-description: Plan maintenance on a host, an inventory group or the whole organization, once or on a recurring timetable
+description: Plan maintenance on a host, a group, a cluster or the whole organization, once or on a recurring timetable
 sidebar:
   order: 4.8
 ---
@@ -19,13 +19,15 @@ active right now.
 |---|---|
 | **One host** | that host |
 | **An inventory group** | every managed host in the group and in its subgroups — the same hosts a job template scoped to that group would run on |
+| **A monitoring group** | every host the group's [selector](/pulsix/user/monitoring/#monitoring-groups) matches at the moment an alert comes up — not a fixed list: a host tagged into the group later is covered, a host tagged out is not |
 | **A cluster** | a [Proxmox VE cluster](/pulsix/user/proxmox/): the cluster's own alerts and the alerts of all its nodes |
 | **The whole organization** | every host |
 
 A guest's alert is also muted by a window on the node the guest runs on at
 that moment. On a standalone node, a window on the node's host also mutes its
-guests' alerts. A cluster window does not hold back scheduled runs; use a
-host or group window for that.
+guests' alerts. A cluster or monitoring-group window does not hold back
+scheduled runs, even with the reason *Maintenance*; use a host or inventory-group
+window for that.
 
 Deleting a host or a group deletes its maintenance windows.
 
