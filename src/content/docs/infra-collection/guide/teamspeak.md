@@ -7,7 +7,7 @@ sidebar:
 
 The `teamspeak` role runs a TeamSpeak voice server as one compose project in `teamspeak_dir` (`/opt/teamspeak`). It installs TeamSpeak 3 (stable) or TeamSpeak 6 (a beta), hands out the privilege key of the Server Admin group once, applies settings to a running server, takes a snapshot before every update and rolls back when the new version does not come up, and imports the data of a server you already run. A run with nothing to do changes nothing.
 
-**Requires Docker.** Run the [`docker`](/infra-collection/guide/docker/) role before it, or install Docker yourself. Before it changes anything, the role checks for the `docker` CLI, the compose plugin and a daemon that answers; if one is missing it stops with `Docker is not installed or not running on <host>` and the reason. It never installs Docker itself.
+**Requires Docker.** Run the [`docker`](/infra-collection/guide/docker/) role before it, or install Docker yourself. Before it changes anything, the role checks for the `docker` CLI, the compose plugin and a daemon that answers; if one is missing it stops with `Docker is not installed or not running on <host>` and the reason. It never installs Docker itself. It needs Docker Compose 2.30 or newer: the env file is read with `format: raw`, which older versions reject at the first start.
 
 ## The two editions
 
@@ -95,6 +95,7 @@ The role runs virtual server 1 only. An import moves virtual server 1 to the con
 - **The server's own logs hold the privilege key.** For both editions the first start writes it to a log file in `logs/` below `teamspeak_data_dir`, readable by root and the server's uid until the logs are rotated or deleted. Delete them (or the key) after its first use.
 - **A license file is the server's to judge.** The role installs `teamspeak_license_file`; whether the server accepts it, its log shows.
 - **The edition is for good.** To move from TS3 to TS6, start a fresh server in another `teamspeak_dir` and `teamspeak_data_dir`.
+- **A restore needs free space.** With `teamspeak_data_dir` on a separate volume, a restore or a rollback needs about the size of the data free on the filesystem of `teamspeak_dir`: the data it replaces and the snapshots live in `<teamspeak_dir>/snapshots`.
 - **Back up the data and the snapshots.** That is `teamspeak_data_dir` and `<teamspeak_dir>/snapshots`, with the server stopped or from a snapshot.
 - **Open voice and file transfer on your firewall.** Voice is UDP, file transfer TCP.
 - **Secrets stay out of the output.** The password, the API key and `teamspeak_env` go into the env file only (mode `0600`), and the tasks that use them log nothing. `$`, `#` and `%` in them reach the server unchanged.
