@@ -149,6 +149,41 @@ can, by deleting the definition itself. An organization that does not want to
 use a shared check can switch it off; wanting a shared resource not to exist
 in one particular organization at all is a request to bring to you.
 
+## Making an organization's repository shared
+
+A repository created inside one organization that you meant for all of them does
+not need to be created again. In that organization's *Repositories* list, the row
+menu has **Make shared…** for instance administrators.
+
+- The repository becomes available in every organization, as if you had created it
+  under *Shared repositories*. Its address, branch and subdirectory become visible to
+  every organization; its credential does not.
+- The organization it came from keeps everything attached to it — job templates,
+  schedules, webhook triggers, run history and its own credential. Inside that
+  organization, the name, address, branch and subdirectory become read-only and are
+  changed under *Shared repositories* from then on.
+- Every other organization gets it without a credential and adds its own.
+
+It is refused while another organization already has a repository with the same
+name (rename one of them first), while the address contains a password or token,
+and when the repository is already shared. An organization with its own repository
+at the same address keeps it untouched; the dialog lists such organizations for
+your information.
+
+## Making a shared repository organization-only
+
+The reverse is **Make organization-only…** in the row menu under *Shared
+repositories*. Choose the organization that keeps it — preselected when the
+repository was made shared from one. That organization keeps its copy as an
+ordinary repository of its own, with everything attached to it.
+
+It is refused while any other organization still uses the repository — a playbook,
+job template, schedule, webhook trigger or run on its copy — or while a shared job
+template uses it; the message names what is in the way. Every other organization
+loses its copy, including a credential it had set on it (the credential itself
+stays), and finds an entry about it in its own activity log. Both actions are
+recorded in the activity log of the organization that keeps or gave the repository.
+
 ## What your organizations see
 
 From inside an organization, a shared repository behaves exactly like the

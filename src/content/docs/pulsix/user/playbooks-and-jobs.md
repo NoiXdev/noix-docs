@@ -79,6 +79,11 @@ from any other organization on the installation, or to the installation's own
 administrators. If the repository's branch or path changes, you see the
 update immediately; your own credential is never touched by it.
 
+An administrator can also turn one of your own repositories into a shared one.
+Nothing changes for you except that its name, URL, branch and subfolder become
+read-only and it can no longer be deleted here; your templates, schedules, runs and
+credential stay as they are.
+
 ## Playbook pages
 
 Every playbook has a page of its own: click its row under *Playbooks*. The header
