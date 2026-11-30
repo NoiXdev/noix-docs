@@ -460,7 +460,23 @@ else.
 
 ## Running and following a job
 
-*Run* starts the run straight away and opens the run page. Its
+Every action that starts a run — *Run* on a template, a playbook or a host, *Retry
+failed*, a schedule's *Run now*, a webhook trigger's collected run — first asks
+**Start …?** and shows what will run: the template and playbook, the hosts, the hosts
+that get an agent, and the follow-ups. Choose:
+
+- **Start run** — the real run.
+- **Start as dry run** — the same run in check mode: it reports what would change and
+  changes nothing, except tasks marked to run anyway (see [Dry runs](#dry-runs)). A dry
+  run starts no follow-ups and installs no agent. A schedule's dry run is not counted as
+  a run of the schedule and sends none of its notifications; a trigger's dry run leaves
+  the collected run waiting, and it still starts at its time.
+- **Cancel** — preselected, so pressing Enter never starts anything.
+
+Ad-hoc commands have no dry run: a command would simply be skipped. Repository-sync
+triggers have none either.
+
+After *Start run* the run page opens. Its
 sidebar shows the run's status, the actions, and the facts: zone, worker, what
 triggered it (a schedule links to it), and when it started and finished. The actions are
 *Cancel run* while the run is live and *Retry failed* once it has ended; the page
