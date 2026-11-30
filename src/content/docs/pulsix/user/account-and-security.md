@@ -56,7 +56,8 @@ what concerns you. *Notifications* in your settings lists the events:
 | Alert resolved | you can see alerts; only for alerts you were told about |
 | Run failed | you can see runs |
 
-Each event has a column per way of telling you: *In app* (the bell) and *E-mail*. For
+Each event has a column per way of telling you: *In app* (the bell), *E-mail* and
+*Browser*. For
 each you choose *On*, *Off* or *Inherit* — for all your organizations, for one
 organization, or (alerts only) for one monitoring group of it. The page shows what is
 in effect and where it comes from: the installation's default and your organization's
@@ -93,7 +94,24 @@ lists your last 50 with time, subject and status: *Sending*, *Sent*, *Failed* (a
 retries for about two and a half hours), *Not sent* (you can no longer see what it was
 about, or you turned it off meanwhile).
 
-Browser notifications are not available yet.
+**Browser notifications** reach you even when no Pulsix tab is open. In the *Browser
+notifications* card, *Turn on for this browser* asks the browser for permission; the
+card lists your browsers with when each was added and last received something, and
+*Remove*. *Send a test notification* sends to all of them. Once a browser is on, it
+gets run requests and devices waiting for approval and critical alerts; everything else
+stays off until you turn it on in the *Browser* column. A notification names the
+organization, the host or cluster and the check and opens Pulsix when clicked — never
+values, reasons or output. *Recent browser notifications* lists what was sent.
+
+- They work only when Pulsix is opened over HTTPS. On iPhone and iPad, only when Pulsix
+  was added to the home screen (*Share → Add to Home Screen*) and is opened from there.
+- If the browser blocks notifications for the site, allow them in its site settings first.
+- If the card says *This server cannot reach the browsers' push services*, an
+  administrator has to allow the server outgoing internet access to them.
+- Signing out stops notifications to that browser; changing your password stops them in
+  your other browsers; an administrator deactivating your account or resetting your
+  password stops them everywhere. If someone else turns them on in the same browser, it
+  becomes theirs. A browser that has not opened Pulsix for 30 days is removed.
 
 ## Appearance
 
