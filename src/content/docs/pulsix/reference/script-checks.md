@@ -216,6 +216,16 @@ root that makes that call itself, and the command names the wrapper.
   mounted: name the file by that volume's drive letter instead. A path on a mapped network
   drive is refused like a network path.
 
+When the agent runs as root, it also checks what a script would start:
+
+- The interpreter on the script's first line (`#!/bin/bash`, `#!/usr/bin/env python3`)
+  must pass the same test as the script. With `#!/usr/bin/env <name>`, the program `env`
+  would find is checked; `env` options such as `-S` and a `PATH=` setting are refused.
+- The search path a script gets keeps only folders that only root can change. On a Mac
+  it is only `/usr/bin:/bin:/usr/sbin:/sbin`, the folders macOS itself protects.
+- What a script's own lines start is up to you: call other programs by absolute paths in
+  system locations.
+
 A refused command shows `unknown` with the reason, for example that a folder is writable
 by others. Some systems refuse the standard locations until you change them:
 

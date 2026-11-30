@@ -268,8 +268,8 @@ reading it can keep a spinning disk from going to sleep: leave such sensors out 
 
 | Platform | Install | Where the agent looks |
 |---|---|---|
-| Linux | the `smartmontools` package of your distribution | `/usr/sbin`, `/usr/local/sbin`, `/opt/homebrew/sbin`, `/opt/homebrew/bin` and `/usr/local/bin`, then the agent's `PATH` |
-| macOS | `brew install smartmontools` | the same folders as on Linux, then the agent's `PATH` |
+| Linux | the `smartmontools` package of your distribution | `/usr/sbin`, `/usr/local/sbin`, `/opt/homebrew/sbin`, `/opt/homebrew/bin`, `/usr/local/bin`, `/opt/local/sbin`, `/opt/local/bin`, then the agent's `PATH` — skipping any copy that fails the check below |
+| macOS | a copy in `/Library/PulsixAgent/bin`, or MacPorts (`sudo port install smartmontools`) — see below | `/Library/PulsixAgent/bin` first, then the same folders as on Linux |
 | Windows | the installer from the smartmontools project, into its default folder | only `smartctl.exe` in `smartmontools\bin` under the Program Files folder (`C:\Program Files\smartmontools\bin\smartctl.exe`); the agent does not search `PATH` on Windows |
 
 Without it the check shows *collection failed* with "smartctl not found; install
@@ -319,11 +319,29 @@ needs no restart.
 - The agent runs smartctl as root (Linux, macOS) or SYSTEM (Windows), which it needs
   to read the disks.
 
-**macOS: who can replace smartctl.** A smartctl installed with Homebrew belongs to
-the user who installed Homebrew, yet the agent runs it as root. Whoever can replace
-that file can therefore run commands as root on the machine. Install smartmontools so
-that only administrators can change it, and its folders, before you add a `smart`
-check.
+**Only a smartctl that only administrators can change.** The agent runs smartctl as
+root, so it runs a copy only when the file, every folder above it and every link on the
+way belong to root and nobody else can write them. A copy anyone else could replace is
+skipped; if no other is found the check reports, for example, *smartctl at
+/opt/homebrew/sbin/smartctl is not safe to run as root …; install it in a root-owned
+location*. On Linux the distribution's package is fine as it is (on older Debian systems
+with a group-writable `/usr/local`, use the package or tighten that folder).
+
+On a Mac, Homebrew's folders belong to the user who installed it, so its smartctl is
+refused. Copy it into the agent's own helper folder, `/Library/PulsixAgent/bin`, which
+the agent's installer creates for root, from a shell of the user who owns Homebrew:
+
+```sh
+p="$(brew --prefix)/sbin/smartctl"; [ -e "$p" ] || p="$(brew --prefix)/bin/smartctl"
+src="$(readlink -f "$p")"
+otool -L "$src"   # should list only libraries under /usr/lib and /System
+sudo install -o root -g wheel -m 755 "$src" /Library/PulsixAgent/bin/smartctl
+```
+
+Repeat it after updating smartmontools. MacPorts (`sudo port install smartmontools`)
+installs into the root-owned `/opt/local` and needs no copy. The same folder serves the
+ZFS programs; a ZFS program found only in an unsafe place makes the `zfs` check report an
+error rather than "no pools".
 
 **`raid`** reads Linux software RAID (mdadm) only. `raid.state` is one of `clean`,
 `degraded`, `resyncing`, `recovering`, `checking`, `reshaping` or `inactive`.
