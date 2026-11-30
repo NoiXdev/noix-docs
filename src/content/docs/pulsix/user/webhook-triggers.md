@@ -52,7 +52,7 @@ A **Custom** trigger has these settings:
 | Setting | What it is |
 |---|---|
 | **Authentication** | *HMAC signature* or *Token* |
-| **Signature header** | the header the signature or token travels in. It cannot be `Host`, `Cookie`, `Content-Length`, `Content-Type`, `Transfer-Encoding`, `Connection`, `Forwarded`, `X-Forwarded-*` or `X-Real-IP`; `Authorization` is allowed |
+| **Signature header** | the header the signature or token travels in. It cannot be `Host`, `Cookie`, `Content-Length`, `Content-Type`, `Transfer-Encoding`, `Connection`, `Forwarded`, `X-Forwarded-*`, `X-Real-IP`, or a header a proxy removes on the way (`Te`, `Trailer`, `Upgrade`, `Keep-Alive`, `Proxy-Authorization`, `Proxy-Connection`, `Proxy-Authenticate`); `Authorization` is allowed |
 | **Signature prefix** | optional text before the value, such as `sha256=` or `Bearer ` — printable characters, at most 32, not starting with a space; compared without regard to case |
 | **Replay protection header** | *HMAC signature* only, optional: a header with the call's Unix timestamp, different from the signature header |
 
