@@ -19,8 +19,8 @@ again.
 
 ## Senders
 
-Each trigger authenticates with one of five presets, matching how the common Git
-hosts sign their webhooks:
+Each trigger authenticates with one of six presets. Five match how the common Git
+hosts sign their webhooks; **Custom** fits a sender with its own header names:
 
 - **Pulsix signature** — a signed request meant for your own scripts and tools.
 - **GitHub** — a signed request matching GitHub's webhook format. Set the payload
@@ -29,6 +29,8 @@ hosts sign their webhooks:
 - **Gitea** — a signed request matching Gitea's webhook format.
 - **GitLab token** — the token GitLab sends in its own header, no signing.
 - **Bearer token** — a plain bearer token, for senders that support nothing else.
+- **Custom** — a sender that signs like the Pulsix signature, or sends a token, but in
+  a header of its own choosing. See [Custom senders](#custom-senders).
 
 Each trigger's card has a *Sender setup* box with the exact fields to fill in on the
 other side, plus a ready-to-run `curl` command for testing from a terminal.
@@ -41,7 +43,41 @@ request whose timestamp is more than **five minutes** away from the current time
 (in either direction) is rejected — so a captured request cannot be replayed later,
 even with a valid signature. The other presets sign requests the way your Git host
 does and cannot add a timestamp to that signature, so this option is only offered
-for the Pulsix signature preset.
+for the Pulsix signature preset and for a **Custom** sender that signs.
+
+## Custom senders
+
+A **Custom** trigger has these settings:
+
+| Setting | What it is |
+|---|---|
+| **Authentication** | *HMAC signature* or *Token* |
+| **Signature header** | the header the signature or token travels in. It cannot be `Host`, `Cookie`, `Content-Length`, `Content-Type`, `Transfer-Encoding`, `Connection`, `Forwarded`, `X-Forwarded-*` or `X-Real-IP`; `Authorization` is allowed |
+| **Signature prefix** | optional text before the value, such as `sha256=` or `Bearer ` — printable characters, at most 32, not starting with a space; compared without regard to case |
+| **Replay protection header** | *HMAC signature* only, optional: a header with the call's Unix timestamp, different from the signature header |
+
+With *HMAC signature*, the value after the prefix is the lowercase hexadecimal
+SHA-256 HMAC of the raw request body, keyed with the trigger's secret — or of
+`<timestamp>.<raw body>` when a replay protection header is set, in which case a
+call more than five minutes off is refused. With *Token*, the value after the prefix
+is the secret itself. Other hashes (SHA-1, SHA-512), base64 encoding and other signed
+layouts (such as `t=…,v1=…` or `v0:<ts>:<body>`) are not supported.
+
+For example, a sender that posts
+
+```
+POST https://<your Pulsix>/api/v1/hooks/jobs/<trigger id>
+Content-Type: application/json
+X-Hub-Timestamp: 1790431200
+X-Hub-Signature-256: sha256=<hex HMAC-SHA256(secret, "<timestamp>.<raw body>")>
+
+{"etag":"W/\"…\"","generatedAt":"2026-11-30T10:00:00.000Z"}
+```
+
+needs: preset *Custom*, authentication *HMAC signature*, signature header
+`X-Hub-Signature-256`, prefix `sha256=`, replay protection header `X-Hub-Timestamp`.
+The trigger card and an assistant's trigger request show these settings, for example
+*Custom · HMAC signature · X-Hub-Signature-256 · prefix "sha256="*.
 
 ## Allowed sources
 
