@@ -85,10 +85,13 @@ own runs, without changing the template itself. The extra variables are edited a
 in a code editor. A *secret*-typed extra variable is
 stored encrypted, exactly like on the template, and is shown only as *set* — leaving
 it unchanged when you edit the schedule keeps the stored value. Running a schedule
-manually with *Run now* applies the schedule's own overrides to that run. A run's
-overrides are not kept past the run itself, so *retry failed hosts* on a scheduled
-run always uses the template's own `limit` and extra variables, even if the original
-run had overrides.
+manually with *Run now* applies the schedule's own overrides to that run. *Retry
+failed* on a scheduled run repeats that run's overrides on the hosts that failed, for
+**seven days** after it failed (a retry of a retry does not extend that week); the run
+view says until when. After that, once the schedule is deleted, or when the run set a
+*secret*-typed extra variable — secrets are never kept past their run — the retry uses
+the template's own `limit` and extra variables. Anyone who may start runs can retry,
+so a retry may repeat a schedule's non-secret overrides on the failed hosts.
 
 ## Pause, pause all, run now
 

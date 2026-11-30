@@ -225,12 +225,16 @@ Pulsix through the same proxy.
 
 ## Retrying a triggered run
 
-The variables and limit a webhook mapped into a run belong to that run only; they
-are discarded when it ends. *Retry failed* on such a run therefore runs the failed
-hosts with the **template's own** limit and extra variables, not with the values the
-payload carried, and the run view says so next to the button. To repeat a delivery
-with its values, send it again from the sender (most Git hosts offer *Redeliver*),
-or use *Test call* with the same payload.
+*Retry failed* on a run a webhook started repeats the **values the payload carried**
+— the mapped variables and limit, judged by the same rules as the delivery — on the
+hosts that failed, for **seven days** after the run failed. The run view says until
+when. A retry of a retry does not extend that week. After it, once the trigger is
+deleted, or for a run that set a secret field, the retry uses the template's own
+limit and extra variables, and the run view says so. A retry is refused when a kept
+value is no longer allowed — for example because the template has since made that
+variable secret; to run with the template's own values, start the template directly.
+To repeat a delivery after the week, send it again from the sender (most Git hosts
+offer *Redeliver*), or use *Test call* with the same payload.
 
 ## Rotating the secret
 
