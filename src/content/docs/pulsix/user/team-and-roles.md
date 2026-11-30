@@ -94,6 +94,21 @@ member page, it also shows the account's *Sign-in* and *Actions* sections; see
 [Users and organizations](/pulsix/admin/users-and-organizations/#account-actions).
 If you have lost your password or second factor, ask an instance administrator.
 
+### Extra permissions
+
+A member keeps their role and can be given single permissions on top of it, under
+*Extra permissions* on the member page. Today there is one: **Approve devices** —
+approving or rejecting devices that wait after connecting through a rollout link.
+Operators, admins and owners can do that through their role already, so it is meant
+for a viewer, for example a customer's IT contact; a permission the role already holds
+is not offered. The member list shows *+1* next to the role of a member with extras.
+
+Extras apply while the member is signed in, and to their personal tokens unless a
+token is limited to a role below the member's own. They never apply to organization
+or assistant tokens. Only owners and admins change them; each change appears in the
+activity feed. Removing a member removes their extras; changing the role to one that
+already includes an extra drops it.
+
 ## Activity feed
 
 *Settings → Organization → Activity* lists every change made in the organization:
