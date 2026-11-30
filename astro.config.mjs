@@ -82,6 +82,18 @@ const topics = [
       { label: 'reference', items: [{ autogenerate: { directory: 'nfc-keyboard-emulator/reference' } }] },
     ],
   },
+  // brix has no administrators — it is a package a developer installs, not an application
+  // somebody operates — so it takes the getting-started/guide/reference split of the
+  // standalone products rather than the admin/user/reference one of the server products.
+  {
+    label: 'brix',
+    link: '/brix/getting-started/introduction/',
+    items: [
+      { label: 'getting-started', items: [{ autogenerate: { directory: 'brix/getting-started' } }] },
+      { label: 'guide', items: [{ autogenerate: { directory: 'brix/guide' } }] },
+      { label: 'reference', items: [{ autogenerate: { directory: 'brix/reference' } }] },
+    ],
+  },
 ];
 
 /**
@@ -108,7 +120,7 @@ export default defineConfig({
     starlight({
       title: 'NoiX Docs',
       description:
-        'Centralized documentation for NoiX products — Inventorix, Marketix, macSCP, S3Manager, NFC Keyboard Emulator, and dotfix.',
+        'Centralized documentation for NoiX products — Inventorix, Marketix, macSCP, S3Manager, NFC Keyboard Emulator, dotfix, and brix.',
       customCss: ['./src/styles/noix.css'],
       social: [
         { icon: 'github', label: 'GitHub', href: 'https://github.com/NoiXdev' },
