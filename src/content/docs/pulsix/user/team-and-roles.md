@@ -50,6 +50,14 @@ group holds the pages of the organization you are in:
 - **API tokens**: see [Account and security](/pulsix/user/account-and-security/#api-tokens).
 - **Secrets**: the credentials of devices that checks from the Pulsix server read, such as
   SNMP communities; see [Organization secrets](/pulsix/user/organization-secrets/).
+- **Notification defaults**: what reaches every member personally unless they choose
+  otherwise — each event *On*, *Off* or *Inherit* (the installation's value), in the app
+  and by e-mail. Each row shows what a member who changed nothing gets and where that
+  comes from. These are defaults only: every member can change every setting on their own
+  [Notifications](/pulsix/user/account-and-security/#notifications) page, and their own
+  choice always wins. Turning e-mail on here sends mail to every member who has not
+  chosen otherwise. Everyone sees the defaults; owners and admins change them, and each
+  change is in the activity feed.
 
 The *Alerting* group (notifications, alert routes and on-call rotations) is shown
 to operators and above. The *Instance* group is shown only to instance

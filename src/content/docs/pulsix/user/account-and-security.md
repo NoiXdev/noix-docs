@@ -56,15 +56,16 @@ what concerns you. *Notifications* in your settings lists the events:
 | Alert resolved | you can see alerts; only for alerts you were told about |
 | Run failed | you can see runs |
 
-For each you choose *On*, *Off* or *Inherit* — for all your organizations, for one
+Each event has a column per way of telling you: *In app* (the bell) and *E-mail*. For
+each you choose *On*, *Off* or *Inherit* — for all your organizations, for one
 organization, or (alerts only) for one monitoring group of it. The page shows what is
-in effect and where it comes from: the installation's default, your organization's
-default, or your own setting. When a host is in several monitoring groups you set
+in effect and where it comes from: the installation's default and your organization's
+[notification defaults](/pulsix/user/team-and-roles/#settings), or your own setting. When a host is in several monitoring groups you set
 something for, the group with the highest priority decides; if two such groups have the
 same priority and disagree, you are notified.
 
-Out of the box, run requests, devices and critical alerts are on; everything else is off
-until you turn it on.
+Out of the box, run requests, devices and critical alerts are on in the app; everything
+else is off, and e-mail is off, until you or your organization turn it on.
 
 They arrive in the **bell** at the top: it shows how many unread notifications you have
 in the organization you are in, and a small dot when other organizations have unread
@@ -82,7 +83,17 @@ kept for 30 days.
   you can still see. Leaving an organization removes its notifications and your
   settings there.
 
-E-mail and browser notifications are not available yet.
+**E-mail** goes to your account's address. Each mail has a short line (for example
+"Critical: cpu on web-1 · Acme"), the organization, a link to the matching page and a link
+back to these settings — never measured values, error details, output or secrets — in
+your language. When many things happen at once you get one summary mail, at most one a
+minute per organization and kind of event. If the installation has no outgoing mail, the
+column says so and cannot be turned on; you can still turn e-mail off. *Recent e-mails*
+lists your last 50 with time, subject and status: *Sending*, *Sent*, *Failed* (after
+retries for about two and a half hours), *Not sent* (you can no longer see what it was
+about, or you turned it off meanwhile).
+
+Browser notifications are not available yet.
 
 ## Appearance
 
