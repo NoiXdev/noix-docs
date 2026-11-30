@@ -1,0 +1,160 @@
+---
+title: Themes and modes
+description: Roles rather than colours, the three shipped themes, light and dark, accent sets, and writing a theme of your own.
+sidebar:
+  order: 1
+---
+
+No brix component names a colour. Every one of them names a **role**, and a theme is the file that says what the roles look like. That one indirection is what makes the themes interchangeable, and it is the part of the system no playground page can teach you.
+
+## A role, and what naming one buys
+
+A role is a CSS custom property that **every theme binds, in both modes**. `--primary`, `--card-foreground`, `--sidebar-border`. A component that says `bg-primary` works under every theme and in both modes without being looked at again, and the contract's 71 roles are the complete list of names a theme must provide.
+
+**What a role guarantees:** that the name resolves to a colour, in every registered theme, in light and in dark. That is what makes a theme swappable at runtime.
+
+**What a role does not guarantee:** that anything is readable on it. A hue that clears WCAG AA against the page background does not necessarily clear it against a 10% wash of itself. Readability is a second and separate promise, made only for the pairings the colour contract declares — see [The colour contract](/brix/guide/the-colour-contract/). A token being in the contract means every theme binds it, never that text on it can be read.
+
+## The 71 roles
+
+| Group             | Count | What is in it                                                                                                            |
+| ----------------- | ----- | ------------------------------------------------------------------------------------------------------------------------ |
+| Surfaces and ink  | 14    | the page, cards, popovers, muted and secondary surfaces with their inks, plus the border and field-edge roles             |
+| Brand ramp        | 8     | one palette's ladder: `--brand` and its lighter, darker, deep, alternate and ink rungs                                    |
+| Primary and focus | 4     | `--primary`, its foreground, its on-wash ink, and `--ring`                                                               |
+| State             | 8     | destructive, warning and success, each with the inks that are gated on it                                                 |
+| Progress          | 3     | high, mid and low                                                                                                         |
+| Section accents   | 2     | `--accent-base` and `--accent-tint`, which an accent set rebinds                                                          |
+| Shape and type    | 3     | `--radius`, `--font-sans`, `--font-heading` — not every role is a colour                                                  |
+| Chart             | 5     | the five chart colours                                                                                                    |
+| Series            | 5     | the categorical series palette, gated differently from the rest                                                           |
+| Sidebar           | 8     | a navigation column's own surface, inks, accent, border and ring                                                          |
+| Syntax            | 8     | the code editor's eight token colours                                                                                     |
+| Code surface      | 3     | the code surface, its ink and its selection band                                                                          |
+
+Derived from the contract on 2026-11-30. Growing the list is routine; renaming or removing a role is a breaking change, because application code names these tokens directly.
+
+### Name the role, not the alias
+
+The tokens package also declares Tailwind `@theme inline` aliases — `--color-primary`, `--color-brand-alt-dark` — and those are what make `bg-primary` and `text-brand-alt-dark` compile. **Using the utilities is fine and expected.** But in raw CSS of your own — a gradient stop, a `color-mix()`, a shadow — name the role token:
+
+```css
+/* yes */
+box-shadow: 0 1px 2px var(--primary);
+/* no: the alias is an implementation detail of Tailwind's @theme inline */
+box-shadow: 0 1px 2px var(--color-primary);
+```
+
+The alias has already moved once inside Tailwind 4.x, and a value leaning on it breaks on an upgrade with nothing to say why. The role token is also what every theme file writes, so the two read alike.
+
+### Do not name a ramp rung for anything carrying text
+
+The brand ramp is one palette's ladder, not a promise. A rung is right where nothing has to be read on it — a tint, a border, a bar. Anything that carries text, or is carried on, takes a role: `--primary`, `--primary-foreground`, `--primary-on-wash`. Bound to a raw rung instead, one badge tone measured 2.93:1 under one of the shipped themes, and a gradient button drew white ink on a mid-brand fill, which no theme promises is readable.
+
+## The three shipped themes
+
+| Theme        | Palette                                                                       |
+| ------------ | ----------------------------------------------------------------------------- |
+| `graphite`   | Neutral greys with one blue-grey accent — the reference palette, written to be copied |
+| `noix`       | Cyan on cool greys                                                            |
+| `kingfisher` | Deep teal and orange                                                          |
+
+Each is one CSS file you import, and each binds all 71 roles in both modes.
+
+## Light and dark
+
+Dark is a **mode of every theme**, not a theme of its own. The theme is `data-theme` on the root element and the mode is the `dark` class, on the same element:
+
+```html
+<html data-theme="kingfisher" class="dark"></html>
+```
+
+Inside a theme file, the dark block is written under **two** selectors:
+
+```css
+.dark [data-theme='kingfisher'],
+[data-theme='kingfisher'].dark {
+}
+```
+
+Both are needed. The mode class and `data-theme` normally land on the same element, so a descendant-only rule would never match it; a preview that puts a theme on a subtree under a dark page needs the descendant form. If you write a theme, write both.
+
+## Accent sets
+
+A theme may offer **accent sets**: a section of the application rebinds the primary hue by carrying `data-accent` on a wrapper, and everything drawn in that hue follows.
+
+```html
+<main data-accent="indigo">…</main>
+```
+
+Which sets exist is a theme's business. Of the three shipped themes, only `kingfisher` offers any — `teal`, `amber` and `indigo`; `graphite` and `noix` ship none, so a `data-accent` wrapper has no effect under them. A component needs to know nothing about this: because it named `--primary` rather than a colour, it picks the section's hue up for free where there is one.
+
+## How an application picks and persists a theme
+
+`@noix/brix-core` writes the four appearance choices to the document root and remembers each in `localStorage`. [Installation](/brix/getting-started/installation/#apply-the-appearance-before-first-paint) covers the one call you make at startup; these are the calls behind it.
+
+| Call                                        | What it changes                                   |
+| ------------------------------------------- | ------------------------------------------------- |
+| `applyThemeName(name, key)`                 | the theme — writes `data-theme`                   |
+| `applyTheme(preference, key)`               | the colour mode — `'light'`, `'dark'` or `'system'` |
+| `applyDensity(density, key)`                | the table density axis                            |
+| `applyPageDensity(density, key)`            | the page density axis                             |
+| `initThemeName` / `initTheme` / `initDensity` / `initPageDensity` | apply what is stored, for one axis each |
+| `initAppearance(prefix, fallback, known)`   | all four at once, from one key prefix             |
+
+:::caution[The two theme calls read backwards]
+`applyTheme` and `initTheme` are the **colour mode**. `applyThemeName` and `initThemeName` are the **theme**. The names are inherited and they are easy to swap by accident — read the storage key, not the function name. Point `initThemeName` at the mode key and the page gets `data-theme="dark"`, an attribute no theme stylesheet matches, which unbinds all 71 roles at once.
+:::
+
+With `'system'` as the mode, the module holds one subscription to the OS colour scheme and flips the `dark` class when it changes.
+
+### Following the change on screen
+
+Anything that displays the current appearance — a picker, a preview — can follow it with `subscribeAppearance(listener)`, which returns its own unsubscribe. The listener runs after the change has been applied and persisted, so it can simply read the current state back.
+
+Two limits are worth knowing. A change made in **another browser tab** is not reported: there is no cross-tab propagation at all. And neither is an application writing `data-theme` or the `dark` class onto the document **itself** instead of calling these functions — if you want listeners to hear about it, go through the `apply*` calls.
+
+If you would rather not build a picker, the `AppearancePicker` family is one: it changes all four axes, applies and persists each pick on the spot, and has no model to wire up. It is on the [playground](https://brix.noix.dev/appearance).
+
+## Writing a theme of your own
+
+A theme is one CSS file that binds the contract for one palette, in both modes, under a `data-theme` selector. Import it in the same CSS file as the other three lines, and set the name on the root element:
+
+```css
+[data-theme='harbor'] {
+  --background: #ffffff;
+  --foreground: #1a1f24;
+  --brand: #1f6f8b;
+  --primary: var(--brand);
+  /* …every role in the contract… */
+}
+
+.dark [data-theme='harbor'],
+[data-theme='harbor'].dark {
+  --background: #12161a;
+  --foreground: #e8edf1;
+  --brand: #4fb0cf;
+  /* …and the same roles again… */
+}
+```
+
+**Every role must be bound in both modes.** A role bound only in the light block does not fall back to anything sensible: it keeps its **light** value in dark mode, because the light selector matches that element too, and a declaration on the element beats anything that could be inherited, whatever the specificity. The result is one light colour on a dark ground — a white card in the middle of a dark page, or ink nobody can read — with everything around it correct.
+
+There is a second trap of the same kind. A token that points at another token, such as `--primary-on-wash: var(--primary)`, is **substituted on the element that declares it**. Rebinding `--primary` further down the tree does not change it. So any token that points at another has to be restated in every block that rebinds what it points at — which is why each accent set repeats its whole token list, in both modes, even where a value is simply its own.
+
+### What you cannot do yet from an install
+
+Be plain about this before you start: **a theme you write in your own application gets no completeness check and no contrast check.** That is the half the contract exists for, and it does not ship.
+
+- The role list lives at `src/contract.json` and the theme index at `src/themes/registry.json` inside the installed package. You can read both from disk, but neither is an `exports` subpath, so importing them fails with `ERR_PACKAGE_PATH_NOT_EXPORTED`.
+- The check that measures a theme is a script in brix's own repository, and the suite behind it is not in the published package. There is nothing to run against your theme.
+
+So the failure mode is the one the contract was written to prevent: a role you forget is a light value on a dark ground, or a token that resolves to nothing, with a green build and no message anywhere.
+
+Until exported subpaths and a runnable check land, the advice is practical: **copy `graphite`** — it is the reference palette and is written to be copied — change values rather than starting from a blank file, and look at every screen in both modes before you believe it.
+
+## Next steps
+
+- [The colour contract](/brix/guide/the-colour-contract/) — what is measured, and what you may rely on.
+- [Density](/brix/guide/density/) — the other two axes, which are not part of a theme.
+- [Building on brix](/brix/guide/building-on-brix/) — every colour from a role, and the other rules.
