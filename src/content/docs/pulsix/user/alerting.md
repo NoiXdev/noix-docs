@@ -218,8 +218,6 @@ what](/pulsix/user/maintenance-windows/#who-may-do-what).
 
 ## What is not here yet
 
-- **A notification inbox inside Pulsix itself**, separate from the channels an alert
-  route sends to.
 - **Bulk acknowledge.** Each alert is acknowledged on its own.
 - **Creating an incident from an alert**, and announcing a silence on a status page —
   both arrive with [status pages](/pulsix/user/status-pages/).

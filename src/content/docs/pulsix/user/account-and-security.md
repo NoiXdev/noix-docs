@@ -10,7 +10,7 @@ sidebar:
 *My account* in the account menu (at the bottom of the sidebar) opens your personal
 pages. The left sidebar switches to *← Back to <organization>*, which returns to the
 organization you came from, then your name and role, and the pages *Security*,
-*Appearance*, *Profile*, *API tokens* and *My activity*. They belong to you, not to an
+*Appearance*, *Notifications*, *Profile*, *API tokens* and *My activity*. They belong to you, not to an
 organization, and they look the same in every organization. The organization's and the
 instance's settings have a sidebar of their own, see [Settings](/pulsix/user/team-and-roles/#settings).
 Your pages open even while you belong to no organization yet; the sidebar then has no
@@ -40,6 +40,49 @@ Settings pages are one column of cards, and every card saves the same way:
 - A **bigger step** opens a dialog instead of growing the page: changing the password,
   setting up the authenticator app, regenerating recovery codes, adding a passkey and
   setting or changing the lock PIN.
+
+## Notifications
+
+Next to what your organization sends to its channels, Pulsix can tell **you** about
+what concerns you. *Notifications* in your settings lists the events:
+
+| Event | Offered when |
+|---|---|
+| Run request waiting for your approval | you may approve runs |
+| Device waiting for approval | you may [approve devices](/pulsix/user/team-and-roles/#extra-permissions) |
+| Alert opened or worse — critical | you can see alerts |
+| Alert opened or worse — warning | you can see alerts |
+| Host or agent unreachable | you can see alerts |
+| Alert resolved | you can see alerts; only for alerts you were told about |
+| Run failed | you can see runs |
+
+For each you choose *On*, *Off* or *Inherit* — for all your organizations, for one
+organization, or (alerts only) for one monitoring group of it. The page shows what is
+in effect and where it comes from: the installation's default, your organization's
+default, or your own setting. When a host is in several monitoring groups you set
+something for, the group with the highest priority decides; if two such groups have the
+same priority and disagree, you are notified.
+
+Out of the box, run requests, devices and critical alerts are on; everything else is off
+until you turn it on.
+
+They arrive in the **bell** at the top: it shows how many unread notifications you have
+in the organization you are in, and a small dot when other organizations have unread
+ones (listed in its panel). Opening one marks it read and takes you to it; *Mark all
+read* clears the organization's list. Several notifications of one kind within a minute
+are grouped ("37 critical alerts") and the group opens to its entries. Notifications are
+kept for 30 days.
+
+- A muted alert — snoozed, silenced or in a maintenance window — does not notify you;
+  if it opens or gets worse while muted, you are told once the mute ends.
+- Once an alert is acknowledged you hear nothing more about it until it gets worse than
+  the acknowledgement covered, or resolves. If you were told about an alert, you hear
+  that it resolved even while it is muted.
+- You never hear about your own run requests, and only about organizations and things
+  you can still see. Leaving an organization removes its notifications and your
+  settings there.
+
+E-mail and browser notifications are not available yet.
 
 ## Appearance
 
