@@ -151,6 +151,8 @@ as a chat tool. It is plain text with placeholders drawn from this list:
 | `template.id`, `template.name` | a schedule-triggered message | the job template it ran |
 | `run.id` | a finished run | the run |
 | `run.result` | a finished run | `succeeded`, `failed` or `cancelled` |
+| `run.trigger` | a finished run | how it started: `schedule`, `webhook` or `manual` |
+| `trigger.id`, `trigger.name` | a finished webhook run | the webhook trigger that started it |
 | `run.url` | a finished run | the link to it |
 | `run.hosts`, `run.hosts_ok`, `run.hosts_changed`, `run.hosts_failed`, `run.hosts_no_result` | a finished run | host counts |
 | `run.hosts_excluded` | a finished run | how many hosts a maintenance window kept out of the run |
@@ -292,11 +294,33 @@ are reported under the same schedule's rules, with a line saying which run they
 followed. A follow-up skipped for a maintenance window counts as *skipped*; one that
 cannot start (its template was deleted, the chain looped or ran too deep, or Pulsix
 gave up after several attempts) counts as a failure. A follow-up with no host in its
-scope, or after a run that already reported its failure, sends nothing. Chains
-started by hand or by a webhook send no notifications.
+scope, or after a run that already reported its failure, sends nothing.
 
 Operators (and above) edit a schedule's notifications; everyone who can see the
 schedule sees them.
+
+### Webhook and manual runs
+
+Runs a schedule did not start have notifications of their own, with the same events
+*on failure*, *on change* and *on success*:
+
+- **Webhook runs** — each webhook trigger that runs a template has *Notifications for
+  this trigger's runs*. They cover the runs the trigger starts and their follow-ups.
+  A trigger that syncs a repository has none.
+- **Manual runs** — each job template has *Notifications for manual runs* on its
+  *Settings* tab. They cover runs started by hand, runs started by an approved run
+  request, *Retry failed* runs, and the follow-ups of runs started by hand or by a
+  request.
+
+Every run is reported under exactly one of these: a scheduled run under its schedule,
+a webhook run under its trigger, anything else under its template. The template's
+notifications never add to the schedule's or the trigger's, so no channel hears about
+the same run twice. A *Retry failed* run itself follows the template, but its
+follow-ups keep the notifications of the run it retried — the trigger's for a webhook
+run, the schedule's for a scheduled one. Dry runs notify nobody.
+
+Changing these notifications needs the right to change the trigger or template and to
+see notification channels (operators and above); viewers see them as text.
 
 ## Alert routes
 
