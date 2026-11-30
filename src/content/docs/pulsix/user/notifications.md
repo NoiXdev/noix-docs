@@ -558,6 +558,24 @@ request made while the window is shut is announced when it next opens; if it is 
 before then, the announcement is dropped and nothing is sent. A follow-up to a channel
 that did get the announcement always goes out at once, even outside the window.
 
+## Devices waiting for approval
+
+A device that connects through a [rollout
+link](/pulsix/user/agents/#rolling-out-to-windows-and-mac-clients-with-a-link) with
+approval switched on waits on the *Agents* page until someone approves it. The **Devices
+waiting for approval** card announces this on the channels you pick, and optionally on
+whoever an [on-call rotation](#on-call-rotations) has on call, so nobody has to keep the
+page open.
+
+Devices are counted into one message ("3 devices wait") with a link to the waiting
+list. The first message goes out at once. While devices keep waiting, a further message
+follows at most every 15 minutes. When the list is empty again, a short message says
+so, so a chat does not keep showing devices as waiting. No device or person names are
+sent.
+
+The card can carry a [delivery window](#delivery-windows) like an alert route's. When you
+save the setting for the first time, devices that already wait are announced.
+
 ## Who may do what
 
 **Operators** see the channels and their delivery logs, pick channels for their

@@ -31,6 +31,31 @@ sidebar:
 | `PULSIX_PROBE_WRITE_METHODS` | no | off | `true` lets [web checks](/pulsix/reference/http-checks/#method-headers-and-body) send `POST`, `PUT`, `PATCH`, `DELETE` and a request body. Such a request is sent at every interval and can change things on the target, from the Pulsix server's network. **Before turning it on, list in `PULSIX_PROBE_DENY_CIDRS` every internal network members must not write to** — container engines, databases, admin interfaces, mail relays. Turned off again, stored checks of that kind show an error and send nothing. Every manager instance must have the same value |
 | `PULSIX_MFA_OPTIONAL` | no | off | `1` or `true` makes the second factor optional, **for demo and test instances only; never set it on a production instance.** An account without a factor then signs in with its password alone; accounts with a factor still need it. Every page shows a notice and the manager logs a warning at every start. Every manager instance must have the same value. Any other value that is not a boolean stops the start. See [Optional second factor](/pulsix/admin/security/#optional-second-factor-demo-and-test-instances-only) |
 
+### Rollout links
+
+[Rollout links](/pulsix/user/agents/#rolling-out-to-windows-and-mac-clients-with-a-link)
+let staff connect their own computers without a Pulsix account. They need an https
+address that the staff's computers can reach, and the agent port.
+
+| Variable | Required | Default | Purpose |
+|---|---|---|---|
+| `PULSIX_ROLLOUT_LISTEN` | no | off | Listen address (for example `:8445`) of a separate port that serves only the rollout pages, the installer download and the few calls connecting needs. Everything else on that port, such as sign-in, the API and the web interface, answers "not found" |
+| `PULSIX_ROLLOUT_PUBLIC_URL` | no | `PULSIX_PUBLIC_URL` | The address rollout links are built with. It must be https (plain http is accepted only for a loopback address, for testing) |
+| `PULSIX_ROLLOUT_TLS_CERT`, `PULSIX_ROLLOUT_TLS_KEY` | no | — | Paths of a certificate and its key. With them, the rollout port terminates TLS itself; without them, put a reverse proxy with TLS in front of it. A renewed certificate file is picked up without a restart |
+
+Without `PULSIX_ROLLOUT_LISTEN`, the main address serves the rollout pages too, so
+rollout works on a default installation. Set the separate port when the web interface
+should stay internal: the rollout port then exposes nothing but the rollout pages. Both
+listeners limit the number of requests per client address, and a link that is unknown,
+expired or revoked always gets the same answer, so it reveals nothing about which
+organization it belonged to.
+
+For clients outside the office, open two ports to the internet: the **rollout port**
+(or the main port, if you do not use a separate one) and the **agent port** (`8444`,
+`PULSIX_GRPC_LISTEN`). Both are encrypted. The web interface needs no opening. If a
+reverse proxy sits in front of the rollout port, do not log paths under `/rollout/l/`:
+they contain the link's secret.
+
 Mail settings are stored in the instance settings (set during first setup or under
 *Settings → Instance → Outgoing mail*) rather than in environment variables, so they can be
 changed without a restart.
