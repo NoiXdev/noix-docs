@@ -99,7 +99,7 @@ crowdsec_http_login_failures:
     method: POST          # the default
 ```
 
-The path is compared without the query string. More than `crowdsec_http_login_capacity` (5) failures from one client faster than one per `crowdsec_http_login_leakspeed` (`1m`) ban it for CrowdSec's usual 4 hours: an IPv4 client by its address, an IPv6 client by its whole /64, since it can change addresses within it at will. Keep each path narrow: a status that also means "the form had an error" bans users who mistype. An empty list removes the scenarios.
+The path is compared without the query string. More than `crowdsec_http_login_capacity` (5) failures from one client faster than one per `crowdsec_http_login_leakspeed` (`1m`) ban it for CrowdSec's usual 4 hours: an IPv4 client by its address, an IPv6 client by its whole /64, since it can change addresses within it at will. A /64 that holds an address of `security_allowlist` or `crowdsec_allowlist` is never banned this way, so the ban cannot cut off an allowlisted host that shares its /64. Keep each path narrow: a status that also means "the form had an error" bans users who mistype. An empty list removes the scenarios.
 
 ### Other log sources
 

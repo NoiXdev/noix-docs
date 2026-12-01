@@ -219,16 +219,16 @@ Give the network an IPv6 subnet, and Docker forwards IPv6 like IPv4 (ip6tables),
 traefik_network_ipv6_subnet: fd00:172:31:255::/64
 ```
 
-A private (ULA) /64 is enough; the containers on the network get addresses from it, the host's public IPv6 address stays where it is. It needs Docker 27 or later with ip6tables on (the default; not `"ip6tables": false` in `daemon.json`). Requests the userland proxy still carries, such as those to `127.0.0.1` or `[::1]` on the host itself, keep showing the gateway.
+A private (ULA) /64 is enough, written any way you like (the role compares it in Docker's own form); the containers on the network get addresses from it, the host's public IPv6 address stays where it is. It needs Docker 27 or later with ip6tables on (the default; not `"ip6tables": false` in `daemon.json`). Requests the userland proxy still carries, such as those to `127.0.0.1` or `[::1]` on the host itself, keep showing the gateway.
 
 ### Switching an existing host
 
 Docker cannot add IPv6 to a network in place, and other projects' containers are attached to Traefik's. When the network exists with another IPv6 setting than `traefik_network_ipv6_subnet` asks for (in either direction), the role stops before it changes anything and says so. To switch:
 
-1. Stop every compose project attached to the network, Traefik's included (`docker network inspect proxy` lists the containers; use your `traefik_network`).
-2. Remove the network: `docker network rm proxy`.
+1. Take down every compose project attached to the network, Traefik's included, with `docker compose down` (volumes stay). `docker network inspect proxy` lists the containers; use your `traefik_network`. Only stopping them is not enough: a stopped container keeps the old network and does not start on the new one.
+2. Remove the network if it still exists: `docker network rm proxy`.
 3. Run the playbook with `traefik_network_ipv6_subnet` set; the traefik role creates the network dual stack and starts Traefik.
-4. Start the other projects again; they join the new network.
+4. Bring the other projects up again (`docker compose up -d`, or rerun their roles or Portainer stacks); they join the new network.
 
 The sites behind Traefik are down from step 1 until step 4.
 
