@@ -99,7 +99,7 @@ New and changed:
   readings and alerts wait as they are instead of turning *stale*; the disk is no longer
   forgotten after seven days asleep. Readings of an exported or missing ZFS pool wait
   the same way. Needs an updated agent. See [the hardware
-  checks](/pulsix/reference/check-plugins/#the-hardware-checks).
+  checks](/pulsix/reference/checks/#hardware).
 - A check switched back on after it was not measured for a while starts afresh: its
   new alert opens at the first new reading, not at the time of the old one, and a rule
   that waits a number of minutes waits again.
@@ -115,17 +115,17 @@ New and changed:
   While such a pool is exported it reads `EXPORTED` and the host stays as it is instead
   of turning *unknown*. A pool listed in **pools** that is not imported now reads
   `MISSING` instead of nothing; see [the hardware
-  checks](/pulsix/reference/check-plugins/#the-hardware-checks).
+  checks](/pulsix/reference/checks/zfs/).
 - **Web checks send more than GET**: the `http` check takes a **method** (`HEAD`,
   `OPTIONS`, and with the new server setting `PULSIX_PROBE_WRITE_METHODS` also `POST`,
   `PUT`, `PATCH`, `DELETE`), up to 16 request **headers** and a **body**. Credentials
   still belong in a secret; header names that carry credentials or routing information
   are refused, and so is a secret whose header is one of the routing headers. See
-  [method, headers and body](/pulsix/reference/http-checks/#method-headers-and-body).
+  [method, headers and body](/pulsix/reference/checks/http/#method-headers-and-body).
 - **PHP-FPM pools without a web server**: the `phpfpm` check can read a pool's status
   directly from its own address, `fcgi://127.0.0.1:9000/status` or
   `unix:/run/php/php8.3-fpm.sock:/status`, so no web server location is needed. See
-  [reading a pool directly](/pulsix/reference/check-plugins/#reading-a-pool-directly).
+  [reading a pool directly](/pulsix/reference/checks/phpfpm/#reading-a-pool-directly).
 - **Resolve messages reach whoever was paged**: a route that reported an alert now
   always reports it closing, also when the alert dropped to a lower severity on its way
   back to normal. Before, a Critical-only route stayed silent about such an alert's
@@ -157,7 +157,7 @@ New and changed:
 - **More from web servers**: `apache` reports its worker limit and busy workers against
   it; `nginx` reads the nginx Plus API (new **api_url**) for each server zone and
   upstream; `caddy` reads its upstreams' health (new **upstreams_url**). See [the web
-  server checks](/pulsix/reference/check-plugins/#the-web-server-checks).
+  server checks](/pulsix/reference/checks/#web-servers).
 - **Script checks pass values**: a command in `agent.yaml` can declare placeholders
   with a rule each (a pattern, a number range or a list), and a `script` check can pass
   values for them, such as a port or a log file; the host refuses anything its rule does
@@ -166,12 +166,12 @@ New and changed:
 - **Assertions on device checks**: `snmp` checks take assertions on their values
   (`value("name")`), the response time and the device's uptime, with two new starter
   rules. Decimal values a device sends as floating point now read as written (`0.15`
-  instead of `0.15000000596046448`). See [assertions](/pulsix/reference/snmp-checks/#assertions).
+  instead of `0.15000000596046448`). See [assertions](/pulsix/reference/checks/snmp/#assertions).
 - **Assertions on TCP, DNS and TLS checks**: state what a good port, lookup or
   certificate looks like — the first line a service sends, the answers a name resolves
   to, the TLS version or days until expiry — with a severity per statement, as for web
   checks. Six new starter rules alert on them. See [assertions on the TCP, DNS and TLS
-  checks](/pulsix/reference/check-plugins/#assertions-on-the-tcp-dns-and-tls-checks).
+  checks](/pulsix/reference/checks/assertions/).
 - **See what the agent collects**: an agent can show a read-only status page on its
   host — connection, identity, every check with the values as sent, facts, probes and
   recent log lines — turned on in `agent.yaml`. See [Status
@@ -198,15 +198,15 @@ New and changed:
   server it streams from, `redis` reports its persistence (snapshot and append-only
   file status, time since the last snapshot, unsaved changes), and `mysql` can report
   the size of each schema with the new option **schema_sizes**. See [the database
-  checks](/pulsix/reference/check-plugins/#the-database-checks).
+  checks](/pulsix/reference/checks/#databases).
 - **Container resource usage**: the `docker` check has a new option **resources**
   (off by default) that measures each running container's processor, memory, network
   and disk use, for up to 100 containers per host. See [resource
-  usage](/pulsix/reference/check-plugins/#resource-usage).
+  usage](/pulsix/reference/checks/docker/#resource-usage).
 - **More of CSS in page assertions**: `html(...)` selectors take the sibling
   combinators `+` and `~`, and new helpers such as `:only-child`, `:nth-last-child()`,
   the `-of-type` forms, `:empty`, `:root` and `:not()`; the `nth` forms take patterns
-  like `2n+1`. See [selectors](/pulsix/reference/check-plugins/#selectors).
+  like `2n+1`. See [selectors](/pulsix/reference/checks/http/#selectors).
 - **Webhook mappings never replace a secret**: a job template trigger may no longer
   map a payload value onto a variable that holds a secret elsewhere — an inventory
   secret of one of the template's hosts, a variable the playbook declares as secret,
@@ -218,7 +218,7 @@ New and changed:
   once more before Pulsix judges it. If it still does not answer, the failure reason is
   the new `auth_or_lost` (credentials not accepted, or requests lost) instead of `auth`;
   a rule that lists `auth` should list `auth_or_lost` too. See [SNMP
-  checks](/pulsix/reference/snmp-checks/#errors-and-down).
+  checks](/pulsix/reference/checks/snmp/#errors-and-down).
 - After a maintenance window or silence ends, the next escalation step now always
   waits its full delay again, also after very short windows that previously went
   unnoticed; see [escalation
@@ -343,7 +343,7 @@ New and changed:
   alerts at once, also right after the upgrade. SNMP v3 credentials the device refuses now
   read `snmp.up = 0` with the failure `auth` instead of an error, so the default rule
   *SNMP device unreachable* now raises a critical alert for them. See [Check
-  plugins](/pulsix/reference/check-plugins/#assertions).
+  plugins](/pulsix/reference/checks/server-checks/#default-rules).
 - Assistant access: an AI assistant such as Claude can set up inventory, repositories,
   playbooks and job templates and read job logs through the Model Context Protocol, at
   `/api/mcp`. It needs an assistant token, which works only there and only within the
@@ -359,26 +359,26 @@ New and changed:
   that verdict, so existing rules and alerts keep working; the host page shows each
   location's status, response time and graph. Checks with a secret (so `snmp`) are probed
   from the server only. Agents need this release to probe, and a group used this way
-  cannot be deleted. See [Vantage points](/pulsix/reference/check-plugins/#vantage-points).
+  cannot be deleted. See [Vantage points](/pulsix/reference/checks/vantage-points/).
 - ZFS pool health: the new `zfs` check reports, for each ZFS pool on a Linux host, its
   state, fill level, read, write and checksum errors, files with data errors, disks that
   are not online, scrub and resilver progress and the days since the last scrub. It
   needs the OpenZFS tools on the host; a host without ZFS reports zero pools. Nothing is
   added automatically; the [monitoring guide](/pulsix/user/monitoring/#watching-hardware)
-  has example rules. See [Check plugins](/pulsix/reference/check-plugins/#the-hardware-checks).
+  has example rules. See [Check plugins](/pulsix/reference/checks/zfs/).
 - HTTP checks can read values out of a JSON answer and send credentials. **json_values**
   lists entries such as `queue_depth=$.queues[0].depth`; a number becomes a graphable
   reading, a string or boolean a text reading. Paths use a supported subset of JSONPath,
   with limits that keep a monitored service from overloading Pulsix. **secret** names an
   organization secret with a login, a bearer token or a header of its own; credentials are
-  never sent to another host after a redirect. See [HTTP checks](/pulsix/reference/http-checks/).
+  never sent to another host after a redirect. See [HTTP checks](/pulsix/reference/checks/http/).
 - SNMP checks: watch switches, routers, printers, UPSs and other devices without an agent.
   The Pulsix server asks the host's address over SNMP v2c or v3 and reports whether the
   device answers, the response time, the uptime, the values of the objects you list by
   OID, and for every interface its status (`up`, `down`, `admin_down`), throughput and
   errors. Two rules, "SNMP device unreachable" and "Interface down", are added to every
   organization; existing hosts get no SNMP check until you add one. See [SNMP
-  checks](/pulsix/reference/snmp-checks/).
+  checks](/pulsix/reference/checks/snmp/).
 - Organization secrets: *Settings → Organization → Secrets* stores the credentials of
   such devices once for the organization. Values are write-only, only members who may
   manage credentials can change them, and a secret that a check still uses cannot be
@@ -399,7 +399,7 @@ New and changed:
   and the numbers a script reports become readings that rules can judge. Two rules, "Script
   reports critical" and "Script reports warning", are added to every organization. Update
   the agent before adding `commands:`: an older agent refuses the whole file and loses its
-  secrets. See [Script checks](/pulsix/reference/script-checks/) and [Commands: your own
+  secrets. See [Script checks](/pulsix/reference/checks/script/) and [Commands: your own
   programs](/pulsix/reference/agent-configuration/#commands-your-own-programs).
 - Removing the agent takes one command: run the install command with `--uninstall` on
   Linux and macOS, or `-Uninstall` in PowerShell on Windows, optionally with
@@ -437,7 +437,7 @@ New and changed:
   longer reported" for a limit or SMART value a sensor or disk stops stating, instead of
   keeping its last value, and `smart.devices` says "no device with SMART data" only when
   a disk answered without SMART data; the agent on the host must be updated for both. See [The hardware
-  checks](/pulsix/reference/check-plugins/#the-hardware-checks).
+  checks](/pulsix/reference/checks/#hardware).
 - Items taken off a check's list (a mount, interface, service, database, sensor, disk or array) are no
   longer judged: they stop counting towards the host's state and their open alerts close
   as stale. This can close alerts right after the upgrade.
@@ -466,7 +466,7 @@ New and changed:
   listen queue and how often the process limit was reached. The page is not switched on
   for you, and a page that needs a login uses a secret in the host's `agent.yaml`. They
   are not set up for you, and the agent on the host must be updated. See [The web server
-  checks](/pulsix/reference/check-plugins/#the-web-server-checks), [Secrets for the web
+  checks](/pulsix/reference/checks/web-server-checks/), [Secrets for the web
   server checks](/pulsix/reference/agent-configuration/#secrets-for-the-web-server-checks)
   and [Watching web servers](/pulsix/user/monitoring/#watching-web-servers).
 - Database checks: three new checks, `postgres` (PostgreSQL 10 and newer), `mysql` (MySQL
@@ -478,7 +478,7 @@ New and changed:
   agent on the host must be updated. See [Secrets for the database
   checks](/pulsix/reference/agent-configuration/#secrets-for-the-database-checks),
   [Watching databases](/pulsix/user/monitoring/#watching-databases) and [the database
-  checks](/pulsix/reference/check-plugins/#the-database-checks).
+  checks](/pulsix/reference/checks/database-checks/).
 - Agent configuration file: an agent can read an optional `agent.yaml` on the host that
   holds named secrets, such as a database password, for checks to refer to. The file is
   re-read every minute, its values never leave the host, and the host page shows its
@@ -501,14 +501,14 @@ New and changed:
   RAID state and rebuild progress). They are not set up for you — add them to the hosts
   that have the hardware — and the agent on the host must be updated. See [Watching
   hardware](/pulsix/user/monitoring/#watching-hardware) and [the hardware
-  checks](/pulsix/reference/check-plugins/#the-hardware-checks).
+  checks](/pulsix/reference/checks/#hardware).
 - Docker container checks: a new `docker` check shows each container on a host with its
   state, health, restart count and exit code, and how many are running. Watch every
   container, or only those with a label (`pulsix.monitor` by default); a container
   with the label set to `false` opts out. It is not set up for you — add it to the
   hosts that run Docker — and the agent on the host must be updated. See [Watching
   Docker containers](/pulsix/user/monitoring/#watching-docker-containers) and [the docker
-  check](/pulsix/reference/check-plugins/#the-docker-check).
+  check](/pulsix/reference/checks/docker/).
 - Agents for Windows and macOS. The **Enrol agent** dialog now shows a command for
   Windows (PowerShell as administrator) next to the one for Linux and macOS; the
   agent runs as a service on each system and monitors it with the same checks. The
@@ -516,7 +516,7 @@ New and changed:
   there are no load averages and no inode usage. A host name given to a new agent is
   now lower-cased, without a trailing `.local`. Linux agents need no update. See
   [Installing an agent](/pulsix/user/agents/#installing-an-agent) and [Check
-  plugins](/pulsix/reference/check-plugins/#platforms).
+  plugins](/pulsix/reference/checks/platforms/).
 - Web and port monitoring: five new checks run on the Pulsix server instead of on the
   host — `icmp` (ping), `tcp` (a port, optionally with the service's greeting), `http`
   (status code, response time, text in the page), `tls` (certificate validity and days
@@ -530,7 +530,7 @@ New and changed:
   and `uptime` the seconds since the host started, so a rule can catch a restart.
   An organization that already has a check of its own under either name keeps it.
   Agents need the new version to report them. See [Check
-  plugins](/pulsix/reference/check-plugins/).
+  plugins](/pulsix/reference/checks/).
 - A host you already added can get an agent: **Enrol agent** on its **Agent** card
   binds the token to that host, which keeps its inventory, variables and run history.
   See [Installing onto a host that already exists](/pulsix/user/agents/#installing-onto-a-host-that-already-exists).
@@ -719,7 +719,7 @@ Security fixes:
   [Troubleshooting](/pulsix/reference/troubleshooting/).
 - Check labels are at most 512 bytes (a longer one is refused) and error texts are cut
   at 2048 bytes; an agent that floods the manager with results is slowed down. See
-  [Check plugins](/pulsix/reference/check-plugins/#limits-on-what-an-agent-reports).
+  [Check plugins](/pulsix/reference/checks/how-checks-work/#limits-on-what-an-agent-reports).
 - Run logs no longer show a password or token that is part of a URL when it contains
   `/`, `?` or `#`, or when a token stands alone before the `@`. A URL with an `@` later
   in its path is shown without its host in those messages.

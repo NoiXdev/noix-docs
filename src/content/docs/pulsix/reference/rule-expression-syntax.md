@@ -40,7 +40,7 @@ and c > 3)`. Use parentheses wherever that is not what you mean.
 ## Metrics
 
 A bare name such as `disk.used_pct` is the metric's current value. The [check
-plugins reference](/pulsix/reference/check-plugins/) lists every metric that exists
+plugins reference](/pulsix/reference/checks/) lists every metric that exists
 today. A rule may only name metrics that belong to the same check as the rule's own
 metric — naming one from another check is refused when you save the rule, because it
 would never be able to match.

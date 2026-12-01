@@ -28,6 +28,7 @@ The `portainer` role runs either the Portainer server or an agent, chosen by `po
 | `portainer_host` | empty | Server only. Host name Traefik routes to the UI. Empty adds no route. |
 | `portainer_traefik_network` | `proxy` | Server only. Network Traefik routes on. |
 | `portainer_traefik_entrypoint` | empty | Server only. Entrypoint of the route; empty uses Traefik's default. |
+| `portainer_traefik_middlewares` | `[]` | Server only, with `portainer_host`. Traefik middlewares of the route, such as `anubis@file`. |
 | `portainer_bind` | `[]` | Server only. Addresses that publish the UI port 9443. |
 | `portainer_agent_bind` | `[]` | Agent only. Addresses that publish the agent port 9001. Required. |
 | `portainer_agent_register_url` | empty | Agent only. URL of the server to register on. Empty registers nothing. |
@@ -105,4 +106,7 @@ With `portainer_agent_register_url` set, an agent adds itself to the server afte
 - **An environment you added by hand under another name is not found.** Registration matches by name only, so it would add a second environment for the same agent. Delete or rename the old one first.
 - **Use the `https://` URL for registration** when Traefik redirects HTTP to HTTPS: the role does not follow redirects and fails, saying the server did not answer with a list of environments.
 - **Removing a host does not remove its environment.** Delete it in Portainer.
+- **Anubis in front of Portainer needs redirect mode.** Portainer answers 401 when a session ends; in Anubis's default mode `anubis@file` turns every 401 into the challenge page, and the UI no longer gets its answer. Set `anubis_public_url` (see [Anubis, redirect mode](/infra-collection/guide/anubis/#redirect-mode)) and then `portainer_traefik_middlewares: [anubis@file]`.
+- **Set `portainer_traefik_middlewares` for the server only.** Unlike the other server-only variables, which an agent ignores, it stops the role on an agent or without `portainer_host`; keep it out of group variables that agents share.
+- **A middleware Traefik does not know breaks the route.** The role checks the names' form only; Traefik reports an unknown middleware in its log, and the UI is not routed until it exists.
 - **Do not publish the UI port on a public address** unless you mean to. Prefer `portainer_host` behind Traefik, or bind `portainer_bind` to a private network address.

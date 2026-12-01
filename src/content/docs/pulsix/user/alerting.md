@@ -47,8 +47,8 @@ happens to read *ok* at the exact moment you look.
 ## The reason on an alert
 
 An alert on a check from the Pulsix server can say why. For a down check (`….up`) it is
-the check's [failure reason](/pulsix/reference/check-plugins/#failure-reasons) at the time,
-such as `timeout` or `refused`. For a failed [web assertion](/pulsix/reference/check-plugins/#assertions)
+the check's [failure reason](/pulsix/reference/checks/server-checks/#failure-reasons) at the time,
+such as `timeout` or `refused`. For a failed [web assertion](/pulsix/reference/checks/assertions/)
 it is the statement and what was seen, for example `status == 200 — saw 503`. Other
 alerts have no reason.
 
