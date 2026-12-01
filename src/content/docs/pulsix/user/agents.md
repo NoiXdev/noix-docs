@@ -278,7 +278,9 @@ Operators, admins and owners can decide, and so can a member with the extra perm
 **Approve devices**, for example a viewer who is the customer's IT contact (see [Extra
 permissions](/pulsix/user/team-and-roles/#extra-permissions)). They decide signed in, or
 with their own personal API token, unless that token is limited to a role below their
-own. Organization and assistant tokens cannot. While a device waits, nobody can turn on
+own, or through their personal assistant token with the area *Waiting devices: approve*
+(see [Assistant access](/pulsix/user/assistant-access/#create-an-assistant-token)).
+Organization tokens, including organization assistant tokens, cannot. While a device waits, nobody can turn on
 its monitoring or management by hand; approving is the only way.
 
 To be told when devices wait, see [Devices waiting for

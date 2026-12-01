@@ -112,8 +112,8 @@ for a viewer, for example a customer's IT contact; a permission the role already
 is not offered. The member list shows *+1* next to the role of a member with extras.
 
 Extras apply while the member is signed in, and to their personal tokens unless a
-token is limited to a role below the member's own. They never apply to organization
-or assistant tokens. Only owners and admins change them; each change appears in the
+token is limited to a role below the member's own; that includes a personal assistant
+token holding the matching area. They never apply to organization tokens. Only owners and admins change them; each change appears in the
 activity feed. Removing a member removes their extras; changing the role to one that
 already includes an extra drops it.
 

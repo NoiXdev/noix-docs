@@ -48,11 +48,24 @@ connections that are already open.
    | Jobs: read | see jobs, their logs and run requests |
    | Jobs: request runs | also ask for runs and retries, and cancel the runs its own requests started |
    | Schedules & triggers: request | ask for schedules and webhook triggers to be created, changed, resumed or given a new secret (a person approves each), and pause or delete schedules and disable or delete triggers directly |
+   | Monitoring groups: change hosts | also add a host to a monitoring group by hand, exclude it, or remove that entry so the group's rule alone decides again. Takes effect at once for the group's checks, alert rules, alert routes and maintenance windows; pauses nothing and notifies nobody |
+   | Waiting devices: approve | list the devices waiting after a [rollout link](/pulsix/user/agents/#approving-devices) and approve or reject them in your name. **Personal assistant tokens only** (see below) |
 
    A write area includes its read area. Areas the chosen role does not cover cannot be
    ticked: the write areas, *Credentials: names only* and *Jobs: request runs* need the
    operator role.
 4. Copy the token. It is shown once.
+
+*Monitoring groups: change hosts* includes reading monitoring and needs the operator
+role. *Waiting devices: approve* cannot be given to an organization token: create a
+personal assistant token under *My account → API tokens* instead. It works only while you
+hold the permission to approve devices in that organization (operator or above, or the
+extra permission **Approve devices**) and the token's role there is your own. Approving
+turns the device's monitoring on; rejecting removes the device and cannot be undone. The
+activity feed names the token.
+
+Every tool an assistant can use, with the area that unlocks it and the role it needs, is
+listed under **Developer → MCP** (see [Developer area](#developer-area)).
 
 Give the assistant the narrowest set that does the job. To set up an inventory and job
 templates and read the logs, *Inventory: write*, *Repositories & playbooks: write*,
@@ -360,6 +373,26 @@ pulsix-assistant-customer-a`) and its helper, and revoke the token in that Pulsi
   pinned. Host addresses must be an IP address or a host name.
 - **Repositories**: the assistant sees the commit of a repository's last successful
   sync and when it happened.
+
+## Developer area
+
+**Developer** in the sidebar is open to every member and has two tabs:
+
+- **API** opens the API explorer in a new tab and links the machine-readable API
+  description. Scripts sign in with an API token: your own under *My account → API
+  tokens*, or an organization token an admin creates under *Settings → API tokens*.
+- **MCP** shows whether assistant access is on in this organization (admins get a link to
+  turn it on), the two addresses an assistant connects to (one for an organization
+  assistant token, one for your personal assistant token in this organization) with copy
+  buttons, and where to create a token. Below, every tool an assistant can use, grouped
+  by the area that unlocks it: what it does; whether it only reads, changes something or
+  cannot be undone; whether only a personal token gets it; the minimum role and the
+  permissions it needs; and its fields. Tools your role cannot use say what they need.
+  The list comes straight from the server, so it always matches what assistants get.
+  Tool texts are in English on purpose: they are what the assistant reads.
+
+Deleting a schedule or a trigger and rejecting a device are marked as irreversible, so
+assistants that ask before such actions will ask first.
 
 ## Good to know
 
