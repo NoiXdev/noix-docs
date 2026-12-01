@@ -39,6 +39,9 @@ same result; so does *Edit* in a rule's **⋯** menu, next to *Delete…*. Until
 has reported its first metric there is nothing to judge, so **New rule** is disabled and
 a note above the list says why.
 
+The list shows the newest rules first, so a rule you just created is at the top. Click a
+column heading to sort by that column instead.
+
 ### Form mode
 
 | Field | What it decides |
