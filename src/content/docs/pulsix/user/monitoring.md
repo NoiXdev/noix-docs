@@ -39,7 +39,7 @@ from fleet to fleet, so add yours (see [Changing what is
 measured](#changing-what-is-measured)).
 
 These six are a starting point, not a limit on what Pulsix will ever measure; the
-[plugin reference](/pulsix/reference/check-plugins/) lists what each one takes and
+[plugin reference](/pulsix/reference/checks/) lists what each one takes and
 what is planned.
 
 ## Reading a host
@@ -199,7 +199,7 @@ deleting a group removes its entries.
 host: the higher priority wins, and between equals the older group does. Leave it at
 zero until you actually have overlapping groups.
 
-A group that a check uses as a [vantage point](/pulsix/reference/check-plugins/#vantage-points)
+A group that a check uses as a [vantage point](/pulsix/reference/checks/vantage-points/)
 cannot be deleted: *Delete…* is refused and names the checks. Take the group out of
 those checks first.
 
@@ -326,7 +326,7 @@ port, optionally with the greeting the service sends), `http` (a web page or API
 its status code, response time and an optional text it must contain), `tls` (the
 certificate, including the days until it expires) and `dns` (whether a name
 resolves, optionally to an expected answer) and `snmp` (a device's values and
-interfaces over SNMP, see [SNMP checks](/pulsix/reference/snmp-checks/)). They need no agent, so a host with
+interfaces over SNMP, see [SNMP checks](/pulsix/reference/checks/snmp/)). They need no agent, so a host with
 **monitored** switched on and an **address** — a switch, a printer, a website — is
 watched by them alone.
 
@@ -343,7 +343,7 @@ A failed attempt — refused, timed out, no reply — reads `….up = 0`, which 
 as `http.up == 0` turns into an alert. Nothing of this kind is set up for a new
 organization. To probe from several places, choose monitoring groups under *Probing
 points* in the check form (*Probe from the agents of these groups*) and set *The check is
-down when*. The [plugin reference](/pulsix/reference/check-plugins/#checks-from-the-pulsix-server)
+down when*. The [plugin reference](/pulsix/reference/checks/server-checks/)
 lists every parameter and reading, and which addresses are never checked.
 
 An agent that probes for others sends results that wait for delivery together, so
@@ -416,7 +416,7 @@ container never matches the third rule.
 **Docker Desktop on macOS:** the agent runs as a system service and may not find the
 engine's socket at the usual `/var/run/docker.sock`. If the check reports that it
 cannot reach the engine, put the socket's real path in **Docker socket** — see [the
-docker check](/pulsix/reference/check-plugins/#the-docker-check).
+docker check](/pulsix/reference/checks/docker/#docker-desktop-on-macos).
 
 If the engine itself cannot be reached, the three counts show *collection failed* and the
 containers' values turn *stale*. A container you remove on purpose stays listed with
@@ -430,7 +430,7 @@ is still the way to keep the list to what you care about.
 
 The agent on the host must be up to date: with an older one the check shows no readings
 until the agent is updated. The [plugin
-reference](/pulsix/reference/check-plugins/#the-docker-check) has every parameter and
+reference](/pulsix/reference/checks/docker/) has every parameter and
 reading.
 
 ## Watching hardware
@@ -463,7 +463,7 @@ so the host does not turn *unknown*. A ZFS pool that is imported only now and th
 belongs in the check's **optional_pools**: while it is exported it reads `EXPORTED`
 and its readings wait the same way.
 On macOS, read the note about who can replace `smartctl` in the [plugin
-reference](/pulsix/reference/check-plugins/#the-hardware-checks) before you add a
+reference](/pulsix/reference/checks/smart/#on-a-mac) before you add a
 `smart` check. The reference also lists every reading and parameter.
 
 ## Watching databases
@@ -498,7 +498,7 @@ A server that cannot be reached reads `….up = 0` and every other reading of it
 *collection failed* with the reason, for example `postgres: authentication failed
 (SQLSTATE 28P01)`. The reason is one of a fixed set of texts and never the server's own
 message. A missing secret is a different case and reads *unknown*, not 0. The [plugin
-reference](/pulsix/reference/check-plugins/#the-database-checks) lists every reading,
+reference](/pulsix/reference/checks/#databases) lists every reading,
 what is judged on a replica, and how the checks behave behind a connection pooler.
 
 ## Watching web servers
@@ -510,9 +510,11 @@ hosts, or to a [monitoring group](#monitoring-groups), that run the server, and 
 after its plugin; the rules below apply whatever key you choose.
 
 The status page is off by default in every one of these servers. Switch it on for local
-requests first; the [plugin
-reference](/pulsix/reference/check-plugins/#switching-on-the-status-page) has the lines
-for each server. A page that asks for a login is read with a [secret in
+requests first; the page of each check has the lines for its server:
+[nginx](/pulsix/reference/checks/nginx/#switching-on-the-status-page),
+[Apache](/pulsix/reference/checks/apache/#switching-on-the-status-page),
+[Caddy](/pulsix/reference/checks/caddy/#switching-on-the-status-page) and
+[PHP-FPM](/pulsix/reference/checks/phpfpm/#switching-on-the-status-page). A page that asks for a login is read with a [secret in
 `agent.yaml`](/pulsix/reference/agent-configuration/#secrets-for-the-web-server-checks).
 
 Rules you might add:
@@ -527,7 +529,7 @@ Rules you might add:
 Reaching the page is judged like a database: when it cannot be read, `….up` is 0 and the
 other readings of the check show *collection failed* with the reason, for example
 `nginx: connection refused`. A missing secret reads *unknown*. The [plugin
-reference](/pulsix/reference/check-plugins/#the-web-server-checks) lists every reading
+reference](/pulsix/reference/checks/#web-servers) lists every reading
 and what each page means.
 
 ## What is not here yet
@@ -543,7 +545,7 @@ states](/pulsix/user/rules-and-states/), [Items and decisions](/pulsix/user/item
 The checks under [Web and port monitoring](#web-and-port-monitoring) can be probed from
 agents in other networks as well as from the Pulsix server, so "the site is down" can be
 told apart from "our line to it is down"; see [Vantage
-points](/pulsix/reference/check-plugins/#vantage-points). A rule can also [judge one
+points](/pulsix/reference/checks/vantage-points/). A rule can also [judge one
 location on its own](/pulsix/user/rules-and-states/#rules-on-single-probing-points).
 Probing from workers and a second look from another place before an alert are planned.
 
@@ -551,4 +553,4 @@ Probing from workers and a second look from another place before an alert are pl
 
 A *script* check runs a command you provide on the host and reads its exit code and
 output, so an existing check script keeps working. It understands the Nagios plugin
-format and JSON. See [Script checks](/pulsix/reference/script-checks/).
+format and JSON. See [Script checks](/pulsix/reference/checks/script/).

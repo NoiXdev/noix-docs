@@ -8,13 +8,9 @@ sidebar:
 The install script writes the agent's configuration and you rarely need to touch it.
 The agent reads its settings from environment variables, which the systemd unit loads
 from one file. A second, optional file, `agent.yaml`, holds the secrets and the
-commands that checks on that host refer to by name (see [The configuration
+commands that checks on that host refer to by name, checks defined on the host itself,
+and whether the host probes for others (see [The configuration
 file](#the-configuration-file-agentyaml)).
-
-:::caution[Not available yet]
-Static checks defined on the host are not in the app yet — see
-[Check plugins](/pulsix/reference/check-plugins/).
-:::
 
 ## Files
 
@@ -308,8 +304,8 @@ ACL SETUSER monitor on >… +info +auth
 ### Secrets for the web server checks
 
 The `nginx`, `apache`, `caddy` and `phpfpm` checks need no secret when the status page
-is open to the host itself, which is how the [plugin
-reference](/pulsix/reference/check-plugins/#switching-on-the-status-page) sets it up. When
+is open to the host itself, which is how each check's page sets it up (for example
+[nginx](/pulsix/reference/checks/nginx/#switching-on-the-status-page)). When
 the page asks for a login (HTTP basic authentication), a secret holds it, and the check's
 optional **secret** parameter names the secret:
 
@@ -339,7 +335,7 @@ host.
 ## Commands: your own programs
 
 `commands:` in the same file lists programs that [script
-checks](/pulsix/reference/script-checks/) may run. A command has a name and a list of
+checks](/pulsix/reference/checks/script/) may run. A command has a name and a list of
 strings: the first is the program as an absolute path, the others are its arguments.
 
 ```yaml
@@ -429,12 +425,12 @@ An agent older than this version refuses the whole file when a command uses `run
 An agent older than this version refuses the whole file when it contains `commands:`, and
 the host then loses its secrets too. Update the agent before you add the key. The programs
 themselves have to pass a safety check, described under [Which programs are
-allowed](/pulsix/reference/script-checks/#which-programs-are-allowed).
+allowed](/pulsix/reference/checks/script/#which-programs-are-allowed).
 
 ## Checks: defined on the host
 
 `checks:` in the same file defines checks that belong to this host alone: a [script
-check](/pulsix/reference/script-checks/) whose command only this host has, a database check
+check](/pulsix/reference/checks/script/) whose command only this host has, a database check
 you want running before Pulsix knows the host, or a check that whoever provisions the machine
 drops in with the file. The agent runs them next to the checks Pulsix sends.
 
@@ -458,7 +454,7 @@ Each entry is a check key and a mapping:
 
 | Field | Meaning |
 |---|---|
-| `plugin` | Required. The [check plugin](/pulsix/reference/check-plugins/) to run. Plugins that Pulsix runs itself, such as the web and port probes, cannot be used here. |
+| `plugin` | Required. The [check plugin](/pulsix/reference/checks/) to run. Plugins that Pulsix runs itself, such as the web and port probes, cannot be used here. |
 | `interval_seconds` | Optional, a whole number from 10 to 86400. Default 60. |
 | `params` | Optional. The plugin's parameters, as the check dialog would take them. Without it the check has none. |
 
@@ -529,7 +525,7 @@ shown or judged until the server is updated.
 ## Probes: probing for other hosts
 
 An agent in a monitoring group can be a [vantage
-point](/pulsix/reference/check-plugins/#vantage-points) and probe other hosts' checks.
+point](/pulsix/reference/checks/vantage-points/) and probe other hosts' checks.
 The `probes:` section lets the host's owner turn that off or narrow it:
 
 ```yaml

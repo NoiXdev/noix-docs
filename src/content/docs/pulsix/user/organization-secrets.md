@@ -7,7 +7,7 @@ sidebar:
 
 *Settings → Organization → Secrets* is where an organization keeps the credentials that
 checks run **from the Pulsix server** need. Today that is the [SNMP
-check](/pulsix/reference/snmp-checks/): a device has no agent that could hold its
+check](/pulsix/reference/checks/snmp/): a device has no agent that could hold its
 community string or v3 user, so Pulsix holds it.
 
 A secret has a **name** and one to 16 **fields**, each a field name and a value.
@@ -16,10 +16,10 @@ A secret has a **name** and one to 16 **fields**, each a field name and a value.
   in the organization.
 - A value has 1 to 4096 bytes of text. Which field names a check reads depends on the
   check; for SNMP see [Versions and the
-  secret](/pulsix/reference/snmp-checks/#versions-and-the-secret). An HTTP check reads
+  secret](/pulsix/reference/checks/snmp/#versions-and-the-secret). An HTTP check reads
   one of three forms: **username** and **password** (Basic), **token** (Bearer), or
   **header** and **value** (a header of its own); see
-  [Credentials](/pulsix/reference/http-checks/#credentials).
+  [Credentials](/pulsix/reference/checks/http/#credentials).
 
 A check names the secret in its **secret** parameter, so one secret serves any number of
 checks and hosts.

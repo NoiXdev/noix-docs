@@ -113,7 +113,7 @@ and where a decision applies.
 ### Rules on single probing points
 
 Web, port, ping, certificate and name-lookup checks can be [probed from several
-places](/pulsix/reference/check-plugins/#vantage-points). A rule normally judges their
+places](/pulsix/reference/checks/vantage-points/). A rule normally judges their
 combined result. Tick **Judge each probing point separately** to judge every probing
 point on its own instead — or pick one: *Pulsix server* or a single agent. For example:
 "response time from the Frankfurt agent above 500 ms".
