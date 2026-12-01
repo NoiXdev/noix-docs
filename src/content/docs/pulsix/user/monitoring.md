@@ -110,9 +110,9 @@ row's **⋯** menu, open a dialog that takes:
 
 | Field | What it decides |
 |---|---|
-| **Plugin** | What is measured: `cpu`, `memory`, `disk` or `service` |
+| **Plugin** | What is measured: one of the [checks](/pulsix/reference/checks/), such as `cpu`, `disk` or `http` |
 | **Key** | The name the check appears under. Defaults to the plugin's name, and this is what makes overriding work — see below |
-| **Parameters** | `disk` takes a list of mounts (empty means every real filesystem); `service` takes the list of units, one per line; `cpu` and `memory` take none |
+| **Parameters** | What the plugin takes, listed on its page; for example `disk` takes a list of mounts (empty means every real filesystem), `service` the list of units, one per line, and `cpu` and `memory` take none |
 | **Interval** | How often, from 10 seconds to 24 hours |
 | **Binds to** | The whole organization, a monitoring group, or one host |
 | **Enabled** | Off keeps the definition but stops measuring it wherever it applies |
@@ -520,8 +520,8 @@ requests first; the page of each check has the lines for its server:
 Rules you might add:
 
 - `nginx.up < 1` — nginx does not answer on its status page; critical.
-- `apache.workers_busy_pct > 90` — almost every Apache worker is busy, new requests
-  will soon wait; warning.
+- `apache.workers_busy_max_pct > 90` — almost every worker Apache may run is busy, new
+  requests will soon wait; warning.
 - `phpfpm.pools_down > 0` — a PHP-FPM pool cannot be read; critical.
 - `phpfpm.listen_queue > 0` — requests wait for a free PHP-FPM process; warning.
 - `phpfpm.max_children_reached_per_s > 0` — a pool hit `pm.max_children`; warning.
