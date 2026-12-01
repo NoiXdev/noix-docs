@@ -107,5 +107,6 @@ With `portainer_agent_register_url` set, an agent adds itself to the server afte
 - **Use the `https://` URL for registration** when Traefik redirects HTTP to HTTPS: the role does not follow redirects and fails, saying the server did not answer with a list of environments.
 - **Removing a host does not remove its environment.** Delete it in Portainer.
 - **Anubis in front of Portainer needs redirect mode.** Portainer answers 401 when a session ends; in Anubis's default mode `anubis@file` turns every 401 into the challenge page, and the UI no longer gets its answer. Set `anubis_public_url` (see [Anubis, redirect mode](/infra-collection/guide/anubis/#redirect-mode)) and then `portainer_traefik_middlewares: [anubis@file]`.
+- **Set `portainer_traefik_middlewares` for the server only.** Unlike the other server-only variables, which an agent ignores, it stops the role on an agent or without `portainer_host`; keep it out of group variables that agents share.
 - **A middleware Traefik does not know breaks the route.** The role checks the names' form only; Traefik reports an unknown middleware in its log, and the UI is not routed until it exists.
 - **Do not publish the UI port on a public address** unless you mean to. Prefer `portainer_host` behind Traefik, or bind `portainer_bind` to a private network address.
