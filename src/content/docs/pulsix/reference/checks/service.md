@@ -25,7 +25,7 @@ not test whether the service answers; for that, use a check such as
 
 | System | What a name means | Asked |
 |---|---|---|
-| Linux | a systemd unit | systemd, for all names of the check at once |
+| Linux | a systemd unit | systemd, one name after the other |
 | Windows | a service's *service name* | the service manager, one name after the other, with read-only access |
 | macOS | the launchd label of a system-wide service | `launchctl list`, once for all names of the check |
 
@@ -52,15 +52,15 @@ What a **units** entry means depends on the host's system:
 
 | System | Name to write | Example |
 |---|---|---|
-| Linux | the systemd unit's full name, with its suffix, as `systemctl list-units` prints it | `nginx.service`, `sshd.service`, `backup.timer` |
+| Linux | the systemd unit's name; for a service the `.service` suffix can be left out | `nginx`, `sshd`, `backup.timer` |
 | Windows | the service's *service name*, not its display name; capital letters do not matter | `wuauserv`, `W3SVC`, `sshd` |
 | macOS | the launchd label of a system-wide service, exactly as `sudo launchctl list` prints it | `com.openssh.sshd`, `org.nginx.nginx` |
 
-- **Linux:** write the suffix (`.service`, `.timer`, `.mount`, …). A name without one,
-  such as `nginx`, is not a unit name to systemd and reads `unknown`. Write the unit's
-  own name, not an alias: Debian and Ubuntu call the SSH server `ssh.service`, and
-  `sshd.service` is only an alias there, which reads `unknown` too. `systemctl show -p Id
-  <name>` prints the unit's own name.
+- **Linux:** a name without a suffix is read as a service, so `nginx` means
+  `nginx.service`. A unit of another type keeps its suffix (`backup.timer`, `data.mount`,
+  …). An alias works too: it reports the unit it points to, under the name as you wrote it.
+  `systemctl show -p Id <name>` shows which unit a name points to. A name listed twice in
+  **units** is reported once.
 - **Windows:** find the service name with `Get-Service | Select-Object Name, DisplayName`.
 - **macOS:** the agent runs as root, so it sees the system-wide services that `sudo
   launchctl list` shows.
@@ -83,7 +83,7 @@ To watch nginx and PostgreSQL on a group of web servers, add a check:
 
 With a key of its own, it runs next to the `service` check every organization starts with.
 Give it the key `service` and it replaces that check on the group's hosts, so list
-`sshd.service` (or `ssh.service`) as well if you still want it watched.
+`sshd` as well if you still want it watched.
 
 ### In agent.yaml
 
@@ -128,12 +128,13 @@ see [Items and decisions](/pulsix/user/items/).
 
 The `service` check every new organization gets watches `sshd` on all hosts. On Windows,
 `sshd` is the service name of the OpenSSH server and reads `unknown` where that is not
-installed. On macOS the label is `com.openssh.sshd`, and on Linux the unit needs its
-suffix (`sshd.service`, or `ssh.service` on Debian and Ubuntu), so there `sshd` reads
-`unknown`.
+installed. On macOS the label is `com.openssh.sshd`, and on Linux `sshd`
+reads the state of the SSH server: `sshd.service` on Red Hat-style systems, and on Debian
+and Ubuntu the `ssh.service` that `sshd.service` points to. It reads `unknown` only where
+no SSH server is installed or that alias does not exist on the host.
 
 No starter rule judges `service.state`, so this raises no alert; it only shows as an
-item with the state `unknown`. To watch the right name, edit the check's **Units**, or add
+item with its state. To watch the right name, edit the check's **Units**, or add
 a `service` check under the same key to a [monitoring
 group](/pulsix/user/monitoring/#monitoring-groups) whose selector picks one system, such
 as `os = linux`, `os = darwin` or `os = windows`: it overrides the organization-wide one
@@ -155,11 +156,11 @@ A clear value is not offered on a word reading.
 ## Errors
 
 When the service manager cannot be asked, every name in the check shows *collection
-failed* with the same reason, because one question covers them all:
+failed* with the same reason, because a failure on any name fails the whole check:
 
 | System | Reason starts with | What to do |
 |---|---|---|
-| Linux | `service: connect to systemd:` or `service: list units:` | Check that the host runs systemd and that the agent can reach its system bus |
+| Linux | `service: connect to systemd:` or `service: unit <name>.service: list units:` | Check that the host runs systemd and that the agent can reach its system bus |
 | macOS | `service: launchctl list:` | Check that `/bin/launchctl list` works on the host |
 | macOS | `service: launchctl at /bin/launchctl is not safe to run as root` | The agent runs a program as root only when nobody but root can change it or a folder on its way; repair their ownership and permissions |
 | Windows | `service: open service manager:` | The agent may not connect to the service manager |

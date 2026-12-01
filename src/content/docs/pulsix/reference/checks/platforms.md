@@ -52,8 +52,8 @@ The six checks every organization starts with (`cpu`, `memory`, `disk`, `service
 system has. A rule on a reading a system does not report, such as `cpu.load5` on
 Windows, simply has nothing to judge there.
 
-The `service` check is the exception: its starting unit `sshd` only matches the OpenSSH
-server on Windows. Linux needs the unit's full name (`sshd.service`, or `ssh.service` on
-Debian and Ubuntu) and macOS the label `com.openssh.sshd`. Edit the check's units, or give
+The `service` check is the exception: its starting unit `sshd` reads the SSH server on
+Linux and on Windows, where the OpenSSH server is installed, while macOS needs the label
+`com.openssh.sshd`. Edit the check's units, or give
 each system a `service` check of its own under the same key in a monitoring group; see [The check every organization starts
 with](/pulsix/reference/checks/service/#the-check-every-organization-starts-with).
