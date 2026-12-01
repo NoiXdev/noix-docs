@@ -61,7 +61,7 @@ Name, Date Modified, Size, Kind and Tags are shown by default; Date Created and 
 
 ### Checkbox column
 
-A column of checkboxes that mirrors the selection, handy for picking files by mouse without holding ⌘. The header checkbox selects all or none. It is on by default; switch it off under **View → Show Checkbox Column** or in **Settings → General**.
+A column of checkboxes that mirrors the selection, handy for picking files by mouse without holding ⌘. The header checkbox selects all or none. It is on by default; switch it off under **View → Show Checkbox Column** or in **Settings → View**.
 
 ### Hidden files
 
@@ -70,6 +70,16 @@ Show files that start with a dot with ⇧⌘. or the eye button in the toolbar. 
 ### Refreshing
 
 Local folders update on their own when something changes. Folders on network shares refresh when the window becomes active. ⌘R refreshes at any time.
+
+## Tabs
+
+Like the Finder, a window can hold several tabs, and each tab is a browser of its own with its folder, history and panes.
+
+- **File → New Tab** (⌘T) opens a tab at the folder new windows start in (**Settings → General → New windows open**).
+- **Open in New Tab** in the context menu of a folder opens that folder in a tab, in the file list and for Favorites and Cloud in the sidebar. With several folders selected, each gets its own tab.
+- ⌘-double-click a folder to open it in a new tab. Files open as usual.
+
+Switching with ⌃Tab, dragging a tab out into its own window and **Window → Merge All Windows** work as in any Mac app. Tabs come back when you relaunch MacCommander.
 
 ## Path bar
 

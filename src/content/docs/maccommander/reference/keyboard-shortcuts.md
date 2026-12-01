@@ -10,6 +10,7 @@ sidebar:
 | Shortcut | Command |
 |---|---|
 | ⌘N | New Window |
+| ⌘T | New Tab |
 | ⌘O | Open |
 | ⇧⌘N | New Folder |
 | ⌥⌘N | New Empty File |
@@ -63,6 +64,7 @@ sidebar:
 | Return | Rename |
 | Space | Quick Look |
 | ⌘↓ | Open |
+| ⌘-double-click | Open a folder in a new tab |
 | ⌘↑ | Enclosing folder |
 | → / ← | Expand / collapse a folder |
 | F5 | Copy to the other pane |

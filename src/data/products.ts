@@ -55,7 +55,7 @@ export const products: Product[] = [
     name: 'MacCommander',
     tagline: 'A fast file manager for the Mac, with two panes if you want them.',
     category: 'mac',
-    runsOn: 'macOS 15+ · Apple silicon · SMB, NFS, AFP, WebDAV',
+    runsOn: 'macOS 15+ · Apple silicon and Intel · SMB, NFS, AFP, WebDAV',
     links: [
       { label: 'Getting started', href: '/maccommander/getting-started/introduction/' },
       { label: 'Guide', href: '/maccommander/guide/browsing/' },
@@ -63,6 +63,20 @@ export const products: Product[] = [
     ],
     repo: 'https://github.com/NoiXdev/mac-commander',
     site: `${SITE}/en/projects/maccommander`,
+  },
+  {
+    slug: 'radarix',
+    name: 'Radarix',
+    tagline: "New and updated pull requests and issues, without GitHub's inbox.",
+    category: 'mac',
+    runsOn: 'macOS 15+ · GitHub',
+    links: [
+      { label: 'Getting started', href: '/radarix/getting-started/introduction/' },
+      { label: 'Guide', href: '/radarix/guide/accounts/' },
+      { label: 'Reference', href: '/radarix/reference/settings/' },
+    ],
+    repo: 'https://github.com/NoiXdev/radarix',
+    site: `${SITE}/en/projects/radarix`,
   },
   {
     slug: 'dotfix',

@@ -97,6 +97,7 @@ Standalone Traefik with DNS-01 or HTTP-01 certificates. See the [traefik guide](
 | `traefik_acme_ca_server` | str | `"https://acme-v02.api.letsencrypt.org/directory"` | ACME directory (use the staging directory for tests). |
 | `traefik_acme_challenge` | str | `"dns"` | ACME challenge, also the name of the cert resolver. dns uses DNS-01 through traefik_dns_provider and can issue wildcards. http uses HTTP-01 on traefik_acme_http_entrypoint. Traefik requests a certificate per router host; each host must resolve publicly to this server and reach that entrypoint on host port 80. traefik_cert_domains cannot contain wildcards then. One of: `dns`, `http`. |
 | `traefik_acme_http_entrypoint` | str | `"web"` | Entrypoint that answers the HTTP-01 challenge; it must exist and listen on host port 80. |
+| `traefik_acme_http_resolver` | bool | `false` | With traefik_acme_challenge dns, adds a second cert resolver named http (HTTP-01 on traefik_acme_http_entrypoint, the same e-mail, ACME directory and storage file) for routers that name it in tls.certresolver, such as hosts outside the DNS provider's zone. The entrypoints keep the dns resolver. With traefik_acme_challenge http it changes nothing; that resolver already is http. Needs traefik_acme_email, and traefik_acme_http_entrypoint on host port 80. |
 | `traefik_dns_provider` | str | `"hetzner"` | lego DNS provider for the DNS-01 challenge. |
 | `traefik_dns_env` | dict | `{}` | Environment for the DNS provider (API tokens); written to a 0600 file. |
 | `traefik_dns_resolvers` | list of str | `["1.1.1.1:53", "9.9.9.9:53"]` | Resolvers used to check DNS propagation. |
@@ -309,6 +310,62 @@ Dashy start page from configuration, behind Traefik. See the [dashy guide](/infr
 | `dashy_cpus` | str | `"0.5"` | CPU limit of the container. |
 | `dashy_memory` | str | `"256M"` | Memory limit of the container. |
 
+## watchtower
+
+Watchtower that updates containers which opt in by label, on a schedule. See the [watchtower guide](/infra-collection/guide/watchtower/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `watchtower_state` | str | `"present"` | present runs Watchtower; absent stops it and removes watchtower_dir. |
+| `watchtower_version` | str | `"1.23.2"` | Watchtower image tag, such as 1.23.2. |
+| `watchtower_image` | str | `"nickfedor/watchtower"` | Watchtower image without a tag. |
+| `watchtower_dir` | path | `"/opt/watchtower"` | Directory of the compose project. |
+| `watchtower_project` | str | `"watchtower"` | Compose project name. |
+| `watchtower_schedule` | str | `"0 0 5 * * *"` | Cron expression with 6 fields, seconds first, or a descriptor such as @daily, in watchtower_timezone. |
+| `watchtower_timezone` | str | `""` | IANA time zone of the schedule; empty uses the host's zone, else Etc/UTC. |
+| `watchtower_label_enable` | bool | `true` | Only update containers labelled com.centurylinklabs.watchtower.enable=true. |
+| `watchtower_cleanup` | bool | `true` | Remove the old image after an update. |
+| `watchtower_include_stopped` | bool | `false` | Also update stopped containers. |
+| `watchtower_notification_url` | str | `""` | shoutrrr notification URL; empty sends nothing. Secret. |
+| `watchtower_registry_config_dir` | path | `"/root/.docker"` | Host directory of the Docker config, mounted read-only as /config (DOCKER_CONFIG) when it exists. |
+| `watchtower_env` | dict | `{}` | Further environment variables of the container; not one the role sets itself. Secret. |
+| `watchtower_mtu` | int | `1500` | MTU of the compose network. |
+| `watchtower_cpus` | str | `"0.5"` | CPU limit of the container. |
+| `watchtower_memory` | str | `"128M"` | Memory limit of the container, such as 128M. |
+
+## teamspeak
+
+A TeamSpeak 3 or 6 voice server in Docker Compose, with updates, snapshots and the import of an existing one. See the [teamspeak guide](/infra-collection/guide/teamspeak/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `teamspeak_edition` | str | `"ts3"` | ts3 or ts6; fixed once installed (there is no migration). |
+| `teamspeak_version` | str | `""` | Image tag (no latest); ts3 3.13.0 or newer, ts6 6.0.0-betaN or a later stable one. Empty uses the edition's default. |
+| `teamspeak_image` | str | `""` | Image without its tag; empty uses the edition's own. |
+| `teamspeak_license_accepted` | bool | `false` | Must be true, or the role installs nothing. |
+| `teamspeak_license_file` | path | `""` | Path on the controller of a licensekey.dat to install. |
+| `teamspeak_dir` | path | `"/opt/teamspeak"` | Directory of the compose project (compose.yaml, the env file, markers, snapshots). Its basename is the compose project name. |
+| `teamspeak_data_dir` | path | `"{{ teamspeak_dir }}/data"` | Directory of the server's data; can be a mountpoint of its own. |
+| `teamspeak_data_dir_mountpoint` | bool | `false` | Fail every run unless teamspeak_data_dir is a mountpoint. |
+| `teamspeak_bind_ip` | str | `""` | Host address of voice and file transfer; empty is all. |
+| `teamspeak_voice_port` | int | `9987` | Host UDP port of the voice server. |
+| `teamspeak_filetransfer_port` | int | `30033` | Host TCP port of the file transfer. |
+| `teamspeak_query_bind_ip` | str | `"127.0.0.1"` | Host address of the SSH query; empty is all addresses. The plaintext queries are always on 127.0.0.1 only. |
+| `teamspeak_query_ssh_port` | int | `10022` | Host port of the SSH query. |
+| `teamspeak_query_raw_port` | int | `10011` | ts3 only, host port of the raw query (127.0.0.1 only). |
+| `teamspeak_query_http_port` | int | `10080` | ts6 only, host port of the HTTP query (127.0.0.1 only). |
+| `teamspeak_query_allowlist` | list of str | `[]` | IPs and CIDRs of the query allowlist, besides 127.0.0.1, ::1 and the compose network's gateway. It exempts from flood protection only. |
+| `teamspeak_query_admin_password` | str | required | The serveradmin's query password (required), set on every start; no whitespace, quote or backslash. Keep it in a vault. Secret. |
+| `teamspeak_query_api_key` | str | required with ts6 | ts6 only (required there): the serveradmin's HTTP query API key, set on every start; same character rules. Keep it in a vault. Secret. |
+| `teamspeak_env` | dict | `{}` | Extra environment of the container, written to the env file (mode 0600). Secret. |
+| `teamspeak_license_warn_days` | int | `21` | ts6, warn when the license's end date is closer (days) or has passed; 0 turns the warning off. |
+| `teamspeak_import_dir` | path | `""` | Directory on the target host with the data of an existing server of the same edition (a copy of its data directory, made with the server stopped), imported once into an empty installation, without a new privilege key; ignored once the import is recorded. Outside teamspeak_dir and teamspeak_data_dir, without symbolic links. |
+| `teamspeak_snapshots_keep` | int | `3` | Snapshots taken before updates; the newest N are kept. |
+| `teamspeak_restore_snapshot` | str | `""` | Name of a snapshot directory below teamspeak_dir/snapshots to restore, for one run; empty restores nothing. |
+| `teamspeak_restore_interrupted` | bool | `false` | Restore, for one run, the snapshot of an update that stopped after it; refused when there is no such update. |
+| `teamspeak_health_timeout` | int | `120` | Seconds to wait for the server to answer after a start. |
+| `teamspeak_ts3_allow_emulation` | bool | `false` | Let ts3 run on a host that is not x86_64, as linux/amd64 under the host's emulation. |
+
 ## listmonk
 
 listmonk and PostgreSQL in Docker Compose, with a dump before every change. See the [listmonk guide](/infra-collection/guide/listmonk/).
@@ -324,7 +381,7 @@ listmonk and PostgreSQL in Docker Compose, with a dump before every change. See 
 | `listmonk_db_user` | str | `"listmonk"` | PostgreSQL user of listmonk. It must be allowed to drop and create its database (a superuser or CREATEDB, as the official postgres image makes it), or a rollback cannot recreate the database. |
 | `listmonk_db_name` | str | `"listmonk"` | PostgreSQL database of listmonk. |
 | `listmonk_db_password` | str | required | Password of the PostgreSQL user. An existing installation whose database uses `listmonk_db_password_old` gets this one set. Keep it in a vault. |
-| `listmonk_db_password_old` | str | `"listmonk"` | The password an existing installation's database uses when it is not `listmonk_db_password` yet (the old role used `listmonk`). |
+| `listmonk_db_password_old` | str | `""` | The password an existing installation's database uses when it is not `listmonk_db_password` yet. Empty uses the old role's password, `listmonk`. |
 | `listmonk_admin_user` | str | `""` | Name of the first admin; required for a fresh install, unused otherwise. |
 | `listmonk_admin_password` | str | `""` | Password of the first admin; required for a fresh install, unused otherwise. Keep it in a vault. |
 | `listmonk_dumps_keep` | int | `3` | Number of database dumps kept in `backups/` of `listmonk_dir`. |
@@ -779,6 +836,129 @@ Vaultwarden, a password vault for the official Bitwarden apps, in Docker Compose
 | `vaultwarden_health_timeout` | int | `300` | Seconds to wait for Vaultwarden and its database to become healthy. |
 | `vaultwarden_rollback_timeout` | int | `vaultwarden_health_timeout` | Seconds a rollback after a failed update waits for the previous version. |
 | `vaultwarden_restore_interrupted` | bool | `false` | For one run only: after an update that did not finish (`vaultwarden_dir/update-in-progress`), restore the backup from before it and end the run. Refused when there is no such update; remove it after the run. |
+
+## postal
+
+Postal, a mail delivery platform, in Docker Compose behind Traefik. See the [postal guide](/infra-collection/guide/postal/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `postal_version` | str | `"3.5.0"` | Postal image tag (X.Y.Z, no v, no latest, stable or main); 3.0.0 or newer. |
+| `postal_image` | str | `"ghcr.io/postalserver/postal"` | Postal image without its tag (linux/amd64 only). |
+| `postal_dir` | path | `"/opt/postal"` | Directory of the compose project (compose.yaml, the config, markers). Its basename is the compose project name. |
+| `postal_data_dir` | path | `"{{ postal_dir }}/data"` | Directory of the data (the own MariaDB, ClamAV and rspamd state, the backups); can be a mountpoint of its own. |
+| `postal_data_dir_mountpoint` | bool | `false` | Fail every run unless postal_data_dir is a mountpoint. |
+| `postal_web_hostname` | str | required | Host name of the web interface and the API, which Traefik routes (required). |
+| `postal_smtp_hostname` | str | `"{{ postal_web_hostname }}"` | Host name of the SMTP service and its certificate (default postal_web_hostname). |
+| `postal_web_protocol` | str | `"https"` | Protocol of the web interface as the users reach it. |
+| `postal_dns_domain` | str | required | Domain the DNS names of Postal's records are derived from (required): mx., spf., rp., routes. and track. below it. |
+| `postal_dns` | dict | `{}` | Overrides of the derived DNS settings: mx_records (a list), spf_include, return_path_domain, route_domain, track_domain, helo_hostname, dkim_identifier, dkim_key_size (1024, 2048, 3072 or 4096) and custom_return_path_prefix. |
+| `postal_traefik_network` | str | `"proxy"` | External network Traefik routes on. |
+| `postal_traefik_address` | str | `"172.31.255.254"` | Traefik's fixed address on that network, the proxy whose X-Forwarded-For Postal trusts (the traefik role's traefik_address). |
+| `postal_traefik_entrypoints` | list of str | `[]` | Traefik entrypoints of the API router and the tracking router; empty uses Traefik's default ones. |
+| `postal_traefik_middlewares` | list of str | `[]` | Traefik middlewares (name@provider) of the API router. |
+| `postal_traefik_ui_entrypoints` | list of str | `"{{ postal_traefik_entrypoints }}"` | Traefik entrypoints of the web interface router (default postal_traefik_entrypoints); on any other entrypoint the interface's paths have no router. |
+| `postal_traefik_ui_middlewares` | list of str | `[]` | Traefik middlewares (name@provider) of the web interface router. |
+| `postal_traefik_track_middlewares` | list of str | `[]` | Traefik middlewares (name@provider) of the tracking router, which already sets X-Postal-Track-Host. |
+| `postal_traefik_track_cert_resolver` | str | `"http"` | Certificate resolver of the router of the customer tracking domains that Postal verified (HTTP-01: they are outside your DNS zone; the traefik role's resolver http). The track domain and postal_track_hostnames keep the entrypoint's certificates. |
+| `postal_traefik_priority` | int | `100` | Priority of the routers; keep it above catch-all routers. |
+| `postal_track_hostnames` | list of str | `[]` | More host names the tracking router serves beside the track domain, with the entrypoint's certificates. The customer tracking domains Postal verified are read on every run and get a router of their own. |
+| `postal_database` | str | `"mariadb"` | mariadb (a container of the project) or mariadb_external (a MariaDB 10.6 or newer of your own). |
+| `postal_mariadb_image` | str | `"docker.io/library/mariadb:11.8"` | MariaDB image of the own database. |
+| `postal_mariadb_port` | int | `3307` | Port the own MariaDB publishes on 127.0.0.1. |
+| `postal_mariadb_settings` | dict | `{}` | More settings of the own MariaDB server. |
+| `postal_db_host` | str | required with `mariadb_external` | Host name or address of the external MariaDB (required with mariadb_external). |
+| `postal_db_port` | int | `3306` | Port of the external MariaDB. |
+| `postal_db_user` | str | `"postal"` | Database user, with all privileges on the main database and the message databases. |
+| `postal_db_password` | str | required | Password of the database user (required; keep it in a vault). |
+| `postal_db_name` | str | `"postal"` | The main database. |
+| `postal_message_db_prefix` | str | `"postal"` | Prefix of the message databases (<prefix>-server-<id>). |
+| `postal_signing_key` | str | `""` | The signing key (RSA PEM); empty generates one on a fresh install, a takeover needs it. Keep it in a vault. |
+| `postal_rails_secret_key` | str | `""` | Rails' secret key; empty generates one on a fresh install, a takeover needs it. Keep it in a vault. |
+| `postal_smtp_port` | int | `25` | Port of the receiving SMTP service on the host. |
+| `postal_smtp_submission_port` | int | `587` | Port of the submission service; 0 switches it off. Not the same as postal_smtp_port. |
+| `postal_smtp_tls` | str | `"traefik"` | STARTTLS: traefik (the certificate Traefik obtained for postal_smtp_hostname, copied by /usr/local/sbin/postal-smtp-cert on every run and twice a day by its systemd timer; the run waits up to postal_health_timeout for the first), files (postal_smtp_tls_cert and _key on the host) or off. A new certificate restarts smtp and submission. |
+| `postal_traefik_acme_file` | path | `"/opt/traefik/acme/acme.json"` | Traefik's acme.json, where the certificate for postal_smtp_hostname is read (under any resolver; the one that expires last wins). |
+| `postal_smtp_tls_cert` | path | `""` | Certificate (PEM, with its chain) on the host, with postal_smtp_tls files; copied on every run, a change restarts smtp and submission. |
+| `postal_smtp_tls_key` | path | `""` | Its key (PEM) on the host, with postal_smtp_tls files. |
+| `postal_max_message_size` | int | `14` | Largest message in MB. |
+| `postal_smtp_proxy_protocol` | bool | `false` | Expect PROXY protocol v1 on the SMTP services. |
+| `postal_smtp_log_connections` | bool | `false` | Log every SMTP connection. |
+| `postal_use_ip_pools` | bool | `false` | Use IP pools (the addresses must exist on the host). |
+| `postal_smtp_relays` | list of str | `[]` | Relays for outgoing mail, as smtp://host:port with an optional ?ssl_mode=. |
+| `postal_allowed_request_destinations` | list of str | `[]` | Destinations that HTTP endpoints, routes and webhooks may reach although they are private. |
+| `postal_settings` | dict | `{}` | The remaining postal.* keys of Postal's configuration, by name. |
+| `postal_mail` | dict | `{}` | Postal's own mail: host (empty sends none), port, username, password, from_name and from_address. |
+| `postal_oidc` | dict | `{}` | Single sign-on (Postal's oidc section); empty switches it off. |
+| `postal_gelf` | dict | `{}` | Log shipping to Graylog: host, port and facility; empty switches it off. |
+| `postal_logging_level` | str | `"info"` | Postal's logging level. |
+| `postal_config_extra` | dict | `{}` | Sections of Postal's configuration that no variable covers, merged last; the sections and keys the role owns are refused. |
+| `postal_spam` | str | `"none"` | none, or rspamd (a container of the project). |
+| `postal_rspamd_image` | str | `"docker.io/rspamd/rspamd:4.3.0"` | rspamd image. |
+| `postal_rspamd_port` | int | `11334` | Port rspamd publishes on 127.0.0.1. |
+| `postal_rspamd_password` | str | `""` | rspamd's controller password, which Postal sends; no white space, $, double quote or backslash. Empty sets none: every client that reaches the controller on 127.0.0.1 or the project network is trusted. |
+| `postal_clamav` | bool | `false` | Run ClamAV (a container of the project; about 1.5 GB of RAM more). |
+| `postal_clamav_image` | str | `"docker.io/clamav/clamav:1.5.5-debian"` | ClamAV image. |
+| `postal_clamav_port` | int | `3310` | Port ClamAV publishes on 127.0.0.1. |
+| `postal_worker_replicas` | int | `1` | Replicas of the worker. |
+| `postal_worker_threads` | int | `2` | Threads of each worker. |
+| `postal_worker_health_port` | int | `9090` | Loopback port of the worker's health server. |
+| `postal_smtp_health_port` | int | `9091` | Loopback port of the SMTP service's health server. |
+| `postal_submission_health_port` | int | `9092` | Loopback port of the submission service's health server. |
+| `postal_admin_email` | str | `""` | E-mail address of the first admin, created once on an install when Postal has no user; needs postal_admin_password. |
+| `postal_admin_password` | str | `""` | Password of the first admin. |
+| `postal_admin_first_name` | str | `""` | First name of the first admin. |
+| `postal_admin_last_name` | str | `""` | Last name of the first admin. |
+| `postal_import_dump` | path | `""` | Host path of a mariadb-dump --databases of the main and the message databases (.sql or .sql.gz), loaded once on an install into the own MariaDB when it holds none of them; the install then takes them over and needs postal_signing_key and postal_rails_secret_key. Refused with mariadb_external, whose server the operator loads. |
+| `postal_backups_keep` | int | `3` | Backups before updates that are kept. |
+| `postal_health_timeout` | int | `300` | Seconds to wait until Postal is healthy. |
+| `postal_rollback_timeout` | int | `postal_health_timeout` | Seconds a rollback waits for the previous version (default postal_health_timeout). |
+| `postal_restore_interrupted` | bool | `false` | For one run: restore the backup of an update that did not finish. |
+| `postal_skip_arch_check` | bool | `false` | Tests only: run on a host that is not x86_64, where the image runs under emulation. |
+
+## graylog
+
+Graylog with its Data Node and MongoDB in Docker Compose behind Traefik. See the [graylog guide](/infra-collection/guide/graylog/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `graylog_version` | str | `"7.2.2"` | Graylog and Data Node image tag (`X.Y.Z`, no `v`, no `latest`); 7.0.0 or newer. A newer one updates; an older one is refused. |
+| `graylog_mongodb_version` | str | `"8.0.38"` | MongoDB image tag (`X.Y.Z`, major 7 or 8). A newer one updates; an older one is refused. |
+| `graylog_image`, `graylog_datanode_image`, `graylog_mongodb_image` | str | Docker Hub repositories | Images without their tags. |
+| `graylog_dir` | path | `"/opt/graylog"` | Directory of the compose project (compose.yaml, the secrets, the versions file, markers). |
+| `graylog_project` | str | `"graylog"` | Compose project name. |
+| `graylog_data_dir` | path | `"{{ graylog_dir }}/data"` | The data (`mongodb`, `datanode`, `graylog`) and `backups/`; can be a mountpoint of its own. |
+| `graylog_data_dir_mountpoint` | bool | `false` | Fail every run unless `graylog_data_dir` is a mountpoint. |
+| `graylog_hostname` | str | required | Host name of the web interface's router. |
+| `graylog_url` | str | `"https://{{ graylog_hostname }}"` | Origin the browsers see. |
+| `graylog_traefik_network` | str | `"proxy"` | External network Traefik routes on. |
+| `graylog_traefik_entrypoints` | list of str | `[]` | Entrypoints of the web interface's router; empty uses Traefik's default ones. |
+| `graylog_traefik_middlewares` | list of str | `[]` | Middlewares of the web interface's router, an IP allowlist for example. |
+| `graylog_traefik_priority` | int | `100` | Priority of the web interface's router. |
+| `graylog_root_username` | str | `"admin"` | Root user of the web interface. |
+| `graylog_root_password` | str | required | Its password. Changing it takes a run without an update. |
+| `graylog_password_secret` | str | required | Secret of the server and the Data Node, 16 characters or more; another one than the installation's is refused. |
+| `graylog_server_heap` | str | `"1g"` | JVM heap of the server (`512m`, `2g`). |
+| `graylog_datanode_heap` | str | `"2g"` | JVM heap of the Data Node. |
+| `graylog_mongodb_cache_gb` | float | `0.5` | MongoDB's cache in GB. |
+| `graylog_inputs` | list of dict | GELF UDP 12201, syslog UDP 1514 | The inputs (`name`, `type`, `port`, `bind`, `traefik` with `hostname`, `entrypoints`, `middlewares`, `sni`, `token`, `options`); see the guide. |
+| `graylog_input_title_prefix` | str | `"ansible: "` | Title prefix of the inputs the role manages. |
+| `graylog_retention_days` | int | `30` | Indices (one a day) the default index set keeps. |
+| `graylog_env` | dict | `{}` | More settings of the server as `GRAYLOG_*` variables; the ones the role sets itself are refused. |
+| `graylog_update_backup_logs` | bool | `true` | Copy the Data Node's data before an update, so a rollback can restore it. |
+| `graylog_backups_keep` | int | `2` | Backups before updates that are kept. |
+| `graylog_health_timeout` | int | `600` | Seconds to wait until Graylog is healthy. |
+| `graylog_rollback_timeout` | int | `"{{ graylog_health_timeout }}"` | Seconds a rollback waits for the previous versions. |
+| `graylog_restore_interrupted` | bool | `false` | For one run: restore the backup of an update that did not finish. Refused without such an update. |
+
+## syslog_forward
+
+Forwards the host's logs (rsyslog) to syslog receivers. See the [syslog_forward guide](/infra-collection/guide/syslog-forward/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `syslog_forward_targets` | list of dict | `[]` | The receivers: `host` (required), `port` (`514`), `protocol` (`tcp`; `udp` or `tcp`), `tls` (`false`, TCP only), `ca_file` (`""` = the system's CA bundle; with TLS), `queue_size` (`10000`, TCP only, in memory), `queue_max_disk` (`512m`, TCP only, on disk). Empty removes the drop-in. |
+| `syslog_forward_filter` | str | `"*.*"` | rsyslog selector of what is forwarded. |
 
 ## waf
 

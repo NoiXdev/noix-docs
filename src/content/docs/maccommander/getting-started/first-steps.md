@@ -31,10 +31,12 @@ Open **Settings** with ⌘,.
 
 | Setting | Where | Why |
 |---|---|---|
-| Enable dual-pane mode | General | Two folders side by side with Total Commander keys. Off by default. See [Dual-pane mode](/maccommander/guide/dual-pane/). |
+| Language | General | English, Deutsch, Polski or Français. **System** (the default) follows your Mac. Takes effect after a relaunch. |
+| Enable dual-pane mode | View | Two folders side by side with Total Commander keys. Off by default. See [Dual-pane mode](/maccommander/guide/dual-pane/). |
 | Use MacCommander for “Show in Finder” | General | Other apps' “Show in Finder” opens MacCommander. See [System integration](/maccommander/guide/system-integration/). |
-| Global hotkey | General | Bring MacCommander to the front from anywhere. None by default. |
-| Terminal app | General | Terminal or iTerm for **Open in Terminal**. |
+| Global hotkey | Shortcuts | Bring MacCommander to the front from anywhere. None by default. |
+| Open With | Open With | Pick the app for a file extension, in MacCommander only. See [Open With rules](/maccommander/guide/file-operations/#open-with-rules). |
+| Terminal app | Terminal | Terminal or iTerm for **Open in Terminal**. |
 | Show in Sidebar | Sidebar | Hide the sidebar sections you don't use. |
 
 All settings are listed in the [Settings reference](/maccommander/reference/settings/).

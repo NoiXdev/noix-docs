@@ -9,7 +9,7 @@ sidebar:
 
 Right-click a folder, a file or empty space and choose **Open in Terminal**. A folder opens itself; a file opens the folder it is in. With several items, each folder opens once.
 
-Pick the app under **Settings → General → Terminal app**. Terminal is always there; iTerm appears when it is installed. Until you choose, MacCommander uses iTerm if it is installed and Terminal otherwise. MacCommander hands the folder over like a document, so it doesn't need permission to control the other app.
+Pick the app under **Settings → Terminal → Terminal app**. Terminal is always there; iTerm appears when it is installed. Until you choose, MacCommander uses iTerm if it is installed and Terminal otherwise. MacCommander hands the folder over like a document, so it doesn't need permission to control the other app.
 
 **Open in Terminal** isn't available inside archives.
 
@@ -53,7 +53,7 @@ The setting writes the user-wide default `NSFileViewer` with MacCommander's bund
 
 A global hotkey brings MacCommander to the front from any app. If no window is open, it opens one; a minimized window is restored.
 
-1. Open **Settings → General → Global hotkey**.
+1. Open **Settings → Shortcuts → Global hotkey**.
 2. Click the field and press the shortcut. It must include ⌘, ⌥ or ⌃. Esc cancels.
 
 There is none by default. **Clear** removes it. If another app already uses the shortcut, MacCommander says so. The hotkey doesn't need Accessibility permission.

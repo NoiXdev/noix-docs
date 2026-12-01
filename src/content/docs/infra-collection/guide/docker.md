@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-The `docker` role installs Docker CE and manages `/etc/docker/daemon.json`. The roles that run on Docker (`traefik`, `portainer`, `dashy`, `pulsix_manager`, `pulsix_worker`, `dns`, `harbor`, `listmonk`, `paperless` and `anubis`) need it, or Docker installed another way, before they run; they do not run this role themselves, and they stop before they change anything when Docker is missing. `mailcow` needs Docker too, but not from this role (see [mailcow](/infra-collection/guide/mailcow/)).
+The `docker` role installs Docker CE and manages `/etc/docker/daemon.json`. The roles that run on Docker (`traefik`, `portainer`, `dashy`, `pulsix_manager`, `pulsix_worker`, `dns`, `harbor`, `listmonk`, `paperless`, `anubis`, `watchtower` and `teamspeak`) need it, or Docker installed another way, before they run; they do not run this role themselves, and they stop before they change anything when Docker is missing. `mailcow` needs Docker too, but not from this role (see [mailcow](/infra-collection/guide/mailcow/)).
 
 ## What it does
 

@@ -9,6 +9,168 @@ This page mirrors `CHANGELOG.md` of the [collection repository](https://github.c
 
 ## Unreleased
 
+## 0.8.0 — 2026-11-29
+
+- `listmonk`: `listmonk_db_password_old` defaults to empty, which means the old role's password
+  `listmonk` as before. With ansible-core 2.22 the default's value, a secret option's, was masked
+  in every line of the run's output, so each mention of listmonk read `$REDACTED$`.
+- `watchtower`: new role that runs Watchtower (`watchtower_image`, default
+  `nickfedor/watchtower`, the maintained fork of the archived `containrrr/watchtower`;
+  `watchtower_version`, pinned `X.Y.Z`, default `1.23.2`) as one compose project in
+  `watchtower_dir` (default `/opt/watchtower`). It needs Docker. By default it updates only
+  containers labelled `com.centurylinklabs.watchtower.enable=true` (`watchtower_label_enable`),
+  on `watchtower_schedule` (6 fields, seconds first, default `0 0 5 * * *`) in
+  `watchtower_timezone` (empty: the host's zone, else `Etc/UTC`), and removes the old image
+  (`watchtower_cleanup`). The Docker config directory `watchtower_registry_config_dir` (default
+  `/root/.docker`) is mounted read-only with `DOCKER_CONFIG` when it exists, so a new registry
+  login is seen at the next update without a restart; log in before the role on a new host, or
+  the next run after the login adds the credentials. `watchtower_notification_url` (a secret) and
+  `watchtower_env` (further settings, such as `WATCHTOWER_SCOPE` or the HTTP API) go into a
+  compose file of mode `0600` and are never logged. `watchtower_state: absent` removes the
+  project and its directory. `watchtower_mtu`, `watchtower_cpus` and `watchtower_memory` as in
+  the other container roles. Coming from a role that set `watchtower_image` with a tag: set
+  `watchtower_version` instead. Without `TZ` before, the schedule ran in UTC; it now runs in the
+  host's zone, and `watchtower_timezone: Etc/UTC` keeps the old time.
+- `teamspeak`: new role that runs a TeamSpeak voice server in Docker Compose as one project in
+  `teamspeak_dir` (default `/opt/teamspeak`). It needs Docker with Compose 2.30 or newer (the env file
+  is read with `format: raw`). `teamspeak_edition` is `ts3`
+  (default; image `docker.io/library/teamspeak`, `teamspeak_version` default `3.13.9`, 3.13.0 or
+  newer, amd64 only) or `ts6` (`docker.io/teamspeaksystems/teamspeak6-server`, default
+  `6.0.0-beta14`, a beta whose license ends every few months); `teamspeak_image` overrides the
+  image; no `latest`; the edition is fixed once installed. On a host that is not amd64, TS3 is
+  refused unless `teamspeak_ts3_allow_emulation` (default `false`) is true. The role installs
+  nothing until `teamspeak_license_accepted` (default `false`) is true. `teamspeak_query_admin_password`
+  is required, and for TS6 `teamspeak_query_api_key`; both and `teamspeak_env` (default `{}`) go
+  into an env file of mode `0600`, never into the compose file or the output, and `$`, `#` and `%`
+  in them reach the server unchanged. `teamspeak_license_file` (default empty) installs a
+  `licensekey.dat`. Voice (`teamspeak_voice_port`, default `9987`, UDP) and file transfer
+  (`teamspeak_filetransfer_port`, default `30033`) are published on `teamspeak_bind_ip` (default
+  empty: all addresses); the query the role speaks (`teamspeak_query_raw_port`, default `10011`,
+  TS3; `teamspeak_query_http_port`, default `10080`, TS6) is published on `127.0.0.1` only, the
+  SSH query (`teamspeak_query_ssh_port`, default `10022`) on `teamspeak_query_bind_ip` (default
+  `127.0.0.1`). `teamspeak_query_allowlist` (default `[]`) adds to the query allowlist.
+  `teamspeak_data_dir` (default `<teamspeak_dir>/data`) can be a mountpoint
+  (`teamspeak_data_dir_mountpoint`, default `false`, refuses every run while it is not). An
+  install refuses a port that another process holds, naming it. The privilege key of the Server
+  Admin group is written once to `<teamspeak_dir>/admin-privilege-key.txt` (mode `0600`) and not
+  again after it is deleted. The server's own logs in `<teamspeak_data_dir>/logs` hold it too (both editions) until they are rotated or deleted: delete them after the first use. A newer `teamspeak_version` is
+  an update with a snapshot in `<teamspeak_dir>/snapshots` first (`teamspeak_snapshots_keep`,
+  default `3`) and a rollback when the new version does not come up healthy within
+  `teamspeak_health_timeout` (default `120` seconds); a downgrade is refused.
+  `teamspeak_restore_snapshot` (default empty) restores a snapshot for one run and
+  `teamspeak_restore_interrupted` (default `false`) the snapshot of an update that did not finish;
+  a restore run changes nothing else, not even the env file. `teamspeak_import_dir` (default empty)
+  imports the data of an existing server of the same edition once into an empty installation, with
+  virtual server 1 on the container's voice port; a server without it is refused. With TS6
+  `teamspeak_license_warn_days` (default `21`; `0` switches it off) warns that the license ends
+  soon or has ended.
+- Tests: `tests/all.sh -j N` runs up to N entries at the same time within a RAM budget for the
+  Docker VM, and `tests/attest.sh` runs with `ATTEST_JOBS` (default 4). `pulsix_agent`,
+  `vaultwarden`, `postal`, `waf`, `varnish` and `graylog` run once per Ubuntu release, as the
+  entries `<suite>-<release>`, so both releases run at the same time. An entry that fails on a
+  network error upstream runs once more from scratch and carries the note "retried after a
+  network error". A release's version bump of `galaxy.yml` no longer makes the next attestation
+  run every entry, in the plan and in the release check alike. Neither does a change of
+  `tests/suites.conf` or `tests/all.sh` that touches only some suites' own lines (their map
+  sections, their names and settings in `tests/all.sh`, any comment): those suites run, so a new
+  suite runs only itself.
+
+## 0.7.0 — 2026-11-26
+
+- `postal`: new role that runs Postal (`postal_version`, pinned, 3.0.0 or newer, default
+  `3.5.0`, no `latest`), a mail delivery platform, as one compose project in `postal_dir`
+  (default `/opt/postal`) behind Traefik. It needs Docker and an x86_64 host, as Postal's image
+  exists for that architecture only. `postal_web_hostname`, `postal_dns_domain` and
+  `postal_db_password` (keep it in a vault) are required. `postal_database` keeps the data in a
+  MariaDB container of the project (`mariadb`, default) or on a MariaDB 10.6 or newer server of
+  your own (`mariadb_external`, `postal_db_host`, `_port`, `_user`), whose user needs all
+  privileges on `postal_db_name` and on the message databases (`<postal_message_db_prefix>-%`);
+  every run checks the login, the server and the grants before any change. The mode, and for an
+  external server its host, are fixed at install. An install creates the first admin
+  (`postal_admin_email`, `postal_admin_password`) and prints the DNS records to set; the keys of
+  the installation (`postal_signing_key`, `postal_rails_secret_key`) are generated when empty and
+  belong in a vault. An install on a database that already holds Postal's data, or with
+  `postal_import_dump` (loaded into the own MariaDB), takes that installation over: it needs both
+  keys of the old installation, refuses without them before any change, keeps the data and its
+  users and upgrades the schema. The sending API and the tracking domains are routed on
+  `postal_traefik_entrypoints`, the web interface on `postal_traefik_ui_entrypoints` (for example
+  an entrypoint reachable only from a private network). A customer tracking domain added in Postal
+  gets its router and an HTTP-01 certificate on the next run once Postal has verified its CNAME.
+  SMTP (`postal_smtp_port`, default 25, and the submission port 587, `0` switches it off) uses
+  STARTTLS with the certificate Traefik obtained for `postal_smtp_hostname` (`postal_smtp_tls:
+  traefik`; a systemd timer picks up renewals and restarts the SMTP services), certificate files
+  (`files`, copied on every run of the role) or none (`"off"`, quoted). Outgoing mail needs port 25 open to the internet, or
+  `postal_smtp_relays`. Optional: spam checks with rspamd (`postal_spam`, with
+  `postal_rspamd_password`), virus checks with ClamAV (`postal_clamav`), single sign-on through
+  OpenID Connect (`postal_oidc`), log shipping over GELF (`postal_gelf`), IP pools and more
+  workers. More of Postal's configuration goes through `postal_config_extra`; the keys the role
+  owns are refused. The secrets live in files of mode 0440 in `<postal_dir>/config`, not in the
+  compose file, the output or a process list; a given key that differs from the installation's
+  is refused. Every run checks that Postal is healthy: its containers and health servers, the
+  login page, an SMTP greeting (offering STARTTLS unless TLS is off) and a read of its main
+  database and of a message database.
+  Before an update the role checks the free space, pulls the new image, stops Postal and takes a
+  backup in `<postal_data_dir>/backups/` (the compose file, the configuration and one dump per
+  database), keeping the newest `postal_backups_keep`, then runs `postal upgrade`. A failed update
+  is rolled back (`postal_rollback_timeout` bounds the wait) and writes `update-failed`, which
+  blocks that version; after a rollback that failed too it blocks every version until the backup
+  is restored by hand. A run that stopped during an update leaves `update-in-progress`: stopped
+  during the backup, the next run cleans up and updates; stopped after it, every run refuses until
+  `postal_restore_interrupted: true` restores the backup for one run (refused when there is no
+  such update) or the marker is removed. A downgrade is refused, and a failed install leaves
+  `install-incomplete`, which makes every later run refuse. `/usr/local/sbin/postal-dump` writes
+  the same dump for scheduled backups with `backrest` (`dump.type: command`; without an argument
+  into `<postal_data_dir>/backups/latest`) and refuses to replace a directory it did not write.
+- `traefik`: `traefik_acme_http_resolver: true` adds, with `traefik_acme_challenge: dns`, a second
+  certificate resolver named `http` (HTTP-01 on `traefik_acme_http_entrypoint`, the same account
+  and storage file) for routers that name it, such as hosts outside the DNS provider's zone; the
+  entrypoints keep the DNS-01 resolver. It needs `traefik_acme_email` and the HTTP entrypoint on
+  port 80. The default `false` changes nothing; with the `http` challenge it changes nothing
+  either.
+- `syslog_forward`: new role that forwards the host's logs (what rsyslog takes from the journal,
+  narrowed by `syslog_forward_filter`, default `*.*`) to the receivers in `syslog_forward_targets`
+  (`host`, `port` default 514, `protocol` `udp` or `tcp` (default), `tls` for TCP with `ca_file` or
+  the system's CA bundle and the certificate checked against `host`, `queue_size` in memory and
+  `queue_max_disk` on disk for TCP, default 10000 and `512m`) in RFC 5424 format, through one
+  drop-in, `/etc/rsyslog.d/60-noixdev-forward.conf`. It installs rsyslog (and rsyslog-gnutls for
+  TLS) when missing. Every TCP target gets a disk-assisted queue that keeps messages while its
+  receiver is down. `rsyslogd -N1` checks the configuration before rsyslog restarts, within the
+  role; a drop-in it refuses is replaced by the previous one and the run fails. A missing
+  `ca_file`, `tls`, `queue_size` or `queue_max_disk` on UDP and a target without `host` are
+  refused before any change. An empty `syslog_forward_targets` removes the drop-in.
+- `graylog`: new role that runs Graylog (`graylog_version`, pinned, 7.0.0 or newer, default 7.2.2)
+  with its Data Node and MongoDB (`graylog_mongodb_version`, major 7 or 8, default 8.0.38) as one
+  compose project in `graylog_dir` (default `/opt/graylog`), with the web interface behind Traefik
+  and no published web port. It needs Docker. `graylog_hostname`, `graylog_root_password` and
+  `graylog_password_secret` (16 characters or more) are required; the secrets reach the
+  containers as `0600` files, never the compose file, the output or a process list, and a
+  `graylog_password_secret` other than the installation's is refused. The first start sets up the
+  Data Node without the preflight web interface. `graylog_inputs` (default GELF over UDP on 12201
+  and syslog over UDP on 1514) are created, updated in place and deleted by their title prefix
+  (`graylog_input_title_prefix`) through Graylog's API, and inputs made in the web interface are
+  left alone: `bind` publishes a port on given host addresses only; `traefik` routes a `gelf_http`
+  input over HTTPS by its host name and a `gelf_tcp` or `syslog_tcp` input over TLS by its server
+  name, with `sni: '*'` for senders that connect to an IP address (on an entrypoint of its own);
+  `token` makes a `gelf_http` input take only `Authorization: Bearer <token>`. Two inputs of one
+  transport on one port in the container (a port below 1024 is the port plus 10000 there) and a
+  TCP input on the server's port 9000 are refused. Every input must run, or the run fails. The
+  default index set rotates daily and keeps `graylog_retention_days` (default 30) indices. The
+  containers log with the `local` driver, so a daemon that sends its
+  logs to Graylog does not send Graylog's own. The role writes a sysctl drop-in for
+  `vm.max_map_count` (at least 262144, a higher value kept). Before an update the role checks the
+  free space for its backup and a rollback, then takes a backup in
+  `<graylog_data_dir>/backups/` (the compose file, the secrets, the state of the inputs, a
+  `mongodump` read back, and with `graylog_update_backup_logs`, default on, a copy of the Data
+  Node's data), keeping the newest `graylog_backups_keep`; MongoDB's
+  `featureCompatibilityVersion` is raised only once the new versions are healthy. A failed update
+  is rolled back (`graylog_rollback_timeout`) and writes `update-failed`, which blocks those
+  versions; after a rollback that failed too it blocks every version until restored by hand. A
+  downgrade, and an update together with a new root password, are refused. A run that stopped
+  during an update leaves `update-in-progress`: stopped during the backup, the next run cleans up
+  and updates; stopped after it, every run refuses until `graylog_restore_interrupted: true`
+  restores the backup for one run or the marker is removed. A failed install leaves
+  `install-incomplete`, and an installation without its data (`graylog_data_dir_mountpoint` for a
+  volume) is refused.
 - `anubis`: redirect mode for traefik mode. Set `anubis_public_url` to the Anubis host's own URL
   (`https://anubis.example.test`, `https://` only, no path or trailing slash) and Anubis answers
   the challenge on that host and sends the browser back to the protected one, so 401s from
@@ -304,6 +466,11 @@ This page mirrors `CHANGELOG.md` of the [collection repository](https://github.c
   any change while a site has `varnish: true` and nothing answers on that port, or the front key
   is missing or not the `varnish` role's. Existing sites, and hosts without `varnish: true`, are
   unchanged.
+
+- `mailcow` with `mailcow_anubis_url`: a mail client that asks `/Microsoft-Server-ActiveSync`
+  without a password gets mailcow's `WWW-Authenticate: Basic` challenge again. mailcow 2026-11a
+  answers such a request itself, and the role's handling of Anubis's challenge dropped the header,
+  so a client was not asked to log in.
 
 ## 0.6.0 — 2026-11-17
 

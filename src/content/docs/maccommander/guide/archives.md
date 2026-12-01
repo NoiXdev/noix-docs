@@ -50,6 +50,6 @@ Opening an encrypted archive shows **Enter Password…**. MacCommander keeps the
 Select one or more items in the same folder, right-click and choose **Compress**.
 
 - One item becomes `name.zip`.
-- Several items become `Archive.zip`, then `Archive 2.zip`.
+- Several items become `Archive.zip`, then `Archive 2.zip`. The name follows the app's language: `Archiv.zip` in German, `Archiwum.zip` in Polish.
 
 Existing files are never overwritten. ⌘Z removes the archive again.
