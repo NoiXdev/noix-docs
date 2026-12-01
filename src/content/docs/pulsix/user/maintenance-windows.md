@@ -55,6 +55,30 @@ does not pause scheduled runs. If you need both at once, create two windows.
 
 A note on the window is shown in the list, for example the ticket it belongs to.
 
+## Announcing maintenance on status pages
+
+Every window is **internal** by default: only your organization sees it. A
+[status page](/pulsix/user/status-pages/) still shows the components it covers as
+*Under maintenance*, without saying why.
+
+To announce planned work to visitors, open the window and, under **Visibility**, choose
+**Public**. Then enter a **public title** (up to 100 characters), optionally a **public
+text** (plain text, up to 2000 characters, line breaks kept), and tick the status pages
+that should announce it. Unpublished pages can be ticked too, so a page can be prepared.
+
+- Only windows with the reason *Maintenance* can be public; a silence is never
+  announced. Changing a public window to a silence withdraws its announcement.
+- Visitors see only the public title and text, never the window's name, note or what it
+  applies to.
+- The page lists the window while it runs and up to 14 days before it starts. A
+  recurring window shows only its current or next occurrence.
+- Making a window public needs permission to edit status pages (operators and above).
+- The list's **Visibility** column shows *internal*, *public · N pages*, or *public · on
+  no page*. The last means every page it was announced on has been deleted; it is then
+  shown nowhere until you pick a page or make it internal.
+
+Every change, including the visibility and the pages, is recorded in the activity feed.
+
 ## Follow-up runs
 
 A [follow-up run](/pulsix/user/playbooks-and-jobs/#follow-up-runs) of a scheduled run

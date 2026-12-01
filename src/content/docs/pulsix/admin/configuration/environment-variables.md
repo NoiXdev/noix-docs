@@ -13,7 +13,7 @@ sidebar:
 | `PULSIX_MASTER_KEY` | yes | — | 32 bytes as 64 hex characters; encrypts stored secrets |
 | `PULSIX_PUBLIC_URL` | yes | — | Absolute URL users open in the browser; also used for passkeys and links in mails and in the agent install commands. It must start with lower-case `http://` or `https://`, name a host, and use only letters, digits and `. _ ~ : / % + = , -` (plus `[` `]`, only around an IPv6 host); user info, a query, a fragment and other characters make the manager refuse to start |
 | `PULSIX_LISTEN` | no | `:8080` | HTTP listen address |
-| `PULSIX_STATUS_DOMAIN` | no | — | Reserved for public status pages, which are not in the app yet. Read but has no effect today |
+| `PULSIX_STATUS_DOMAIN` | no | — | A domain under which every [status page](/pulsix/user/status-pages/) also answers as `https://<page address>.<status domain>`, for example `status.example.com`. Needs a wildcard DNS record and a wildcard certificate (on the status port or on your reverse proxy). A plain domain name only: no scheme, port or wildcard; upper case and a trailing dot are accepted. Anything else stops the server at startup. See [Status pages](#status-pages) |
 | `PULSIX_GRPC_LISTEN` | no | disabled (`:8444` in the Compose file) | Listen address for worker and agent connections. Set this (e.g. `:8444`) to accept any worker or agent at all |
 | `PULSIX_GRPC_SERVER_NAME` | no | `pulsix-manager` (or the host part of `PULSIX_GRPC_LISTEN`, if it names one) | The name the certificate of the worker and agent endpoint is issued for. Every worker must set its `PULSIX_MANAGER_SERVER_NAME` to this value; the agent install command passes it on for you |
 | `PULSIX_GRPC_PUBLIC_ADDR` | no | the host of `PULSIX_PUBLIC_URL` with the port of `PULSIX_GRPC_LISTEN` | `host:port` remote workers and agents connect to, as printed in the "Add worker" snippets and the agent install command. Set it when they reach the manager under another name or port than the browser does (for example through a separate load balancer). Only used with `PULSIX_GRPC_LISTEN` |
@@ -32,6 +32,25 @@ sidebar:
 | `PULSIX_PUSH` | no | on | `off`, `0` or `false` turns [browser notifications](/pulsix/user/account-and-security/#notifications) off for the whole installation — for example on a server without internet access, where they cannot be delivered. The column and the card then disappear for everyone |
 | `PULSIX_PUSH_EXTRA_HOSTS` | no | — | Comma-separated host names of further push services browsers may use, beside the browsers' own push services (`fcm.googleapis.com`, `*.push.apple.com`, `updates.push.services.mozilla.com`, `*.notify.windows.com`), which are always allowed. Only port 443. Allow the server outgoing HTTPS to these hosts in your firewall |
 | `PULSIX_MFA_OPTIONAL` | no | off | `1` or `true` makes the second factor optional, **for demo and test instances only; never set it on a production instance.** An account without a factor then signs in with its password alone; accounts with a factor still need it. Every page shows a notice and the manager logs a warning at every start. Every manager instance must have the same value. Any other value that is not a boolean stops the start. See [Optional second factor](/pulsix/admin/security/#optional-second-factor-demo-and-test-instances-only) |
+
+### Status pages
+
+[Status pages](/pulsix/user/status-pages/) are public: anyone with the address can open a
+published page without an account.
+
+| Variable | Required | Default | Purpose |
+|---|---|---|---|
+| `PULSIX_STATUS_LISTEN` | no | off | Listen address (for example `:8446`) of a separate port that serves only the status pages. Everything else on that port answers "not found", and the main address then no longer serves the pages. It must differ from every other port of the installation |
+| `PULSIX_STATUS_PUBLIC_URL` | no | `PULSIX_PUBLIC_URL` | The address the web interface shows for a page (`<address>/status/<page address>`). It must be https (plain http only for a loopback address, for testing); otherwise no address is shown |
+| `PULSIX_STATUS_TLS_CERT`, `PULSIX_STATUS_TLS_KEY` | no | — | Paths of a certificate and its key. With them, the status port terminates TLS itself; without them, put a reverse proxy with TLS in front of it. A renewed certificate file is picked up without a restart |
+
+Without `PULSIX_STATUS_LISTEN`, the main address serves the status pages under
+`/status/<page address>`, so they work on a default installation. Set the separate port
+when the web interface should stay internal: only that port then needs to be reachable
+from the internet. Each visitor address can open about 120 pages a minute. Behind a
+reverse proxy, list it in `PULSIX_TRUSTED_PROXIES` so the limit counts visitors, not the
+proxy. With `PULSIX_STATUS_DOMAIN` set, the web interface's own address is never taken
+for a page.
 
 ### Rollout links
 

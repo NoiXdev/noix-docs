@@ -9,8 +9,8 @@ sidebar:
 
 | Role | Can |
 |---|---|
-| **Viewer** | See hosts, agents, inventory groups and variables, jump hosts, jobs and schedules, monitoring, alerts and maintenance windows |
-| **Operator** | Everything a viewer can, plus change hosts, inventory groups and variables, enrol and revoke agents, run playbooks, change checks, rules and maintenance windows, acknowledge alerts, see which credentials and notification channels exist, and read the activity feed |
+| **Viewer** | See hosts, agents, inventory groups and variables, jump hosts, jobs and schedules, monitoring, alerts, maintenance windows and status pages |
+| **Operator** | Everything a viewer can, plus change hosts, inventory groups and variables, enrol and revoke agents, run playbooks, change checks, rules, maintenance windows and status pages, acknowledge alerts, see which credentials and notification channels exist, and read the activity feed |
 | **Admin** | Everything an operator can, plus manage credentials, jump hosts, workers, members, tokens, notification channels, alert routes, on-call rotations and organization settings |
 | **Owner** | Everything, including deleting the organization and granting the owner role |
 

@@ -1,58 +1,129 @@
 ---
 title: Status pages
-description: Public status pages with components, incidents, maintenance and subscriptions.
+description: Public pages that show customers how your services are doing, with history and announced maintenance.
 sidebar:
   order: 7
 ---
 
-A status page tells the outside world how your services are doing, without revealing
-anything about the hosts behind them.
+A status page tells the people who depend on your services how those services are
+doing, without an account and without revealing anything about the servers behind them.
+Visitors see only the components you add, under names you choose. Server names,
+addresses, check names and measurements are never shown.
 
-:::caution[Not available yet]
-Status pages are not in the app yet. This page describes how they will work; the
-settings navigation has no *Status pages* entry until they ship.
+An organization can have as many status pages as it needs, for example one per customer.
+Every member sees the pages; operators and above create and edit them (see
+[Team and roles](/pulsix/user/team-and-roles/#roles)).
+
+:::note[Coming later]
+Incidents, e-mail subscriptions, custom domains and a page's own logo and colours are not
+in the app yet.
 :::
 
 ## Creating a page
 
-A new page takes a slug (`<slug>.<status domain>`), optionally
-a custom domain (verified by CNAME), a logo and colours, and whether visitors may
-subscribe by e-mail.
+Open **Status pages** in the sidebar and choose **New status page**:
+
+| Field | What it decides |
+|---|---|
+| **Name** | The heading visitors see |
+| **Address** | Part of the page's URL: 3 to 40 lower-case letters, digits and hyphens, starting with a letter and not ending with a hyphen. Unique across the whole installation; a few words such as `www`, `api` and `admin` are reserved |
+| **Language** | English or German, used when the visitor's browser asks for neither |
+| **Time zone** | Where a day of the history starts and ends, and the zone maintenance times are shown in |
+
+A page also has an optional description, shown under its name.
+
+### The page's URL
+
+The list and the page editor show the URL with a copy button. It is
+`<server address>/status/<address>`, or `https://<address>.<status domain>` when the
+installation has a status domain (see
+[Environment variables → Status pages](/pulsix/admin/configuration/environment-variables/#status-pages)).
+A page has no URL as long as the installation is not reached over https.
+
+Changing a page's address ends the old URL at once, with no redirect, because a later
+page could take the old address.
+
+### Publishing
+
+A new page is not published. Until you switch **Published** on, its URL answers
+exactly as if no such page existed. **Open page** in the editor opens the public page.
 
 ## Components
 
-Components are what visitors see, each with a public display name:
+A component is one line on the page. It is one of:
 
-| Source | Example |
+| Kind | Its state is |
 |---|---|
-| Monitoring group | `prod-databases` shown as "Database cluster" |
-| Host | `s3-gw-01` shown as "Object storage" |
-| Single check | the HTTP check on `api.example.com/health` shown as "API" |
+| **Server** | The server's overall state |
+| **Monitoring group** | The worst state among the group's servers. Client devices in the group do not count, and neither do servers without data |
+| **Check** | The worst state of one check on one server, or of one item of it (one disk, one service) |
 
-A component's state is the worst state of its source. Hosts and groups can also opt
-in from their own page (*Show on status page*); they then appear here for naming and
-ordering.
+Client devices cannot be added: a laptop that is switched off is not an outage.
 
-Visitors see the current state, 90-day history bars and an uptime percentage per
-component. Hostnames, addresses, metric values and check names are never shown.
+Each component has a **display name**, an optional one-line **description** and a place
+in the order (move it up or down). The display name is never filled in for you, so
+nothing internal reaches the page unless someone types it.
 
-## Incidents
+**Sections** are optional headings that group components, such as "Websites" or "Mail".
+Components without a section are listed first. Deleting a section keeps its components;
+they move to the top.
 
-An incident has a title, affected components, a status (investigating, identified,
-monitoring, resolved) and timestamped updates written in Markdown. Create one from
-the page's admin view, from an alert (*Create incident*), or from a host or group
-page. One incident can be published to several pages.
+When a server or monitoring group is deleted, its components disappear from every page.
 
-## Scheduled maintenance
+### From a server or group
 
-Public [maintenance windows](/pulsix/user/maintenance-windows/) appear
-under *Scheduled maintenance* with the title and text you entered.
+The host page has a **Status pages** card listing every page the server appears on.
+Operators can add it to a page there (**Show on status page…**: page, display name,
+section) or remove it. A monitoring group's **Members** dialog has the same card.
 
-## Subscribers
+### States
 
-With subscriptions enabled, visitors enter an e-mail address, confirm it, and receive
-incident updates and maintenance announcements.
+| State | Shown when |
+|---|---|
+| **Operational** | Everything is OK |
+| **Degraded performance** | Something is at warning |
+| **Outage** | Something is critical |
+| **Under maintenance** | An active maintenance window covers it. For a group, when every server of the group is covered; otherwise the covered servers are left out. A silence does not count |
+| **No data** | Nothing is measured yet, or the state is unknown |
 
-:::note[Availability]
-Status pages ship with v0.5.
-:::
+The editor previews the state each component would show right now, and the overall
+state of the page.
+
+## What visitors see
+
+At the top, the page's name and description, then a banner: **All systems operational**,
+or the worst current state. Components showing *No data* do not darken the banner.
+
+Below it, each component with its name, description and current state, plus:
+
+- **90 daily bars.** Red: more than a minute of outage that day. Amber: more than a
+  minute of degraded performance. Blue: maintenance, nothing worse. Green: the state was
+  known for more than half the day. Grey: no data. Hovering a bar shows the date and the
+  minutes of outage and degraded performance.
+- **Uptime** over the 90 days: outage time against all time the state was known.
+  Maintenance and time without data count on neither side, and an outage never rounds
+  up to 100 %. A component with nothing measured yet shows "—".
+
+The history starts on the day a component is added; earlier days are grey. Days are
+counted in the page's time zone.
+
+Below the components, **Scheduled maintenance** lists the maintenance you announced on
+this page (see [Announcing maintenance](/pulsix/user/maintenance-windows/#announcing-maintenance-on-status-pages)):
+windows running now (*In progress*) and those starting within the next 14 days
+(*Scheduled*), each with its public title, start and end in the page's time zone, and
+public text. A repeating window shows only its current or next occurrence. Finished
+maintenance drops off the list and stays visible as blue time in the bars. The section
+is hidden when nothing is announced.
+
+The page is in English or German, following the visitor's browser and otherwise the
+page's language. It works on phones and in dark mode and needs no scripts. Search
+engines are asked not to index it.
+
+An address with no published page, whether it does not exist or is not published, shows
+the same "Page not found". Changes, publishing and unpublishing included, show within
+30 seconds. Each visitor address can open about 120 pages a minute.
+
+## Deleting a page
+
+Deleting a page removes its components, its history and its maintenance
+announcements. The maintenance windows themselves stay.
