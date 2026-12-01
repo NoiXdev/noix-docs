@@ -52,7 +52,8 @@ The default is `web` on port 80, redirecting to `websecure` on port 443, which t
 | `traefik_dns_env` | `{}` | Environment of the DNS provider, usually an API token. |
 | `traefik_cert_domains` | `[]` | Certificates to request: `main` and `sans`. |
 | `traefik_network` | `proxy` | Shared network name that other roles join. |
-| `traefik_access_log` | `false` | Write an access log to stdout. |
+| `traefik_network_ipv6_subnet` | empty | IPv6 subnet of the shared network, so IPv6 clients reach Traefik with their real address. See [IPv6 clients](#ipv6-clients). |
+| `traefik_access_log` | `false` | Write an access log to stdout. CrowdSec reads it with [`crowdsec_traefik`](/infra-collection/guide/crowdsec/#reading-traefiks-access-log). |
 | `traefik_docker_allow_empty_services` | `false` | Keep the routers of containers without a healthy server instead of letting them disappear. See [Error pages](#error-pages). |
 | `traefik_error_pages_enabled` | `false` | Route errors to an error pages service. See [Error pages](#error-pages). |
 | `traefik_dynamic_files` | `{}` | File-provider files, name to YAML content. |
@@ -208,6 +209,29 @@ docker exec traefik-error-pages-1 /error-pages maintenance status
 
 Set `traefik_error_pages_enabled: false` (the default). The role removes `dynamic/error-pages.yml` after Traefik has restarted without the middlewares, and stops writing the container. Remove the entrypoint `middlewares` and any router labels of your own that refer to `error-pages-*@file`.
 
+## IPv6 clients
+
+The shared network is IPv4 only by default. Traefik still answers on the host's IPv6 address, but Docker hands those connections to its userland proxy, so Traefik sees the network's gateway (`172.31.255.1` with the defaults) as the client, not the real address. The access log, rate limits and [CrowdSec](/infra-collection/guide/crowdsec/#reading-traefiks-access-log) then see every IPv6 client as one address.
+
+Give the network an IPv6 subnet, and Docker forwards IPv6 like IPv4 (ip6tables), keeping the client's address:
+
+```yaml
+traefik_network_ipv6_subnet: fd00:172:31:255::/64
+```
+
+A private (ULA) /64 is enough; the containers on the network get addresses from it, the host's public IPv6 address stays where it is. It needs Docker 27 or later with ip6tables on (the default; not `"ip6tables": false` in `daemon.json`). Requests the userland proxy still carries, such as those to `127.0.0.1` or `[::1]` on the host itself, keep showing the gateway.
+
+### Switching an existing host
+
+Docker cannot add IPv6 to a network in place, and other projects' containers are attached to Traefik's. When the network exists with another IPv6 setting than `traefik_network_ipv6_subnet` asks for (in either direction), the role stops before it changes anything and says so. To switch:
+
+1. Stop every compose project attached to the network, Traefik's included (`docker network inspect proxy` lists the containers; use your `traefik_network`).
+2. Remove the network: `docker network rm proxy`.
+3. Run the playbook with `traefik_network_ipv6_subnet` set; the traefik role creates the network dual stack and starts Traefik.
+4. Start the other projects again; they join the new network.
+
+The sites behind Traefik are down from step 1 until step 4.
+
 ## Bot protection with Anubis
 
 The [anubis](/infra-collection/guide/anubis/) role writes the middleware `anubis@file` to `anubis.yml` in Traefik's dynamic directory (the name is reserved, so `traefik_dynamic_files` cannot contain it). Give it to a whole entrypoint through `middlewares`, and every router on that entrypoint is protected by a proof-of-work challenge. Every 401 from behind it is replaced by Anubis's answer, such as the challenge page (`WWW-Authenticate` and body included), so keep registries, Basic auth and token APIs off such an entrypoint, see [Apps that answer 401](/infra-collection/guide/anubis/#apps-that-answer-401):
@@ -241,7 +265,8 @@ Or leave `middlewares` out and add `anubis@file` to single routers (a label such
 - **Pick the DNS provider and its variables together** (DNS-01 only). `traefik_dns_provider` is a lego provider code, and `traefik_dns_env` holds that provider's variable names. See the lego documentation for them. Keep the values in a vault.
 - **Test with the ACME staging directory first.** Let's Encrypt rate-limits failed validations on the production directory.
 - **`traefik_network_range` must not contain `traefik_address`.** The fixed address is deliberately outside the pool Docker assigns from.
-- **Access logs go to stdout.** For CrowdSec to read them they must be written to a file on the host; see [crowdsec](/infra-collection/guide/crowdsec/#reading-traefik-access-logs).
+- **Access logs go to stdout.** CrowdSec reads them from there with `crowdsec_traefik`; see [crowdsec](/infra-collection/guide/crowdsec/#reading-traefiks-access-log).
+- **IPv6 clients show up as the gateway** unless the network has an IPv6 subnet; see [IPv6 clients](#ipv6-clients).
 - **The MTU of the compose networks is `traefik_mtu`.** Match it to `docker_mtu` on networks that need less than 1500.
 - **`anubis.yml` is reserved** for the [anubis](/infra-collection/guide/anubis/) role: `traefik_dynamic_files` cannot contain a file of that name when you use it.
 - **`error-pages.yml` is reserved.** `traefik_dynamic_files` cannot contain a file of that name while error pages are enabled.
