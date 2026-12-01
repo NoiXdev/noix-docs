@@ -1,22 +1,22 @@
 ---
 title: Status pages
-description: Public pages that show customers how your services are doing, with history and announced maintenance.
+description: Public pages that show customers how your services are doing, with history, incidents and announced maintenance.
 sidebar:
   order: 7
 ---
 
 A status page tells the people who depend on your services how those services are
 doing, without an account and without revealing anything about the servers behind them.
-Visitors see only the components you add, under names you choose. Server names,
-addresses, check names and measurements are never shown.
+Visitors see only the components you add, under names you choose, and what you write.
+Server names, addresses, check names, alerts and measurements are never shown.
 
 An organization can have as many status pages as it needs, for example one per customer.
 Every member sees the pages; operators and above create and edit them (see
 [Team and roles](/pulsix/user/team-and-roles/#roles)).
 
 :::note[Coming later]
-Incidents, e-mail subscriptions, custom domains and a page's own logo and colours are not
-in the app yet.
+E-mail subscriptions, custom domains and a page's own logo and colours are not in the app
+yet.
 :::
 
 ## Creating a page
@@ -89,10 +89,54 @@ section) or remove it. A monitoring group's **Members** dialog has the same card
 The editor previews the state each component would show right now, and the overall
 state of the page.
 
+## Incidents
+
+An incident is what you tell visitors about a problem, in your own words. It has a
+public **title**, a **status** (*Investigating*, *Identified*, *Monitoring*,
+*Resolved*), an **impact** you state (*Degraded performance* or *Outage*) and
+timestamped **updates**. It appears on one or more pages and can name affected
+components of those pages.
+
+Open the **Incidents** tab under **Status pages**. The list shows open incidents first and
+filters by page and status; *On no page* means the pages it appeared on were deleted.
+**New incident** asks for the title, impact, status, the first update, the pages and the
+affected components.
+
+- **Posting an update**: choose the status and write the text. The incident takes that
+  status; *Resolved* resolves it, and a later update with another status reopens it.
+- **Editing an update** is for typo fixes: it keeps its time and status, and the
+  activity feed keeps the replaced text. Any update except the first can be deleted; the
+  incident then takes the status of the newest remaining one.
+- **Deleting an incident** removes it from every page.
+
+### Formatting
+
+Updates support a small set of formatting: paragraphs (a blank line), line breaks,
+`**bold**`, `*italic*`, `` `code` ``, lists starting with `- `, and links
+`[text](https://…)` (only `https`, `http` and `mailto`). Anything else is shown as
+plain text. The **Preview** tab shows exactly what visitors will see.
+
+### Starting from a server, group or alert
+
+**Create incident** on a server's *Status pages* card, in a monitoring group's *Status
+pages* card, and **Create incident…** in an alert's menu in the alerts list open the
+same dialog, with the pages and components that show that server or group already
+selected. The title starts empty: nothing from the alert is copied. An incident started
+from an alert remembers it; only members who can see alerts see that link.
+
+Viewers see incidents; operators and above create, update and delete them.
+
 ## What visitors see
 
 At the top, the page's name and description, then a banner: **All systems operational**,
 or the worst current state. Components showing *No data* do not darken the banner.
+
+Open incidents follow right under the banner, with their status, impact, affected
+components and updates, newest first, times in the page's time zone. A page lists up to
+20 open incidents and shows the newest 10 updates of each, with a note on how many
+earlier updates there are. While an incident is open, the banner shows at least its
+impact (*Outage* red, *Degraded performance* amber) even if the measurements look fine;
+the components keep their measured state and the affected ones get an **Incident** tag.
 
 Below it, each component with its name, description and current state, plus:
 
@@ -106,6 +150,10 @@ Below it, each component with its name, description and current state, plus:
 
 The history starts on the day a component is added; earlier days are grey. Days are
 counted in the page's time zone.
+
+Hovering a day also names the incidents that were open on that component that day.
+Resolved incidents stay listed, collapsed, under **Past incidents** for 14 days (up to
+10).
 
 Below the components, **Scheduled maintenance** lists the maintenance you announced on
 this page (see [Announcing maintenance](/pulsix/user/maintenance-windows/#announcing-maintenance-on-status-pages)):
@@ -126,4 +174,5 @@ the same "Page not found". Changes, publishing and unpublishing included, show w
 ## Deleting a page
 
 Deleting a page removes its components, its history and its maintenance
-announcements. The maintenance windows themselves stay.
+announcements. The maintenance windows and incidents themselves stay; an incident that
+appeared only on that page is then listed as *On no page*.
