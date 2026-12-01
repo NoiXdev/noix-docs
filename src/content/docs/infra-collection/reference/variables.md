@@ -133,6 +133,7 @@ Portainer server or agent. See the [portainer guide](/infra-collection/guide/por
 | `portainer_host` | str | `""` | Server only. Host name Traefik routes to the UI; empty adds no route. |
 | `portainer_traefik_network` | str | `"proxy"` | Server only. External network Traefik routes on. |
 | `portainer_traefik_entrypoint` | str | `""` | Server only. Traefik entrypoint for the route; empty uses Traefik's default. |
+| `portainer_traefik_middlewares` | list of str | `[]` | Server only, with portainer_host. Traefik middlewares for the route, such as anubis@file; joined with commas into the router's middlewares label. |
 | `portainer_bind` | list of str | `[]` | Server only. Addresses the UI port 9443 is published on. |
 | `portainer_agent_bind` | list of str | `[]` | Agent only. Addresses the agent port 9001 is published on. |
 | `portainer_agent_register_url` | str | `""` | Agent only. Base URL of the Portainer server (http:// or https://) this host registers itself on as an environment. Empty registers nothing. |
