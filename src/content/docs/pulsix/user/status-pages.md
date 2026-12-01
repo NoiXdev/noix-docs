@@ -15,8 +15,7 @@ Every member sees the pages; operators and above create and edit them (see
 [Team and roles](/pulsix/user/team-and-roles/#roles)).
 
 :::note[Coming later]
-E-mail subscriptions, custom domains and a page's own logo and colours are not in the app
-yet.
+E-mail subscriptions and custom domains are not in the app yet.
 :::
 
 ## Creating a page
@@ -47,6 +46,24 @@ page could take the old address.
 
 A new page is not published. Until you switch **Published** on, its URL answers
 exactly as if no such page existed. **Open page** in the editor opens the public page.
+
+### Appearance
+
+The page editor's **Appearance** section changes how a page looks; the preview shows
+the top of the public page with your unsaved values.
+
+- **Logo**: PNG or JPEG, at most 256 KB and 1 024 × 1 024 pixels. It is converted when
+  you upload it, so visitors always get a clean PNG. Very detailed photos can be refused
+  as too large after conversion; use a simpler or smaller image.
+- **Accent colour**: colours the header band and the links in incident text. Text on it
+  is black or white, whichever reads better. Links keep the standard colour where the
+  accent would be hard to read. The state colours (green, amber, red, blue, grey) never
+  change, so visitors read them the same way on every page.
+- **Labels**: your own words, per language, for *Operational*, *Degraded performance*,
+  *Outage*, *Under maintenance*, *No data* and the *All systems operational* banner, up
+  to 40 characters each. An empty field keeps the default.
+- **Let search engines index this page**: off by default. When on, the page no longer
+  asks search engines to stay away. Addresses without a published page always do.
 
 ## Components
 
@@ -166,6 +183,16 @@ is hidden when nothing is announced.
 The page is in English or German, following the visitor's browser and otherwise the
 page's language. It works on phones and in dark mode and needs no scripts. Search
 engines are asked not to index it.
+
+### Summary for other websites
+
+`<page URL>/summary.json` gives the same information in machine-readable form: the
+page name, the overall state, each component's name and state, open incidents (title,
+status, impact, time of the latest update) and announced maintenance (title, start,
+end). States are always the words `operational`, `degraded`, `outage`, `maintenance`
+and `no_data`, whatever labels you chose. Other websites may load it directly from the
+browser, for example to show your state on a support page. It refreshes at most every
+30 seconds, and an unpublished page has no summary.
 
 An address with no published page, whether it does not exist or is not published, shows
 the same "Page not found". Changes, publishing and unpublishing included, show within
