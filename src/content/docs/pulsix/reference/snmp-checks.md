@@ -49,6 +49,7 @@ the field and never a value.
 | **timeout_seconds** | 1 to 30, for each request | 5 |
 | **oids** | Up to 32 objects to read, one per line, as `name=OID` | none |
 | **interfaces** | Report the device's network interfaces | off |
+| **assertions** | Statements about the values, one per line, see [Assertions](#assertions) | none |
 
 A check needs at least one entry in **oids** or **interfaces** switched on.
 
@@ -144,22 +145,66 @@ is down" and are reported as an error on the readings instead, with a fixed text
 | A request below the level the user needs on the device | `snmp.up` 1, and `the device answered with error AuthorizationError` on each value |
 
 A v3 device that does not accept the credentials (unknown user, wrong password or wrong
-privacy password) reads `snmp.up = 0` with the failure reason `auth`, so the default rule
-*SNMP device unreachable* raises a critical alert whose reason is `auth`. With v2c, a wrong
+privacy password) reads `snmp.up = 0`, so the default rule *SNMP device unreachable*
+raises a critical alert. Most devices do not say why they ignore a request once the
+session is set up, and a request that was lost looks exactly the same, so Pulsix asks
+once more before it judges. If that request gets no answer either, the failure reason is
+`auth_or_lost`: the credentials were not accepted, or the requests were lost. Check the
+secret first; if it is right, the next poll is normally fine. The reason is `auth` only
+when the device says outright that it refuses the credentials. With v2c, a wrong
 community string is not answered by most devices, so it reads as `snmp.up = 0` as well.
 
-One case of v3 can look like a refusal that was none. If the request and its retry are both
-lost just after the session was set up, that one poll reads `snmp.up = 0` with the reason
-`auth`. The next poll is normal.
+## Assertions
+
+**assertions** states what good values look like, with the same syntax and `@warn`
+severity as [web checks](/pulsix/reference/check-plugins/#assertions). Each statement
+reports pass, warn or crit under its name (`snmp.assertion` and
+`snmp.assertion_actual`), together with the value seen.
+
+| Subject | What it is |
+|---|---|
+| `value("name")` | The value of an **oids** entry, by its name |
+| `response_ms` | The device's response time |
+| `uptime` | The device's uptime in seconds |
+
+```
+charging=value("battery_status") == 2
+load=value("ups_load") < 80 @warn
+fresh=uptime > 3600
+```
+
+- `value("name")` compares a number or a text, whichever you write: `== 2` compares
+  numbers, `== "online"` text. `<`, `>` and `in a..b` always compare numbers,
+  `contains` and `matches` always text. Write a number in double quotes to compare it
+  as text, so a device's `2.0` does not equal `"2"`; the row editor accepts the quotes.
+- Text from the device that is a number (such as `0.15`) can be compared as a number.
+  Other text under a number comparison shows the statement as unknown, with a hint to
+  quote the value.
+- A value the device does not have fails every statement and shows *absent*.
+- Whole numbers are compared exactly as text and always shown exactly. As a number, a
+  very large counter (above about 9 × 10^15) is compared approximately, so compare such
+  counters as text, in quotes, when every digit matters.
+- A time value (TimeTicks) read with `value("name")` is in hundredths of a second:
+  `value("x") > 360000` means more than an hour. `uptime` is in seconds. A device's
+  uptime starts again at 0 after about 497 days and then reads like a restart once, so
+  use `uptime` for "not restarted in the last hour" (`uptime > 3600`), not to alert on
+  long uptimes.
+- Text is compared as the host page shows it (cleaned, at most 512 bytes); the value
+  shown is cut to 128 bytes. The device's credentials are never part of a value or a
+  message.
+- An assertion's name must differ from every **oids** name, and `value("x")` must name
+  one of them. Interface status is not a subject; use the interface rules.
 
 ## Default rules
 
-New and existing organizations get two rules, which you can edit or delete:
+New and existing organizations get these rules, which you can edit or delete:
 
 | Rule | When | Severity |
 |---|---|---|
 | SNMP device unreachable | `snmp.up` is below 1 | critical |
 | Interface down | `snmp.if.status` is `down` | warning |
+| SNMP assertion failed | an assertion reports `warn` | warning |
+| SNMP assertion failed (critical) | an assertion reports `crit` | critical |
 
 Existing organizations receive them with an upgrade, unless a rule of the same name is
 already there. They judge nothing until an `snmp` check reports. "Interface down" is for an interface

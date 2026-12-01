@@ -172,16 +172,28 @@ removing it entirely is the installation's call.
 
 ## Monitoring groups
 
-A **monitoring group** is a saved name for a [tag
-selector](/pulsix/reference/selector-syntax/), plus a priority. Its whole job today
-is to be something checks can bind to: "every host tagged `role=db` measures these
-disks every 30 seconds".
+A **monitoring group** is a named set of hosts with a priority. Its hosts are the
+hosts its [tag selector](/pulsix/reference/selector-syntax/) matches, **plus** hosts
+you add by hand, **minus** hosts you exclude by hand. Checks, rules and alert routes
+bind to it — "every host tagged `role=db` measures these disks every 30 seconds" — and
+a [maintenance window or
+silence](/pulsix/user/maintenance-windows/#what-a-window-covers) can target it. All of
+them, probing from a group's agents and the fleet view's group filter included, use
+the same hosts, as they are right now.
 
 Open **Checks → Monitoring groups**, give the group a name, write the selector, and
-the page tells you immediately how many hosts it currently matches and which ones.
-Membership is never manual — a host joins the moment its tags match and leaves when
-they stop, so a newly enrolled machine is covered as soon as it is tagged. Each row's
-**⋯** menu has *Edit* and *Delete…*.
+the page tells you immediately how many hosts the group has and which ones. A host the
+selector matches joins the moment its tags match and leaves when they stop, so a newly
+enrolled machine is covered as soon as it is tagged. The selector may also be left
+empty, for a group of hand-picked hosts only. Each row's **⋯** menu has *Hosts*,
+*Edit* and *Delete…*.
+
+*Hosts* lists every host of the group with why it is there — *via selector*, *added*
+or *excluded* — and lets you add any host, exclude one the selector matches, remove an
+added one, or include an excluded one again. Changes apply at once and are recorded in
+the activity log. Excluding wins: an excluded host stays out even if the selector
+matches it later. Deleting a host removes it from every group's hand-made entries;
+deleting a group removes its entries.
 
 **Priority** matters only when two groups bind a check with the same key to the same
 host: the higher priority wins, and between equals the older group does. Leave it at
@@ -200,6 +212,18 @@ An agent that loses its connection **keeps measuring**. It holds the last 15 min
 of readings and sends them when it gets back, with the times they were actually
 taken — so a short outage of the Pulsix server, or of the host's network, leaves a
 gap in the graph of at most that window, not a gap for the whole outage.
+
+If it stays cut off for longer, the oldest readings are dropped, and Pulsix tells you so:
+
+- The **Agent** card on the host's *Connection* tab has a **Dropped results** row: how
+  many of the host's own check results, and how many results of web and port checks it
+  runs for other hosts, the agent had to drop. The counts run from the agent's last
+  start, which the row names; after a restart or an update they begin again from zero.
+  *Not reported* means the agent is too old to report this, or has not checked in yet —
+  update the agent to see it.
+- When the agent recently dropped check results, the host's *Checks* tab says how many
+  and from when to when. The graphs have a gap in exactly that span. The note disappears
+  30 days after the loss.
 
 Readings older than three of the check's intervals are marked *stale*. A host that
 never returns keeps its history and stops gaining new points. An item that is gone
@@ -235,7 +259,8 @@ while the check's own *up* and failure readings carry the outage.
 ## When a client is off
 
 A [client](/pulsix/user/hosts/#servers-and-clients) is a host that is off by design.
-While its agent is offline (no contact for 90 seconds), Pulsix **freezes** it:
+While its agent is offline (no contact for three of its heartbeat intervals, at
+least 90 seconds), Pulsix **freezes** it:
 
 - its checks keep the state they had and nothing turns *unknown*;
 - no host-wide alert opens. One that opened while the client was on stays open, and
@@ -248,8 +273,9 @@ While its agent is offline (no contact for 90 seconds), Pulsix **freezes** it:
   checks page says the readings are from before it went off. You cannot forget an
   item of an off client, because it is only off, not gone.
 
-A client that is shutting down is still in contact for up to 90 seconds, so a host-wide
-alert opens for a client only after its state has been unknown for 90 seconds.
+A client that is shutting down still counts as in contact for three of its agent's
+heartbeat intervals (at least 90 seconds), so a host-wide alert opens for a client only
+after its state has been unknown for that long.
 
 When the client is back, it is judged normally, with one difference: a reading is
 counted as stale from the start of the client's current online period at the
@@ -259,10 +285,6 @@ therefore not *unknown* the moment the notebook starts up.
 A client without an agent behaves like a server, because nothing tells Pulsix it is
 off. Synthetic checks that Pulsix itself runs against a client, such as a ping,
 are frozen along with it.
-
-Limitation: an agent whose heartbeat and configuration interval are both about 90
-seconds or longer reads as offline between its contacts, so a client set up like that
-is frozen most of the time. Keep the default intervals on clients.
 
 ### The warning for a client that stays away
 
@@ -323,6 +345,17 @@ organization. To probe from several places, choose monitoring groups under *Prob
 points* in the check form (*Probe from the agents of these groups*) and set *The check is
 down when*. The [plugin reference](/pulsix/reference/check-plugins/#checks-from-the-pulsix-server)
 lists every parameter and reading, and which addresses are never checked.
+
+An agent that probes for others sends results that wait for delivery together, so
+many small probes keep up with what Pulsix accepts even over a slow connection. It
+keeps its interval as an upper limit, not a promise.
+When it produces probe results faster than Pulsix accepts them, or while it sends
+the results it kept during an outage, it skips rounds instead of queueing them. Its
+own log then shows a warning, at most once a minute, with the number of skipped
+rounds and the longest wait for delivery. A long wait means Pulsix is the
+bottleneck. A short wait means the agent has more probes assigned than it can run
+at their interval. Right after a long outage, the probe history of that agent can
+have a gap of up to about a minute while it sends what it kept.
 
 ## Watching Docker containers
 
@@ -417,19 +450,18 @@ Rules you might add:
 - `raid.state == "degraded"` — an array has lost a member.
 - `raid.devices_failed > 0` — an array has a failed member, also while it rebuilds
   (`raid.state` is then `recovering`, for example after a hot spare took over).
-- `zfs.state != "ONLINE"` — a pool is degraded, faulted or otherwise not healthy.
+- `zfs.state != "ONLINE" and zfs.state != "EXPORTED"` — a pool is degraded, faulted,
+  missing or otherwise not healthy; a pool in **optional_pools** that is exported is fine.
 - `zfs.data_errors > 0` — a pool has files with permanent data errors.
 - `zfs.scrub_age_days > 35` — a pool has not been scrubbed for five weeks.
 - `temp.celsius > 85` — a sensor is running hot.
 
 A failing disk is a reading, so these rules fire like any other; they do not wait for
-a collection error. A sleeping disk is not woken, so it reports nothing while it
-sleeps: its readings turn *stale* and *unknown*, which makes the host *unknown*, and
-after seven days asleep (the default) the disk is forgotten with its open alerts. On a
-host whose disks spin down, list only the always-on disks in the check's **devices**,
-or [ignore](/pulsix/user/items/#ignoring-an-item) the sleeping ones. A ZFS pool that is exported
-turns *stale* and the host *unknown* until it is imported again; for pools imported only
-now and then, list the always-imported pools in the check's **pools**.
+a collection error. A sleeping disk is not woken: it reads `smart.power_mode =
+standby`, and its other readings wait with their last state and alerts until it wakes,
+so the host does not turn *unknown*. A ZFS pool that is imported only now and then
+belongs in the check's **optional_pools**: while it is exported it reads `EXPORTED`
+and its readings wait the same way.
 On macOS, read the note about who can replace `smartctl` in the [plugin
 reference](/pulsix/reference/check-plugins/#the-hardware-checks) before you add a
 `smart` check. The reference also lists every reading and parameter.
@@ -511,8 +543,9 @@ states](/pulsix/user/rules-and-states/), [Items and decisions](/pulsix/user/item
 The checks under [Web and port monitoring](#web-and-port-monitoring) can be probed from
 agents in other networks as well as from the Pulsix server, so "the site is down" can be
 told apart from "our line to it is down"; see [Vantage
-points](/pulsix/reference/check-plugins/#vantage-points). Probing from workers, a second
-look from another place before an alert, and rules on a single location are planned.
+points](/pulsix/reference/check-plugins/#vantage-points). A rule can also [judge one
+location on its own](/pulsix/user/rules-and-states/#rules-on-single-probing-points).
+Probing from workers and a second look from another place before an alert are planned.
 
 ### Custom checks
 

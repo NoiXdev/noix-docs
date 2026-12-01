@@ -10,7 +10,7 @@ sidebar:
 *My account* in the account menu (at the bottom of the sidebar) opens your personal
 pages. The left sidebar switches to *← Back to <organization>*, which returns to the
 organization you came from, then your name and role, and the pages *Security*,
-*Appearance*, *Profile*, *API tokens* and *My activity*. They belong to you, not to an
+*Appearance*, *Notifications*, *Profile*, *API tokens* and *My activity*. They belong to you, not to an
 organization, and they look the same in every organization. The organization's and the
 instance's settings have a sidebar of their own, see [Settings](/pulsix/user/team-and-roles/#settings).
 Your pages open even while you belong to no organization yet; the sidebar then has no
@@ -40,6 +40,78 @@ Settings pages are one column of cards, and every card saves the same way:
 - A **bigger step** opens a dialog instead of growing the page: changing the password,
   setting up the authenticator app, regenerating recovery codes, adding a passkey and
   setting or changing the lock PIN.
+
+## Notifications
+
+Next to what your organization sends to its channels, Pulsix can tell **you** about
+what concerns you. *Notifications* in your settings lists the events:
+
+| Event | Offered when |
+|---|---|
+| Run request waiting for your approval | you may approve runs |
+| Device waiting for approval | you may [approve devices](/pulsix/user/team-and-roles/#extra-permissions) |
+| Alert opened or worse — critical | you can see alerts |
+| Alert opened or worse — warning | you can see alerts |
+| Host or agent unreachable | you can see alerts |
+| Alert resolved | you can see alerts; only for alerts you were told about |
+| Run failed | you can see runs |
+
+Each event has a column per way of telling you: *In app* (the bell), *E-mail* and
+*Browser*. For
+each you choose *On*, *Off* or *Inherit* — for all your organizations, for one
+organization, or (alerts only) for one monitoring group of it. The page shows what is
+in effect and where it comes from: the installation's default and your organization's
+[notification defaults](/pulsix/user/team-and-roles/#settings), or your own setting. When a host is in several monitoring groups you set
+something for, the group with the highest priority decides; if two such groups have the
+same priority and disagree, you are notified.
+
+Out of the box, run requests, devices and critical alerts are on in the app; everything
+else is off, and e-mail is off, until you or your organization turn it on.
+
+They arrive in the **bell** at the top: it shows how many unread notifications you have
+in the organization you are in, and a small dot when other organizations have unread
+ones (listed in its panel). Opening one marks it read and takes you to it; *Mark all
+read* clears the organization's list. Several notifications of one kind within a minute
+are grouped ("37 critical alerts") and the group opens to its entries. Notifications are
+kept for 30 days.
+
+- A muted alert — snoozed, silenced or in a maintenance window — does not notify you;
+  if it opens or gets worse while muted, you are told once the mute ends.
+- Once an alert is acknowledged you hear nothing more about it until it gets worse than
+  the acknowledgement covered, or resolves. If you were told about an alert, you hear
+  that it resolved even while it is muted.
+- You never hear about your own run requests, and only about organizations and things
+  you can still see. Leaving an organization removes its notifications and your
+  settings there.
+
+**E-mail** goes to your account's address. Each mail has a short line (for example
+"Critical: cpu on web-1 · Acme"), the organization, a link to the matching page and a link
+back to these settings — never measured values, error details, output or secrets — in
+your language. When many things happen at once you get one summary mail, at most one a
+minute per organization and kind of event. If the installation has no outgoing mail, the
+column says so and cannot be turned on; you can still turn e-mail off. *Recent e-mails*
+lists your last 50 with time, subject and status: *Sending*, *Sent*, *Failed* (after
+retries for about two and a half hours), *Not sent* (you can no longer see what it was
+about, or you turned it off meanwhile).
+
+**Browser notifications** reach you even when no Pulsix tab is open. In the *Browser
+notifications* card, *Turn on for this browser* asks the browser for permission; the
+card lists your browsers with when each was added and last received something, and
+*Remove*. *Send a test notification* sends to all of them. Once a browser is on, it
+gets run requests and devices waiting for approval and critical alerts; everything else
+stays off until you turn it on in the *Browser* column. A notification names the
+organization, the host or cluster and the check and opens Pulsix when clicked — never
+values, reasons or output. *Recent browser notifications* lists what was sent.
+
+- They work only when Pulsix is opened over HTTPS. On iPhone and iPad, only when Pulsix
+  was added to the home screen (*Share → Add to Home Screen*) and is opened from there.
+- If the browser blocks notifications for the site, allow them in its site settings first.
+- If the card says *This server cannot reach the browsers' push services*, an
+  administrator has to allow the server outgoing internet access to them.
+- Signing out stops notifications to that browser; changing your password stops them in
+  your other browsers; an administrator deactivating your account or resetting your
+  password stops them everywhere. If someone else turns them on in the same browser, it
+  becomes theirs. A browser that has not opened Pulsix for 30 days is removed.
 
 ## Appearance
 

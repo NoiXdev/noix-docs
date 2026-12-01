@@ -43,7 +43,8 @@ factor.
   `POST /orgs/{org}/tokens` takes `kind` (`api`, the default, or `assistant`) and, for
   assistant tokens, `areas`: `inventory.read`, `inventory.write`, `repos.read`,
   `repos.write`, `templates.read`, `templates.write`, `credentials.names`, `jobs.read`,
-  `jobs.request`. An area the token's role does not cover is refused with `422`.
+  `jobs.request`. An area the token's role does not cover is refused with `422`. An empty or
+  blank `name` is refused with `422` as well.
 - Changing requests (`POST`, `PUT`, `PATCH`, `DELETE`) sent by a browser from a page
   on another origin are refused with `403`, even if that page shares your domain.
   Requests from scripts and other non-browser clients are not affected.
@@ -137,7 +138,9 @@ maintenance window's stretches were.
 
 The runs list `GET /api/v1/orgs/{slug}/jobs` also filters by `trigger` (`manual`,
 `schedule`, `webhook`, `system`) and by `trigger_ref`, the id of the schedule or
-webhook trigger that started the runs.
+webhook trigger that started the runs. Each job carries `withdrawn_at_claim`: `true` for a run
+request's job that was refused when a worker picked it up because the approval had
+been withdrawn in the meantime; such a job ran nothing and shows as *Not run*.
 
 ## Job templates and their variables
 
@@ -241,7 +244,7 @@ them; operators (and above) change them.
 | PUT | `/maintenance-windows/{id}` | 200 + `ETag` — requires `If-Match` |
 | DELETE | `/maintenance-windows/{id}` | 200 `{}` |
 
-A body names `target_kind` (`host`, `inventory_group`, `org`) and, except for `org`, a
+A body names `target_kind` (`host`, `inventory_group`, `monitoring_group`, `cluster`, `org`) and, except for `org`, a
 `target_id`, then either `starts_at` and `ends_at`, or `cron`, `duration` (for example
 `"90m"`) and `timezone`.
 
@@ -322,14 +325,17 @@ curl -H "Authorization: Bearer pxt_…" \
 
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/settings/assistant` | 200 `{settings: {assistant_enabled}}` |
-| PUT | `/settings/assistant` `{assistant_enabled}` | Admins, signed-in browser session only |
-| POST | `/job-templates/{id}/run-requests` `{reason, host_id?}` | 201 `{request, picture, fingerprint, approval_path}`; needs the operator role |
-| POST | `/jobs/{id}/retry-requests` `{reason}` | 201, as above, for a failed run's failed hosts |
+| GET | `/settings/assistant` | 200 `{settings: {assistant_enabled, approved_runs_start_follow_ups}}` |
+| PUT | `/settings/assistant` `{assistant_enabled?, approved_runs_start_follow_ups?}` | Admins, signed-in browser session only. A field left out keeps its value; a body with neither answers 422 |
+| POST | `/job-templates/{id}/run-requests` `{reason, host_id?}` | 201 `{request, picture, fingerprint, approval_path}`; needs the operator role. `422` when `host_id` is outside the template's limit or the template's hosts match nothing; `429` when the token already has 20 requests waiting |
+| POST | `/jobs/{id}/retry-requests` `{reason}` | 201, as above, for a failed run's failed hosts; `429` as above |
 | GET | `/run-requests?status=` | 200 `{requests: [...]}`; `pending`, `approved`, `rejected` or `expired` |
+| GET | `/run-requests/pending-count` | 200 `{count}`: the requests waiting for a decision |
 | GET | `/run-requests/{id}` | 200 `{request, picture, fingerprint, approval_path}`: `picture` is what the run would use now |
 | POST | `/run-requests/{id}/approve` `{fingerprint}` | 200 `{request}`; operator role, signed-in browser session only. `409` when the request expired, was decided, or its picture no longer matches the fingerprint |
 | POST | `/run-requests/{id}/reject` | 200 `{request}`; as above |
 
-A request expires one hour after it was made. Activity entries made with a token carry
-`token_name`.
+A request expires one hour after it was made. Each request carries
+`requested_by_token_name` and `token_state` (`active`, `revoked`, `expired` or
+`deleted`; `revoked` also when the token can no longer ask in this organization).
+Activity entries made with a token carry `token_name`.

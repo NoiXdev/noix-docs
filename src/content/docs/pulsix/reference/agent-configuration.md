@@ -131,6 +131,21 @@ values; those stay on the host. The host's **Agent** card shows the state:
 | An error | The file was refused; the text says why |
 | Unknown | The agent is older than this version, or has not sent a heartbeat since it connected |
 
+### Secret values never leave the host
+
+Before the agent sends anything — check results and their errors, probe results, host
+facts — it replaces the value of every secret field with `[secret]`. A database error
+that repeats a password therefore reaches Pulsix without it. This happens whether or
+not the [status page](#status-page-what-the-agent-collects) is on.
+
+Connection settings are not secret and stay readable: `host`, `port`, `user`,
+`username`, `database`, `socket`, `pipe`, `tls`, `tls_server_name`, `sslmode`, the
+certificate and key file paths (`tls_ca`, `tls_cert`, `tls_key`, `sslrootcert`,
+`sslcert`, `sslkey`) and `basic_auth_user`. Every other field, including any field
+name the agent does not know, counts as secret. Values shorter than 4 characters are
+not replaced, because they would turn up in nearly every line. A result that would
+become too long through the replacement is left out, and the agent log says so.
+
 ### Using a secret in a check
 
 A check refers to a secret by name through its `secret` parameter, and the agent hands
@@ -161,25 +176,52 @@ error, never the value. All values are strings, as everywhere in this file.
 | | `password` | empty | |
 | | `database` | `postgres` | The database to connect to |
 | | `sslmode` | `prefer` | `disable`, `prefer`, `require`, `verify-ca` or `verify-full`. `prefer` encrypts when the server offers it and does not check the certificate; use `verify-full` when the server is not on this host |
-| | `sslrootcert` | the system's trusted roots | Path to a CA certificate file, for `verify-ca` and `verify-full`. A file the agent cannot read fails the check with "secret field `sslrootcert` cannot be read", and one that holds no certificate with "secret field `sslrootcert` is not a CA file" |
+| | `sslrootcert` | the system's trusted roots | Absolute path to a CA certificate file, or `system`, for `verify-ca` and `verify-full`. A file the agent cannot read fails the check with "secret field `sslrootcert` cannot be read", and one that holds no certificate with "secret field `sslrootcert` is not a CA file" |
+| | `sslcert`, `sslkey` | none | A client certificate and its private key, absolute paths, always together. Not with `sslmode: disable`, and not when `host` is a socket directory. The key must be the first block in its file |
 | `mysql` | `host` | `127.0.0.1` | Host name or address; an IPv6 address may be written with or without brackets |
 | | `port` | `3306` | 1 to 65535 |
 | | `socket` | none | Path of a Unix socket (Linux and macOS); when set, `host` and `port` are not used |
 | | `user` | required | The login |
 | | `password` | empty | |
-| | `tls` | `preferred` | `false`, `preferred`, `true` or `skip-verify`. `preferred` neither verifies the server's certificate nor refuses an unencrypted connection: use `true` whenever the server is not on this host. `true` needs a server certificate this host trusts; MySQL's automatically generated one is self-signed, so use `skip-verify` (encrypted, not verified) unless the server has a certificate from a CA the host trusts |
+| | `pipe` | none | Windows only: the name of a named pipe the server listens on, `MySQL` (the server's default) or `\\.\pipe\MySQL`. Same machine only; not together with `socket`; `host` and `port` are not used. Use `tls: true` with `tls_ca` (see below) |
+| | `tls` | `preferred` | `false`, `preferred`, `true` or `skip-verify`. `preferred` neither verifies the server's certificate nor refuses an unencrypted connection: use `true` whenever the server is not on this host. `true` needs a server certificate this host trusts — the system's, or the one in `tls_ca`; MySQL's automatically generated one is self-signed, so use `skip-verify` (encrypted, not verified) or give its CA in `tls_ca` |
+| | `tls_ca` | the system's trusted roots | Absolute path to a CA certificate file the server's certificate is checked against. Only with `tls: true` |
+| | `tls_server_name` | `host` | The name expected in the server's certificate, when it differs from `host` (an address, a socket or a pipe). Only with `tls: true` |
+| | `tls_cert`, `tls_key` | none | A client certificate and its private key, absolute paths, always together. With any `tls` other than `false` |
 | `redis` | `host` | `127.0.0.1` | Host name or address; an IPv6 address may be written with or without brackets |
 | | `port` | `6379` | 1 to 65535 |
 | | `socket` | none | Path of a Unix socket (Linux and macOS) |
 | | `user` | none | An ACL user (Redis 6 and newer). Needs `password` |
 | | `password` | none | Without one, no login is attempted |
 | | `tls` | `false` | `false`, `true` or `skip-verify`. Cannot be combined with `socket`. With `false` the password is sent unencrypted: use `true` or `skip-verify` when the server is not on this host |
+| | `tls_ca`, `tls_server_name` | system roots, `host` | As for `mysql`. Only with `tls: true` |
+| | `tls_cert`, `tls_key` | none | A client certificate and its private key, absolute paths, always together. With `tls: true` or `skip-verify` |
 
 The `redis` secret is optional, and so is every field of it: a `redis` check without a
 secret reads `127.0.0.1:6379` without logging in. `postgres` and `mysql` need a secret
 with at least a `user`. `skip-verify` encrypts but accepts any certificate; prefer
-`true` (or `verify-full` for PostgreSQL). Client certificates and custom CA files for
-`mysql` and `redis` are not supported yet.
+`true` (or `verify-full` for PostgreSQL).
+
+**Certificate and key files** follow the same rules in all three checks:
+
+- An absolute path the agent's service account can read, in PEM format, at most 1 MiB.
+  The files are read again on every check run, so a renewed certificate is picked up
+  without restarting the agent.
+- The key must not be protected by a password; convert it once, for example with
+  `openssl pkey -in protected.key -out plain.key`. For `mysql` and `redis` a key file
+  written by `openssl ecparam -genkey` works as is; for `postgres` the key must be the
+  first block, so remove the `EC PARAMETERS` block or convert the key with `openssl pkey`.
+- On Linux and macOS the key file must not be readable by other users (`chmod 600`, or
+  `640` with the agent in the file's group). On Windows this is not checked: keep key
+  files where only administrators and the agent's service account can read them — the
+  default permissions of folders such as `C:\ProgramData` let every local user read.
+- Errors name the field and the problem, for example "secret field `tls_key` does not
+  match `tls_cert`", never the path or the contents.
+
+**A MySQL server on a named pipe** (Windows) needs named pipes switched on in the server
+and an agent account allowed to open the pipe. Use `tls: true` with `tls_ca`: while the
+server is stopped, any local user could create a pipe with its name, and only a verified
+certificate makes the agent refuse such an impostor instead of sending it the password.
 
 One example each:
 
@@ -195,6 +237,14 @@ secrets:
     user: monitor
     password: "…"
     tls: true
+  mysql-mtls:
+    host: db2.example.com
+    user: monitor
+    password: "…"
+    tls: true
+    tls_ca: /etc/pulsix/db-ca.pem
+    tls_cert: /etc/pulsix/monitor.crt
+    tls_key: /etc/pulsix/monitor.key
   cache:
     host: 127.0.0.1
     user: monitor
@@ -314,8 +364,67 @@ commands:
   own entry and do not use pipes or wildcards.
 - The file has the same permissions, location and one-minute re-read as the secrets. A file that
   is refused or broken drops the secrets **and** the commands.
-- The manager only sends the names of commands to run. Arguments always come from this
-  file, so nobody with access to Pulsix can change what runs on the host.
+- The manager only sends the names of commands to run, and values for the placeholders
+  you declare below. Everything else always comes from this file.
+
+### Commands that take values
+
+A command can also be written with `run` and `args`. Then a check may pass a value for
+each placeholder you declare, such as a port or a path, and the agent only runs the
+command when the value passes your rule:
+
+```yaml
+commands:
+  tcp-port:
+    run: [/usr/lib/nagios/plugins/check_tcp, -H, 127.0.0.1, -p, "{port}"]
+    args:
+      port: {min: 1, max: 65535}
+  app-log:
+    run: [/opt/pulsix/log_errors.sh, "{file}"]
+    args:
+      file: {pattern: "/var/log/myapp/[a-z0-9._-]+", default: /var/log/myapp/app.log}
+  mode:
+    run: [/opt/pulsix/check_mode, "{mode}"]
+    args:
+      mode: {values: [fast, full]}
+```
+
+- `{name}` stands for a whole argument only; it cannot be part of an argument or the
+  program. The list form above keeps passing everything literally, `{…}` included.
+- Every placeholder has exactly one rule: `pattern` (the whole value must match),
+  `min` and `max` (a whole number in that range) or `values` (a fixed list). `default`
+  is used when a check passes no value; without one, a missing value stops the run.
+- Values are plain ASCII (letters, digits, punctuation, spaces) unless the rule sets
+  `unicode: true`. Invisible characters (soft hyphens, direction overrides, zero-width
+  characters, line separators) are never accepted. **On Windows, `unicode: true` can let
+  a program that reads its command line in the system's legacy code page see different
+  characters** — a fullwidth quote as `"`, a soft hyphen as `-` — so use it only for
+  programs known to read Unicode.
+- A value starting with `-` (on Windows also `/`) is refused unless the rule sets
+  `allow_leading_dash: true`, so a value cannot turn into an option. A value with a `..`
+  path step is refused unless the rule sets `allow_dotdot: true`.
+- Values for batch files (`.bat`, `.cmd`) may not contain `" % ^ & | < > ! ( ) , ; =`.
+  On Windows the program path may not contain `:` after the drive letter.
+- A value that is an absolute path has to pass the same safety check as a path written
+  in this file.
+- A mistake in `args:` makes the agent refuse the whole file, like any other mistake.
+
+:::caution
+A value reaches the program as one argument, exactly as written and never through a
+shell. But a program that runs its arguments as code turns the value into code: `sh -c`,
+`bash -c`, PowerShell `-Command`, `cmd /c`, `ssh`, or any tool that evaluates its input.
+Use only a `values` list or a very tight pattern there, and keep the value out of the
+script text: for PowerShell use `-File script.ps1 "{value}"`, for a shell
+`sh -c '… "$1"' sh "{value}"`.
+
+A pattern that admits any absolute path lets everyone who may edit checks point the
+command at any file the program can read, and the agent inspects that path before every
+run, which can trigger an automount (for example under `/net/`). Keep path patterns
+under a fixed directory, as in `app-log` above.
+:::
+
+An agent older than this version refuses the whole file when a command uses `run` and
+`args`; update the agent first.
 
 An agent older than this version refuses the whole file when it contains `commands:`, and
 the host then loses its secrets too. Update the agent before you add the key. The programs
@@ -416,6 +525,114 @@ An agent older than this version refuses the whole file when it contains `checks
 host then loses its secrets and commands too. **Update the agent before adding `checks:`.**
 With an older Pulsix server, local checks run and their values are stored, but nothing is
 shown or judged until the server is updated.
+
+## Probes: probing for other hosts
+
+An agent in a monitoring group can be a [vantage
+point](/pulsix/reference/check-plugins/#vantage-points) and probe other hosts' checks.
+The `probes:` section lets the host's owner turn that off or narrow it:
+
+```yaml
+probes:
+  enabled: true
+  deny_cidrs:
+    - 10.20.0.0/16
+    - fd00::/8
+    - 192.0.2.7/32
+```
+
+- **`enabled`** (default `true`): `false` means this host never probes other hosts for
+  Pulsix. Pulsix stops picking it as a vantage point within about a minute, and the
+  host's *Agent* card shows *Probes other hosts: No*.
+- **`deny_cidrs`**, up to 256 address ranges: probes from this host never connect to
+  them — including the addresses a name resolves to and the targets of redirects. An
+  IPv6 address that carries an IPv4 address (such as `64:ff9b::…`) is judged by that
+  IPv4 address. The list comes on top of what an agent always refuses (its own loopback,
+  link-local and cloud metadata addresses).
+- A target refused by the list shows *target address not allowed by the agent's local
+  policy* for this vantage point, which counts as having no result: it never makes the
+  check down on its own. The list itself is not sent to Pulsix, but whoever can assign
+  checks to this host can tell from that text which targets it refuses.
+- The host's own DNS resolver, and the content of DNS answers, are outside the list.
+- A mistake in the section makes the agent refuse the whole file, as with the other
+  sections; while the file is refused, the agent does not probe other hosts.
+
+An agent older than this version refuses the whole file once it contains `probes:`, and
+the host loses its secrets, commands and local checks. **Update the agent before adding
+`probes:`.** To keep a host out of just one check, leave it out of that check's
+monitoring groups instead.
+
+## Status page: what the agent collects
+
+The agent can show, on the host itself, a read-only page with everything it does and
+sends: for support when something is wrong, and for anyone who wants to know what the
+agent collects. It is **off** by default, and only the host's own `agent.yaml` turns it
+on — never Pulsix.
+
+```yaml
+status_page:
+  listen: "127.0.0.1:8742"
+```
+
+Then open `http://127.0.0.1:8742/` on the host, or through an SSH tunnel. Without a
+token the page answers only when it is opened as `localhost`, `127.0.0.1` or `[::1]`.
+
+To reach it from other machines, give a network address and a token of at least 32
+characters:
+
+```yaml
+status_page:
+  listen: "0.0.0.0:8742"
+  token: "a-long-random-string-of-at-least-32-characters"
+  tls_cert: /etc/pulsix/status.crt   # optional, together with tls_key
+  tls_key:  /etc/pulsix/status.key
+```
+
+- On a network address the page is served over **HTTPS** only. Without `tls_cert` and
+  `tls_key` the agent creates its own certificate once and keeps it in its data
+  directory (`status-page.crt`, `status-page.key`), so the browser warns once; it
+  renews it before it expires. Delete both files to get a new one.
+- Sign in with the token through the page's form, or send it as
+  `Authorization: Bearer <token>`, for example for `/status.json`. A sign-in lasts
+  12 hours; changing the token signs everyone out. Five wrong tokens in a minute block
+  that address for the rest of the minute.
+- A token set on a loopback address is required there as well.
+- Choose a port above 1024 and open it in the host's firewall (Windows Defender
+  Firewall, firewalld, ufw or pf). The page works the same on Linux, Windows and macOS.
+- Changes apply within about a minute, without a restart. A mistake in the section
+  keeps only the page off; everything else in `agent.yaml` still applies, and the agent
+  log says what is wrong.
+
+The page refreshes every 10 seconds, is in German or English following the browser, and
+offers the same data as JSON at `/status.json`. It shows:
+
+- the agent's version, system and start time;
+- the server it reports to, whether it is connected, since when, its last contact and
+  last heartbeat;
+- its identity: the organization and host as Pulsix names them (only their IDs with an
+  older Pulsix server), and when its certificate expires and is renewed;
+- every check with its interval, last run and the values exactly as last sent, errors
+  included;
+- the host facts and the last heartbeat as sent;
+- the checks it probes for other hosts, with their target addresses and last results,
+  and the address ranges it never reaches;
+- that the agent itself never runs playbooks or remote commands — Pulsix manages a
+  server over SSH, separately from the agent;
+- the commands script checks may run, the state of `agent.yaml` and the secret names,
+  never their values;
+- results waiting to be sent, and the last 100 lines of the agent log, with secret
+  values replaced.
+
+One difference from what Pulsix receives: the page also hides secret values typed
+directly into a local check's parameters.
+
+The page changes nothing: it has no buttons that act on the agent. The host's *Agent*
+card shows *Status page: Off*, *On, local only*, *On, network* or *Failed* (the section
+was refused or the page could not start; the agent log says why). Address, port and
+token are never shown in Pulsix.
+
+An agent older than this version refuses the whole file once it contains
+`status_page:`. **Update the agent before adding `status_page:`.**
 
 ## Certificates
 

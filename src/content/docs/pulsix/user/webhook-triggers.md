@@ -19,8 +19,8 @@ again.
 
 ## Senders
 
-Each trigger authenticates with one of five presets, matching how the common Git
-hosts sign their webhooks:
+Each trigger authenticates with one of six presets. Five match how the common Git
+hosts sign their webhooks; **Custom** fits a sender with its own header names:
 
 - **Pulsix signature** — a signed request meant for your own scripts and tools.
 - **GitHub** — a signed request matching GitHub's webhook format. Set the payload
@@ -29,6 +29,8 @@ hosts sign their webhooks:
 - **Gitea** — a signed request matching Gitea's webhook format.
 - **GitLab token** — the token GitLab sends in its own header, no signing.
 - **Bearer token** — a plain bearer token, for senders that support nothing else.
+- **Custom** — a sender that signs like the Pulsix signature, or sends a token, but in
+  a header of its own choosing. See [Custom senders](#custom-senders).
 
 Each trigger's card has a *Sender setup* box with the exact fields to fill in on the
 other side, plus a ready-to-run `curl` command for testing from a terminal.
@@ -41,7 +43,41 @@ request whose timestamp is more than **five minutes** away from the current time
 (in either direction) is rejected — so a captured request cannot be replayed later,
 even with a valid signature. The other presets sign requests the way your Git host
 does and cannot add a timestamp to that signature, so this option is only offered
-for the Pulsix signature preset.
+for the Pulsix signature preset and for a **Custom** sender that signs.
+
+## Custom senders
+
+A **Custom** trigger has these settings:
+
+| Setting | What it is |
+|---|---|
+| **Authentication** | *HMAC signature* or *Token* |
+| **Signature header** | the header the signature or token travels in. It cannot be `Host`, `Cookie`, `Content-Length`, `Content-Type`, `Transfer-Encoding`, `Connection`, `Forwarded`, `X-Forwarded-*`, `X-Real-IP`, or a header a proxy removes on the way (`Te`, `Trailer`, `Upgrade`, `Keep-Alive`, `Proxy-Authorization`, `Proxy-Connection`, `Proxy-Authenticate`); `Authorization` is allowed |
+| **Signature prefix** | optional text before the value, such as `sha256=` or `Bearer ` — printable characters, at most 32, not starting with a space; compared without regard to case |
+| **Replay protection header** | *HMAC signature* only, optional: a header with the call's Unix timestamp, different from the signature header |
+
+With *HMAC signature*, the value after the prefix is the lowercase hexadecimal
+SHA-256 HMAC of the raw request body, keyed with the trigger's secret — or of
+`<timestamp>.<raw body>` when a replay protection header is set, in which case a
+call more than five minutes off is refused. With *Token*, the value after the prefix
+is the secret itself. Other hashes (SHA-1, SHA-512), base64 encoding and other signed
+layouts (such as `t=…,v1=…` or `v0:<ts>:<body>`) are not supported.
+
+For example, a sender that posts
+
+```
+POST https://<your Pulsix>/api/v1/hooks/jobs/<trigger id>
+Content-Type: application/json
+X-Hub-Timestamp: 1790431200
+X-Hub-Signature-256: sha256=<hex HMAC-SHA256(secret, "<timestamp>.<raw body>")>
+
+{"etag":"W/\"…\"","generatedAt":"2026-11-30T10:00:00.000Z"}
+```
+
+needs: preset *Custom*, authentication *HMAC signature*, signature header
+`X-Hub-Signature-256`, prefix `sha256=`, replay protection header `X-Hub-Timestamp`.
+The trigger card and an assistant's trigger request show these settings, for example
+*Custom · HMAC signature · X-Hub-Signature-256 · prefix "sha256="*.
 
 ## Allowed sources
 
@@ -74,6 +110,18 @@ unset for the run — it does not fail the trigger. Fields marked *secret* on th
 template, and the variables that control a connection's security (such as the SSH
 port or host key checking), can never be filled from a webhook payload — mapping
 one of those is refused when you save the trigger.
+
+The same goes for any variable that holds a secret somewhere else the run takes
+values from: a secret field of an inventory group that reaches one of the
+template's hosts, a variable the playbook declares as secret, or a variable your
+repository stores encrypted with Ansible Vault. A payload value would replace that
+secret for the run, so mapping onto such a name is refused when you save the
+trigger. Because a secret can be added later — a new inventory field, a playbook
+change, a repository sync that finds an encrypted value — Pulsix checks again on
+every delivery, and once more when a run that waited for a
+[quiet moment](#waiting-for-a-quiet-moment) is due. A delivery refused this way
+starts no run; the delivery log names the variable (never a value). Rename the
+mapping's target to fix it.
 
 ### Payload values are plain text
 
@@ -117,6 +165,27 @@ default) — a burst beyond it is rejected until the window allows more. You als
 choose what happens when a run of the target is already active: **queue** another
 one, or **skip** this delivery.
 
+## Waiting for a quiet moment
+
+A system that sends the same notification several times in a row — ten pushes in five
+minutes, say — does not have to start ten runs. Set **Wait for a quiet moment** (in
+seconds, 5 to 3600; 0 turns it off): each delivery then joins a waiting run instead
+of starting one, and the run starts once no further delivery has arrived for that
+long. **Run at the latest after** (10 × the wait unless you set it) makes a steady
+stream of deliveries still start a run regularly. The run gets the values of the
+**last** delivery. If a run this trigger started is still active when the wait ends,
+the collected run starts once that run has finished.
+
+The delivery log shows such deliveries as *Collected* while they wait and *Collapsed
+into run …* once the run started. The trigger shows the waiting run with its number of
+deliveries and when it will start; **Run now** starts it at once and **Discard** drops
+it. Turning the wait off while a run is waiting starts the waiting run at the next
+check; a delivery that arrives first replaces it, so older values never run after
+newer ones. With a wait set, **queue**/**skip** above no longer apply to that trigger. A test
+call on such a trigger joins the waiting run like any delivery and replaces its values.
+Through the API, an update that leaves out the wait keeps it, unlike the other
+settings, which an update replaces.
+
 ## Testing a trigger
 
 *Test call* sends a real request through the trigger, signed with its own secret,
@@ -156,12 +225,16 @@ Pulsix through the same proxy.
 
 ## Retrying a triggered run
 
-The variables and limit a webhook mapped into a run belong to that run only; they
-are discarded when it ends. *Retry failed* on such a run therefore runs the failed
-hosts with the **template's own** limit and extra variables, not with the values the
-payload carried, and the run view says so next to the button. To repeat a delivery
-with its values, send it again from the sender (most Git hosts offer *Redeliver*),
-or use *Test call* with the same payload.
+*Retry failed* on a run a webhook started repeats the **values the payload carried**
+— the mapped variables and limit, judged by the same rules as the delivery — on the
+hosts that failed, for **seven days** after the run failed. The run view says until
+when. A retry of a retry does not extend that week. After it, once the trigger is
+deleted, or for a run that set a secret field, the retry uses the template's own
+limit and extra variables, and the run view says so. A retry is refused when a kept
+value is no longer allowed — for example because the template has since made that
+variable secret; to run with the template's own values, start the template directly.
+To repeat a delivery after the week, send it again from the sender (most Git hosts
+offer *Redeliver*), or use *Test call* with the same payload.
 
 ## Rotating the secret
 
@@ -176,6 +249,16 @@ starts a sync every time it is called, the same *content type: JSON* rule applie
 for a GitHub sender, and everything else on this page (senders, replay protection,
 allowed sources, rate limit, testing, the delivery log and rotation) works exactly
 the same as for a job template trigger.
+
+## Disabled for review after an assistant's change
+
+When an assistant changes what a trigger would start — the job template's playbook,
+hosts, limit, variables, credentials and the like, or the repository's address,
+branch, subpath or credentials — the trigger is disabled in the same moment and shows
+*Disabled: changed by an assistant, needs review* with a link to a review request.
+Deliveries are refused until a person approves the review, which enables the trigger
+again, or enables it directly. See [schedules](/pulsix/user/schedules/#paused-for-review-after-an-assistants-change)
+for the full list of changes and how reviews work.
 
 ## Who may do what
 

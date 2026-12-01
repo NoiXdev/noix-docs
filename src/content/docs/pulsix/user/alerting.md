@@ -73,6 +73,14 @@ filters for:
 | **Acknowledged** | Whether a human has acknowledged it |
 | **Muted** | Whether it is currently snoozed, silenced, or inside a maintenance window |
 
+An alert about a [Proxmox VE cluster](/pulsix/user/proxmox/#default-alerts)
+names the cluster instead of a host, and the cluster's page lists its alerts.
+
+While alerts in the organization are open and nobody has acknowledged or muted them,
+the browser tab's icon shows a **red dot**, for everyone who can see alerts — so a
+background tab tells you something needs attention. Acknowledging, snoozing or muting
+the alerts clears it. Only the organization open in that tab counts.
+
 A host's own page has an **Alerts** card listing its currently open alerts; a link
 beside it opens the full history for that host, including closed alerts, on the
 Alerts page.
@@ -111,7 +119,9 @@ Two different ways to stop an alert bothering you, shown the same way on the lis
   severity next changes" for a snooze that lifts itself the moment anything does.
   **Unsnooze** lifts it early.
 - **Silence** is wider: it mutes every alert matching a host, an [inventory
-  group](/pulsix/user/inventory-and-variables/) or the whole organization, for as long
+  group](/pulsix/user/inventory-and-variables/), a [monitoring
+  group](/pulsix/user/monitoring/#monitoring-groups) — for example every database
+  server at once — or the whole organization, for as long
   as a window is active. A silence *is* a [maintenance
   window](/pulsix/user/maintenance-windows/) — create one and set its reason to
   *Silence* instead of *Maintenance* — so it has a start and end, or a recurring
@@ -119,11 +129,9 @@ Two different ways to stop an alert bothering you, shown the same way on the lis
   are independent: a maintenance window does not silence alerts, and a silence does
   not pause scheduled runs.
 
-:::note[Not yet]
-A silence can target a host, an inventory group or the whole organization — not yet a
-[monitoring group](/pulsix/user/monitoring/#monitoring-groups); that needs a
-membership lookup Pulsix does not do for this purpose yet.
-:::
+A silence on a monitoring group follows the group: it covers the hosts in it at the
+moment an alert comes up, so a host tagged or added into the group later is silenced
+too.
 
 If more than one of a snooze, a silence and a maintenance window covers the same
 alert at once, Pulsix shows whichever one lasts the longest — the fact that matters is
@@ -147,7 +155,17 @@ An open alert closes one of three ways, and the timeline says which:
 - **Stale** — the thing the alert was about stopped existing while the alert was still
   open: the check was removed or disabled, or the item it watched was [ignored by
   decision](/pulsix/user/items/#ignoring-an-item). Pulsix does not call that resolved
-  — nobody fixed anything, the question just stopped being asked.
+  — nobody fixed anything, the question just stopped being asked. If the same check
+  alerts again within an hour (you switched it off and on again, took the host out
+  of monitoring for a moment, or removed an ignore decision), the new alert keeps the acknowledgement and the snooze
+  of the one that closed stale, and its timeline says so; an acknowledgement is not
+  kept when the new alert is worse than what was acknowledged. The new alert still
+  notifies once, unless the kept snooze mutes it.
+
+  A check that comes back after it was not measured for a while starts afresh: the new
+  alert opens at the first new reading, and a rule that waits for a condition to last
+  a number of minutes counts those minutes again from there. A sleeping disk or an
+  exported pool is different: its readings only wait, and their alerts stay open.
 - **Forgotten** — the item the alert was about was [forgotten](/pulsix/user/items/#forgetting-an-item),
   by hand or because it delivered nothing for seven days by default. Like *stale*,
   this is not a resolution; notifications handle it as a resolve.
@@ -200,10 +218,6 @@ what](/pulsix/user/maintenance-windows/#who-may-do-what).
 
 ## What is not here yet
 
-- **A notification inbox inside Pulsix itself**, separate from the channels an alert
-  route sends to.
 - **Bulk acknowledge.** Each alert is acknowledged on its own.
-- **Silencing a monitoring group.** Today a silence targets a host, an inventory group
-  or the whole organization.
 - **Creating an incident from an alert**, and announcing a silence on a status page —
   both arrive with [status pages](/pulsix/user/status-pages/).

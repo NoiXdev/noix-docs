@@ -9,8 +9,8 @@ sidebar:
 
 | Role | Can |
 |---|---|
-| **Viewer** | See hosts, agents, inventory groups and variables, jump hosts, jobs and schedules, monitoring, alerts and maintenance windows |
-| **Operator** | Everything a viewer can, plus change hosts, inventory groups and variables, enrol and revoke agents, run playbooks, change checks, rules and maintenance windows, acknowledge alerts, see which credentials and notification channels exist, and read the activity feed |
+| **Viewer** | See hosts, agents, inventory groups and variables, jump hosts, jobs and schedules, monitoring, alerts, maintenance windows and status pages |
+| **Operator** | Everything a viewer can, plus change hosts, inventory groups and variables, enrol and revoke agents, run playbooks, change checks, rules, maintenance windows and status pages, acknowledge alerts, see which credentials and notification channels exist, and read the activity feed |
 | **Admin** | Everything an operator can, plus manage credentials, jump hosts, workers, members, tokens, notification channels, alert routes, on-call rotations and organization settings |
 | **Owner** | Everything, including deleting the organization and granting the owner role |
 
@@ -50,6 +50,14 @@ group holds the pages of the organization you are in:
 - **API tokens**: see [Account and security](/pulsix/user/account-and-security/#api-tokens).
 - **Secrets**: the credentials of devices that checks from the Pulsix server read, such as
   SNMP communities; see [Organization secrets](/pulsix/user/organization-secrets/).
+- **Notification defaults**: what reaches every member personally unless they choose
+  otherwise — each event *On*, *Off* or *Inherit* (the installation's value), in the app,
+  by e-mail and in the browser (for everyone who turned browser notifications on). Each row shows what a member who changed nothing gets and where that
+  comes from. These are defaults only: every member can change every setting on their own
+  [Notifications](/pulsix/user/account-and-security/#notifications) page, and their own
+  choice always wins. Turning e-mail on here sends mail to every member who has not
+  chosen otherwise. Everyone sees the defaults; owners and admins change them, and each
+  change is in the activity feed.
 
 The *Alerting* group (notifications, alert routes and on-call rotations) is shown
 to operators and above. The *Instance* group is shown only to instance
@@ -93,6 +101,21 @@ are for instance administrators only. When an instance administrator opens a
 member page, it also shows the account's *Sign-in* and *Actions* sections; see
 [Users and organizations](/pulsix/admin/users-and-organizations/#account-actions).
 If you have lost your password or second factor, ask an instance administrator.
+
+### Extra permissions
+
+A member keeps their role and can be given single permissions on top of it, under
+*Extra permissions* on the member page. Today there is one: **Approve devices** —
+approving or rejecting devices that wait after connecting through a rollout link.
+Operators, admins and owners can do that through their role already, so it is meant
+for a viewer, for example a customer's IT contact; a permission the role already holds
+is not offered. The member list shows *+1* next to the role of a member with extras.
+
+Extras apply while the member is signed in, and to their personal tokens unless a
+token is limited to a role below the member's own; that includes a personal assistant
+token holding the matching area. They never apply to organization tokens. Only owners and admins change them; each change appears in the
+activity feed. Removing a member removes their extras; changing the role to one that
+already includes an extra drops it.
 
 ## Activity feed
 

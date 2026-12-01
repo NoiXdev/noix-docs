@@ -70,8 +70,8 @@ database keeps writing data the old way, which the new version may not pick up.
 Instead of these steps you can run the agent's install command again on the host: it
 downloads the current agent, replaces it and restarts it on every system, and on Linux
 it also refreshes the service definition, which the manual steps above do not. The
-installer asks for a token each time; see [Upgrading the
-agent](/pulsix/user/agents/#upgrading-the-agent) for what to enter.
+installer does not ask for a token when the agent's identity is already on the host; see
+[Upgrading the agent](/pulsix/user/agents/#upgrading-the-agent).
 
 Update in that order: manager, then workers, then agents. A worker or agent at the
 manager's version or one minor version behind it is fine; anything else shows a badge

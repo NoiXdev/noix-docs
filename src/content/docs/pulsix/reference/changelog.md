@@ -9,6 +9,225 @@ sidebar:
 
 New and changed:
 
+- **Alerts for Proxmox VE clusters.** Eleven ready-made rules watch quorum,
+  offline nodes, storages, guests that should run, backup age, high
+  availability, Ceph and replication. A cluster-wide problem alerts once for
+  the cluster, not once per node. Alert routes and maintenance windows can
+  cover every cluster or one cluster. See
+  [Proxmox VE](/pulsix/user/proxmox/#default-alerts).
+- **Proxmox VE monitoring.** A new *Proxmox VE* check watches each node, its
+  guests, storages and the cluster's quorum, high availability, Ceph and
+  replication. It needs no setup in Proxmox VE. The node's host page offers to
+  turn it on when it finds Proxmox VE. The new **Clusters** page groups the nodes
+  of a cluster automatically and shows every guest with the node it runs on.
+  A guest that runs its own agent is linked to its host page, and that page says
+  which node and cluster it runs on. The agent reports three new facts:
+  `machine_uuid`, `macs` and `pve_version`. Proxmox VE's per-guest network
+  interfaces no longer show up in the network check. See
+  [Proxmox VE](/pulsix/user/proxmox/).
+- **Run requests are checked more closely.** An approval now also covers which
+  credential and jump host a run uses (not only their names), the credential the
+  repository is read with, and the current values of its variables, secrets included.
+  The request page names the token that asked and warns when that token can no longer
+  ask for runs; when the request changes while the page is open, **Approve** waits until
+  you review the new version. A request for a host outside the template's limit is
+  refused when it is made, and one token can have at most 20 requests waiting. The
+  page's host list follows the template's limit, a refresh of gathered host facts no
+  longer stops an approved run, and approving again after a start that failed partway
+  starts only the hosts that did not run. A request still waiting when you update asks
+  once to be reviewed again. Turning the follow-ups setting on or off no longer
+  undoes another admin's change to assistant access made at the same moment, and
+  the settings API takes either field on its own. The token pages describe each assistant
+  area and say why an expired token cannot be edited. A run that was never started because
+  its approval was withdrawn shows as *Not run*, not as failed. The inventory fields dialog asks
+  before Escape discards your changes, and a paste into a code field longer than the
+  field allows is cut to fit instead of refused. An agent that reconnects after a gap no
+  longer closes and reopens its alerts while it sends its buffered results, and
+  forgetting a metric also removes it from the per-location breakdown. An agent counts as offline after three of
+  its own heartbeat intervals without contact (at least 90 seconds), so an agent set to
+  report rarely no longer reads offline between its reports. See [Assistant
+  access](/pulsix/user/assistant-access/#approve-a-run) and the [API
+  reference](/pulsix/reference/api/).
+- **Assistants can ask for schedules and webhook triggers**: a new token area lets an
+  assistant ask for a schedule or trigger to be created, changed or resumed, or for a
+  new trigger secret; a person approves each request on the run requests page, and only
+  that person sees a trigger's secret, once. Pausing and deleting stay direct. See
+  [assistant access](/pulsix/user/assistant-access/#schedules-and-webhook-triggers).
+- **Webhook triggers can wait for a quiet moment**: deliveries in quick succession
+  collapse into one run that starts once the sender has been quiet for the time you
+  set (and at the latest after a maximum wait), with the last delivery's values. See
+  [webhook triggers](/pulsix/user/webhook-triggers/#waiting-for-a-quiet-moment).
+- A repository's sync now also reports the names of its vault-encrypted variables
+  (never their values); an assistant cannot set an extra variable of such a name.
+  Needs updated workers and a fresh sync.
+- **A page per job template**: overview, variables, schedules, triggers, runs and the
+  template's settings on one page with tabs, like a host's page. The job list in the
+  API also gives each run's number of hosts (`host_count`).
+- **Inventory values from assistants are plain text**: group values, host values and
+  field defaults an assistant writes are marked and reach runs as plain text until a
+  person changes them or accepts them as live, and changing them stops the schedules
+  and triggers that would use them until a person reviews the change. See [assistant
+  access](/pulsix/user/assistant-access/#what-the-assistant-can-read-and-set).
+- **Assistants wait, search logs and set per-host values**: a job or request read can
+  wait up to 25 seconds for a change; a job's log can be filtered by host, task, role
+  and outcome (also in the API: `limit`, `host`, `task`, `role`, `state`, and
+  `next_after` for paging); per-host group values can be set with a revision check and
+  read merged per host; a repository shows its last synced commit. The host form says
+  that the name is the inventory name. See [assistant
+  access](/pulsix/user/assistant-access/#what-the-assistant-can-read-and-set).
+- **Schedules and triggers stop after an assistant's change**: when an assistant
+  changes a job template, an editor playbook or a repository they use, the schedule is
+  paused and the trigger disabled until a person approves a review of the change. See
+  [schedules](/pulsix/user/schedules/#paused-for-review-after-an-assistants-change).
+- **Install agents with a playbook run**: a job template can *Enrol agents*. Its runs
+  give each host without an agent its own single-use token as a host variable, masked
+  in every log and revoked when the run ends; a person confirms the hosts when starting
+  the run or approving an assistant's request. Scheduled, webhook, follow-up and dry
+  runs get none. See [enrolling agents in a
+  run](/pulsix/user/playbooks-and-jobs/#enrolling-agents-in-a-run).
+- **Assistant run requests can ask for more, and pin the commit**: a dry run (with
+  differences), fewer hosts, values for non-secret extra variables, and how long the
+  request stays open (up to 24 hours). The request page shows the commit of the
+  repository's last sync, and exactly that commit runs; approval waits while the
+  repository syncs. *Sync first* lets the assistant sync and then ask. Syncing a
+  repository that already has a sync waiting returns that sync instead of queuing
+  another. After the update, each repository needs one sync before its run requests
+  can be approved, and pinned runs need updated workers. See [assistant
+  access](/pulsix/user/assistant-access/#what-a-request-can-ask-for).
+- **Sleeping disks no longer make the host unknown**: the `smart` check reports
+  `smart.power_mode` (`standby` or `active`), and while a disk sleeps its other
+  readings and alerts wait as they are instead of turning *stale*; the disk is no longer
+  forgotten after seven days asleep. Readings of an exported or missing ZFS pool wait
+  the same way. Needs an updated agent. See [the hardware
+  checks](/pulsix/reference/check-plugins/#the-hardware-checks).
+- A check switched back on after it was not measured for a while starts afresh: its
+  new alert opens at the first new reading, not at the time of the old one, and a rule
+  that waits a number of minutes waits again.
+- An item decision on a plugin's key (such as an ignore on `disk`) now also covers
+  copied checks of that plugin (such as `disk-data`), as rules already did; a decision
+  on the copy's own key still wins. See [items](/pulsix/user/items/).
+- Switching a check off and on again, or taking a host out of monitoring briefly, no
+  longer loses the alert's acknowledgement: an alert that opens again within an hour
+  of closing *stale* keeps the acknowledgement and snooze of the previous one. See
+  [when an alert closes](/pulsix/user/alerting/#when-an-alert-closes).
+- **ZFS pools that come and go**: the `zfs` check takes a new list **optional_pools**
+  for pools that are imported only now and then, such as a backup pool on a USB disk.
+  While such a pool is exported it reads `EXPORTED` and the host stays as it is instead
+  of turning *unknown*. A pool listed in **pools** that is not imported now reads
+  `MISSING` instead of nothing; see [the hardware
+  checks](/pulsix/reference/check-plugins/#the-hardware-checks).
+- **Web checks send more than GET**: the `http` check takes a **method** (`HEAD`,
+  `OPTIONS`, and with the new server setting `PULSIX_PROBE_WRITE_METHODS` also `POST`,
+  `PUT`, `PATCH`, `DELETE`), up to 16 request **headers** and a **body**. Credentials
+  still belong in a secret; header names that carry credentials or routing information
+  are refused, and so is a secret whose header is one of the routing headers. See
+  [method, headers and body](/pulsix/reference/http-checks/#method-headers-and-body).
+- **PHP-FPM pools without a web server**: the `phpfpm` check can read a pool's status
+  directly from its own address, `fcgi://127.0.0.1:9000/status` or
+  `unix:/run/php/php8.3-fpm.sock:/status`, so no web server location is needed. See
+  [reading a pool directly](/pulsix/reference/check-plugins/#reading-a-pool-directly).
+- **Resolve messages reach whoever was paged**: a route that reported an alert now
+  always reports it closing, also when the alert dropped to a lower severity on its way
+  back to normal. Before, a Critical-only route stayed silent about such an alert's
+  resolution.
+- **Acknowledgements and resolves reach everyone who was told**: an acknowledgement, or
+  a voided one, now reaches every route that reported the alert, whatever its severity
+  is now, and the channels of every escalation step that fired hear about the
+  resolve and acknowledgements too, each channel once. When a message has to be cut to
+  50 alerts, the alerts that closed are kept first.
+- **ntfy, Pushover, Twilio SMS and PagerDuty**: four more services for webhook
+  channels. PagerDuty opens an incident per alert and resolves it when the alert
+  closes. See [ntfy, Pushover, Twilio SMS and
+  PagerDuty](/pulsix/user/notifications/#ntfy-pushover-twilio-sms-and-pagerduty).
+- **Resend after a partly failed e-mail** now goes only to the recipients the last
+  attempt missed.
+- **Hosts decide whether they probe for others**: a new `probes:` section in
+  `agent.yaml` turns probing for other hosts off or adds address ranges the host never
+  connects to. The host's *Agent* card shows whether it probes for others. The Pulsix
+  server's excluded networks now also apply to IPv6 addresses that carry an excluded
+  IPv4 address. See [probes](/pulsix/reference/agent-configuration/#probes-probing-for-other-hosts).
+- **Slack, Mattermost and Telegram**: a webhook channel can be set to one of these
+  services, and Pulsix writes a formatted message with severity colours, the alert list
+  and a link — no body template needed. See [Slack, Mattermost and
+  Telegram](/pulsix/user/notifications/#slack-mattermost-and-telegram).
+- **Revoking a worker reaches every server**: a revoked worker's open runs are cut off
+  on every Pulsix server instance within about a second, not only on the one that
+  handled the revocation. Each instance with the worker endpoint keeps one more
+  database connection open.
+- **More from web servers**: `apache` reports its worker limit and busy workers against
+  it; `nginx` reads the nginx Plus API (new **api_url**) for each server zone and
+  upstream; `caddy` reads its upstreams' health (new **upstreams_url**). See [the web
+  server checks](/pulsix/reference/check-plugins/#the-web-server-checks).
+- **Script checks pass values**: a command in `agent.yaml` can declare placeholders
+  with a rule each (a pattern, a number range or a list), and a `script` check can pass
+  values for them, such as a port or a log file; the host refuses anything its rule does
+  not allow. See [commands that take
+  values](/pulsix/reference/agent-configuration/#commands-that-take-values).
+- **Assertions on device checks**: `snmp` checks take assertions on their values
+  (`value("name")`), the response time and the device's uptime, with two new starter
+  rules. Decimal values a device sends as floating point now read as written (`0.15`
+  instead of `0.15000000596046448`). See [assertions](/pulsix/reference/snmp-checks/#assertions).
+- **Assertions on TCP, DNS and TLS checks**: state what a good port, lookup or
+  certificate looks like — the first line a service sends, the answers a name resolves
+  to, the TLS version or days until expiry — with a severity per statement, as for web
+  checks. Six new starter rules alert on them. See [assertions on the TCP, DNS and TLS
+  checks](/pulsix/reference/check-plugins/#assertions-on-the-tcp-dns-and-tls-checks).
+- **See what the agent collects**: an agent can show a read-only status page on its
+  host — connection, identity, every check with the values as sent, facts, probes and
+  recent log lines — turned on in `agent.yaml`. See [Status
+  page](/pulsix/reference/agent-configuration/#status-page-what-the-agent-collects).
+  The host's *Agent* card shows whether it is on.
+- **Secret values stay on the host**: the agent replaces the values of secret fields
+  with `[secret]` in everything it sends, so a database error that repeats a password no
+  longer carries it to Pulsix.
+- **Approvals bind follow-ups too**: the request page shows each follow-up's hosts and
+  extra variables, and a follow-up whose hosts or variables changed after the approval
+  fails instead of running. Approving a request again is refused when it would add a
+  host to a zone the first attempt already covers; the page names the zones and hosts.
+- **Approved runs stay on the approved hosts**: a run an assistant asked for stops with
+  "the run's hosts changed after it was approved" if a host joined its targets between
+  the approval and the run being queued, and approving a request again after a start
+  that failed partway now always runs every remaining host once.
+- **Client certificates for the database checks**: `mysql` and `redis` secrets take a
+  CA file to check the server against (`tls_ca`, `tls_server_name`) and a client
+  certificate (`tls_cert`, `tls_key`); `postgres` secrets take `sslcert` and `sslkey`.
+  On Windows, `mysql` can read a server on a named pipe (`pipe`). A relative
+  `sslrootcert` path is now refused; write it as an absolute path. See [secrets for the
+  database checks](/pulsix/reference/agent-configuration/#secrets-for-the-database-checks).
+- **More database readings**: `postgres` reports each replica's lag and state on the
+  server it streams from, `redis` reports its persistence (snapshot and append-only
+  file status, time since the last snapshot, unsaved changes), and `mysql` can report
+  the size of each schema with the new option **schema_sizes**. See [the database
+  checks](/pulsix/reference/check-plugins/#the-database-checks).
+- **Container resource usage**: the `docker` check has a new option **resources**
+  (off by default) that measures each running container's processor, memory, network
+  and disk use, for up to 100 containers per host. See [resource
+  usage](/pulsix/reference/check-plugins/#resource-usage).
+- **More of CSS in page assertions**: `html(...)` selectors take the sibling
+  combinators `+` and `~`, and new helpers such as `:only-child`, `:nth-last-child()`,
+  the `-of-type` forms, `:empty`, `:root` and `:not()`; the `nth` forms take patterns
+  like `2n+1`. See [selectors](/pulsix/reference/check-plugins/#selectors).
+- **Webhook mappings never replace a secret**: a job template trigger may no longer
+  map a payload value onto a variable that holds a secret elsewhere — an inventory
+  secret of one of the template's hosts, a variable the playbook declares as secret,
+  or a variable the repository stores encrypted. Such a mapping is refused on save,
+  and checked again on every delivery and when a waiting run is due; a refused
+  delivery starts no run. See [mapping the
+  payload](/pulsix/user/webhook-triggers/#mapping-the-payload-job-template-triggers).
+- An SNMP v3 device that sets up the session but does not answer the request is asked
+  once more before Pulsix judges it. If it still does not answer, the failure reason is
+  the new `auth_or_lost` (credentials not accepted, or requests lost) instead of `auth`;
+  a rule that lists `auth` should list `auth_or_lost` too. See [SNMP
+  checks](/pulsix/reference/snmp-checks/#errors-and-down).
+- After a maintenance window or silence ends, the next escalation step now always
+  waits its full delay again, also after very short windows that previously went
+  unnoticed; see [escalation
+  ladders](/pulsix/user/notifications/#what-stops-a-chain-and-what-only-pauses-it). A
+  result an agent collected exactly while it was reconnecting is no longer held back
+  until the following reconnect.
+- Running the agent's install command again (to upgrade it, or after removing it with
+  `--keep-data`) no longer asks for a token when the agent's identity is still on the
+  host; see [Upgrading the agent](/pulsix/user/agents/#upgrading-the-agent).
 - A repository sync started anywhere in the browser tab now refreshes the
   repository, its playbooks and the templates' variable sources when it finishes,
   without keeping its run page open. The host list in the API can read given hosts

@@ -79,6 +79,11 @@ from any other organization on the installation, or to the installation's own
 administrators. If the repository's branch or path changes, you see the
 update immediately; your own credential is never touched by it.
 
+An administrator can also turn one of your own repositories into a shared one.
+Nothing changes for you except that its name, URL, branch and subfolder become
+read-only and it can no longer be deleted here; your templates, schedules, runs and
+credential stay as they are.
+
 ## Playbook pages
 
 Every playbook has a page of its own: click its row under *Playbooks*. The header
@@ -196,6 +201,56 @@ A job template combines a playbook with everything a run needs: the inventory sc
 SSH credential for hosts that do not carry their own. A template is started with
 *Run* in its row on the *Templates* page, or on one host with *Run template…* on the
 host's page or in its row of the host list.
+
+Each template has its own page: open it from its name on the *Templates* page. The
+header shows its playbook, repository and branch, the commit of the last sync and the
+hosts it targets, with **Run**, **Dry run** and **Edit**. Its tabs:
+
+- **Overview** — recent runs, the schedules, triggers and follow-ups it starts, and
+  run requests waiting for it.
+- **Variables** — the template's variables (see [Template
+  variables](#template-variables)).
+- **Schedules** and **Triggers** — the template's schedules and webhook triggers, to
+  create, change, pause or rotate a secret right there.
+- **Runs** — the template's runs, newest first.
+- **Settings** — the template's form; **Edit** makes it editable, **Save** or
+  **Cancel** ends it. Leaving with unsaved changes asks first.
+
+A new template is still created from *New template* on the *Templates* page.
+
+### Enrolling agents in a run
+
+A template can **Enrol agents**: switching it on needs the *Agents* permission and a
+signed-in browser session. A run of such a template gives each of its hosts that has
+no agent yet a token for exactly that host, valid once and for 24 hours, and Pulsix
+revokes every token the run did not use as soon as the run ends (and when a run is
+started again after a worker was lost).
+
+Only a person decides which hosts get a token:
+
+- Starting or retrying such a run asks first: *Will enrol agents on: …* lists the hosts
+  without an agent, and the run starts only with that confirmed list. If the list
+  changed in the meantime, you are asked again. Starting it needs the *Agents*
+  permission and a signed-in session; API tokens cannot start it.
+- A run an assistant asked for shows the same list on its request page, and only an
+  approver with the *Agents* permission can approve it.
+- Scheduled runs, webhook runs, follow-ups and dry runs never get tokens.
+
+What the playbook receives, for each host that gets a token, as host variables:
+
+| Variable | Value |
+|---|---|
+| `pulsix_agent_enroll_token` | the host's own token, masked in every log and never stored in clear |
+| `pulsix_agent_enroll_tokens` | an empty map, so a per-host map left in your inventory cannot replace the token |
+
+These are inventory host variables, so variables your repository sets for the same
+names win over them — in `host_vars/`, in the play's `vars` or `vars_files`, or with
+`include_vars`. Leave both names out of your repository so the run's token is used.
+Everything else the install needs — the address agents connect to, the server name —
+comes from your own inventory variables as before. Tokens a run hands out appear under
+*Agents → Pending tokens* while the run lasts. Variables whose names start with
+`pulsix_` are reserved and cannot be set in templates, schedules or triggers. The job
+page shows how many tokens the run handed out and how many were used.
 
 ### Choosing the playbook
 
@@ -405,7 +460,23 @@ else.
 
 ## Running and following a job
 
-*Run* starts the run straight away and opens the run page. Its
+Every action that starts a run — *Run* on a template, a playbook or a host, *Retry
+failed*, a schedule's *Run now*, a webhook trigger's collected run — first asks
+**Start …?** and shows what will run: the template and playbook, the hosts, the hosts
+that get an agent, and the follow-ups. Choose:
+
+- **Start run** — the real run.
+- **Start as dry run** — the same run in check mode: it reports what would change and
+  changes nothing, except tasks marked to run anyway (see [Dry runs](#dry-runs)). A dry
+  run starts no follow-ups and installs no agent. A schedule's dry run is not counted as
+  a run of the schedule and sends none of its notifications; a trigger's dry run leaves
+  the collected run waiting, and it still starts at its time.
+- **Cancel** — preselected, so pressing Enter never starts anything.
+
+Ad-hoc commands have no dry run: a command would simply be skipped. Repository-sync
+triggers have none either.
+
+After *Start run* the run page opens. Its
 sidebar shows the run's status, the actions, and the facts: zone, worker, what
 triggered it (a schedule links to it), and when it started and finished. The actions are
 *Cancel run* while the run is live and *Retry failed* once it has ended; the page

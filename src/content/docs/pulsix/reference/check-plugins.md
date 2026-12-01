@@ -22,21 +22,21 @@ produces the number or word underneath.
 |---|---|---|---|
 | `cpu` | the host | `cpu.load1`, `cpu.load5`, `cpu.load15`, `cpu.used_pct` | none |
 | `memory` | the host | `mem.used_pct`, `mem.available_bytes`, `swap.used_pct` | none |
-| `disk` | each mount | `disk.used_pct`, `disk.free_bytes`, `disk.inodes_used_pct` | **mounts** — a list of mount points, one per line. Empty means every real filesystem the host has mounted; temporary and virtual filesystems are left out, and so is a mount point longer than 512 characters or containing a tab, line break or other control character |
+| `disk` | each mount | `disk.used_pct`, `disk.free_bytes`, `disk.inodes_used_pct` | **mounts** — a list of mount points, one per line; a mount named here is watched whatever its kind. Empty means every real filesystem the host has mounted, network shares included; temporary and virtual filesystems are left out (on Linux also the system's own views such as `/proc`, `/sys` and control groups, container network namespaces, LXC container views, and whatever container runtimes mount under `/run/docker`, `/run/containerd`, `/var/lib/containerd`, `/var/lib/kubelet/pods` and `/run/netns`; `/var/lib/docker` on a partition of its own stays), and so is a mount point longer than 512 characters or containing a tab, line break or other control character |
 | `service` | each service | `service.state`, one of `active`, `inactive`, `failed`, `activating`, or `unknown` — which covers both a name the host does not know and one in any other state, a unit shutting down included | **units** — the names to watch, one per line: systemd units on Linux, service names on Windows, launchd labels on macOS. Required |
 | `network` | each interface | `net.rx_bytes_per_s`, `net.tx_bytes_per_s` (received and sent bytes per second), `net.rx_errors_per_s`, `net.tx_errors_per_s`, `net.rx_drops_per_s`, `net.tx_drops_per_s` | **interfaces** — a list of interface names, one per line. Empty means every interface that is up, without the loopback interface and the virtual interfaces containers, bridges and tunnels create (names starting with `veth`, `docker`, `br-`, `virbr`, `cni`, `flannel`, `cali`, `vxlan`, `kube-`, `tun`, `tap`, `vnet`, `podman`, `lxcbr` or `lxdbr`). A listed interface is reported even if it is one of those; one the host does not have shows *collection failed* |
 | `uptime` | the host | `uptime.seconds`, the time since the host started | none |
-| `docker` | each container, and the host for the three counts | `docker.state`, `docker.health`, `docker.restart_count`, `docker.exit_code`, and for the host `docker.containers_running`, `docker.containers_total` and `docker.containers_unreported` — see [The docker check](#the-docker-check) | **selection**, **label** and **socket**, all optional |
+| `docker` | each container, and the host for the three counts | `docker.state`, `docker.health`, `docker.restart_count`, `docker.exit_code`, and for the host `docker.containers_running`, `docker.containers_total` and `docker.containers_unreported`; with **resources** on also CPU, memory, network and disk use per container — see [The docker check](#the-docker-check) | **selection**, **label**, **socket** and **resources**, all optional |
 | `temperature` | each sensor, and the host for the count | `temp.celsius`, and where the sensor reports them `temp.high_celsius` and `temp.critical_celsius`; for the host `temp.sensors` — see [The hardware checks](#the-hardware-checks) | **sensors** — sensor names, one per line; empty means every sensor |
-| `smart` | each disk, and the host for the count | `smart.passed`, `smart.temperature_celsius`, `smart.power_on_hours`, `smart.reallocated_sectors`, `smart.pending_sectors`, `smart.offline_uncorrectable`, `smart.nvme_percentage_used`, `smart.nvme_available_spare_pct`, `smart.nvme_media_errors`, and for the host `smart.devices` | **devices** — device paths such as `/dev/sda`, one per line; empty means every disk smartctl finds. Needs smartmontools |
+| `smart` | each disk, and the host for the count | `smart.power_mode`, `smart.passed`, `smart.temperature_celsius`, `smart.power_on_hours`, `smart.reallocated_sectors`, `smart.pending_sectors`, `smart.offline_uncorrectable`, `smart.nvme_percentage_used`, `smart.nvme_available_spare_pct`, `smart.nvme_media_errors`, and for the host `smart.devices` | **devices** — device paths such as `/dev/sda`, one per line; empty means every disk smartctl finds. Needs smartmontools |
 | `raid` | each array, and the host for the count | `raid.state`, `raid.devices_total`, `raid.devices_active`, `raid.devices_failed`, `raid.sync_pct`, and for the host `raid.arrays` | **arrays** — array names such as `md0`, one per line; empty means every array. Linux software RAID only |
-| `zfs` | each pool, and the host for the count | `zfs.state`, `zfs.capacity_pct`, `zfs.size_bytes`, `zfs.free_bytes`, `zfs.fragmentation_pct`, `zfs.errors_read`, `zfs.errors_write`, `zfs.errors_checksum`, `zfs.data_errors`, `zfs.devices_unhealthy`, `zfs.scan`, `zfs.scan_pct`, `zfs.scrub_age_days`, and for the host `zfs.pools` — see [The hardware checks](#the-hardware-checks) | **pools** — pool names, one per line; empty means every pool. Linux only; needs the OpenZFS tools |
+| `zfs` | each pool, and the host for the count | `zfs.state`, `zfs.capacity_pct`, `zfs.size_bytes`, `zfs.free_bytes`, `zfs.fragmentation_pct`, `zfs.errors_read`, `zfs.errors_write`, `zfs.errors_checksum`, `zfs.data_errors`, `zfs.devices_unhealthy`, `zfs.scan`, `zfs.scan_pct`, `zfs.scrub_age_days`, and for the host `zfs.pools` — see [The hardware checks](#the-hardware-checks) | **pools** — pool names, one per line; empty means every pool. **optional_pools** — pools that may be exported now and then, one per line. Linux only; needs the OpenZFS tools |
 | `postgres` | the server, and each database for its size | `pg.up`, `pg.connections`, `pg.max_connections`, `pg.connections_pct`, `pg.in_recovery`, `pg.replication_lag_seconds`, `pg.replication_lag_bytes`, `pg.oldest_xact_seconds`, `pg.database_size_bytes` per database, and for the server `pg.databases_unreported` — see [The database checks](#the-database-checks) | **secret**, required; **databases** — names to report the size of, empty means all |
 | `mysql` | the server | `mysql.up`, `mysql.connections`, `mysql.max_connections`, `mysql.connections_pct`, `mysql.replication_state` (`none`, `running`, `connecting` or `stopped`), `mysql.replication_lag_seconds`, `mysql.slow_queries_per_s` — MySQL and MariaDB | **secret**, required |
 | `redis` | the server | `redis.up`, `redis.memory_used_bytes`, `redis.memory_max_bytes`, `redis.memory_pct`, `redis.clients`, `redis.role`, `redis.replication_link`, `redis.replication_lag_seconds`, `redis.evicted_keys_per_s` — Redis and Valkey | **secret**, optional |
-| `nginx` | the server | `nginx.up`, `nginx.connections_active`, `nginx.connections_reading`, `nginx.connections_writing`, `nginx.connections_waiting`, `nginx.requests_per_s`, `nginx.connections_accepted_per_s`, `nginx.connections_dropped_per_s` — see [The web server checks](#the-web-server-checks) | **url**, **secret**, **verify_tls**, all optional |
-| `apache` | the server | `apache.up`, `apache.workers_busy`, `apache.workers_idle`, `apache.workers_busy_pct`, `apache.requests_per_s`, `apache.bytes_per_s` | **url**, **secret**, **verify_tls**, all optional |
-| `caddy` | the server | `caddy.up`, `caddy.requests_in_flight`, `caddy.requests_per_s`, `caddy.errors_5xx_per_s` | **url**, **secret**, **verify_tls**, all optional |
+| `nginx` | the server | `nginx.up`, `nginx.connections_active`, `nginx.connections_reading`, `nginx.connections_writing`, `nginx.connections_waiting`, `nginx.requests_per_s`, `nginx.connections_accepted_per_s`, `nginx.connections_dropped_per_s`; with **api_url** also per zone and upstream — see [The web server checks](#the-web-server-checks) | **url**, **api_url**, **secret**, **verify_tls**, all optional |
+| `apache` | the server | `apache.up`, `apache.workers_busy`, `apache.workers_idle`, `apache.workers_busy_pct`, `apache.workers_max`, `apache.workers_busy_max_pct`, `apache.requests_per_s`, `apache.bytes_per_s` | **url**, **secret**, **verify_tls**, all optional |
+| `caddy` | the server | `caddy.up`, `caddy.requests_in_flight`, `caddy.requests_per_s`, `caddy.errors_5xx_per_s`; with **upstreams_url** also per upstream | **url**, **upstreams_url**, **secret**, **verify_tls**, all optional |
 | `script` | each command (and each value it reports) | `script.status` (`ok`, `warn`, `crit` or `unknown`), `script.output`, `script.exit_code`, `script.duration_seconds`, `script.value` — see [Script checks](/pulsix/reference/script-checks/) | **commands** (names from the host's `agent.yaml`), **format** (`nagios` or `json`) and **timeout_seconds** |
 | `phpfpm` | each pool, and the host for the count | `phpfpm.up`, `phpfpm.processes_active`, `phpfpm.processes_idle`, `phpfpm.processes_total`, `phpfpm.processes_busy_pct`, `phpfpm.listen_queue`, `phpfpm.requests_per_s`, `phpfpm.max_children_reached_per_s`, `phpfpm.slow_requests_per_s`, and for the host `phpfpm.pools_down` | **urls**, **secret**, **verify_tls**, all optional |
 
@@ -127,6 +127,7 @@ watched container is one item, named as Docker names it (without the leading sla
 | **selection** | **All containers** (`all`) or **Only labeled containers** (`labeled`) | all |
 | **label** | A label key, or `key=value` | `pulsix.monitor=true` |
 | **socket** | An absolute path to the engine's socket, or `npipe:////./pipe/` followed by a pipe name on Windows | Linux and macOS `/var/run/docker.sock`; Windows `npipe:////./pipe/docker_engine` |
+| **resources** | **Measure resource usage**: on or off | off |
 
 The label is a key of at most 255 characters made of letters, digits and `.`, `_`, `/` and
 `-`, optionally followed by `=` and a value of at most 255 bytes. How it is used depends on
@@ -158,6 +159,39 @@ Because `docker.exit_code` is reported in every state, a rule on it alone also m
 a container caught in the middle of a restart, which still carries its crash code. To
 catch a container that has stopped with an error, combine it with the state:
 `docker.state == "exited" and docker.exit_code != 0`.
+
+#### Resource usage
+
+With **resources** on, the check also measures what each running container uses. It
+is off by default, because asking the engine for a container's usage is its most
+expensive request and adds up to seven readings per container.
+
+| Reading | Reported per | Meaning |
+|---|---|---|
+| `docker.cpu_percent` | container | Processor use; 100 means one full core, so a container busy on two cores reads 200. This holds on Windows too, where the engine's own figure counts all cores as 100 |
+| `docker.memory_bytes` | container | Memory in use, without the file cache |
+| `docker.memory_percent` | container | `docker.memory_bytes` against the container's memory limit, or the host's memory when it has none; not for Windows containers |
+| `docker.net_rx_bytes_per_s`, `docker.net_tx_bytes_per_s` | container | Bytes received and sent per second; only for containers with a network of their own, not for those that share the host's or another container's |
+| `docker.block_read_bytes_per_s`, `docker.block_write_bytes_per_s` | container | Bytes read from and written to disk per second |
+| `docker.containers_unsampled` | the host | How many containers were not measured this round (see below) |
+
+- Processor use and the per-second readings appear one check interval after you turn
+  the option on, and again one interval after a container is recreated.
+- A stopped container reads 0 for the values it showed while running, instead of no
+  data. A container the agent has not seen running since the agent started shows no
+  usage until it runs.
+- At most **100** containers per check carry these readings: running containers first,
+  by name, then stopped ones that still show their zeros, by name.
+  `docker.containers_unsampled` counts the ones left over; a stopped container past the
+  limit stops reporting usage altogether. This limit is fixed. To choose which
+  containers are measured, use **Only labeled containers**.
+- A container that restarts starts its per-second readings afresh.
+- With many containers on a slow engine, some readings may show *engine did not answer
+  in time*.
+- Turning the option off stops these readings, and alerts on them close.
+
+Example rules: `docker.memory_percent > 90` for 5 minutes, or `docker.cpu_percent > 180`
+(close to two full cores) for 10 minutes.
 
 What to expect:
 
@@ -234,8 +268,8 @@ reading it can keep a spinning disk from going to sleep: leave such sensors out 
 
 | Platform | Install | Where the agent looks |
 |---|---|---|
-| Linux | the `smartmontools` package of your distribution | `/usr/sbin`, `/usr/local/sbin`, `/opt/homebrew/sbin`, `/opt/homebrew/bin` and `/usr/local/bin`, then the agent's `PATH` |
-| macOS | `brew install smartmontools` | the same folders as on Linux, then the agent's `PATH` |
+| Linux | the `smartmontools` package of your distribution | `/usr/sbin`, `/usr/local/sbin`, `/opt/homebrew/sbin`, `/opt/homebrew/bin`, `/usr/local/bin`, `/opt/local/sbin`, `/opt/local/bin`, then the agent's `PATH` — skipping any copy that fails the check below |
+| macOS | a copy in `/Library/PulsixAgent/bin`, or MacPorts (`sudo port install smartmontools`) — see below | `/Library/PulsixAgent/bin` first, then the same folders as on Linux |
 | Windows | the installer from the smartmontools project, into its default folder | only `smartctl.exe` in `smartmontools\bin` under the Program Files folder (`C:\Program Files\smartmontools\bin\smartctl.exe`); the agent does not search `PATH` on Windows |
 
 Without it the check shows *collection failed* with "smartctl not found; install
@@ -252,13 +286,15 @@ needs no restart.
 - Each disk is an item named after its device path. A disk behind a RAID controller
   (megaraid, cciss, 3ware, areca, aacraid, sssraid or hpt), where several disks share
   one path, is named `<device> [<type>]`, for example `/dev/sda [megaraid,0]`.
-- A disk that is asleep is not woken: it reports nothing while it sleeps. After three
-  of the check's intervals its readings turn *stale* and read *unknown*, which makes
-  the host *unknown* too, until the disk wakes up. A disk that does not wake for the
-  item-expiry period (seven days by default) is
-  [forgotten](/pulsix/user/items/#forgetting-an-item), together with its open alerts.
-  If disks spin down on a host, list only the always-on disks in **devices**, or
-  [ignore](/pulsix/user/items/#ignoring-an-item) the ones that sleep.
+- A disk that is asleep is not woken. Its `smart.power_mode` reads `standby` while it
+  sleeps and `active` once it answers with readings. While it sleeps, its other
+  readings wait: they keep their last state (shown with *waiting while standby*), do
+  not turn *stale*, and their alerts stay exactly as they were; the host keeps its
+  state, and the disk is not forgotten however long it sleeps. When the disk wakes,
+  the first new reading decides. Deleting or disabling the rule that judged a waiting
+  reading still resolves it at once. An agent from before `smart.power_mode` reports
+  nothing for a sleeping disk, so its readings turn *stale* and the host *unknown*
+  until the disk wakes; update the agent on hosts whose disks spin down.
 - `smart.passed` is 1 when the disk's own health assessment passes and 0 when it
   fails. A failing disk is a **reading**, not a collection error, so a rule on it can
   alert. The sector counters (`smart.reallocated_sectors`, `smart.pending_sectors`,
@@ -283,11 +319,29 @@ needs no restart.
 - The agent runs smartctl as root (Linux, macOS) or SYSTEM (Windows), which it needs
   to read the disks.
 
-**macOS: who can replace smartctl.** A smartctl installed with Homebrew belongs to
-the user who installed Homebrew, yet the agent runs it as root. Whoever can replace
-that file can therefore run commands as root on the machine. Install smartmontools so
-that only administrators can change it, and its folders, before you add a `smart`
-check.
+**Only a smartctl that only administrators can change.** The agent runs smartctl as
+root, so it runs a copy only when the file, every folder above it and every link on the
+way belong to root and nobody else can write them. A copy anyone else could replace is
+skipped; if no other is found the check reports, for example, *smartctl at
+/opt/homebrew/sbin/smartctl is not safe to run as root …; install it in a root-owned
+location*. On Linux the distribution's package is fine as it is (on older Debian systems
+with a group-writable `/usr/local`, use the package or tighten that folder).
+
+On a Mac, Homebrew's folders belong to the user who installed it, so its smartctl is
+refused. Copy it into the agent's own helper folder, `/Library/PulsixAgent/bin`, which
+the agent's installer creates for root, from a shell of the user who owns Homebrew:
+
+```sh
+p="$(brew --prefix)/sbin/smartctl"; [ -e "$p" ] || p="$(brew --prefix)/bin/smartctl"
+src="$(readlink -f "$p")"
+otool -L "$src"   # should list only libraries under /usr/lib and /System
+sudo install -o root -g wheel -m 755 "$src" /Library/PulsixAgent/bin/smartctl
+```
+
+Repeat it after updating smartmontools. MacPorts (`sudo port install smartmontools`)
+installs into the root-owned `/opt/local` and needs no copy. The same folder serves the
+ZFS programs; a ZFS program found only in an unsafe place makes the `zfs` check report an
+error rather than "no pools".
 
 **`raid`** reads Linux software RAID (mdadm) only. `raid.state` is one of `clean`,
 `degraded`, `resyncing`, `recovering`, `checking`, `reshaping` or `inactive`.
@@ -308,11 +362,22 @@ OpenZFS command line tools (`zpool` and `zfs`) on the host and a loaded ZFS modu
 agent finds the tools in the usual system folders or on its `PATH`, also after you
 install them later. A host without ZFS is not an error: `zfs.pools`, the number of pools
 reported, is then 0. The **pools** parameter limits the check to the pools you list;
-empty means every pool. Pulsix only reads; it never starts or stops a scrub.
+empty means every pool. A pool listed in **pools** that is not imported reads
+`zfs.state = MISSING`. List pools that are imported only now and then, such as a
+backup pool on a USB disk, in **optional_pools** instead: while such a pool is
+exported it reads `zfs.state = EXPORTED`. Its other readings then wait, as a sleeping
+disk's do: they keep their last state and alerts, do not turn *stale*, and the host
+keeps its state; once the pool is imported again, the first new readings decide. A
+`MISSING` pool's readings wait the same way, while the `zfs.state` rule reports it. A pool counts as exported only after `zpool export`:
+a disk pulled while its pool is still imported leaves the pool `UNAVAIL` or
+`SUSPENDED`, which a rule on `zfs.state` reports, so export the pool before you unplug
+it. **optional_pools** does not narrow the check: with
+**pools** empty, every imported pool is still reported. Pulsix only reads; it never
+starts or stops a scrub.
 
 | Reading | Meaning |
 |---|---|
-| `zfs.state` | The pool's health: `ONLINE`, `DEGRADED`, `FAULTED`, `OFFLINE`, `UNAVAIL`, `REMOVED` or `SUSPENDED` |
+| `zfs.state` | The pool's health: `ONLINE`, `DEGRADED`, `FAULTED`, `OFFLINE`, `UNAVAIL`, `REMOVED` or `SUSPENDED`; `EXPORTED` for a pool in **optional_pools** that is not imported, `MISSING` for a pool in **pools** that is not imported |
 | `zfs.capacity_pct` | How full the pool is, in percent |
 | `zfs.size_bytes`, `zfs.free_bytes` | The pool's size and its free space, in bytes |
 | `zfs.fragmentation_pct` | Free-space fragmentation, in percent; not reported where ZFS prints none |
@@ -340,9 +405,16 @@ re-created under the same name starts counting again.
 If `zpool` fails or times out, the pool readings turn *stale* and the host *unknown*. If
 only part of the information cannot be read, the affected readings show *collection
 failed* and the rest keep their values. A pool that is unavailable shows *collection
-failed* for its size, free space and how full it is. A pool that is exported turns
-*stale* and the host *unknown* until it is imported again; for pools imported only now
-and then, list the always-imported pools in **pools**.
+failed* for its size, free space and how full it is. A pool that is exported and is
+in neither list simply stops reporting: its readings turn *stale* and the host
+*unknown* until it is imported again, so put such pools in **optional_pools**. The same
+happens to a pool you take out of **optional_pools** while it is exported, and when
+ZFS or its tools are missing from the host altogether no pool reads `EXPORTED` or
+`MISSING`.
+
+An agent from before **optional_pools** existed refuses a check in its own
+`agent.yaml` that sets it, and does not report the pools listed only there; update the
+agent before you move a pool from **pools** to **optional_pools**.
 
 An agent from before these checks existed does not run them: they show no readings on
 the host page until the agent is updated. The rest of its checks keep running
@@ -365,7 +437,7 @@ anything in a database.
 | Plugin | Servers | Parameters |
 |---|---|---|
 | `postgres` | PostgreSQL 10 and newer | **secret**, required. **databases** — database names to report the size of, one per line, at most 64 of at most 63 bytes each; empty means every database that accepts connections, without the templates |
-| `mysql` | MySQL 8.0 and newer, MariaDB 10.5.9 and newer | **secret**, required |
+| `mysql` | MySQL 8.0 and newer, MariaDB 10.5.9 and newer | **secret**, required. **schema_sizes** — *Report the size of each schema*, off by default |
 | `redis` | Redis 5 and newer, Valkey, and other servers that speak the Redis protocol | **secret**, optional. Without one the check reads `127.0.0.1:6379` without logging in |
 
 All three run on Linux, macOS and Windows. A Unix socket can be used on Linux and
@@ -386,6 +458,10 @@ until the agent is updated, and the rest of its checks keep running.
 | `pg.oldest_xact_seconds` | the server | number | Age of the oldest open transaction of any other client connection; 0 when there is none. Autovacuum and other background workers are not counted |
 | `pg.database_size_bytes` | each database | number | The database's size in bytes |
 | `pg.databases_unreported` | the server | number | How many databases were left out of the report, because there are more than 256 or because their names are refused; 0 when none |
+| `pg.replicas` | the server | number | How many replicas stream from this server right now |
+| `pg.replica_lag_bytes` | each replica | number | How much of this server's log the replica has not yet applied, in bytes |
+| `pg.replica_lag_seconds` | each replica | number | How far behind the replica is in time; 0 when it has applied everything |
+| `pg.replica_state` | each replica | word | `streaming`, `catchup`, `startup` or `stopping` |
 
 Each database is an item named after it. At most 256 databases are reported; with more,
 the remainder is not reported, and `pg.databases_unreported` counts it, so a rule such as
@@ -394,6 +470,20 @@ shows *collection failed* with "no privilege to read the size" on its own readin
 name in **databases** that the server does not have shows "database does not exist". A
 database whose name Pulsix would refuse as an item name (longer than 512 bytes, invalid
 text or a control character) is left out.
+
+Any server that streams to replicas reports them, a primary as well as a standby that
+passes its log on. Each replica is an item named `replica:<name>@<address>`: the name is
+the replica's application name, and the address is `local` when it connects over a
+local socket, so two replicas that keep the default name stay apart. **databases** does
+not limit them. Backup and archiving tools that stream the log (`pg_basebackup`,
+`pg_receivewal`, `barman_receive_wal`) and the short-lived workers that copy tables for
+a new subscription are not replicas and are left out; subscriptions themselves count.
+A standby that has just connected counts from its first reply. Right after a write
+that follows a quiet spell, the server may not know the time lag yet; that round
+leaves `pg.replica_lag_seconds` out rather than showing an error. Without `pg_monitor`,
+or if the replicas cannot be read, `pg.replicas` shows *collection failed* and no
+replica items are reported that round; the rest of the check is unaffected. Example rules:
+`pg.replica_lag_seconds > 60`, or `pg.replicas < 2` on the server item.
 
 #### Readings of `mysql`
 
@@ -406,6 +496,8 @@ text or a control character) is left out.
 | `mysql.replication_state` | the server | word | `none` (not a replica), `running` (both replication threads run), `connecting` (the server is connecting to its source) or `stopped` (anything else) |
 | `mysql.replication_lag_seconds` | the server | number | Seconds behind the source; 0 on a server that is not a replica |
 | `mysql.slow_queries_per_s` | the server | number | Slow queries per second, by the server's own slow-query counter |
+| `mysql.schema_size_bytes` | each schema | number | With **schema_sizes** on: the schema's data and index size in bytes |
+| `mysql.schemas_unreported` | the server | number | With **schema_sizes** on: how many schemas were left out, because there are more than 256 or their names are refused; 0 when none |
 
 - With several replication sources — every channel on MySQL, every named connection on
   MariaDB — all of them are judged: the state is the worst one and the lag is the
@@ -417,6 +509,16 @@ text or a control character) is left out.
   server restarted or its counter was reset, and the next reading reports again.
 - Error texts from the replication threads (`Last_Error`) are never reported, because
   they can quote statements and data.
+- **schema_sizes** reports each schema as an item named after it, without the system
+  schemas, at most 256. It is off by default because the query can be slow on servers
+  with very many tables; the server stops it after 4.5 seconds. If it fails or times
+  out, only `mysql.schemas_unreported` shows the error and the rest of the check keeps
+  working. The login needs to see the tables: `GRANT SHOW VIEW ON *.* TO '<user>'@'%'`
+  is enough and does not let it read any data. Schemas it cannot see are not reported,
+  and a schema whose tables it cannot see reads 0, like a schema without tables. If
+  every schema reads 0, the login is most likely missing `SHOW VIEW`.
+  On MySQL 8 the sizes come from the server's statistics cache, which refreshes about
+  once a day by default (`information_schema_stats_expiry`).
 
 #### Readings of `redis`
 
@@ -431,9 +533,20 @@ text or a control character) is left out.
 | `redis.replication_link` | the server | word | `none` on a primary, `up` or `down` on a replica |
 | `redis.replication_lag_seconds` | the server | number | On a replica, seconds since it last heard from its primary; on a primary, 0. While the link is down it shows *collection failed* with "replication link is down" |
 | `redis.evicted_keys_per_s` | the server | number | Keys the server removed per second to stay within `maxmemory`; absent on the first reading and after a restart or counter reset |
+| `redis.rdb_last_bgsave_status` | the server | word | `ok` or `err`: how the last snapshot to disk went |
+| `redis.rdb_last_save_age_seconds` | the server | number | Seconds since the last successful snapshot, or since the server started when there has been none |
+| `redis.rdb_changes_since_last_save` | the server | number | Changes not yet in a snapshot |
+| `redis.aof_enabled` | the server | number | 1 when the append-only file is on, 0 when not |
+| `redis.aof_last_write_status` | the server | word | `ok` or `err`: the last write to the append-only file |
+| `redis.aof_last_bgrewrite_status` | the server | word | `ok` or `err`: the last rewrite of the append-only file |
+| `redis.loading` | the server | number | 1 while the server loads its data from disk, 0 otherwise |
 
 A server that leaves a field out of its answer gives *collection failed* on the
 readings that need it, for example "memory limit unknown", and the rest keep reporting.
+The persistence readings need no permission beyond the one the check already has. A
+server with snapshots switched off shows an ever-growing `redis.rdb_last_save_age_seconds`,
+so do not alert on it there; `redis.rdb_last_bgsave_status` is `err` is the rule to start
+with.
 
 #### When the server cannot be read
 
@@ -449,7 +562,8 @@ readings that need it, for example "memory limit unknown", and the rest keep rep
   shows "secret field `sslrootcert` cannot be read", and one that holds no certificate
   "secret field `sslrootcert` is not a CA file".
 - The reason is always one of a fixed set of texts, prefixed with the plugin name:
-  *connection refused*, *timed out*, *host not found*, *TLS handshake failed*,
+  *connection refused*, *timed out*, *host not found*, *TLS handshake failed* (also when the server refused the
+  agent's client certificate, or wanted one and got none),
   *authentication failed*, *permission denied*, *server error*, *connection failed* and
   *unexpected server response*. Where the server gave an error code, it is added —
   `authentication failed (SQLSTATE 28P01)` for PostgreSQL, `permission denied (error
@@ -483,8 +597,11 @@ readings that need it, for example "memory limit unknown", and the rest keep rep
   encrypted connection that is not verified).
 - **`redis` with `tls` left at `false`** sends the password unencrypted. When the server
   is not on the same host, use `true` or `skip-verify`.
-- `postgres` reports replication lag on a standby only; a primary reports 0. Lag per
-  standby on the primary, Redis persistence status and MySQL schema sizes are planned.
+- `pg.replication_lag_seconds` and `pg.replication_lag_bytes` describe the server's own
+  position as a standby; a primary reports 0 there and its replicas' lag under each
+  `replica:…` item.
+- The new readings need an updated agent. Update the Pulsix server before turning on
+  **schema_sizes**: an older server refuses the option.
 - To watch one database server from another host, run the agent on the host that can
   reach it and point the secret's `host` there; the server does not need an agent of
   its own.
@@ -507,7 +624,7 @@ are reported, never its text.
 | `nginx` | nginx with the `stub_status` module, which the usual packages include | **url**, default `http://127.0.0.1/nginx_status` |
 | `apache` | Apache httpd 2.4 with `mod_status` | **url**, default `http://127.0.0.1/server-status?auto`. The agent adds `?auto` when the URL has no such query key |
 | `caddy` | Caddy 2.6 and newer | **url**, default `http://127.0.0.1:2019/metrics`, the admin endpoint. A `metrics` handler served by a site works as well |
-| `phpfpm` | PHP-FPM 7.4 and newer | **urls**, a list of status page URLs, one per line and one pool each, at most 16. The agent adds `?json` when a URL has no such query key |
+| `phpfpm` | PHP-FPM 7.4 and newer | **urls**, one pool per line, at most 16: a status page URL (the agent adds `?json` when a URL has no such query key), or the pool's own address with its status path, see [Reading a pool directly](#reading-a-pool-directly) |
 
 All four also take these parameters, all optional:
 
@@ -541,6 +658,26 @@ keep running.
 | `nginx.connections_accepted_per_s` | the server | number | Accepted connections per second |
 | `nginx.connections_dropped_per_s` | the server | number | Connections per second that were accepted but not handled, for example because a limit was reached. Above 0 means nginx is refusing clients |
 
+**nginx Plus.** Set **api_url** to the API base including its version, for example
+`http://127.0.0.1/api/9`, and the check also reports each server zone as an item
+`zone:<name>` and each upstream as `upstream:<name>`, at most 64 of each:
+
+| Reading | Reported per | Kind | Meaning |
+|---|---|---|---|
+| `nginx.api_up` | the server | number | 1 when the API was read, 0 when not; the zones and upstreams then show why |
+| `nginx.api_items_unreported` | the server | number | Zones and upstreams left out beyond 64 |
+| `nginx.zone_processing` | each zone | number | Requests in progress |
+| `nginx.zone_requests_per_s`, `nginx.zone_responses_4xx_per_s`, `nginx.zone_responses_5xx_per_s` | each zone | number | Requests, and answers with 4xx and 5xx statuses, per second |
+| `nginx.zone_received_bytes_per_s`, `nginx.zone_sent_bytes_per_s` | each zone | number | Bytes received and sent per second |
+| `nginx.upstream_peers`, `nginx.upstream_peers_up`, `nginx.upstream_peers_unavailable` | each upstream | number | Servers in the upstream, those available, and those marked failed |
+| `nginx.upstream_active` | each upstream | number | Active connections to its servers |
+| `nginx.upstream_requests_per_s`, `nginx.upstream_responses_5xx_per_s`, `nginx.upstream_fails_per_s` | each upstream | number | Requests, 5xx answers and failed attempts per second |
+
+The status page in **url** still applies; nginx Plus offers it too, so keep a
+`stub_status` location next to the `api` one, both reachable from this host only. The
+login from **secret** is sent to the API as well. An agent from before this release
+ignores **api_url**.
+
 #### Readings of `apache`
 
 | Reading | Reported per | Kind | Meaning |
@@ -549,12 +686,18 @@ keep running.
 | `apache.workers_busy` | the server | number | Workers serving a request |
 | `apache.workers_idle` | the server | number | Workers waiting for one |
 | `apache.workers_busy_pct` | the server | number | Busy workers as a percentage of busy plus idle ones. 100 means no worker is free and new requests wait |
+| `apache.workers_max` | the server | number | The most workers the server may run (`MaxRequestWorkers`), as its status page shows it |
+| `apache.workers_busy_max_pct` | the server | number | Busy workers against that limit. 100 means every allowed worker is busy and new requests queue |
 | `apache.requests_per_s` | the server | number | Requests per second |
 | `apache.bytes_per_s` | the server | number | Bytes sent per second |
 
-The percentage is measured against the workers Apache has started, not against
-`MaxRequestWorkers`, which the status page does not state. It can therefore read 100
-while Apache could still start more workers. The two rates need `ExtendedStatus On`,
+`apache.workers_busy_pct` is measured against the workers Apache has started, so it can
+read 100 while Apache could still start more; `apache.workers_busy_max_pct` is the one
+to alert on, for example above 90. After a graceful reload — especially one that lowers
+the limit — the status page can keep showing the old, higher limit until the worker
+processes started before are replaced; a full restart corrects it. Until then
+`apache.workers_busy_max_pct` reads lower than it is, never above 100. Figures per site
+(virtual host) are not available from the status page. The two rates need `ExtendedStatus On`,
 which is the default since Apache 2.3.6; with `ExtendedStatus Off` they show *collection
 failed* with "not reported by the server (ExtendedStatus Off)" and the rest keeps
 reporting.
@@ -575,6 +718,27 @@ are switched on in Caddy; without them `caddy.up` is 1 and the other three show
 *collection failed* with "HTTP metrics are not enabled in Caddy". When the metrics page
 is served by a site's `metrics` handler instead of the admin endpoint, the agent's own
 request is counted too, so `caddy.requests_in_flight` is at least 1.
+
+**Upstreams.** Set **upstreams_url** to the admin endpoint's upstream list, for example
+`http://127.0.0.1:2019/reverse_proxy/upstreams`, and each reverse-proxy upstream becomes
+an item `upstream:<address>`, at most 64:
+
+| Reading | Reported per | Kind | Meaning |
+|---|---|---|---|
+| `caddy.admin_up` | the server | number | 1 when the upstream list was read, 0 when not |
+| `caddy.upstreams_unhealthy` | the server | number | Upstreams Caddy considers unhealthy |
+| `caddy.upstreams_unreported` | the server | number | Upstreams left out beyond 64 |
+| `caddy.upstream_healthy` | each upstream | number | 1 when healthy, 0 when not |
+| `caddy.upstream_requests` | each upstream | number | Requests in flight to it |
+| `caddy.upstream_fails` | each upstream | number | Failures currently counted against it |
+
+Health comes from the metrics page the check already reads, so it only means something
+when active or passive health checks are configured in Caddy; failures are counted only
+with passive health checking (`fail_duration`). Upstreams whose addresses come from a
+dynamic source (DNS lookups, service discovery) appear as new items whenever their
+addresses change, count toward the host's item limit until they expire, and read "not
+reported by the server" for health. A good first rule: `caddy.upstreams_unhealthy > 0`.
+An agent from before this release ignores **upstreams_url**.
 
 #### Readings of `phpfpm`
 
@@ -723,7 +887,35 @@ location = /status {
 
 Use the URL of that location, for example `http://127.0.0.1/status`. A server with
 several pools needs one `pm.status_path` and one location per pool, and each URL is
-listed in **urls**. Talking to PHP-FPM without a web server in between is planned.
+listed in **urls**.
+
+#### Reading a pool directly
+
+The agent can also ask the pool itself, with no web server location in between. Write
+the pool's listen address and its status path as one line in **urls**:
+
+```text
+fcgi://127.0.0.1:9000/status
+unix:/run/php/php8.3-fpm.sock:/status
+```
+
+- `fcgi://HOST:PORT/PATH` for a pool listening on a TCP port, `unix:SOCKET:PATH` for one
+  listening on a socket. Port and path are always written out; the socket path is
+  absolute and at most 103 bytes.
+- The path must be the pool's `pm.status_path` exactly. It may contain letters, digits
+  and `_ / -` only — no dot and no query; the agent asks for the right format itself.
+  A path that is not the pool's status path reads "HTTP status 404" (or "permission
+  denied (HTTP 403)" under some pool settings), and nothing on the host is run.
+- The agent's user must be allowed to open the socket (usually by being in the pool's
+  `listen.group`, or through `listen.mode`), or, for a TCP pool, be allowed by
+  `listen.allowed_clients`.
+- **secret** and **verify_tls** apply to URL lines only. URL lines and direct lines can
+  be mixed.
+- Reasons a direct line can show: "socket not found", "permission denied" (the agent may
+  not open the socket), "connection refused", "HTTP status 404", "permission denied
+  (HTTP 403)" and "timed out".
+- Agents need the release that brought this form. An older agent shows such a pool as
+  down with "connection failed" until it is updated.
 
 ### Limits on what an agent reports
 
@@ -758,7 +950,7 @@ host in it — `https://{address}/health`, say. A host without an address shows
 |---|---|---|
 | `icmp` | `icmp.up` (1 when at least one reply came back, else 0), `icmp.failure` (why not, see [Failure reasons](#failure-reasons)), `icmp.loss_pct` (0–100), `icmp.rtt_ms` (average round trip, only when up) | **count** — pings per check, 1–10, default 3. **timeout_s** — 1–30, default 5 |
 | `tcp` | `tcp.up`, `tcp.failure`, `tcp.connect_ms` (only when up), `tcp.banner_match` (1 or 0, only with **expect** and when up) | **port** — required. **send** — text written after connecting; in the form, write `\r\n` for a line break, `\t` for a tab and `\\` for a backslash. **expect** — text looked for in what the service sends first (its first 4 KiB). **timeout_s** — 1–30, default 5 |
-| `http` | `http.up` (1 when a response came back), `http.status_code`, `http.failure`, `http.response_ms` (until the end of the body), `http.dns_ms`, `http.connect_ms`, `http.tls_ms`, `http.ttfb_ms`, `http.transfer_ms`, `http.redirects`, `http.content_bytes`, `http.cert_expiry_days`, `http.cert_issuer` (see [Timing and certificate](#timing-and-certificate)), `http.assertion` and `http.assertion_actual` (per **assertions** entry), `http.body_match` (1 or 0, only with **body_contains** and when up), `http.json.value` and `http.json.text` (per **json_values** entry) | **url** — required, `http://` or `https://`, may contain `{address}`, no user name or password in it. **method** — `GET` (default) or `HEAD`. **follow_redirects** — on by default, at most 10. **verify_tls** — on by default. **body_contains** — text looked for in the first 1 MiB of the body. **json_values** — up to 32 entries `name=JSONPath`, only with `GET`. **assertions** — up to 32 statements about the response, see [Assertions](#assertions). **secret** — credentials from *Settings → Organization → Secrets*. **timeout_s** — 1–60, default 10. See [HTTP checks](/pulsix/reference/http-checks/) |
+| `http` | `http.up` (1 when a response came back), `http.status_code`, `http.failure`, `http.response_ms` (until the end of the body), `http.dns_ms`, `http.connect_ms`, `http.tls_ms`, `http.ttfb_ms`, `http.transfer_ms`, `http.redirects`, `http.content_bytes`, `http.cert_expiry_days`, `http.cert_issuer` (see [Timing and certificate](#timing-and-certificate)), `http.assertion` and `http.assertion_actual` (per **assertions** entry), `http.body_match` (1 or 0, only with **body_contains** and when up), `http.json.value` and `http.json.text` (per **json_values** entry) | **url** — required, `http://` or `https://`, may contain `{address}`, no user name or password in it. **method** — `GET` (default), `HEAD`, `OPTIONS`, and with the server setting `PULSIX_PROBE_WRITE_METHODS` also `POST`, `PUT`, `PATCH`, `DELETE`. **headers**, **body**, **content_type** — see [method, headers and body](/pulsix/reference/http-checks/#method-headers-and-body). **follow_redirects** — on by default, at most 10. **verify_tls** — on by default. **body_contains** — text looked for in the first 1 MiB of the body. **json_values** — up to 32 entries `name=JSONPath`, only with `GET`. **assertions** — up to 32 statements about the response, see [Assertions](#assertions). **secret** — credentials from *Settings → Organization → Secrets*. **timeout_s** — 1–60, default 10. See [HTTP checks](/pulsix/reference/http-checks/) |
 | `tls` | `tls.up` (1 when the TLS handshake completed), `tls.failure`, `tls.cert_issuer` (who issued the certificate), `tls.handshake_ms` (the handshake alone, without connecting), `tls.cert_valid` (1 when the certificate chain is trusted and matches the name, else 0), `tls.cert_expiry_days` (days until the certificate expires, negative once it has) | **port** — default 443. **server_name** — the name the certificate must match, default the address. **timeout_s** — 1–30, default 10 |
 | `dns` | `dns.up` (1 when the name resolved to at least one record), `dns.failure`, `dns.resolve_ms`, `dns.answer_match` (1 or 0, only with **expect** and when up) | **name** — default `{address}`. **type** — `A` (default), `AAAA`, `CNAME`, `MX`, `TXT` or `NS`. **server** — the DNS server to ask, as an address with an optional port; default the Pulsix server's own resolver. **expect** — an answer that must be among the records, compared without regard to case or a trailing dot. **timeout_s** — 1–30, default 5 |
 | `snmp` | `snmp.up`, `snmp.failure`, `snmp.response_ms`, `snmp.uptime_seconds`, `snmp.value` and `snmp.text` (per named OID), and per interface `snmp.if.status` (`up`, `down` or `admin_down`), `snmp.if.in_bps`, `snmp.if.out_bps`, `snmp.if.errors` | **secret** — required, a name from *Settings → Organization → Secrets*. **version** — `v2c` (default) or `v3`. **port** — default 161. **timeout_seconds** — 1–30, default 5. **oids** — up to 32 entries `name=OID`. **interfaces** — report every interface. At least one of **oids** and **interfaces**. See [SNMP checks](/pulsix/reference/snmp-checks/) |
@@ -790,8 +982,8 @@ Things to know about them:
 - **`snmp` has failures that are not "down".** A device that does not answer reports
   `snmp.up = 0`, but a missing secret or an OID the device does not
   have are errors on the readings (v3 credentials the device refuses read `snmp.up = 0`
-  with the failure `auth`, so the default rule *SNMP device unreachable* raises a critical
-  alert with the reason `auth`); see [Errors and
+  with the failure `auth_or_lost` or `auth`, so the default rule *SNMP device unreachable*
+  raises a critical alert with that reason); see [Errors and
   "down"](/pulsix/reference/snmp-checks/#errors-and-down).
 - **A down check alerts at once.** Every organization has a rule `<plugin>.up < 1` for
   `icmp`, `tcp`, `http`, `tls` and `dns`, critical, so a failing check raises an alert that
@@ -825,6 +1017,8 @@ skipped), never the checked host itself, and picks up to **agents_per_group** of
 choice is stable: it does not change from one moment to the next, and when an agent goes
 offline only the checks it was probing move to another agent. An agent that two of the
 check's groups both choose probes once. The choice is renewed about every 30 seconds.
+A host whose owner turned probing off in its `agent.yaml` is never chosen; see
+[Probes: probing for other hosts](/pulsix/reference/agent-configuration/#probes-probing-for-other-hosts).
 
 **The fail policy.** Only vantage points with a recent result count: one that has not
 reported for more than two intervals plus 30 seconds, or whose probe failed to run (for
@@ -853,8 +1047,8 @@ order is the Pulsix server first, then agents by host name.
 the check shows one row per location with its status (*up*, *down* or *no result*), the
 response time where the check has one, and the age of the result. The graph has a
 *Probing point* selector to show one location's history; the history of a location is
-kept for 90 days. Rules and alerts on a single location do not exist yet:
-they judge the combined readings.
+kept for 90 days. A *Rules* column shows the verdict of the [rules on single
+locations](/pulsix/user/rules-and-states/#rules-on-single-probing-points) for each row.
 
 Things to know about vantage points:
 
@@ -898,7 +1092,8 @@ text from the target is kept.
 | `redirects` | more redirects than the check follows | `http` |
 | `nxdomain` | the name does not exist, or has no record of the type asked | `dns` |
 | `servfail` | the DNS server answered with an error | `dns` |
-| `auth` | the device refused the SNMP v3 credentials | `snmp` |
+| `auth` | the device refused the SNMP v3 credentials and said so | `snmp` |
+| `auth_or_lost` | the device set up the SNMP v3 session but did not answer the request: it did not accept the credentials, or the requests were lost | `snmp` |
 | `error` | any other failure | all |
 
 Notes:
@@ -988,11 +1183,38 @@ Details:
 #### Selectors
 
 `html(...)` takes a supported subset of CSS selectors: type names and `*`, `#id`, `.class`,
-`[attr]`, `[attr="v"]` and the forms `~=` `^=` `$=` `*=`, combinations of these, descendant
-(space) and child (`>`) combinators, groups separated by commas, `:first-child`,
-`:last-child` and `:nth-child(N)`, `:nth-child(odd)` and `:nth-child(even)`. Anything else
-is refused when the check is saved and the message names it. At most 256 bytes, 8
-compound selectors per group and 16 simple selectors per compound.
+`[attr]`, `[attr="v"]` and the forms `~=` `^=` `$=` `*=`, and combinations of these.
+Elements combine with four combinators: descendant (space), child (`>`), the element
+directly after another at the same level (`+`) and any later element at the same level
+(`~`). Groups are separated by commas.
+
+The position and state helpers are `:first-child`, `:last-child`, `:only-child`,
+`:nth-child()` and `:nth-last-child()` (counted from the end); `:first-of-type`,
+`:last-of-type`, `:only-of-type`, `:nth-of-type()` and `:nth-last-of-type()`, which count
+only elements with the same tag name; `:empty` (no child elements and no text); `:root`
+(the page's top element); and `:not()`, which leaves out elements matching any of one or
+more simple selectors separated by commas, such as `li:not(.ad, [hidden])`. The `nth`
+forms take a number, `odd`, `even` or a pattern `An+B`: `2n+1` is every second element
+starting with the first, `-n+3` the first three.
+
+Examples:
+
+```text
+html("h2 + p") contains "In stock"
+html("tr:nth-child(2n) td:last-child") count == 10
+html("li:not(.ad)") count >= 5
+```
+
+Not supported, and refused when the check is saved with a message naming the part:
+`:has`, `:is`, `:where`, `:nth-child(… of S)`, states such as `:hover`, `:checked` or
+`:disabled`, `:lang`, `:dir`, `:link`, pseudo-elements, and combinators or another `:not`
+inside `:not()`. At most 256 bytes, 8 compound selectors per group and 16 simple selectors
+per compound; inside `:not()` every simple selector counts toward the 16, and the `:not`
+itself as one more.
+
+An agent used as a probing point reads the sibling combinators and the newer helpers
+only once it runs the release that brought them. Until it is updated, it reports such an
+assertion as not valid rather than judging it differently.
 
 Tag and attribute names ignore case; attribute values, ids and classes are
 case-sensitive.
@@ -1035,19 +1257,65 @@ Every organization has two rules on `http.assertion`: **Web assertion failed** (
 failed assertion alerts with the severity you gave it, and the alert says which
 statement failed and what was seen. Upgrading adds them to existing organizations.
 Together with the five `<plugin>.up < 1` rules (one for each of `icmp`, `tcp`, `http`,
-`tls`, `dns`) these are the seven rules that arrive with this feature.
+`tls`, `dns`) these are the seven rules that arrive with this feature. The `tcp`, `dns`
+and `tls` checks have the same pair each (**TCP assertion failed**, **DNS assertion
+failed**, **TLS assertion failed**, each with a *(critical)* twin); upgrading adds them
+unless the organization already has a rule of that name.
+
+#### Assertions on the TCP, DNS and TLS checks
+
+The `tcp`, `dns` and `tls` checks take **assertions** too, with the same syntax, the same
+`@warn` and the same results (`tcp.assertion` and `tcp.assertion_actual`, and likewise
+for `dns` and `tls`). An assertion is only judged while the check is up; a check that is
+down alerts through its *check down* rule. Each check has its own subjects:
+
+| Check | Subject | What it is |
+|---|---|---|
+| `tcp` | `connect_ms` | Time to connect |
+| | `response_ms` | Time until the first line of the reply arrived, counted from the start of the connection |
+| | `response` | The first line the server sends (after **send**, if set) |
+| `dns` | `resolve_ms` | Time the lookup took |
+| | `answer_count` | Number of answers |
+| | `answers` | All answers, sorted and joined with ", "; names in lower case without the trailing dot, text records as received |
+| | `answer("value")` | With `exists` or `!exists` only: whether one answer equals the value, compared like **expect** (case and trailing dot ignored, IPv6 spellings equal) |
+| `tls` | `handshake_ms` | The handshake alone, without connecting |
+| | `cert_valid` | 1 when the chain verifies |
+| | `cert_days` | Days until the certificate expires |
+| | `cert_issuer`, `cert_subject` | Who issued it and whom it is for, as shown: the common name, else the organization, else the full name, cleaned and cut to 128 bytes — so `==` against a longer name never holds |
+| | `cert_sans` | The names in the certificate, joined with ", " |
+| | `version` | `1.0`, `1.1`, `1.2` or `1.3` |
+| | `cipher` | The cipher suite's standard name |
+
+```
+ssh=response matches "^SSH-2\.0"
+fast=connect_ms < 200 @warn
+ip=answer("192.0.2.1") exists
+two=answer_count >= 2
+modern=version >= 1.2
+renew=cert_days > 21 @warn
+```
+
+A `tcp` check with assertions on the reply waits for the first line (or the **expect**
+text) and stops reading there; if nothing arrives, a `response_ms` limit fails and shows
+*absent*.
+
+An agent used as a probing point needs the release that brought these assertions.
+Pulsix notices an older agent when it has answered twice without evaluating them,
+counting only answers from about half an hour after the assertions were set or
+changed (or after the Pulsix server started), so an agent that simply has not received
+the change yet is never blamed. It then shows each such assertion as *the vantage point
+that answered did not evaluate this assertion; update its agent*. This applies to web
+checks too.
 
 ## Planned
 
 None of the following exists yet. It is listed so you can see where checks are going,
 and so a plugin you are waiting for is not a surprise.
 
-**On the host:** `inodes` as its own check, `process` by name or pattern,
-`heartbeat`, resource usage per container
-(processor, memory, network and disk I/O) for `docker`, `nginx`, `apache` and `phpfpm`.
+**On the host:** `inodes` as its own check, `process` by name or pattern, and
+`heartbeat`.
 
-**From outside the host:** `http` with other request headers, `POST` and request
-bodies, multi-step flows, page rendering and assertions on the other checks; and running these checks from workers in other networks, confirming a failure
+**From outside the host:** multi-step `http` flows and page rendering; and running these checks from workers in other networks, confirming a failure
 by an immediate second look from another place, and rules on a single location (agents
 and the fail policy exist, see [Vantage points](#vantage-points)).
 

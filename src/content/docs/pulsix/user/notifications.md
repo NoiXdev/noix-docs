@@ -16,7 +16,7 @@ routes](#alert-routes) decide it for alerts.
 | Kind | What it sends |
 |---|---|
 | **E-mail** | A plain-text message to each recipient of the channel (up to 20 addresses), through the instance's outgoing mail settings. Everyone gets their own copy addressed only to them, so recipients of the same channel do not see each other's addresses. If the mail server refuses one address, the others are still delivered, and only the address that was refused is tried again. |
-| **Webhook** | An HTTP `POST` (or `PUT`) to a URL of your choice, with your own headers and an optional signature. |
+| **Webhook** | An HTTP `POST` (or `PUT`) to a URL of your choice, with your own headers and an optional signature. Set to a service — **Slack**, **Mattermost**, **Telegram**, **ntfy**, **Pushover**, **Twilio SMS** or **PagerDuty** — Pulsix writes the message for it itself; see [Slack, Mattermost and Telegram](#slack-mattermost-and-telegram) and [ntfy, Pushover, Twilio SMS and PagerDuty](#ntfy-pushover-twilio-sms-and-pagerduty). |
 
 E-mail channels need the instance's outgoing mail settings. Without them the e-mail
 kind cannot be chosen, and a note above the channel list says so. An instance administrator sets them up
@@ -25,6 +25,68 @@ under *Settings → Instance → Outgoing mail*.
 A webhook's URL, its header values and its signing secret are stored encrypted and
 are never shown again. The channel list shows only the URL's scheme and host. When
 you edit a channel, leave these fields empty to keep what is stored.
+
+### Slack, Mattermost and Telegram
+
+A webhook channel has a **Format**: **Generic webhook** (you write the body, see below)
+or one of the services. With a service chosen, Pulsix writes the message itself — with
+a colour by severity, the alerts or run details as a short list and a link to Pulsix —
+so no body template is needed and the template field is hidden. Changing the format of
+an existing channel needs the URL entered again.
+
+- **Slack:** create an incoming webhook in Slack and paste its URL. The message shows a
+  colour bar (red critical, yellow warning, grey unknown, green resolved or succeeded)
+  and an *Open in Pulsix* button.
+- **Mattermost:** create an incoming webhook in Mattermost and paste its URL. The
+  message is a coloured card whose title links to Pulsix.
+- **Telegram:** create a bot with BotFather and add it to the group or channel. Enter
+  the URL `https://api.telegram.org/bot<your bot token>/sendMessage` — the token is part
+  of the URL, stored encrypted and never shown again — and the **chat ID**: a number
+  such as `-1001234567890` for groups and channels, or a public `@username`. The message
+  starts with a coloured dot for the severity.
+
+A message about several alerts takes the colour of the most severe one that is still
+open; alerts that closed count as resolved. Each service limits the size of a message:
+when there is more than fits, the message lists as many entries as fit and ends with
+"… and N more". Names and texts from your hosts and checks are written so they cannot
+mention people (`@channel`, `@here`) or turn into links. **Send test** sends a test
+message in the chosen format, which confirms the URL — and for Telegram the chat ID.
+Headers and the signature still work with a format, for setups with a relay in front
+of the service; a `Content-Type` header is not allowed, because the format sets it.
+
+### ntfy, Pushover, Twilio SMS and PagerDuty
+
+The same **Format** list has four more services. Their secrets are stored encrypted and
+never shown again; leave the fields empty when editing to keep them, and enter them again
+when you change a channel's format.
+
+- **ntfy:** paste the topic's address, for example `https://ntfy.sh/your-topic`; your
+  own server works too. For a protected topic add a header `Authorization` with the
+  value `Bearer <access token>` — it goes with every message to the channel's URL, also
+  after you change the URL, until you remove the header. Messages carry a title, a
+  priority by severity, an icon and a link back to Pulsix.
+- **Pushover:** no URL. Enter the application token and the user or group key. Critical
+  messages go out at high priority, good news at low priority; emergency priority is
+  never used. Messages follow Pushover's own length limits.
+- **Twilio SMS:** enter the Account SID, the auth token, the sender (a Twilio number or
+  an alphanumeric sender ID) and one recipient number in international format — one
+  channel per recipient. **Every message, Send test included, is a billed SMS**; the
+  page asks before a test. A message is at most two SMS segments and is shortened with
+  "… and N more" when needed. Changing the Account SID needs the auth token again.
+- **PagerDuty:** enter the integration (routing) key of an Events API v2 integration and
+  choose the region (US or EU). Each alert opens its own incident; acknowledging or
+  snoozing it in Pulsix acknowledges the incident, and closing it resolves the incident.
+  An alert that is already closed when its message goes out — for example after
+  PagerDuty itself was unreachable — is sent as resolved, so no incident is left open
+  for it. Failed runs and schedules that could not start open an incident, skipped
+  schedules a warning; successful runs, the weekly digest and **Send test** are change
+  events, which page nobody. One message carries at most 50 alerts; alerts beyond that
+  in the same moment get no PagerDuty event. Alerts that closed are kept first when a
+  message is cut, so an incident Pulsix opened is still resolved.
+
+A message that has to reach a service in several requests (PagerDuty, one per alert)
+continues where it stopped when a request fails: nothing that already arrived is sent
+twice, and the delivery log names the requests that failed.
 
 ### Webhook body
 
@@ -67,17 +129,21 @@ for a finished run, `decision` (`outcome`, `reason`, `due_at`) for a skipped or 
 occurrence, `digest` for the weekly digest, and `alerts` for a batch of alerts an
 alert route sent here. An `alerts` section carries `count` — how many alerts the batch
 is about — and `items`, one entry per alert with its host, check, severity and what
-happened. A very large batch lists only the first fifty alerts; `count` is still the
+happened. A very large batch lists only fifty alerts, those that closed first, then
+the others in the order they happened; `count` is still the
 full number, so a template can say how many were left out. The item of the warning for a
 [client that stays away](/pulsix/user/alerting/#when-a-client-stays-away) also carries
-`not_seen_since`, the time of the client's last contact.
+`not_seen_since`, the time of the client's last contact. The item of a
+[cluster alert](/pulsix/user/proxmox/#default-alerts) carries `cluster_id`;
+its `host_id` is all zeros, its host name is the cluster's name, and its link
+opens the cluster's page.
 
 A **body template** shapes the body for a receiver that expects its own format, such
 as a chat tool. It is plain text with placeholders drawn from this list:
 
 | Placeholder | Present for | Value |
 |---|---|---|
-| `event.kind` | every message | `run.finished`, `schedule.skipped`, `schedule.failed`, `digest.weekly`, `alert.batch` or `test` |
+| `event.kind` | every message | `run.finished`, `schedule.skipped`, `schedule.failed`, `digest.weekly`, `alert.batch`, `run_request.waiting`, `run_request.closed` or `test` |
 | `event.at` | every message | when the message was created |
 | `event.url` | every message that links back into Pulsix | that link |
 | `org.id`, `org.slug`, `org.name` | every message | the organization the message is about |
@@ -85,6 +151,8 @@ as a chat tool. It is plain text with placeholders drawn from this list:
 | `template.id`, `template.name` | a schedule-triggered message | the job template it ran |
 | `run.id` | a finished run | the run |
 | `run.result` | a finished run | `succeeded`, `failed` or `cancelled` |
+| `run.trigger` | a finished run | how it started: `schedule`, `webhook` or `manual` |
+| `trigger.id`, `trigger.name` | a finished webhook run | the webhook trigger that started it |
 | `run.url` | a finished run | the link to it |
 | `run.hosts`, `run.hosts_ok`, `run.hosts_changed`, `run.hosts_failed`, `run.hosts_no_result` | a finished run | host counts |
 | `run.hosts_excluded` | a finished run | how many hosts a maintenance window kept out of the run |
@@ -98,6 +166,11 @@ as a chat tool. It is plain text with placeholders drawn from this list:
 | `alerts.count` | a batch of alerts | how many alerts the batch is about, before any shortening of the list |
 | `alerts.items` | a batch of alerts | the alerts themselves — one readable line each, or the full structured list with `\| json` |
 | `alerts.items_note` | a batch of alerts | "… and N more" when the batch lists fewer alerts than it counts, otherwise empty |
+| `request.id`, `request.kind`, `request.status` | a run request message | the request, what it asks for and where it stands |
+| `request.requested_by`, `request.via_token` | a run request message | who asked, and the assistant token it came through |
+| `request.hosts` | a run request message | how many hosts the run would be given, when known |
+| `request.expires_at` | a run request message | when the request expires unanswered |
+| `request.decided_by` | a closed run request | who approved or rejected it, empty when it expired |
 
 Every placeholder that is a point in time is written in the usual machine-readable
 form, so a receiver can parse it directly. Times that belong to a particular
@@ -132,6 +205,11 @@ and chat messages. In a webhook body each entry of `alerts.items` carries it as 
 readable line of `alerts.items` shows it after the check. An escalation message carries
 the alert's latest reason. The reason is the one taken when the alert opened or last
 changed severity, not refreshed in between.
+
+An alert from a [rule on a single probing
+point](/pulsix/user/rules-and-states/#rules-on-single-probing-points) names its location
+the same way ("from <host>", "from the Pulsix server"); its entry in `alerts.items`
+carries `vantage` and `vantage_name`, left out for every other alert.
 
 ### Headers and signature
 
@@ -216,19 +294,41 @@ are reported under the same schedule's rules, with a line saying which run they
 followed. A follow-up skipped for a maintenance window counts as *skipped*; one that
 cannot start (its template was deleted, the chain looped or ran too deep, or Pulsix
 gave up after several attempts) counts as a failure. A follow-up with no host in its
-scope, or after a run that already reported its failure, sends nothing. Chains
-started by hand or by a webhook send no notifications.
+scope, or after a run that already reported its failure, sends nothing.
 
 Operators (and above) edit a schedule's notifications; everyone who can see the
 schedule sees them.
+
+### Webhook and manual runs
+
+Runs a schedule did not start have notifications of their own, with the same events
+*on failure*, *on change* and *on success*:
+
+- **Webhook runs** — each webhook trigger that runs a template has *Notifications for
+  this trigger's runs*. They cover the runs the trigger starts and their follow-ups.
+  A trigger that syncs a repository has none.
+- **Manual runs** — each job template has *Notifications for manual runs* on its
+  *Settings* tab. They cover runs started by hand, runs started by an approved run
+  request, *Retry failed* runs, and the follow-ups of runs started by hand or by a
+  request.
+
+Every run is reported under exactly one of these: a scheduled run under its schedule,
+a webhook run under its trigger, anything else under its template. The template's
+notifications never add to the schedule's or the trigger's, so no channel hears about
+the same run twice. A *Retry failed* run itself follows the template, but its
+follow-ups keep the notifications of the run it retried — the trigger's for a webhook
+run, the schedule's for a scheduled one. Dry runs notify nobody.
+
+Changing these notifications needs the right to change the trigger or template and to
+see notification channels (operators and above); viewers see them as text.
 
 ## Alert routes
 
 An **alert route**, managed under *Settings → Alerting → Alert routes*, says which channels
 hear about which [alerts](/pulsix/user/alerting/). Each route picks:
 
-- **What it applies to** — the whole organization, one monitoring group, or one
-  host.
+- **What it applies to** — the whole organization, one monitoring group, one
+  host, every [Proxmox VE cluster](/pulsix/user/proxmox/), or one cluster.
 - **Which severities** it fires on — Warning, Critical or Unknown.
 - **Which moments** in an alert's life it fires on — opened, worsened or closed, or
   something a person did to it (acknowledged, acknowledgement voided, snoozed,
@@ -236,6 +336,25 @@ hear about which [alerts](/pulsix/user/alerting/). Each route picks:
 - **Which channels** hear about it — either a fixed list, or an on-call rotation
   that picks the channel by the clock. The list names whichever of the two a route
   uses.
+
+A route is matched against the alert's severity at the moment it hears about it.
+The exceptions are the closing and acknowledgements: a route that has already told
+somebody about an alert also tells them when it closes, when somebody acknowledges it,
+and when an acknowledgement is voided, as long as the route fires on that moment, even
+if the alert calmed down to a severity the route does not fire on first. A
+Critical-only route that reported an alert opening therefore always reports it
+resolving, also when the alert dropped to Warning on its way back to normal, and the
+person it paged learns that somebody else has taken the alert. Snoozing and
+unsnoozing still follow the alert's current severity. Muting and delivery windows still
+apply, but a resolve or an acknowledgement breaks through a window wherever the page
+about the same alert did. A route that uses an on-call rotation sends it to whoever is on call when it goes
+out.
+
+Cluster alerts reach a route for the whole organization and a route for every
+cluster or for that cluster. Host and monitoring-group routes do not reach
+them, with two exceptions: a node's "node offline" alert also reaches the
+routes of that node's host and groups, and on a standalone node the routes of
+its host and groups also reach its guests' alerts.
 
 A host's own page lists every route that currently covers it, together with what
 each one fires on, so "why did nobody hear about this?" and "why did three
@@ -346,7 +465,21 @@ while never arrives as a sudden burst of messages once it resumes.
 
 Each step fires once. Earlier steps are not told again when a later one fires — they
 already said their piece at their own moment — and a step that has already fired
-never fires a second time, however the alert moves afterwards.
+never fires a second time, however the alert moves afterwards. The exception is the
+end of the story: when the alert closes, is acknowledged, or its acknowledgement is
+voided, every step that fired hears about it too, through the channels the step names
+at that moment, together with the route's own channels. A channel that is both the
+route's and a step's gets the message once. Steps are counted by position: if the ladder
+was edited while the alert was open, the steps now at the positions that fired hear
+about it, and a position the ladder no longer has reaches nobody.
+
+Once a step has actually reached somebody, these closing messages — resolved,
+acknowledged, acknowledgement voided — go out **at once, even outside the route's
+delivery window**: whoever was woken also hears the all-clear. A step whose recipients
+were all gone when it fired (a deleted channel, a rotation with nobody on call) does not
+count. A route whose steps never reached anybody still waits for its window, and if the
+alert closes before then, the held message is dropped. A silence or a maintenance
+window still holds these messages back.
 
 #### What stops a chain, and what only pauses it
 
@@ -360,7 +493,11 @@ once the interruption ends — but not every pause costs the same wait:
   covered by a silence, or inside a maintenance window. This is real silence: nobody
   was told anything while it lasted. The next step gets its full delay again once
   the mute actually ends, counted from that moment, not from wherever the clock
-  would otherwise have reached.
+  would otherwise have reached. This holds for short windows too, even one that
+  opened and closed within a minute. A recurring silence or maintenance window that
+  comes back more often than a step's delay therefore holds that step for as long as
+  it keeps recurring. A window entered afterwards with times in the past does not
+  hold a step back: only time a window actually covered counts.
 - The alert's severity moves outside what the route fires on, and later moves back
   in; or the route itself is turned off, and later turned back on (the same also
   holds for a route that is edited in any other way while a chain is running on
@@ -402,10 +539,48 @@ one follows on schedule. Admins change the digest; operators see it.
 
 Each alert route's row menu has *Enable* or *Disable* next to *Edit* and *Delete*.
 
+## Run requests
+
+A [run request](/pulsix/user/assistant-access/#approve-a-run) waits until someone
+approves it. So that nobody has to keep the app open for that, the **Run requests**
+card next to the weekly digest announces every waiting request on the channels you
+pick — any kind of channel works — and, optionally, on whoever an [on-call
+rotation](#on-call-rotations) has on call. Each message names what is asked for, the
+template, who asked and how many hosts it would touch, when it expires, and links to
+the request's approval page. It never contains the request's reason or any values.
+
+Once the request is approved, rejected or expires, a short follow-up goes to the same
+channels, so a chat does not keep showing a request as waiting. On a paging service the
+follow-up also closes the incident the announcement opened.
+
+The card can carry a [delivery window](#delivery-windows) like an alert route's. A
+request made while the window is shut is announced when it next opens; if it is decided
+before then, the announcement is dropped and nothing is sent. A follow-up to a channel
+that did get the announcement always goes out at once, even outside the window.
+
+## Devices waiting for approval
+
+A device that connects through a [rollout
+link](/pulsix/user/agents/#rolling-out-to-windows-and-mac-clients-with-a-link) with
+approval switched on waits on the *Agents* page until someone approves it. The **Devices
+waiting for approval** card announces this on the channels you pick, and optionally on
+whoever an [on-call rotation](#on-call-rotations) has on call, so nobody has to keep the
+page open.
+
+Devices are counted into one message ("3 devices wait") with a link to the waiting
+list. The first message goes out at once. While devices keep waiting, a further message
+follows at most every 15 minutes. When the list is empty again, a short message says
+so, so a chat does not keep showing devices as waiting. No device or person names are
+sent.
+
+The card can carry a [delivery window](#delivery-windows) like an alert route's. When you
+save the setting for the first time, devices that already wait are announced.
+
 ## Who may do what
 
 **Operators** see the channels and their delivery logs, pick channels for their
 schedules, and see alert routes and on-call rotations. **Admins** add, edit, test and
 delete channels, and add, edit, enable, disable and delete alert routes and on-call
 rotations — a route or a rotation decides where alert data leaves the organization,
-which carries the same weight as the channel itself.
+which carries the same weight as the channel itself. The same goes for the run request
+notifications: operators see the setting, admins change it.

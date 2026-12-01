@@ -155,6 +155,14 @@ an expression inside a fact value is never evaluated, and the preview shows each
 fact with that marking. Secrets are decrypted only for the run. Use the *Inventory*
 tab of a group to see the exact result.
 
+### Values written by an assistant
+
+A value or field default an assistant wrote is shown with *written by an assistant*.
+A run receives it as plain text — Ansible does not evaluate `{{ … }}` or lookups in
+it — until a person changes the value or chooses **Accept as live** next to it (this
+needs a signed-in browser session). Saving the form without changing that value keeps
+it plain text.
+
 ## Secrets per group and per host
 
 A field of type *secret* replaces an encrypted variables file in the repository: the

@@ -13,7 +13,7 @@ sidebar:
 | `PULSIX_MASTER_KEY` | yes | — | 32 bytes as 64 hex characters; encrypts stored secrets |
 | `PULSIX_PUBLIC_URL` | yes | — | Absolute URL users open in the browser; also used for passkeys and links in mails and in the agent install commands. It must start with lower-case `http://` or `https://`, name a host, and use only letters, digits and `. _ ~ : / % + = , -` (plus `[` `]`, only around an IPv6 host); user info, a query, a fragment and other characters make the manager refuse to start |
 | `PULSIX_LISTEN` | no | `:8080` | HTTP listen address |
-| `PULSIX_STATUS_DOMAIN` | no | — | Reserved for public status pages, which are not in the app yet. Read but has no effect today |
+| `PULSIX_STATUS_DOMAIN` | no | — | A domain under which every [status page](/pulsix/user/status-pages/) also answers as `https://<page address>.<status domain>`, for example `status.example.com`. Needs a wildcard DNS record and a wildcard certificate (on the status port or on your reverse proxy). A plain domain name only: no scheme, port or wildcard; upper case and a trailing dot are accepted. Anything else stops the server at startup. See [Status pages](#status-pages) |
 | `PULSIX_GRPC_LISTEN` | no | disabled (`:8444` in the Compose file) | Listen address for worker and agent connections. Set this (e.g. `:8444`) to accept any worker or agent at all |
 | `PULSIX_GRPC_SERVER_NAME` | no | `pulsix-manager` (or the host part of `PULSIX_GRPC_LISTEN`, if it names one) | The name the certificate of the worker and agent endpoint is issued for. Every worker must set its `PULSIX_MANAGER_SERVER_NAME` to this value; the agent install command passes it on for you |
 | `PULSIX_GRPC_PUBLIC_ADDR` | no | the host of `PULSIX_PUBLIC_URL` with the port of `PULSIX_GRPC_LISTEN` | `host:port` remote workers and agents connect to, as printed in the "Add worker" snippets and the agent install command. Set it when they reach the manager under another name or port than the browser does (for example through a separate load balancer). Only used with `PULSIX_GRPC_LISTEN` |
@@ -28,7 +28,54 @@ sidebar:
 | `PULSIX_NOTIFY_ALLOW_CIDRS` | no | — | Comma-separated addresses or networks that notification webhooks may reach although they are normally refused: the manager's own loopback addresses (`127.0.0.0/8`, `::1`), link-local and cloud metadata addresses. Private networks such as `10.0.0.0/8` or `192.168.0.0/16` need no entry — they are reachable by default. Leave it empty unless a webhook receiver runs on the manager's own loopback interface |
 | `PULSIX_NOTIFY_NAT64_PREFIXES` | no | — | Comma-separated list of your own NAT64 translation prefixes. Set it only if you run NAT64 with a prefix of your own: an address inside one carries a hidden IPv4 address, and without being told which prefixes are yours Pulsix cannot see it — so a notification webhook aimed at such an address could reach something the refused-address rules exist to keep it away from. The standard `64:ff9b::/96` is always understood and needs no entry. Each prefix must be one of the lengths the standard defines an address layout for: `/32`, `/40`, `/48`, `/56`, `/64` or `/96`; anything else is refused at startup |
 | `PULSIX_PROBE_DENY_CIDRS` | no | — (Docker Compose: the installation's own network, `PULSIX_NETWORK_SUBNET`) | Comma-separated networks that [checks from the Pulsix server](/pulsix/reference/check-plugins/#checks-from-the-pulsix-server) (`icmp`, `tcp`, `http`, `tls`, `dns`) may not reach, on top of the addresses they never reach anyway: the server's own loopback, link-local and cloud metadata addresses. Private networks are allowed otherwise, because watching your own network is what these checks are for. **List the networks the Pulsix server itself runs in**, so an organization's check cannot reach its database or neighbours. A check aimed at a listed network shows *collection failed* with "target address not allowed". It applies to the Pulsix server's own probes only, not to agents probing as [vantage points](/pulsix/reference/check-plugins/#vantage-points). An invalid entry stops the server at startup. Setting it replaces the Compose default, so include that network when you add your own |
+| `PULSIX_PROBE_WRITE_METHODS` | no | off | `true` lets [web checks](/pulsix/reference/http-checks/#method-headers-and-body) send `POST`, `PUT`, `PATCH`, `DELETE` and a request body. Such a request is sent at every interval and can change things on the target, from the Pulsix server's network. **Before turning it on, list in `PULSIX_PROBE_DENY_CIDRS` every internal network members must not write to** — container engines, databases, admin interfaces, mail relays. Turned off again, stored checks of that kind show an error and send nothing. Every manager instance must have the same value |
+| `PULSIX_PUSH` | no | on | `off`, `0` or `false` turns [browser notifications](/pulsix/user/account-and-security/#notifications) off for the whole installation — for example on a server without internet access, where they cannot be delivered. The column and the card then disappear for everyone |
+| `PULSIX_PUSH_EXTRA_HOSTS` | no | — | Comma-separated host names of further push services browsers may use, beside the browsers' own push services (`fcm.googleapis.com`, `*.push.apple.com`, `updates.push.services.mozilla.com`, `*.notify.windows.com`), which are always allowed. Only port 443. Allow the server outgoing HTTPS to these hosts in your firewall |
 | `PULSIX_MFA_OPTIONAL` | no | off | `1` or `true` makes the second factor optional, **for demo and test instances only; never set it on a production instance.** An account without a factor then signs in with its password alone; accounts with a factor still need it. Every page shows a notice and the manager logs a warning at every start. Every manager instance must have the same value. Any other value that is not a boolean stops the start. See [Optional second factor](/pulsix/admin/security/#optional-second-factor-demo-and-test-instances-only) |
+
+### Status pages
+
+[Status pages](/pulsix/user/status-pages/) are public: anyone with the address can open a
+published page without an account.
+
+| Variable | Required | Default | Purpose |
+|---|---|---|---|
+| `PULSIX_STATUS_LISTEN` | no | off | Listen address (for example `:8446`) of a separate port that serves only the status pages. Everything else on that port answers "not found", and the main address then no longer serves the pages. It must differ from every other port of the installation |
+| `PULSIX_STATUS_PUBLIC_URL` | no | `PULSIX_PUBLIC_URL` | The address the web interface shows for a page (`<address>/status/<page address>`). It must be https (plain http only for a loopback address, for testing); otherwise no address is shown |
+| `PULSIX_STATUS_TLS_CERT`, `PULSIX_STATUS_TLS_KEY` | no | — | Paths of a certificate and its key. With them, the status port terminates TLS itself; without them, put a reverse proxy with TLS in front of it. A renewed certificate file is picked up without a restart |
+
+Without `PULSIX_STATUS_LISTEN`, the main address serves the status pages under
+`/status/<page address>`, so they work on a default installation. Set the separate port
+when the web interface should stay internal: only that port then needs to be reachable
+from the internet. Each visitor address can open about 120 pages a minute. Behind a
+reverse proxy, list it in `PULSIX_TRUSTED_PROXIES` so the limit counts visitors, not the
+proxy. With `PULSIX_STATUS_DOMAIN` set, the web interface's own address is never taken
+for a page.
+
+### Rollout links
+
+[Rollout links](/pulsix/user/agents/#rolling-out-to-windows-and-mac-clients-with-a-link)
+let staff connect their own computers without a Pulsix account. They need an https
+address that the staff's computers can reach, and the agent port.
+
+| Variable | Required | Default | Purpose |
+|---|---|---|---|
+| `PULSIX_ROLLOUT_LISTEN` | no | off | Listen address (for example `:8445`) of a separate port that serves only the rollout pages, the installer download and the few calls connecting needs. Everything else on that port, such as sign-in, the API and the web interface, answers "not found" |
+| `PULSIX_ROLLOUT_PUBLIC_URL` | no | `PULSIX_PUBLIC_URL` | The address rollout links are built with. It must be https (plain http is accepted only for a loopback address, for testing) |
+| `PULSIX_ROLLOUT_TLS_CERT`, `PULSIX_ROLLOUT_TLS_KEY` | no | — | Paths of a certificate and its key. With them, the rollout port terminates TLS itself; without them, put a reverse proxy with TLS in front of it. A renewed certificate file is picked up without a restart |
+
+Without `PULSIX_ROLLOUT_LISTEN`, the main address serves the rollout pages too, so
+rollout works on a default installation. Set the separate port when the web interface
+should stay internal: the rollout port then exposes nothing but the rollout pages. Both
+listeners limit the number of requests per client address, and a link that is unknown,
+expired or revoked always gets the same answer, so it reveals nothing about which
+organization it belonged to.
+
+For clients outside the office, open two ports to the internet: the **rollout port**
+(or the main port, if you do not use a separate one) and the **agent port** (`8444`,
+`PULSIX_GRPC_LISTEN`). Both are encrypted. The web interface needs no opening. If a
+reverse proxy sits in front of the rollout port, do not log paths under `/rollout/l/`:
+they contain the link's secret.
 
 Mail settings are stored in the instance settings (set during first setup or under
 *Settings → Instance → Outgoing mail*) rather than in environment variables, so they can be

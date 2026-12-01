@@ -41,12 +41,21 @@ The agent re-reads the file every minute, so a new command is available without 
 | **commands** | The names of 1 to 32 commands from `agent.yaml`, one per line | required |
 | **format** | `nagios` or `json`: how the output of every command in this check is read | `nagios` |
 | **timeout_seconds** | 1 to 60 | 10 |
+| **args** | Values for the placeholders of commands written with `run` and `args`, one `command:placeholder=value` per line, for example `tcp-port:port=5432` | none |
 
 A check has one format and one timeout for all of its commands. Give a command that
 speaks another format, or is slow, a check of its own: add several `script` checks under
 different keys, for example a slow one on a longer interval. At most four commands of one
 check run at the same time. A name the host does not have in `agent.yaml` shows the
 reading `unknown` with the text `command "<name>" is not defined on this host`.
+
+Values in **args** only work for [commands that take
+values](/pulsix/reference/agent-configuration/#commands-that-take-values). The host
+checks each value against its own rule; a value it refuses, a missing value without a
+default, or a value for a command without placeholders shows the command as `unknown`,
+naming the placeholder but never the value. A value refused by the path safety check
+reads `argument "<name>" was refused by the file check`, without saying why. A host
+still on an older agent ignores **args** for a command written as a plain list.
 
 ## Readings
 
@@ -206,6 +215,16 @@ root that makes that call itself, and the command names the wrapper.
   stops the command. On Windows so does a path through a folder where another volume is
   mounted: name the file by that volume's drive letter instead. A path on a mapped network
   drive is refused like a network path.
+
+When the agent runs as root, it also checks what a script would start:
+
+- The interpreter on the script's first line (`#!/bin/bash`, `#!/usr/bin/env python3`)
+  must pass the same test as the script. With `#!/usr/bin/env <name>`, the program `env`
+  would find is checked; `env` options such as `-S` and a `PATH=` setting are refused.
+- The search path a script gets keeps only folders that only root can change. On a Mac
+  it is only `/usr/bin:/bin:/usr/sbin:/sbin`, the folders macOS itself protects.
+- What a script's own lines start is up to you: call other programs by absolute paths in
+  system locations.
 
 A refused command shows `unknown` with the reason, for example that a folder is writable
 by others. Some systems refuse the standard locations until you change them:

@@ -85,10 +85,13 @@ own runs, without changing the template itself. The extra variables are edited a
 in a code editor. A *secret*-typed extra variable is
 stored encrypted, exactly like on the template, and is shown only as *set* — leaving
 it unchanged when you edit the schedule keeps the stored value. Running a schedule
-manually with *Run now* applies the schedule's own overrides to that run. A run's
-overrides are not kept past the run itself, so *retry failed hosts* on a scheduled
-run always uses the template's own `limit` and extra variables, even if the original
-run had overrides.
+manually with *Run now* applies the schedule's own overrides to that run. *Retry
+failed* on a scheduled run repeats that run's overrides on the hosts that failed, for
+**seven days** after it failed (a retry of a retry does not extend that week); the run
+view says until when. After that, once the schedule is deleted, or when the run set a
+*secret*-typed extra variable — secrets are never kept past their run — the retry uses
+the template's own `limit` and extra variables. Anyone who may start runs can retry,
+so a retry may repeat a schedule's non-secret overrides on the failed hosts.
 
 ## Pause, pause all, run now
 
@@ -107,6 +110,25 @@ A schedule can also tell people about its runs — see [Notifications](/pulsix/u
 The schedules list itself has a **Notify** column showing which categories
 (failure, change, success, skipped) each schedule is configured to report on, so
 you can spot one with no notifications set up without opening it.
+
+## Paused for review after an assistant's change
+
+When an assistant changes something that decides what a schedule runs — the job
+template's playbook, hosts, limit, variables or their schema, credentials, vault
+identities, follow-ups, agent enrolment or variables mode, the text of an editor
+playbook it uses, or its repository's address, branch, subpath or credentials, also
+for a template the schedule's template starts as a follow-up, an inventory value
+(group value, host value or field default) its run would receive, or which hosts the
+run reaches and how (group membership, a group's position or name, a host's jump host,
+SSH settings or zone) — the
+schedule is paused in the same moment and shows *Paused: changed by an assistant, needs
+review* with a link to a review request. The review shows what changed, old next to
+new. **Approve** resumes the schedule; **Reject** leaves it paused. Resuming it
+yourself also closes the review. A schedule that was already paused stays paused after
+the review: the review only clears the notice, and resuming stays your decision. Runs
+already waiting to start when the change happened still run once. A schedule or trigger
+request whose template has such unreviewed changes says so on its approval page. A change made by a
+person pauses nothing.
 
 ## Calendar
 
