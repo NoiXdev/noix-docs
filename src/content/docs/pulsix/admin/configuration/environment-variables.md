@@ -52,6 +52,16 @@ reverse proxy, list it in `PULSIX_TRUSTED_PROXIES` so the limit counts visitors,
 proxy. With `PULSIX_STATUS_DOMAIN` set, the web interface's own address is never taken
 for a page.
 
+**Custom domains.** Organizations can give a status page their own domain, verified by a
+DNS TXT record. Visitors need a certificate for each such domain: put a reverse proxy in
+front of the status pages that obtains certificates automatically (ACME), or give the
+status port a certificate that covers the domain. Editors are told to point their domain
+at the host of `PULSIX_STATUS_PUBLIC_URL` (or `PULSIX_PUBLIC_URL`), so set it to an address
+visitors reach. The server needs outgoing DNS to check the records. With
+`PULSIX_STATUS_LISTEN` set, the main address answers page addresses (`<page
+address>.<status domain>` and verified custom domains) with "page not found" instead of the
+web interface.
+
 ### Rollout links
 
 [Rollout links](/pulsix/user/agents/#rolling-out-to-windows-and-mac-clients-with-a-link)

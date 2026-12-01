@@ -15,7 +15,7 @@ Every member sees the pages; operators and above create and edit them (see
 [Team and roles](/pulsix/user/team-and-roles/#roles)).
 
 :::note[Coming later]
-E-mail subscriptions and custom domains are not in the app yet.
+E-mail subscriptions are not in the app yet.
 :::
 
 ## Creating a page
@@ -46,6 +46,35 @@ page could take the old address.
 
 A new page is not published. Until you switch **Published** on, its URL answers
 exactly as if no such page existed. **Open page** in the editor opens the public page.
+
+### Custom domain
+
+A page can also be reached at your own address, such as `status.example.com`. In the page
+editor's **Custom domain** section:
+
+1. Enter the domain and save.
+2. At your DNS provider, create the TXT record the page shows: name
+   `_pulsix-status.<your domain>`, value the code shown.
+3. Point the domain at the status pages: a CNAME record to the host the page names, or
+   A/AAAA records with that host's addresses.
+4. Choose **Verify now**.
+
+The domain is served only once it is verified, and it is checked again every 6 hours.
+If the record is missing for three checks over at least 24 hours, the domain stops being
+served until the record is back and a check succeeds. The editor shows the state
+(*Waiting for verification*, *Verified*, *Verified, last checks failed*, *No longer
+verified*) and the last check's result.
+
+- A domain can serve only one status page in the whole installation.
+- Changing or removing the domain stops the old one at once; a new domain needs its own
+  record.
+- Not allowed: names with accents or other non-Latin letters, IP addresses, the
+  installation's own addresses, and names under the installation's status domain.
+- Visitors need a certificate for the domain; your administrator sets that up (see
+  [Environment variables → Status pages](/pulsix/admin/configuration/environment-variables/#status-pages)).
+
+Anyone who can view status pages sees the domain and its record; changing it, removing it
+or running **Verify now** needs permission to edit status pages.
 
 ### Appearance
 
