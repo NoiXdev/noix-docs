@@ -14,6 +14,13 @@ account. See [Users and organizations](/pulsix/admin/users-and-organizations/). 
 same settings carry the personal notification e-mails people turn on for themselves
 (see [Notifications](/pulsix/user/account-and-security/#notifications)).
 
+[Status pages](/pulsix/user/status-pages/#e-mail-subscriptions) also use this mail setup
+for their visitors' e-mail subscriptions: confirmation links and updates go out from the
+same From address. Visitors' e-mail addresses are personal data and are included in
+backups. Mail programs show a one-click unsubscribe for these e-mails only when your mail
+server signs outgoing mail with DKIM; without it, the unsubscribe link in the message
+still works.
+
 Instance administrators set the installation's notification defaults under *Settings →
 Instance → Notification defaults*: each event on or off, in the app and by e-mail, as
 the base that organizations and people can override. Out of the box, in-app

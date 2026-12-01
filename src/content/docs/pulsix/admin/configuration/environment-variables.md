@@ -52,6 +52,15 @@ reverse proxy, list it in `PULSIX_TRUSTED_PROXIES` so the limit counts visitors,
 proxy. With `PULSIX_STATUS_DOMAIN` set, the web interface's own address is never taken
 for a page.
 
+**E-mail subscriptions.** Visitors can subscribe to a page by e-mail once
+[outgoing mail](/pulsix/admin/configuration/mail/) is set up; the switch in the page editor
+stays unavailable until then, and also without a public status address. Behind a reverse
+proxy, pass on the `Host` header exactly as the visitor's browser sent it. A visitor's form
+can be submitted only at the status pages' public address or the web interface's address
+(`PULSIX_STATUS_PUBLIC_URL`, `PULSIX_PUBLIC_URL`) and at a page's own host name; on any
+other address, such as an internal host name, the form is blocked. Host-name pages need the
+same header. Limits on subscribing are counted per manager instance.
+
 **Custom domains.** Organizations can give a status page their own domain, verified by a
 DNS TXT record. Visitors need a certificate for each such domain: put a reverse proxy in
 front of the status pages that obtains certificates automatically (ACME), or give the
