@@ -29,6 +29,11 @@ The `portainer` role runs either the Portainer server or an agent, chosen by `po
 | `portainer_traefik_network` | `proxy` | Server only. Network Traefik routes on. |
 | `portainer_traefik_entrypoint` | empty | Server only. Entrypoint of the route; empty uses Traefik's default. |
 | `portainer_traefik_middlewares` | `[]` | Server only, with `portainer_host`. Traefik middlewares of the route, such as `anubis@file`. |
+| `portainer_login_limit` | `true` | Server only, with `portainer_host`. Limits logins per client and in total. See [Login limit](#login-limit). |
+| `portainer_login_client_burst` | `3` | Logins a client can make at once. |
+| `portainer_login_client_interval` | `30` | Seconds until the client gets one more login. |
+| `portainer_login_total_burst` | `4` | Logins all clients together can make at once. |
+| `portainer_login_total_interval` | `5` | Seconds until all clients together get one more login. |
 | `portainer_bind` | `[]` | Server only. Addresses that publish the UI port 9443. |
 | `portainer_agent_bind` | `[]` | Agent only. Addresses that publish the agent port 9001. Required. |
 | `portainer_agent_register_url` | empty | Agent only. URL of the server to register on. Empty registers nothing. |
@@ -65,6 +70,24 @@ A server behind Traefik, and an agent on another host:
         portainer_agent_bind: [198.51.100.20]
         portainer_agent_secret: "{{ vault_portainer_agent_secret }}"
 ```
+
+## Login limit
+
+Portainer has a login limiter of its own: after 10 logins at once, and then one a second, it refuses every login from that address for an hour. Behind Traefik, Portainer sees Traefik's address for every client, so one client that tries passwords locks everyone out, and Portainer has no setting for it.
+
+With `portainer_host` set, the role therefore limits the logins in Traefik, before they reach Portainer:
+
+- **Per client:** 3 logins at once, then one every 30 seconds. A client is an IPv4 address or an IPv6 /64.
+- **In total:** 4 logins at once, then one every 5 seconds, for all clients together. This keeps Portainer's own limiter from triggering through Traefik.
+
+A login over a limit is answered with 429; the UI, sessions and logout are not limited. A flood from many addresses can still use up the total limit: then your login gets 429 too, but only while the flood lasts. [CrowdSec](/infra-collection/guide/crowdsec/) with `crowdsec_traefik: true` bans addresses that keep failing; an answer of 429 does not count as a failed login.
+
+The role refuses values that would defeat the limits, before it changes the host:
+
+- The total burst is at most 8 and not larger than the total interval.
+- The client burst is smaller than the total burst, and client burst × total interval is smaller than the client interval.
+
+`portainer_login_limit: false` removes the limits.
 
 ## Registering an agent
 
@@ -109,4 +132,8 @@ With `portainer_agent_register_url` set, an agent adds itself to the server afte
 - **Anubis in front of Portainer needs redirect mode.** Portainer answers 401 when a session ends; in Anubis's default mode `anubis@file` turns every 401 into the challenge page, and the UI no longer gets its answer. Set `anubis_public_url` (see [Anubis, redirect mode](/infra-collection/guide/anubis/#redirect-mode)) and then `portainer_traefik_middlewares: [anubis@file]`.
 - **Set `portainer_traefik_middlewares` for the server only.** Unlike the other server-only variables, which an agent ignores, it stops the role on an agent or without `portainer_host`; keep it out of group variables that agents share.
 - **A middleware Traefik does not know breaks the route.** The role checks the names' form only; Traefik reports an unknown middleware in its log, and the UI is not routed until it exists.
+- **Scripts that log in with a password** more than twice a minute get 429. Use an access token (*My account → Access tokens*) instead; requests with a token are not limited.
+- **IPv6 clients share one login limit without a dual-stack Traefik network:** Traefik then sees the network's gateway for all of them. Set `traefik_network_ipv6_subnet` (see [traefik](/infra-collection/guide/traefik/)).
+- **Name one entrypoint in `portainer_traefik_entrypoint` when Traefik has several default entrypoints.** Each entrypoint with settings of its own counts the logins separately, so the total limit multiplies and Portainer's limiter can trigger again.
+- **The login limit does not cover `portainer_bind`.** Clients of the published port 9443 do not pass Traefik; Portainer's own limiter handles them.
 - **Do not publish the UI port on a public address** unless you mean to. Prefer `portainer_host` behind Traefik, or bind `portainer_bind` to a private network address.
