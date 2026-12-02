@@ -97,7 +97,7 @@ A component is one line on the page. It is one of:
 | Kind | Its state is |
 |---|---|
 | **Server** | The server's overall state |
-| **Monitoring group** | The worst state among the group's servers. Client devices in the group do not count, and neither do servers without data |
+| **Monitoring group** | The worst state among the group's servers, including those of its child groups. Client devices in the group do not count, and neither do servers without data |
 | **Check** | The worst state of one check on one server, or of one item of it (one disk, one service) |
 
 Client devices cannot be added: a laptop that is switched off is not an outage.

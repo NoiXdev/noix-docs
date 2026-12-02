@@ -19,7 +19,7 @@ active right now.
 |---|---|
 | **One host** | that host |
 | **An inventory group** | every managed host in the group and in its subgroups — the same hosts a job template scoped to that group would run on |
-| **A monitoring group** | every host [in the group](/pulsix/user/monitoring/#monitoring-groups) at the moment an alert comes up — not a fixed list: a host tagged or added into the group later is covered, a host that leaves it is not |
+| **A monitoring group** | every host [in the group](/pulsix/user/monitoring/#monitoring-groups) at the moment an alert comes up — not a fixed list: a host tagged or added into the group later is covered, a host that leaves it is not. A parent group's window also covers the hosts of its child groups |
 | **A cluster** | a [Proxmox VE cluster](/pulsix/user/proxmox/): the cluster's own alerts and the alerts of all its nodes |
 | **The whole organization** | every host |
 
