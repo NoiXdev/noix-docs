@@ -42,7 +42,8 @@ are under *Probing points*:
 ## Which agents probe
 
 For each group, Pulsix takes the hosts in the group whose agent is online and able to
-probe, and picks up to **agents_per_group** of them. The checked host itself is never
+probe, and picks up to **agents_per_group** of them. A parent group counts the hosts of its child
+groups too, so it gains their agents. The checked host itself is never
 picked.
 
 - **An agent that cannot probe is skipped.** That is an agent from before vantage points

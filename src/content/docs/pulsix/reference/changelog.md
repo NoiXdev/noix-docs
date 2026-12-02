@@ -9,6 +9,10 @@ sidebar:
 
 New and changed:
 
+- **Nested monitoring groups.** A group can have a parent, up to five levels deep.
+  Checks, rules, maintenance windows, alert routes and the other things bound to a
+  group reach the hosts of its child groups, and a child's own rule overrides its
+  parents'. See [Monitoring groups](/pulsix/user/monitoring/#nested-groups).
 - **Alerts for Proxmox VE clusters.** Eleven ready-made rules watch quorum,
   offline nodes, storages, guests that should run, backup age, high
   availability, Ceph and replication. A cluster-wide problem alerts once for

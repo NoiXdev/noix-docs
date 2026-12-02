@@ -379,7 +379,7 @@ A host can be covered by more than one route at the same time — its own, its
 monitoring group's, and the whole organization's — and every matching route
 contributes its channels. There is no single route that wins or overrides the
 others: if an organization-wide route sends critical alerts to one channel and a
-route for the host's own monitoring group sends the same alert to a second channel,
+route for the host's own monitoring group (or for a group above it) sends the same alert to a second channel,
 both channels hear about it.
 
 A channel reached by more than one matching route for the same alert still only
