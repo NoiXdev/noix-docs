@@ -138,7 +138,7 @@ Portainer server or agent. See the [portainer guide](/infra-collection/guide/por
 | `portainer_login_limit` | bool | `true` | Server only, with portainer_host. Limit logins in Traefik, per client and in total, so that Portainer's own limiter does not lock everyone out for an hour. |
 | `portainer_login_client_burst` | int | `3` | Logins one client (an IPv4 address or an IPv6 /64) can make at once; smaller than `portainer_login_total_burst`. |
 | `portainer_login_client_interval` | int | `30` | Seconds until a client gets one more login; larger than `portainer_login_client_burst` times `portainer_login_total_interval`. |
-| `portainer_login_total_burst` | int | `4` | Logins all clients together can make at once; at most 8 and at most `portainer_login_total_interval`. |
+| `portainer_login_total_burst` | int | `4` | Logins all clients together can make at once; at most 5 and at most `portainer_login_total_interval`. |
 | `portainer_login_total_interval` | int | `5` | Seconds until all clients together get one more login. |
 | `portainer_bind` | list of str | `[]` | Server only. Addresses the UI port 9443 is published on. |
 | `portainer_agent_bind` | list of str | `[]` | Agent only. Addresses the agent port 9001 is published on. |
