@@ -45,6 +45,22 @@ Baseline for Debian and Ubuntu servers. See the [base guide](/infra-collection/g
 | `base_static_routes` | list of dict | `[]` | Routes (to, via) set by a oneshot unit after the network is up, on the interface the gateway is reached through. For example a home LAN behind a private network gateway on a host that also has a public interface. |
 | `base_mounts` | list of dict | `[]` | Block devices mounted persistently through fstab, for example a Hetzner volume. A device without any filesystem is formatted with fstype once; a device is never reformatted. Every check (device present, filesystem, fstab and current mounts, mountpoint empty) runs before anything changes. |
 
+## system_update
+
+Package upgrades with a reboot when needed. See the [system_update guide](/infra-collection/guide/system-update/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `system_update_upgrade` | str | `"dist"` | `dist` (may add and remove packages, as a new kernel needs) or `safe` (removes none; `yes` is the same). |
+| `system_update_autoremove` | bool | `true` | Remove packages that nothing needs any more. |
+| `system_update_hold` | list of str | `[]` | Packages kept at their installed version for this run. The ones held before stay held, the others are released afterwards, also when the upgrade fails. |
+| `system_update_reboot` | bool | `true` | Reboot when `/var/run/reboot-required` exists after the upgrade; `false` never reboots and reports the pending reboot. |
+| `system_update_reboot_timeout` | int | `900` | Seconds the reboot may take until the host answers again, and then until Docker does. |
+| `system_update_wait_for_docker` | bool | `true` | After a reboot, wait until `docker.service` is active and `docker info` answers, when it was running before. |
+| `system_update_lock_timeout` | int | `600` | Seconds to wait for the locks of apt and dpkg. |
+| `system_update_reboot_command` | str | `""` | For the role's own tests only: the command that stands in for the reboot. |
+| `system_update_boot_time_command` | str | `""` | For the role's own tests only: the command that reads the boot ID. |
+
 ## docker
 
 Docker CE with the compose plugin. See the [docker guide](/infra-collection/guide/docker/).
@@ -505,6 +521,10 @@ n8n 2 with PostgreSQL in Docker Compose, behind Traefik, in normal or queue mode
 | `n8n_postgres_image` | str | `"docker.io/library/postgres:18"` | PostgreSQL image with its tag, major 18 or newer: older images keep the database on their own volume, outside `n8n_data_dir`. The role does no major upgrades and refuses another major than the database's. |
 | `n8n_redis_image` | str | `"docker.io/valkey/valkey:9-alpine"` | Valkey image for the queue (`n8n_workers` 1 or more); it keeps no data on disk. |
 | `n8n_env` | dict | `{}` | More settings for the n8n containers (`GENERIC_TIMEZONE`, execution pruning, SMTP, ...); the settings the role sets itself and every `DB_`, `QUEUE_`, `N8N_INSTANCE_OWNER_` and `N8N_ENDPOINT_` key are refused, and so is a key without a value. `true` and `false` become `true` and `false`. `N8N_PROXY_HOPS` defaults to `1`; `N8N_RESTRICT_FILE_ACCESS_TO` defaults to `/files` (the only directory the Read/Write Files from Disk nodes may use); `N8N_GRACEFUL_SHUTDOWN_TIMEOUT` (seconds, default `30`) is how long n8n waits for running executions on a stop, and Docker waits 15 seconds more before it kills n8n. |
+| `n8n_runners` | bool | `false` | Run Code nodes (JavaScript and Python) in external task runners, one container beside the main instance and one beside every worker. A change is a reconfigure. |
+| `n8n_runners_image` | str | `"docker.io/n8nio/runners"` | Image of the task runners without its tag; the tag is always `n8n_version`. |
+| `n8n_runners_auth_token` | str | required with `n8n_runners` | Token of n8n's task broker and the runners, at least 32 characters. Keep it in a vault. |
+| `n8n_runners_env` | dict | `{}` | More settings for the runner containers only; the ones the role sets itself are refused. What Code nodes may import is ruled by the launcher configuration in the image. |
 | `n8n_dumps_keep` | int | `3` | Number of backups (dump and copy of the n8n home) kept in `backups/` of `n8n_data_dir`; leftover `.partial` and `-failed` directories are never pruned. |
 | `n8n_health_timeout` | int | `300` | Seconds to wait for n8n, its workers, Valkey and the database to become healthy. |
 | `n8n_rollback_timeout` | int | `n8n_health_timeout` | Seconds a rollback after a failed update waits for the previous version and its database. |

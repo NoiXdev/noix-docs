@@ -25,6 +25,7 @@ The `n8n` role runs [n8n](https://docs.n8n.io/) 2 as one compose project in `n8n
 | `n8n_traefik_middlewares`, `n8n_traefik_webhook_middlewares` | `[]` | Middlewares of the UI router and of the public router, see [Proxy and TLS](#proxy-and-tls). |
 | `n8n_traefik_public_api` | `false` | Put n8n's public API (`/api/v1/`) on the public router. |
 | `n8n_env` | `{}` | More settings for the n8n containers. `N8N_PROXY_HOPS` defaults to `1`, `N8N_RESTRICT_FILE_ACCESS_TO` to `/files`. |
+| `n8n_runners`, `n8n_runners_auth_token` | `false`, none | Run the Code nodes in external task runners; Python needs them, see [Task runners](#task-runners). |
 | `n8n_dumps_keep` | `3` | Backups kept before updates. |
 | `n8n_health_timeout` | `300` | Seconds to wait for n8n, its workers, Valkey and the database to become healthy. |
 | `n8n_rollback_timeout` | `n8n_health_timeout` | Seconds a rollback waits for the previous version and its database. |
@@ -109,9 +110,27 @@ n8n_env:
 - **Switching modes is a reconfigure** that moves no data, and workflows stay active. **Executions that run at that moment are lost** when you switch between normal and queue mode, because n8n's settings change and the main instance is recreated (raising or lowering a number of workers only adds or removes workers). Switch when nothing important runs.
 - **Community nodes from the UI are not on the workers.** A worker has no n8n home of its own on disk; packages that you install from the UI land in the main instance's home. Set `N8N_REINSTALL_MISSING_PACKAGES` to `true` in `n8n_env` so that n8n installs the missing ones when a worker starts.
 
+## Task runners
+
+n8n runs the code of Code nodes in task runners. By default n8n starts them itself, inside its own container. The n8n image has no Python, so Python Code nodes cannot run there and every start logs `Failed to start Python task runner in internal mode`. In **external mode** the runners are containers of their own, made from the `n8nio/runners` image, which has both Node.js and Python:
+
+```yaml
+n8n_runners: true
+n8n_runners_auth_token: "{{ vault_n8n_runners_auth_token }}"
+```
+
+- **One runner container per n8n process.** `runners` serves the main instance, `runners-worker-1` to `runners-worker-<n8n_workers>` serve the workers. Each runs JavaScript and Python. Changing `n8n_workers` adds or removes them with the workers.
+- **The tag is always `n8n_version`**, because n8n and its runners must match. `n8n_runners_image` (default `docker.io/n8nio/runners`) names the image without a tag, for a mirror of yours. An update pulls both images before anything stops, and a rollback brings the runners back with n8n.
+- **The token** is required, at least 32 characters (`openssl rand -hex 32` makes one). Keep it in a vault. The runners are on the compose network only, without Traefik and without a published port. n8n's side, the task broker on port 5679, listens on every network of the n8n container, the Traefik network included. Nothing routes to it, but containers on that network can reach it, and the token is what keeps them out.
+- **`n8n_runners_env`** holds more settings for the runner containers only. The launcher in the image passes a fixed list of variables on to the runners, such as `N8N_RUNNERS_MAX_CONCURRENCY` and `N8N_RUNNERS_TASK_TIMEOUT`, and `GENERIC_TIMEZONE` to the JavaScript runner. A `GENERIC_TIMEZONE` in `n8n_env` does not reach the runners, so set it in `n8n_runners_env` too. Settings of n8n itself, its own `N8N_RUNNERS_*` tuning included, stay in `n8n_env`.
+- **What Code nodes may import** is ruled by the launcher's configuration in the image, `/etc/n8n-task-runners.json`. It sets `NODE_FUNCTION_ALLOW_BUILTIN` (`crypto`), `NODE_FUNCTION_ALLOW_EXTERNAL` (`moment`) and the Python allowlists `N8N_RUNNERS_STDLIB_ALLOW` and `N8N_RUNNERS_EXTERNAL_ALLOW` (both empty), and it overrides these variables, whether they are in `n8n_env` or in `n8n_runners_env`. **JavaScript Code nodes that import other modules today stop working with the runners on.** To allow more, build your own image from `n8nio/runners` with another configuration file, push it under the tags of `n8n_version` and set `n8n_runners_image`.
+- **Turning the runners on or off, a new token and new settings are a reconfigure**: no data moves and no backup is made. Turning them on or off and a new token recreate n8n and the workers as well, new settings in `n8n_runners_env` only the runners. Code nodes that run at that moment can fail, so pick a quiet time.
+
+With the runners on, the role sets `N8N_RUNNERS_MODE`, `N8N_RUNNERS_AUTH_TOKEN` and `N8N_RUNNERS_BROKER_LISTEN_ADDRESS` for n8n and refuses them in `n8n_env`, together with `N8N_RUNNERS_BROKER_PORT`. In `n8n_runners_env` it refuses `N8N_RUNNERS_AUTH_TOKEN`, `N8N_RUNNERS_TASK_BROKER_URI` and `N8N_RUNNERS_LAUNCHER_HEALTH_CHECK_PORT`.
+
 ### Stops take time
 
-When n8n stops, it waits for running executions to finish: `N8N_GRACEFUL_SHUTDOWN_TIMEOUT`, which the role sets to 30 seconds (n8n's own default, written out) unless `n8n_env` sets another value. The role gives the containers a `stop_grace_period` of 15 seconds more, so Docker never kills n8n while it is still waiting. A stop, a restart or a recreate can therefore take about 45 seconds, and an update in queue mode waits for two health phases (the main instance, then the workers), so it can take up to twice `n8n_health_timeout`. A run from a scheduler needs a timeout that allows for it.
+When n8n stops, it waits for running executions to finish: `N8N_GRACEFUL_SHUTDOWN_TIMEOUT`, which the role sets to 30 seconds (n8n's own default, written out) unless `n8n_env` sets another value. The role gives the containers a `stop_grace_period` of 15 seconds more, so Docker never kills n8n while it is still waiting. A stop, a restart or a recreate can therefore take about 45 seconds, and an update in queue mode waits for two health phases (the main instance, then the workers), so it can take up to twice `n8n_health_timeout`, and with task runners one phase more. A run from a scheduler needs a timeout that allows for it.
 
 ## Users and sign-in
 
@@ -150,10 +169,10 @@ While an install runs, the role keeps a marker `install-incomplete` in `n8n_dir`
 
 Raise `n8n_version` and run the role. n8n migrates its database schema on start, so the role takes a backup before the new version starts. For an update it:
 
-1. Pulls the new image. A failed pull changes nothing.
-2. Stops n8n and its workers, so nothing writes during the backup. Valkey and the database keep running.
+1. Pulls the new image, and with `n8n_runners` the task runners' image of the same version. A failed pull changes nothing.
+2. Stops n8n and its workers, then the task runners, so nothing writes during the backup. Valkey and the database keep running.
 3. Makes the backup `backups/<UTC time>-<installed version>/` in `n8n_data_dir` (mode `0700`): `n8n.dump` (`pg_dump -Fc`, read back in full to check it), `home/` (a full copy of the n8n home, which holds the community nodes and settings; not hard links, because n8n rewrites files in it) and the compose file it ran with. The files directory is not part of it. The backup is made below a `.partial` name and renamed when complete.
-4. Writes the new files, starts the stack and waits up to `n8n_health_timeout` seconds for everything to be healthy. In queue mode the workers follow the main instance, see [Normal and queue mode](#normal-and-queue-mode).
+4. Writes the new files, starts the stack and waits up to `n8n_health_timeout` seconds for everything to be healthy. In queue mode the workers follow the main instance, and the task runners follow them, see [Normal and queue mode](#normal-and-queue-mode).
 5. Checks that the new image can make the owner's password hash, see [The owner](#the-owner).
 6. Removes the oldest backups so that the newest `n8n_dumps_keep` remain.
 
@@ -235,6 +254,7 @@ The `-test` and `-waiting` paths are in the public router because a workflow und
 - **No downgrades and no PostgreSQL major change.** Both are refused before any change, and so is a PostgreSQL image older than 18.
 - **Backups are not offsite backups.** The role backs up before updates only, on the data volume. Scheduled and offsite backups are yours to set up.
 - **A new database password goes into the database first.** See [Changing the database password](#changing-the-database-password).
+- **The task runners have their own import rules.** See [Task runners](#task-runners) before you turn them on.
 - **Switching between normal and queue mode loses running executions.** And community nodes from the UI are not on the workers without `N8N_REINSTALL_MISSING_PACKAGES`.
 - **Stops are slow on purpose.** About 45 seconds with the defaults, see [Stops take time](#stops-take-time).
 - **A failed rollback blocks every version** until the backup is restored by hand and the marker removed.
