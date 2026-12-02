@@ -102,6 +102,51 @@ Graphs are per host and per reading. The [fleet
 overview](/pulsix/user/rules-and-states/#the-fleet-overview) lists every host's state,
 but a graph across several hosts is not built yet.
 
+### All items
+
+Some checks report the same reading for several items: the receive rate of every
+network interface, the used space of every disk, the CPU of every guest, every
+temperature sensor. When you open such a check on the host's **Checks** tab, an **All
+items** block appears below its readings, with one entry per such reading, for
+example *Receive rate · 4 items*. Its **Chart** button opens one chart for all the
+items. The entry appears only for a numeric reading that at least two items report.
+Counts such as restarts or errors, state values, fixed values such as a total size or a
+temperature limit, and readings that exist only once per host have no All items
+chart.
+
+The chart offers the same ranges as a single graph: 1 h, 24 h and 7 d, plus 30 d and
+90 d when the organization keeps measurements that long. It refreshes while open, and
+longer ranges refresh less often: every 30 seconds at 1 h, every 60 seconds at 24 h,
+every 2 minutes at 7 d and every 5 minutes at 30 d and 90 d. Use **Chart mode** to
+choose how the items are drawn.
+
+**Each item** draws one line per item. At most ten items are drawn: the ones with the
+highest peak in the chosen range. If there are more, a note says so, for example
+*Showing the 10 items with the highest peak; 3 more items not shown.* The legend below
+the chart names every line. Click a name to hide or show its line. An item keeps its
+colour: the colour follows the item's name, not its rank, so it does not change when
+another item enters or leaves the top ten. Different items can occasionally share a
+colour, and the legend tells them apart.
+
+**Combined** draws a single line across all items. **Combine with** picks how:
+*Sum*, *Average*, *Minimum* or *Maximum*. In each time slot every item is first
+averaged on its own, and the items are then combined, so an item that reports often
+does not weigh more than one that reports rarely. The default depends on the kind of
+reading:
+
+| Reading | Default |
+|---|---|
+| Rates and byte counts (traffic, throughput, used bytes) | Sum |
+| Capacity percentages (disk, inode, pool and storage fill, wear) | Maximum |
+| Load percentages (CPU, busy workers, connection use) | Average |
+| Temperatures | Maximum |
+
+Where the worst item matters more than the total, the default is the maximum or, for
+remaining spare capacity, the minimum. You can change the fold at any time.
+
+CPU is measured for the whole host, so there are no per-core lines yet. For a check
+probed from several locations, the chart shows the combined result, not each location.
+
 ## Changing what is measured
 
 Open **Checks**. The list shows every check definition in the organization, what it
