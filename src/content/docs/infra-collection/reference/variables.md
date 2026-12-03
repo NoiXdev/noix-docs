@@ -306,7 +306,7 @@ Harbor container registry behind Traefik. See the [harbor guide](/infra-collecti
 | `harbor_data_dir` | path | `"{{ harbor_dir }}/data"` | Harbor's data_volume (database, secret, filesystem blobs). |
 | `harbor_backup_dir` | path | `"{{ harbor_dir }}/backups"` | Directory of the pre-upgrade backups (one timestamped directory each) and of latest, which harbor-backup without an argument replaces. |
 | `harbor_backups_keep` | int | `3` | Number of pre-upgrade backups kept after a successful upgrade. |
-| `harbor_log_dir` | path | `"/var/log/harbor"` | Directory Harbor's log container writes the component logs to. |
+| `harbor_log_dir` | path | `"/var/log/harbor"` | Directory mounted into Harbor's log container. The components log through Docker, so nothing new is written there. |
 | `harbor_log_level` | str | `"info"` | Log level of the Harbor components. One of: `debug`, `info`, `warning`, `error`, `fatal`. |
 | `harbor_hostname` | str | required | Host name Traefik routes to Harbor. |
 | `harbor_external_url` | str | `"https://{{ harbor_hostname }}"` | URL clients reach Harbor at (external_url in harbor.yml). |

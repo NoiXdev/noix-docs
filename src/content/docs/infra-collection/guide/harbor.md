@@ -5,7 +5,7 @@ sidebar:
   order: 13
 ---
 
-The `harbor` role installs [Harbor](https://goharbor.io/) from its online installer and runs it as the compose project `harbor`. Almost everything lives below `harbor_dir` (`/opt/harbor`; logs go to `harbor_log_dir`, see Gotchas); the data (database, Redis, secret key, registry blobs) lives in `harbor_data_dir` (`/opt/harbor/data`). Harbor's own nginx publishes no host port: Traefik routes `harbor_hostname` to it and terminates TLS.
+The `harbor` role installs [Harbor](https://goharbor.io/) from its online installer and runs it as the compose project `harbor`. Almost everything lives below `harbor_dir` (`/opt/harbor`; the component logs are Docker's, see Gotchas); the data (database, Redis, secret key, registry blobs) lives in `harbor_data_dir` (`/opt/harbor/data`). Harbor's own nginx publishes no host port: Traefik routes `harbor_hostname` to it and terminates TLS.
 
 **Requires Docker.** The role needs Docker with the compose plugin on the host: run the [`docker`](/infra-collection/guide/docker/) role before it, or install Docker yourself. Before it changes anything, the role checks for the `docker` CLI, the compose plugin and a daemon that answers; if one is missing it stops with `Docker is not installed or not running on <host>` and the reason. It never installs Docker itself.
 
@@ -16,6 +16,7 @@ Run the `traefik` role first too. The role needs Docker Compose 2.24.0 or newer 
 - Downloads the installer of `harbor_version` (kept per version in `harbor_dir/installer/`), checks its checksum and extracts it.
 - Renders `harbor.yml` (mode `0600`) from the role variables and runs the installer's `prepare` only when that file or the `harbor_trivy` choice changed.
 - Adds a compose override that removes nginx's host port and joins it to `harbor_traefik_network` with a Traefik router for `harbor_hostname` (priority `harbor_traefik_priority`, default `100`, so it wins over the catch-all error pages routes of the `traefik` role).
+- Removes the syslog log driver that Harbor's compose file sets, so every container logs through the Docker daemon's default driver and Harbor comes back after a reboot.
 - Starts Harbor and waits up to `harbor_wait_timeout` seconds until every service is healthy. A first start migrates the database and can take minutes.
 - Records the installed version in `harbor_dir/installed-version`.
 - Installs `/usr/local/sbin/harbor-backup` and `/usr/local/sbin/harbor-restore` (root, mode `0750`) and creates `harbor_backup_dir` (mode `0700`).
@@ -107,7 +108,7 @@ Raise `harbor_version` and run the role. The order is:
 5. Stop the database, run `prepare` and start the new version. The new Harbor migrates its database itself, which can include a major PostgreSQL upgrade.
 6. Wait until Harbor is healthy, remove the marker and delete all but the newest `harbor_backups_keep` pre-upgrade backups. `latest` is never pruned.
 
-Harbor is down from step 3 until step 6, so schedule upgrades. If any step from the marker on fails, Harbor stays stopped and the run fails with the exact `harbor-restore` command, or, when the backup did not complete, with the steps to retry.
+Harbor is down from step 3 until step 6, so schedule upgrades. If a step after the backup fails, the role removes the Harbor containers, so that a reboot cannot start a half-migrated Harbor, and keeps their last logs in `harbor_dir/upgrade-failed.log`; `harbor-restore` creates them again. If the backup itself fails, Harbor is only stopped, and a reboot starts the old version again. In both cases the run fails with the exact `harbor-restore` command, or, when the backup did not complete, with the steps to retry.
 
 ## The upgrade-failed marker
 
@@ -157,7 +158,7 @@ Keep the backup off the host too: it contains the database and the `secret` key 
 
 `/usr/local/sbin/harbor-restore <dir>` restores a backup onto the installed Harbor. It refuses a backup of another version than `installed-version`. To restore an older backup, first install that version (see below).
 
-It stops Harbor except the database and its `log` service, drops and reloads each database from its dump, restores `secret`, runs `prepare` with the role's `harbor.yml` (the copy in the backup is for reference only), starts Harbor, waits until it is healthy and removes the `upgrade-failed` marker if it names this backup. If a step fails, fix the cause and run it again; every step can be repeated.
+It stops Harbor except the database and its `log` service, drops and reloads each database from its dump, restores `secret`, runs `prepare` with the role's `harbor.yml` (the copy in the backup is for reference only), starts Harbor, waits until it is healthy and removes the `upgrade-failed` marker if it names this backup. If a step fails, fix the cause and run it again; every step can be repeated. Do not reboot the host in between: Docker would start the stopped containers on a half-restored database.
 
 After a restore:
 
@@ -183,7 +184,7 @@ The installer directory of that version must still be in `harbor_dir/installer/`
 - **Asset names changed in Harbor v2.16.0.** From `v2.16.0` the installer is named per architecture (`...-amd64.tgz` or `...-arm64.tgz`); the role builds the right name from the host architecture and stops on other architectures. Set `harbor_installer_url` (and optionally `harbor_installer_checksum`) for a mirror or another layout. Without a URL override the role checks the download against the release's `md5sum` file.
 - **Harbor images are built for amd64 up to v2.15.** Use an amd64 host for those versions. Without `harbor_installer_url` the role refuses another platform (the host architecture, or `DOCKER_DEFAULT_PLATFORM` when it is set) before it changes anything.
 - **Fixed container names.** Harbor's compose file names its containers (`nginx`, `redis`, `registry`, `harbor-db`, ...). They can collide with other stacks on the same host. The scripts address `harbor-db` by name.
-- **A loopback port stays published.** Harbor's `log` service listens on `127.0.0.1:1514` for the syslog driver all Harbor containers use. It is not reachable from outside.
-- **Component logs** go to `harbor_log_dir` (`/var/log/harbor`), outside `harbor_dir`, so they do not grow the directory you back up.
+- **A loopback port stays published.** Harbor's `log` service listens on `127.0.0.1:1514`. The other Harbor services depend on the container, so it keeps running, but nothing logs through it any more. It is not reachable from outside.
+- **Component logs** are Docker's: `docker logs harbor-core`, `docker logs nginx` and so on. The daemon's default log driver and limits apply; the [`docker`](/infra-collection/guide/docker/) role sets `local` with a size limit, a daemon without limits keeps every line. A default driver that needs another service when a container starts (syslog or fluentd over TCP) can keep Harbor down after a reboot. With Harbor's own syslog driver a container could not start while `harbor-log` was not up yet, so Harbor stayed down after a reboot. `harbor_log_dir` (`/var/log/harbor`) keeps the files an earlier release of the role wrote; delete them when you no longer need them. Logs of jobs (scans, garbage collection) stay in `harbor_data_dir/job_logs`.
 - **Traefik timeouts.** Large pushes and pulls can outlast Traefik's default entrypoint timeouts; set `responding_timeouts` on the entrypoint as in the example (`read` for pushes, `write` for pulls).
 - **Disk space for upgrades.** The backup, and with a major PostgreSQL upgrade the migration, need free space on the data volume.
