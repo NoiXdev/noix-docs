@@ -19,28 +19,28 @@ Go there to find out what a component looks like, what props and slots it takes,
 
 ## The three packages
 
-| Package             | What it is                                                                                                            |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `@noix/brix-tokens` | CSS only: the role contract, the three themes, light and dark, the density rules and the Tailwind wiring               |
-| `@noix/brix-core`   | Framework-free TypeScript: applies a theme, a colour mode and the two density axes, and defines the label contract     |
-| `@noix/brix`        | The Vue 3 components, built on the roles                                                                              |
+| Package                 | What it is                                                                                                         |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `@noix-dev/brix-tokens` | CSS only: the role contract, the three themes, light and dark, the density rules and the Tailwind wiring           |
+| `@noix-dev/brix-core`   | Framework-free TypeScript: applies a theme, a colour mode and the two density axes, and defines the label contract |
+| `@noix-dev/brix-vue`    | The Vue 3 components, built on the roles                                                                           |
 
 Install only what you need. The tokens package works on its own, which is the case for an application that wants brix's colours and density but writes its own components.
 
 ## What ships today
 
-| | |
-| --- | --- |
-| **Component families** | 48 |
-| **Themes** | 3 — `graphite`, `noix`, `kingfisher` |
-| **Colour modes** | 2 — light and dark, in every theme |
-| **Density axes** | 2 — tables and pages, three steps each |
-| **Role tokens** | 71, each one bound by every theme in both modes |
-| **Label keys** | 185, with English defaults and a German catalogue |
+|                        |                                                   |
+| ---------------------- | ------------------------------------------------- |
+| **Component families** | 57                                                |
+| **Themes**             | 3 — `graphite`, `noix`, `kingfisher`              |
+| **Colour modes**       | 2 — light and dark, in every theme                |
+| **Density axes**       | 2 — tables and pages, three steps each            |
+| **Role tokens**        | 71, each one bound by every theme in both modes   |
+| **Label keys**         | 213, with English defaults and a German catalogue |
 
-Of the 48 families, 40 are exported from the package's main entry point and 8 live behind their own import path because they carry a third-party library — see [Importing components](/brix/getting-started/importing-components/).
+Of the 57 families, 49 are exported from the package's main entry point and 8 live behind their own import path because they carry a third-party library — see [Importing components](/brix/getting-started/importing-components/).
 
-Every figure above was derived from the source on 2026-11-30. The family count in particular moves: families are added, and a directory becomes a family the day something public points into it.
+Every figure above was derived from the source on 2026-12-05. The family count in particular moves: families are added, and a directory becomes a family the day something public points into it.
 
 ## What brix is built on
 

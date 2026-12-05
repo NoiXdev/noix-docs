@@ -12,7 +12,7 @@ The defaults are English. A German catalogue ships beside them.
 ## Providing your own wording
 
 ```ts
-import { provideUiLabels } from '@noix/brix-core';
+import { provideUiLabels } from '@noix-dev/brix-core';
 
 // In a component above the brix components whose wording you want to change.
 provideUiLabels({
@@ -31,11 +31,11 @@ A second `provideUiLabels` deeper in the tree merges against the **defaults**, n
 
 ## The catalogues
 
-The contract has **185 keys** (derived on 2026-11-30), and two complete catalogues ship as public API with identical key sets:
+The contract has **213 keys** (derived on 2026-12-05), and two complete catalogues ship as public API with identical key sets:
 
 ```ts
-import en from '@noix/brix-core/catalogues/en.json';
-import de from '@noix/brix-core/catalogues/de.json';
+import en from '@noix-dev/brix-core/catalogues/en.json';
+import de from '@noix-dev/brix-core/catalogues/de.json';
 
 provideUiLabels(de);
 ```
@@ -47,7 +47,7 @@ provideUiLabels(de);
 Some labels carry placeholders in braces, and `formatLabel` fills them:
 
 ```ts
-import { formatLabel, useUiLabels } from '@noix/brix-core';
+import { formatLabel, useUiLabels } from '@noix-dev/brix-core';
 
 const labels = useUiLabels();
 const text = formatLabel(labels.value.pagerRange, { from: 1, to: 25, total: 240 });
@@ -57,7 +57,7 @@ Keep the placeholder names when you translate a key. An unknown name is left in 
 
 ## Why it works across package copies
 
-The injection key comes from the **global symbol registry** (`Symbol.for`), not from a module-level `Symbol()`. That is deliberate and worth one sentence of your attention: provider and consumer live in different packages, and if a dependency tree ever resolves two copies of `@noix/brix-core` — two versions hoisted differently, a linked checkout beside a registry install — a module-level symbol would give each copy its own key, injection would silently fall back to the English defaults, and your wording would disappear with no error anywhere.
+The injection key comes from the **global symbol registry** (`Symbol.for`), not from a module-level `Symbol()`. That is deliberate and worth one sentence of your attention: provider and consumer live in different packages, and if a dependency tree ever resolves two copies of `@noix-dev/brix-core` — two versions hoisted differently, a linked checkout beside a registry install — a module-level symbol would give each copy its own key, injection would silently fall back to the English defaults, and your wording would disappear with no error anywhere.
 
 ## What the contract does not reach
 

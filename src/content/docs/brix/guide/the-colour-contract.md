@@ -11,19 +11,19 @@ This page is about what that buys you as a consumer, and where it stops.
 
 ## What the contract holds
 
-One file, `contract.json`, with five kinds of entry. The counts below were derived from it on 2026-11-30.
+One file, `contract.json`, with five kinds of entry. The counts below were derived from it on 2026-12-05.
 
-| Entry kind     | How many | What it declares                                                                                  | Floor             |
-| -------------- | -------- | ------------------------------------------------------------------------------------------------- | ----------------- |
-| **roles**      | 71       | a token every theme must bind, in both modes                                                      | — (completeness)  |
-| **pairs**      | 18       | ink read on a ground, where the ground may be a wash of another role over a surface               | 4.5:1             |
-| **indicators** | 19       | a mark read against what surrounds it — a border, a bar, a ring, a selection band                 | 3:1 (two at 4.5)  |
-| **series**     | 1 set    | the five categorical chart colours, `--series-1` to `--series-5`                                   | see below         |
-| **syntax**     | 1 set    | the eight code-editor token colours                                                                | see below         |
+| Entry kind     | How many | What it declares                                                                    | Floor            |
+| -------------- | -------- | ----------------------------------------------------------------------------------- | ---------------- |
+| **roles**      | 71       | a token every theme must bind, in both modes                                        | — (completeness) |
+| **pairs**      | 19       | ink read on a ground, where the ground may be a wash of another role over a surface | 4.5:1            |
+| **indicators** | 23       | a mark read against what surrounds it — a border, a bar, a ring, a selection band   | 3:1 (two at 4.5) |
+| **series**     | 1 set    | the five categorical chart colours, `--series-1` to `--series-5`                    | see below        |
+| **syntax**     | 1 set    | the eight code-editor token colours                                                 | see below        |
 
 **Pairs** are the WCAG AA floor for body text, 4.5:1. The ground is often not a flat surface: an entry can say "this ink, on a 10% wash of that role, over the page", which is the shape a status chip actually draws, and is the case a figure measured against the plain page background would get wrong.
 
-**Indicators** are the 3:1 of WCAG 1.4.11 for a non-text mark. Two of the nineteen are text and carry a floor of 4.5 instead — the code gutter's line numbers, and an update notice's second line and dismiss control.
+**Indicators** are the 3:1 of WCAG 1.4.11 for a non-text mark. Two of the twenty-three are text and carry a floor of 4.5 instead — the code gutter's line numbers, and an update notice's second line and dismiss control.
 
 **The series palette is not gated in contrast at all.** Five categorical colours have to be told apart from *each other*, which a contrast ratio does not describe. They are held 3:1 against the card they sit on, and at least 0.09 apart in ΔEok — perceptual distance — from one another, under four simulated visions: normal, deuteranopia, protanopia and tritanopia.
 
@@ -43,7 +43,7 @@ Every pairing entry is one of two things, and the difference matters:
 - a palette that *clears the floor* also fails — which is the signal to promote the entry to enforced;
 - every recorded entry carries a written reason, because a gate that can be switched off without saying why is a gate nobody can read.
 
-Derived on 2026-11-30: of the 18 pairs, **15 are enforced and 3 recorded**; of the 19 indicators, **5 are enforced and 14 recorded**. Most of the recorded indicators are the same open question in fourteen places — panel edges, hairlines and rings that sit well under 3:1 in every theme, and are decoration beside a cue that carries the state. Closing that is one palette decision across three themes rather than fourteen separate defects, and it is open.
+Derived on 2026-12-05: of the 19 pairs, **16 are enforced and 3 recorded**; of the 23 indicators, **6 are enforced and 17 recorded**. Nine of the recorded indicators are the same open question in nine places — panel edges, hairlines and rings that sit well under 3:1 in every theme, and are decoration beside a cue that carries the state. Closing that is one palette decision across three themes rather than nine separate defects, and it is open.
 
 ## What you may rely on
 

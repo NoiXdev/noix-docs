@@ -1,6 +1,6 @@
 ---
 title: Importing components
-description: The main entry point, the eight families behind their own door, and why some families live there.
+description: The main entry point, the eight families behind their own door, the ninth door beside them, and why any of them live there.
 sidebar:
   order: 3
 ---
@@ -8,38 +8,45 @@ sidebar:
 Most components come from one import:
 
 ```ts
-import { Button, Dialog, Tabs } from '@noix/brix';
+import { Button, Dialog, Tabs } from '@noix-dev/brix-vue';
 ```
 
-Forty of the forty-eight families are exported from that entry point, together with a few helpers they need — `cn`, `createSessionMonitor`, `createUpdateCheck` and the types the components take.
+Forty-nine of the fifty-seven families are exported from that entry point, together with a few helpers they need — `cn`, `createSessionMonitor`, `createUpdateCheck` and the types the components take.
 
 ## The eight families behind their own door
 
 Eight families are **not** in that barrel. Each of them either carries a third-party library or imports a family that does, and each has its own import path:
 
 ```ts
-import { DatePicker } from '@noix/brix/date-picker';
-import { DateRangePicker } from '@noix/brix/date-range-picker';
-import { DateTimePicker } from '@noix/brix/date-time-picker';
-import { ImageCropDialog } from '@noix/brix/image-crop-dialog';
-import { ImageUpload } from '@noix/brix/image-upload';
-import { RichEditor } from '@noix/brix/rich-editor';
-import { CodeEditor } from '@noix/brix/code-editor';
-import { BarChart, StackedBarChart } from '@noix/brix/chart';
+import { DatePicker } from '@noix-dev/brix-vue/date-picker';
+import { DateRangePicker } from '@noix-dev/brix-vue/date-range-picker';
+import { DateTimePicker } from '@noix-dev/brix-vue/date-time-picker';
+import { ImageCropDialog } from '@noix-dev/brix-vue/image-crop-dialog';
+import { ImageUpload } from '@noix-dev/brix-vue/image-upload';
+import { RichEditor } from '@noix-dev/brix-vue/rich-editor';
+import { CodeEditor } from '@noix-dev/brix-vue/code-editor';
+import { BarChart, StackedBarChart } from '@noix-dev/brix-vue/chart';
+```
+
+**A ninth door opens one component, not a family.** `CommentComposer` carries no library of its own, but it renders the rich editor, so its module graph reaches tiptap. It therefore has a door while the rest of its family — `CommentMessage` and `CommentThread` — stays in the barrel, the way `FileUpload` stays beside `ImageUpload`:
+
+```ts
+import { CommentComposer } from '@noix-dev/brix-vue/comment-composer';
 ```
 
 The libraries are declared as **optional** peer dependencies. If you render one of these families, install its libraries yourself; if you never render one, you install none of them.
 
-| Import path                     | Install beside it                                                                               |
-| ------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `@noix/brix/date-picker`        | `@internationalized/date`                                                                       |
-| `@noix/brix/date-range-picker`  | `@internationalized/date`                                                                       |
-| `@noix/brix/date-time-picker`   | `@internationalized/date`                                                                       |
-| `@noix/brix/image-crop-dialog`  | `cropperjs`                                                                                     |
-| `@noix/brix/image-upload`       | `cropperjs` — it has no library of its own, but it statically imports the crop dialog            |
-| `@noix/brix/rich-editor`        | `@tiptap/vue-3`, `@tiptap/starter-kit`, `@tiptap/extension-link`                                 |
-| `@noix/brix/code-editor`        | `codemirror`, `@codemirror/state`, `@codemirror/view`, `@codemirror/language`, `@lezer/highlight` |
-| `@noix/brix/chart`              | `chart.js`, `vue-chartjs`                                                                       |
+| Import path                            | Install beside it                                                                                 |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `@noix-dev/brix-vue/date-picker`       | `@internationalized/date`                                                                         |
+| `@noix-dev/brix-vue/date-range-picker` | `@internationalized/date`                                                                         |
+| `@noix-dev/brix-vue/date-time-picker`  | `@internationalized/date`                                                                         |
+| `@noix-dev/brix-vue/image-crop-dialog` | `cropperjs`                                                                                       |
+| `@noix-dev/brix-vue/image-upload`      | `cropperjs` — it has no library of its own, but it statically imports the crop dialog             |
+| `@noix-dev/brix-vue/rich-editor`       | `@tiptap/vue-3`, `@tiptap/starter-kit`, `@tiptap/extension-link`                                  |
+| `@noix-dev/brix-vue/code-editor`       | `codemirror`, `@codemirror/state`, `@codemirror/view`, `@codemirror/language`, `@lezer/highlight` |
+| `@noix-dev/brix-vue/chart`             | `chart.js`, `vue-chartjs`                                                                         |
+| `@noix-dev/brix-vue/comment-composer`  | the three tiptap packages — it has no library of its own, but it renders the rich editor          |
 
 The exact version range each one wants is in [Packages and exports](/brix/reference/packages-and-exports/).
 
@@ -51,7 +58,7 @@ The alternative that was weighed and rejected was loading them asynchronously be
 
 The cost is that a family's import path depends on whether it carries a library, which is something you have to know — hence this page. The list is closed on purpose: a family that later gained a library would have to move behind a door, and that would change its import path, which is a breaking change for whoever imports it.
 
-### Three notes that have caught people out
+### Four notes that have caught people out
 
 **The date library is three doors, not one.** It is reached through the calendar panel, which the range and date-and-time pickers import from the single-date one. Making the calendar a single optional family would mean you could end up with no date field at all.
 
@@ -74,6 +81,6 @@ The package draws its own small glyphs — chevrons, a check, a magnifier, a cro
 
 ## Next steps
 
-- [Component families](/brix/reference/component-families/) — all 48, with a link to each one's playground page.
+- [Component families](/brix/reference/component-families/) — all 57, with a link to each one's playground page.
 - [Packages and exports](/brix/reference/packages-and-exports/) — every entry point and every peer dependency, with its version range.
 - [Building on brix](/brix/guide/building-on-brix/) — the rules that fail quietly if you break them.

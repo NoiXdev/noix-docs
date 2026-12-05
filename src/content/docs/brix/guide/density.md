@@ -9,16 +9,16 @@ Density is how much of an application fits on a screen. It is **a user preferenc
 
 There are **two independent axes**, with three steps each.
 
-| Axis             | Attribute           | Steps                          | What it shapes                           |
-| ---------------- | ------------------- | ------------------------------ | ---------------------------------------- |
-| Table density    | `data-density`      | `normal`, `compact`, `dense`   | every table in the application           |
-| Page density     | `data-page-density` | `normal`, `compact`, `dense`   | record and form pages that **opt in**    |
+| Axis          | Attribute                 | Steps                        | What it shapes                        |
+| ------------- | ------------------------- | ---------------------------- | ------------------------------------- |
+| Table density | `data-brix-table-density` | `normal`, `compact`, `dense` | every table in the application        |
+| Page density  | `data-brix-page-density`  | `normal`, `compact`, `dense` | record and form pages that **opt in** |
 
 Both are written on the document root, both are stored under their own key, and they compose with each other and with every theme.
 
 ## `normal` writes no attribute at all
 
-This is the one rule to carry away. `applyDensity('normal', key)` **deletes** the attribute; it never writes `data-density="normal"`.
+This is the one rule to carry away. `applyTableDensity('normal', key)` **deletes** the attribute; it never writes `data-brix-table-density="normal"`.
 
 Every rule in the density stylesheet is built on that. The rules start at `compact` or `dense`, and one of them tests the attribute's mere *presence* — so writing the attribute with the value `normal` would fire a rule on a page whose owner had chosen the default.
 
@@ -26,7 +26,7 @@ It is also what makes the stylesheet free for an application that never offers t
 
 ## The table axis
 
-`data-density` reaches three hooks, and only those three:
+`data-brix-table-density` reaches three hooks, and only those three:
 
 - `[data-slot='table-cell']` — the `<td>` of `TableCell`: every cell of a body row, of a footer row, and of the cell an empty-state row is drawn in. `compact` and `dense` reduce its vertical padding and its text size.
 - `[data-slot='table-head']` — the `<th>` of `TableHead`, where the step sets the header height.
@@ -40,12 +40,12 @@ Measured on text-only rows: a body row is 31.8px at `normal`, **35px at `compact
 
 ## The page axis
 
-`data-page-density` shapes record and create/edit pages: the page head, the identity block and its avatar, the status band, tab bars, overview description lists, the collaboration block, form sections, form fields and the controls inside them (inputs, selects, search selects and the date fields).
+`data-brix-page-density` shapes record and create/edit pages: the page head, the identity block and its avatar, the status band, tab bars, overview description lists, the collaboration block, form sections, form fields and the controls inside them (inputs, selects, search selects and the date fields).
 
 **It is opt-in, by two guards.** A rule fires only when both hold:
 
 1. the attribute is `compact` or `dense` — `normal` writes nothing; and
-2. the element is inside something carrying **`data-page-shape`**, the marker on the page's one card.
+2. the element is inside something carrying **`data-brix-page-shape`**, the marker on the page's one card.
 
 That second guard is what keeps every other page in your application exactly as it is. Form fields and the tab bar are shared with pages of other shapes, which never carry the marker — so a page that has not been designed for this axis is out of its reach entirely, even with the attribute set on the root.
 
@@ -57,15 +57,15 @@ Two further properties of this axis:
 ## Applying and remembering a choice
 
 ```ts
-import { applyDensity, applyPageDensity, initDensity, initPageDensity } from '@noix/brix-core';
+import { applyTableDensity, applyPageDensity, initTableDensity, initPageDensity } from '@noix-dev/brix-core';
 
-applyDensity('compact', 'myapp.density'); // tables
+applyTableDensity('compact', 'myapp.tableDensity'); // tables
 applyPageDensity('dense', 'myapp.pageDensity'); // record and form pages
 ```
 
 Each `apply*` call writes the attribute, persists the value, and notifies every `subscribeAppearance` listener. The matching `init*` calls apply what is stored; missing, unknown or unreadable storage means `normal`.
 
-`initAppearance(prefix, …)` does both axes along with the theme and the colour mode — see [Installation](/brix/getting-started/installation/#apply-the-appearance-before-first-paint). The two keys it reads are `<prefix>.density` and `<prefix>.pageDensity`.
+`initAppearance(prefix, …)` does both axes along with the theme and the colour mode — see [Installation](/brix/getting-started/installation/#apply-the-appearance-before-first-paint). The two keys it reads are `<prefix>.tableDensity` and `<prefix>.pageDensity`.
 
 The `AppearancePicker` family offers both axes, along with the theme and mode, and persists each pick itself. See it on the [playground](https://brix.noix.dev/appearance), which also lets you walk every other family at all three steps.
 

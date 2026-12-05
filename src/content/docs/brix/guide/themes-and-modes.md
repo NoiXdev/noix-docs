@@ -17,22 +17,22 @@ A role is a CSS custom property that **every theme binds, in both modes**. `--pr
 
 ## The 71 roles
 
-| Group             | Count | What is in it                                                                                                            |
-| ----------------- | ----- | ------------------------------------------------------------------------------------------------------------------------ |
-| Surfaces and ink  | 14    | the page, cards, popovers, muted and secondary surfaces with their inks, plus the border and field-edge roles             |
-| Brand ramp        | 8     | one palette's ladder: `--brand` and its lighter, darker, deep, alternate and ink rungs                                    |
-| Primary and focus | 4     | `--primary`, its foreground, its on-wash ink, and `--ring`                                                               |
-| State             | 8     | destructive, warning and success, each with the inks that are gated on it                                                 |
-| Progress          | 3     | high, mid and low                                                                                                         |
-| Section accents   | 2     | `--accent-base` and `--accent-tint`, which an accent set rebinds                                                          |
-| Shape and type    | 3     | `--radius`, `--font-sans`, `--font-heading` — not every role is a colour                                                  |
-| Chart             | 5     | the five chart colours                                                                                                    |
-| Series            | 5     | the categorical series palette, gated differently from the rest                                                           |
-| Sidebar           | 8     | a navigation column's own surface, inks, accent, border and ring                                                          |
-| Syntax            | 8     | the code editor's eight token colours                                                                                     |
-| Code surface      | 3     | the code surface, its ink and its selection band                                                                          |
+| Group             | Count | What is in it                                                                                                 |
+| ----------------- | ----- | ------------------------------------------------------------------------------------------------------------- |
+| Surfaces and ink  | 14    | the page, cards, popovers, muted and secondary surfaces with their inks, plus the border and field-edge roles |
+| Brand ramp        | 8     | one palette's ladder: `--brand` and its lighter, darker, deep, alternate and ink rungs                        |
+| Primary and focus | 4     | `--primary`, its foreground, its on-wash ink, and `--ring`                                                    |
+| State             | 8     | destructive, warning and success, each with the inks that are gated on it                                     |
+| Progress          | 3     | high, mid and low                                                                                             |
+| Section accents   | 2     | `--accent-base` and `--accent-tint`, which an accent set rebinds                                              |
+| Shape and type    | 3     | `--radius`, `--font-sans`, `--font-heading` — not every role is a colour                                      |
+| Chart             | 5     | the five chart colours                                                                                        |
+| Series            | 5     | the categorical series palette, gated differently from the rest                                               |
+| Sidebar           | 8     | a navigation column's own surface, inks, accent, border and ring                                              |
+| Syntax            | 8     | the code editor's eight token colours                                                                         |
+| Code surface      | 3     | the code surface, its ink and its selection band                                                              |
 
-Derived from the contract on 2026-11-30. Growing the list is routine; renaming or removing a role is a breaking change, because application code names these tokens directly.
+Derived from the contract on 2026-12-05. Growing the list is routine; renaming or removing a role is a breaking change, because application code names these tokens directly.
 
 ### Name the role, not the alias
 
@@ -53,57 +53,57 @@ The brand ramp is one palette's ladder, not a promise. A rung is right where not
 
 ## The three shipped themes
 
-| Theme        | Palette                                                                       |
-| ------------ | ----------------------------------------------------------------------------- |
+| Theme        | Palette                                                                               |
+| ------------ | ------------------------------------------------------------------------------------- |
 | `graphite`   | Neutral greys with one blue-grey accent — the reference palette, written to be copied |
-| `noix`       | Cyan on cool greys                                                            |
-| `kingfisher` | Deep teal and orange                                                          |
+| `noix`       | Cyan on cool greys                                                                    |
+| `kingfisher` | Deep teal and orange                                                                  |
 
 Each is one CSS file you import, and each binds all 71 roles in both modes.
 
 ## Light and dark
 
-Dark is a **mode of every theme**, not a theme of its own. The theme is `data-theme` on the root element and the mode is the `dark` class, on the same element:
+Dark is a **mode of every theme**, not a theme of its own. The theme is `data-brix-theme` on the root element and the mode is the `dark` class, on the same element:
 
 ```html
-<html data-theme="kingfisher" class="dark"></html>
+<html data-brix-theme="kingfisher" class="dark"></html>
 ```
 
 Inside a theme file, the dark block is written under **two** selectors:
 
 ```css
-.dark [data-theme='kingfisher'],
-[data-theme='kingfisher'].dark {
+.dark [data-brix-theme='kingfisher'],
+[data-brix-theme='kingfisher'].dark {
 }
 ```
 
-Both are needed. The mode class and `data-theme` normally land on the same element, so a descendant-only rule would never match it; a preview that puts a theme on a subtree under a dark page needs the descendant form. If you write a theme, write both.
+Both are needed. The mode class and `data-brix-theme` normally land on the same element, so a descendant-only rule would never match it; a preview that puts a theme on a subtree under a dark page needs the descendant form. If you write a theme, write both.
 
 ## Accent sets
 
-A theme may offer **accent sets**: a section of the application rebinds the primary hue by carrying `data-accent` on a wrapper, and everything drawn in that hue follows.
+A theme may offer **accent sets**: a section of the application rebinds the primary hue by carrying `data-brix-accent` on a wrapper, and everything drawn in that hue follows.
 
 ```html
-<main data-accent="indigo">…</main>
+<main data-brix-accent="indigo">…</main>
 ```
 
-Which sets exist is a theme's business. Of the three shipped themes, only `kingfisher` offers any — `teal`, `amber` and `indigo`; `graphite` and `noix` ship none, so a `data-accent` wrapper has no effect under them. A component needs to know nothing about this: because it named `--primary` rather than a colour, it picks the section's hue up for free where there is one.
+Which sets exist is a theme's business. Of the three shipped themes, only `kingfisher` offers any — `teal`, `amber` and `indigo`; `graphite` and `noix` ship none, so a `data-brix-accent` wrapper has no effect under them. A component needs to know nothing about this: because it named `--primary` rather than a colour, it picks the section's hue up for free where there is one.
 
 ## How an application picks and persists a theme
 
-`@noix/brix-core` writes the four appearance choices to the document root and remembers each in `localStorage`. [Installation](/brix/getting-started/installation/#apply-the-appearance-before-first-paint) covers the one call you make at startup; these are the calls behind it.
+`@noix-dev/brix-core` writes the four appearance choices to the document root and remembers each in `localStorage`. [Installation](/brix/getting-started/installation/#apply-the-appearance-before-first-paint) covers the one call you make at startup; these are the calls behind it.
 
-| Call                                        | What it changes                                   |
-| ------------------------------------------- | ------------------------------------------------- |
-| `applyThemeName(name, key)`                 | the theme — writes `data-theme`                   |
-| `applyTheme(preference, key)`               | the colour mode — `'light'`, `'dark'` or `'system'` |
-| `applyDensity(density, key)`                | the table density axis                            |
-| `applyPageDensity(density, key)`            | the page density axis                             |
-| `initThemeName` / `initTheme` / `initDensity` / `initPageDensity` | apply what is stored, for one axis each |
-| `initAppearance(prefix, fallback, known)`   | all four at once, from one key prefix             |
+| Call                                                                   | What it changes                                     |
+| ---------------------------------------------------------------------- | --------------------------------------------------- |
+| `applyThemeName(name, key)`                                            | the theme — writes `data-brix-theme`                |
+| `applyTheme(preference, key)`                                          | the colour mode — `'light'`, `'dark'` or `'system'` |
+| `applyTableDensity(density, key)`                                      | the table density axis                              |
+| `applyPageDensity(density, key)`                                       | the page density axis                               |
+| `initThemeName` / `initTheme` / `initTableDensity` / `initPageDensity` | apply what is stored, for one axis each             |
+| `initAppearance(prefix, fallback, known)`                              | all four at once, from one key prefix               |
 
 :::caution[The two theme calls read backwards]
-`applyTheme` and `initTheme` are the **colour mode**. `applyThemeName` and `initThemeName` are the **theme**. The names are inherited and they are easy to swap by accident — read the storage key, not the function name. Point `initThemeName` at the mode key and the page gets `data-theme="dark"`, an attribute no theme stylesheet matches, which unbinds all 71 roles at once.
+`applyTheme` and `initTheme` are the **colour mode**. `applyThemeName` and `initThemeName` are the **theme**. The names are inherited and they are easy to swap by accident — read the storage key, not the function name. Point `initThemeName` at the mode key and the page gets `data-brix-theme="dark"`, an attribute no theme stylesheet matches, which unbinds all 71 roles at once.
 :::
 
 With `'system'` as the mode, the module holds one subscription to the OS colour scheme and flips the `dark` class when it changes.
@@ -112,16 +112,16 @@ With `'system'` as the mode, the module holds one subscription to the OS colour 
 
 Anything that displays the current appearance — a picker, a preview — can follow it with `subscribeAppearance(listener)`, which returns its own unsubscribe. The listener runs after the change has been applied and persisted, so it can simply read the current state back.
 
-Two limits are worth knowing. A change made in **another browser tab** is not reported: there is no cross-tab propagation at all. And neither is an application writing `data-theme` or the `dark` class onto the document **itself** instead of calling these functions — if you want listeners to hear about it, go through the `apply*` calls.
+Two limits are worth knowing. A change made in **another browser tab** is not reported: there is no cross-tab propagation at all. And neither is an application writing `data-brix-theme` or the `dark` class onto the document **itself** instead of calling these functions — if you want listeners to hear about it, go through the `apply*` calls.
 
 If you would rather not build a picker, the `AppearancePicker` family is one: it changes all four axes, applies and persists each pick on the spot, and has no model to wire up. It is on the [playground](https://brix.noix.dev/appearance).
 
 ## Writing a theme of your own
 
-A theme is one CSS file that binds the contract for one palette, in both modes, under a `data-theme` selector. Import it in the same CSS file as the other three lines, and set the name on the root element:
+A theme is one CSS file that binds the contract for one palette, in both modes, under a `data-brix-theme` selector. Import it in the same CSS file as the other three lines, and set the name on the root element:
 
 ```css
-[data-theme='harbor'] {
+[data-brix-theme='harbor'] {
   --background: #ffffff;
   --foreground: #1a1f24;
   --brand: #1f6f8b;
@@ -129,8 +129,8 @@ A theme is one CSS file that binds the contract for one palette, in both modes, 
   /* …every role in the contract… */
 }
 
-.dark [data-theme='harbor'],
-[data-theme='harbor'].dark {
+.dark [data-brix-theme='harbor'],
+[data-brix-theme='harbor'].dark {
   --background: #12161a;
   --foreground: #e8edf1;
   --brand: #4fb0cf;

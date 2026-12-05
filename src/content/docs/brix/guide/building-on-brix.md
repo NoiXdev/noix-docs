@@ -57,7 +57,7 @@ Layers come from one scale, chosen by what a part **does** and not by what sits 
 | 50    | anything that must cover the page: dialog and scrim, menu, popover, select           | brix           |
 | 55    | the toast viewport                                                                  | brix           |
 
-Derived on 2026-11-30: the layers the package actually draws are **10, 20, 40, 50 and 55**. Rungs **30 and 45** are not used by any shipped component, and they are the two the scale reserves for an application's own chrome and drawer.
+Derived on 2026-12-05: the layers the package actually draws are **10, 20, 30, 40, 50 and 55**. Rung **45** is the one the scale reserves and no shipped component draws on — it belongs to an application's navigation drawer.
 
 Place your own chrome at 30 and a drawer at 45 and the ordering comes out right: a listbox opening near your top bar scrolls under it rather than over it; a drawer opens above the bar it covers; and the menus, popovers and selects opened from inside a drawer are drawn over it rather than hidden behind it. A dialog opened from a drawer covers it, which is what a dialog is for, and a toast raised by a dialog's own action stays readable above it.
 
@@ -106,5 +106,5 @@ Teleporting the panel, with the positioning that then has to be computed rather 
 
 ## Next steps
 
-- [Component families](/brix/reference/component-families/) — all 48, with their playground pages.
+- [Component families](/brix/reference/component-families/) — all 57, with their playground pages.
 - [The colour contract](/brix/guide/the-colour-contract/) — where the figures on this page come from.
