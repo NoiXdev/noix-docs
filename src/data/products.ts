@@ -245,6 +245,20 @@ export const products: Product[] = [
     ],
     repo: 'https://github.com/NoiXdev/ansible-collection-infra',
   },
+  {
+    slug: 'brix',
+    name: 'brix',
+    tagline: 'One kit of interface parts, so every application looks the same.',
+    category: 'devtools',
+    runsOn: 'Vue 3 · Tailwind CSS 4 · installed from npm',
+    links: [
+      { label: 'Getting started', href: '/brix/getting-started/introduction/' },
+      { label: 'Guide', href: '/brix/guide/themes-and-modes/' },
+      { label: 'Reference', href: '/brix/reference/component-families/' },
+    ],
+    repo: 'https://github.com/NoiXdev/noix-brix',
+    site: `${SITE}/en/projects/brix`,
+  },
 ];
 
 export const productBySlug = (slug: string | undefined): Product | undefined =>

@@ -1,0 +1,79 @@
+---
+title: Density
+description: Two independent density axes, three steps each, the surfaces each one reaches, and why 'normal' writes no attribute.
+sidebar:
+  order: 3
+---
+
+Density is how much of an application fits on a screen. It is **a user preference, never a theme property**: a theme says what the application looks like, and a person who wants dense tables wants them in every theme. No theme file touches either density attribute.
+
+There are **two independent axes**, with three steps each.
+
+| Axis          | Attribute                 | Steps                        | What it shapes                        |
+| ------------- | ------------------------- | ---------------------------- | ------------------------------------- |
+| Table density | `data-brix-table-density` | `normal`, `compact`, `dense` | every table in the application        |
+| Page density  | `data-brix-page-density`  | `normal`, `compact`, `dense` | record and form pages that **opt in** |
+
+Both are written on the document root, both are stored under their own key, and they compose with each other and with every theme.
+
+## `normal` writes no attribute at all
+
+This is the one rule to carry away. `applyTableDensity('normal', key)` **deletes** the attribute; it never writes `data-brix-table-density="normal"`.
+
+Every rule in the density stylesheet is built on that. The rules start at `compact` or `dense`, and one of them tests the attribute's mere *presence* — so writing the attribute with the value `normal` would fire a rule on a page whose owner had chosen the default.
+
+It is also what makes the stylesheet free for an application that never offers the preference: with no attribute set, not one rule in it matches.
+
+## The table axis
+
+`data-brix-table-density` reaches three hooks, and only those three:
+
+- `[data-slot='table-cell']` — the `<td>` of `TableCell`: every cell of a body row, of a footer row, and of the cell an empty-state row is drawn in. `compact` and `dense` reduce its vertical padding and its text size.
+- `[data-slot='table-head']` — the `<th>` of `TableHead`, where the step sets the header height.
+- `[data-slot='row-actions']` inside a table cell — the row-actions control brings a list row's vertical padding with it, because the same control is used in lists that are not tables. In a table cell that padding, not the text, is what sets the row height, so both denser steps take it out there.
+
+This axis deliberately does **not** require the page marker below. The table axis is for every table in the application, and a list page is a table that has no page shape; gating it on a marker would switch it off exactly where it is wanted.
+
+:::note[`compact` rows can be taller than `normal`]
+Measured on text-only rows: a body row is 31.8px at `normal`, **35px at `compact`** and 17.4px at `dense` — so `compact` is taller than `normal` until a row-actions control is in the row, which is the case these values were tuned for. If your tables carry no row actions, `compact` is not the middle step you might expect it to be.
+:::
+
+## The page axis
+
+`data-brix-page-density` shapes record and create/edit pages: the page head, the identity block and its avatar, the status band, tab bars, overview description lists, the collaboration block, form sections, form fields and the controls inside them (inputs, selects, search selects and the date fields).
+
+**It is opt-in, by two guards.** A rule fires only when both hold:
+
+1. the attribute is `compact` or `dense` — `normal` writes nothing; and
+2. the element is inside something carrying **`data-brix-page-shape`**, the marker on the page's one card.
+
+That second guard is what keeps every other page in your application exactly as it is. Form fields and the tab bar are shared with pages of other shapes, which never carry the marker — so a page that has not been designed for this axis is out of its reach entirely, even with the attribute set on the root.
+
+Two further properties of this axis:
+
+- **Only ever smaller than `normal`.** Where an element is already small it is left alone.
+- **It is responsive.** At `dense`, from 1280px up, the label moves to the left of single-line controls (input, select, search select, date fields) and a section heading gets a column of its own. Every other control keeps its label above, and below 1280px so does every field. Input text keeps its own size under 768px, where a smaller one would make iOS zoom in when the field takes focus.
+
+## Applying and remembering a choice
+
+```ts
+import { applyTableDensity, applyPageDensity, initTableDensity, initPageDensity } from '@noix-dev/brix-core';
+
+applyTableDensity('compact', 'myapp.tableDensity'); // tables
+applyPageDensity('dense', 'myapp.pageDensity'); // record and form pages
+```
+
+Each `apply*` call writes the attribute, persists the value, and notifies every `subscribeAppearance` listener. The matching `init*` calls apply what is stored; missing, unknown or unreadable storage means `normal`.
+
+`initAppearance(prefix, …)` does both axes along with the theme and the colour mode — see [Installation](/brix/getting-started/installation/#apply-the-appearance-before-first-paint). The two keys it reads are `<prefix>.tableDensity` and `<prefix>.pageDensity`.
+
+The `AppearancePicker` family offers both axes, along with the theme and mode, and persists each pick itself. See it on the [playground](https://brix.noix.dev/appearance), which also lets you walk every other family at all three steps.
+
+## If you add a third axis
+
+Don't, without thinking it through. Each axis multiplies the states a component can be in, and the density stylesheet is already the longest file in the system.
+
+## Next steps
+
+- [Themes and modes](/brix/guide/themes-and-modes/) — the other two things a person chooses about the look.
+- [Component families](/brix/reference/component-families/) — the table and data-table families, whose cells these rules reach.

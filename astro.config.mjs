@@ -202,6 +202,18 @@ const topics = [
       { label: 'Reference', items: [{ autogenerate: { directory: 'nfc-keyboard-emulator/reference' } }] },
     ],
   },
+  // brix has no administrators — it is a package a developer installs, not an application
+  // somebody operates — so it takes the getting-started/guide/reference split of the
+  // standalone products rather than the admin/user/reference one of the server products.
+  {
+    label: 'brix',
+    link: '/brix/getting-started/introduction/',
+    items: [
+      { label: 'getting-started', items: [{ autogenerate: { directory: 'brix/getting-started' } }] },
+      { label: 'guide', items: [{ autogenerate: { directory: 'brix/guide' } }] },
+      { label: 'reference', items: [{ autogenerate: { directory: 'brix/reference' } }] },
+    ],
+  },
 ];
 
 /**
