@@ -9,6 +9,13 @@ sidebar:
 
 New and changed:
 
+- **Run failure notifications.** Job templates have a *Notifications* tab, and each
+  rule there covers *All runs* (manual, scheduled, webhook and follow-up) or *Manual
+  runs only*; existing rules stay on manual runs. Administrators can add organization
+  *Run rules* under *Settings → Notifications* for every run in the organization. The
+  rules add up, and a channel gets one message per run. The in-app *Run failed* notice
+  is now on by default for members who can see runs. See
+  [Notifications](/pulsix/user/notifications/#webhook-and-template-runs).
 - **Nested monitoring groups.** A group can have a parent, up to five levels deep.
   Checks, rules, maintenance windows, alert routes and the other things bound to a
   group reach the hosts of its child groups, and a child's own rule overrides its
