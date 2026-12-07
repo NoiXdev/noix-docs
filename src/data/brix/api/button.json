@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "family": "button",
+  "title": "Button",
+  "group": "Display",
+  "summary": "A button for an action, in one of several variants and sizes.",
+  "playground": {
+    "vue": "/button",
+    "react": "/button"
+  },
+  "vue": {
+    "package": "@noix-dev/brix-vue",
+    "importPath": "@noix-dev/brix-vue",
+    "peers": [],
+    "components": [
+      {
+        "name": "Button",
+        "importPath": "@noix-dev/brix-vue",
+        "peers": [],
+        "description": "A button for an action, in one of several variants and sizes.",
+        "domTarget": null,
+        "props": [
+          {
+            "name": "variant",
+            "type": "ButtonVariants['variant']",
+            "required": false,
+            "default": null,
+            "description": "How the button is drawn: `default`, `outline`, `secondary`, `ghost`, `destructive`, `link` or `brand`.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "size",
+            "type": "ButtonVariants['size']",
+            "required": false,
+            "default": null,
+            "description": "The button's height and padding; the `icon` sizes make a square button for a single glyph.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "required": false,
+            "default": null,
+            "description": "",
+            "kind": "prop",
+            "source": "reka-ui"
+          },
+          {
+            "name": "as",
+            "type": "AsTag | Component",
+            "required": false,
+            "default": "'button'",
+            "description": "",
+            "kind": "prop",
+            "source": "reka-ui"
+          }
+        ],
+        "models": [],
+        "events": [],
+        "slots": [
+          {
+            "name": "default",
+            "props": "",
+            "description": "The button's content: a label, a glyph or both."
+          }
+        ],
+        "exposed": []
+      }
+    ],
+    "types": ["ButtonVariants"]
+  },
+  "react": {
+    "package": "@noix-dev/brix-react",
+    "importPath": "@noix-dev/brix-react",
+    "peers": [],
+    "components": [
+      {
+        "name": "Button",
+        "importPath": "@noix-dev/brix-react",
+        "peers": [],
+        "description": "A button for an action, in one of several variants and sizes.",
+        "domTarget": null,
+        "props": [
+          {
+            "name": "variant",
+            "type": "ButtonVariants['variant']",
+            "required": false,
+            "default": null,
+            "description": "How the button is drawn: `default`, `outline`, `secondary`, `ghost`, `destructive`, `link` or `brand`.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "size",
+            "type": "ButtonVariants['size']",
+            "required": false,
+            "default": null,
+            "description": "The button's height and padding; the `icon` sizes make a square button for a single glyph.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Draw the single child element as the button instead of rendering an element of its own.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "as",
+            "type": "T",
+            "required": false,
+            "default": null,
+            "description": "The element to render in place of a native `button`, such as `a`.",
+            "kind": "prop",
+            "source": "brix"
+          }
+        ],
+        "models": [],
+        "events": [],
+        "slots": [],
+        "exposed": []
+      }
+    ],
+    "types": ["ButtonVariants"]
+  }
+}

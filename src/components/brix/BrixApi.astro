@@ -1,0 +1,480 @@
+---
+/**
+ * The API reference of one brix component family, drawn from the copied data in
+ * `src/data/brix/api/<family>.json` (written by `npm run brix:sync`, never by hand).
+ *
+ * Every value from the data is rendered as a text node: a type string is never interpolated
+ * into Markdown or HTML, so `'a' | 'b'`, `<T>` and `{ … }` stay literal. In a description exactly
+ * two things are read: a span in single backticks becomes `<code>`, and a blank line starts a new
+ * paragraph. Nothing else is interpreted.
+ */
+import { Badge, Code, TabItem, Tabs } from '@astrojs/starlight/components';
+import { NOT_IN_REACT, hasDefault, importGroups, importLine, orderComponents } from '../../lib/brix-api.mjs';
+
+interface PropApi {
+  name: string;
+  type: string;
+  required: boolean;
+  default: string | null;
+  description: string;
+  kind: 'prop' | 'callback' | 'render';
+  source: string;
+}
+interface EventApi {
+  name: string;
+  payload: string;
+  description: string;
+  source: string;
+}
+interface SlotApi {
+  name: string;
+  props: string;
+  description: string;
+}
+interface ExposedApi {
+  name: string;
+  type: string;
+  description: string;
+}
+interface ComponentApi {
+  name: string;
+  importPath: string;
+  peers: string[];
+  description: string;
+  domTarget: string | null;
+  props: PropApi[];
+  models: string[];
+  events: EventApi[];
+  slots: SlotApi[];
+  exposed: ExposedApi[];
+}
+interface PackageApi {
+  package: string;
+  importPath: string;
+  peers: string[];
+  components: ComponentApi[];
+  types: string[];
+}
+interface FamilyApi {
+  schema: 1;
+  family: string;
+  title: string;
+  group: string;
+  summary: string;
+  playground: { vue: string | null; react: string | null };
+  vue: PackageApi;
+  react: PackageApi | null;
+}
+
+interface Props {
+  family: string;
+}
+
+const { family } = Astro.props;
+const files = import.meta.glob<FamilyApi>('../../data/brix/api/*.json', { eager: true, import: 'default' });
+const data = files[`../../data/brix/api/${family}.json`];
+if (!data) {
+  throw new Error(`BrixApi: no data for the family "${family}" in src/data/brix/api/. Run npm run brix:sync.`);
+}
+if (data.schema !== 1) throw new Error(`BrixApi: ${family} has schema ${data.schema}; this component reads schema 1.`);
+
+const PLAYGROUND = 'https://brix.noix.dev';
+const playgroundUrl = (framework: 'vue' | 'react', path: string) =>
+  `${PLAYGROUND}/${framework}/${path.replace(/^\/+/, '')}`;
+
+/** A description as paragraphs of text and inline code parts. */
+const paragraphs = (text: string) =>
+  text
+    .split(/\n\s*\n/)
+    .map((p) => p.replace(/\s*\n\s*/g, ' ').trim())
+    .filter(Boolean)
+    .map((p) => p.split('`').map((part, i) => ({ code: i % 2 === 1, text: part })).filter((part) => part.text !== ''));
+
+/** Items an underlying part declares, grouped by the package that declares them. */
+const passedThrough = <T extends { source: string }>(items: T[]) => {
+  const groups = new Map<string, T[]>();
+  for (const item of items) {
+    if (item.source === 'brix') continue;
+    groups.set(item.source, [...(groups.get(item.source) ?? []), item]);
+  }
+  return [...groups.entries()].map(([source, list]) => ({ source, list }));
+};
+
+const anchor = (framework: string, name: string) => `${framework}-${name.toLowerCase()}`;
+
+type Cell = { code: string } | { none: true } | { text: string };
+interface Row {
+  name: string;
+  marks: string[];
+  cells: Cell[];
+}
+interface ApiTable {
+  heading: string;
+  columns: string[];
+  rows: Row[];
+}
+
+const marksOf = (p: PropApi) => [...(p.required ? ['required'] : []), ...(p.kind !== 'prop' ? [p.kind] : [])];
+const codeOrNone = (value: string | null | undefined): Cell => (value && hasDefault(value) ? { code: value } : { none: true });
+
+/** The tables of one component, in reading order; an empty one is left out. */
+const tablesOf = (c: ComponentApi, framework: 'vue' | 'react'): ApiTable[] => {
+  const tables: ApiTable[] = [];
+  const events = c.events.filter((e) => e.source === 'brix');
+  if (c.events.length) {
+    tables.push({
+      heading: 'Events',
+      columns: ['Name', 'Payload', 'Description'],
+      rows: events.map((e) => ({ name: e.name, marks: [], cells: [codeOrNone(e.payload), { text: e.description }] })),
+    });
+  }
+  if (c.slots.length) {
+    tables.push({
+      heading: 'Slots',
+      columns: ['Name', 'Slot props', 'Description'],
+      rows: c.slots.map((s) => ({ name: s.name, marks: [], cells: [codeOrNone(s.props), { text: s.description }] })),
+    });
+  }
+  if (c.exposed.length) {
+    tables.push({
+      heading: framework === 'vue' ? 'Exposed' : 'Ref handle',
+      columns: ['Name', 'Type', 'Description'],
+      rows: c.exposed.map((x) => ({ name: x.name, marks: [], cells: [{ code: x.type }, { text: x.description }] })),
+    });
+  }
+  return tables;
+};
+const propTable = (c: ComponentApi): ApiTable => ({
+  heading: 'Props',
+  columns: ['Name', 'Type', 'Default', 'Description'],
+  rows: c.props
+    .filter((p) => p.source === 'brix')
+    .map((p) => ({ name: p.name, marks: marksOf(p), cells: [{ code: p.type }, codeOrNone(p.default), { text: p.description }] })),
+});
+
+const frameworks = [
+  { key: 'vue' as const, label: 'Vue', pkg: data.vue },
+  { key: 'react' as const, label: 'React', pkg: data.react },
+].map((f) => ({ ...f, components: f.pkg ? orderComponents(data, f.pkg.components) : [] }));
+---
+
+<div class="brix-api">
+  <p class="brix-playground">
+    {data.playground.vue && <a href={playgroundUrl('vue', data.playground.vue)}>Open in the Vue playground</a>}
+    {
+      data.react && data.playground.react && (
+        <a href={playgroundUrl('react', data.playground.react)}>Open in the React playground</a>
+      )
+    }
+  </p>
+
+  {/*
+    The hash picks the tab: exactly `#vue` or `#react`, or the id of a component heading drawn
+    here (`#vue-<component>`, `#react-<component>`), which then scrolls to that heading. Any
+    other id, such as a Notes heading, is left to the browser. For `#vue` and `#react` the label is
+    stored on load under the key Starlight's own tabs use for the sync key, before the tabs are
+    parsed, so Starlight's restore script selects it exactly as a stored click would. Once the tabs
+    are live, a tab that is still not selected (storage blocked, or a heading's tab) is clicked.
+  */}
+  <script is:inline>
+    (() => {
+      const labels = { '#vue': 'Vue', '#react': 'React' };
+      const key = 'starlight-synced-tabs__brix-framework';
+      const tabs = () => [
+        ...document.querySelectorAll('starlight-tabs[data-sync-key="brix-framework"] [role="tab"]'),
+      ];
+      const select = (tab) => {
+        if (tab && tab.getAttribute('aria-selected') !== 'true') tab.click();
+      };
+      /** A component heading this component drew, or null for any other id. */
+      const componentHeading = () => {
+        if (location.hash.length < 2) return null;
+        let id;
+        try {
+          id = decodeURIComponent(location.hash.slice(1));
+        } catch {
+          return null;
+        }
+        const el = document.getElementById(id);
+        return el && el.matches('.brix-api .brix-component > h2[data-brix-heading]') ? el : null;
+      };
+      const follow = () => {
+        const label = labels[location.hash.toLowerCase()];
+        if (label) return select(tabs().find((t) => t.textContent.trim() === label));
+        const heading = componentHeading();
+        if (!heading) return;
+        const panel = heading.closest('[role="tabpanel"]');
+        select(panel && document.getElementById(panel.getAttribute('aria-labelledby')));
+        heading.scrollIntoView();
+      };
+      const label = labels[location.hash.toLowerCase()];
+      if (label) {
+        try {
+          localStorage.setItem(key, label);
+        } catch {}
+      }
+      if (location.hash) addEventListener('DOMContentLoaded', follow);
+      addEventListener('hashchange', follow);
+    })();
+  </script>
+
+  <Tabs syncKey="brix-framework">
+    {
+      frameworks.map(({ key, label, pkg, components }) => (
+        <TabItem label={label}>
+          {!pkg ? (
+            <p>{NOT_IN_REACT}</p>
+          ) : (
+            <Fragment>
+              {importGroups(components).map((group) => (
+                <Fragment>
+                  <Code code={importLine(group.names, group.path)} lang={key === 'vue' ? 'ts' : 'tsx'} />
+                  {group.peers.length > 0 && (
+                    <p class="brix-peers">
+                      This import needs optional peer dependencies that you install yourself: {group.peers.map((name, i) => <Fragment>{i > 0 && ', '}<code>{name}</code></Fragment>)}.
+                    </p>
+                  )}
+                </Fragment>
+              ))}
+              {pkg.types.length > 0 && (
+                <p class="brix-types">
+                  Exported types: {pkg.types.map((name, i) => <Fragment>{i > 0 && ', '}<code>{name}</code></Fragment>)}.
+                </p>
+              )}
+              {components.length > 1 && (
+                <nav class="brix-jump" aria-label={`${label} components`}>
+                  <ul>
+                    {components.map((c) => (
+                      <li>
+                        <a href={`#${anchor(key, c.name)}`}>{c.name}</a>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+              )}
+
+              {components.map((c) => {
+                const extraProps = passedThrough(c.props);
+                const extraEvents = passedThrough(c.events);
+                const props = propTable(c);
+                return (
+                  <section class="brix-component">
+                    <h2 id={anchor(key, c.name)} data-brix-heading>{c.name}</h2>
+                    {paragraphs(c.description).map((parts) => (
+                      <p>{parts.map((part) => (part.code ? <code>{part.text}</code> : part.text))}</p>
+                    ))}
+                    {c.domTarget && (
+                      <p>
+                        Other attributes go to the <code>{c.domTarget}</code> element.
+                      </p>
+                    )}
+
+                    {[props, ...tablesOf(c, key)].map((table) => (
+                      <Fragment>
+                        <h3>{table.heading}</h3>
+                        {table.heading === 'Props' && table.rows.length === 0 && <p>No props of its own.</p>}
+                        {table.rows.length > 0 && (
+                          <div class="brix-table" tabindex="0" role="region" aria-label={`${c.name} ${table.heading.toLowerCase()}`}>
+                            <table>
+                              <caption class="sr-only">{`${c.name} ${table.heading.toLowerCase()}`}</caption>
+                              <thead>
+                                <tr>
+                                  {table.columns.map((column) => <th scope="col">{column}</th>)}
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {table.rows.map((row) => (
+                                  <tr>
+                                    <th scope="row" class="brix-name">
+                                      <code>{row.name}</code>
+                                      {row.marks.map((mark) => (
+                                        <Fragment>{' '}<Badge text={mark} variant={mark === 'required' ? 'caution' : 'note'} size="small" /></Fragment>
+                                      ))}
+                                    </th>
+                                    {row.cells.map((cell) =>
+                                      'code' in cell ? (
+                                        <td class="brix-type">
+                                          <code>{cell.code}</code>
+                                        </td>
+                                      ) : 'none' in cell ? (
+                                        <td>
+                                          <span class="brix-none" aria-hidden="true">–</span>
+                                          <span class="sr-only">none</span>
+                                        </td>
+                                      ) : (
+                                        <td>
+                                          {paragraphs(cell.text).map((parts) => (
+                                            <p>{parts.map((part) => (part.code ? <code>{part.text}</code> : part.text))}</p>
+                                          ))}
+                                        </td>
+                                      ),
+                                    )}
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        )}
+                        {table.heading === 'Props' &&
+                          extraProps.map(({ source, list }) => (
+                            <div class="brix-also">
+                              <p>
+                                Also accepts these props, passed through to the underlying part (<code>{source}</code>):
+                              </p>
+                              <ul>
+                                {list.map((p) => (
+                                  <li>
+                                    <code>{p.name}</code>{marksOf(p).map((mark) => <Fragment>{' '}<Badge text={mark} variant={mark === 'required' ? 'caution' : 'note'} size="small" /></Fragment>)}: <code class="brix-type">{p.type}</code>{hasDefault(p.default) && <Fragment>, default <code>{p.default}</code></Fragment>}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          ))}
+                        {table.heading === 'Events' &&
+                          extraEvents.map(({ source, list }) => (
+                            <div class="brix-also">
+                              <p>
+                                Also emits these events, passed through from the underlying part (<code>{source}</code>):
+                              </p>
+                              <ul>
+                                {list.map((e) => (
+                                  <li>
+                                    <code>{e.name}</code>{e.payload && <Fragment>: <code class="brix-type">{e.payload}</code></Fragment>}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          ))}
+                        {table.heading === 'Props' && c.models.length > 0 && (
+                          <p class="brix-models">
+                            Two-way binding: {c.models.map((name, i) => <Fragment>{i > 0 && ', '}<code>{name}</code></Fragment>)}.
+                          </p>
+                        )}
+                      </Fragment>
+                    ))}
+
+                  </section>
+                );
+              })}
+            </Fragment>
+          )}
+        </TabItem>
+      ))
+    }
+  </Tabs>
+</div>
+
+<style>
+  .brix-playground {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    font-family: var(--nx-font-display);
+    font-weight: 600;
+  }
+
+  .brix-jump ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    padding: 0;
+    list-style: none;
+    font-family: var(--sl-font-mono);
+    font-size: var(--sl-text-sm);
+  }
+  .brix-jump li {
+    margin: 0;
+  }
+
+  .brix-component {
+    margin-top: 2.5rem;
+  }
+  .brix-component > h2 {
+    font-family: var(--sl-font-mono);
+    font-size: var(--sl-text-h3);
+  }
+  .brix-component > h3 {
+    font-size: var(--sl-text-h5);
+    color: var(--nx-ink-2);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  /* Each table scrolls inside its own box on a narrow screen instead of widening the page; the
+     box takes keyboard focus so it can be scrolled without a pointer. */
+  .brix-table {
+    overflow-x: auto;
+    border: 1px solid var(--nx-line);
+    border-radius: 12px;
+    background: var(--nx-surface);
+  }
+  .brix-table:focus-visible {
+    outline: 2px solid var(--nx-cyan);
+    outline-offset: 3px;
+  }
+  .brix-table table {
+    display: table;
+    width: 100%;
+    margin: 0;
+    border-collapse: collapse;
+    border: 0;
+    font-size: var(--sl-text-sm);
+  }
+  .brix-table th,
+  .brix-table td {
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    border-bottom: 1px solid var(--nx-line);
+    text-align: start;
+    vertical-align: top;
+    background: transparent;
+  }
+  .brix-table tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+  .brix-table thead th {
+    color: var(--nx-ink-2);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .brix-table tbody th {
+    font-weight: normal;
+  }
+  .brix-table td p {
+    margin: 0;
+  }
+  .brix-table td p + p {
+    margin-top: 0.5rem;
+  }
+  @media (max-width: 40rem) {
+    .brix-table table {
+      min-width: 36rem;
+    }
+  }
+
+  .brix-name {
+    white-space: nowrap;
+  }
+  .brix-name :global(.sl-badge) {
+    margin-inline-start: 0.35rem;
+  }
+  /* A long union wraps at its separators rather than forcing the column wide. */
+  .brix-type code,
+  code.brix-type {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .brix-type {
+    min-width: 9rem;
+  }
+  .brix-none {
+    color: var(--sl-color-gray-3);
+  }
+
+  .brix-also ul {
+    font-size: var(--sl-text-sm);
+  }
+  .brix-also :global(.sl-badge) {
+    margin-inline-start: 0.35rem;
+  }
+</style>

@@ -1,0 +1,48 @@
+---
+title: Introduction
+description: What brix is, the four packages it ships in, and where to see every component.
+sidebar:
+  order: 1
+---
+
+brix is a design system for Vue 3, React 19 and Tailwind CSS 4 applications. You import one stylesheet, pick a theme, and build screens on the same tokens everywhere.
+
+## What you get
+
+- **Tokens.** A contract of 71 role tokens, bound in light and dark mode. Three themes ship with it: `graphite`, `noix` and `kingfisher`. Density is a user setting, not part of a theme.
+- **Components.** Written against the roles, not against colours. A theme, a colour mode or a section accent changes them at runtime.
+- **A check for your own theme.** It tests that a theme binds every role in both modes and that the listed pairings are readable.
+- **Labels.** Components carry no hard-coded text. You pass your own wording, with English and German catalogues as a start.
+
+## The packages
+
+| Package | What it is |
+|---|---|
+| `@noix-dev/brix-tokens` | The token contract, light and dark modes, density rules, themes and the Tailwind wiring. |
+| `@noix-dev/brix-core` | Plain TypeScript with no framework. It applies a theme, a colour mode and the two density axes, and defines the label contract. |
+| `@noix-dev/brix-vue` | The Vue 3 components. |
+| `@noix-dev/brix-react` | The React 19 components. Incomplete: it holds the label provider, its hooks and the component families it lists. |
+
+The packages ship source, not a build. Your own bundler compiles the components and your own Tailwind compiles their classes.
+
+## Requirements
+
+- Node 22 or newer
+- Vue 3.5 or React 19
+- Tailwind CSS 4
+
+## See it running
+
+The playgrounds show every component in every theme, mode and density:
+
+- [Vue playground](https://brix.noix.dev/vue/)
+- [React playground](https://brix.noix.dev/react/)
+
+A theme and a mode chosen in one apply in the other.
+
+Each component also has a reference page with its Vue and React API, linked to both playgrounds. The [Button](/brix/components/button/) page is a good place to start.
+
+## Next
+
+- [Installation](/brix/getting-started/installation/) for Vue and for React.
+- The [component reference](/brix/components/button/): props, events and slots of every component.

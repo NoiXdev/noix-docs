@@ -10,7 +10,9 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "node scripts/check-ddev-sync-anchors.mjs && astro check",
-    "astro": "astro"
+    "astro": "astro",
+    "brix:sync": "node scripts/brix-sync.mjs",
+    "test": "node --test \"scripts/*.test.mjs\""
   },
   "dependencies": {
     "@astrojs/check": "^0.9.9",

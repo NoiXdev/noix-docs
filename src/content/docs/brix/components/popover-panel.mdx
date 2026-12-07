@@ -1,0 +1,14 @@
+---
+title: Popover panel
+description: The panel a picker field hangs its content on.
+sidebar:
+  order: 26
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="popover-panel" />
+
+## Notes
+
+Calling `preventDefault()` in an `onClick` on the trigger keeps the panel shut in the React package. In the Vue package the trigger opens and closes the panel whatever your handler does.

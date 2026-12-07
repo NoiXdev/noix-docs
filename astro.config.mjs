@@ -3,6 +3,8 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import starlightLinksValidator from 'starlight-links-validator';
 import starlightSidebarTopics from 'starlight-sidebar-topics';
+// Written by `npm run brix:sync`: the brix playground's groups, in its order.
+import brixSidebar from './src/data/brix/sidebar.json' with { type: 'json' };
 
 /**
  * One entry per product. Each `link` is the page the product switcher opens,
@@ -184,6 +186,20 @@ const topics = [
       { label: 'Getting started', items: [{ autogenerate: { directory: 'nfc-keyboard-emulator/getting-started' } }] },
       { label: 'Guide', items: [{ autogenerate: { directory: 'nfc-keyboard-emulator/guide' } }] },
       { label: 'Reference', items: [{ autogenerate: { directory: 'nfc-keyboard-emulator/reference' } }] },
+    ],
+  },
+  {
+    label: 'brix',
+    link: '/brix/getting-started/introduction/',
+    items: [
+      { label: 'Getting started', items: [{ autogenerate: { directory: 'brix/getting-started' } }] },
+      {
+        label: 'Components',
+        items: brixSidebar.map((group) => ({
+          label: group.label,
+          items: group.items.map((family) => ({ slug: `brix/components/${family}` })),
+        })),
+      },
     ],
   },
 ];

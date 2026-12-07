@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "family": "badge",
+  "title": "Badge",
+  "group": "Display",
+  "summary": "A small coloured label for a status or a count.",
+  "playground": {
+    "vue": "/badge",
+    "react": "/badge"
+  },
+  "vue": {
+    "package": "@noix-dev/brix-vue",
+    "importPath": "@noix-dev/brix-vue",
+    "peers": [],
+    "components": [
+      {
+        "name": "Badge",
+        "importPath": "@noix-dev/brix-vue",
+        "peers": [],
+        "description": "A small rounded label for a status or a count, coloured by its tone.",
+        "domTarget": null,
+        "props": [
+          {
+            "name": "tone",
+            "type": "BadgeVariants['tone']",
+            "required": false,
+            "default": "'neutral'",
+            "description": "The colour of the badge; `neutral` when not given.",
+            "kind": "prop",
+            "source": "brix"
+          }
+        ],
+        "models": [],
+        "events": [],
+        "slots": [
+          {
+            "name": "default",
+            "props": "",
+            "description": "The badge's text."
+          }
+        ],
+        "exposed": []
+      }
+    ],
+    "types": ["BadgeVariants", "Tone"]
+  },
+  "react": {
+    "package": "@noix-dev/brix-react",
+    "importPath": "@noix-dev/brix-react",
+    "peers": [],
+    "components": [
+      {
+        "name": "Badge",
+        "importPath": "@noix-dev/brix-react",
+        "peers": [],
+        "description": "A small rounded label for a status or a count, coloured by its tone.",
+        "domTarget": null,
+        "props": [
+          {
+            "name": "tone",
+            "type": "BadgeVariants['tone']",
+            "required": false,
+            "default": "'neutral'",
+            "description": "The colour of the badge; `neutral` when not given.",
+            "kind": "prop",
+            "source": "brix"
+          }
+        ],
+        "models": [],
+        "events": [],
+        "slots": [],
+        "exposed": []
+      }
+    ],
+    "types": ["BadgeVariants", "Tone"]
+  }
+}

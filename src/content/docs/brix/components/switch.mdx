@@ -1,0 +1,14 @@
+---
+title: Switch
+description: An on/off switch for a single boolean setting.
+sidebar:
+  order: 9
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="switch" />
+
+## Notes
+
+Calling `preventDefault()` in your `onClick` keeps the switch from changing in the React package. In the Vue package the switch changes whatever your handler does.

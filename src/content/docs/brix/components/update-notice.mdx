@@ -1,0 +1,14 @@
+---
+title: Update notice
+description: Tells the reader a newer build is deployed.
+sidebar:
+  order: 55
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="update-notice" />
+
+## Notes
+
+Both packages pair the notice with `createUpdateCheck`, which says when a newer build is deployed. In the Vue package its `available` is a ref. In the React package it is a plain value with `subscribe`, so read it with `useSyncExternalStore` and pass it to the notice.
