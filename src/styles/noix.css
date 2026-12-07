@@ -10,6 +10,7 @@
 
 :root {
   --nx-cyan: #00b8c8;
+  --nx-focus: var(--nx-cyan);
   --nx-amber: #f5a524;
   --nx-c-mac: #00b8c8;
   --nx-c-desktop: #f5a524;
@@ -65,6 +66,7 @@
   --sl-color-orange: #f5a524;
   --sl-color-orange-high: #8a5200;
 
+  --nx-focus: var(--sl-color-accent);
   --nx-surface: #ffffff;
   --nx-line: #dce2ea;
   --nx-ink-2: #4a576c;
@@ -73,8 +75,13 @@
 
 ::selection { background-color: color-mix(in srgb, var(--nx-cyan) 35%, transparent); }
 
+/* Focus ring. The brand cyan reads 2.13 to 2.42 on the light surfaces (page,
+   header, sidebar, code block, inline code, asides, tables), under the 3:1 a
+   focus indicator needs, so light mode draws the accent teal (#067783): 4.65
+   at worst, on an aside tint. Dark keeps the cyan, which reads 5.08 at worst,
+   on inline code. noix.dev still draws the cyan ring in light. */
 :focus-visible {
-  outline: 2px solid var(--nx-cyan);
+  outline: 2px solid var(--nx-focus);
   outline-offset: 3px;
   border-radius: 4px;
 }
