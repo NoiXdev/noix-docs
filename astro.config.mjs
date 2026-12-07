@@ -5,6 +5,8 @@ import starlightLinksValidator from 'starlight-links-validator';
 import starlightSidebarTopics from 'starlight-sidebar-topics';
 // Written by `npm run brix:sync`: the brix playground's groups, in its order.
 import brixSidebar from './src/data/brix/sidebar.json' with { type: 'json' };
+// Written by `npm run brix:sync`: the functions the brix packages export beside their components.
+import brixReference from './src/data/brix/reference/functions.json' with { type: 'json' };
 
 /**
  * One entry per product. Each `link` is the page the product switcher opens,
@@ -200,6 +202,7 @@ const topics = [
           items: group.items.map((family) => ({ slug: `brix/components/${family}` })),
         })),
       },
+      { label: 'Reference', items: [{ slug: 'brix/reference/functions' }] },
     ],
   },
 ];
@@ -222,6 +225,27 @@ const redirects = {
   '/ddev-sync/guide/first-sync/': '/ddev-sync/getting-started/first-sync/',
   '/ddev-sync/reference/commands/': '/ddev-sync/reference/cli/',
   '/ddev-sync/reference/profiles/': '/ddev-sync/guide/frameworks/',
+};
+
+/**
+ * The link validator reads the ids a page's MDX writes, not the ids a component on it renders, so
+ * it cannot see the group headings `<BrixReference />` draws on the functions page. Those anchors
+ * are derived from the same data the component draws them from, and a link to exactly one of them
+ * is left out of validation. A link to any other hash on that page is still checked, and fails.
+ * The whole link is skipped, page path included; the path is held by the sidebar slug instead,
+ * which fails the build if the page goes. Write the link with the trailing slash: one without it
+ * (`/brix/reference/functions#vue-labels`) is not excluded and fails as an invalid hash.
+ */
+const brixReferenceAnchors = new Set(
+  /** @type {const} */ (['vue', 'react']).flatMap((framework) => [
+    framework,
+    ...brixReference[framework].groups.map((group) => `${framework}-${group.id}`),
+  ]),
+);
+/** @param {{ link: string }} link */
+const isBrixReferenceAnchor = ({ link }) => {
+  const match = /^\/brix\/reference\/functions\/#(.+)$/.exec(link);
+  return match !== null && brixReferenceAnchors.has(match[1]);
 };
 
 // https://astro.build/config
@@ -293,7 +317,7 @@ export default defineConfig({
             exclude: ['/'],
           },
         ),
-        starlightLinksValidator(),
+        starlightLinksValidator({ exclude: isBrixReferenceAnchor }),
       ],
     }),
   ],

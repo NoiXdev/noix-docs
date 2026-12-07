@@ -63,8 +63,14 @@ link answers 404 until the sync is deployed.
   new family. Of an existing page it rewrites only the frontmatter's `title`,
   `description` and `sidebar.order`, so a hand-written `## Notes` section below
   `<BrixApi />` survives. It never deletes a page.
-- `llms/brix.txt` and `llms-full.txt` expand `<BrixApi />` into the same API as
-  Markdown (`src/lib/brix-api.mjs`).
+- The sync also copies the functions data (`<source>/reference/functions.json`,
+  written by `pnpm api` in brix) to `src/data/brix/reference/functions.json`, and
+  creates `brix/reference/functions.mdx` when it is missing. Of that page it owns
+  the frontmatter's `title`, `description` and `sidebar.order`, as of a family
+  page. A source without the file is an error. `<BrixReference />` draws the page,
+  and a family page links to its group there when the functions data has one.
+- `llms/brix.txt` and `llms-full.txt` expand `<BrixApi />` and
+  `<BrixReference />` into the same API as Markdown (`src/lib/brix-api.mjs`).
 - A family that vanished is reported; remove its page by hand and add a
   redirect.
 - `npm run brix:sync -- --check` fails when the copy is out of step.

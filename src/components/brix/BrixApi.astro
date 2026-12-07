@@ -9,7 +9,17 @@
  * paragraph. Nothing else is interpreted.
  */
 import { Badge, Code, TabItem, Tabs } from '@astrojs/starlight/components';
-import { NOT_IN_REACT, hasDefault, importGroups, importLine, orderComponents } from '../../lib/brix-api.mjs';
+import {
+  NOT_IN_REACT,
+  REFERENCE_PAGE,
+  hasDefault,
+  importGroups,
+  importLine,
+  orderComponents,
+  referenceAnchor,
+} from '../../lib/brix-api.mjs';
+import reference from '../../data/brix/reference/functions.json';
+import FrameworkHash from './FrameworkHash.astro';
 
 interface PropApi {
   name: string;
@@ -152,10 +162,16 @@ const propTable = (c: ComponentApi): ApiTable => ({
     .map((p) => ({ name: p.name, marks: marksOf(p), cells: [{ code: p.type }, codeOrNone(p.default), { text: p.description }] })),
 });
 
+/** The functions page's group for this family in one framework's package, if it has one. */
+const functionsOf = (framework: 'vue' | 'react') => {
+  const group = reference[framework].groups.find((g) => g.family === family);
+  return group ? `${REFERENCE_PAGE}#${referenceAnchor(framework, group.id)}` : null;
+};
+
 const frameworks = [
   { key: 'vue' as const, label: 'Vue', pkg: data.vue },
   { key: 'react' as const, label: 'React', pkg: data.react },
-].map((f) => ({ ...f, components: f.pkg ? orderComponents(data, f.pkg.components) : [] }));
+].map((f) => ({ ...f, components: f.pkg ? orderComponents(data, f.pkg.components) : [], functions: functionsOf(f.key) }));
 ---
 
 <div class="brix-api">
@@ -168,60 +184,17 @@ const frameworks = [
     }
   </p>
 
-  {/*
-    The hash picks the tab: exactly `#vue` or `#react`, or the id of a component heading drawn
-    here (`#vue-<component>`, `#react-<component>`), which then scrolls to that heading. Any
-    other id, such as a Notes heading, is left to the browser. For `#vue` and `#react` the label is
-    stored on load under the key Starlight's own tabs use for the sync key, before the tabs are
-    parsed, so Starlight's restore script selects it exactly as a stored click would. Once the tabs
-    are live, a tab that is still not selected (storage blocked, or a heading's tab) is clicked.
-  */}
-  <script is:inline>
-    (() => {
-      const labels = { '#vue': 'Vue', '#react': 'React' };
-      const key = 'starlight-synced-tabs__brix-framework';
-      const tabs = () => [
-        ...document.querySelectorAll('starlight-tabs[data-sync-key="brix-framework"] [role="tab"]'),
-      ];
-      const select = (tab) => {
-        if (tab && tab.getAttribute('aria-selected') !== 'true') tab.click();
-      };
-      /** A component heading this component drew, or null for any other id. */
-      const componentHeading = () => {
-        if (location.hash.length < 2) return null;
-        let id;
-        try {
-          id = decodeURIComponent(location.hash.slice(1));
-        } catch {
-          return null;
-        }
-        const el = document.getElementById(id);
-        return el && el.matches('.brix-api .brix-component > h2[data-brix-heading]') ? el : null;
-      };
-      const follow = () => {
-        const label = labels[location.hash.toLowerCase()];
-        if (label) return select(tabs().find((t) => t.textContent.trim() === label));
-        const heading = componentHeading();
-        if (!heading) return;
-        const panel = heading.closest('[role="tabpanel"]');
-        select(panel && document.getElementById(panel.getAttribute('aria-labelledby')));
-        heading.scrollIntoView();
-      };
-      const label = labels[location.hash.toLowerCase()];
-      if (label) {
-        try {
-          localStorage.setItem(key, label);
-        } catch {}
-      }
-      if (location.hash) addEventListener('DOMContentLoaded', follow);
-      addEventListener('hashchange', follow);
-    })();
-  </script>
+  <FrameworkHash />
 
   <Tabs syncKey="brix-framework">
     {
-      frameworks.map(({ key, label, pkg, components }) => (
+      frameworks.map(({ key, label, pkg, components, functions }) => (
         <TabItem label={label}>
+          {functions && (
+            <p class="brix-functions">
+              <a href={functions}>Functions and constants of this family</a>
+            </p>
+          )}
           {!pkg ? (
             <p>{NOT_IN_REACT}</p>
           ) : (
@@ -370,6 +343,10 @@ const frameworks = [
     flex-wrap: wrap;
     gap: 0.5rem 1.5rem;
     font-family: var(--nx-font-display);
+    font-weight: 600;
+  }
+
+  .brix-functions {
     font-weight: 600;
   }
 

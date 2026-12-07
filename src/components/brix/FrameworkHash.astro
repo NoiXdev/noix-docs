@@ -1,0 +1,58 @@
+---
+/**
+ * The hash handling the brix pages share (`BrixApi`, `BrixReference`): place it right before the
+ * `<Tabs syncKey="brix-framework">` it serves.
+ *
+ * The hash picks the tab: exactly `#vue` or `#react`, or the id of a heading drawn inside those
+ * tabs with `data-brix-heading` (`#vue-<name>`, `#react-<name>`), which then scrolls to that
+ * heading. Any other id, such as a Notes heading, is left to the browser. For `#vue` and `#react`
+ * the label is stored on load under the key Starlight's own tabs use for the sync key, before the
+ * tabs are parsed, so Starlight's restore script selects it exactly as a stored click would. Once
+ * the tabs are live, a tab that is still not selected (storage blocked, or a heading's tab) is
+ * clicked.
+ */
+---
+
+<script is:inline>
+  (() => {
+    const labels = { '#vue': 'Vue', '#react': 'React' };
+    const key = 'starlight-synced-tabs__brix-framework';
+    const scope = 'starlight-tabs[data-sync-key="brix-framework"]';
+    const tabs = () => [...document.querySelectorAll(`${scope} [role="tab"]`)];
+    const select = (tab) => {
+      if (tab && tab.getAttribute('aria-selected') !== 'true') tab.click();
+    };
+    /** A heading drawn inside the framework tabs, or null for any other id. */
+    const brixHeading = () => {
+      if (location.hash.length < 2) return null;
+      let id;
+      try {
+        id = decodeURIComponent(location.hash.slice(1));
+      } catch {
+        return null;
+      }
+      const el = document.getElementById(id);
+      return el && el.matches(`${scope} h2[data-brix-heading]`) ? el : null;
+    };
+    const follow = () => {
+      const label = labels[location.hash.toLowerCase()];
+      if (label) return select(tabs().find((t) => t.textContent.trim() === label));
+      const heading = brixHeading();
+      if (!heading) return;
+      const panel = heading.closest('[role="tabpanel"]');
+      select(panel && document.getElementById(panel.getAttribute('aria-labelledby')));
+      heading.scrollIntoView();
+      // Selecting the tab moved focus to it: take it to the heading, out of the tab order.
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    };
+    const label = labels[location.hash.toLowerCase()];
+    if (label) {
+      try {
+        localStorage.setItem(key, label);
+      } catch {}
+    }
+    if (location.hash) addEventListener('DOMContentLoaded', follow);
+    addEventListener('hashchange', follow);
+  })();
+</script>

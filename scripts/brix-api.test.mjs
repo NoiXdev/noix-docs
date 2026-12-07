@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { familyMarkdown, orderComponents } from '../src/lib/brix-api.mjs';
+import { familyMarkdown, orderComponents, referenceMarkdown } from '../src/lib/brix-api.mjs';
 
 const prop = (name, extra = {}) => ({
   name,
@@ -86,4 +86,65 @@ test('a family renders as Markdown with escaped tables and the React sentence', 
   assert.match(md, /## React\n\nNot available in the React package yet\.\n$/);
   assert.match(md, /### ColumnMenu\n\nProps:\n\nNo props of its own\./);
   assert.doesNotMatch(md, /null|undefined/);
+});
+
+const REFERENCE = {
+  schema: 1,
+  title: 'Functions',
+  summary: 'The functions.',
+  vue: {
+    package: '@noix-dev/brix-vue',
+    groups: [
+      {
+        id: 'update-check',
+        title: 'Update check',
+        family: null,
+        importPath: '@noix-dev/brix-vue',
+        entries: [
+          { name: 'createUpdateCheck', kind: 'function', signature: '(o: A | B) => C', value: null, description: 'Watches for a `newer` build.' },
+          { name: 'UPDATE_POLL_MS', kind: 'constant', signature: 'number', value: '300_000', description: 'How often.' },
+          { name: 'toneClasses', kind: 'constant', signature: null, value: null, description: 'The tones.' },
+        ],
+        types: ['UpdateCheck', 'UpdateCheckOptions'],
+      },
+      {
+        id: 'badge',
+        title: 'Badge',
+        family: 'badge',
+        importPath: '@noix-dev/brix-vue',
+        entries: [{ name: 'badgeVariants', kind: 'function', signature: null, value: null, description: 'The recipe.' }],
+        types: [],
+      },
+    ],
+  },
+  react: { package: '@noix-dev/brix-react', groups: [] },
+};
+
+test('the functions reference renders as Markdown, one row per entry', () => {
+  const md = referenceMarkdown(REFERENCE);
+  assert.match(md, /^## Vue\n\n### Update check\n\n```ts\nimport \{ createUpdateCheck, UPDATE_POLL_MS, toneClasses \} from '@noix-dev\/brix-vue';\n```\n/);
+  assert.match(md, /\| Name \| Kind \| Signature \| Description \|\n\| --- \| --- \| --- \| --- \|\n/);
+  assert.match(md, /\| `createUpdateCheck` \| function \| `\(o: A \\\| B\) => C` \| Watches for a `newer` build\. \|/);
+  assert.match(md, /\| `UPDATE_POLL_MS` \| constant \| `number`, value `300_000` \| How often\. \|/);
+  assert.match(md, /\| `toneClasses` \| constant \| {2}\| The tones\. \|/);
+  assert.match(md, /\| `badgeVariants` \| function \| {2}\| The recipe\. \|/);
+  assert.match(md, /Exported types: `UpdateCheck`, `UpdateCheckOptions`\./);
+  assert.match(md, /### Badge\n\nComponent page: https:\/\/docs\.noix\.dev\/brix\/components\/badge\/\n/);
+  assert.ok(md.indexOf('### Update check') < md.indexOf('### Badge'));
+  assert.match(md, /## React\n\nThe React package exports no functions\.\n$/);
+  assert.doesNotMatch(md, /null|undefined/);
+});
+
+test('a functions group with no entries draws no import line and no table, and keeps its types', () => {
+  const md = referenceMarkdown({
+    vue: {
+      package: 'v',
+      groups: [{ id: 'shapes', title: 'Shapes', family: 'badge', importPath: 'v', entries: [], types: ['Shape'] }],
+    },
+    react: { package: 'r', groups: [] },
+  });
+  assert.doesNotMatch(md, /import \{/);
+  assert.doesNotMatch(md, /\| Name \|/);
+  assert.doesNotMatch(md, /```/);
+  assert.match(md, /### Shapes\n\nComponent page: https:\/\/docs\.noix\.dev\/brix\/components\/badge\/\n\nExported types: `Shape`\.\n/);
 });

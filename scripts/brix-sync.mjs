@@ -19,6 +19,16 @@
 // run. Otherwise the order stored in the existing `sidebar.json` is kept, and a family or group it
 // does not hold is appended in alphabetical order.
 //
+// FUNCTIONS. The source's `reference/functions.json` (the functions, hooks and constants the
+// packages export beside their components) is copied byte for byte to
+// `src/data/brix/reference/functions.json`, and `src/content/docs/brix/reference/functions.mdx` is
+// created when absent. Of that page, too, the script owns the frontmatter's `title`, `description`
+// and `sidebar.order` (always 1) and nothing else. A group whose id is not a slug, whose `family`
+// is not one of the copied families, or that has no `entries` array is refused (an empty array
+// is accepted: the generator keeps a group that has only types), and so is a source without the
+// file: it is written by `pnpm api` in the brix checkout. The family loop reads only
+// the top-level `*.json`, so it never sees the subdirectory.
+//
 // `--check` writes nothing and exits 1 when a sync would change anything (data, sidebar, a missing
 // page, a page's frontmatter), or when a page has no data behind it, naming them. The docs build
 // itself reads only `src/data/brix/`.
@@ -30,6 +40,10 @@ export const SCHEMA = 1;
 const DATA_DIR = 'src/data/brix/api';
 const SIDEBAR_FILE = 'src/data/brix/sidebar.json';
 const PAGES_DIR = 'src/content/docs/brix/components';
+const REFERENCE_SOURCE = 'reference/functions.json';
+const REFERENCE_DATA = 'src/data/brix/reference/functions.json';
+const REFERENCE_PAGE = 'src/content/docs/brix/reference/functions.mdx';
+const REFERENCE_NAME = 'reference/functions';
 const SLUG = /^[a-z0-9-]+$/;
 
 const listJson = (dir) =>
@@ -79,6 +93,43 @@ function readSource(from) {
   }
   if (problems.length) throw new Error(`refused, nothing written:\n  ${problems.join('\n  ')}`);
   return families;
+}
+
+/**
+ * Reads and validates the functions data of the source. Throws with every problem named. A group's
+ * `id` is an anchor on the page, so it must be a slug; a group's `family`, when set, is a link to a
+ * component page, so it must be one of `families`, the families this sync copies.
+ */
+function readReference(from, families) {
+  const file = join(from, REFERENCE_SOURCE);
+  if (!existsSync(file)) throw new Error(`no ${REFERENCE_SOURCE} in ${from}: run \`pnpm api\` in the brix checkout`);
+  const text = readFileSync(file, 'utf8');
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch (error) {
+    throw new Error(`${REFERENCE_SOURCE}: not valid JSON (${error.message})`);
+  }
+  const problems = [];
+  if (data.schema !== SCHEMA) problems.push(`${REFERENCE_SOURCE}: schema is ${data.schema}, this script reads schema ${SCHEMA}`);
+  if (typeof data.title !== 'string' || data.title.trim() === '') problems.push(`${REFERENCE_SOURCE}: empty title`);
+  if (typeof data.summary !== 'string' || data.summary.trim() === '') problems.push(`${REFERENCE_SOURCE}: empty summary`);
+  for (const framework of ['vue', 'react']) {
+    if (!Array.isArray(data[framework]?.groups)) {
+      problems.push(`${REFERENCE_SOURCE}: no ${framework} groups`);
+      continue;
+    }
+    for (const group of data[framework].groups) {
+      const name = `${REFERENCE_SOURCE}: ${framework} group "${group?.id}"`;
+      if (typeof group?.id !== 'string' || !SLUG.test(group.id)) {
+        problems.push(`${name}: an id is lowercase letters, digits and hyphens only`);
+      }
+      if (group?.family != null && !families.has(group.family)) problems.push(`${name}: no family "${group.family}"`);
+      if (!Array.isArray(group?.entries)) problems.push(`${name}: no entries`);
+    }
+  }
+  if (problems.length) throw new Error(`refused, nothing written:\n  ${problems.join('\n  ')}`);
+  return { text, data };
 }
 
 /** The brix checkout `from` sits in, when it is `<checkout>/docs/api` with a playground beside it. */
@@ -177,6 +228,24 @@ export function pageFor(data, order) {
   ].join('\n');
 }
 
+/** The generated functions page. The description is the summary as plain text. */
+export function referencePageFor(data) {
+  const description = data.summary.replace(/`/g, '').trim();
+  return [
+    '---',
+    `title: ${yamlScalar(data.title)}`,
+    `description: ${yamlScalar(description)}`,
+    'sidebar:',
+    '  order: 1',
+    '---',
+    '',
+    "import BrixReference from '../../../../components/brix/BrixReference.astro';",
+    '',
+    '<BrixReference />',
+    '',
+  ].join('\n');
+}
+
 /** Splits a page into its frontmatter lines and the rest, byte for byte. */
 function splitPage(text) {
   const match = /^---\r?\n([\s\S]*?)\r?\n---(\r?\n|$)/.exec(text);
@@ -190,9 +259,14 @@ function splitPage(text) {
  * line plus the indented lines below it.
  */
 export function withFrontmatter(text, data, order) {
-  const fresh = splitPage(pageFor(data, order)).lines;
+  return restamp(text, pageFor(data, order), order);
+}
+
+/** `text` with the `title`, `description` and `sidebar.order` of the generated page `generated`. */
+function restamp(text, generated, order) {
+  const fresh = splitPage(generated).lines;
   const page = splitPage(text);
-  if (!page) return `${pageFor(data, order).split('\n---\n')[0]}\n---\n${text}`;
+  if (!page) return `${generated.split('\n---\n')[0]}\n---\n${text}`;
   const blocks = [];
   for (const line of page.lines) {
     if (/^\S/.test(line) || blocks.length === 0) blocks.push([line]);
@@ -223,9 +297,11 @@ export function withFrontmatter(text, data, order) {
  */
 export function runSync({ from, root, check = false, log = console.log }) {
   let families;
+  let reference;
   let catalogue = null;
   try {
     families = readSource(from);
+    reference = readReference(from, families);
     const checkout = checkoutOf(from);
     if (checkout) catalogue = readCatalogue(checkout);
   } catch (error) {
@@ -272,12 +348,26 @@ export function runSync({ from, root, check = false, log = console.log }) {
   const orphanPages = pages.filter((name) => !families.has(name));
   const sidebarChanged = storedText !== sidebarText;
 
+  const referenceData = join(root, REFERENCE_DATA);
+  const referencePage = join(root, REFERENCE_PAGE);
+  const referenceDataText = readText(referenceData);
+  const referenceChanged = referenceDataText !== reference.text;
+  const referencePageText = readText(referencePage);
+  const referenceRestamped =
+    referencePageText === null ? null : restamp(referencePageText, referencePageFor(reference.data), 1);
+  const referencePageChanged = referenceRestamped !== null && referenceRestamped !== referencePageText;
+
   const report = [];
   if (appeared.length) report.push(`appeared: ${appeared.join(', ')}`);
   if (changed.length) report.push(`changed: ${changed.join(', ')}`);
+  if (referenceChanged) report.push(`${referenceDataText === null ? 'appeared' : 'changed'}: ${REFERENCE_SOURCE}`);
   if (vanished.length) report.push(`vanished: ${vanished.join(', ')}`);
   if (newPages.length) report.push(`${check ? 'page missing' : 'page created'}: ${newPages.join(', ')}`);
   if (restamped.size) report.push(`${check ? 'page frontmatter differs' : 'page frontmatter updated'}: ${[...restamped.keys()].join(', ')}`);
+  if (referencePageText === null) report.push(`${check ? 'page missing' : 'page created'}: ${REFERENCE_NAME}`);
+  if (referencePageChanged) {
+    report.push(`${check ? 'page frontmatter differs' : 'page frontmatter updated'}: ${REFERENCE_NAME}`);
+  }
   if (sidebarChanged) report.push(`${check ? 'differs' : 'written'}: ${SIDEBAR_FILE}`);
 
   if (check) {
@@ -299,6 +389,14 @@ export function runSync({ from, root, check = false, log = console.log }) {
   if (sidebarChanged) writeFileSync(sidebarFile, sidebarText);
   for (const [name, text] of restamped) writeFileSync(join(pagesDir, `${name}.mdx`), text);
   for (const name of newPages) writeFileSync(join(pagesDir, `${name}.mdx`), pageFor(families.get(name).data, order.get(name)));
+  if (referenceChanged) {
+    mkdirSync(dirname(referenceData), { recursive: true });
+    writeFileSync(referenceData, reference.text);
+  }
+  if (referencePageText === null) {
+    mkdirSync(dirname(referencePage), { recursive: true });
+    writeFileSync(referencePage, referencePageFor(reference.data));
+  } else if (referencePageChanged) writeFileSync(referencePage, referenceRestamped);
 
   log(`brix-sync: ${families.size} families from ${from}`);
   for (const line of report) log(`  ${line}`);

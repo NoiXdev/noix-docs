@@ -21,6 +21,27 @@ const family = (name, group, extra = {}) => ({
   ...extra,
 });
 
+const reference = (extra = {}) => ({
+  schema: 1,
+  title: 'Functions',
+  summary: 'The functions the packages export beside their `components`.',
+  vue: {
+    package: 'v',
+    groups: [
+      {
+        id: 'labels',
+        title: 'Labels',
+        family: null,
+        importPath: 'v',
+        entries: [{ name: 'useUiLabels', kind: 'hook', signature: '() => UiLabels', value: null, description: 'The labels.' }],
+        types: [],
+      },
+    ],
+  },
+  react: { package: 'r', groups: [] },
+  ...extra,
+});
+
 const CATALOGUE = `export const catalogue = [
   { title: 'Foundations', pages: true, entries: [shipped('Overview', 'overview')] },
   {
@@ -59,7 +80,12 @@ function fixture({ withCatalogue = true } = {}) {
   put(family('input', 'Controls'));
   put(family('switch', 'Controls'));
   put(family('filter-check-menu', 'Controls', { playground: { vue: '/filter-menu', react: null } }));
-  return { dir, api, root, put, done: () => rmSync(dir, { recursive: true, force: true }) };
+  const putReference = (data) => {
+    mkdirSync(join(api, 'reference'), { recursive: true });
+    writeFileSync(join(api, 'reference', 'functions.json'), `${JSON.stringify(data, null, 2)}\n`);
+  };
+  putReference(reference());
+  return { dir, api, root, put, putReference, done: () => rmSync(dir, { recursive: true, force: true }) };
 }
 
 const quiet = () => {
@@ -68,6 +94,8 @@ const quiet = () => {
 };
 const dataFile = (root, name) => join(root, 'src', 'data', 'brix', 'api', `${name}.json`);
 const pageFile = (root, name) => join(root, 'src', 'content', 'docs', 'brix', 'components', `${name}.mdx`);
+const referenceData = (root) => join(root, 'src', 'data', 'brix', 'reference', 'functions.json');
+const referencePage = (root) => join(root, 'src', 'content', 'docs', 'brix', 'reference', 'functions.mdx');
 const sidebar = (root) => JSON.parse(readFileSync(join(root, 'src', 'data', 'brix', 'sidebar.json'), 'utf8'));
 
 test('copies every family file byte for byte', () => {
@@ -306,6 +334,155 @@ test('--from without a value is refused', () => {
     const r = spawnSync(process.execPath, [SCRIPT, '--root', f.root, '--from'], { encoding: 'utf8' });
     assert.equal(r.status, 2);
     assert.match(r.stderr, /--from needs a path/);
+  } finally {
+    f.done();
+  }
+});
+
+test('copies the functions data byte for byte, beside the family files', () => {
+  const f = fixture();
+  try {
+    assert.equal(runSync({ from: f.api, root: f.root, log: quiet().log }), 0);
+    assert.equal(readFileSync(referenceData(f.root), 'utf8'), readFileSync(join(f.api, 'reference', 'functions.json'), 'utf8'));
+    assert.equal(existsSync(dataFile(f.root, 'functions')), false, 'the reference is not a family');
+  } finally {
+    f.done();
+  }
+});
+
+test('the functions page is created once, and its body survives a second run', () => {
+  const f = fixture();
+  try {
+    runSync({ from: f.api, root: f.root, log: quiet().log });
+    const page = readFileSync(referencePage(f.root), 'utf8');
+    assert.match(page, /^---\ntitle: Functions\ndescription: The functions the packages export beside their components\.\nsidebar:\n {2}order: 1\n---\n/);
+    assert.match(page, /import BrixReference from '..\/..\/..\/..\/components\/brix\/BrixReference.astro';/);
+    assert.match(page, /<BrixReference \/>/);
+    const own = `${page}\n## Notes\n\nHand-written.\n`;
+    writeFileSync(referencePage(f.root), own);
+    f.putReference(reference({ summary: 'A changed summary.' }));
+    const q = quiet();
+    assert.equal(runSync({ from: f.api, root: f.root, log: q.log }), 0);
+    assert.match(q.lines.join('\n'), /page frontmatter updated: reference\/functions/);
+    assert.equal(readFileSync(referencePage(f.root), 'utf8'), own.replace(/description: .*\n/, 'description: A changed summary.\n'));
+  } finally {
+    f.done();
+  }
+});
+
+test('--check fails on a changed functions copy, naming it', () => {
+  const f = fixture();
+  try {
+    runSync({ from: f.api, root: f.root, log: quiet().log });
+    assert.equal(runSync({ from: f.api, root: f.root, check: true, log: quiet().log }), 0);
+    const data = reference();
+    data.vue.groups[0].entries[0].description = 'Changed.';
+    f.putReference(data);
+    const c = quiet();
+    assert.equal(runSync({ from: f.api, root: f.root, check: true, log: c.log }), 1);
+    assert.match(c.lines.join('\n'), /changed: reference\/functions\.json/);
+  } finally {
+    f.done();
+  }
+});
+
+test('a source without the functions file is refused with the named error, writing nothing', () => {
+  const f = fixture();
+  try {
+    rmSync(join(f.api, 'reference'), { recursive: true });
+    const q = quiet();
+    assert.equal(runSync({ from: f.api, root: f.root, log: q.log }), 1);
+    assert.match(q.lines.join('\n'), /no reference\/functions\.json in .*: run `pnpm api` in the brix checkout/);
+    assert.deepEqual(readdirSync(f.root), []);
+  } finally {
+    f.done();
+  }
+});
+
+/** The fixture's functions data with its one group changed by `change`. */
+const referenceWithGroup = (change) => {
+  const data = reference();
+  Object.assign(data.vue.groups[0], change);
+  return data;
+};
+
+test('a functions group naming a family the sync does not copy is refused, writing nothing', () => {
+  const f = fixture();
+  try {
+    f.putReference(referenceWithGroup({ id: 'keycap', family: 'keycap' }));
+    const q = quiet();
+    assert.equal(runSync({ from: f.api, root: f.root, log: q.log }), 1);
+    assert.match(q.lines.join('\n'), /vue group "keycap": no family "keycap"/);
+    assert.deepEqual(readdirSync(f.root), []);
+  } finally {
+    f.done();
+  }
+});
+
+test('a functions group whose id is not a slug is refused, writing nothing', () => {
+  const f = fixture();
+  try {
+    f.putReference(referenceWithGroup({ id: 'Bad id' }));
+    const q = quiet();
+    assert.equal(runSync({ from: f.api, root: f.root, log: q.log }), 1);
+    assert.match(q.lines.join('\n'), /vue group "Bad id": an id is lowercase letters, digits and hyphens only/);
+    assert.deepEqual(readdirSync(f.root), []);
+  } finally {
+    f.done();
+  }
+});
+
+test('a functions group without an entries list is refused, writing nothing', () => {
+  const f = fixture();
+  try {
+    const data = reference();
+    delete data.vue.groups[0].entries;
+    f.putReference(data);
+    const q = quiet();
+    assert.equal(runSync({ from: f.api, root: f.root, log: q.log }), 1);
+    assert.match(q.lines.join('\n'), /vue group "labels": no entries/);
+    assert.deepEqual(readdirSync(f.root), []);
+  } finally {
+    f.done();
+  }
+});
+
+test('a functions group with an empty entries array is accepted', () => {
+  const f = fixture();
+  try {
+    const data = reference();
+    data.vue.groups[0].entries = [];
+    data.vue.groups[0].types = ['Labels'];
+    f.putReference(data);
+    assert.equal(runSync({ from: f.api, root: f.root, log: quiet().log }), 0);
+    assert.equal(readFileSync(referenceData(f.root), 'utf8'), readFileSync(join(f.api, 'reference', 'functions.json'), 'utf8'));
+  } finally {
+    f.done();
+  }
+});
+
+test('functions data of an unknown schema is refused, writing nothing', () => {
+  const f = fixture();
+  try {
+    f.putReference(reference({ schema: 2 }));
+    const q = quiet();
+    assert.equal(runSync({ from: f.api, root: f.root, log: q.log }), 1);
+    assert.match(q.lines.join('\n'), /reference\/functions\.json: schema is 2/);
+    assert.deepEqual(readdirSync(f.root), []);
+  } finally {
+    f.done();
+  }
+});
+
+test('--check reports a missing functions page', () => {
+  const f = fixture();
+  try {
+    runSync({ from: f.api, root: f.root, log: quiet().log });
+    rmSync(referencePage(f.root));
+    const c = quiet();
+    assert.equal(runSync({ from: f.api, root: f.root, check: true, log: c.log }), 1);
+    assert.match(c.lines.join('\n'), /page missing: reference\/functions/);
+    assert.equal(existsSync(referencePage(f.root)), false, '--check writes nothing');
   } finally {
     f.done();
   }

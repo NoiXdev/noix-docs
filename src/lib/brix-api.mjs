@@ -169,3 +169,59 @@ export function familyMarkdown(data) {
   }
   return `${out.join('\n').replace(/\n{3,}/g, '\n\n').trim()}\n`;
 }
+
+// ---------------------------------------------------------------------------------------------
+// The functions reference (`src/data/brix/reference/functions.json`, schema 1): the functions,
+// hooks and constants the packages export beside their components.
+
+/** The docs page of a component family. */
+export const familyPage = (family) => `/brix/components/${family}/`;
+
+/** The anchor of a group on the functions page, in one framework's tab. */
+export const referenceAnchor = (framework, id) => `${framework}-${id}`;
+
+/** The functions page. */
+export const REFERENCE_PAGE = '/brix/reference/functions/';
+
+/**
+ * The functions reference as Markdown: per framework, per group its import line, the family page
+ * when the group belongs to one, a table of the entries (a constant's value beside its type) and
+ * the exported types. Headings start at level 2.
+ */
+export function referenceMarkdown(data) {
+  const out = [];
+  for (const [framework, label] of [
+    ['vue', 'Vue'],
+    ['react', 'React'],
+  ]) {
+    const pkg = data[framework];
+    out.push(`## ${label}`, '');
+    if (!pkg || pkg.groups.length === 0) {
+      out.push(`The ${label} package exports no functions.`, '');
+      continue;
+    }
+    for (const group of pkg.groups) {
+      out.push(`### ${group.title}`, '');
+      if (group.family) out.push(`Component page: https://docs.noix.dev${familyPage(group.family)}`, '');
+      // A group may hold only types: then there is no import line and no table to draw.
+      if (group.entries.length > 0) {
+        const names = group.entries.map((e) => e.name);
+        out.push(`\`\`\`${framework === 'vue' ? 'ts' : 'tsx'}`, importLine(names, group.importPath), '```', '');
+        out.push(
+          table(
+            ['Name', 'Kind', 'Signature', 'Description'],
+            group.entries.map((e) => [
+              code(e.name),
+              e.kind,
+              [e.signature ? code(e.signature) : '', e.value ? `value ${code(e.value)}` : ''].filter(Boolean).join(', '),
+              e.description,
+            ]),
+          ),
+          '',
+        );
+      }
+      if (group.types.length) out.push(`Exported types: ${group.types.map(code).join(', ')}.`, '');
+    }
+  }
+  return `${out.join('\n').replace(/\n{3,}/g, '\n\n').trim()}\n`;
+}
