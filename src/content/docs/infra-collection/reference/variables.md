@@ -830,6 +830,38 @@ Backrest (a web UI and scheduler for restic) as a systemd service, backing up ap
 | `backrest_max_age_hours` | int | `25` | Oldest allowed age in hours of the last good backup before the role run fails. |
 | `backrest_restart_wait` | int | `1800` | Seconds to wait for a running backup before a restart. |
 
+## garage
+
+Garage, an S3-compatible object store, as a single node in Docker Compose behind Traefik. See the [garage guide](/infra-collection/guide/garage/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `garage_version` | str | `"v2.6.0"` | Garage image tag (`vX.Y.Z`, no `latest`); v2.5.0 or newer within v2. Newer than the installed version is an update; older and v3 are refused before anything changes. |
+| `garage_image` | str | `"dxflrs/garage"` | Garage image without its tag. |
+| `garage_dir` | path | `"/opt/garage"` | Directory of the compose project (compose.yaml, `garage.toml` as root 0600, markers, `backups/`). Its basename is the compose project name. |
+| `garage_data_dir` | path | `"/srv/garage/data"` | Directory of the objects' data blocks; can be a mountpoint on a large disk. |
+| `garage_meta_dir` | path | `"/srv/garage/meta"` | Directory of the metadata database and its snapshots; can be a mountpoint on fast storage. |
+| `garage_db_engine` | str | `"lmdb"` | Metadata engine: `lmdb` or `sqlite`. Fixed once installed; a change is refused. |
+| `garage_rpc_secret` | str | required | RPC secret, 64 hex characters (`openssl rand -hex 32`). Keep it in a vault. |
+| `garage_admin_token` | str | required | Token of the admin API and the web interface, 32 or more characters of `A-Za-z0-9+/=._~-` (`openssl rand -base64 32`). Keep it in a vault. |
+| `garage_region` | str | `"garage"` | S3 region the clients name. |
+| `garage_zone` | str | `"dc1"` | Zone of the node in Garage's layout. |
+| `garage_capacity` | str | `""` | Capacity of the node in the layout, bytes or a size (`500G`, `2TiB`); empty takes the size of the data partition. A weight, not a quota. |
+| `garage_hostname` | str | required | Host name of the S3 router. |
+| `garage_traefik_network` | str | `"proxy"` | External network Traefik routes on. |
+| `garage_traefik_entrypoints` | list of str | required | Traefik entrypoints of the S3 router. |
+| `garage_traefik_middlewares` | list of str | `[]` | Traefik middlewares (`name@provider`) of the S3 router. |
+| `garage_traefik_priority` | int | `100` | Priority of the routers. |
+| `garage_ui_hostname` | str | `""` | Host name of the web interface's router; empty: no router for the web interface and the admin API. |
+| `garage_traefik_ui_entrypoints` | list of str | `[]` | Traefik entrypoints of the web interface's router; required with `garage_ui_hostname`, no fallback to the S3 entrypoints. |
+| `garage_traefik_ui_middlewares` | list of str | `[]` | Traefik middlewares (`name@provider`) of the web interface's router, such as an IP allowlist. |
+| `garage_admin_local_port` | int | `3903` | Port of the admin API on the host's `127.0.0.1`, for the role's own calls. |
+| `garage_metadata_snapshot_interval` | str | `"6h"` | How often Garage writes a snapshot of its metadata into `<garage_meta_dir>/snapshots`; empty: off. |
+| `garage_buckets` | list of dict | `[]` | Managed buckets: `name`, `quota_size`, `quota_objects`, `state` (`present` or `absent`). |
+| `garage_keys` | list of dict | `[]` | Managed access keys: `name`, `id` (`GK` + 24 lowercase hex), `secret` (64 lowercase hex; keep it in a vault), `buckets` (`bucket`, `read`, `write`, `owner`), `create_bucket`, `state`. |
+| `garage_backups_keep` | int | `3` | Number of backups (the metadata, compose file and `garage.toml`, taken before every update) kept in `<garage_dir>/backups`. |
+| `garage_health_timeout` | int | `120` | Seconds to wait for the admin API and for Garage's `/health`. |
+
 ## vaultwarden
 
 Vaultwarden, a password vault for the official Bitwarden apps, in Docker Compose behind Traefik. See the [vaultwarden guide](/infra-collection/guide/vaultwarden/).
