@@ -213,6 +213,9 @@ hosts it targets, with **Run**, **Dry run** and **Edit**. Its tabs:
 - **Schedules** and **Triggers** — the template's schedules and webhook triggers, to
   create, change, pause or rotate a secret right there.
 - **Runs** — the template's runs, newest first.
+- **Notifications** — who is told about the template's runs: a rule per channel, each
+  for *All runs* or *Manual runs only*, plus the organization's run rules that also
+  apply. See [Webhook and template runs](/pulsix/user/notifications/#webhook-and-template-runs).
 - **Settings** — the template's form; **Edit** makes it editable, **Save** or
   **Cancel** ends it. Leaving with unsaved changes asks first.
 

@@ -106,7 +106,8 @@ so a retry may repeat a schedule's non-secret overrides on the failed hosts.
 Each schedule keeps a history of its most recent decisions — fired, skipped (overlap
 or maintenance), missed or failed, and why — up to the newest 500 entries.
 
-A schedule can also tell people about its runs — see [Notifications](/pulsix/user/notifications/#schedule-notifications).
+A schedule can also tell people about its runs — see [Notifications](/pulsix/user/notifications/#schedule-notifications). The template's *All runs* rules and the organization's run rules
+apply to scheduled runs on top.
 The schedules list itself has a **Notify** column showing which categories
 (failure, change, success, skipped) each schedule is configured to report on, so
 you can spot one with no notifications set up without opening it.
