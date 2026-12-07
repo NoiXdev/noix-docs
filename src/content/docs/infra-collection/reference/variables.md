@@ -839,14 +839,14 @@ Garage, an S3-compatible object store, as a single node in Docker Compose behind
 | `garage_version` | str | `"v2.6.0"` | Garage image tag (`vX.Y.Z`, no `latest`); v2.5.0 or newer within v2. Newer than the installed version is an update; older and v3 are refused before anything changes. |
 | `garage_image` | str | `"dxflrs/garage"` | Garage image without its tag. |
 | `garage_dir` | path | `"/opt/garage"` | Directory of the compose project (compose.yaml, `garage.toml` as root 0600, markers, `backups/`). Its basename is the compose project name. |
-| `garage_data_dir` | path | `"/srv/garage/data"` | Directory of the objects' data blocks; can be a mountpoint on a large disk. |
-| `garage_meta_dir` | path | `"/srv/garage/meta"` | Directory of the metadata database and its snapshots; can be a mountpoint on fast storage. |
+| `garage_data_dir` | path | `"/srv/garage/data"` | Directory of the objects' data blocks; can be a mountpoint on a large disk. Fixed once installed; not inside `garage_dir` or `garage_meta_dir`. |
+| `garage_meta_dir` | path | `"/srv/garage/meta"` | Directory of the metadata database and its snapshots; can be a mountpoint on fast storage. Fixed once installed; not inside `garage_dir` or `garage_data_dir`. |
 | `garage_db_engine` | str | `"lmdb"` | Metadata engine: `lmdb` or `sqlite`. Fixed once installed; a change is refused. |
 | `garage_rpc_secret` | str | required | RPC secret, 64 hex characters (`openssl rand -hex 32`). Keep it in a vault. |
 | `garage_admin_token` | str | required | Token of the admin API and the web interface, 32 or more characters of `A-Za-z0-9+/=._~-` (`openssl rand -base64 32`). Keep it in a vault. |
 | `garage_region` | str | `"garage"` | S3 region the clients name. |
 | `garage_zone` | str | `"dc1"` | Zone of the node in Garage's layout. |
-| `garage_capacity` | str | `""` | Capacity of the node in the layout, bytes or a size (`500G`, `2TiB`); empty takes the size of the data partition. A weight, not a quota. |
+| `garage_capacity` | str | `""` | Capacity of the node in the layout, bytes or a size (`500G`, `2TiB`); empty takes the size of the data partition once, when the node gets its role. A weight, not a quota. |
 | `garage_hostname` | str | required | Host name of the S3 router. |
 | `garage_traefik_network` | str | `"proxy"` | External network Traefik routes on. |
 | `garage_traefik_entrypoints` | list of str | required | Traefik entrypoints of the S3 router. |

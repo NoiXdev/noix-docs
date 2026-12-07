@@ -98,7 +98,8 @@ The [`backrest`](/infra-collection/guide/backrest/) role can take both on a sche
 ## Gotchas
 
 - **One node.** The role runs a single node with one copy of every object; it does not build a cluster.
-- **The metadata engine is for life.** A change of `garage_db_engine` on an installed node is refused (`garage convert-db` converts it by hand).
+- **The metadata engine and the directories are for life.** A change of `garage_db_engine` on an installed node is refused (`garage convert-db` converts it by hand), and so is a change of `garage_data_dir` or `garage_meta_dir` (move the directory by hand with Garage stopped). The three directories must not lie inside each other.
+- **A derived capacity is taken once.** Without `garage_capacity` the node gets the size of its data partition when it gets its role, and keeps it.
 - **Capacity is a weight, not a quota.** On one node it only sizes Garage's partitions; limit buckets with `quota_size`.
 - **Key IDs are not reusable.** See [Buckets and keys](#buckets-and-keys).
 - **A stopped Garage stays stopped.** A run without changes starts nothing and fails with the stopped service named; start it with `docker compose up -d` in `garage_dir`.
