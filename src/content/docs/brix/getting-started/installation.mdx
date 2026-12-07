@@ -103,7 +103,7 @@ The functions read and write the document directly, so call them in a browser.
     ```
   </TabItem>
   <TabItem label="React">
-    The React package exports `UiLabelsProvider`, `useUiLabels`, `useToasts` and `cn` besides its component families.
+    The React package exports [`UiLabelsProvider`](/brix/reference/functions/#react-labels), [`useUiLabels`](/brix/reference/functions/#react-labels), [`useToasts`](/brix/reference/functions/#react-toasts) and [`cn`](/brix/reference/functions/#react-class-names) besides its component families.
 
     ```tsx
     import { Badge, UiLabelsProvider, useToasts, useUiLabels } from '@noix-dev/brix-react';
@@ -129,7 +129,7 @@ A few things behave differently in the React package:
 - While `value` is `undefined` the component shows its own state. Pass a defined `value` again and the state is yours again. A few components, such as `Select` and `MorphSelect`, keep treating it as yours once you have given one.
 - The attributes a component writes for its own state, such as `aria-expanded`, win over yours, with a few documented exceptions.
 - Where a component's page says so under "Notes", calling `preventDefault()` in your handler stops the component's own.
-- Labels you give with `provideUiLabels` in Vue do not reach a React tree. Use `UiLabelsProvider` there.
+- Labels you give with [`provideUiLabels`](/brix/reference/functions/#vue-labels) in Vue do not reach a React tree. Use `UiLabelsProvider` there.
 
 In both packages a press or a key inside an open menu, dialog or panel stops at the component: a handler on an element around the component does not see it, while a listener on the document still does.
 
@@ -155,4 +155,4 @@ The React package has no such paths.
 
 ## Next
 
-Look up a component's props, events and slots in the [component reference](/brix/components/button/). Try the components in the [Vue playground](https://brix.noix.dev/vue/) or the [React playground](https://brix.noix.dev/react/).
+Look up a component's props, events and slots in the [component reference](/brix/components/button/), and the functions and constants the packages export beside the components in the [functions reference](/brix/reference/functions/). Try the components in the [Vue playground](https://brix.noix.dev/vue/) or the [React playground](https://brix.noix.dev/react/).
