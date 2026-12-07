@@ -186,6 +186,13 @@ const topics = [
       { label: 'Reference', items: [{ autogenerate: { directory: 'nfc-keyboard-emulator/reference' } }] },
     ],
   },
+  {
+    label: 'brix',
+    link: '/brix/getting-started/introduction/',
+    items: [
+      { label: 'Getting started', items: [{ autogenerate: { directory: 'brix/getting-started' } }] },
+    ],
+  },
 ];
 
 /**

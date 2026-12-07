@@ -1,0 +1,139 @@
+---
+title: Installation
+description: Install the brix packages, set up the stylesheet in one file, and pick a theme.
+sidebar:
+  order: 2
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+## Install the packages
+
+Install the tokens, the core, the component package for your framework and Tailwind CSS 4. Tailwind is a peer dependency of the tokens: install it in your application, and the tokens import it for you.
+
+<Tabs syncKey="brix-framework">
+  <TabItem label="Vue">
+    ```bash
+    pnpm add @noix-dev/brix-tokens @noix-dev/brix-core @noix-dev/brix-vue tailwindcss
+    ```
+
+    The components are drawn with the roles the tokens bind and use the core for appearance, the label contract and the toast store. Install all three.
+  </TabItem>
+  <TabItem label="React">
+    ```bash
+    pnpm add @noix-dev/brix-react @noix-dev/brix-tokens @noix-dev/brix-core tailwindcss
+    ```
+
+    React 19 is required. `@noix-dev/brix-react` is incomplete: it holds the families listed in its README, and the rest follow as they land.
+  </TabItem>
+</Tabs>
+
+## Set up the stylesheet
+
+Put three lines in your Tailwind entry stylesheet, **all three in the same CSS file**. Put them in place of your own `@import 'tailwindcss'`, because the tokens import Tailwind for you.
+
+<Tabs syncKey="brix-framework">
+  <TabItem label="Vue">
+    ```css
+    /* src/app.css: one file, imported once from your entry point */
+    @import '@noix-dev/brix-tokens';
+    @import '@noix-dev/brix-tokens/themes/kingfisher.css';
+    @import '@noix-dev/brix-vue/styles.css';
+    ```
+  </TabItem>
+  <TabItem label="React">
+    ```css
+    /* src/app.css: one file, imported once from your entry point */
+    @import '@noix-dev/brix-tokens';
+    @import '@noix-dev/brix-tokens/themes/kingfisher.css';
+    @import '@noix-dev/brix-react/styles.css';
+    ```
+  </TabItem>
+</Tabs>
+
+:::caution[One file, not three imports]
+The third line tells Tailwind where the components are. It can only tell the Tailwind root it is imported into. If you import the three files separately from your JavaScript entry point, each becomes its own root. The colours still load and the page still looks themed, but every component class is dropped. The build stays green and shows no error.
+:::
+
+No theme is imported for you. The contract says which roles exist, and a theme says what they look like. Import one as `@noix-dev/brix-tokens/themes/<name>.css`. Three ship with the tokens: `kingfisher`, `graphite` and `noix`.
+
+## Pick a theme and a mode
+
+Set the theme on the root element. Dark is a mode of every theme and is switched with the `dark` class.
+
+```html
+<html data-brix-theme="kingfisher" class="dark"></html>
+```
+
+Density is a user preference. Use `data-brix-table-density` for tables and `data-brix-page-density` for pages, both on the root element. The value `normal` sets no attribute at all.
+
+## Apply the remembered appearance
+
+`@noix-dev/brix-core` applies the theme, the colour mode and the densities to the document and remembers each one in `localStorage`. Call it before the application mounts, so the first paint is already right.
+
+```ts
+import { initAppearance } from '@noix-dev/brix-core';
+
+// Storage prefix, fallback theme, and the themes this application ships.
+initAppearance('myapp', 'graphite', ['graphite', 'noix', 'kingfisher']);
+```
+
+The functions read and write the document directly, so call them in a browser.
+
+## Use a component
+
+<Tabs syncKey="brix-framework">
+  <TabItem label="Vue">
+    ```vue
+    <script setup lang="ts">
+    import { Button, Badge, Card, CardHeader, CardTitle, CardContent } from '@noix-dev/brix-vue';
+    </script>
+
+    <template>
+      <Card>
+        <CardHeader>
+          <CardTitle>Workshop</CardTitle>
+        </CardHeader>
+        <CardContent class="flex items-center gap-2">
+          <Badge tone="teal">open</Badge>
+          <Button variant="brand" size="xl">Sign in</Button>
+        </CardContent>
+      </Card>
+    </template>
+    ```
+  </TabItem>
+  <TabItem label="React">
+    The React package exports `UiLabelsProvider`, `useUiLabels`, `useToasts` and `cn` besides its component families.
+
+    ```tsx
+    import { Badge, UiLabelsProvider, useToasts, useUiLabels } from '@noix-dev/brix-react';
+    ```
+
+    - `UiLabelsProvider` takes `labels`, a partial set of labels, and overrides the English defaults for everything below it. A nested provider drops what an outer one set.
+    - `useUiLabels` returns the labels in force.
+    - `useToasts` returns the live toasts. Raise one with `toast` from `@noix-dev/brix-core`.
+    - `cn` joins class lists and lets the last utility of a kind win.
+  </TabItem>
+</Tabs>
+
+## Components behind their own path (Vue)
+
+Some Vue components are not in the main import. They need a library, so each has its own path, and the library is an optional peer dependency that you install yourself. An application that never imports these paths builds without them.
+
+| Import path | Components | Install |
+|---|---|---|
+| `@noix-dev/brix-vue/date-picker` | `DatePicker`, `UntilDatePicker` | `@internationalized/date` |
+| `@noix-dev/brix-vue/date-range-picker` | `DateRangePicker` | `@internationalized/date` |
+| `@noix-dev/brix-vue/date-time-picker` | `DateTimePicker` | `@internationalized/date` |
+| `@noix-dev/brix-vue/image-crop-dialog` | `ImageCropDialog` | `cropperjs` |
+| `@noix-dev/brix-vue/image-upload` | `ImageUpload` | `cropperjs` |
+| `@noix-dev/brix-vue/rich-editor` | `RichEditor` | `@tiptap/vue-3`, `@tiptap/starter-kit`, `@tiptap/extension-link` |
+| `@noix-dev/brix-vue/comment-composer` | `CommentComposer` | the same three `@tiptap/*` packages |
+| `@noix-dev/brix-vue/code-editor` | `CodeEditor` | `codemirror`, `@codemirror/state`, `@codemirror/view`, `@codemirror/language`, `@lezer/highlight` |
+| `@noix-dev/brix-vue/chart` | `BarChart`, `StackedBarChart` | `chart.js`, `vue-chartjs` |
+
+The React package has no such paths.
+
+## Next
+
+Try the components in the [Vue playground](https://brix.noix.dev/vue/) or the [React playground](https://brix.noix.dev/react/).

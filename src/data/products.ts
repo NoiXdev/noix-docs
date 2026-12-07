@@ -245,6 +245,18 @@ export const products: Product[] = [
     ],
     repo: 'https://github.com/NoiXdev/ansible-collection-infra',
   },
+  {
+    slug: 'brix',
+    name: 'brix',
+    tagline: 'Components and themes for Vue and React apps, built on one colour contract.',
+    category: 'devtools',
+    runsOn: 'Vue 3 · React 19 · Tailwind CSS 4',
+    links: [
+      { label: 'Getting started', href: '/brix/getting-started/introduction/' },
+      { label: 'Components', href: '/brix/components/button/' },
+    ],
+    repo: 'https://github.com/NoiXdev/noix-brix',
+  },
 ];
 
 export const productBySlug = (slug: string | undefined): Product | undefined =>
