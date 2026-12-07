@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "family": "checkbox",
+  "title": "Checkbox",
+  "group": "Controls",
+  "summary": "A box a person ticks to turn one option on or off.",
+  "playground": {
+    "vue": "/checkbox",
+    "react": "/checkbox"
+  },
+  "vue": {
+    "package": "@noix-dev/brix-vue",
+    "importPath": "@noix-dev/brix-vue",
+    "peers": [],
+    "components": [
+      {
+        "name": "Checkbox",
+        "importPath": "@noix-dev/brix-vue",
+        "peers": [],
+        "description": "A box a person ticks to turn one option on or off, with an indeterminate state for a partly chosen group.",
+        "domTarget": null,
+        "props": [
+          {
+            "name": "modelValue",
+            "type": "boolean | 'indeterminate'",
+            "required": true,
+            "default": null,
+            "description": "'indeterminate' is display-only: the box reports `aria-checked=\"mixed\"`, and a click still emits a plain boolean for the caller to interpret.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Greys the box out and ignores presses.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "The id of the box, so a `<label for>` can name it.",
+            "kind": "prop",
+            "source": "brix"
+          }
+        ],
+        "models": ["v-model"],
+        "events": [
+          {
+            "name": "update:modelValue",
+            "payload": "value: boolean",
+            "description": "A press: the new state, always a plain boolean (a press on a half-ticked box is `true`).",
+            "source": "brix"
+          }
+        ],
+        "slots": [
+          {
+            "name": "check",
+            "props": "",
+            "description": "The tick drawn when the box is checked. Defaults to the package's own glyph."
+          },
+          {
+            "name": "indeterminate",
+            "props": "",
+            "description": "The dash drawn when the box is indeterminate. Defaults to a plain dash."
+          }
+        ],
+        "exposed": []
+      }
+    ],
+    "types": []
+  },
+  "react": {
+    "package": "@noix-dev/brix-react",
+    "importPath": "@noix-dev/brix-react",
+    "peers": [],
+    "components": [
+      {
+        "name": "Checkbox",
+        "importPath": "@noix-dev/brix-react",
+        "peers": [],
+        "description": "A box a person ticks to turn one option on or off, with an indeterminate state for a partly chosen group.",
+        "domTarget": null,
+        "props": [
+          {
+            "name": "value",
+            "type": "boolean | 'indeterminate'",
+            "required": false,
+            "default": null,
+            "description": "'indeterminate' is display-only: the box reports `aria-checked=\"mixed\"`, and a press still reports a plain boolean for the caller to interpret.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "defaultValue",
+            "type": "boolean | 'indeterminate'",
+            "required": false,
+            "default": null,
+            "description": "The state the box starts in while it keeps its own; unticked when not given.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: boolean) => void",
+            "required": false,
+            "default": null,
+            "description": "A press: the new state, always a plain boolean (a press on a half-ticked box is `true`).",
+            "kind": "callback",
+            "source": "brix"
+          },
+          {
+            "name": "check",
+            "type": "ReactNode",
+            "required": false,
+            "default": null,
+            "description": "The tick drawn when the box is checked. Defaults to the package's own glyph.",
+            "kind": "render",
+            "source": "brix"
+          },
+          {
+            "name": "indeterminate",
+            "type": "ReactNode",
+            "required": false,
+            "default": null,
+            "description": "The dash drawn when the box is indeterminate. Defaults to a plain dash.",
+            "kind": "render",
+            "source": "brix"
+          }
+        ],
+        "models": [],
+        "events": [],
+        "slots": [],
+        "exposed": []
+      }
+    ],
+    "types": []
+  }
+}

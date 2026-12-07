@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "family": "code-editor",
+  "title": "Code editor",
+  "group": "Editors",
+  "summary": "A code editor on the eight syntax roles: a text surface with line numbers, undo history, bracket matching and highlighting, two-way bound to `modelValue`.",
+  "playground": {
+    "vue": "/code-editor",
+    "react": null
+  },
+  "vue": {
+    "package": "@noix-dev/brix-vue",
+    "importPath": "@noix-dev/brix-vue/code-editor",
+    "peers": [
+      "@codemirror/language",
+      "@codemirror/state",
+      "@codemirror/view",
+      "@lezer/highlight",
+      "codemirror"
+    ],
+    "components": [
+      {
+        "name": "CodeEditor",
+        "importPath": "@noix-dev/brix-vue/code-editor",
+        "peers": [
+          "@codemirror/language",
+          "@codemirror/state",
+          "@codemirror/view",
+          "@lezer/highlight",
+          "codemirror"
+        ],
+        "description": "A code editor on the eight syntax roles: a text surface with line numbers, undo history, bracket matching and highlighting, two-way bound to `modelValue`.",
+        "domTarget": null,
+        "props": [
+          {
+            "name": "modelValue",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "The document's text.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "extensions",
+            "type": "Extension[]",
+            "required": false,
+            "default": "() => []",
+            "description": "The consumer's own extensions — a language grammar, a keymap, a lint source.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "minHeight",
+            "type": "string",
+            "required": false,
+            "default": "'320px'",
+            "description": "The least room the box takes, so a short document still reads as an editor.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "readonly",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Shows the document without letting it be edited.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "contentAttributes",
+            "type": "Record<string, string>",
+            "required": false,
+            "default": "undefined",
+            "description": "Attributes for the content element itself — the one the library creates, which no template here can reach. It is how a field names the control: `id`, `aria-label`, `aria-describedby`. Live: a change is applied to the running editor.\n\nIt lets a consumer wire a field without importing the editor library. The same thing is reachable through `extensions` as `EditorView.contentAttributes.of(…)`.",
+            "kind": "prop",
+            "source": "brix"
+          }
+        ],
+        "models": ["v-model"],
+        "events": [
+          {
+            "name": "update:modelValue",
+            "payload": "value: string",
+            "description": "The document changed, by an edit or by a new `modelValue` being applied: its whole text.",
+            "source": "brix"
+          }
+        ],
+        "slots": [],
+        "exposed": [
+          {
+            "name": "insertAtCursor",
+            "type": "(text: string) => void",
+            "description": "Insert `text` over the current selection and refocus — the one reason to hold a reference.\n\nIt does nothing before the view exists, which is until the library's chunk has loaded a tick or two after mount, and nothing after the component is unmounted. A caller that needs to know the text landed should read `modelValue` back rather than assume the call took."
+          }
+        ]
+      }
+    ],
+    "types": ["SyntaxRoleNames"]
+  },
+  "react": null
+}

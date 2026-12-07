@@ -3,6 +3,8 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import starlightLinksValidator from 'starlight-links-validator';
 import starlightSidebarTopics from 'starlight-sidebar-topics';
+// Written by `npm run brix:sync`: the brix playground's groups, in its order.
+import brixSidebar from './src/data/brix/sidebar.json' with { type: 'json' };
 
 /**
  * One entry per product. Each `link` is the page the product switcher opens,
@@ -191,6 +193,13 @@ const topics = [
     link: '/brix/getting-started/introduction/',
     items: [
       { label: 'Getting started', items: [{ autogenerate: { directory: 'brix/getting-started' } }] },
+      {
+        label: 'Components',
+        items: brixSidebar.map((group) => ({
+          label: group.label,
+          items: group.items.map((family) => ({ slug: `brix/components/${family}` })),
+        })),
+      },
     ],
   },
 ];

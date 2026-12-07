@@ -42,6 +42,34 @@ page on noix.dev and the docs must not contradict each other (e.g. protocols
 a client supports). If a tagline changes on noix.dev, update `products.ts`
 too.
 
+## brix component pages
+
+`src/content/docs/brix/components/` and `src/data/brix/` are generated from
+the brix repository's `docs/api/` by `npm run brix:sync` (default source
+`../noix-brix/docs/api`, or `--from <path>`). Never edit a table or a data
+file by hand: fix the source in brix and sync again.
+
+When brix changes a component's API data, the same piece of work runs
+`npm run brix:sync` here and commits the result. Nothing in CI notices docs
+that are behind, so `npm run brix:sync -- --check` is how you find out. A new
+family gets its page from the sync. Where the Vue and the React package behave
+differently, the page gets a `## Notes` section below `<BrixApi />`, written
+by hand and checked against the code of both packages; the sync never touches
+it. Each playground family page links to its page here, so these pages have to
+be live before a playground image that carries the links, and a new family's
+link answers 404 until the sync is deployed.
+
+- The sync copies the data, writes the sidebar order and creates a page for a
+  new family. Of an existing page it rewrites only the frontmatter's `title`,
+  `description` and `sidebar.order`, so a hand-written `## Notes` section below
+  `<BrixApi />` survives. It never deletes a page.
+- `llms/brix.txt` and `llms-full.txt` expand `<BrixApi />` into the same API as
+  Markdown (`src/lib/brix-api.mjs`).
+- A family that vanished is reported; remove its page by hand and add a
+  redirect.
+- `npm run brix:sync -- --check` fails when the copy is out of step.
+  `npm test` runs the script's suite.
+
 ## Copy
 
 - `products.ts` and the start page are public marketing-level copy: no
