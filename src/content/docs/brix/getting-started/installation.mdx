@@ -116,6 +116,25 @@ The functions read and write the document directly, so call them in a browser.
   </TabItem>
 </Tabs>
 
+## Vue and React
+
+A component that exists in both packages draws the same classes in both, and its page lists both APIs. A component the React package does not hold yet says so in its React tab. The API translates the same way everywhere:
+
+- A Vue `v-model` is `value`, `onValueChange` and `defaultValue` in React. A named model such as `v-model:open` is `open`, `onOpenChange` and `defaultOpen`.
+- A Vue event is an `on…` callback, the default slot is `children`, and a named slot is a prop that takes a node or a render function.
+- `class` is `className`, and it lands on the same element.
+
+A few things behave differently in the React package:
+
+- While `value` is `undefined` the component shows its own state. Pass a defined `value` again and the state is yours again. A few components, such as `Select` and `MorphSelect`, keep treating it as yours once you have given one.
+- The attributes a component writes for its own state, such as `aria-expanded`, win over yours, with a few documented exceptions.
+- Where a component's page says so under "Notes", calling `preventDefault()` in your handler stops the component's own.
+- Labels you give with `provideUiLabels` in Vue do not reach a React tree. Use `UiLabelsProvider` there.
+
+In both packages a press or a key inside an open menu, dialog or panel stops at the component: a handler on an element around the component does not see it, while a listener on the document still does.
+
+Server rendering is not promised for the React package: nothing is tested under it.
+
 ## Components behind their own path (Vue)
 
 Some Vue components are not in the main import. They need a library, so each has its own path, and the library is an optional peer dependency that you install yourself. An application that never imports these paths builds without them.

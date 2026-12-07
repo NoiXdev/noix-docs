@@ -8,3 +8,7 @@ sidebar:
 import BrixApi from '../../../../components/brix/BrixApi.astro';
 
 <BrixApi family="session" />
+
+## Notes
+
+In the React package the session monitor is a store: `phase`, `reason` and `remainingMs` are plain values, and `subscribe` tells you when one changed. Read them with `useSessionMonitor(monitor)`, and start and stop the monitor in an effect. In the Vue package the same three are refs.

@@ -8,3 +8,7 @@ sidebar:
 import BrixApi from '../../../../components/brix/BrixApi.astro';
 
 <BrixApi family="user-menu" />
+
+## Notes
+
+In the React package the avatar opens the menu on the press of the pointer; in the Vue package it opens on the click. In both packages Enter, Space and ArrowDown open it too. A test that opens the React menu has to fire a pointer down, because a click alone opens nothing.
