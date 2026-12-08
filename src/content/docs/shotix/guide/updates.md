@@ -5,7 +5,7 @@ sidebar:
   order: 4
 ---
 
-Shotix takes full-page screenshots of websites at several sizes, in light and dark. It has no updater: it tells you when a newer version is out and never downloads or installs anything by itself. [Install Shotix](/shotix/getting-started/install/) first if you have not yet.
+Shotix takes full-page screenshots of websites at several sizes, in light and dark. It has no updater: it tells you when a newer version is out and never downloads or installs an update by itself. [Install Shotix](/shotix/getting-started/install/) first if you have not yet.
 
 ## How the check works
 
