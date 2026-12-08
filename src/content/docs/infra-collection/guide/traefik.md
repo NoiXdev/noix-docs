@@ -213,10 +213,11 @@ Set `traefik_error_pages_enabled: false` (the default). The role removes `dynami
 
 ## Redirects
 
-Redirects work in two ways, and you can use both on one host. Traefik reads both live: adding, changing or removing a redirect restarts no container, neither Traefik nor an app.
+Redirects work in three ways, and you can use them side by side on one host. Traefik reads both live: adding, changing or removing a redirect restarts no container, neither Traefik nor an app.
 
 - **From Ansible**: list them in `traefik_redirects`. The role writes them to `<traefik_dir>/dynamic/redirects.yml`.
 - **By hand on the host**: put a file named `custom-*.yml` into `<traefik_dir>/dynamic/`, for example `custom-redirects.yml`. The role never writes, changes or removes such a file.
+- **By users without root**: members of `traefik_redirects_group` edit a list with the `traefik-redirects` command, which checks it before it goes live. See [For users without root](#for-users-without-root).
 
 ### From Ansible
 
@@ -254,7 +255,7 @@ traefik_redirects:
 | `permanent` | `true` | `true` answers 301 (308 for methods other than GET and HEAD), `false` 302 (307). |
 | `keep_path` | `true` | Append what follows the matched part, and the query, to `to`. With `path`, only the query. `false` sends every match to `to` as it is. |
 | `entrypoints` | Traefik's default entrypoints | Entrypoints from `traefik_entrypoints`. By default plain HTTP is first sent to HTTPS by its entrypoint, then redirected. |
-| `priority` | `10000` | Above the apps' routers, so a legacy path on a live site wins over the app. |
+| `priority` | `10000` | Above the apps' routers, so a legacy path on a live site wins over the app. At most `1000000`, so Traefik's own ACME challenge router stays on top. |
 
 The role checks every entry before it changes anything and names the entry it refuses. An empty list removes `redirects.yml`.
 
@@ -299,9 +300,66 @@ http:
 
   A mistake that is valid YAML (a misspelt key, a missing middleware) affects only the routers that use it; Traefik reports it in the same log.
 
+### For users without root
+
+Set `traefik_redirects_group` and the role creates that group and installs the `traefik-redirects` command. Its members manage a list of redirects without being root and without sudo of their own:
+
+```yaml
+traefik_redirects_group: traefik-redirects
+```
+
+Add the users to the group on the host; they have it from their next login:
+
+```sh
+usermod -aG traefik-redirects alice
+```
+
+A member has four commands:
+
+| Command | What it does |
+|---|---|
+| `traefik-redirects show` | Prints the list. |
+| `traefik-redirects edit` | Opens the list in `$VISUAL`, `$EDITOR` or nano, as the member. After saving and closing, it checks the list and puts it live; if the list has mistakes, it names them and offers to edit again. The first edit starts from a commented example. |
+| `traefik-redirects apply FILE` | Checks FILE and makes it the new list. |
+| `traefik-redirects check FILE` | Only checks FILE. |
+
+The entries are those of [`traefik_redirects`](#from-ansible), with the same keys and the same checks:
+
+```yaml
+- name: old-shop
+  from: shop.example.test
+  path_prefix: /old/
+  to: https://example.test/shop/
+```
+
+A session where the first save had `to: example.test/shop/`, without `https://`:
+
+```text
+$ traefik-redirects edit
+redirect old-shop: to must be an http(s) URL with a host, without spaces, quotes, backticks or $, and without ? or # unless keep_path is false.
+Edit again? [Y/n] y
+Applied 1 redirects.
+```
+
+The list is `/etc/traefik-redirects/redirects.yml`; Traefik reads it as `<traefik_dir>/dynamic/group-redirects.yml`, with routers and middlewares named `user-redirect-<name>`. A list with mistakes changes nothing. If someone else changed the list while you were editing, the command says so, changes nothing and offers to start again from the current list.
+
+Every change is logged with the member's name, the redirects added, changed and removed:
+
+```sh
+journalctl -t traefik-redirects
+```
+
+The previous list is kept as `/etc/traefik-redirects/redirects.yml.prev`.
+
+- **What members can do**: send redirects for any host Traefik serves, with a priority up to `1000000`, so a member's redirect can take over a live site's host. Give the group to people you would let change the sites' routing.
+- **What they cannot do**: they get passwordless sudo for exactly one root command, `/usr/local/sbin/traefik-redirects-apply`, without arguments; the editor runs as the member, never as root. Other files in `dynamic/`, `traefik_redirects` and Traefik itself are out of their reach.
+- **Keep the two lists apart**: a member's redirect and an entry of `traefik_redirects` for the same host and path compete by priority. Use different hosts or paths for the two.
+- **The role keeps the list**: every run renders it again, so a newer role version changes the generated file too. If the list no longer passes the checks of a newer version, the run warns and leaves the live file as it was until a member fixes the list.
+- **Turning it off**: set `traefik_redirects_group` back to empty. The role removes the command and the sudo rule; the list and its redirects stay live. Delete `group-redirects.yml` by hand to remove them.
+
 ### `redirects.yml` belongs to the role
 
-The role's file starts with the line `# Managed by Ansible (traefik_redirects); hand-written redirects go in custom-*.yml`, and the role removes or overwrites only a file with that line. If there is a `redirects.yml` of your own, the role stops before any change and asks you to rename it to `custom-redirects.yml`. `traefik_dynamic_files` cannot contain `redirects.yml` or `custom-*` names.
+The role's file starts with the line `# Managed by Ansible (traefik_redirects); hand-written redirects go in custom-*.yml`, and the role removes or overwrites only a file with that line. If there is a `redirects.yml` of your own, the role stops before any change and asks you to rename it to `custom-redirects.yml`. `traefik_dynamic_files` cannot contain `redirects.yml`, `group-redirects.yml` or `custom-*` names.
 
 ## IPv6 clients
 
