@@ -132,7 +132,8 @@ Standalone Traefik with DNS-01 or HTTP-01 certificates. See the [traefik guide](
 | `traefik_error_pages_compress` | bool | `true` | Compress responses on those entrypoints, limited to traefik_error_pages_compress_types. |
 | `traefik_error_pages_compress_types` | list of str | `["text/html", "text/plain", "application/json"]` | Content types the compress middleware compresses. |
 | `traefik_error_pages_routes` | list of dict | `[]` | Routers that always answer with one page, for unknown hosts or names that must not be served on an entrypoint. Keys are name ([a-z0-9-]+, unique), entrypoints (required), rule (default HostRegexp(`.+`)), priority (default 1; higher wins) and page (a status code or internal, default 404). The page is requested as /&lt;page&gt;.html. |
-| `traefik_dynamic_files` | dict | `{}` | File-provider files, name to YAML content. |
+| `traefik_redirects` | list of dict | `[]` | Redirects, written to &lt;traefik_dir&gt;/dynamic/redirects.yml as router and redirectRegex middleware `redirect-<name>`. Keys are name ([a-z0-9-]+, unique), from (one host or a list), to (http(s) URL), path or path_prefix, permanent (default true: 301), keep_path (default true), entrypoints (default Traefik's default entrypoints) and priority (default 10000). An empty list removes the role's file. See [Redirects](/infra-collection/guide/traefik/#redirects). |
+| `traefik_dynamic_files` | dict | `{}` | File-provider files, name to YAML content. Not redirects.yml, error-pages.yml or custom-* names. |
 
 ## portainer
 

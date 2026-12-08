@@ -14,6 +14,7 @@ The `traefik` role runs Traefik and a read-only Docker socket proxy as one compo
 - Creates the project directory (`traefik_dir`, `/opt/traefik`) with a `0700` `acme` directory for certificates.
 - Writes the DNS provider environment to `dns.env` with mode `0600`, and never logs its contents.
 - Writes the static configuration, the compose file, and the files you give in `traefik_dynamic_files` for the file provider.
+- Writes your redirects from `traefik_redirects` to `dynamic/redirects.yml`, and leaves hand-written `custom-*.yml` files next to it alone; see [Redirects](#redirects).
 - Starts the project with Docker Compose. A change of the static configuration or the DNS environment restarts Traefik.
 - Creates a shared network (`proxy`, `172.31.255.0/24`) and gives Traefik a fixed address on it (`172.31.255.254`), outside the range Docker assigns from, so a backend can trust exactly that address.
 
@@ -56,6 +57,7 @@ The default is `web` on port 80, redirecting to `websecure` on port 443, which t
 | `traefik_access_log` | `false` | Write an access log to stdout. CrowdSec reads it with [`crowdsec_traefik`](/infra-collection/guide/crowdsec/#reading-traefiks-access-log). |
 | `traefik_docker_allow_empty_services` | `false` | Keep the routers of containers without a healthy server instead of letting them disappear. See [Error pages](#error-pages). |
 | `traefik_error_pages_enabled` | `false` | Route errors to an error pages service. See [Error pages](#error-pages). |
+| `traefik_redirects` | `[]` | Redirects from one host or path to a URL. See [Redirects](#redirects). |
 | `traefik_dynamic_files` | `{}` | File-provider files, name to YAML content. |
 
 All variables: [traefik in the reference](/infra-collection/reference/variables/#traefik).
@@ -209,6 +211,98 @@ docker exec traefik-error-pages-1 /error-pages maintenance status
 
 Set `traefik_error_pages_enabled: false` (the default). The role removes `dynamic/error-pages.yml` after Traefik has restarted without the middlewares, and stops writing the container. Remove the entrypoint `middlewares` and any router labels of your own that refer to `error-pages-*@file`.
 
+## Redirects
+
+Redirects work in two ways, and you can use both on one host. Traefik reads both live: adding, changing or removing a redirect restarts no container, neither Traefik nor an app.
+
+- **From Ansible**: list them in `traefik_redirects`. The role writes them to `<traefik_dir>/dynamic/redirects.yml`.
+- **By hand on the host**: put a file named `custom-*.yml` into `<traefik_dir>/dynamic/`, for example `custom-redirects.yml`. The role never writes, changes or removes such a file.
+
+### From Ansible
+
+```yaml
+traefik_redirects:
+  # Every path and query on the old hosts goes to the same path on the new one.
+  - name: old-domain
+    from: [old.example.test, www.old.example.test]
+    to: https://example.test
+  # www to the bare domain.
+  - name: www-to-apex
+    from: www.example.test
+    to: https://example.test
+  # One legacy page; the query is kept.
+  - name: about-page
+    from: example.test
+    path: /about.html
+    to: https://example.test/about
+  # Everything below /shop to one page, temporarily.
+  - name: old-shop
+    from: example.test
+    path_prefix: /shop
+    to: https://shop.example.test/
+    permanent: false
+    keep_path: false
+```
+
+| Key | Default | Meaning |
+|---|---|---|
+| `name` | required | `[a-z0-9-]+`, unique. Router and middleware are named `redirect-<name>`. |
+| `from` | required | One host name or a list of host names. |
+| `to` | required | The `http://` or `https://` URL to send to. |
+| `path` | none | Only this exact path. Not together with `path_prefix`. |
+| `path_prefix` | none | Only paths that start with it. A string prefix: `/old` also matches `/older`; write `/old/` to match only below it. |
+| `permanent` | `true` | `true` answers 301 (308 for methods other than GET and HEAD), `false` 302 (307). |
+| `keep_path` | `true` | Append what follows the matched part, and the query, to `to`. With `path`, only the query. `false` sends every match to `to` as it is. |
+| `entrypoints` | Traefik's default entrypoints | Entrypoints from `traefik_entrypoints`. By default plain HTTP is first sent to HTTPS by its entrypoint, then redirected. |
+| `priority` | `10000` | Above the apps' routers, so a legacy path on a live site wins over the app. |
+
+The role checks every entry before it changes anything and names the entry it refuses. An empty list removes `redirects.yml`.
+
+### By hand on the host
+
+Only root can write to `<traefik_dir>/dynamic/`; the role creates it for `root:root`. Anyone who can use Docker on the host can become root, so the same goes for them. A copyable file with a host redirect and a legacy path:
+
+```yaml
+# /opt/traefik/dynamic/custom-redirects.yml
+http:
+  routers:
+    custom-old-domain:
+      rule: "Host(`old.example.test`) || Host(`www.old.example.test`)"
+      priority: 10000
+      middlewares: [custom-old-domain]
+      service: noop@internal
+    custom-legacy-page:
+      rule: "Host(`example.test`) && Path(`/about.html`)"
+      priority: 10000
+      middlewares: [custom-legacy-page]
+      service: noop@internal
+  middlewares:
+    custom-old-domain:
+      redirectRegex:
+        regex: "^https?://[^/]+(.*)$"
+        replacement: "https://example.test${1}"
+        permanent: true
+    custom-legacy-page:
+      redirectRegex:
+        regex: "^https?://[^/]+[^?]*(\\?.*)?$"
+        replacement: "https://example.test/about${1}"
+        permanent: true
+```
+
+- **Name the file `custom-*.yml`** and put it directly into `dynamic/`. Traefik watches only that directory; files in a subdirectory are read only when Traefik starts.
+- **Don't start router or middleware names with `redirect-`.** Those belong to `traefik_redirects`; Traefik reports a name defined twice in its log and drops it.
+- **A file Traefik cannot read stops the whole directory.** Nobody checks a hand-written file before Traefik reads it. If its YAML is broken, Traefik keeps the configuration it had and ignores every later change in `dynamic/`, the role's files included. After a restart it loads nothing from `dynamic/`: all redirects, the error pages middlewares and `anubis@file` are gone, and routers that use them fail. Check the log right after saving a file:
+
+  ```sh
+  docker logs --since 1m traefik 2>&1 | grep -i error
+  ```
+
+  A mistake that is valid YAML (a misspelt key, a missing middleware) affects only the routers that use it; Traefik reports it in the same log.
+
+### `redirects.yml` belongs to the role
+
+The role's file starts with the line `# Managed by Ansible (traefik_redirects); hand-written redirects go in custom-*.yml`, and the role removes or overwrites only a file with that line. If there is a `redirects.yml` of your own, the role stops before any change and asks you to rename it to `custom-redirects.yml`. `traefik_dynamic_files` cannot contain `redirects.yml` or `custom-*` names.
+
 ## IPv6 clients
 
 The shared network is IPv4 only by default. Traefik still answers on the host's IPv6 address, but Docker hands those connections to its userland proxy, so Traefik sees the network's gateway (`172.31.255.1` with the defaults) as the client, not the real address. The access log, rate limits and [CrowdSec](/infra-collection/guide/crowdsec/#reading-traefiks-access-log) then see every IPv6 client as one address.
@@ -270,3 +364,4 @@ Or leave `middlewares` out and add `anubis@file` to single routers (a label such
 - **The MTU of the compose networks is `traefik_mtu`.** Match it to `docker_mtu` on networks that need less than 1500.
 - **`anubis.yml` is reserved** for the [anubis](/infra-collection/guide/anubis/) role: `traefik_dynamic_files` cannot contain a file of that name when you use it.
 - **`error-pages.yml` is reserved.** `traefik_dynamic_files` cannot contain a file of that name while error pages are enabled.
+- **`redirects.yml` and `custom-*` are reserved.** The first is the role's file for `traefik_redirects`, the second for your hand-written files; see [Redirects](#redirects).
