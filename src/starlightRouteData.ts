@@ -1,5 +1,7 @@
 import { defineRouteMiddleware } from '@astrojs/starlight/route-data';
 import { products, productBySlug, sectionLabel, SITE, DOCS_TITLE } from './data/products';
+import brixReference from './data/brix/reference/functions.json';
+import { REFERENCE_PACKAGES, referenceAnchor } from './lib/brix-api.mjs';
 
 /**
  * Runs for every docs page before it renders:
@@ -13,6 +15,9 @@ import { products, productBySlug, sectionLabel, SITE, DOCS_TITLE } from './data/
  *    the start page. The organisation and the SoftwareApplication nodes use
  *    the same @id as on noix.dev, so search and answer engines can join the
  *    docs to the project pages there.
+ * 5. Fills "On this page" on the brix functions page, whose headings a component draws and
+ *    Starlight therefore cannot see: one entry per package tab, its groups below it. The hash
+ *    handling on that page (`FrameworkHash`) picks the tab a link belongs to.
  */
 const ORG_ID = `${SITE}/#organization`;
 
@@ -144,6 +149,24 @@ export const onRequest = defineRouteMiddleware((context) => {
         itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: c.url })),
       },
     );
+  }
+
+  // 5. The functions page's table of contents
+  if (route.id === 'brix/reference/functions' && route.toc) {
+    const data = brixReference as unknown as Record<string, { groups: { id: string; title: string }[] } | undefined>;
+    for (const [key, label] of REFERENCE_PACKAGES) {
+      route.toc.items.push({
+        depth: 2,
+        slug: key,
+        text: label,
+        children: (data[key]?.groups ?? []).map((group) => ({
+          depth: 3,
+          slug: referenceAnchor(key, group.id),
+          text: group.title,
+          children: [],
+        })),
+      });
+    }
   }
 
   route.head.push({

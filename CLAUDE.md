@@ -69,6 +69,9 @@ link answers 404 until the sync is deployed.
   the frontmatter's `title`, `description` and `sidebar.order`, as of a family
   page. A source without the file is an error. `<BrixReference />` draws the page,
   and a family page links to its group there when the functions data has one.
+  The page has one tab per package: Vue, React and Core (the framework-free package).
+  Its "On this page" list is filled from the same data in `src/starlightRouteData.ts`,
+  because Starlight cannot see headings a component draws.
 - `llms/brix.txt` and `llms-full.txt` expand `<BrixApi />` and
   `<BrixReference />` into the same API as Markdown (`src/lib/brix-api.mjs`).
 - A family that vanished is reported; remove its page by hand and add a
