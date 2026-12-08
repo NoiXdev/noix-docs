@@ -135,9 +135,9 @@ In both packages a press or a key inside an open menu, dialog or panel stops at 
 
 Server rendering is not promised for the React package: nothing is tested under it.
 
-## Components behind their own path (Vue)
+## Components behind their own path
 
-Some Vue components are not in the main import. They need a library, so each has its own path, and the library is an optional peer dependency that you install yourself. An application that never imports these paths builds without them.
+Some components are not in the main import. They need a library, so each has its own path, and the library is an optional peer dependency that you install yourself. An application that never imports these paths builds without them.
 
 | Import path | Components | Install |
 |---|---|---|
@@ -151,7 +151,14 @@ Some Vue components are not in the main import. They need a library, so each has
 | `@noix-dev/brix-vue/code-editor` | `CodeEditor` | `codemirror`, `@codemirror/state`, `@codemirror/view`, `@codemirror/language`, `@lezer/highlight` |
 | `@noix-dev/brix-vue/chart` | `BarChart`, `StackedBarChart` | `chart.js`, `vue-chartjs` |
 
-The React package has no such paths. [Importing components](/brix/getting-started/importing-components/) says why the paths exist and what each package exports.
+The React package has two such paths so far, for the same two families:
+
+| Import path | Components | Install |
+|---|---|---|
+| `@noix-dev/brix-react/image-crop-dialog` | `ImageCropDialog` | `cropperjs` |
+| `@noix-dev/brix-react/image-upload` | `ImageUpload` | `cropperjs` |
+
+[Importing components](/brix/getting-started/importing-components/) says why the paths exist and what each package exports.
 
 ## Next
 

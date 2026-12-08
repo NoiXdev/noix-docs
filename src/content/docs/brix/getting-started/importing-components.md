@@ -1,6 +1,6 @@
 ---
 title: Importing components
-description: The main entry point of each component package, the nine Vue paths behind their own door, and why any of them live there.
+description: The main entry point of each component package, the paths behind their own door in each, and why any of them live there.
 sidebar:
   order: 3
 ---
@@ -17,7 +17,7 @@ import { Button, Dialog, Tabs } from '@noix-dev/brix-react';
 brix has 57 component families. The two packages hold different sets of them:
 
 - **`@noix-dev/brix-vue`** holds all 57. Forty-nine come from the main entry point. Eight have their own import path, and a ninth path opens one component of a family the main entry point otherwise carries.
-- **`@noix-dev/brix-react`** holds 48, all from its main entry point. It has no other import paths. The nine it does not hold yet are the eight families behind a Vue door and the comments family: `chart`, `code-editor`, `comments`, `date-picker`, `date-range-picker`, `date-time-picker`, `image-crop-dialog`, `image-upload` and `rich-editor`. Each component page says in its React tab whether the React package holds it.
+- **`@noix-dev/brix-react`** holds 50. Forty-eight come from the main entry point, and the two image families that crop have their own import path, as in Vue. The seven it does not hold yet are `chart`, `code-editor`, `comments`, `date-picker`, `date-range-picker`, `date-time-picker` and `rich-editor`. Each component page says in its React tab whether the React package holds it.
 
 Beside the components, both main entry points export a few helpers: `cn`, the label provider and hook, `useToasts`, `createUpdateCheck` and the session monitor. The [functions reference](/brix/reference/functions/) lists them per package. The label provider is `provideUiLabels` in Vue and `UiLabelsProvider` in React.
 
@@ -75,6 +75,22 @@ The cost is that a family's import path depends on whether it carries a library.
 **`cropperjs` is the other kind.** Nothing puts it in your tree unless you ask for it, so an application that never imports the two cropper paths installs and builds without it.
 
 **`FileUpload` is in the main entry point.** The plain file dropzone needs no library. Only the image field that crops is behind a door.
+
+## The React families behind their own door
+
+The React package has two doors so far, for the same two families and for the same reason as in Vue:
+
+```ts
+import { ImageCropDialog } from '@noix-dev/brix-react/image-crop-dialog';
+import { ImageUpload } from '@noix-dev/brix-react/image-upload';
+```
+
+| Import path                              | Install beside it                                                                    |
+| ---------------------------------------- | ------------------------------------------------------------------------------------ |
+| `@noix-dev/brix-react/image-crop-dialog` | `cropperjs`                                                                          |
+| `@noix-dev/brix-react/image-upload`      | `cropperjs`: it has no library of its own, but it statically imports the crop dialog |
+
+`cropperjs` is an optional peer of the React package too, with the same range as in Vue. An application that never imports these two paths installs and builds without it.
 
 ## What the entry points mean
 

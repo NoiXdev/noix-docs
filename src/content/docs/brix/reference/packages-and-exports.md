@@ -98,15 +98,17 @@ A code grammar is **not** on this list. The code editor takes a language through
 
 ## `@noix-dev/brix-react`
 
-The React components. It holds 48 of the 57 families, all from the main entry point; see [Importing components](/brix/getting-started/importing-components/) for the nine it does not hold yet.
+The React components. It holds 50 of the 57 families: 48 come from the main entry point and two have their own. See [Importing components](/brix/getting-started/importing-components/) for the seven it does not hold yet.
 
 | Import path                         | What it is                                                                                                   |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | `@noix-dev/brix-react`              | the 48 families, plus `cn`, `UiLabelsProvider`, `useUiLabels`, `useToasts`, `createUpdateCheck`, `createSessionMonitor`, `useSessionMonitor` and the public types |
 | `@noix-dev/brix-react/styles.css`   | the Tailwind source declaration: **required** if you use the components                                      |
+| `@noix-dev/brix-react/image-crop-dialog` | `ImageCropDialog`                                                                                       |
+| `@noix-dev/brix-react/image-upload` | `ImageUpload`                                                                                                |
 | `@noix-dev/brix-react/package.json` | the manifest                                                                                                 |
 
-Its own dependencies, which you do not install yourself, are `radix-ui`, `class-variance-authority`, `clsx` and `tailwind-merge`, plus `@noix-dev/brix-tokens` and `@noix-dev/brix-core`. It has no optional peers.
+Its own dependencies, which you do not install yourself, are `radix-ui`, `class-variance-authority`, `clsx` and `tailwind-merge`, plus `@noix-dev/brix-tokens` and `@noix-dev/brix-core`.
 
 ### Required peers
 
@@ -115,6 +117,14 @@ Its own dependencies, which you do not install yourself, are `radix-ui`, `class-
 | `react`      | `^19.0.0` |
 | `react-dom`  | `^19.0.0` |
 | `typescript` | `^5.8.3`  |
+
+### Optional peers, by the door that needs them
+
+Install it only if you import one of the paths beside it. An application that imports neither door installs nothing extra.
+
+| Import path                                                                       | Optional peers       |
+| --------------------------------------------------------------------------------- | -------------------- |
+| `@noix-dev/brix-react/image-crop-dialog`<br />`@noix-dev/brix-react/image-upload` | `cropperjs` `^2.3.1` |
 
 ## Ships source, not a build
 
