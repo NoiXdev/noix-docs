@@ -133,6 +133,48 @@ const REFERENCE = {
   },
 };
 
+test('an example is a fenced block under the import line', () => {
+  const example = '<template>\n    <A :b="`x|y`" />{{ c }}\n</template>\n';
+  const md = familyMarkdown({ ...FAMILY, vue: { ...FAMILY.vue, example } });
+  const open = md.indexOf('Example:\n\n```vue\n');
+  assert.ok(open > md.indexOf("from '@noix-dev/brix-vue';"));
+  assert.ok(open < md.indexOf('###'));
+  assert.ok(md.includes(`Example:\n\n\`\`\`vue\n${example.replace(/\n$/, '')}\n\`\`\`\n`));
+});
+
+test('a fence is longer than any backtick run inside the example', () => {
+  const md = familyMarkdown({ ...FAMILY, vue: { ...FAMILY.vue, example: 'a ```` b\n' } });
+  assert.match(md, /Example:\n\n`{5}vue\na ```` b\n`{5}\n/);
+});
+
+test('an example reaches the Markdown verbatim, blank lines included', () => {
+  const md = familyMarkdown({ ...FAMILY, vue: { ...FAMILY.vue, example: 'a\n\n\nb\n' } });
+  assert.ok(md.includes('```vue\na\n\n\nb\n```\n'));
+});
+
+test('a React example is fenced as tsx', () => {
+  const react = { ...FAMILY.vue, package: '@noix-dev/brix-react', importPath: '@noix-dev/brix-react', example: 'const a = <A />;\n' };
+  const md = familyMarkdown({ ...FAMILY, react });
+  assert.ok(md.includes('Example:\n\n```tsx\nconst a = <A />;\n```\n'));
+});
+
+test('a run of exactly three backticks gets a fence of four', () => {
+  const md = familyMarkdown({ ...FAMILY, vue: { ...FAMILY.vue, example: 'a ``` b\n' } });
+  assert.match(md, /Example:\n\n`{4}vue\na ``` b\n`{4}\n/);
+});
+
+test('an example that ends in backticks keeps them inside the fence', () => {
+  const md = familyMarkdown({ ...FAMILY, vue: { ...FAMILY.vue, example: 'x ```\n' } });
+  assert.match(md, /`{4}vue\nx ```\n`{4}\n/);
+  const bare = familyMarkdown({ ...FAMILY, vue: { ...FAMILY.vue, example: 'x ```' } });
+  assert.match(bare, /`{4}vue\nx ```\n`{4}\n/);
+});
+
+test('a null example draws nothing', () => {
+  assert.doesNotMatch(familyMarkdown({ ...FAMILY, vue: { ...FAMILY.vue, example: null } }), /Example:/);
+  assert.doesNotMatch(familyMarkdown(FAMILY), /Example:/);
+});
+
 test('the functions reference renders as Markdown, one row per entry', () => {
   const md = referenceMarkdown(REFERENCE);
   assert.match(md, /^## Vue\n\n### Update check\n\n```ts\nimport \{ createUpdateCheck, UPDATE_POLL_MS, toneClasses \} from '@noix-dev\/brix-vue';\n```\n/);

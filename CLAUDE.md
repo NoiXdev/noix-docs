@@ -74,6 +74,10 @@ link answers 404 until the sync is deployed.
   because Starlight cannot see headings a component draws.
 - `llms/brix.txt` and `llms-full.txt` expand `<BrixApi />` and
   `<BrixReference />` into the same API as Markdown (`src/lib/brix-api.mjs`).
+- A family's usage example (`vue.example`, `react.example`) comes from the data like a table: the
+  sync copies it, never edit it here. The page draws it under the package's import line, and
+  nothing at all, no heading, when it is `null`. Its "Example" heading is an `h2`
+  (the page's first heading level), styled like the `h3`s below it.
 - A family that vanished is reported; remove its page by hand and add a
   redirect.
 - `npm run brix:sync -- --check` fails when the copy is out of step.

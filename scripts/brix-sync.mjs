@@ -89,6 +89,12 @@ function readSource(from) {
     if (typeof data.title !== 'string' || data.title.trim() === '') problems.push(`${name}: empty title`);
     if (typeof data.group !== 'string' || data.group.trim() === '') problems.push(`${name}: empty group`);
     if (typeof data.summary !== 'string' || data.summary.trim() === '') problems.push(`${name}: empty summary`);
+    for (const framework of ['vue', 'react']) {
+      const pkg = data[framework];
+      if (framework === 'react' && pkg == null) continue;
+      const example = pkg?.example;
+      if (example !== null && typeof example !== 'string') problems.push(`${name}: ${framework} example is not text`);
+    }
     families.set(name, { text, data });
   }
   if (problems.length) throw new Error(`refused, nothing written:\n  ${problems.join('\n  ')}`);

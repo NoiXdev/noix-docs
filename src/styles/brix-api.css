@@ -76,3 +76,13 @@
 :is(.brix-api, .brix-reference) .brix-none {
   color: var(--sl-color-gray-3);
 }
+
+/* The usage example's heading is an h2 for the outline but reads like the h3s of a component
+   (`Props`, `Events`): the h2-only optical size of noix.css is put back to the h3 default. */
+:is(.brix-api, .brix-reference) .brix-example {
+  font-size: var(--sl-text-h5);
+  color: var(--nx-ink-2);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-variation-settings: normal;
+}

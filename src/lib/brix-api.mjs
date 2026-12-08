@@ -136,12 +136,27 @@ function componentMarkdown(c, framework) {
   return out;
 }
 
+/** The language of a package's usage example. */
+export const exampleLang = (key) => (key === 'react' ? 'tsx' : 'vue');
+
+/** A fence longer than any backtick run in `text` (at least three). */
+const fenceFor = (text) => '`'.repeat(Math.max(3, ...[...text.matchAll(/`+/g)].map((m) => m[0].length + 1)));
+
+/** A package's usage example as `Example:` and a fenced block, without the text's final newline. */
+function exampleMarkdown(example, framework) {
+  const body = example.replace(/\n$/, '');
+  const fence = fenceFor(body);
+  return ['Example:', '', `${fence}${exampleLang(framework)}`, body, fence, ''];
+}
+
 /**
  * A family's API as Markdown: per framework the import lines, the optional peers, the exported
  * types, and per component its description and tables. Headings start at level 2.
  */
 export function familyMarkdown(data) {
   const out = [];
+  // Examples go through the blank-line collapse as markers and are put back afterwards, verbatim.
+  const examples = [];
   if (data.playground?.vue) out.push(`Vue playground: https://brix.noix.dev/vue/${data.playground.vue.replace(/^\/+/, '')}`);
   if (data.react && data.playground?.react) {
     out.push(`React playground: https://brix.noix.dev/react/${data.playground.react.replace(/^\/+/, '')}`);
@@ -164,10 +179,15 @@ export function familyMarkdown(data) {
         out.push(`This import needs optional peer dependencies that you install yourself: ${group.peers.map(code).join(', ')}.`, '');
       }
     }
+    if (pkg.example) {
+      examples.push(exampleMarkdown(pkg.example, framework).join('\n'));
+      out.push(`\u0000example${examples.length - 1}\u0000`, '');
+    }
     if (pkg.types.length) out.push(`Exported types: ${pkg.types.map(code).join(', ')}.`, '');
     for (const c of components) out.push(...componentMarkdown(c, framework));
   }
-  return `${out.join('\n').replace(/\n{3,}/g, '\n\n').trim()}\n`;
+  const text = out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  return `${text.replace(/\u0000example(\d+)\u0000/g, (_, n) => examples[Number(n)].trimEnd())}\n`;
 }
 
 // ---------------------------------------------------------------------------------------------

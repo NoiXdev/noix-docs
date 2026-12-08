@@ -16,7 +16,7 @@ const family = (name, group, extra = {}) => ({
   group,
   summary: `The ${name} summary.`,
   playground: { vue: `/${name}`, react: null },
-  vue: { package: 'v', importPath: 'v', peers: [], components: [], types: [] },
+  vue: { package: 'v', importPath: 'v', peers: [], components: [], types: [], example: null },
   react: null,
   ...extra,
 });
@@ -144,6 +144,61 @@ test('refuses a family with an empty summary, naming it', () => {
     const q = quiet();
     assert.equal(runSync({ from: f.api, root: f.root, log: q.log }), 1);
     assert.match(q.lines.join('\n'), /rating.*summary/);
+  } finally {
+    f.done();
+  }
+});
+
+test('a family whose example is neither a string nor null is refused, writing nothing', () => {
+  const f = fixture();
+  try {
+    const bad = family('rating', 'Controls');
+    bad.vue.example = 3;
+    f.put(bad);
+    const q = quiet();
+    assert.equal(runSync({ from: f.api, root: f.root, log: q.log }), 1);
+    assert.match(q.lines.join('\n'), /rating: vue example is not text/);
+    assert.equal(existsSync(dataFile(f.root, 'badge')), false);
+  } finally {
+    f.done();
+  }
+});
+
+test('a family without the example key is refused', () => {
+  const f = fixture();
+  try {
+    const bad = family('rating', 'Controls');
+    delete bad.vue.example;
+    f.put(bad);
+    const q = quiet();
+    assert.equal(runSync({ from: f.api, root: f.root, log: q.log }), 1);
+    assert.match(q.lines.join('\n'), /rating: vue example is not text/);
+    assert.equal(existsSync(dataFile(f.root, 'badge')), false);
+  } finally {
+    f.done();
+  }
+});
+
+test('a family with a null example is accepted', () => {
+  const f = fixture();
+  try {
+    const own = family('rating', 'Controls');
+    own.vue.example = null;
+    f.put(own);
+    assert.equal(runSync({ from: f.api, root: f.root, log: quiet().log }), 0);
+    assert.equal(JSON.parse(readFileSync(dataFile(f.root, 'rating'), 'utf8')).vue.example, null);
+  } finally {
+    f.done();
+  }
+});
+
+test('a family whose react is null needs no example', () => {
+  const f = fixture();
+  try {
+    const own = family('rating', 'Controls');
+    assert.equal(own.react, null);
+    f.put(own);
+    assert.equal(runSync({ from: f.api, root: f.root, log: quiet().log }), 0);
   } finally {
     f.done();
   }
