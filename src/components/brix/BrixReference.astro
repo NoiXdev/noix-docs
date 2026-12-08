@@ -15,6 +15,7 @@ import { Badge, Code, TabItem, Tabs } from '@astrojs/starlight/components';
 import { familyPage, importLine, referenceAnchor } from '../../lib/brix-api.mjs';
 import reference from '../../data/brix/reference/functions.json';
 import FrameworkHash from './FrameworkHash.astro';
+import '../../styles/brix-api.css';
 
 interface ReferenceEntry {
   name: string;
@@ -162,18 +163,6 @@ const frameworks = [
 </div>
 
 <style>
-  .brix-jump ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1rem;
-    padding: 0;
-    list-style: none;
-    font-size: var(--sl-text-sm);
-  }
-  .brix-jump li {
-    margin: 0;
-  }
-
   .brix-group {
     margin-top: 2.5rem;
   }
@@ -183,74 +172,10 @@ const frameworks = [
   .brix-family {
     font-weight: 600;
   }
-
-  /* The table box, as on the component pages: it scrolls on a narrow screen instead of widening
-     the page, and takes keyboard focus so it can be scrolled without a pointer. */
-  .brix-table {
-    overflow-x: auto;
-    border: 1px solid var(--nx-line);
-    border-radius: 12px;
-    background: var(--nx-surface);
-  }
-  .brix-table:focus-visible {
-    outline: 2px solid var(--nx-focus);
-    outline-offset: 3px;
-  }
-  .brix-table table {
-    display: table;
-    width: 100%;
-    margin: 0;
-    border-collapse: collapse;
-    border: 0;
-    font-size: var(--sl-text-sm);
-  }
-  .brix-table th,
-  .brix-table td {
-    padding: 0.5rem 0.75rem;
-    border: 0;
-    border-bottom: 1px solid var(--nx-line);
-    text-align: start;
-    vertical-align: top;
-    background: transparent;
-  }
-  .brix-table tbody tr:last-child > * {
-    border-bottom: 0;
-  }
-  .brix-table thead th {
-    color: var(--nx-ink-2);
-    font-weight: 600;
-    white-space: nowrap;
-  }
-  .brix-table tbody th {
-    font-weight: normal;
-  }
-  .brix-table td p {
-    margin: 0;
-  }
   .brix-table td .brix-value {
     margin-top: 0.35rem;
   }
-  @media (max-width: 40rem) {
-    .brix-table table {
-      min-width: 36rem;
-    }
-  }
-
-  .brix-name {
-    white-space: nowrap;
-  }
-  .brix-name :global(.sl-badge) {
-    margin-inline-start: 0.35rem;
-  }
-  /* A long signature wraps at its separators rather than forcing the column wide. */
-  .brix-type code {
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
   .brix-type {
     min-width: 12rem;
-  }
-  .brix-none {
-    color: var(--sl-color-gray-3);
   }
 </style>
