@@ -8,3 +8,15 @@ sidebar:
 import BrixApi from '../../../../components/brix/BrixApi.astro';
 
 <BrixApi family="rich-editor" />
+
+## Notes
+
+The React door takes `@tiptap/core` where the Vue door takes `@tiptap/vue-3`. Both take `@tiptap/starter-kit` and `@tiptap/extension-link`.
+
+In React, `value` is optional. Give it and the document is yours; leave it out and the editor keeps its own, starting from `defaultValue`, which is read once. In Vue, `modelValue` is required.
+
+In React, if you stop giving `value` (`undefined` after a string), the document stays as it is and edits are still reported. A later string replaces the document again.
+
+The six toolbar glyphs are props in React (`boldIcon`, `italicIcon`, `underlineIcon`, `bulletListIcon`, `orderedListIcon`, `linkIcon`) where Vue has slots (`bold-icon` and so on). A prop that holds nothing draws the default glyph.
+
+In React, `ref` reaches `{ editor }`. Its type is the `Editor` of `@tiptap/core`, and you type the ref with `ComponentProps<typeof RichEditor>['ref']`. `editor` is `null` until the editor is built after the mount, and again once it is destroyed. In Vue the component exposes the `@tiptap/vue-3` editor as `editor`.

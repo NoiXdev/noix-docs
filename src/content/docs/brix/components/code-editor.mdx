@@ -8,3 +8,11 @@ sidebar:
 import BrixApi from '../../../../components/brix/BrixApi.astro';
 
 <BrixApi family="code-editor" />
+
+## Notes
+
+In React, `value` is optional. Give it and the document is yours; leave it out and the editor keeps its own, starting from `defaultValue`. In Vue, `modelValue` is required.
+
+In both packages, a value you give from outside replaces the document and is reported back once through `onValueChange` (`update:modelValue` in Vue). A value equal to the document changes nothing and is not reported.
+
+In React, `insertAtCursor` is reached through `ref`. Type the ref with `ComponentProps<typeof CodeEditor>['ref']`: the package exports no name for the handle. In both packages the call does nothing until the editor is built, a moment after the mount.

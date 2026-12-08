@@ -98,14 +98,18 @@ A code grammar is **not** on this list. The code editor takes a language through
 
 ## `@noix-dev/brix-react`
 
-The React components. It holds 50 of the 57 families: 48 come from the main entry point and two have their own. See [Importing components](/brix/getting-started/importing-components/) for the seven it does not hold yet.
+The React components. It holds 54 of the 57 families: 49 come from the main entry point and five have their own, and a sixth path opens one component of the comments family. See [Importing components](/brix/getting-started/importing-components/) for the three it does not hold yet.
 
 | Import path                         | What it is                                                                                                   |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `@noix-dev/brix-react`              | the 48 families, plus `cn`, `UiLabelsProvider`, `useUiLabels`, `useToasts`, `createUpdateCheck`, `createSessionMonitor`, `useSessionMonitor` and the public types |
+| `@noix-dev/brix-react`              | the 49 families, plus `cn`, `UiLabelsProvider`, `useUiLabels`, `useToasts`, `createUpdateCheck`, `createSessionMonitor`, `useSessionMonitor` and the public types |
 | `@noix-dev/brix-react/styles.css`   | the Tailwind source declaration: **required** if you use the components                                      |
 | `@noix-dev/brix-react/image-crop-dialog` | `ImageCropDialog`                                                                                       |
 | `@noix-dev/brix-react/image-upload` | `ImageUpload`                                                                                                |
+| `@noix-dev/brix-react/rich-editor`  | `RichEditor`                                                                                                 |
+| `@noix-dev/brix-react/code-editor`  | `CodeEditor`, `SYNTAX_ROLES`, `syntaxHighlighting`                                                           |
+| `@noix-dev/brix-react/chart`        | `BarChart`, `StackedBarChart`, `SERIES_ROLES`                                                                |
+| `@noix-dev/brix-react/comment-composer` | `CommentComposer`: the one part of the comments family that reaches a library                            |
 | `@noix-dev/brix-react/package.json` | the manifest                                                                                                 |
 
 Its own dependencies, which you do not install yourself, are `radix-ui`, `class-variance-authority`, `clsx` and `tailwind-merge`, plus `@noix-dev/brix-tokens` and `@noix-dev/brix-core`.
@@ -120,11 +124,16 @@ Its own dependencies, which you do not install yourself, are `radix-ui`, `class-
 
 ### Optional peers, by the door that needs them
 
-Install it only if you import one of the paths beside it. An application that imports neither door installs nothing extra.
+Install one of these only if you import the path beside it. An application that imports none of the six doors installs none of them.
 
-| Import path                                                                       | Optional peers       |
-| --------------------------------------------------------------------------------- | -------------------- |
-| `@noix-dev/brix-react/image-crop-dialog`<br />`@noix-dev/brix-react/image-upload` | `cropperjs` `^2.3.1` |
+| Import path                                                                       | Optional peers                                                                                                                                   |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `@noix-dev/brix-react/image-crop-dialog`<br />`@noix-dev/brix-react/image-upload` | `cropperjs` `^2.3.1`                                                                                                                             |
+| `@noix-dev/brix-react/rich-editor`<br />`@noix-dev/brix-react/comment-composer`   | `@tiptap/core` `^3.35.1`, `@tiptap/starter-kit` `^3.35.1`, `@tiptap/extension-link` `^3.35.1`                                                    |
+| `@noix-dev/brix-react/code-editor`                                                | `codemirror` `^6.0.2`, `@codemirror/state` `^6.7.6`, `@codemirror/view` `^6.44.2`, `@codemirror/language` `^6.13.1`, `@lezer/highlight` `^1.2.5` |
+| `@noix-dev/brix-react/chart`                                                      | `chart.js` `^4.6.1`                                                                                                                              |
+
+There is no wrapper package among them: the React package takes `@tiptap/core` where the Vue package takes `@tiptap/vue-3`, and has no counterpart of `vue-chartjs`. As in Vue, a code grammar is not a peer.
 
 ## Ships source, not a build
 

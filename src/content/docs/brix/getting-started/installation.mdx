@@ -151,12 +151,16 @@ Some components are not in the main import. They need a library, so each has its
 | `@noix-dev/brix-vue/code-editor` | `CodeEditor` | `codemirror`, `@codemirror/state`, `@codemirror/view`, `@codemirror/language`, `@lezer/highlight` |
 | `@noix-dev/brix-vue/chart` | `BarChart`, `StackedBarChart` | `chart.js`, `vue-chartjs` |
 
-The React package has two such paths so far, for the same two families:
+The React package has six such paths, the same as Vue's less the three date paths:
 
 | Import path | Components | Install |
 |---|---|---|
 | `@noix-dev/brix-react/image-crop-dialog` | `ImageCropDialog` | `cropperjs` |
 | `@noix-dev/brix-react/image-upload` | `ImageUpload` | `cropperjs` |
+| `@noix-dev/brix-react/rich-editor` | `RichEditor` | `@tiptap/core`, `@tiptap/starter-kit`, `@tiptap/extension-link` |
+| `@noix-dev/brix-react/comment-composer` | `CommentComposer` | the same three `@tiptap/*` packages |
+| `@noix-dev/brix-react/code-editor` | `CodeEditor` | `codemirror`, `@codemirror/state`, `@codemirror/view`, `@codemirror/language`, `@lezer/highlight` |
+| `@noix-dev/brix-react/chart` | `BarChart`, `StackedBarChart` | `chart.js` |
 
 [Importing components](/brix/getting-started/importing-components/) says why the paths exist and what each package exports.
 

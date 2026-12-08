@@ -702,6 +702,96 @@
         "types": []
       },
       {
+        "id": "chart",
+        "title": "Chart",
+        "family": "chart",
+        "importPath": "@noix-dev/brix-react/chart",
+        "entries": [
+          {
+            "name": "SERIES_ROLES",
+            "kind": "constant",
+            "signature": "readonly [\"--series-1\", \"--series-2\", \"--series-3\", \"--series-4\", \"--series-5\"]",
+            "value": null,
+            "description": "The five categorical series roles, in the order a multi-series chart takes them. The token contract declares and gates exactly these (contrast against the card, distance under three simulated dichromacies), so a sixth series has no role to default to."
+          }
+        ],
+        "types": []
+      },
+      {
+        "id": "code-editor",
+        "title": "Code editor",
+        "family": "code-editor",
+        "importPath": "@noix-dev/brix-react/code-editor",
+        "entries": [
+          {
+            "name": "SYNTAX_ROLES",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The eight syntax roles, in the order the token contract declares them. The contract gates exactly these — 4.5:1 against `--code-surface` and 0.08 ΔEok apart under four simulated visions — so a ninth group of marks has no role to default to."
+          },
+          {
+            "name": "syntaxHighlighting",
+            "kind": "function",
+            "signature": "(roles?: SyntaxRoleNames) => Extension",
+            "value": null,
+            "description": "The highlight style the editor paints with: one rule per group, each colour handed over as the string `var(--syntax-…)` rather than as a value."
+          }
+        ],
+        "types": []
+      },
+      {
+        "id": "comments",
+        "title": "Comments",
+        "family": "comments",
+        "importPath": "@noix-dev/brix-react",
+        "entries": [
+          {
+            "name": "isBlankBody",
+            "kind": "function",
+            "signature": "(html: string | null | undefined) => boolean",
+            "value": null,
+            "description": "Whether a comment body holds nothing a reader would see."
+          },
+          {
+            "name": "levelByKey",
+            "kind": "function",
+            "signature": "(levels: readonly CommentLevel[], key: string | null | undefined) => CommentLevel | undefined",
+            "value": null,
+            "description": "The level with this key, or `undefined` — including for a key the consumer no longer declares."
+          },
+          {
+            "name": "levelOptions",
+            "kind": "function",
+            "signature": "(levels: readonly CommentLevel[], ceiling?: number | null) => SegmentedOption[]",
+            "value": null,
+            "description": "The options a level switch draws, in the consumer's declaration order."
+          },
+          {
+            "name": "levelTone",
+            "kind": "function",
+            "signature": "(levels: readonly CommentLevel[], level: CommentLevel) => Tone",
+            "value": null,
+            "description": "The tone a level's marker draws. A declared `tone` wins. Otherwise it follows position in reach order: the narrowest is `purple`, the widest is `green`, everything between is `blue`, and a single level is `purple` — it is the narrowest, and nothing is wider than it."
+          },
+          {
+            "name": "narrowestLevel",
+            "kind": "function",
+            "signature": "(levels: readonly CommentLevel[]) => CommentLevel | undefined",
+            "value": null,
+            "description": "The narrowest level: the lowest `reach`, and on a tie the earliest declared."
+          },
+          {
+            "name": "toneInk",
+            "kind": "function",
+            "signature": "(tone: Tone) => string",
+            "value": null,
+            "description": "A tone's text utilities, so an edge can draw the same ink as the badge beside it with `bg-current` instead of restating a colour."
+          }
+        ],
+        "types": []
+      },
+      {
         "id": "data-table",
         "title": "Data table",
         "family": "data-table",
