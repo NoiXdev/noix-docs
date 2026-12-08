@@ -1,0 +1,14 @@
+---
+title: Toast
+description: A stack of short messages that report an outcome or a running task; by default a plain success closes by itself, and an error or a success with a link stays until closed.
+sidebar:
+  order: 25
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="toast" />
+
+## Notes
+
+The Vue package draws a toast's link as your application's router link, so it needs one registered: without it the link has no address. The React package knows no router: a string `to` becomes a plain link that loads the page, and any other `to` shows its label without an address.

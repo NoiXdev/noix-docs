@@ -1,0 +1,279 @@
+{
+  "schema": 1,
+  "family": "card",
+  "title": "Card",
+  "group": "Display",
+  "summary": "A surface that groups related content, with a header, content and a footer.",
+  "playground": {
+    "vue": "/card",
+    "react": "/card"
+  },
+  "vue": {
+    "package": "@noix-dev/brix-vue",
+    "importPath": "@noix-dev/brix-vue",
+    "peers": [],
+    "components": [
+      {
+        "name": "Card",
+        "importPath": "@noix-dev/brix-vue",
+        "peers": [],
+        "description": "A surface that groups related content, made of a header, content and a footer.",
+        "domTarget": null,
+        "props": [
+          {
+            "name": "size",
+            "type": "'default' | 'sm'",
+            "required": false,
+            "default": "'default'",
+            "description": "`sm` tightens the card's spacing and pulls its title down to a smaller size.",
+            "kind": "prop",
+            "source": "brix"
+          }
+        ],
+        "models": [],
+        "events": [],
+        "slots": [
+          {
+            "name": "default",
+            "props": "",
+            "description": "The card's parts: a header, content and a footer."
+          }
+        ],
+        "exposed": []
+      },
+      {
+        "name": "CardAction",
+        "importPath": "@noix-dev/brix-vue",
+        "peers": [],
+        "description": "A control placed at the end of a card's header, beside the title.",
+        "domTarget": null,
+        "props": [],
+        "models": [],
+        "events": [],
+        "slots": [
+          {
+            "name": "default",
+            "props": "",
+            "description": "The control, such as a button or a menu."
+          }
+        ],
+        "exposed": []
+      },
+      {
+        "name": "CardContent",
+        "importPath": "@noix-dev/brix-vue",
+        "peers": [],
+        "description": "The main body of a card.",
+        "domTarget": null,
+        "props": [],
+        "models": [],
+        "events": [],
+        "slots": [
+          {
+            "name": "default",
+            "props": "",
+            "description": "The card's content."
+          }
+        ],
+        "exposed": []
+      },
+      {
+        "name": "CardDescription",
+        "importPath": "@noix-dev/brix-vue",
+        "peers": [],
+        "description": "A line of muted text under a card's title.",
+        "domTarget": null,
+        "props": [],
+        "models": [],
+        "events": [],
+        "slots": [
+          {
+            "name": "default",
+            "props": "",
+            "description": "The description text."
+          }
+        ],
+        "exposed": []
+      },
+      {
+        "name": "CardFooter",
+        "importPath": "@noix-dev/brix-vue",
+        "peers": [],
+        "description": "A tinted strip along the bottom of a card, for actions or totals.",
+        "domTarget": null,
+        "props": [],
+        "models": [],
+        "events": [],
+        "slots": [
+          {
+            "name": "default",
+            "props": "",
+            "description": "The footer's content."
+          }
+        ],
+        "exposed": []
+      },
+      {
+        "name": "CardHeader",
+        "importPath": "@noix-dev/brix-vue",
+        "peers": [],
+        "description": "The top of a card, holding its title, description and action.",
+        "domTarget": null,
+        "props": [],
+        "models": [],
+        "events": [],
+        "slots": [
+          {
+            "name": "default",
+            "props": "",
+            "description": "The title, the description and the action."
+          }
+        ],
+        "exposed": []
+      },
+      {
+        "name": "CardTitle",
+        "importPath": "@noix-dev/brix-vue",
+        "peers": [],
+        "description": "The heading of a card.",
+        "domTarget": null,
+        "props": [
+          {
+            "name": "size",
+            "type": "CardTitleVariants['size']",
+            "required": false,
+            "default": "'auto'",
+            "description": "`auto` (the default) lets the card decide. Any explicit value takes the decision away from it — see `cardTitleVariants` for why that cannot be done from the outside with a class.",
+            "kind": "prop",
+            "source": "brix"
+          }
+        ],
+        "models": [],
+        "events": [],
+        "slots": [
+          {
+            "name": "default",
+            "props": "",
+            "description": "The title text."
+          }
+        ],
+        "exposed": []
+      }
+    ],
+    "types": ["CardTitleVariants"],
+    "example": "<script setup lang=\"ts\">\nimport {\n    Card,\n    CardContent,\n    CardDescription,\n    CardFooter,\n    CardHeader,\n    CardTitle,\n} from '@noix-dev/brix-vue';\n</script>\n\n<template>\n    <Card>\n        <CardHeader>\n            <CardTitle>Repair job 1042</CardTitle>\n            <CardDescription>Commuter bike, 28 inch wheels</CardDescription>\n        </CardHeader>\n        <CardContent>New rear tyre and a brake adjustment.</CardContent>\n        <CardFooter>Ready on Friday</CardFooter>\n    </Card>\n</template>\n"
+  },
+  "react": {
+    "package": "@noix-dev/brix-react",
+    "importPath": "@noix-dev/brix-react",
+    "peers": [],
+    "components": [
+      {
+        "name": "Card",
+        "importPath": "@noix-dev/brix-react",
+        "peers": [],
+        "description": "A surface that groups related content, made of a header, content and a footer.",
+        "domTarget": null,
+        "props": [
+          {
+            "name": "size",
+            "type": "'default' | 'sm'",
+            "required": false,
+            "default": "'default'",
+            "description": "`sm` tightens the card's spacing and pulls its title down to a smaller size.",
+            "kind": "prop",
+            "source": "brix"
+          }
+        ],
+        "models": [],
+        "events": [],
+        "slots": [],
+        "exposed": []
+      },
+      {
+        "name": "CardAction",
+        "importPath": "@noix-dev/brix-react",
+        "peers": [],
+        "description": "A control placed at the end of a card's header, beside the title.",
+        "domTarget": null,
+        "props": [],
+        "models": [],
+        "events": [],
+        "slots": [],
+        "exposed": []
+      },
+      {
+        "name": "CardContent",
+        "importPath": "@noix-dev/brix-react",
+        "peers": [],
+        "description": "The main body of a card.",
+        "domTarget": null,
+        "props": [],
+        "models": [],
+        "events": [],
+        "slots": [],
+        "exposed": []
+      },
+      {
+        "name": "CardDescription",
+        "importPath": "@noix-dev/brix-react",
+        "peers": [],
+        "description": "A line of muted text under a card's title.",
+        "domTarget": null,
+        "props": [],
+        "models": [],
+        "events": [],
+        "slots": [],
+        "exposed": []
+      },
+      {
+        "name": "CardFooter",
+        "importPath": "@noix-dev/brix-react",
+        "peers": [],
+        "description": "A tinted strip along the bottom of a card, for actions or totals.",
+        "domTarget": null,
+        "props": [],
+        "models": [],
+        "events": [],
+        "slots": [],
+        "exposed": []
+      },
+      {
+        "name": "CardHeader",
+        "importPath": "@noix-dev/brix-react",
+        "peers": [],
+        "description": "The top of a card, holding its title, description and action.",
+        "domTarget": null,
+        "props": [],
+        "models": [],
+        "events": [],
+        "slots": [],
+        "exposed": []
+      },
+      {
+        "name": "CardTitle",
+        "importPath": "@noix-dev/brix-react",
+        "peers": [],
+        "description": "The heading of a card.",
+        "domTarget": null,
+        "props": [
+          {
+            "name": "size",
+            "type": "CardTitleVariants['size']",
+            "required": false,
+            "default": "'auto'",
+            "description": "`auto` (the default) lets the card decide. Any explicit value takes the decision away from it — see `cardTitleVariants` for why that cannot be done from the outside with a class.",
+            "kind": "prop",
+            "source": "brix"
+          }
+        ],
+        "models": [],
+        "events": [],
+        "slots": [],
+        "exposed": []
+      }
+    ],
+    "types": ["CardTitleVariants"],
+    "example": "import {\n    Card,\n    CardContent,\n    CardDescription,\n    CardFooter,\n    CardHeader,\n    CardTitle,\n} from '@noix-dev/brix-react';\n\nexport function Example() {\n    return (\n        <Card>\n            <CardHeader>\n                <CardTitle>Repair job 1042</CardTitle>\n                <CardDescription>Commuter bike, 28 inch wheels</CardDescription>\n            </CardHeader>\n            <CardContent>New rear tyre and a brake adjustment.</CardContent>\n            <CardFooter>Ready on Friday</CardFooter>\n        </Card>\n    );\n}\n"
+  }
+}

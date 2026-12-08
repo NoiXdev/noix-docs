@@ -1,0 +1,14 @@
+---
+title: Notification list
+description: "The notification bell and the panel it opens: a trigger carrying an unread count, a row of filter chips, the rows, a status line, a mark-one-read affordance and a mark-all."
+sidebar:
+  order: 51
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="notification-list" />
+
+## Notes
+
+An `onClick` you pass lands on the bell. Calling `preventDefault()` in it keeps the panel shut in the React package. In the Vue package the bell opens the panel even when your handler calls `preventDefault()`.

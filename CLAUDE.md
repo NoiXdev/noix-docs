@@ -42,6 +42,47 @@ page on noix.dev and the docs must not contradict each other (e.g. protocols
 a client supports). If a tagline changes on noix.dev, update `products.ts`
 too.
 
+## brix component pages
+
+`src/content/docs/brix/components/` and `src/data/brix/` are generated from
+the brix repository's `docs/api/` by `npm run brix:sync` (default source
+`../noix-brix/docs/api`, or `--from <path>`). Never edit a table or a data
+file by hand: fix the source in brix and sync again.
+
+When brix changes a component's API data, the same piece of work runs
+`npm run brix:sync` here and commits the result. Nothing in CI notices docs
+that are behind, so `npm run brix:sync -- --check` is how you find out. A new
+family gets its page from the sync. Where the Vue and the React package behave
+differently, the page gets a `## Notes` section below `<BrixApi />`, written
+by hand and checked against the code of both packages; the sync never touches
+it. Each playground family page links to its page here, so these pages have to
+be live before a playground image that carries the links, and a new family's
+link answers 404 until the sync is deployed.
+
+- The sync copies the data, writes the sidebar order and creates a page for a
+  new family. Of an existing page it rewrites only the frontmatter's `title`,
+  `description` and `sidebar.order`, so a hand-written `## Notes` section below
+  `<BrixApi />` survives. It never deletes a page.
+- The sync also copies the functions data (`<source>/reference/functions.json`,
+  written by `pnpm api` in brix) to `src/data/brix/reference/functions.json`, and
+  creates `brix/reference/functions.mdx` when it is missing. Of that page it owns
+  the frontmatter's `title`, `description` and `sidebar.order`, as of a family
+  page. A source without the file is an error. `<BrixReference />` draws the page,
+  and a family page links to its group there when the functions data has one.
+  The page has one tab per package: Vue, React and Core (the framework-free package).
+  Its "On this page" list is filled from the same data in `src/starlightRouteData.ts`,
+  because Starlight cannot see headings a component draws.
+- `llms/brix.txt` and `llms-full.txt` expand `<BrixApi />` and
+  `<BrixReference />` into the same API as Markdown (`src/lib/brix-api.mjs`).
+- A family's usage example (`vue.example`, `react.example`) comes from the data like a table: the
+  sync copies it, never edit it here. The page draws it under the package's import line, and
+  nothing at all, no heading, when it is `null`. Its "Example" heading is an `h2`
+  (the page's first heading level), styled like the `h3`s below it.
+- A family that vanished is reported; remove its page by hand and add a
+  redirect.
+- `npm run brix:sync -- --check` fails when the copy is out of step.
+  `npm test` runs the script's suite.
+
 ## Copy
 
 - `products.ts` and the start page are public marketing-level copy: no

@@ -1,10 +1,20 @@
 /**
  * Plain-text versions of the docs for language models and answer engines
  * (https://llmstxt.org): /llms.txt is an index with one line per page,
- * /llms-full.txt and /llms/<product>.txt hold the full Markdown.
+ * /llms-full.txt and /llms/<product>.txt hold the full Markdown. A brix
+ * component page's `<BrixApi family="…" />` is replaced there by the same API
+ * the page draws, as Markdown, from `src/data/brix/api/`, and the functions
+ * page's `<BrixReference />` by the functions it draws, from
+ * `src/data/brix/reference/functions.json`.
  */
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { products, categoryOf, SITE, DOCS_TITLE, type Product } from '../data/products';
+import { familyMarkdown, referenceMarkdown } from './brix-api.mjs';
+import brixReference from '../data/brix/reference/functions.json';
+
+const brixApi = import.meta.glob<Record<string, unknown>>('../data/brix/api/*.json', { eager: true, import: 'default' });
+const BRIX_API_TAG = /^\s*<BrixApi\s+family="([a-z0-9-]+)"\s*\/>\s*$/m;
+const BRIX_REFERENCE_TAG = /^\s*<BrixReference\s*\/>\s*$/m;
 
 const ORIGIN = 'https://docs.noix.dev';
 type Doc = CollectionEntry<'docs'>;
@@ -31,6 +41,24 @@ const plain = (body = '') =>
     .replace(/^\s*<\/?[A-Z][\w.]*[^>]*>\s*$/gm, '')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
+
+/** The body as Markdown, with a brix API or functions tag expanded in place. */
+const bodyText = (body = ''): string[] => {
+  let match = BRIX_API_TAG.exec(body);
+  let expanded: string;
+  if (match) {
+    const data = brixApi[`../data/brix/api/${match[1]}.json`];
+    if (!data) throw new Error(`llms: no brix API data for the family "${match[1]}"`);
+    expanded = familyMarkdown(data);
+  } else {
+    match = BRIX_REFERENCE_TAG.exec(body);
+    if (!match) return [plain(body)];
+    expanded = referenceMarkdown(brixReference);
+  }
+  const before = plain(body.slice(0, match.index));
+  const after = plain(body.slice(match.index + match[0].length));
+  return [before, expanded.trim(), after].filter(Boolean).flatMap((part) => [part, '']).slice(0, -1);
+};
 
 const productHeader = (p: Product) =>
   [
@@ -69,7 +97,7 @@ export async function llmsProduct(p: Product): Promise<string> {
   for (const d of await docsOf(p)) {
     out.push('---', '', `# ${d.data.title}`, '', `Source: ${url(d)}`, '');
     if (d.data.description) out.push(`> ${d.data.description}`, '');
-    out.push(plain(d.body), '');
+    out.push(...bodyText(d.body), '');
   }
   return `${out.join('\n')}\n`;
 }

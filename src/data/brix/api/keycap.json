@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "family": "keycap",
+  "title": "Keycap",
+  "group": "Display",
+  "summary": "A keyboard shortcut drawn as keys: `['Ctrl', 'K']` is two caps with a `+` between them.",
+  "playground": {
+    "vue": "/keycap",
+    "react": "/keycap"
+  },
+  "vue": {
+    "package": "@noix-dev/brix-vue",
+    "importPath": "@noix-dev/brix-vue",
+    "peers": [],
+    "components": [
+      {
+        "name": "Keycap",
+        "importPath": "@noix-dev/brix-vue",
+        "peers": [],
+        "description": "A keyboard shortcut drawn as keys: `['Ctrl', 'K']` is two caps with a `+` between them.",
+        "domTarget": null,
+        "props": [
+          {
+            "name": "keys",
+            "type": "string[]",
+            "required": true,
+            "default": null,
+            "description": "The keys of the shortcut, in order, each drawn as one cap: `['Ctrl', 'K']`.",
+            "kind": "prop",
+            "source": "brix"
+          }
+        ],
+        "models": [],
+        "events": [],
+        "slots": [],
+        "exposed": []
+      }
+    ],
+    "types": [],
+    "example": "<script setup lang=\"ts\">\nimport { Keycap } from '@noix-dev/brix-vue';\n</script>\n\n<template>\n    <Keycap :keys=\"['Ctrl', 'K']\" />\n</template>\n"
+  },
+  "react": {
+    "package": "@noix-dev/brix-react",
+    "importPath": "@noix-dev/brix-react",
+    "peers": [],
+    "components": [
+      {
+        "name": "Keycap",
+        "importPath": "@noix-dev/brix-react",
+        "peers": [],
+        "description": "A keyboard shortcut drawn as keys: `['Ctrl', 'K']` is two caps with a `+` between them.",
+        "domTarget": null,
+        "props": [
+          {
+            "name": "keys",
+            "type": "string[]",
+            "required": true,
+            "default": null,
+            "description": "The keys of the shortcut, in order, each drawn as one cap: `['Ctrl', 'K']`.",
+            "kind": "prop",
+            "source": "brix"
+          }
+        ],
+        "models": [],
+        "events": [],
+        "slots": [],
+        "exposed": []
+      }
+    ],
+    "types": [],
+    "example": "import { Keycap } from '@noix-dev/brix-react';\n\nexport function Example() {\n    return <Keycap keys={['Ctrl', 'K']} />;\n}\n"
+  }
+}

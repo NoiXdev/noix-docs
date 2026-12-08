@@ -9,28 +9,34 @@ Five rules, and a trap. None of them is enforced at your end, and each one fails
 
 ## Icons are slots
 
-brix draws its own small glyphs — a chevron each way, a check, a magnifier, a cross — as inline SVG on a 24×24 grid, in `currentColor`, hidden from assistive technology and sized by a class. **The package takes no icon dependency, direct or peer**, so installing brix does not bind you to anyone's icon set, its version, its licence notice or its visual style.
+brix draws its own small glyphs — a chevron each way, a check, a magnifier, a cross — as inline SVG on a 24×24 grid, in `currentColor`, hidden from assistive technology and sized by a class. **Neither component package takes an icon dependency, direct or peer**, so installing brix does not bind you to anyone's icon set, its version, its licence notice or its visual style.
 
 **The supported way to change an icon is the slot on the component that shows it.** Every component that renders a glyph gives it a named slot whose default content is the drawn glyph, so you pass your own and never need to know brix's exist:
 
 ```vue
 <Checkbox v-model="agreed">
-  <template #icon><MyCheck /></template>
+  <template #check><MyCheck /></template>
 </Checkbox>
 ```
 
-The slot names are on each family's playground page.
+In React a named slot is a prop that takes a node:
+
+```tsx
+<Checkbox value={agreed} onValueChange={setAgreed} check={<MyCheck />} />
+```
+
+The slot names are on each family's page in the [component reference](/brix/components/button/).
 
 What you cannot do is import brix's glyphs. They are not exported, so if you want "the same chevron as the select" in your own markup, you draw or bring one. The flip side is the point: because they are not public API, they can change without breaking you, and because every icon sits behind a slot, you were never required to use them.
 
 ## Application state enters by props and leaves by events
 
-brix ships source, so **the bundler that compiles a brix component is yours**. No shipped module reads `import.meta`, a bundler-injected constant, or any build-time global — that is checked by a test that walks every shipped file and scans its raw text.
+brix ships source, so **the bundler that compiles a brix component is yours**. No shipped module reads `import.meta`, a bundler-injected constant, or any build-time global — that is checked in both component packages by a test that walks every shipped file and scans its raw text.
 
 The consequence is a shape that holds across the package:
 
 - **Anything only your application knows comes in as a prop.** Which build is running, how long the session has left, whether a newer deploy exists. `BuildStamp` takes `version` and `commit`; an absent `version` means there is no build and the line says DEV rather than borrowing a number it cannot vouch for.
-- **Anything the user does goes out as an event.** The stateful components are controlled: you hold the value and hand it back. `DataTable` takes `visibleKeys`, `sort`, `expandedKeys` and `collapsedGroups` as props and emits `update:*`; it asks for a change and draws what you give it back.
+- **Anything the user does goes out as an event.** The stateful components are controlled: you hold the value and hand it back. `DataTable` takes `visibleKeys`, `sort`, `expandedKeys` and `collapsedGroups` as props and emits `update:*` in Vue, or calls `onVisibleKeysChange` and its siblings in React; it asks for a change and draws what you give it back.
 - **A component does not close itself over a decision that is yours.** `ConfirmDialog` does not close on confirm — your server may refuse, and a refusal has to be able to keep the dialog open and say so with the reader's decision still on screen. `UpdateNotice` never reloads the page, because the page may hold unsaved input and what a reload means is your call.
 
 So the one line of bundler configuration lives in the application that has the bundler, and a component's state cannot drift from the thing driving it.
@@ -57,12 +63,12 @@ Layers come from one scale, chosen by what a part **does** and not by what sits 
 | 50    | anything that must cover the page: dialog and scrim, menu, popover, select           | brix           |
 | 55    | the toast viewport                                                                  | brix           |
 
-Derived on 2026-12-05: the layers the package actually draws are **10, 20, 30, 40, 50 and 55**. Rung **45** is the one the scale reserves and no shipped component draws on — it belongs to an application's navigation drawer.
+Derived on 2026-12-08: the layers the two component packages actually draw are **10, 20, 30, 40, 50 and 55**. Rung **45** is the one the scale reserves and no shipped component draws on — it belongs to an application's navigation drawer.
 
 Place your own chrome at 30 and a drawer at 45 and the ordering comes out right: a listbox opening near your top bar scrolls under it rather than over it; a drawer opens above the bar it covers; and the menus, popovers and selects opened from inside a drawer are drawn over it rather than hidden behind it. A dialog opened from a drawer covers it, which is what a dialog is for, and a toast raised by a dialog's own action stays readable above it.
 
 :::caution[A `z-` class you pass in replaces the layer]
-`ToastHost` and `UpdateNotice` both take their position from your `class`, and `z-` is one of `tailwind-merge`'s groups — so a `z-` utility handed to either **replaces** the layer the component draws rather than losing to it. That is the merge working as designed and it is the price of being able to place these two, but the layer is then yours to break, and nothing in brix can see the class that breaks it.
+`ToastHost` and `UpdateNotice` both take their position from your `class` (`className` in React), and `z-` is one of `tailwind-merge`'s groups — so a `z-` utility handed to either **replaces** the layer the component draws rather than losing to it. That is the merge working as designed and it is the price of being able to place these two, but the layer is then yours to break, and nothing in brix can see the class that breaks it.
 :::
 
 ## Focus, disabled and invalid
@@ -93,7 +99,7 @@ One deliberate deviation, so it does not read as a bug: **the gap is `--backgrou
 
 ## The trap: a popover inside a clipping ancestor
 
-`AppearancePicker`'s `popover` layout positions its panel inside the component rather than teleporting it to the body. **Any ancestor with `overflow: hidden` clips it** — and brix's own `Card` is one, since it carries `overflow-hidden` in its base classes.
+`AppearancePicker`'s `popover` layout positions its panel inside the component rather than teleporting it to the body, in Vue and in React. **Any ancestor with `overflow: hidden` clips it** — and brix's own `Card` is one, since it carries `overflow-hidden` in its base classes.
 
 The symptom is not a broken layout. It is a dead control: you press the trigger and nothing appears to happen.
 
@@ -106,5 +112,5 @@ Teleporting the panel, with the positioning that then has to be computed rather 
 
 ## Next steps
 
-- [Component families](/brix/reference/component-families/) — all 57, with their playground pages.
+- The [component reference](/brix/components/button/): props, events and slots of all 57 families, for Vue and React.
 - [The colour contract](/brix/guide/the-colour-contract/) — where the figures on this page come from.

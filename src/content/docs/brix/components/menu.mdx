@@ -1,0 +1,14 @@
+---
+title: Menu
+description: "The parts a dropdown menu is built from: a root, a trigger, a panel and its rows."
+sidebar:
+  order: 27
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="menu" />
+
+## Notes
+
+Calling `preventDefault()` in an `onClick` on a row keeps the row from being chosen in the React package. In the Vue package the row is chosen even when your handler calls `preventDefault()`.

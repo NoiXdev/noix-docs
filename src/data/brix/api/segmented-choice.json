@@ -1,0 +1,170 @@
+{
+  "schema": 1,
+  "family": "segmented-choice",
+  "title": "Segmented choice",
+  "group": "Controls",
+  "summary": "One of a few options, all of them visible.",
+  "playground": {
+    "vue": "/segmented-choice",
+    "react": "/segmented-choice"
+  },
+  "vue": {
+    "package": "@noix-dev/brix-vue",
+    "importPath": "@noix-dev/brix-vue",
+    "peers": [],
+    "components": [
+      {
+        "name": "SegmentedChoice",
+        "importPath": "@noix-dev/brix-vue",
+        "peers": [],
+        "description": "One of a few options, all of them visible.",
+        "domTarget": null,
+        "props": [
+          {
+            "name": "modelValue",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "The value of the chosen option.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "options",
+            "type": "SegmentedOption[]",
+            "required": true,
+            "default": null,
+            "description": "The options, all drawn side by side: each a `value` and a `label`, optionally disabled.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "groupLabel",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "Names the group for a screen reader — it has no visible label of its own.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Greys every option out; none can be chosen.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "testidPrefix",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Starts each option's test id (`<prefix>-<value>`) — for two choices on one page that share a value.",
+            "kind": "prop",
+            "source": "brix"
+          }
+        ],
+        "models": ["v-model"],
+        "events": [
+          {
+            "name": "update:modelValue",
+            "payload": "value: string",
+            "description": "Called with the value of the option a person chose.",
+            "source": "brix"
+          }
+        ],
+        "slots": [],
+        "exposed": []
+      }
+    ],
+    "types": ["SegmentedOption"],
+    "example": "<script setup lang=\"ts\">\nimport { SegmentedChoice } from '@noix-dev/brix-vue';\nimport { ref } from 'vue';\n\nconst size = ref('28');\nconst sizes = [\n    { value: '26', label: '26 inch' },\n    { value: '28', label: '28 inch' },\n    { value: '29', label: '29 inch' },\n];\n</script>\n\n<template>\n    <SegmentedChoice v-model=\"size\" :options=\"sizes\" group-label=\"Wheel size\" />\n</template>\n"
+  },
+  "react": {
+    "package": "@noix-dev/brix-react",
+    "importPath": "@noix-dev/brix-react",
+    "peers": [],
+    "components": [
+      {
+        "name": "SegmentedChoice",
+        "importPath": "@noix-dev/brix-react",
+        "peers": [],
+        "description": "One of a few options, all of them visible.",
+        "domTarget": null,
+        "props": [
+          {
+            "name": "value",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "The value of the chosen option. Give it and the caller owns it; leave it out and the group keeps its own.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "The value the group starts on while it keeps its own.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "required": false,
+            "default": null,
+            "description": "Called with the value of the option a person chose.",
+            "kind": "callback",
+            "source": "brix"
+          },
+          {
+            "name": "options",
+            "type": "SegmentedOption[]",
+            "required": true,
+            "default": null,
+            "description": "The options, all drawn side by side: each a `value` and a `label`, optionally disabled.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "groupLabel",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "Names the group for a screen reader — it has no visible label of its own.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "default": null,
+            "description": "Greys every option out; none can be chosen.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "testidPrefix",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Starts each option's test id (`<prefix>-<value>`) — for two choices on one page that share a value.",
+            "kind": "prop",
+            "source": "brix"
+          }
+        ],
+        "models": [],
+        "events": [],
+        "slots": [],
+        "exposed": []
+      }
+    ],
+    "types": ["SegmentedOption"],
+    "example": "import { SegmentedChoice } from '@noix-dev/brix-react';\nimport { useState } from 'react';\n\nconst sizes = [\n    { value: '26', label: '26 inch' },\n    { value: '28', label: '28 inch' },\n    { value: '29', label: '29 inch' },\n];\n\nexport function Example() {\n    const [size, setSize] = useState('28');\n\n    return (\n        <SegmentedChoice\n            value={size}\n            onValueChange={setSize}\n            options={sizes}\n            groupLabel=\"Wheel size\"\n        />\n    );\n}\n"
+  }
+}

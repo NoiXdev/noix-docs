@@ -1,0 +1,109 @@
+[
+  {
+    "label": "Controls",
+    "items": [
+      "input",
+      "textarea",
+      "label",
+      "select",
+      "combobox",
+      "search-select",
+      "morph-select",
+      "checkbox",
+      "switch",
+      "segmented-choice",
+      "rating",
+      "file-preview",
+      "form-field"
+    ]
+  },
+  {
+    "label": "Display",
+    "items": [
+      "badge",
+      "button",
+      "card",
+      "record-avatar",
+      "keycap"
+    ]
+  },
+  {
+    "label": "Structure & overlays",
+    "items": [
+      "dialog",
+      "confirm-dialog",
+      "tabs",
+      "table",
+      "pagination",
+      "split-button",
+      "toast",
+      "popover-panel",
+      "menu",
+      "dropdown",
+      "row-actions",
+      "frames",
+      "containers",
+      "nav"
+    ]
+  },
+  {
+    "label": "Date & time",
+    "items": [
+      "date-picker",
+      "date-range-picker",
+      "date-time-picker",
+      "time-picker"
+    ]
+  },
+  {
+    "label": "Files & media",
+    "items": [
+      "file-upload",
+      "image-upload",
+      "image-crop-dialog"
+    ]
+  },
+  {
+    "label": "Editors",
+    "items": [
+      "rich-editor",
+      "code-editor"
+    ]
+  },
+  {
+    "label": "More pickers",
+    "items": [
+      "colour-picker",
+      "icon-picker",
+      "pin-field",
+      "address-field"
+    ]
+  },
+  {
+    "label": "Data",
+    "items": [
+      "data-table",
+      "chart",
+      "filter-check-menu"
+    ]
+  },
+  {
+    "label": "Application",
+    "items": [
+      "session",
+      "user-menu",
+      "notification-list",
+      "comments",
+      "result-window",
+      "build-stamp",
+      "update-notice",
+      "autofill"
+    ]
+  },
+  {
+    "label": "Appearance",
+    "items": [
+      "appearance-picker"
+    ]
+  }
+]

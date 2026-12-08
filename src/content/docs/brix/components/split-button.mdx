@@ -1,0 +1,14 @@
+---
+title: Split button
+description: "A filled primary pill with an arrow joined to it: the main part runs primary, the arrow opens a menu of the alternatives."
+sidebar:
+  order: 24
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="split-button" />
+
+## Notes
+
+In the React package the arrow opens its menu on the press of the pointer; in the Vue package it opens on the click. In both packages Enter, Space and ArrowDown open it too. A test that opens the React menu has to fire a pointer down, because a click alone opens nothing.

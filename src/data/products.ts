@@ -248,13 +248,14 @@ export const products: Product[] = [
   {
     slug: 'brix',
     name: 'brix',
-    tagline: 'One kit of interface parts, so every application looks the same.',
+    tagline: 'Components and themes for Vue and React apps, built on one colour contract.',
     category: 'devtools',
-    runsOn: 'Vue 3 · Tailwind CSS 4 · installed from npm',
+    runsOn: 'Vue 3 · React 19 · Tailwind CSS 4 · installed from npm',
     links: [
       { label: 'Getting started', href: '/brix/getting-started/introduction/' },
       { label: 'Guide', href: '/brix/guide/themes-and-modes/' },
-      { label: 'Reference', href: '/brix/reference/component-families/' },
+      { label: 'Components', href: '/brix/components/button/' },
+      { label: 'Reference', href: '/brix/reference/functions/' },
     ],
     repo: 'https://github.com/NoiXdev/noix-brix',
     site: `${SITE}/en/projects/brix`,

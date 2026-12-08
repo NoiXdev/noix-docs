@@ -3,6 +3,10 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import starlightLinksValidator from 'starlight-links-validator';
 import starlightSidebarTopics from 'starlight-sidebar-topics';
+// Written by `npm run brix:sync`: the brix playground's groups, in its order.
+import brixSidebar from './src/data/brix/sidebar.json' with { type: 'json' };
+// Written by `npm run brix:sync`: the functions the brix packages export beside their components.
+import brixReference from './src/data/brix/reference/functions.json' with { type: 'json' };
 
 /**
  * One entry per product. Each `link` is the page the product switcher opens,
@@ -209,9 +213,19 @@ const topics = [
     label: 'brix',
     link: '/brix/getting-started/introduction/',
     items: [
-      { label: 'getting-started', items: [{ autogenerate: { directory: 'brix/getting-started' } }] },
-      { label: 'guide', items: [{ autogenerate: { directory: 'brix/guide' } }] },
-      { label: 'reference', items: [{ autogenerate: { directory: 'brix/reference' } }] },
+      { label: 'Getting started', items: [{ autogenerate: { directory: 'brix/getting-started' } }] },
+      { label: 'Guide', items: [{ autogenerate: { directory: 'brix/guide' } }] },
+      {
+        label: 'Components',
+        items: brixSidebar.map((group) => ({
+          label: group.label,
+          items: group.items.map((family) => ({ slug: `brix/components/${family}` })),
+        })),
+      },
+      {
+        label: 'Reference',
+        items: [{ slug: 'brix/reference/functions' }, { slug: 'brix/reference/packages-and-exports' }],
+      },
     ],
   },
 ];
@@ -239,6 +253,29 @@ const redirects = {
   '/pulsix/reference/script-checks/': '/pulsix/reference/checks/script/',
   '/pulsix/reference/http-checks/': '/pulsix/reference/checks/http/',
   '/pulsix/reference/snmp-checks/': '/pulsix/reference/checks/snmp/',
+  // The hand-written brix family list gave way to one generated page per component.
+  '/brix/reference/component-families/': '/brix/components/button/',
+};
+
+/**
+ * The link validator reads the ids a page's MDX writes, not the ids a component on it renders, so
+ * it cannot see the group headings `<BrixReference />` draws on the functions page. Those anchors
+ * are derived from the same data the component draws them from, and a link to exactly one of them
+ * is left out of validation. A link to any other hash on that page is still checked, and fails.
+ * The whole link is skipped, page path included; the path is held by the sidebar slug instead,
+ * which fails the build if the page goes. Write the link with the trailing slash: one without it
+ * (`/brix/reference/functions#vue-labels`) is not excluded and fails as an invalid hash.
+ */
+const brixReferenceAnchors = new Set(
+  /** @type {const} */ (['vue', 'react', 'core']).flatMap((framework) => [
+    framework,
+    ...brixReference[framework].groups.map((group) => `${framework}-${group.id}`),
+  ]),
+);
+/** @param {{ link: string }} link */
+const isBrixReferenceAnchor = ({ link }) => {
+  const match = /^\/brix\/reference\/functions\/#(.+)$/.exec(link);
+  return match !== null && brixReferenceAnchors.has(match[1]);
 };
 
 // https://astro.build/config
@@ -310,7 +347,7 @@ export default defineConfig({
             exclude: ['/'],
           },
         ),
-        starlightLinksValidator(),
+        starlightLinksValidator({ exclude: isBrixReferenceAnchor }),
       ],
     }),
   ],

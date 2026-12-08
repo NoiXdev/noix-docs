@@ -65,9 +65,9 @@ applyPageDensity('dense', 'myapp.pageDensity'); // record and form pages
 
 Each `apply*` call writes the attribute, persists the value, and notifies every `subscribeAppearance` listener. The matching `init*` calls apply what is stored; missing, unknown or unreadable storage means `normal`.
 
-`initAppearance(prefix, …)` does both axes along with the theme and the colour mode — see [Installation](/brix/getting-started/installation/#apply-the-appearance-before-first-paint). The two keys it reads are `<prefix>.tableDensity` and `<prefix>.pageDensity`.
+`initAppearance(prefix, …)` does both axes along with the theme and the colour mode — see [Installation](/brix/getting-started/installation/#apply-the-remembered-appearance). The two keys it reads are `<prefix>.tableDensity` and `<prefix>.pageDensity`.
 
-The `AppearancePicker` family offers both axes, along with the theme and mode, and persists each pick itself. See it on the [playground](https://brix.noix.dev/appearance), which also lets you walk every other family at all three steps.
+The [`AppearancePicker`](/brix/components/appearance-picker/) family offers both axes, along with the theme and mode, and persists each pick itself. The [Vue playground](https://brix.noix.dev/vue/) and the [React playground](https://brix.noix.dev/react/) let you walk every family at all three steps.
 
 ## If you add a third axis
 
@@ -76,4 +76,4 @@ Don't, without thinking it through. Each axis multiplies the states a component 
 ## Next steps
 
 - [Themes and modes](/brix/guide/themes-and-modes/) — the other two things a person chooses about the look.
-- [Component families](/brix/reference/component-families/) — the table and data-table families, whose cells these rules reach.
+- [Table](/brix/components/table/) and [Data table](/brix/components/data-table/): the families whose cells these rules reach.

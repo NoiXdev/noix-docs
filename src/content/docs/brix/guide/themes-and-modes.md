@@ -32,7 +32,7 @@ A role is a CSS custom property that **every theme binds, in both modes**. `--pr
 | Syntax            | 8     | the code editor's eight token colours                                                                         |
 | Code surface      | 3     | the code surface, its ink and its selection band                                                              |
 
-Derived from the contract on 2026-12-05. Growing the list is routine; renaming or removing a role is a breaking change, because application code names these tokens directly.
+Derived from the contract on 2026-12-08. Growing the list is routine; renaming or removing a role is a breaking change, because application code names these tokens directly.
 
 ### Name the role, not the alias
 
@@ -91,7 +91,7 @@ Which sets exist is a theme's business. Of the three shipped themes, only `kingf
 
 ## How an application picks and persists a theme
 
-`@noix-dev/brix-core` writes the four appearance choices to the document root and remembers each in `localStorage`. [Installation](/brix/getting-started/installation/#apply-the-appearance-before-first-paint) covers the one call you make at startup; these are the calls behind it.
+`@noix-dev/brix-core` writes the four appearance choices to the document root and remembers each in `localStorage`. [Installation](/brix/getting-started/installation/#apply-the-remembered-appearance) covers the one call you make at startup; these are the calls behind it.
 
 | Call                                                                   | What it changes                                     |
 | ---------------------------------------------------------------------- | --------------------------------------------------- |
@@ -114,7 +114,7 @@ Anything that displays the current appearance — a picker, a preview — can fo
 
 Two limits are worth knowing. A change made in **another browser tab** is not reported: there is no cross-tab propagation at all. And neither is an application writing `data-brix-theme` or the `dark` class onto the document **itself** instead of calling these functions — if you want listeners to hear about it, go through the `apply*` calls.
 
-If you would rather not build a picker, the `AppearancePicker` family is one: it changes all four axes, applies and persists each pick on the spot, and has no model to wire up. It is on the [playground](https://brix.noix.dev/appearance).
+If you would rather not build a picker, the [`AppearancePicker`](/brix/components/appearance-picker/) family is one, in Vue and React: it changes all four axes, applies and persists each pick on the spot, and has no model to wire up.
 
 ## Writing a theme of your own
 
@@ -142,16 +142,39 @@ A theme is one CSS file that binds the contract for one palette, in both modes, 
 
 There is a second trap of the same kind. A token that points at another token, such as `--primary-on-wash: var(--primary)`, is **substituted on the element that declares it**. Rebinding `--primary` further down the tree does not change it. So any token that points at another has to be restated in every block that rebinds what it points at — which is why each accent set repeats its whole token list, in both modes, even where a value is simply its own.
 
-### What you cannot do yet from an install
+### Check your theme
 
-Be plain about this before you start: **a theme you write in your own application gets no completeness check and no contrast check.** That is the half the contract exists for, and it does not ship.
+`@noix-dev/brix-tokens` exports the contract and the check that holds the shipped themes to it:
 
-- The role list lives at `src/contract.json` and the theme index at `src/themes/registry.json` inside the installed package. You can read both from disk, but neither is an `exports` subpath, so importing them fails with `ERR_PACKAGE_PATH_NOT_EXPORTED`.
-- The check that measures a theme is a script in brix's own repository, and the suite behind it is not in the published package. There is nothing to run against your theme.
+- `@noix-dev/brix-tokens/contract.json`: the roles, and every pairing the contract measures.
+- `@noix-dev/brix-tokens/themes/registry.json`: the themes that ship, by name.
+- `@noix-dev/brix-tokens/theme-check`: `checkTheme(css, { theme })` and `formatThemeReport(report)`.
 
-So the failure mode is the one the contract was written to prevent: a role you forget is a light value on a dark ground, or a token that resolves to nothing, with a green build and no message anywhere.
+`checkTheme` takes your stylesheet's text and the theme's name. It looks for the light selector and both dark selectors, and measures every entry of the contract in both modes. It returns a report and does not throw on your stylesheet. A value it cannot read is in the report with the reason. So is a role whose `var()` names a property the rule does not declare, refers back to itself, or carries a fallback. Each of these makes `report.ok` false.
 
-Until exported subpaths and a runnable check land, the advice is practical: **copy `graphite`** — it is the reference palette and is written to be copied — change values rather than starting from a blank file, and look at every screen in both modes before you believe it.
+There is no command to run: the check ships as TypeScript source, and Node does not run TypeScript from `node_modules`. Call it from the test runner you already have. With Vitest:
+
+```ts
+import { readFileSync } from 'node:fs';
+import { expect, it } from 'vitest';
+import { checkTheme, formatThemeReport } from '@noix-dev/brix-tokens/theme-check';
+
+it('binds the brix contract, readably, in both modes', () => {
+  const css = readFileSync('src/themes/harbor.css', 'utf8');
+  const report = checkTheme(css, { theme: 'harbor' });
+  expect(report.ok, formatThemeReport(report)).toBe(true);
+});
+```
+
+Vitest needs no setting for this. If your own `tsc` type-checks the test, use `"moduleResolution": "bundler"`. Under `node16`, `nodenext` or `node10` the compiler rejects the package's source.
+
+What the check does **not** cover:
+
+- **Accent sets** are not walked. A theme that ships them has to look at each one in both modes.
+- **The recorded ranges** are not applied. They describe the shipped palettes, so your theme gets their figures in the report, never a failure.
+- **Pairings the contract does not list.** Passing means the contract's pairings are readable, not that your theme is accessible.
+
+Still look at every screen in both modes before you believe a theme. **Copy `graphite`**, the reference palette written to be copied, and change values rather than starting from a blank file.
 
 ## Next steps
 

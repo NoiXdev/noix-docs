@@ -1,75 +1,77 @@
 ---
 title: Packages and exports
-description: Every entry point of the three packages, every peer dependency with its version range, and what shipping source rather than a build means for your toolchain.
+description: Every entry point of the four packages, every peer dependency with its version range, and what shipping source rather than a build means for your toolchain.
 sidebar:
   order: 2
 ---
 
-The `exports` map of each package **is** its public API. A path listed here is one you may import; anything else inside a package is private and may move without that counting as a breaking change. Everything on this page was read from the three package manifests on 2026-12-05.
+The `exports` map of each package **is** its public API. A path listed here is one you may import. Anything else inside a package is private and may move without that counting as a breaking change. Everything on this page was read from the four package manifests on 2026-12-08.
 
 ## Requirements
 
-|                  |                                                                                  |
-| ---------------- | -------------------------------------------------------------------------------- |
-| **Node**         | 22 or newer                                                                      |
-| **Vue**          | 3.5 (`^3.5.44`), a required peer of `@noix-dev/brix-vue`                         |
-| **TypeScript**   | `^5.8.3`, a required peer of `@noix-dev/brix-vue` — the package ships TypeScript |
-| **Tailwind CSS** | 4 (`^4.3.4`), a required peer of `@noix-dev/brix-tokens`                         |
+|                  |                                                                                                       |
+| ---------------- | ----------------------------------------------------------------------------------------------------- |
+| **Node**         | 22 or newer                                                                                           |
+| **Tailwind CSS** | 4 (`^4.3.4`), a required peer of `@noix-dev/brix-tokens`                                              |
+| **Vue**          | 3.5 (`^3.5.44`), a required peer of `@noix-dev/brix-vue`                                              |
+| **React**        | 19 (`^19.0.0`, with `react-dom` `^19.0.0`), required peers of `@noix-dev/brix-react`                  |
+| **TypeScript**   | `^5.8.3`, a required peer of both component packages, because they ship TypeScript                    |
+
+`@noix-dev/brix-tokens` and `@noix-dev/brix-core` need no framework.
 
 ## `@noix-dev/brix-tokens`
 
-CSS only: the role contract, the themes, light and dark, the density rules and the Tailwind wiring.
+The role contract, the themes, light and dark, the density rules, the Tailwind wiring, and a check for your own theme.
 
-| Import path                               | What it is                                             |
-| ----------------------------------------- | ------------------------------------------------------ |
-| `@noix-dev/brix-tokens`                   | the entry stylesheet — roles, density, Tailwind itself |
-| `@noix-dev/brix-tokens/themes/<name>.css` | one theme: `kingfisher`, `graphite` or `noix`          |
-| `@noix-dev/brix-tokens/fonts.css`         | fetches the font family the shipped themes name        |
-| `@noix-dev/brix-tokens/contrast`          | the contrast maths — parsing a colour, a ratio, a wash |
-| `@noix-dev/brix-tokens/canvasColor`       | resolving a role to a value for a canvas               |
-| `@noix-dev/brix-tokens/perceptual`        | perceptual distance (ΔEok) and simulated dichromacies  |
-| `@noix-dev/brix-tokens/package.json`      | the manifest                                           |
+| Import path                               | What it is                                                         |
+| ----------------------------------------- | ------------------------------------------------------------------ |
+| `@noix-dev/brix-tokens`                   | the entry stylesheet: roles, density, Tailwind itself              |
+| `@noix-dev/brix-tokens/themes/<name>.css` | one theme: `kingfisher`, `graphite` or `noix`                      |
+| `@noix-dev/brix-tokens/themes/registry.json` | the themes that ship, by name                                   |
+| `@noix-dev/brix-tokens/contract.json`     | the roles, and every pairing the contract measures                 |
+| `@noix-dev/brix-tokens/theme-check`       | `checkTheme` and `formatThemeReport`, to test a theme of your own  |
+| `@noix-dev/brix-tokens/fonts.css`         | fetches the font family the shipped themes name                    |
+| `@noix-dev/brix-tokens/contrast`          | the contrast maths: parsing a colour, a ratio, a wash              |
+| `@noix-dev/brix-tokens/canvasColor`       | resolving a role to a value for a canvas                           |
+| `@noix-dev/brix-tokens/perceptual`        | perceptual distance (ΔEok) and simulated dichromacies              |
+| `@noix-dev/brix-tokens/package.json`      | the manifest                                                       |
 
-Its one dependency is `tw-animate-css`.
-
-:::note[Two files inside the package that are not exported]
-`src/contract.json` (the role list) and `src/themes/registry.json` (the theme index) ship inside the installed package, so you can read them off disk — but neither is an `exports` subpath, so importing either fails with `ERR_PACKAGE_PATH_NOT_EXPORTED`. Resolving `@noix-dev/brix-tokens/package.json` and joining the path works today and is **not** a supported interface. Exporting the two, and shipping a theme check a consumer can run, is a named next step. See [Writing a theme of your own](/brix/guide/themes-and-modes/#writing-a-theme-of-your-own).
-:::
+Its one dependency is `tw-animate-css`. See [Check your theme](/brix/guide/themes-and-modes/#check-your-theme) for the theme check.
 
 ## `@noix-dev/brix-core`
 
-Framework-free TypeScript. Applying the appearance needs no Vue at all; the label contract does, which is why Vue is an *optional* peer here.
+Framework-free TypeScript, with no framework peer and no dependencies. It applies the appearance and holds the label contract, the toast store and the helpers both component packages share.
 
-| Import path                              | What it is                                                                        |
-| ---------------------------------------- | --------------------------------------------------------------------------------- |
-| `@noix-dev/brix-core`                    | everything: appearance, labels, the toast queue, and the small shared value types |
-| `@noix-dev/brix-core/appearance`         | the appearance helpers alone, with no Vue in the path                             |
-| `@noix-dev/brix-core/catalogues/en.json` | the English label catalogue — public API, not an internal                         |
-| `@noix-dev/brix-core/catalogues/de.json` | the German label catalogue                                                        |
-| `@noix-dev/brix-core/package.json`       | the manifest                                                                      |
+| Import path                              | What it is                                                         |
+| ---------------------------------------- | ------------------------------------------------------------------ |
+| `@noix-dev/brix-core`                    | everything: appearance, labels, the toast store and shared helpers |
+| `@noix-dev/brix-core/appearance`         | the appearance helpers alone                                       |
+| `@noix-dev/brix-core/catalogues/en.json` | the English label catalogue: public API, not an internal           |
+| `@noix-dev/brix-core/catalogues/de.json` | the German label catalogue                                         |
+| `@noix-dev/brix-core/package.json`       | the manifest                                                       |
 
-It has no runtime dependencies at all.
+Providing labels to a component tree and reading the toast queue are the component package's job. Those functions come from `@noix-dev/brix-vue` or `@noix-dev/brix-react`, not from the core. The [functions reference](/brix/reference/functions/) lists what each package exports.
 
 ## `@noix-dev/brix-vue`
 
-The Vue components. Forty-nine families come from the root entry point and eight have their own; a ninth door opens one component of a family the root otherwise carries whole.
+The Vue components. Forty-nine of the 57 families come from the main entry point and eight have their own. A ninth path opens one component of a family the main entry point otherwise carries.
 
-| Import path                            | What it is                                                                                          |
-| -------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `@noix-dev/brix-vue`                   | the 49 barrel families, plus `cn`, `createSessionMonitor`, `createUpdateCheck` and the public types |
-| `@noix-dev/brix-vue/styles.css`        | the Tailwind source declaration — **required** if you use the components                            |
-| `@noix-dev/brix-vue/date-picker`       | `DatePicker`, `UntilDatePicker`, `provideDateFieldGuard`                                            |
-| `@noix-dev/brix-vue/date-range-picker` | `DateRangePicker`                                                                                   |
-| `@noix-dev/brix-vue/date-time-picker`  | `DateTimePicker`                                                                                    |
-| `@noix-dev/brix-vue/image-crop-dialog` | `ImageCropDialog`                                                                                   |
-| `@noix-dev/brix-vue/image-upload`      | `ImageUpload`                                                                                       |
-| `@noix-dev/brix-vue/rich-editor`       | `RichEditor`                                                                                        |
-| `@noix-dev/brix-vue/code-editor`       | `CodeEditor`, `SYNTAX_ROLES`, `syntaxHighlighting`                                                  |
-| `@noix-dev/brix-vue/chart`             | `BarChart`, `StackedBarChart`, `SERIES_ROLES`                                                       |
-| `@noix-dev/brix-vue/comment-composer`  | `CommentComposer` — the one part of the comments family that reaches a library                      |
-| `@noix-dev/brix-vue/package.json`      | the manifest                                                                                        |
+| Import path                            | What it is                                                                                     |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `@noix-dev/brix-vue`                   | the 49 families, plus `cn`, `provideUiLabels`, `useUiLabels`, `useToasts`, `createSessionMonitor`, `createUpdateCheck` and the public types |
+| `@noix-dev/brix-vue/styles.css`        | the Tailwind source declaration: **required** if you use the components                        |
+| `@noix-dev/brix-vue/date-picker`       | `DatePicker`, `UntilDatePicker`, `provideDateFieldGuard`                                       |
+| `@noix-dev/brix-vue/date-range-picker` | `DateRangePicker`                                                                              |
+| `@noix-dev/brix-vue/date-time-picker`  | `DateTimePicker`                                                                               |
+| `@noix-dev/brix-vue/image-crop-dialog` | `ImageCropDialog`                                                                              |
+| `@noix-dev/brix-vue/image-upload`      | `ImageUpload`                                                                                  |
+| `@noix-dev/brix-vue/rich-editor`       | `RichEditor`                                                                                   |
+| `@noix-dev/brix-vue/code-editor`       | `CodeEditor`, `SYNTAX_ROLES`, `syntaxHighlighting`                                             |
+| `@noix-dev/brix-vue/chart`             | `BarChart`, `StackedBarChart`, `SERIES_ROLES`                                                  |
+| `@noix-dev/brix-vue/comment-composer`  | `CommentComposer`: the one part of the comments family that reaches a library                  |
+| `@noix-dev/brix-vue/package.json`      | the manifest                                                                                   |
 
-Its own dependencies — which you do not install yourself — are `reka-ui`, `class-variance-authority`, `clsx`, `tailwind-merge` and `@vueuse/core`, plus the two sibling brix packages.
+Its own dependencies, which you do not install yourself, are `reka-ui`, `class-variance-authority`, `clsx`, `tailwind-merge` and `@vueuse/core`, plus `@noix-dev/brix-tokens` and `@noix-dev/brix-core`.
 
 ### Required peers
 
@@ -94,17 +96,38 @@ Install one of these only if you import the path beside it. An application that 
 
 A code grammar is **not** on this list. The code editor takes a language through `extensions`, so `@codemirror/lang-html` and its siblings are yours to install and are not peers of brix at all.
 
+## `@noix-dev/brix-react`
+
+The React components. It holds 48 of the 57 families, all from the main entry point; see [Importing components](/brix/getting-started/importing-components/) for the nine it does not hold yet.
+
+| Import path                         | What it is                                                                                                   |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `@noix-dev/brix-react`              | the 48 families, plus `cn`, `UiLabelsProvider`, `useUiLabels`, `useToasts`, `createUpdateCheck`, `createSessionMonitor`, `useSessionMonitor` and the public types |
+| `@noix-dev/brix-react/styles.css`   | the Tailwind source declaration: **required** if you use the components                                      |
+| `@noix-dev/brix-react/package.json` | the manifest                                                                                                 |
+
+Its own dependencies, which you do not install yourself, are `radix-ui`, `class-variance-authority`, `clsx` and `tailwind-merge`, plus `@noix-dev/brix-tokens` and `@noix-dev/brix-core`. It has no optional peers.
+
+### Required peers
+
+| Peer         | Range     |
+| ------------ | --------- |
+| `react`      | `^19.0.0` |
+| `react-dom`  | `^19.0.0` |
+| `typescript` | `^5.8.3`  |
+
 ## Ships source, not a build
 
-There is no `dist` and no compile step. Each package's `files` names `src`, and the `exports` map points straight at source: `.css` in the tokens package, `.ts` and `.css` in the components package, `.ts` and the two label catalogues in core. The test suites are the one thing deliberately left out of the published tarball.
+There is no `dist` and no compile step. Each package's `files` names `src`, and the `exports` map points straight at source: `.css`, `.ts` and `.json` in the tokens package, `.ts` and the two label catalogues in the core, `.ts` and `.css` in the two component packages, whose `.ts` entry points re-export the `.vue` or `.tsx` component files. The test suites are left out of the published tarballs.
 
 Three consequences:
 
-- **Your toolchain compiles brix.** Your bundler compiles the Vue components, and your Tailwind compiles their classes — which is exactly what lets a theme, a colour mode and an accent set all change the same utility at runtime, with no rebuild.
-- **A syntax your toolchain cannot read is a breaking change**, so the package is conservative about what it writes.
-- **Tailwind has to be told where the components are**, because it never scans `node_modules`. That is what `@noix-dev/brix-vue/styles.css` is, and why all three stylesheet lines must sit in one CSS file — see [the stylesheet](/brix/getting-started/installation/#the-stylesheet).
+- **Your toolchain compiles brix.** Your bundler compiles the components, and your Tailwind compiles their classes. That is what lets a theme, a colour mode and an accent set all change the same utility at runtime, with no rebuild.
+- **A syntax your toolchain cannot read is a breaking change**, so the packages are conservative about what they write.
+- **Tailwind has to be told where the components are**, because it never scans `node_modules`. That is what each component package's `styles.css` is, and why all three stylesheet lines must sit in one CSS file. See [the stylesheet](/brix/getting-started/installation/#set-up-the-stylesheet).
 
 ## Next steps
 
-- [Importing components](/brix/getting-started/importing-components/) — the narrative version of the table above.
-- [Component families](/brix/reference/component-families/) — what each family is for, with its playground page.
+- [Importing components](/brix/getting-started/importing-components/): the narrative version of the tables above.
+- The [component reference](/brix/components/button/): props, events and slots of every family.
+- The [functions reference](/brix/reference/functions/): the functions, hooks and constants beside the components.
