@@ -39,6 +39,19 @@ const reference = (extra = {}) => ({
     ],
   },
   react: { package: 'r', groups: [] },
+  core: {
+    package: 'c',
+    groups: [
+      {
+        id: 'page-size',
+        title: 'Page size',
+        family: null,
+        importPath: 'c',
+        entries: [{ name: 'PAGE_SIZES', kind: 'constant', signature: 'readonly number[]', value: null, description: 'The sizes.' }],
+        types: [],
+      },
+    ],
+  },
   ...extra,
 });
 
@@ -442,6 +455,35 @@ test('a functions group without an entries list is refused, writing nothing', ()
     assert.equal(runSync({ from: f.api, root: f.root, log: q.log }), 1);
     assert.match(q.lines.join('\n'), /vue group "labels": no entries/);
     assert.deepEqual(readdirSync(f.root), []);
+  } finally {
+    f.done();
+  }
+});
+
+test('functions data without the core package is refused, writing nothing', () => {
+  const f = fixture();
+  try {
+    const data = reference();
+    delete data.core;
+    f.putReference(data);
+    const q = quiet();
+    assert.equal(runSync({ from: f.api, root: f.root, log: q.log }), 1);
+    assert.match(q.lines.join('\n'), /reference\/functions\.json: no core groups/);
+    assert.deepEqual(readdirSync(f.root), []);
+  } finally {
+    f.done();
+  }
+});
+
+test('a core group that names a family is held to the copied families', () => {
+  const f = fixture();
+  try {
+    const data = reference();
+    data.core.groups[0].family = 'nowhere';
+    f.putReference(data);
+    const q = quiet();
+    assert.equal(runSync({ from: f.api, root: f.root, log: q.log }), 1);
+    assert.match(q.lines.join('\n'), /core group "page-size": no family "nowhere"/);
   } finally {
     f.done();
   }

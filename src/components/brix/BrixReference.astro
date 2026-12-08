@@ -1,18 +1,18 @@
 ---
 /**
- * The functions, hooks and constants the brix component packages export beside their
- * components, drawn from the copied data in `src/data/brix/reference/functions.json` (written by
+ * The functions, hooks and constants the brix packages export beside the components, drawn from the copied data in `src/data/brix/reference/functions.json` (written by
  * `npm run brix:sync`, never by hand).
  *
  * As in `BrixApi`, every value from the data is rendered as a text node: a signature is never
  * interpolated into Markdown or HTML. In a description exactly one thing is read: a span in
  * single backticks becomes `<code>`. Nothing else is interpreted.
  *
- * Anchors: `#vue` and `#react` pick a tab, and `#vue-<group id>` / `#react-<group id>` pick the
- * tab and scroll to the group, as on the component pages (`FrameworkHash`).
+ * Anchors: `#vue`, `#react` and `#core` pick a tab, and `#<key>-<group id>` picks the tab and
+ * scrolls to the group, as on the component pages (`FrameworkHash`). The core package has no
+ * framework; it is a third tab so that one page holds everything the three packages export.
  */
 import { Badge, Code, TabItem, Tabs } from '@astrojs/starlight/components';
-import { familyPage, importLine, referenceAnchor } from '../../lib/brix-api.mjs';
+import { REFERENCE_PACKAGES, familyPage, importLine, referenceAnchor, referenceLang } from '../../lib/brix-api.mjs';
 import reference from '../../data/brix/reference/functions.json';
 import FrameworkHash from './FrameworkHash.astro';
 import '../../styles/brix-api.css';
@@ -42,6 +42,7 @@ interface ReferenceApi {
   summary: string;
   vue: ReferencePackage;
   react: ReferencePackage;
+  core: ReferencePackage;
 }
 
 const data = reference as ReferenceApi;
@@ -58,10 +59,9 @@ const parts = (text: string) =>
     .map((part, i) => ({ code: i % 2 === 1, text: part }))
     .filter((part) => part.text !== '');
 
-const frameworks = [
-  { key: 'vue' as const, label: 'Vue', pkg: data.vue },
-  { key: 'react' as const, label: 'React', pkg: data.react },
-];
+const frameworks = (REFERENCE_PACKAGES as [keyof Pick<ReferenceApi, 'vue' | 'react' | 'core'>, string][]).map(
+  ([key, label]) => ({ key, label, pkg: data[key] }),
+);
 ---
 
 <div class="brix-reference">
@@ -103,7 +103,7 @@ const frameworks = [
                           group.entries.map((e) => e.name),
                           group.importPath,
                         )}
-                        lang={key === 'vue' ? 'ts' : 'tsx'}
+                        lang={referenceLang(key)}
                       />
                       <div class="brix-table" tabindex="0" role="region" aria-label={`${label} ${group.title}`}>
                         <table>

@@ -118,6 +118,19 @@ const REFERENCE = {
     ],
   },
   react: { package: '@noix-dev/brix-react', groups: [] },
+  core: {
+    package: '@noix-dev/brix-core',
+    groups: [
+      {
+        id: 'page-size',
+        title: 'Page size',
+        family: null,
+        importPath: '@noix-dev/brix-core',
+        entries: [{ name: 'PAGE_SIZES', kind: 'constant', signature: 'readonly number[]', value: null, description: 'The sizes.' }],
+        types: ['PageSize'],
+      },
+    ],
+  },
 };
 
 test('the functions reference renders as Markdown, one row per entry', () => {
@@ -131,7 +144,9 @@ test('the functions reference renders as Markdown, one row per entry', () => {
   assert.match(md, /Exported types: `UpdateCheck`, `UpdateCheckOptions`\./);
   assert.match(md, /### Badge\n\nComponent page: https:\/\/docs\.noix\.dev\/brix\/components\/badge\/\n/);
   assert.ok(md.indexOf('### Update check') < md.indexOf('### Badge'));
-  assert.match(md, /## React\n\nThe React package exports no functions\.\n$/);
+  assert.match(md, /## React\n\nThe React package exports no functions\.\n\n## Core\n/);
+  assert.match(md, /## Core\n\n### Page size\n\n```ts\nimport \{ PAGE_SIZES \} from '@noix-dev\/brix-core';\n```\n/);
+  assert.match(md, /Exported types: `PageSize`\.\n$/);
   assert.doesNotMatch(md, /null|undefined/);
 });
 
@@ -142,6 +157,7 @@ test('a functions group with no entries draws no import line and no table, and k
       groups: [{ id: 'shapes', title: 'Shapes', family: 'badge', importPath: 'v', entries: [], types: ['Shape'] }],
     },
     react: { package: 'r', groups: [] },
+    core: { package: 'c', groups: [] },
   });
   assert.doesNotMatch(md, /import \{/);
   assert.doesNotMatch(md, /\| Name \|/);

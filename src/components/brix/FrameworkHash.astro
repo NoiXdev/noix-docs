@@ -3,9 +3,10 @@
  * The hash handling the brix pages share (`BrixApi`, `BrixReference`): place it right before the
  * `<Tabs syncKey="brix-framework">` it serves.
  *
- * The hash picks the tab: exactly `#vue` or `#react`, or the id of a heading drawn inside those
- * tabs with `data-brix-heading` (`#vue-<name>`, `#react-<name>`), which then scrolls to that
- * heading. Any other id, such as a Notes heading, is left to the browser. For `#vue` and `#react`
+ * The hash picks the tab: exactly `#vue`, `#react` or `#core` (the functions page's third tab;
+ * a page without that tab ignores it), or the id of a heading drawn inside those
+ * tabs with `data-brix-heading` (`#vue-<name>`, `#react-<name>`, `#core-<name>`), which then scrolls to that
+ * heading. Any other id, such as a Notes heading, is left to the browser. For a tab's own hash
  * the label is stored on load under the key Starlight's own tabs use for the sync key, before the
  * tabs are parsed, so Starlight's restore script selects it exactly as a stored click would. Once
  * the tabs are live, a tab that is still not selected (storage blocked, or a heading's tab) is
@@ -15,7 +16,7 @@
 
 <script is:inline>
   (() => {
-    const labels = { '#vue': 'Vue', '#react': 'React' };
+    const labels = { '#vue': 'Vue', '#react': 'React', '#core': 'Core' };
     const key = 'starlight-synced-tabs__brix-framework';
     const scope = 'starlight-tabs[data-sync-key="brix-framework"]';
     const tabs = () => [...document.querySelectorAll(`${scope} [role="tab"]`)];

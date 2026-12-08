@@ -114,7 +114,7 @@ function readReference(from, families) {
   if (data.schema !== SCHEMA) problems.push(`${REFERENCE_SOURCE}: schema is ${data.schema}, this script reads schema ${SCHEMA}`);
   if (typeof data.title !== 'string' || data.title.trim() === '') problems.push(`${REFERENCE_SOURCE}: empty title`);
   if (typeof data.summary !== 'string' || data.summary.trim() === '') problems.push(`${REFERENCE_SOURCE}: empty summary`);
-  for (const framework of ['vue', 'react']) {
+  for (const framework of ['vue', 'react', 'core']) {
     if (!Array.isArray(data[framework]?.groups)) {
       problems.push(`${REFERENCE_SOURCE}: no ${framework} groups`);
       continue;

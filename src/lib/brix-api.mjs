@@ -159,7 +159,7 @@ export function familyMarkdown(data) {
     }
     const components = orderComponents(data, pkg.components);
     for (const group of importGroups(components)) {
-      out.push(`\`\`\`${framework === 'vue' ? 'ts' : 'tsx'}`, importLine(group.names, group.path), '```', '');
+      out.push(`\`\`\`${referenceLang(framework)}`, importLine(group.names, group.path), '```', '');
       if (group.peers.length) {
         out.push(`This import needs optional peer dependencies that you install yourself: ${group.peers.map(code).join(', ')}.`, '');
       }
@@ -177,23 +177,33 @@ export function familyMarkdown(data) {
 /** The docs page of a component family. */
 export const familyPage = (family) => `/brix/components/${family}/`;
 
-/** The anchor of a group on the functions page, in one framework's tab. */
+/**
+ * The packages the functions page draws, in tab order: the key in the data and the tab's label.
+ * The anchors `#<key>` and `#<key>-<group id>` follow from the key.
+ */
+export const REFERENCE_PACKAGES = [
+  ['vue', 'Vue'],
+  ['react', 'React'],
+  ['core', 'Core'],
+];
+
+/** The language of a package's import line. */
+export const referenceLang = (key) => (key === 'react' ? 'tsx' : 'ts');
+
+/** The anchor of a group on the functions page, in one package's tab. */
 export const referenceAnchor = (framework, id) => `${framework}-${id}`;
 
 /** The functions page. */
 export const REFERENCE_PAGE = '/brix/reference/functions/';
 
 /**
- * The functions reference as Markdown: per framework, per group its import line, the family page
+ * The functions reference as Markdown: per package, per group its import line, the family page
  * when the group belongs to one, a table of the entries (a constant's value beside its type) and
  * the exported types. Headings start at level 2.
  */
 export function referenceMarkdown(data) {
   const out = [];
-  for (const [framework, label] of [
-    ['vue', 'Vue'],
-    ['react', 'React'],
-  ]) {
+  for (const [framework, label] of REFERENCE_PACKAGES) {
     const pkg = data[framework];
     out.push(`## ${label}`, '');
     if (!pkg || pkg.groups.length === 0) {
@@ -206,7 +216,7 @@ export function referenceMarkdown(data) {
       // A group may hold only types: then there is no import line and no table to draw.
       if (group.entries.length > 0) {
         const names = group.entries.map((e) => e.name);
-        out.push(`\`\`\`${framework === 'vue' ? 'ts' : 'tsx'}`, importLine(names, group.importPath), '```', '');
+        out.push(`\`\`\`${referenceLang(framework)}`, importLine(names, group.importPath), '```', '');
         out.push(
           table(
             ['Name', 'Kind', 'Signature', 'Description'],

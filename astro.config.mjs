@@ -237,7 +237,7 @@ const redirects = {
  * (`/brix/reference/functions#vue-labels`) is not excluded and fails as an invalid hash.
  */
 const brixReferenceAnchors = new Set(
-  /** @type {const} */ (['vue', 'react']).flatMap((framework) => [
+  /** @type {const} */ (['vue', 'react', 'core']).flatMap((framework) => [
     framework,
     ...brixReference[framework].groups.map((group) => `${framework}-${group.id}`),
   ]),
