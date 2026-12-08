@@ -1172,7 +1172,8 @@
         "exposed": []
       }
     ],
-    "types": []
+    "types": [],
+    "example": "<script setup lang=\"ts\">\nimport { Button, MenuContent, MenuItem, MenuRoot, MenuTrigger } from '@noix-dev/brix-vue';\n</script>\n\n<template>\n    <MenuRoot>\n        <MenuTrigger as-child>\n            <Button>Job actions</Button>\n        </MenuTrigger>\n        <MenuContent>\n            <MenuItem>Mark as ready</MenuItem>\n            <MenuItem>Order a part</MenuItem>\n        </MenuContent>\n    </MenuRoot>\n</template>\n"
   },
   "react": {
     "package": "@noix-dev/brix-react",
@@ -2024,6 +2025,7 @@
         "exposed": []
       }
     ],
-    "types": []
+    "types": [],
+    "example": "import { Button, MenuContent, MenuItem, MenuRoot, MenuTrigger } from '@noix-dev/brix-react';\n\nexport function Example() {\n    return (\n        <MenuRoot>\n            <MenuTrigger asChild>\n                <Button>Job actions</Button>\n            </MenuTrigger>\n            <MenuContent>\n                <MenuItem>Mark as ready</MenuItem>\n                <MenuItem>Order a part</MenuItem>\n            </MenuContent>\n        </MenuRoot>\n    );\n}\n"
   }
 }
