@@ -42,6 +42,15 @@ under *Settings → Instance → Outgoing mail*:
 Use *Send test e-mail* to verify the settings. The password is stored encrypted with
 the master key.
 
+If the master key changed after the password was saved (for example, `.env` was
+replaced with one that holds another `PULSIX_MASTER_KEY`), the stored password can no
+longer be read. *Outgoing mail* then still shows the host, port, username, From address
+and STARTTLS, with a notice above them that asks you to enter the password again. Until
+you do, mail is not sent, *Send test e-mail* says the stored password cannot be read,
+and saving the page with the password field left empty is refused. Type the password
+into the password field and save; the notice disappears. For a server that needs no
+password, turn on *Remove the stored password* and save instead.
+
 Implicit TLS (SMTPS, usually port 465) is not supported; use a port that offers
 STARTTLS, usually 587.
 
