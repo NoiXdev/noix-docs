@@ -103,9 +103,12 @@ them, is planned. The app does not support it yet: run one manager per installat
 
 What works today: several workers enrolled for the same zone share that zone's jobs.
 A job whose worker disappears without reporting a result is handed to another worker
-of the zone, up to `PULSIX_JOB_MAX_ATTEMPTS` times (3 by default). Database high
-availability is the responsibility of the operator (managed database service,
-streaming replication).
+of the zone, up to `PULSIX_JOB_MAX_ATTEMPTS` times (3 by default). A job that Pulsix
+cannot prepare because its database is briefly unavailable goes back into the queue
+and is handed out again, within the same limit. The attempts follow each other within
+seconds, so a database outage that lasts longer still ends the job with an error; run
+it again once the database is back. Database high availability is the responsibility
+of the operator (managed database service, streaming replication).
 
 ## Monitoring Pulsix itself
 

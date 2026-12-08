@@ -9,6 +9,18 @@ sidebar:
 
 New and changed:
 
+- **Jobs survive a brief database outage while they are prepared.** A run, connection
+  test, command, bootstrap, key rotation or repository sync that Pulsix cannot prepare
+  because its database is briefly unavailable goes back into the queue instead of
+  failing, within `PULSIX_JOB_MAX_ATTEMPTS`. See
+  [Operations](/pulsix/admin/operations/#high-availability).
+- **Mail settings after a master key change.** When the stored mail server password
+  can no longer be read, the *Outgoing mail* page still shows the other settings and
+  asks for the password again, instead of failing. See
+  [Mail](/pulsix/admin/configuration/mail/).
+- **Folder backups no longer depend on an old storage secret.** Backups to a folder
+  keep working when a storage secret saved earlier for an S3 destination can no
+  longer be read.
 - **Run failure notifications.** Job templates have a *Notifications* tab, and each
   rule there covers *All runs* (manual, scheduled, webhook and follow-up) or *Manual
   runs only*; existing rules stay on manual runs. Administrators can add organization
