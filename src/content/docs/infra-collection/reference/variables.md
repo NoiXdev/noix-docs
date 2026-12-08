@@ -151,12 +151,14 @@ Portainer server or agent. See the [portainer guide](/infra-collection/guide/por
 | `portainer_traefik_network` | str | `"proxy"` | Server only. External network Traefik routes on. |
 | `portainer_traefik_entrypoint` | str | `""` | Server only. Traefik entrypoint for the route; empty uses Traefik's default. |
 | `portainer_traefik_middlewares` | list of str | `[]` | Server only, with portainer_host. Traefik middlewares for the route, such as anubis@file; joined with commas into the router's middlewares label. |
+| `portainer_traefik_name` | str | `portainer_project` | Server only, with portainer_host. Name of the Traefik router and service; the login router and its middlewares get <name>-login, -login-client, -login-all and -login-total. Letters, digits, dashes and underscores; each server on one host needs its own. |
 | `portainer_login_limit` | bool | `true` | Server only, with portainer_host. Limit logins in Traefik, per client and in total, so that Portainer's own limiter does not lock everyone out for an hour. |
 | `portainer_login_client_burst` | int | `3` | Logins one client (an IPv4 address or an IPv6 /64) can make at once; smaller than `portainer_login_total_burst`. |
 | `portainer_login_client_interval` | int | `30` | Seconds until a client gets one more login; larger than `portainer_login_client_burst` times `portainer_login_total_interval`. |
 | `portainer_login_total_burst` | int | `4` | Logins all clients together can make at once; at most 5 and at most `portainer_login_total_interval`. |
 | `portainer_login_total_interval` | int | `5` | Seconds until all clients together get one more login. |
 | `portainer_bind` | list of str | `[]` | Server only. Addresses the UI port 9443 is published on. |
+| `portainer_docker_socket` | bool | `true` | Server only. Mount the host's Docker socket, which gives the server its local environment. false runs a server only for agents, without control of this host's Docker. An agent always needs the socket. |
 | `portainer_agent_bind` | list of str | `[]` | Agent only. Addresses the agent port 9001 is published on. |
 | `portainer_agent_register_url` | str | `""` | Agent only. Base URL of the Portainer server (http:// or https://) this host registers itself on as an environment. Empty registers nothing. |
 | `portainer_agent_register_address` | str | `""` | Agent only. Address the registration URL's host name is pinned to (curl --resolve). Empty uses normal name resolution. |

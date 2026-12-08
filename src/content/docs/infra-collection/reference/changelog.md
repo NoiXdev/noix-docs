@@ -38,6 +38,17 @@ This page mirrors `CHANGELOG.md` of the [collection repository](https://github.c
 - `harbor`: an upgrade that fails after its backup removes the Harbor containers instead of only
   stopping them, so that a reboot does not start a half-migrated Harbor; `harbor-restore` creates
   them again. Their last logs are kept in `harbor_dir/upgrade-failed.log` (mode `0600`).
+- `portainer`: several servers on one host, and a server without the host's Docker.
+  `portainer_traefik_name` (default `portainer_project`, server only, with `portainer_host`)
+  names the Traefik router and service and, with `-login`, `-login-client`, `-login-all` and
+  `-login-total`, the login router and its middlewares, so two servers behind one Traefik no
+  longer take each other's routes. `portainer_docker_socket` (default `true`, server only):
+  with `false` the server mounts no Docker socket, so it has no local environment and manages only the
+  agents added to it; an agent with `false` is refused. With the defaults the compose file of
+  an existing server stays byte-identical, and the upgrade recreates nothing. Install a second
+  server with a second `include_role` task with its own `portainer_dir`, `portainer_project`,
+  `portainer_host`, admin password and agent secret. Switching an existing server to `false`
+  leaves its local environment in Portainer, unreachable: remove it under Environments.
 
 ## 0.10.0 — 2026-12-02
 

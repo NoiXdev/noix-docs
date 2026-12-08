@@ -29,12 +29,14 @@ The `portainer` role runs either the Portainer server or an agent, chosen by `po
 | `portainer_traefik_network` | `proxy` | Server only. Network Traefik routes on. |
 | `portainer_traefik_entrypoint` | empty | Server only. Entrypoint of the route; empty uses Traefik's default. |
 | `portainer_traefik_middlewares` | `[]` | Server only, with `portainer_host`. Traefik middlewares of the route, such as `anubis@file`. |
+| `portainer_traefik_name` | `portainer_project` | Server only, with `portainer_host`. Name of the Traefik router and service; each server on one host needs its own. See [Second server for remote agents](#second-server-for-remote-agents). |
 | `portainer_login_limit` | `true` | Server only, with `portainer_host`. Limits logins per client and in total. See [Login limit](#login-limit). |
 | `portainer_login_client_burst` | `3` | Logins a client can make at once. |
 | `portainer_login_client_interval` | `30` | Seconds until the client gets one more login. |
 | `portainer_login_total_burst` | `4` | Logins all clients together can make at once. |
 | `portainer_login_total_interval` | `5` | Seconds until all clients together get one more login. |
 | `portainer_bind` | `[]` | Server only. Addresses that publish the UI port 9443. |
+| `portainer_docker_socket` | `true` | Server only. `false`: no Docker socket, no local environment; the server manages only the agents added to it. |
 | `portainer_agent_bind` | `[]` | Agent only. Addresses that publish the agent port 9001. Required. |
 | `portainer_agent_register_url` | empty | Agent only. URL of the server to register on. Empty registers nothing. |
 | `portainer_agent_register_api_token` | empty | Agent only. Access token for the registration. Required with the URL. Keep it in a vault. |
@@ -70,6 +72,42 @@ A server behind Traefik, and an agent on another host:
         portainer_agent_bind: [198.51.100.20]
         portainer_agent_secret: "{{ vault_portainer_agent_secret }}"
 ```
+
+## Second server for remote agents
+
+A second server can run on the same host as the first, for example as a console for other servers' agents that must not control this host. Give it its own directory, project, host name, admin password and agent secret, and run the role a second time with `include_role` (two entries of the same role under `roles:` can be merged into one run):
+
+```yaml
+- hosts: control
+  become: true
+  roles:
+    - noixdev.infra.docker
+    - noixdev.infra.traefik
+  tasks:
+    - name: Portainer for this host
+      ansible.builtin.include_role:
+        name: noixdev.infra.portainer
+      vars:
+        portainer_host: portainer.example.test
+        portainer_admin_password: "{{ vault_portainer_admin_password }}"
+        portainer_agent_secret: "{{ vault_portainer_agent_secret }}"
+
+    - name: Portainer for remote agents only
+      ansible.builtin.include_role:
+        name: noixdev.infra.portainer
+      vars:
+        portainer_dir: /opt/portainer-remote
+        portainer_project: portainer-remote
+        portainer_host: portainer-remote.example.test
+        portainer_docker_socket: false
+        portainer_admin_password: "{{ vault_portainer_remote_admin_password }}"
+        portainer_agent_secret: "{{ vault_portainer_remote_agent_secret }}"
+```
+
+- **Traefik names come from `portainer_traefik_name`,** which defaults to `portainer_project`: the router and service are `<name>`, the login router `<name>-login` and its middlewares `<name>-login-client`, `<name>-login-all` and `<name>-login-total`. Two servers with the same name take each other's routes, and so do `a` and `a-login`. The first server keeps the name `portainer`, so its routes do not change.
+- **`portainer_docker_socket: false`** mounts no Docker socket. The server has no local environment and sees only the agents and environments added to it; nobody with access to it controls this host's Docker. Switching an existing server to `false` leaves its local environment in Portainer, unreachable: remove it under *Environments*.
+- **Each server has its own agent secret.** Agents use the secret of the server they belong to, so an agent accepts only that server.
+- **The login limit counts per server.** Each server has its own limiter middlewares.
 
 ## Login limit
 
