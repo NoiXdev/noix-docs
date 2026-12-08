@@ -1,0 +1,130 @@
+---
+title: Collections and presets
+description: Save URL lists as collections and settings as presets, link them or keep them apart, and share both as files.
+sidebar:
+  order: 1
+---
+
+import { Image } from 'astro:assets';
+import saveDialog from '../../../../assets/shotix/save-dialog.png';
+
+Shotix takes full-page screenshots of websites at several sizes, in light and dark. Collections and presets save what you enter, so the next run is one click. [Install Shotix](/shotix/getting-started/install/) first if you have not yet.
+
+## Two kinds of things to save
+
+- A **collection** is a named list of URLs, such as the pages of one website. It has settings too: either those of a preset it is linked to, or its own.
+- A **preset** is a named set of settings: the sizes, the colour scheme and everything under **Advanced settings** except **Check for updates** and **Browser**, which apply to the whole app.
+
+Shotix starts with one preset, **Standard**, and no collections. There is always at least one preset: the last one cannot be deleted.
+
+## Collections
+
+The bar at the top of the window shows the open collection, or **No collection**. Choose another one from the list to open it: its URLs and settings fill the window.
+
+When you change the URLs or settings of the open collection, **Modified** appears and **Save** becomes active. If you open another collection while there are unsaved changes, Shotix asks "Discard unsaved changes?" first. Choosing **No collection** only closes the collection: what the window holds stays.
+
+The **⋯** button (**Manage collection**) has:
+
+| Item | What it does |
+|---|---|
+| **New collection…** | Saves what the window holds as a new collection, under a new name. |
+| **Save as…** | The same, starting from the current name. |
+| **Rename…** | Renames the open collection. |
+| **Duplicate** | Adds a copy named "… (copy)" and opens it. |
+| **Import…** | Adds a collection or a preset from a file. See [Import](#import). |
+| **Export…** | Saves the open collection as a file. See [Export](#export). |
+| **Delete** | Deletes the open collection after asking. Its URLs stay in the window. |
+
+### The save dialog
+
+**Save**, **New collection…** and **Save as…** open the "Save collection" dialog.
+
+<Image src={saveDialog} alt="The Save collection dialog with the name field and the unticked box Save settings with it." width={460} densities={[1, 2]} />
+
+- **Name:** names must be unique. "This name is already taken." means another collection has it.
+- **Save settings with it:** ticked, the sizes, colour scheme and advanced settings are saved with the collection: it gets its **own settings**. Unticked, the collection is **linked** to the preset selected under **Advanced settings**.
+
+The box starts ticked for a new collection. For an existing one, it shows what the collection has now. If no preset is selected, the box stays ticked: "No preset is selected, so the settings are saved with the collection."
+
+If you leave the box unticked while your settings differ from the preset, Shotix says "Your setting changes are not saved — tick the box or save a preset." The collection then keeps the preset's settings, not yours.
+
+### Linked or own settings
+
+| | Linked to a preset | Own settings |
+|---|---|---|
+| Where the settings live | In the preset | In the collection |
+| When the preset changes | The collection uses the new settings | Nothing changes |
+| Shown under **Preset** | The preset's name | "own settings" |
+| Good for | Many sites that should look the same, such as all sites of one client | One site with its own needs |
+
+Opening a linked collection also selects its preset.
+
+## Presets
+
+Presets are under **Advanced settings**, at the top. Choosing a preset replaces the current settings with the preset's.
+
+**Save…** opens the "Save preset" dialog:
+
+- **Name:** names must be unique.
+- **Save as a new preset:** unticked, the selected preset is updated with the current settings, and renamed if you changed the name. Ticked, a new preset is added. With no preset selected, the box stays ticked.
+
+The **⋯** button next to it (**Manage preset**) has **Export…** and **Delete**.
+
+### Deleting a preset
+
+Shotix asks before it deletes a preset. Collections linked to it are not lost: each keeps a copy of the preset's settings as its own settings. The last preset cannot be deleted: "The last preset cannot be deleted."
+
+## Export
+
+**Export…** saves a collection or a preset as a `.shotix.json` file, named after it. Use these files to share a list of pages or a set of settings with a colleague, or to keep them in a project.
+
+- A **collection** file holds the name, the URLs, the settings the collection uses (its own, or those of its preset), and the name of the linked preset.
+- A **preset** file holds the name and the settings.
+
+The output folder and the browser are never exported: they belong to your computer.
+
+:::caution[Cookies are stored in plain text]
+Exported files contain the [cookies](/shotix/guide/options/#set-cookies-before-loading) of the settings in plain text, readable by anyone who gets the file. Do not share a file if one of its cookies is a session or login cookie: whoever has it may be able to sign in as you. Remove such cookies before you export, or share a preset without them.
+:::
+
+## Import
+
+**Import…** in the collection menu takes both kinds of files.
+
+- An imported **collection** is added with its own settings, and opened. If the window has unsaved changes, Shotix asks first. If you keep your changes, it says "The collection “…” was imported but not opened."
+- An imported **preset** is added to the list under **Preset**. Choose it there to use it.
+
+Imported settings get your default output folder, `Shotix` in your Pictures folder.
+
+### When a name already exists
+
+If a name in the file is already taken, Shotix asks what to do:
+
+| The file is | And this exists | Shotix asks | Choices |
+|---|---|---|---|
+| A collection | A collection of the same name | "A collection called “…” already exists." | **Replace** overwrites its URLs and settings. **Keep both** adds the import as "… (2)". |
+| A collection linked to a preset | A preset of that name | "A preset called “…” already exists." | **Link to the existing preset** links the imported collection to your preset. **Keep its own settings** keeps the settings from the file. |
+| A preset | A preset of the same name | "A preset called “…” already exists." | **Replace** overwrites the preset's settings. **Keep both** adds the import as "… (2)". |
+
+When both the collection's name and its preset's name exist, Shotix asks both questions, one after the other. Closing the dialog cancels the import.
+
+## A preset as a template for a family of sites
+
+A preset file is a good way to hand on what a group of sites needs, such as the sites of one client that share a cookie, a page element to hide and a colour-scheme key. The Shotix repository has such an example preset in its `examples` folder. A file of that kind looks like this:
+
+```json
+{
+  "schema": 1,
+  "kind": "preset",
+  "name": "Example sites",
+  "settings": {
+    "cookies": [{ "name": "intro_seen", "value": "1" }],
+    "storageThemeKey": "site-theme",
+    "hide": ["#back-to-top"],
+    "themes": ["light", "dark"],
+    "mobile": true
+  }
+}
+```
+
+Settings you leave out take the command-line defaults. See [Settings](/shotix/reference/settings/) for every key and its default. Import the file in the app, or use it directly with `shotix --preset example.shotix.json`. See [Command line](/shotix/guide/command-line/#collections-and-presets).
