@@ -11,4 +11,4 @@ import BrixApi from '../../../../components/brix/BrixApi.astro';
 
 ## Notes
 
-Calling `preventDefault()` in an `onClick` on the trigger keeps the panel shut in the React package. In the Vue package the trigger opens and closes the panel whatever your handler does.
+Calling `preventDefault()` in an `onClick` on the trigger keeps the panel shut in the React package. In the Vue package the trigger opens and closes the panel even when your handler calls `preventDefault()`.

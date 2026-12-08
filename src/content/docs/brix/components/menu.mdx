@@ -8,3 +8,7 @@ sidebar:
 import BrixApi from '../../../../components/brix/BrixApi.astro';
 
 <BrixApi family="menu" />
+
+## Notes
+
+Calling `preventDefault()` in an `onClick` on a row keeps the row from being chosen in the React package. In the Vue package the row is chosen even when your handler calls `preventDefault()`.

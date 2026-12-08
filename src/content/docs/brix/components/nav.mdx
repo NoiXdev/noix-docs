@@ -11,4 +11,4 @@ import BrixApi from '../../../../components/brix/BrixApi.astro';
 
 ## Notes
 
-The Vue package draws a row with `to` as your application's router link when one is registered, and as a plain link otherwise. The React package knows no router: a row is a plain link, so give `onNavigate(to, event)` to `NavSidebar` (or to one row), cancel the event and route. In the React package a keydown listener on the document or `body` does not hear a Tab pressed inside a flyout panel, unless it listens in the capture phase.
+The Vue package draws a row with `to` as your application's router link when one is registered, and as a plain link otherwise. The React package knows no router: a row is a plain link, so give `onNavigate(to, event)` to `NavSidebar` (or to one row), cancel the event and route; it is not called when an `onClick` you gave the row prevented the default. In the Vue package the router link navigates before an `onClick` you put on a row runs, so calling `preventDefault()` in it does not stop the navigation. In the React package a keydown listener on the document or `body` does not hear a Tab pressed inside a flyout panel, unless it listens in the capture phase.
