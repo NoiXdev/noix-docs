@@ -38,6 +38,9 @@ tries an SSH login from the zone's worker and shows the exact error.
 ## Mails are not delivered
 
 *Settings → Instance → Outgoing mail → Send test e-mail* shows the SMTP server's response.
+If the page shows a notice that the stored password can no longer be read, the master
+key has changed since the password was saved: enter the password again and save (see
+[Mail](/pulsix/admin/configuration/mail/)).
 
 ## A worker's certificate is about to expire
 
