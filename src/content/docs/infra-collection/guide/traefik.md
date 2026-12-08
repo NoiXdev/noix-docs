@@ -248,9 +248,9 @@ traefik_redirects:
 |---|---|---|
 | `name` | required | `[a-z0-9-]+`, unique. Router and middleware are named `redirect-<name>`. |
 | `from` | required | One host name or a list of host names. |
-| `to` | required | The `http://` or `https://` URL to send to. |
-| `path` | none | Only this exact path. Not together with `path_prefix`. |
-| `path_prefix` | none | Only paths that start with it. A string prefix: `/old` also matches `/older`; write `/old/` to match only below it. |
+| `to` | required | The `http://` or `https://` URL to send to. No `?` or `#` in it while `keep_path` is on. |
+| `path` | none | Only this exact path. Not together with `path_prefix`. ASCII letters, digits and `._~!&()*+,;=:@/-` only; a path with other characters, such as umlauts, needs a [hand-written file](#by-hand-on-the-host). |
+| `path_prefix` | none | Only paths that start with it, with the same characters as `path`. A string prefix: `/old` also matches `/older`, and with `keep_path` sends it to `to` plus `er`; write `/old/` to match only below it. |
 | `permanent` | `true` | `true` answers 301 (308 for methods other than GET and HEAD), `false` 302 (307). |
 | `keep_path` | `true` | Append what follows the matched part, and the query, to `to`. With `path`, only the query. `false` sends every match to `to` as it is. |
 | `entrypoints` | Traefik's default entrypoints | Entrypoints from `traefik_entrypoints`. By default plain HTTP is first sent to HTTPS by its entrypoint, then redirected. |
