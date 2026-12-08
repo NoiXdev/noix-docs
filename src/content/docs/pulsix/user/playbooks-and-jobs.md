@@ -511,8 +511,11 @@ is split into sections:
   record until it does.
 
 If the worker running a job disappears, Pulsix hands the job to a worker again; the
-log shows each attempt separately. After the configured number of attempts the job
-fails with an explanation instead of being retried forever.
+log shows each attempt separately. The same happens when Pulsix cannot prepare a job
+because its database is briefly unavailable: the run shows as queued again for a
+moment and is handed out anew. After the configured number of attempts the job fails
+with an explanation instead of being retried forever; when the database was the
+cause, the explanation says so.
 
 Template variables of type *secret* are stored encrypted and shown only as *stored*;
 leaving such a field unchanged when you save the variables keeps the stored value.
