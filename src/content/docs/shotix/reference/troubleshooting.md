@@ -14,7 +14,7 @@ On the first start, Shotix downloads a browser engine, about 130 MB. Offline, or
 If the download cannot work, use a browser that is already installed, such as Google Chrome or Microsoft Edge:
 
 - **In the app:** open **Advanced settings**, and under **Browser** choose **Own browser**. Shotix fills in the path of a browser it finds, or choose **Choose…** to pick one. **Take screenshots** then works without the download. See [Browser](/shotix/guide/options/#browser).
-- **With an environment variable:** set `SHOTIX_CHROME` to the path of the browser's program file. It applies to the app, if it is set when the app starts, and to the `shotix` command:
+- **With an environment variable:** set `SHOTIX_CHROME` to the path of the browser's program file. The `shotix` command uses it. The app sees it only when you start its program from the same terminal, after the `export` (on macOS `/Applications/Shotix.app/Contents/MacOS/shotix-app`, not `open`). Started from the Dock, the Start menu or an app launcher, the app does not see it: there, **Own browser** is the simpler way.
 
   ```bash
   # macOS
@@ -55,7 +55,7 @@ Shotix accepts any HTTPS certificate, including self-signed ones and those of lo
 
 ## A page fails with a timeout
 
-"Timeout 60000ms exceeded loading …" means the page did not finish loading within 60 seconds. Check that the page loads in your browser. For a page that is just slow, pass a higher `--timeout` on the command line, or `0` to wait as long as it takes. In the app, the timeout comes from the preset or collection: set `timeout` in a [preset file](/shotix/reference/settings/#the-shotixjson-file) and import it.
+"Timeout 60000ms exceeded loading …" means the page did not finish loading within 60 seconds. Check that the page loads in your browser. For a page that is just slow, pass a higher `--timeout` on the command line, or `0` to wait as long as it takes. In the app, the timeout comes from the preset or collection, and the app has no field for it. To change it, [export the preset](/shotix/guide/collections-and-presets/#export), change `timeout` in the file (see [the .shotix.json file](/shotix/reference/settings/#the-shotixjson-file)), and import it again with **Replace**. A file you write by hand with only `timeout` in it would take the command-line defaults for every other setting.
 
 ## Very long pages
 
