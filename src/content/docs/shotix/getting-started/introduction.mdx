@@ -1,0 +1,53 @@
+---
+title: Introduction
+description: What Shotix is, who it is for, what stays on your computer, and a tour of its features.
+sidebar:
+  order: 1
+---
+
+import { Image } from 'astro:assets';
+import mainWindow from '../../../../assets/shotix/main-window.png';
+
+Shotix takes full-page screenshots of websites at several screen sizes, in light and dark, in one run. Paste your URLs, pick the sizes and the colour scheme, and get one image per page, size and colour scheme. Use it as a desktop app or as the `shotix` command. [Install Shotix](/shotix/getting-started/install/) on macOS 13 or newer, Windows 10 or newer, or Linux.
+
+<Image src={mainWindow} alt="The Shotix window with a collection of two URLs, two sizes selected and the colour scheme set to Both." width={460} densities={[1, 2]} />
+
+## Who it is for
+
+- **Anyone who needs to show a website:** before and after a relaunch, for a review with a client, for a presentation or an archive. The app needs no setup beyond the first start.
+- **Developers:** the `shotix` command does the same in scripts and in CI. It reads the collections and presets you saved in the app, and prints machine-readable progress if you ask for it.
+
+## What stays on your computer
+
+Shotix has no account and no telemetry. Your URL lists, collections, presets and settings are stored on your computer. Shotix connects to:
+
+- the websites you take screenshots of;
+- GitHub, to check for a newer version (you can [turn this off](/shotix/guide/updates/));
+- the download server of its browser engine, once, when it [sets up its browser](/shotix/getting-started/install/#first-start) on the first start.
+
+## What a screenshot includes
+
+Each image shows the whole page, from the top to the end, not only the visible part of the window. Before it takes the image, Shotix:
+
+- scrolls down the page and back up, so that images and content that load on scroll are there;
+- waits until the page stops loading, its images are loaded and its fonts are ready;
+- hides common cookie banners and back-to-top buttons;
+- stops animations, so moving parts do not end up half-way.
+
+## Features
+
+| Feature | Description |
+|---|---|
+| **[Sizes](/shotix/getting-started/first-screenshots/#choose-the-sizes)** | Any number of screen sizes per run, such as desktop and phone. |
+| **[Colour scheme](/shotix/getting-started/first-screenshots/#choose-the-colour-scheme)** | Light, dark or both, for sites that follow the system setting. |
+| **[Collections and presets](/shotix/guide/collections-and-presets/)** | Save URL lists as collections and reusable settings as presets. Share them as files. |
+| **[Options](/shotix/guide/options/)** | Pixel density, extra wait, phone rendering with touch, hidden elements, cookies, a stored colour scheme and the output folder. |
+| **[Command line](/shotix/guide/command-line/)** | The same screenshots from a terminal, a script or CI. |
+| **[Updates](/shotix/guide/updates/)** | A notice when a newer version is out. Nothing is installed for you. |
+
+The app is available in English, German, French and Polish. Choose the language at the top right of the window. Until you do, Shotix uses the language of your system if it is one of these four, and English otherwise.
+
+## Next steps
+
+- [Install Shotix](/shotix/getting-started/install/).
+- [Take your first screenshots](/shotix/getting-started/first-screenshots/).

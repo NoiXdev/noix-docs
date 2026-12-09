@@ -78,6 +78,15 @@ const topics = [
     ],
   },
   {
+    label: 'Shotix',
+    link: '/shotix/getting-started/introduction/',
+    items: [
+      { label: 'Getting started', items: [{ autogenerate: { directory: 'shotix/getting-started' } }] },
+      { label: 'Guide', items: [{ autogenerate: { directory: 'shotix/guide' } }] },
+      { label: 'Reference', items: [{ autogenerate: { directory: 'shotix/reference' } }] },
+    ],
+  },
+  {
     label: 'Pulsix',
     link: '/pulsix/admin/introduction/',
     items: [

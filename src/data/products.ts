@@ -93,6 +93,20 @@ export const products: Product[] = [
     site: `${SITE}/en/projects/dotfix`,
   },
   {
+    slug: 'shotix',
+    name: 'Shotix',
+    tagline: 'Full-page website screenshots at every size, light and dark.',
+    category: 'desktop',
+    runsOn: 'macOS 13+ · Windows 10+ · Linux',
+    links: [
+      { label: 'Getting started', href: '/shotix/getting-started/introduction/' },
+      { label: 'Guide', href: '/shotix/guide/collections-and-presets/' },
+      { label: 'Reference', href: '/shotix/reference/settings/' },
+    ],
+    repo: 'https://github.com/NoiXdev/shotix',
+    site: `${SITE}/en/projects/shotix`,
+  },
+  {
     slug: 's3manager',
     name: 'S3Manager',
     tagline: 'Manage your buckets, whichever S3 provider they live with.',
