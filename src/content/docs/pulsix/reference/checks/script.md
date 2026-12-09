@@ -65,7 +65,9 @@ administrators can change, such as `C:\Program Files\Pulsix\scripts`.
 
 A `.cmd` or `.bat` program is run by `cmd.exe`, which also interprets `&`, `|` and
 `%VARIABLE%` in its arguments. Prefer an `.exe`, or a PowerShell script started with
-`powershell.exe -NoProfile -File` as above.
+`powershell.exe -NoProfile -File` as above. Which values a batch file accepts, and how it
+should read them, is in
+[`agent.yaml`](/pulsix/reference/agent-configuration/#commands-that-take-values).
 
 ## Configuration
 
