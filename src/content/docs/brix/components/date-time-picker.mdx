@@ -8,3 +8,13 @@ sidebar:
 import BrixApi from '../../../../components/brix/BrixApi.astro';
 
 <BrixApi family="date-time-picker" />
+
+## Notes
+
+The React door needs `react-aria`, `react-stately` and `@internationalized/date`. The Vue door needs `@internationalized/date` alone.
+
+The date and time picker opens the date picker's calendar, so the differences in its [notes](/brix/components/date-picker/#notes) apply here as well, except the two about `min` and `max`: this picker takes no bounds. In React, ArrowLeft and ArrowRight follow the direction of the page language, `react-aria` announces the months on show in its own wording, and the roles in the calendar are `react-aria`'s.
+
+In React the field joins a `provideDateFieldGuard` guard only when it is rendered inside the guard's `Provider`.
+
+In both packages, a time picked while the field holds no date waits for a day while the panel stays open, and the next day picked takes it and closes the panel. In React the waiting time is dropped when you give another `value` or when the guard's `reset()` runs: the time list then marks the time of the value shown. In Vue the time keeps waiting in both cases.

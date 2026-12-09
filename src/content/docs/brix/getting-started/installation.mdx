@@ -118,7 +118,7 @@ The functions read and write the document directly, so call them in a browser.
 
 ## Vue and React
 
-A component that exists in both packages draws the same classes in both, and its page lists both APIs. A component the React package does not hold yet says so in its React tab. The API translates the same way everywhere:
+Every component exists in both packages. It draws the same classes in both, and its page lists both APIs. The API translates the same way everywhere:
 
 - A Vue `v-model` is `value`, `onValueChange` and `defaultValue` in React. A named model such as `v-model:open` is `open`, `onOpenChange` and `defaultOpen`.
 - A Vue event is an `on…` callback, the default slot is `children`, and a named slot is a prop that takes a node or a render function.
@@ -151,10 +151,13 @@ Some components are not in the main import. They need a library, so each has its
 | `@noix-dev/brix-vue/code-editor` | `CodeEditor` | `codemirror`, `@codemirror/state`, `@codemirror/view`, `@codemirror/language`, `@lezer/highlight` |
 | `@noix-dev/brix-vue/chart` | `BarChart`, `StackedBarChart` | `chart.js`, `vue-chartjs` |
 
-The React package has six such paths, the same as Vue's less the three date paths:
+The React package has the same nine paths. The date paths need two more packages than in Vue:
 
 | Import path | Components | Install |
 |---|---|---|
+| `@noix-dev/brix-react/date-picker` | `DatePicker`, `UntilDatePicker` | `react-aria`, `react-stately`, `@internationalized/date` |
+| `@noix-dev/brix-react/date-range-picker` | `DateRangePicker` | `react-aria`, `react-stately`, `@internationalized/date` |
+| `@noix-dev/brix-react/date-time-picker` | `DateTimePicker` | `react-aria`, `react-stately`, `@internationalized/date` |
 | `@noix-dev/brix-react/image-crop-dialog` | `ImageCropDialog` | `cropperjs` |
 | `@noix-dev/brix-react/image-upload` | `ImageUpload` | `cropperjs` |
 | `@noix-dev/brix-react/rich-editor` | `RichEditor` | `@tiptap/core`, `@tiptap/starter-kit`, `@tiptap/extension-link` |
