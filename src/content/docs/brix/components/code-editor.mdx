@@ -17,4 +17,6 @@ In React, if you stop giving `value` (`undefined` after a string), the document 
 
 In both packages, a value you give from outside replaces the document and is reported back once through `onValueChange` (`update:modelValue` in Vue). A value equal to the document changes nothing and is not reported.
 
+If the editor library fails to load, Vue emits `loadError` (`@load-error`) and React calls `onLoadError`. Both get the error the import rejected with. With no listener the error goes to `console.error`.
+
 In React, `insertAtCursor` is reached through `ref`. Type the ref with `ComponentProps<typeof CodeEditor>['ref']`: the package exports no name for the handle. In both packages the call does nothing until the editor is built, a moment after the mount.

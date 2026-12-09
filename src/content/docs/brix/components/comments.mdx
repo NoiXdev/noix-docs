@@ -19,6 +19,6 @@ In React, if you stop giving the composer's `value` (`undefined` after a string)
 
 `CommentMessage`'s `body` slot is the `bodySlot` prop in React, because `body` is already the HTML prop. `children` is the same place, as the default slot is in Vue, and `bodySlot` wins over it.
 
-`CommentThread`'s `meta`, `body` and `actions` slots are render props in React. Each gets `{ comment, answer }`. A render prop that returns nothing for a comment counts as not given: that comment keeps its rendered body and draws no actions row. In Vue a scoped slot that renders nothing still draws an empty body or actions row.
+`CommentThread`'s `meta`, `body` and `actions` slots are the render props `meta`, `bodySlot` and `actions` in React. Each gets `{ comment, answer }`. A render prop that returns nothing for a comment counts as not given: that comment keeps its rendered body and draws no actions row. In Vue a scoped slot that renders nothing still draws an empty body or actions row.
 
 In both packages the composer does not clear the draft after a send. In React, clear it by giving `value` and setting it to `''`. A composer that keeps its own draft is cleared by remounting it with a new `key`.
