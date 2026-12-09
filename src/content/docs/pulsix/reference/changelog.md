@@ -9,6 +9,12 @@ sidebar:
 
 New and changed:
 
+- **Batch file values ending in a backslash.** On Windows, a value for a `.bat` or
+  `.cmd` command that contains a space and ends in `\` is now refused, because it
+  reached the batch file with the backslash doubled. A check sending such a value shows
+  the command as `unknown`; a `default:` of that shape makes the agent refuse its
+  `agent.yaml` when it loads it, so remove the trailing backslash before updating the agent. See
+  [`agent.yaml`](/pulsix/reference/agent-configuration/#commands-that-take-values).
 - **Jobs survive a brief database outage while they are prepared.** A run, connection
   test, command, bootstrap, key rotation or repository sync that Pulsix cannot prepare
   because its database is briefly unavailable goes back into the queue instead of
