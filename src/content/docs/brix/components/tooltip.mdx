@@ -1,0 +1,14 @@
+---
+title: Tooltip
+description: "A short hint for a control that takes focus: it opens on hover and on keyboard focus and closes on Escape."
+sidebar:
+  order: 27
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="tooltip" />
+
+## Notes
+
+Calling `preventDefault()` in an `onFocus` or `onPointerMove` on the trigger keeps the tooltip shut in the React package. In the Vue package your handler runs first and the tooltip opens all the same.
