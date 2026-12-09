@@ -512,8 +512,8 @@ is split into sections:
 
 If the worker running a job disappears, Pulsix hands the job to a worker again; the
 log shows each attempt separately. The same happens when Pulsix cannot prepare a job
-because its database is briefly unavailable: the run shows as queued again for a
-moment and is handed out anew. After the configured number of attempts the job fails
+because its database is briefly unavailable: the run shows as queued again and is
+handed out anew after a short wait (30 seconds at first, longer on each further try). After the configured number of attempts the job fails
 with an explanation instead of being retried forever; when the database was the
 cause, the explanation says so.
 

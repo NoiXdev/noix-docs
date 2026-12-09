@@ -12,7 +12,8 @@ New and changed:
 - **Jobs survive a brief database outage while they are prepared.** A run, connection
   test, command, bootstrap, key rotation or repository sync that Pulsix cannot prepare
   because its database is briefly unavailable goes back into the queue instead of
-  failing, within `PULSIX_JOB_MAX_ATTEMPTS`. See
+  failing, within `PULSIX_JOB_MAX_ATTEMPTS`, and waits 30 seconds (then longer) before
+  the next try, so a database failover no longer ends it. See
   [Operations](/pulsix/admin/operations/#high-availability).
 - **Mail settings after a master key change.** When the stored mail server password
   can no longer be read, the *Outgoing mail* page still shows the other settings and
