@@ -83,7 +83,7 @@ The output folder is part of the settings, so a preset or collection can write t
 
 On by default in the app. Each run writes its images to its own folder inside the output folder, named after the collection and the start time: `<collection name> YYYY-MM-DD HH-MM-SS`, in your local time, such as `Shop 2026-12-09 14-32-05`. Without a loaded collection, the name is the time only: `2026-12-09 14-32-05`.
 
-Characters that folders cannot hold (`/ \ : * ? " < > |`) become `-`, and the name is cut to 80 characters. If a folder with that name exists already, ` (2)`, ` (3)` and so on is added. **Open folder** after a run opens that run's folder. A run you cancel before it starts creates no folder.
+Characters that folders cannot hold (`/ \ : * ? " < > |`) become `-`, dots and spaces at the start and end are dropped, and the collection name is cut to 80 characters. A name that Windows keeps for devices, such as `CON` or `NUL`, gets a `_` in front. If a folder with that name exists already, ` (2)`, ` (3)` and so on is added. **Open folder** after a run opens that run's folder. A run that is cancelled or fails before it starts, for example while the browser is still starting, leaves no folder.
 
 The setting is saved with presets, collections and exported files like the other screenshot settings. On the [command line](/shotix/guide/command-line/) it is off unless you pass `--subfolder` or the preset or collection has it on.
 

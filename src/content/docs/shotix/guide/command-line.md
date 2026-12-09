@@ -144,14 +144,14 @@ With `--json`, every event is one JSON object on its own line on the standard ou
 
 | `type` | When | Fields |
 |---|---|---|
-| `start` | The run begins. | `total` images, the absolute output folder `out`. |
+| `start` | The run begins, once the browser runs. A run that is cancelled or fails before sends none. | `total` images, the absolute folder `out` the images go to: with the subfolder on, the run's own folder. |
 | `browser-download` | While the built-in browser is downloaded. | `received` bytes, `total` bytes or `null`. |
 | `shot` | An image is started. | `url`, `width`, `height`, `theme`, `file`, `done` so far, `total`. |
 | `ok` | An image is saved. | As `shot`. |
 | `warn` | Something to know about an image, such as an HTTP error status. | As `shot`, plus `message`. |
 | `error` | An image could not be taken. | As `shot`, plus `message`. |
 | `fatal` | The run cannot go on, for example when no browser can be started. | `message`. |
-| `end` | The run is over. | `total`, `done` (taken or failed), `failed`, `out`, `aborted`. |
+| `end` | The run is over. | `total`, `done` (taken or failed), `failed`, `out` (as in `start`, or the output folder if the run never started), `aborted`. |
 
 Images are taken size by size, and within a size, colour scheme by colour scheme.
 
