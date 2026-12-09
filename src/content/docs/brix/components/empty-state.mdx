@@ -1,0 +1,14 @@
+---
+title: Empty state
+description: "A block for \"there is nothing to show here\", in two sizes and five variants whose glyph, words and tone come with the variant: empty, no-results, error, no-access and not-found."
+sidebar:
+  order: 23
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="empty-state" />
+
+## Notes
+
+In the Vue package a `reset` or `retry` listener that you add or remove while no prop changes shows or hides its button at the next render. In the React package `onReset` and `onRetry` take effect with the render that receives them.

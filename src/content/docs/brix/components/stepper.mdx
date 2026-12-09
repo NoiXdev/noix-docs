@@ -1,0 +1,14 @@
+---
+title: Stepper
+description: An ordered list of steps and where you are in it.
+sidebar:
+  order: 44
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="stepper" />
+
+## Notes
+
+In the Vue package a `step-select` listener that you add or remove while no prop changes turns the labels into buttons, or back, at the stepper's next render. In the React package `onStepSelect` takes effect with the render that receives it.

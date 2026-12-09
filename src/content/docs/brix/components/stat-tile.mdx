@@ -1,0 +1,14 @@
+---
+title: Stat tile
+description: "A number that matters, with its label: a card with a 28px value in tabular figures, an optional unit, an optional trend and state, and a slot for a chart."
+sidebar:
+  order: 61
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="stat-tile" />
+
+## Notes
+
+The Vue package draws a tile with `to` as your application's router link when one is registered, and as a plain link otherwise. Your listeners then reach the router link, which starts the navigation before they run, so calling `preventDefault()` there does not stop it. The React package knows no router: a tile with `to` is a plain link, so give `onNavigate(to, event)`, cancel the event and route. It is called after your `onClick`, and not when that prevented the default. In the Vue package a `press` or `retry` listener that you add or remove while no prop changes shows at the tile's next render.

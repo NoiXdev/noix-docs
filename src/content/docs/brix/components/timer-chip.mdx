@@ -1,0 +1,14 @@
+---
+title: Timer chip
+description: A chip with a running clock for a piece of work, and pause and stop.
+sidebar:
+  order: 64
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="timer-chip" />
+
+## Notes
+
+The Vue package draws the label of a chip with `to` as your application's router link when one is registered, and as a plain link otherwise. The React package knows no router: the label is a plain link, so give `onNavigate(to, event)`, cancel the event and route. It is called for a primary press without modifier keys on a label with no `target` other than `_self`, and not when the press was already cancelled. In the Vue package a control's listener that you add or remove while no prop changes shows at the chip's next render.

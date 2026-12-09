@@ -12,6 +12,7 @@
       "checkbox",
       "switch",
       "segmented-choice",
+      "radio-group",
       "rating",
       "file-preview",
       "form-field"
@@ -22,9 +23,16 @@
     "items": [
       "badge",
       "button",
+      "callout",
       "card",
+      "change-diff",
+      "chip",
+      "copy",
+      "description-list",
+      "empty-state",
       "record-avatar",
-      "keycap"
+      "keycap",
+      "relative-time"
     ]
   },
   {
@@ -39,12 +47,15 @@
       "toast",
       "popover-panel",
       "tooltip",
+      "disclosure",
       "menu",
       "dropdown",
       "row-actions",
       "frames",
       "containers",
-      "nav"
+      "nav",
+      "breadcrumbs",
+      "stepper"
     ]
   },
   {
@@ -85,6 +96,8 @@
     "items": [
       "data-table",
       "chart",
+      "sparkline",
+      "stat-tile",
       "filter-check-menu"
     ]
   },
@@ -92,6 +105,7 @@
     "label": "Application",
     "items": [
       "session",
+      "timer-chip",
       "user-menu",
       "notification-list",
       "comments",

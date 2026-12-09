@@ -1161,6 +1161,36 @@
         "types": ["Build"]
       },
       {
+        "id": "clipboard",
+        "title": "Clipboard",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "copyShortcutKeys",
+            "kind": "function",
+            "signature": "(platform?: string) => string[]",
+            "value": null,
+            "description": "The keys that copy the selection by hand: `['⌘', 'C']` on an Apple platform, `['Ctrl', 'C']` anywhere else. `platform` is read from `navigator.userAgentData?.platform`, then `navigator.platform`, when it is not given; with no `navigator` the answer is the Ctrl form."
+          },
+          {
+            "name": "selectElementText",
+            "kind": "function",
+            "signature": "(element: Element) => void",
+            "value": null,
+            "description": "Selects the whole text of `element` in the document's selection, replacing what was selected, so that the keys `copyShortcutKeys` names copy it. Does nothing where there is no selection API."
+          },
+          {
+            "name": "writeToClipboard",
+            "kind": "function",
+            "signature": "(text: string) => Promise<boolean>",
+            "value": null,
+            "description": "Writes `text` to the clipboard through the asynchronous Clipboard API and answers whether it got there: `true` once the write has resolved, `false` when the API is absent (no `navigator`, an insecure context) or the write is refused or throws. It never throws, and it never falls back to `document.execCommand`: a caller that gets `false` offers the text for the user to copy by hand (see `selectElementText` and `copyShortcutKeys`)."
+          }
+        ],
+        "types": []
+      },
+      {
         "id": "colour-palette",
         "title": "Colour palette",
         "family": null,
@@ -1586,6 +1616,89 @@
         "types": ["PostalAddress", "PostalAddressPart"]
       },
       {
+        "id": "relative-time",
+        "title": "Relative time",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "formatRelativeTime",
+            "kind": "function",
+            "signature": "(value: Date | number | string, options: RelativeTimeOptions) => RelativeTimeText | null",
+            "value": null,
+            "description": "Words a moment against `options.now` for a reader: \"5 min. ago\", \"yesterday\", \"in 2 hr.\", or, past `absoluteAfter`, a date. The wording is the runtime's (`Intl.RelativeTimeFormat`, short style). Under a day the units are elapsed time truncated toward zero: under a minute is \"now\", under an hour minutes, under a day hours. From a full day on the count is of calendar days in `timeZone` (`numeric: 'auto'`, so a calendar word is used and is true: 26 hours back across two midnights is two days, never \"yesterday\"); from 30 days on it is months of 30 days and from 365 years of 365, always as a number (\"1 mo. ago\", \"1 yr. ago\"), because a count of elapsed months is not a calendar month."
+          },
+          {
+            "name": "relativeTimeCadenceMs",
+            "kind": "function",
+            "signature": "(distanceMs: number) => number",
+            "value": null,
+            "description": "The steady refresh rate of a relative text for a moment `distanceMs` away from now (either direction): every 10 s under a minute, every minute under an hour, every hour beyond. It takes three values only, so a subscription can be keyed on it; {@link relativeTimeRefreshMs} is the wait that follows the clock inside it."
+          },
+          {
+            "name": "relativeTimeRefreshMs",
+            "kind": "function",
+            "signature": "(distanceMs: number, options?: RelativeTimeRefreshOptions) => number",
+            "value": null,
+            "description": "How long a relative text needs before it is drawn again, for a moment `distanceMs` away from now: positive for a future moment, negative for a past one. The base is every 10 s under a minute, every minute under an hour and every hour beyond, and it is cut short to the time left until the text would change (a count rolling over, or a unit changing), so a shrinking future time never shows \"in 1 hr.\" with one minute left. With `options` it is also cut to the next midnight in the time zone (for a count of calendar days) and to the moment `absoluteAfter` switches between the words and the date. The answer is never under a second."
+          },
+          {
+            "name": "subscribeRelativeTimeClock",
+            "kind": "function",
+            "signature": "(everyMs: number, listener: (now: number) => void, waitMs?: () => number) => () => void",
+            "value": null,
+            "description": "Calls `listener` with `Date.now()` on a clock the whole document shares: one `setTimeout` chain, armed for the earliest of every subscriber's `everyMs` and, when it gives one, its `waitMs()` (how long until its text next changes, asked again after each tick; never under a second). It is re-armed when a subscriber joins or leaves, runs nothing while no one is subscribed, and a tab that becomes visible again reads at once, so a hidden tab never shows stale text. A listener that throws is reported (`reportError`, else `console.error`) and the others and the clock go on. Returns the function that unsubscribes; calling it twice is harmless."
+          }
+        ],
+        "types": ["RelativeTimeOptions", "RelativeTimeRefreshOptions", "RelativeTimeText"]
+      },
+      {
+        "id": "sparkline",
+        "title": "Sparkline",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "SPARKLINE_VIEWBOX",
+            "kind": "constant",
+            "signature": "string",
+            "value": "'0 0 100 24'",
+            "description": "The drawing box of a sparkline, in user units: `0 0 100 24`."
+          },
+          {
+            "name": "sparklineGeometry",
+            "kind": "function",
+            "signature": "(values: readonly (number | null | undefined)[], domain?: readonly [number, number]) => SparklineGeometry",
+            "value": null,
+            "description": "The shapes of a sparkline on a `0 0 100 24` box. The x of index `i` is `i / (n - 1) * 100` over the whole array, gaps included. The y maps the domain to `[22, 2]`, so the line is two units clear of every edge; the domain is `[min, max]` of the finite values unless `domain` is given, and a fixed domain clamps a value outside it to the edge. When the domain is a single value the line sits at `y = 12`. A domain that is not two finite numbers is ignored."
+          },
+          {
+            "name": "sparklineRange",
+            "kind": "function",
+            "signature": "(values: readonly (number | null | undefined)[]) => SparklineRange | null",
+            "value": null,
+            "description": "The smallest and largest of the finite values, and how many there are. `NaN`, `±Infinity`, `null` and `undefined` are gaps and are not counted. `null` when no value is finite."
+          }
+        ],
+        "types": ["SparklineGeometry", "SparklineRange"]
+      },
+      {
+        "id": "stepper",
+        "title": "Stepper",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "stepperPosition",
+            "kind": "function",
+            "signature": "(steps: readonly { state: StepperState; }[]) => StepperPosition",
+            "value": null,
+            "description": "The step the compact form of a stepper names: the first `current` step, otherwise the first `error` step, otherwise the first `upcoming` step, otherwise the last step (every step is done). An empty list gives `{ index: 0, total: 0, state: 'upcoming' }`."
+          }
+        ],
+        "types": ["StepperPosition", "StepperState", "StepperStep"]
+      },
+      {
         "id": "time-of-day",
         "title": "Time of day",
         "family": null,
@@ -1688,6 +1801,29 @@
           "ToastTask",
           "ToastTaskSuccessOptions"
         ]
+      },
+      {
+        "id": "timer-clock",
+        "title": "Timer clock",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "formatTimerElapsed",
+            "kind": "function",
+            "signature": "(ms: number, precision: \"seconds\" | \"minutes\") => string",
+            "value": null,
+            "description": "A duration as the chip draws it: `h:mm:ss` for `seconds`, `h:mm` for `minutes`. Hours have no padding and no cap (`123:04:05`); minutes and seconds have two digits. It always floors, so a clock never shows a second that has not passed. A negative or non-finite value prints as zero."
+          },
+          {
+            "name": "timerElapsedMs",
+            "kind": "function",
+            "signature": "({ state, startedAt, elapsed, now }: TimerElapsedInput) => number",
+            "value": null,
+            "description": "The time a timer shows, in milliseconds, derived from timestamps and never from counted ticks, so a tab that slept or a throttled interval cannot make it drift."
+          }
+        ],
+        "types": ["TimerElapsedInput", "TimerState"]
       },
       {
         "id": "toast-clock",

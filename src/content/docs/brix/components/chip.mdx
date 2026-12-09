@@ -1,0 +1,14 @@
+---
+title: Chip
+description: A small rounded label in one of three kinds.
+sidebar:
+  order: 20
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="chip" />
+
+## Notes
+
+In both packages, once you have given `pressed`, setting it back to `undefined` draws a toggle chip as not pressed. The chip does not take the state back. In the React package this is the exception to the [usual rule](/brix/getting-started/installation/#vue-and-react).
