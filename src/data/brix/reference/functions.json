@@ -12,6 +12,13 @@
         "importPath": "@noix-dev/brix-vue",
         "entries": [
           {
+            "name": "createUiLabels",
+            "kind": "function",
+            "signature": "(labels: MaybeRefOrGetter<Partial<UiLabels>>) => Plugin",
+            "value": null,
+            "description": "A Vue plugin that installs the labels for the whole application: `app.use(createUiLabels( labels))` provides the defaults merged with `labels` at application level, under the key `provideUiLabels` uses, so every component reads them through `useUiLabels`. This is the form for a place with no component setup to call `provideUiLabels` in, such as a framework's plugin file. Only the given keys are replaced; a ref or a getter is read inside a `computed`, so switching it (a locale change) updates every component that reads a label."
+          },
+          {
             "name": "provideUiLabels",
             "kind": "function",
             "signature": "(labels: MaybeRefOrGetter<Partial<UiLabels>>) => void",
@@ -143,6 +150,22 @@
             "signature": "(...inputs: ClassValue[]) => string",
             "value": null,
             "description": "Join class lists and let the last utility of a kind win. Every component runs its variant classes and the caller's `class` through this, which is what makes `<Button size=\"xl\" class=\"h-12\" />` end up 12 high instead of carrying both heights and leaving the winner to stylesheet order."
+          }
+        ],
+        "types": []
+      },
+      {
+        "id": "breakpoint",
+        "title": "Breakpoint",
+        "family": null,
+        "importPath": "@noix-dev/brix-vue",
+        "entries": [
+          {
+            "name": "useBreakpoint",
+            "kind": "hook",
+            "signature": "(target: MaybeRefOrGetter<BreakpointName | string>, options?: { initial?: boolean; }) => Readonly<Ref<boolean>>",
+            "value": null,
+            "description": "Whether the viewport matches a breakpoint or a media query, kept current as it changes. `useBreakpoint('md')` is \"at least a tablet\" (`(min-width: 768px)`, mobile first like a Tailwind `md:` variant), so a phone is `!useBreakpoint('md').value`. The names are core's `BREAKPOINTS`; a string that starts with `(` is a media query of its own, and anything else throws, from the call itself, in every build. A ref or getter `target` that turns invalid later can only throw inside Vue's watcher, so that throw goes to the application's error handler (a production build logs it) and the value stays what it was."
           }
         ],
         "types": []
@@ -343,9 +366,23 @@
           {
             "name": "nextSort",
             "kind": "function",
-            "signature": "(sort: TableSort, key: string) => TableSort",
+            "signature": "(sort: TableSort, key: string, cycle?: SortCycle) => TableSort",
             "value": null,
             "description": "The sort after a click on a sortable header, for the `cycle` event of `SortableHead`: asc -> desc -> none (`null`); a click on any other column, or on an unsorted table, starts that column at asc. `key` is the column's own key; a caller that needs another name for it (`sortKey`) maps it itself. Pure: it returns the next sort and writes nothing, so the caller stores the result, sorts its own rows, and passes it back to the heads as `sort`."
+          },
+          {
+            "name": "opensRowMenu",
+            "kind": "function",
+            "signature": "(event: Event, row: Node) => boolean",
+            "value": null,
+            "description": "Whether a right-click on a body row should open the row's own menu rather than the browser's: false when the event's target sits inside an `a`, `input`, `textarea`, `select` or `[contenteditable]`, or while the document holds a selection that is not collapsed and reaches into the row, so the browser's menu stays on links, fields and selected text. False for an event whose target is not an element. `row` is the row element, which a React caller passes for the reason `isRowActivationTarget` gives."
+          },
+          {
+            "name": "orderedColumns",
+            "kind": "function",
+            "signature": "(columns: readonly DataTableColumn[], visibleKeys: readonly string[], order: \"columns\" | \"visibleKeys\") => DataTableColumn[]",
+            "value": null,
+            "description": "Which columns a table draws, in which order. `'columns'` keeps the definition order and draws a column that is `alwaysVisible` or named in `visibleKeys`, as a table always has. `'visibleKeys'` draws the named columns in the order of the keys, a key naming no column skipped and a repeated key counted once (the first), with every `alwaysVisible` column the keys do not name drawn before them, in definition order. Pure, so a table built by hand orders by the same rule."
           },
           {
             "name": "PINNED_CELL",
@@ -668,6 +705,22 @@
         "types": []
       },
       {
+        "id": "breakpoint",
+        "title": "Breakpoint",
+        "family": null,
+        "importPath": "@noix-dev/brix-react",
+        "entries": [
+          {
+            "name": "useBreakpoint",
+            "kind": "hook",
+            "signature": "(target: BreakpointName | string, options?: { initial?: boolean; }) => boolean",
+            "value": null,
+            "description": "Whether the viewport matches a breakpoint or a media query, kept current as it changes. `useBreakpoint('md')` is \"at least a tablet\" (`(min-width: 768px)`, mobile first like a Tailwind `md:` variant), so a phone is `!useBreakpoint('md')`. The names are core's `BREAKPOINTS`; a string that starts with `(` is a media query of its own, and anything else throws."
+          }
+        ],
+        "types": []
+      },
+      {
         "id": "badge",
         "title": "Badge",
         "family": "badge",
@@ -863,9 +916,23 @@
           {
             "name": "nextSort",
             "kind": "function",
-            "signature": "(sort: TableSort, key: string) => TableSort",
+            "signature": "(sort: TableSort, key: string, cycle?: SortCycle) => TableSort",
             "value": null,
             "description": "The sort after a click on a sortable header, for the `cycle` event of `SortableHead`: asc -> desc -> none (`null`); a click on any other column, or on an unsorted table, starts that column at asc. `key` is the column's own key; a caller that needs another name for it (`sortKey`) maps it itself. Pure: it returns the next sort and writes nothing, so the caller stores the result, sorts its own rows, and passes it back to the heads as `sort`."
+          },
+          {
+            "name": "opensRowMenu",
+            "kind": "function",
+            "signature": "(event: Event, row: Node) => boolean",
+            "value": null,
+            "description": "Whether a right-click on a body row should open the row's own menu rather than the browser's: false when the event's target sits inside an `a`, `input`, `textarea`, `select` or `[contenteditable]`, or while the document holds a selection that is not collapsed and reaches into the row, so the browser's menu stays on links, fields and selected text. False for an event whose target is not an element. `row` is the row element, which a React caller passes for the reason `isRowActivationTarget` gives."
+          },
+          {
+            "name": "orderedColumns",
+            "kind": "function",
+            "signature": "(columns: readonly DataTableColumn[], visibleKeys: readonly string[], order: \"columns\" | \"visibleKeys\") => DataTableColumn[]",
+            "value": null,
+            "description": "Which columns a table draws, in which order. `'columns'` keeps the definition order and draws a column that is `alwaysVisible` or named in `visibleKeys`, as a table always has. `'visibleKeys'` draws the named columns in the order of the keys, a key naming no column skipped and a repeated key counted once (the first), with every `alwaysVisible` column the keys do not name drawn before them, in definition order. Pure, so a table built by hand orders by the same rule."
           },
           {
             "name": "PINNED_CELL",
@@ -1100,9 +1167,16 @@
             "description": "Narrow an untrusted value to a colour-mode preference; anything unrecognised becomes 'light'."
           },
           {
+            "name": "cookieStorage",
+            "kind": "function",
+            "signature": "(options?: CookieStorageOptions) => AppearanceStorage",
+            "value": null,
+            "description": "An `AppearanceStorage` that keeps each choice in a cookie, so a server (or the boot script with `source: 'cookie'`) can read it before the page is drawn. Defaults: path `/`, max-age one year, `SameSite=Lax`, `Secure` when the page is `https:`, and no domain, which is the current host only; a parent domain shared by several hosts is the caller's `domain`. Names and values are `encodeURIComponent`-encoded. Where `document` does not exist (a server render) it reads `null` and writes nothing, so it can be created anywhere."
+          },
+          {
             "name": "initAppearance",
             "kind": "function",
-            "signature": "(prefix: string, fallbackTheme?: string, knownThemes?: readonly string[]) => void",
+            "signature": "(prefix: string, fallbackTheme?: string, knownThemes?: readonly string[], options?: { defaultMode?: ThemePreference; }) => void",
             "value": null,
             "description": "Apply everything a user has chosen, from the keys `<prefix>.theme` (the theme's name), `<prefix>.mode` (light, dark or system), `<prefix>.tableDensity` and `<prefix>.pageDensity`. Call it before first paint. A theme's roles only exist under `[data-brix-theme='<name>']`, so a visitor with nothing stored would otherwise get a page with no tokens bound; `fallbackTheme` is bound for them, and defaults to the brand-free reference theme."
           },
@@ -1123,9 +1197,9 @@
           {
             "name": "initTheme",
             "kind": "function",
-            "signature": "(storageKey: string) => void",
+            "signature": "(storageKey: string, fallback?: ThemePreference) => void",
             "value": null,
-            "description": "Apply the remembered colour MODE (light, dark or system), not the named theme; that is `initThemeName`. Missing, unknown or unreadable storage means 'light'."
+            "description": "Apply the remembered colour MODE (light, dark or system), not the named theme; that is `initThemeName`. Missing, unknown or unreadable storage means `fallback`, which is 'light' unless the application gives its own default mode."
           },
           {
             "name": "initThemeName",
@@ -1135,6 +1209,20 @@
             "description": "Apply the remembered named THEME, not the colour mode; that is `initTheme`. Absent, blank or unreadable storage applies `fallback`, and so does a stored name that is not in `known`."
           },
           {
+            "name": "readAppearance",
+            "kind": "function",
+            "signature": "(key: string) => string | null",
+            "value": null,
+            "description": "What the storage in force holds under `key`, for a control that shows the stored choice (the appearance picker tells 'system' from the colour it resolves to this way). A storage that throws reads as nothing stored, as it does for the `init*` functions. A key core wrote in this page load answers with that value, whatever the storage reads (see `AppearanceStorage`)."
+          },
+          {
+            "name": "setAppearanceStorage",
+            "kind": "function",
+            "signature": "(next: AppearanceStorage | null) => void",
+            "value": null,
+            "description": "Choose where every `apply*`, `init*` and `initAppearance` reads and writes the choices from now on: `cookieStorage()`, or an application's own adapter. `null` restores the default, `localStorage`, which is also what a page that never calls this gets. The keys are the same whatever the storage. Call it before `initAppearance`, so the first read already goes there. Setting the storage already in force again changes nothing, so a setup that re-runs is safe."
+          },
+          {
             "name": "subscribeAppearance",
             "kind": "function",
             "signature": "(listener: () => void) => () => void",
@@ -1142,7 +1230,52 @@
             "description": "Be told whenever the applied appearance changes — any `apply*` call, and the OS flipping its colour scheme while the preference is 'system'. The listener is called after the change has been applied to the document and persisted, so it can simply read the current state back. Returns the unsubscribe."
           }
         ],
-        "types": ["PageDensity", "TableDensity", "ThemePreference"]
+        "types": [
+          "AppearanceStorage",
+          "CookieStorageOptions",
+          "PageDensity",
+          "TableDensity",
+          "ThemePreference"
+        ]
+      },
+      {
+        "id": "appearance-boot",
+        "title": "Appearance boot",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "appearanceBootScript",
+            "kind": "function",
+            "signature": "(options: AppearanceBootOptions) => string",
+            "value": null,
+            "description": "The body of an inline `<script>` for the document's `<head>` that applies, before first paint, what `initAppearance` would: the theme name (falling back as `initThemeName` does), the colour mode (`system` read from `prefers-color-scheme` once) and both densities (`normal` writes no attribute). It reads `<prefix>.theme`, `<prefix>.mode`, `<prefix>.tableDensity` and `<prefix>.pageDensity` from `localStorage` or, with `source: 'cookie'`, from the cookies `cookieStorage` writes, catches every storage error and never throws."
+          }
+        ],
+        "types": ["AppearanceBootOptions"]
+      },
+      {
+        "id": "breakpoints",
+        "title": "Breakpoints",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "breakpointQuery",
+            "kind": "function",
+            "signature": "(target: BreakpointName | string) => string",
+            "value": null,
+            "description": "The media query for a breakpoint name or a query of its own. A name gives `(min-width: <px>px)`, mobile first like a Tailwind `md:` variant, so `breakpointQuery('md')` matches a tablet and wider. A string that starts with `(` is a media query and is returned as given. Anything else throws a `TypeError` naming the accepted names, because a misspelt name would otherwise query nothing and answer `false` for ever. Touches neither `window` nor `document`."
+          },
+          {
+            "name": "BREAKPOINTS",
+            "kind": "constant",
+            "signature": "Readonly<{ sm: 640; md: 768; lg: 1024; xl: 1280; '2xl': 1536 }>",
+            "value": null,
+            "description": "The viewport widths, in CSS pixels, at which a layout may change: Tailwind's default breakpoints, the ones a `md:` variant in this package's class strings means. Held once here so that every family that asks \"is this narrow\" asks the same question. Frozen."
+          }
+        ],
+        "types": ["BreakpointName"]
       },
       {
         "id": "build-stamp",
@@ -1216,9 +1349,23 @@
             "signature": "readonly string[]",
             "value": null,
             "description": "Fifty colours in rows of ten: teal and orange, blues, purples, reds, greens, browns, greys."
+          },
+          {
+            "name": "resolvePalette",
+            "kind": "function",
+            "signature": "(palette?: readonly ColourSwatch[]) => { value: string; normal: string; label?: string; }[]",
+            "value": null,
+            "description": "The swatches a picker draws from a palette, in its order: each one's `value` as the palette spells it, its `normal` form (`#RRGGBB`, what values are compared by) and its `label`. A swatch whose value is not a hex is dropped, and of two that hold the same colour the first is kept. Without a palette, the built-in fifty."
+          },
+          {
+            "name": "spellHex",
+            "kind": "function",
+            "signature": "(text: string, hexCase: HexCase) => string | null",
+            "value": null,
+            "description": "Reads a hex colour as `normaliseHex` does and spells it in `hexCase`, or returns `null` when the text is not one. `upper` is exactly `normaliseHex`."
           }
         ],
-        "types": []
+        "types": ["ColourSwatch", "HexCase"]
       },
       {
         "id": "crop-variant",
@@ -1262,14 +1409,38 @@
             "description": "The same box seen after a horizontal flip of the image."
           },
           {
+            "name": "parseAspectRatio",
+            "kind": "function",
+            "signature": "(value?: number | string) => number | undefined",
+            "value": null,
+            "description": "An aspect ratio as a number, from a number or from `'w:h'` text. A finite number above zero is itself; `'w:h'` with two decimal numbers above zero (digits, optionally a point and more digits; spaces allowed around each) is `w / h`. Hex, exponent and sign text is not a ratio. Anything else, `undefined` included, is `undefined`: no ratio, a free crop. It never warns; the component that reads a consumer's value says when it could not."
+          },
+          {
             "name": "resolveSelection",
             "kind": "function",
             "signature": "(variant: CropVariant, frameAspect: number) => CropSelection",
             "value": null,
             "description": "The selection a variant starts from: the stored one when its ratio is still allowed, otherwise a centred box of the first allowed ratio. A variant with no ratios is free: the whole image. A stored rectangle is re-fitted to its ratio at `frameAspect` (the displayed frame's width / height), so it never contradicts `ratio`; a free ratio is only clamped."
+          },
+          {
+            "name": "toPixelRect",
+            "kind": "function",
+            "signature": "(rect: CropRect, rotate: Quarter, flip: boolean, natural: { width: number; height: number; }) => CropPixelRect",
+            "value": null,
+            "description": "The rectangle a crop covers in the original's own pixels. `rect` is in fractions of the frame as displayed, which is the original turned clockwise by `rotate` and then mirrored when `flip` (the order `ImageCropDialog` lays them on the picture). So the mirror is undone first, in the displayed frame, and the turn after it: the displayed frame of a 90 or 270 degree turn is the original's height by its width. Each edge is then scaled by the original's size and rounded on its own (the size is what is left between them), clamped to the image, and the width and the height are kept at one pixel at least. `natural` is the size the browser decoded, EXIF orientation applied (see `CropPixelRect`), and a locked ratio can come out a pixel off."
           }
         ],
-        "types": ["CropRatio", "CropRect", "CropResult", "CropSelection", "CropVariant", "Quarter"]
+        "types": [
+          "AspectRatioText",
+          "CropPixelRect",
+          "CropPixelVariant",
+          "CropRatio",
+          "CropRect",
+          "CropResult",
+          "CropSelection",
+          "CropVariant",
+          "Quarter"
+        ]
       },
       {
         "id": "data-table",
@@ -1292,6 +1463,13 @@
             "description": "What the header box draws for this page and this list."
           },
           {
+            "name": "holdKeyContextmenu",
+            "kind": "function",
+            "signature": "(doc: Document) => () => void",
+            "value": null,
+            "description": "Holds the `contextmenu` event the platform may still raise for a key press that has already opened a row's menu itself. Armed from the keydown of the ContextMenu key or Shift+F10 that opened the menu, it cancels the first `contextmenu` that reaches `doc` and stops it in the capture phase, so neither the browser's own menu nor a second open of the row's menu follows, whether the platform raises it on the keydown or on the keyup and wherever focus has gone in between (the menu's panel is portalled out of the row, so no row handler would hear it there)."
+          },
+          {
             "name": "isRowActivationTarget",
             "kind": "function",
             "signature": "(event: Event, row?: Node) => boolean",
@@ -1301,9 +1479,23 @@
           {
             "name": "nextSort",
             "kind": "function",
-            "signature": "(sort: TableSort, key: string) => TableSort",
+            "signature": "(sort: TableSort, key: string, cycle?: SortCycle) => TableSort",
             "value": null,
             "description": "The sort after a click on a sortable header, for the `cycle` event of `SortableHead`: asc -> desc -> none (`null`); a click on any other column, or on an unsorted table, starts that column at asc. `key` is the column's own key; a caller that needs another name for it (`sortKey`) maps it itself. Pure: it returns the next sort and writes nothing, so the caller stores the result, sorts its own rows, and passes it back to the heads as `sort`."
+          },
+          {
+            "name": "opensRowMenu",
+            "kind": "function",
+            "signature": "(event: Event, row: Node) => boolean",
+            "value": null,
+            "description": "Whether a right-click on a body row should open the row's own menu rather than the browser's: false when the event's target sits inside an `a`, `input`, `textarea`, `select` or `[contenteditable]`, or while the document holds a selection that is not collapsed and reaches into the row, so the browser's menu stays on links, fields and selected text. False for an event whose target is not an element. `row` is the row element, which a React caller passes for the reason `isRowActivationTarget` gives."
+          },
+          {
+            "name": "orderedColumns",
+            "kind": "function",
+            "signature": "(columns: readonly DataTableColumn[], visibleKeys: readonly string[], order: \"columns\" | \"visibleKeys\") => DataTableColumn[]",
+            "value": null,
+            "description": "Which columns a table draws, in which order. `'columns'` keeps the definition order and draws a column that is `alwaysVisible` or named in `visibleKeys`, as a table always has. `'visibleKeys'` draws the named columns in the order of the keys, a key naming no column skipped and a repeated key counted once (the first), with every `alwaysVisible` column the keys do not name drawn before them, in definition order. Pure, so a table built by hand orders by the same rule."
           },
           {
             "name": "rowKeyAction",
@@ -1311,6 +1503,13 @@
             "signature": null,
             "value": null,
             "description": "What a key pressed in an activatable body row asks for, or `null` when the row has nothing to do with it. Called from the row's own keydown handler with the event it received, the row's position among the body rows the table has drawn (group headings, expanded panels and progress rows are not counted) and how many there are."
+          },
+          {
+            "name": "rowMenuPoint",
+            "kind": "function",
+            "signature": "(event: MouseEvent, row: Element) => { x: number; y: number; } | null",
+            "value": null,
+            "description": "Where a row's menu opens for a `contextmenu` event on the row: at the event's point, or `null`, which opens it under the row's kebab, when that point lies outside the row's box."
           },
           {
             "name": "rowPanelId",
@@ -1339,6 +1538,7 @@
           "DataTableSortChoice",
           "RowKeyAction",
           "SelectionKey",
+          "SortCycle",
           "TableSort"
         ]
       },
@@ -1349,18 +1549,53 @@
         "importPath": "@noix-dev/brix-core",
         "entries": [
           {
+            "name": "dateFormatFor",
+            "kind": "function",
+            "signature": "(locale: string) => DateFormatPattern",
+            "value": null,
+            "description": "The typed format a language writes a numeric date in, read from `Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', year: 'numeric' })`: its order and the separator after its first part, space trimmed. A separator that is none of `.`, `/` and `-` becomes `-` for a year-first order and `/` otherwise. The answer follows the runtime's own locale data, so two runtimes can differ for the same tag. A tag the runtime has no data for (`Intl.DateTimeFormat.supportedLocalesOf` gives nothing) is the default, `'DD.MM.YYYY'`, and never the machine's own order, which is what `Intl` would fall back to."
+          },
+          {
+            "name": "dateInvalidFor",
+            "kind": "function",
+            "signature": "(format: DateFormatPattern, labels: PlaceholderLabels) => string",
+            "value": null,
+            "description": "The error a date field shows for text it cannot read in `format`: the `dateInvalid` label for the default format, otherwise `dateInvalidFormat` with `{format}` the built placeholder."
+          },
+          {
+            "name": "datePlaceholderFor",
+            "kind": "function",
+            "signature": "(format: DateFormatPattern, labels: PlaceholderLabels) => string",
+            "value": null,
+            "description": "The placeholder of a date field in `format`: the `datePlaceholder` label for the default format, so an override of it keeps working, and otherwise the three part labels in the format's order with its separator (`MM/DD/YYYY`, German `MM/TT/JJJJ`)."
+          },
+          {
+            "name": "dateTimePlaceholderFor",
+            "kind": "function",
+            "signature": "(format: DateFormatPattern, labels: PlaceholderLabels) => string",
+            "value": null,
+            "description": "The placeholder of a date and time field in `format`: the `dateTimePlaceholder` label for the default format, otherwise the date placeholder and the `datePlaceholderTime` label after a space."
+          },
+          {
+            "name": "DEFAULT_DATE_FORMAT",
+            "kind": "constant",
+            "signature": "DateFormatPattern",
+            "value": "'DD.MM.YYYY'",
+            "description": "The typed format a date field uses when it is given none: day, month and year with dots."
+          },
+          {
             "name": "formatIsoDate",
             "kind": "function",
-            "signature": "(iso: string) => string",
+            "signature": "(iso: string, format?: DateFormatPattern) => string",
             "value": null,
-            "description": "'2027-03-31' → '31.03.2027'; an empty or malformed value → ''."
+            "description": "'2027-03-31' in the order and with the separator of `format`: '31.03.2027' by default, '03/31/2027' for `'MM/DD/YYYY'`. An empty or malformed value → ''."
           },
           {
             "name": "formatRange",
             "kind": "function",
-            "signature": "(from: string, to: string, labels: Pick<UiLabels, \"dateRangeFrom\" | \"dateRangeTo\">) => string",
+            "signature": "(from: string, to: string, labels: Pick<UiLabels, \"dateRangeFrom\" | \"dateRangeTo\">, format?: DateFormatPattern) => string",
             "value": null,
-            "description": "'DD.MM.YYYY – DD.MM.YYYY', or the from / to label when only one side is set."
+            "description": "'DD.MM.YYYY – DD.MM.YYYY' (each end in `format`, day first by default), or the from / to label when only one side is set."
           },
           {
             "name": "isWithin",
@@ -1372,30 +1607,30 @@
           {
             "name": "maskDateTyping",
             "kind": "function",
-            "signature": "(text: string) => string",
+            "signature": "(text: string, format?: DateFormatPattern) => string",
             "value": null,
-            "description": "Puts in the dots while a date is typed, wherever they can only go: a day digit 4-9 and a month digit 2-9 stand alone ('9999' → '9.9.99'), 0-3 and 0-1 wait for the next digit, and a pair that is no day or month splits ('35' → '3.5.'). A typed dot ends the part it follows; a dot with no digits before it (right after an automatic one, say) is absorbed. The year takes the digits as they come. Anything but digits and dots (other separators, a time) is left as typed."
+            "description": "Puts in the separators while a date is typed, in the order of `format` (day first with dots by default), wherever they can only go: a day digit 4-9 and a month digit 2-9 stand alone ('9999' → '9.9.99'), 0-3 and 0-1 wait for the next digit, and a pair that is no day or month splits ('35' → '3.5.'). A year that comes first closes after four digits, unless its first digit is a zero: `050326` is no year-first date, so it is left for the parser to refuse rather than closed into the year 503. A typed separator ends the part it follows; one with no digits before it (right after an automatic one, say) is absorbed. The last part takes the digits as they come. Anything but digits and the format's separator (another separator, a `T`, a space, a time) is left as typed, and so is text that starts with four digits and a hyphen in a format that does not start with the year (`DD-MM-YYYY`): the mask never grows a first part past two digits, so that text was pasted, and pasted ISO text reaches the parser intact in every format."
           },
           {
             "name": "parseDateInput",
             "kind": "function",
-            "signature": "(text: string, today?: Date) => DateParse",
+            "signature": "(text: string, today?: Date, format?: DateFormatPattern, readIso?: boolean) => DateParse",
             "value": null,
-            "description": "Reads a typed date: day, month and year separated by `.`, `-`, `/` or spaces, or written together as ddmmyy or ddmmyyyy. A two-digit year is 20xx up to the current year plus ten, else 19xx. Blank text is `empty`; anything else it cannot read, an impossible day included, is `invalid`."
+            "description": "Reads a typed date in the order of `format` (day first by default): day, month and year separated by `.`, `-`, `/` or spaces, whatever the format's own separator, or written together (ddmmyy and ddmmyyyy day first, mmddyy and mmddyyyy month first, yyyymmdd year first). A two-digit year is 20xx up to the current year plus ten, else 19xx, and only an order that ends in the year reads one. ISO text (`YYYY-MM-DD`) is read as year, month and day before the format's order is tried, so it is never read day first; `readIso: false` switches that off. Blank text is `empty`; anything else it cannot read, an impossible day included, is `invalid`."
           },
           {
             "name": "parseDateTimeInput",
             "kind": "function",
-            "signature": "(text: string, today?: Date) => DateTimeParse",
+            "signature": "(text: string, today?: Date, options?: { format?: DateFormatPattern; defaultTime?: string; iso?: boolean; }) => DateTimeParse",
             "value": null,
-            "description": "Reads a typed date with an optional time after a space (H:MM, HH:MM or HHMM). A date alone takes 09:00, as picking a day does. Blank text is `empty`; an unreadable date or a time past 23:59 is `invalid`."
+            "description": "Reads a typed date with an optional time after a space (H:MM, HH:MM or HHMM), the date in `options.format` (day first by default). A typed ISO date and time (`2026-03-05T14:30`, a space in place of the T, seconds dropped) is read too unless `options.iso` is `false`. A date alone takes `options.defaultTime` ('HH:MM'; anything else is ignored), 09:00 when not given, as picking a day does. Blank text is `empty`; an unreadable date or a time past 23:59 is `invalid`."
           },
           {
             "name": "parseRangeInput",
             "kind": "function",
-            "signature": "(text: string, today?: Date) => RangeParse",
+            "signature": "(text: string, today?: Date, options?: { format?: DateFormatPattern; labels?: Pick<UiLabels, \"dateRangeFrom\" | \"dateRangeTo\">; iso?: boolean; }) => RangeParse",
             "value": null,
-            "description": "Reads a typed range: two dates around an en dash or a hyphen with spaces round it, a start alone after `ab` or `from`, an end alone after `bis` or `until`, or one date as both ends. Two ends in the wrong order are swapped. Blank text is `empty`; anything else it cannot read is `invalid`."
+            "description": "Reads a typed range: two dates around an en dash or a hyphen with spaces round it, a start alone in the words of `options.labels.dateRangeFrom` (`'from {date}'`: the words before and after `{date}`) or after `ab` or `from`, an end alone in the words of `dateRangeTo` or after `bis` or `until`, or one date as both ends. Each date is read in `options.format` (day first by default), ISO included unless `options.iso` is `false`. Two ends in the wrong order are swapped. Blank text is `empty`; anything else it cannot read is `invalid`."
           },
           {
             "name": "RANGE_PRESETS",
@@ -1407,12 +1642,34 @@
           {
             "name": "rangePreset",
             "kind": "function",
-            "signature": "(key: RangePresetKey, today: Date) => { from: string; to: string; }",
+            "signature": "(key: RangePresetKey, today: Date, weekStart?: Weekday) => { from: string; to: string; }",
             "value": null,
-            "description": "The first and last day of a preset range around `today`, as 'YYYY-MM-DD'. A week starts on Monday, and `last30Days` ends today and counts it as one of its thirty days."
+            "description": "The first and last day of a preset range around `today`, as 'YYYY-MM-DD'. A week starts on `weekStart` (0 is Sunday; Monday when not given), and `last30Days` ends today and counts it as one of its thirty days."
+          },
+          {
+            "name": "resolveDateFormat",
+            "kind": "function",
+            "signature": "(format: \"locale\" | DateFormatPattern | undefined, locale: string) => DateFormatPattern",
+            "value": null,
+            "description": "The typed format a field uses: the given pattern, the language's own for `'locale'`, and the default (`'DD.MM.YYYY'`) when none, or no known pattern, is given."
+          },
+          {
+            "name": "resolveDateLocale",
+            "kind": "function",
+            "signature": "(tag?: string) => string",
+            "value": null,
+            "description": "The language a date field names its months and days in: `tag` when `Intl` accepts it as a language tag, else German. An empty tag and the underscore form a server writes (`en_US`) are both refused and give German; the tag is returned as given, not rewritten."
           }
         ],
-        "types": ["DateParse", "DateTimeParse", "RangeParse", "RangePresetKey"]
+        "types": [
+          "DateFormatPattern",
+          "DateParse",
+          "DateTimeParse",
+          "RangeParse",
+          "RangePresetKey",
+          "Weekday",
+          "WeekStart"
+        ]
       },
       {
         "id": "focus-return",
@@ -1463,6 +1720,13 @@
             "signature": "readonly IconEntry[]",
             "value": null,
             "description": "The built-in symbols: each one with the group it is browsed under and the keys it is searched by. A consumer's own set, where one is given, takes their place."
+          },
+          {
+            "name": "remapIconGroups",
+            "kind": "function",
+            "signature": "(mapping: Readonly<Partial<Record<IconGroup, string>>>, icons?: readonly IconEntry[]) => { icons: IconEntry[]; groupOrder: string[]; }",
+            "value": null,
+            "description": "A set with its group ids renamed, for an application that stores groups under ids of its own: the built-in catalogue (or `icons`) with each entry's group passed through `mapping`, an id the mapping does not name kept as it is, and the order carried over to the new ids. Several groups mapped onto one id take the place of the first of them, and their symbols follow in catalogue order. Spread the result onto the picker's `icons` and `groupOrder`; the headings for the new ids are the picker's `groupNames`. The catalogue itself is not changed."
           },
           {
             "name": "resolveGroupOrder",
@@ -1580,9 +1844,16 @@
           {
             "name": "addressPart",
             "kind": "function",
-            "signature": "(value: Partial<PostalAddress> | null | undefined, part: PostalAddressPart) => string",
+            "signature": "(value: Partial<PostalAddress> | null | undefined, part: AddressFieldPart) => string",
             "value": null,
             "description": "One part as text: trimmed, and the empty string for a part that is missing or not a string. A stored address is whatever a consumer kept, so a part can be absent or `null`, and an address with some of its parts missing is read as far as it goes, never refused."
+          },
+          {
+            "name": "addressParts",
+            "kind": "function",
+            "signature": "(options?: AddressOptions) => readonly AddressFieldPart[]",
+            "value": null,
+            "description": "The parts in the order they are read and edited, with the extra line after the street and its number when `addition` is set, and the five of `POSTAL_ADDRESS_PARTS` otherwise."
           },
           {
             "name": "blankAddress",
@@ -1594,16 +1865,16 @@
           {
             "name": "isEmptyAddress",
             "kind": "function",
-            "signature": "(value: Partial<PostalAddress> | null | undefined) => boolean",
+            "signature": "(value: Partial<PostalAddress> | null | undefined, options?: AddressOptions) => boolean",
             "value": null,
-            "description": "Whether there is no address: no value, or no part with anything in it."
+            "description": "Whether there is no address: no value, or no part with anything in it. With `addition`, an address that holds only an extra line is an address."
           },
           {
             "name": "joinAddress",
             "kind": "function",
-            "signature": "(value: Partial<PostalAddress> | null | undefined) => string[]",
+            "signature": "(value: Partial<PostalAddress> | null | undefined, options?: AddressOptions) => string[]",
             "value": null,
-            "description": "The lines to render: the street and its number, then the postcode and the city, then the country. A line with nothing in it is left out, and a missing part leaves no gap behind it."
+            "description": "The lines to render: the street and its number, then the postcode and the city, then the country. A line with nothing in it is left out, and a missing part leaves no gap behind it. With `addition`, the extra line's lines follow the street line; without it, an `addition` the value carries is not read."
           },
           {
             "name": "POSTAL_ADDRESS_PARTS",
@@ -1613,7 +1884,7 @@
             "description": "The parts in the order they are read and edited."
           }
         ],
-        "types": ["PostalAddress", "PostalAddressPart"]
+        "types": ["AddressFieldPart", "AddressOptions", "PostalAddress", "PostalAddressPart"]
       },
       {
         "id": "relative-time",
@@ -1651,6 +1922,29 @@
           }
         ],
         "types": ["RelativeTimeOptions", "RelativeTimeRefreshOptions", "RelativeTimeText"]
+      },
+      {
+        "id": "rich-editor-features",
+        "title": "Rich editor features",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "richEditorKitOptions",
+            "kind": "function",
+            "signature": "(features?: readonly RichEditorFeature[]) => RichEditorKitOptions",
+            "value": null,
+            "description": "The options the rich editor hands the kit, and whether it adds its configured link. Not given: the whole kit with its bundled link off and the configured link on, which is today's editor. Given: every optional kit extension the list does not name is `false`; the list item and its keymap stay while either list is named; headings keep exactly the levels named, and are off with none; the configured link is added only when `link` is named. An unknown token is ignored and a repeated one counts once. A value that is not a list (untyped data) counts as not given."
+          },
+          {
+            "name": "richEditorToolbar",
+            "kind": "function",
+            "signature": "(features?: readonly RichEditorFeature[]) => RichEditorFeature[][]",
+            "value": null,
+            "description": "The toolbar a feature list draws, as groups of tokens: a separator stands between two groups, and a group the list leaves empty is not drawn. Not given: today's three groups. The order is fixed, whatever order the list has; an unknown token is ignored, a repeated one counts once and `horizontalRule` never draws a button. A value that is not a list counts as not given."
+          }
+        ],
+        "types": ["RichEditorFeature", "RichEditorKitOptions"]
       },
       {
         "id": "sparkline",
@@ -1738,6 +2032,13 @@
             "signature": "(text: string) => TimeParts | null",
             "value": null,
             "description": "Reads a whole time, or `null`. Seconds are accepted (an API hands times out as `HH:MM:SS`) and dropped. The colon-free `HHMM` and `HMM` are read too. `null` is also the answer for empty text: whether that is \"cleared\" or \"not a time\" is for the caller to decide, since only the caller knows what to do with each."
+          },
+          {
+            "name": "parseTypedTime",
+            "kind": "function",
+            "signature": "(text: string, options?: { short?: boolean; }) => TimeParts | null",
+            "value": null,
+            "description": "Reads a time as a person types it, for a commit on Enter or blur: everything `parseTime` reads, and `H.MM` / `HH.MM`, `H,MM` / `HH,MM`, `H:M` / `HH:M` and a bare hour `H` / `HH` (minute 0). `null` for anything else, an hour past 23, a minute past 59 and empty text included. A one-digit minute after a dot or a comma (`14.5`) is refused: it could be 14:05 or 14:50."
           }
         ],
         "types": ["TimeParts"]
@@ -1884,6 +2185,50 @@
           }
         ],
         "types": []
+      },
+      {
+        "id": "zoned-time",
+        "title": "Zoned time",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "formatWallDateTime",
+            "kind": "function",
+            "signature": "(wall: WallDateTime) => string",
+            "value": null,
+            "description": "`{ date: '2026-12-10', time: '07:05' }` as `'2026-12-10T07:05'`."
+          },
+          {
+            "name": "instantToWall",
+            "kind": "function",
+            "signature": "(instant: string, timeZone?: string) => WallDateTime | null",
+            "value": null,
+            "description": "The wall time of `instant` in `timeZone`, or in the runtime's own zone when none is given (or one `Intl` refuses). Seconds are dropped. `null` for an instant `Date` cannot read."
+          },
+          {
+            "name": "isTimeZone",
+            "kind": "function",
+            "signature": "(zone: string) => boolean",
+            "value": null,
+            "description": "Whether `Intl.DateTimeFormat` accepts `zone` as a time zone (an IANA name such as `Europe/Berlin`)."
+          },
+          {
+            "name": "parseWallDateTime",
+            "kind": "function",
+            "signature": "(value: string) => WallDateTime | null",
+            "value": null,
+            "description": "Reads a wall value, `'YYYY-MM-DDTHH:MM'`, seconds allowed and dropped; `null` for anything else, a date alone or an impossible day or time included."
+          },
+          {
+            "name": "wallToInstant",
+            "kind": "function",
+            "signature": "(wall: WallDateTime, timeZone?: string) => string",
+            "value": null,
+            "description": "The instant at which `timeZone`'s clock shows `wall`, as `toISOString()` writes it; in the runtime's own zone when none is given (or one `Intl` refuses), exactly as `new Date('YYYY-MM-DDTHH:MM')` reads it. A wall time that does not exist (the hour the clocks skip in spring) moves forward by the gap; one that exists twice (the hour repeated in autumn) takes the earlier instant. That is `Temporal`'s `'compatible'` rule, and what `Date` does in the runtime's own zone. A year from 1 to 99 is that year, in a zone as without one."
+          }
+        ],
+        "types": ["WallDateTime"]
       }
     ]
   }

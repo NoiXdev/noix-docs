@@ -8,3 +8,9 @@ sidebar:
 import BrixApi from '../../../../components/brix/BrixApi.astro';
 
 <BrixApi family="tabs" />
+
+## Notes
+
+The Vue package draws each link of a link bar (`kind="links"`) as your application's router link when one is registered, and as a plain link otherwise. The React package knows no router: a link is a plain link, so give `onNavigate(to, event)`, cancel the event and route. It is not called when the press was already cancelled.
+
+In the Vue package `activationMode` is read once, when the bar mounts: changing it later changes nothing, so give the bar a `key` that follows the mode. In the React package a change takes effect at once.
