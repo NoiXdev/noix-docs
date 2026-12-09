@@ -54,13 +54,6 @@ Download the package for your distribution from the [latest release](https://git
   sudo dnf install ./<downloaded-file>.rpm
   ```
 
-- **Any distribution:** the `.AppImage` file. Make it executable, then start it.
-
-  ```bash
-  chmod +x ./<downloaded-file>.AppImage
-  ./<downloaded-file>.AppImage
-  ```
-
 ## Command line only
 
 Each release also has the `shotix` command on its own, without the desktop app: a `.tar.gz` archive for Linux and a `.zip` archive for Windows. Each holds the `shotix` program, the licence and the third-party notices. This suits servers and CI. See [Command line](/shotix/guide/command-line/#in-ci).
