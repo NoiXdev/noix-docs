@@ -66,6 +66,8 @@ The images are named as in the app: `<host>_<page>_<width>_<theme>.png`. See [Wh
 | `--dpr <N>` | `1` | Pixel density, any number above 0, such as `2` or `1.5`. See [Pixel density](/shotix/guide/options/#pixel-density). |
 | `--theme <LIST>` | `light` | `light`, `dark` or `light,dark`. |
 | `--out <DIR>` | `./shots` | The output folder. A relative path starts at the current folder. `~` is your home folder. |
+| `--subfolder` | off | Write each run to a subfolder named after the collection and the time. See [Subfolder for each run](/shotix/guide/options/#subfolder-for-each-run). |
+| `--no-subfolder` | | No subfolder, even if the preset or collection turns it on. Cannot be used with `--subfolder`. |
 | `--mobile` | off | Phone rendering with touch for sizes narrower than 768 pixels. See [Mobile rendering](/shotix/guide/options/#mobile-rendering-touch-below-768-px). |
 | `--no-mobile` | | No phone rendering, even if the preset turns it on. |
 | `--hide <SEL>` | | Hide elements by CSS selector. Repeat it for more selectors. |
@@ -80,13 +82,15 @@ The images are named as in the app: `<host>_<page>_<width>_<theme>.png`. See [Wh
 | `-h`, `--help` | | Show the help. |
 | `-V`, `--version` | | Show the version. |
 
-The command line has its own defaults: one colour scheme (`light`), no phone rendering and `./shots` as the output folder. The app starts with both colour schemes, phone rendering on and `Shotix` in your Pictures folder.
+The command line has its own defaults: one colour scheme (`light`), no phone rendering, no subfolder and `./shots` as the output folder. The app starts with both colour schemes, phone rendering on, a subfolder for each run and `Shotix` in your Pictures folder.
 
 ## Collections and presets
 
 `--collection` and `--preset` each take a `.shotix.json` file, as the app [exports](/shotix/guide/collections-and-presets/#export) it, or the name of a collection or preset saved in the app. A value that is an existing file is read as a file; anything else is looked up by name. The command only reads what the app saved, it never changes it.
 
 - `--collection` adds the collection's URLs, before any URLs you pass, and uses its settings. A collection saved in the app brings its output folder too: add `--out` to write somewhere else.
+  With a subfolder turned on, the folder is named after this collection, whether you give its name from the app or an exchange file. Without `--collection`, it is named after the time only.
+- A preset or collection saved with the subfolder on turns it on for the command line too. Use `--no-subfolder` to switch it off.
 - `--preset` uses the preset's settings. With both, the URLs come from the collection and the settings from the preset.
 - Options you pass override the settings of both. List options (`--sizes`, `--widths`, `--theme`, `--hide`, `--cookie`) replace a list, they do not add to it.
 

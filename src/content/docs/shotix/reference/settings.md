@@ -23,6 +23,7 @@ These are the settings a [preset or collection](/shotix/guide/collections-and-pr
 | [localStorage key](/shotix/guide/options/#localstorage-key-for-the-colour-scheme) | **localStorage key for the colour scheme** | None | `--storage-theme-key` | None | `storageThemeKey` |
 | Page load timeout | Not shown | 60000 ms | `--timeout` | `60000` | `timeout` |
 | [Output folder](/shotix/guide/options/#output-folder) | **Output folder** | `Shotix` in your Pictures folder | `--out` | `./shots` | `out`, never exported |
+| [Subfolder for each run](/shotix/guide/options/#subfolder-for-each-run) | **Subfolder for each run** | On | `--subfolder`, `--no-subfolder` | Off | `subfolder` |
 
 The page load timeout is how long a page may take to load before its image fails. `0` waits as long as the page takes. The app has no field for it: it uses the value of the preset or collection, 60 seconds unless an imported file says otherwise.
 
@@ -36,6 +37,7 @@ These apply to the whole app and are not part of a preset or collection.
 |---|---|---|
 | Language (top right) | The system's language if it is English, German, French or Polish, otherwise English | |
 | [Check for updates](/shotix/guide/updates/) | On | Under **Advanced settings**. |
+| [Keep window on top](/shotix/guide/options/#keep-window-on-top) | Off | Next to **Check for updates**. Keeps the Shotix window above other windows. Takes effect at once and is remembered. |
 | [Browser](/shotix/guide/options/#browser) | **Built-in** | Under **Advanced settings**. The command line uses it too, unless `--chrome` or `SHOTIX_CHROME` is given. |
 | The list of sizes | 1520 × 949, 390 × 774, 1920 × 1080 | Sizes added with **+ custom** stay in the list until you remove them. |
 
@@ -68,7 +70,8 @@ A file that [Export…](/shotix/guide/collections-and-presets/#export) writes, a
     "cookies": [{ "name": "intro", "value": "1" }],
     "storageThemeKey": "theme",
     "wait": 0,
-    "timeout": 60000
+    "timeout": 60000,
+    "subfolder": true
   }
 }
 ```
@@ -86,5 +89,6 @@ A collection file has `"kind": "collection"`, and next to `name` and `settings` 
 | `storageThemeKey` | A key, or `null`. |
 | `wait` | Milliseconds. |
 | `timeout` | Milliseconds, `0` for none. |
+| `subfolder` | `true` or `false`. |
 
 A key you leave out takes its command-line default. An `out` in a file is ignored on import, but the command line uses it.

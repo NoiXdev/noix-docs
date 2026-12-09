@@ -14,7 +14,7 @@ Shotix takes full-page screenshots of websites at several sizes, in light and da
 
 Click **Advanced settings** to open or close them. Shotix remembers whether they are open. If a field holds something it cannot use, a red line says so, also while the section is closed, and **Take screenshots** stays off until you fix it.
 
-Everything from **Pixel density** to **Output folder** belongs to the settings that a [preset or collection](/shotix/guide/collections-and-presets/) saves. **Check for updates** and **Browser** apply to the whole app. The **Preset** list is explained in [Collections and presets](/shotix/guide/collections-and-presets/#presets).
+Everything from **Pixel density** to **Subfolder for each run** belongs to the settings that a [preset or collection](/shotix/guide/collections-and-presets/) saves. **Check for updates**, **Keep window on top** and **Browser** apply to the whole app. The **Preset** list is explained in [Collections and presets](/shotix/guide/collections-and-presets/#presets).
 
 ## Pixel density
 
@@ -79,9 +79,21 @@ Where the images are saved. The default is `Shotix` in your Pictures folder. Ent
 
 The output folder is part of the settings, so a preset or collection can write to its own folder. It is never [exported](/shotix/guide/collections-and-presets/#export).
 
+## Subfolder for each run
+
+On by default in the app. Each run writes its images to its own folder inside the output folder, named after the collection and the start time: `<collection name> YYYY-MM-DD HH-MM-SS`, in your local time, such as `Shop 2026-12-09 14-32-05`. Without a loaded collection, the name is the time only: `2026-12-09 14-32-05`.
+
+Characters that folders cannot hold (`/ \ : * ? " < > |`) become `-`, and the name is cut to 80 characters. If a folder with that name exists already, ` (2)`, ` (3)` and so on is added. **Open folder** after a run opens that run's folder. A run you cancel before it starts creates no folder.
+
+The setting is saved with presets, collections and exported files like the other screenshot settings. On the [command line](/shotix/guide/command-line/) it is off unless you pass `--subfolder` or the preset or collection has it on.
+
 ## Check for updates
 
 On by default. Shotix asks GitHub once at the start and then once a day whether a newer version is out. See [Updates](/shotix/guide/updates/).
+
+## Keep window on top
+
+Off by default. Keeps the Shotix window above other windows. It takes effect at once and Shotix remembers it. It applies to the whole app, not to presets or collections.
 
 ## Browser
 
