@@ -13,7 +13,9 @@ import BrixApi from '../../../../components/brix/BrixApi.astro';
 
 The React door needs `react-aria`, `react-stately` and `@internationalized/date`. The Vue door needs `@internationalized/date` alone.
 
-The date and time picker opens the date picker's calendar, so the differences in its [notes](/brix/components/date-picker/#notes) apply here as well, except the two about `min` and `max`: this picker takes no bounds. In React, ArrowLeft and ArrowRight follow the direction of the page language, `react-aria` announces the months on show in its own wording, and the roles in the calendar are `react-aria`'s.
+The date and time picker opens the date picker's calendar, so the differences in its [notes](/brix/components/date-picker/#notes) apply here as well, except the two about `min` and `max`, because this picker takes no bounds, and the one about the two-month view, because it shows one month. In React, ArrowLeft and ArrowRight follow the direction of the page language, `react-aria` announces the months on show in its own wording, and the roles in the calendar are `react-aria`'s.
+
+In React, `react-aria` also announces every day you pick, because the calendar stays open for a time after a day. It does so in its own wording and in the page language, for example "Ausgewähltes Datum: Dienstag, 10. November 2026" when `lang` on `<html>` is empty, whatever your labels say. The Vue calendar does not.
 
 In React the field joins a `provideDateFieldGuard` guard only when it is rendered inside the guard's `Provider`.
 

@@ -139,7 +139,7 @@ Install one of these only if you import the path beside it. An application that 
 
 There is no wrapper package among them: the React package takes `@tiptap/core` where the Vue package takes `@tiptap/vue-3`, and has no counterpart of `vue-chartjs`. As in Vue, a code grammar is not a peer.
 
-The date doors need `react-aria` and `react-stately` beside `@internationalized/date`, because the React calendar is built on them. Unlike in Vue, the date library is not in your dependency tree unless you install it: `radix-ui` does not bring it.
+The date doors need `react-aria` and `react-stately` beside `@internationalized/date`, because the React calendar is built on them. In Vue the date library is always in your dependency tree, because `reka-ui` depends on it. In React nothing the main entry point uses brings it, so you install the three packages yourself.
 
 `react-aria` 3.54.0 depends on `react-stately` at exactly 3.52.0. Install the `react-stately` version your `react-aria` depends on, so that your application has one copy of it.
 

@@ -13,14 +13,26 @@ import BrixApi from '../../../../components/brix/BrixApi.astro';
 
 The React door needs `react-aria`, `react-stately` and `@internationalized/date`. The Vue door needs `@internationalized/date` alone.
 
-`provideDateFieldGuard()` makes a guard for the date fields of one form in both packages. In Vue you call it in `setup`, and every date field below that component joins the guard. In React it is a hook, although its name does not start with `use`. Call it at the top of the component that holds the form, never inside a condition, and render the fields inside the guard's `Provider`, which only the React guard has. The lint rule for hooks does not know the name, so it does not warn about a call inside a condition. The guard and its `Provider` stay the same on every render. In both packages the date fields of all three date doors join it.
+`provideDateFieldGuard()` makes a guard for the date fields of one form. In both packages the date fields of all three date doors join it.
 
-In React the calendar's keys come from `react-aria`, and three things differ from Vue:
+In Vue you call it in `setup`, and every date field below that component joins the guard.
+
+In React it is a hook, although its name does not start with `use`. Call it at the top of the component that holds the form, never inside a condition. The lint rule for hooks does not know the name, so it does not warn about a call inside a condition. Render the fields inside the guard's `Provider`, which only the React guard has. The guard and its `Provider` stay the same on every render.
+
+In React the calendar's keys come from `react-aria`, and four things differ from Vue:
 
 - An arrow key that would cross `min` or `max` moves to that bound. In Vue the focus stays where it is.
-- A stored date outside `min` and `max` opens the calendar on the nearest month inside them. In Vue the calendar shows the stored date's month. In React the month buttons and the month and year selects cannot show a month wholly outside the bounds either.
-- ArrowLeft and ArrowRight follow the direction of the page language (`lang` on `<html>`): in a right-to-left language, ArrowLeft moves to the next day. In Vue they move left to right unless a `reka-ui` `ConfigProvider` around the field sets `dir` to `rtl`.
+- A stored date outside `min` and `max` opens the calendar on the nearest month inside them. In Vue the calendar shows the stored date's month. In React the month and year selects cannot show a month wholly outside the bounds either; in Vue they can.
+- ArrowLeft and ArrowRight follow the direction of the page language (`lang` on `<html>`): in a right-to-left language, ArrowLeft moves to the next day. In Vue they move left to right: brix sets no direction on the calendar.
+- In the two-month view, which only the [range picker](/brix/components/date-range-picker/) shows, a key that moves focus out of the two months on show moves the view by two months. In Vue it moves by one month, so the month you left stays in view.
 
-In React, `react-aria` makes announcements of its own for screen readers, in its own wording, and they cannot be turned off. When the month buttons or the selects change the month, it announces the month or months on show, two months joined by its own word for "to" (in German, "Dezember 2026 bis Januar 2027"). It can also announce a newly selected date. No label key changes either wording. For these announcements it adds a live region to `document.body`, and the region stays there after the last calendar is gone. The Vue calendar announces neither.
+In React, `react-aria` makes announcements of its own for screen readers, and they cannot be turned off. They are in its own wording and in the page language, German when `lang` on `<html>` is empty, whatever your labels say. No label key changes them.
+
+- When the month on show changes while focus is not on a day, it announces the month or months on show. That happens after the month buttons or the selects, and after a typed date or a new `value` moves the calendar to another month. Two months are joined by its own word for "to" (in German, "Dezember 2026 bis Januar 2027").
+- When the selected date changes while the calendar is open, it announces that date, for example "Ausgewähltes Datum: Dienstag, 10. November 2026". That happens after a day is picked, and after a date is typed and confirmed with Enter, or a new `value` arrives, while the calendar is open. A typed date in another month announces both.
+
+For these announcements it adds a live region to `document.body`, and the region stays there after the last calendar is gone. The Vue calendar announces neither.
+
+In React, a `lang` on `<html>` that the browser does not accept as a language, such as `en_US`, gives German month and day names. In Vue the calendar does not open with such a `lang`.
 
 The roles in the calendar differ too. In React the calendar has the role `application`, and each month is a `grid` that `react-aria` names after the calendar's label and the month. In Vue each month is an unnamed element with the role `application`. In both packages the calendar's name is the `dateCalendar` label followed by the month or months on show, and each day is named by its long date.

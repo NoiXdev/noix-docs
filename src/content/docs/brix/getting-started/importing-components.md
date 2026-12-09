@@ -113,7 +113,7 @@ The lists differ from Vue's in two ways:
 
 A package on both lists has the same range in both. An application that never imports these paths installs and builds without them.
 
-**In React, the date library is absent unless you install it.** `radix-ui`, which the rest of the React components use, does not bring `@internationalized/date`, unlike `reka-ui` in Vue. A React application that renders a date field installs all three packages itself.
+**In Vue the date library is always installed; in React it is not.** `reka-ui` depends on `@internationalized/date`, so every Vue application has it. In React nothing the main entry point uses brings it, so an application that renders a date field installs all three packages itself.
 
 ## What the entry points mean
 
