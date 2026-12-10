@@ -245,7 +245,8 @@ Other database messages:
 
 ## Files
 
-- **`the files step pulls <path>, which the remote does not have`**: the preflight found a `files.paths` entry with nothing behind it, for example a Laravel project that stores its uploads in S3 and has no `storage/app/public/`. Nothing has been changed. Leave the files step out with `--steps` or in the picker, or correct `files.paths`.
+- **`the files step pulls <path>, which the remote does not have`**: the preflight found a `files.paths` entry with nothing behind it, for example a Laravel project that stores its uploads in S3 and has no `storage/app/public/`. Nothing has been changed. Leave the files step out with `--steps` or in the picker, correct `files.paths`, or mark the entry `optional: true` if the remote may lack it.
+- **`skipping <path>: optional, and the remote does not have it`**: not an error. The entry is marked `optional`, so the sync continues without it. The TYPO3 profile marks `public/uploads/` this way.
 - **`rsync of <path> failed (exit N)`**: the rsync message follows. Typical causes are a missing remote directory, no permission, or no rsync on the remote.
 - **`path 'x' resolves to …, which is outside the project root`**: a `local` or `workdir` leaves the project. Use a path inside it.
 - **`s3_sync needs a 'remote' block`**, **`the 'remote' S3 block is missing endpoint`**: complete both S3 blocks.

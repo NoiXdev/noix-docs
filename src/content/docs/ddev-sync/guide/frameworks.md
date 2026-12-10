@@ -21,7 +21,7 @@ Every profile imports into the local DDEV database `db`, replacing it.
 
 | Profile | Credentials from | Environment file rewritten | Files synced |
 |---|---|---|---|
-| TYPO3 | `.env` on the remote (`TYPO3_DB_*`) | no | `public/fileadmin/`, `public/uploads/` |
+| TYPO3 | `.env` on the remote (`TYPO3_DB_*`) | no | `public/fileadmin/`, `public/uploads/` (optional) |
 | Laravel | `.env` on the remote (`DB_*`) | `.env` | `storage/app/public/` |
 | Symfony | `.env.local` or `.env` on the remote | `.env.local` or `.env` | `public/uploads/` |
 | WordPress | WP-CLI on the remote | no | `wp-content/uploads/` |
