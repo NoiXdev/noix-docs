@@ -23,6 +23,7 @@
       "repeatable-rows",
       "duration-field",
       "money-field",
+      "cron-field",
       "settings",
       "save-bar"
     ]
