@@ -53,7 +53,7 @@ The default is `web` on port 80, redirecting to `websecure` on port 443, which t
 | `traefik_dns_env` | `{}` | Environment of the DNS provider, usually an API token. |
 | `traefik_cert_domains` | `[]` | Certificates to request: `main` and `sans`. |
 | `traefik_network` | `proxy` | Shared network name that other roles join. |
-| `traefik_network_ipv6_subnet` | empty | IPv6 subnet of the shared network, so IPv6 clients reach Traefik with their real address. See [IPv6 clients](#ipv6-clients). |
+| `traefik_network_ipv6_subnet` | empty | IPv6 subnet of the shared network, so IPv6 clients reach Traefik with their real address; `auto` takes the network as Docker made it. See [IPv6 clients](#ipv6-clients). |
 | `traefik_access_log` | `false` | Write an access log to stdout. CrowdSec reads it with [`crowdsec_traefik`](/infra-collection/guide/crowdsec/#reading-traefiks-access-log). |
 | `traefik_docker_allow_empty_services` | `false` | Keep the routers of containers without a healthy server instead of letting them disappear. See [Error pages](#error-pages). |
 | `traefik_error_pages_enabled` | `false` | Route errors to an error pages service. See [Error pages](#error-pages). |
@@ -383,6 +383,29 @@ Docker cannot add IPv6 to a network in place, and other projects' containers are
 4. Bring the other projects up again (`docker compose up -d`, or rerun their roles or Portainer stacks); they join the new network.
 
 The sites behind Traefik are down from step 1 until step 4.
+
+### IPv6 from the Docker daemon
+
+Docker can give every new network IPv6 on its own, with a subnet from its own private pool, when `daemon.json` says so (the [docker role](/infra-collection/guide/docker/) writes it from `docker_daemon_extra`):
+
+```yaml
+docker_daemon_extra:
+  default-network-opts:
+    bridge:
+      com.docker.network.enable_ipv6: "true"
+```
+
+On such a host the network Traefik's compose file creates is dual stack even when `traefik_network_ipv6_subnet` is empty, and the next run stops, because the network has IPv6 the setting does not ask for. Set the value `auto`:
+
+```yaml
+traefik_network_ipv6_subnet: auto
+```
+
+With `auto`, Docker decides and the role accepts: the network stays as it is, IPv4 only or dual stack with whatever subnet Docker gave it, and the run reports which (for example `proxy: dual stack, fd12:3456:789a:1::/64 (from Docker)`). The compose file is the same as with an empty value, so switching from empty to `auto` recreates nothing and stops nothing. Docker 27 or later with ip6tables on is still what gives Traefik the real addresses of IPv6 clients; `auto` does not check it.
+
+Do not pin the subnet Docker chose instead. A set `traefik_network_ipv6_subnet` writes the IPv6 settings into the compose file, Compose then sees a changed network and tries to recreate it: that fails while another project's container is attached, and leaves Traefik stopped, with every site behind it down. For the same reason, keep a subnet you set yourself rather than switching it to `auto`.
+
+`auto` is written in lower case; any other spelling is refused like any value that is not a subnet. With [CrowdSec on Traefik's access log](/infra-collection/guide/crowdsec/#reading-traefiks-access-log), the subnet is not known in advance, so the default `crowdsec_traefik_networks` holds the IPv4 subnet only. To keep the IPv6 gateway from being banned, set the list to both subnets, the IPv4 one included: a set list replaces the default.
 
 ## Bot protection with Anubis
 

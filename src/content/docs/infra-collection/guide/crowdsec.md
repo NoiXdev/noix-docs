@@ -82,7 +82,7 @@ CrowdSec then follows the Traefik container's output through Docker (`/etc/crowd
 
 - **Docker and the bouncer in `DOCKER-USER`.** Traefik's ports are published by Docker, so a ban must be enforced in `DOCKER-USER`. The role refuses `crowdsec_traefik` without Docker on the host or with `crowdsec_bouncer_docker_user: false`.
 - **Real IPv6 addresses need a dual-stack Traefik network** (`traefik_network_ipv6_subnet`, see [IPv6 clients](/infra-collection/guide/traefik/#ipv6-clients)). Without it, every IPv6 client looks like the network's gateway, which is never banned.
-- **The Traefik network is never banned** (`crowdsec_traefik_networks`, by default `traefik_network_subnet` and `traefik_network_ipv6_subnet`): requests that pass Docker's userland proxy, such as loopback ones, come from its gateway.
+- **The Traefik network is never banned** (`crowdsec_traefik_networks`, by default `traefik_network_subnet` and `traefik_network_ipv6_subnet`): requests that pass Docker's userland proxy, such as loopback ones, come from its gateway. With `traefik_network_ipv6_subnet: auto` Docker picks the IPv6 subnet, which the default cannot know: set `crowdsec_traefik_networks` to both subnets, the IPv4 one included (see [IPv6 from the Docker daemon](/infra-collection/guide/traefik/#ipv6-from-the-docker-daemon)).
 - **The container name** is `traefik-traefik-1` with the traefik role's defaults; set `crowdsec_traefik_container` if yours differs.
 - **Turned off again**, the acquisition and the allowlist entries go; the collection stays and the run warns about it (see [Foreign configuration](#foreign-configuration)).
 
