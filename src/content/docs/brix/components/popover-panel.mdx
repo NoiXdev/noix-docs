@@ -12,3 +12,5 @@ import BrixApi from '../../../../components/brix/BrixApi.astro';
 ## Notes
 
 Calling `preventDefault()` in an `onClick` on the trigger keeps the panel shut in the React package. In the Vue package the trigger opens and closes the panel even when your handler calls `preventDefault()`.
+
+Where the panel is drawn is set by a portal target (`portal-target` in Vue, `portalTarget` in React, or one provided for the whole application). A selector is the form to use under server rendering in Vue, which writes the overlay into the render's output for that selector. React looks a selector up once the page is drawn, so nothing is drawn on the server. In both packages a selector that matches nothing draws nothing, with a warning in development, and `null` draws the panel where it is declared.

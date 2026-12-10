@@ -14,3 +14,5 @@ import BrixApi from '../../../../components/brix/BrixApi.astro';
 In the React package `MenuTrigger` opens the menu on the press of the pointer; in the Vue package it opens on the click. In both packages Enter, Space and ArrowDown open it too. A test that opens the React menu has to fire a pointer down, because a click alone opens nothing.
 
 Calling `preventDefault()` in an `onClick` on a row keeps the row from being chosen in the React package. In the Vue package the row is chosen even when your handler calls `preventDefault()`.
+
+Where the menu's panel is drawn is set by a portal target (`portal-target` in Vue, `portalTarget` in React, or one provided for the whole application). A selector is the form to use under server rendering in Vue, which writes the overlay into the render's output for that selector. React looks a selector up once the page is drawn, so nothing is drawn on the server. In both packages a selector that matches nothing draws nothing, with a warning in development, and `null` draws the menu's panel where it is declared. A sub-menu's panel is drawn beside the menu's panel in both packages, never inside it.
