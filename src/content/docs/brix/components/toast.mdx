@@ -11,4 +11,4 @@ import BrixApi from '../../../../components/brix/BrixApi.astro';
 
 ## Notes
 
-The Vue package draws a toast's link as your application's router link, so it needs one registered: without it the link has no address. The React package knows no router: a string `to` becomes a plain link that loads the page, and any other `to` shows its label without an address.
+Both packages draw a toast's link through your application's link door (`createLinkDoor` or `provideLinkDoor` in Vue, `LinkDoorProvider` in React). Without a door, the Vue package draws it as your registered router link, or a plain link to a path where there is none, and the React package as a plain link to a path, which `onNavigate(to, event)` on `ToastHost` can route (it overrides the door for a path). A route object that nothing can draw, with no door and no router link, draws no link at all.
