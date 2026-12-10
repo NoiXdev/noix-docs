@@ -11,19 +11,19 @@ This page is about what that buys you as a consumer, and where it stops.
 
 ## What the contract holds
 
-One file, `contract.json`, with five kinds of entry. The counts below were derived from it on 2026-12-08.
+One file, `contract.json`, with five kinds of entry. The counts below were derived from it on 2026-12-10.
 
 | Entry kind     | How many | What it declares                                                                    | Floor            |
 | -------------- | -------- | ----------------------------------------------------------------------------------- | ---------------- |
 | **roles**      | 71       | a token every theme must bind, in both modes                                        | — (completeness) |
-| **pairs**      | 20       | ink read on a ground, where the ground may be a wash of another role over a surface | 4.5:1            |
-| **indicators** | 30       | a mark read against what surrounds it — a border, a bar, a ring, a selection band   | 3:1 (two at 4.5) |
+| **pairs**      | 80       | ink read on a ground, where the ground may be a wash of another role over a surface | 4.5:1            |
+| **indicators** | 62       | a mark read against what surrounds it — a border, a bar, a ring, a selection band   | 3:1 (two at 4.5) |
 | **series**     | 1 set    | the five categorical chart colours, `--series-1` to `--series-5`                    | see below        |
 | **syntax**     | 1 set    | the eight code-editor token colours                                                 | see below        |
 
 **Pairs** are the WCAG AA floor for body text, 4.5:1. The ground is often not a flat surface: an entry can say "this ink, on a 10% wash of that role, over the page", which is the shape a status chip actually draws, and is the case a figure measured against the plain page background would get wrong.
 
-**Indicators** are the 3:1 of WCAG 1.4.11 for a non-text mark. Two of the thirty are text and carry a floor of 4.5 instead — the code gutter's line numbers, and an update notice's second line and dismiss control.
+**Indicators** are the 3:1 of WCAG 1.4.11 for a non-text mark. Two of the sixty-two are text and carry a floor of 4.5 instead — the code gutter's line numbers, and an update notice's second line and dismiss control.
 
 **The series palette is not gated in contrast at all.** Five categorical colours have to be told apart from *each other*, which a contrast ratio does not describe. They are held 3:1 against the card they sit on, and at least 0.09 apart in ΔEok — perceptual distance — from one another, under four simulated visions: normal, deuteranopia, protanopia and tritanopia.
 
@@ -43,15 +43,15 @@ Every pairing entry is one of two things, and the difference matters:
 - a palette that *clears the floor* also fails — which is the signal to promote the entry to enforced;
 - every recorded entry carries a written reason, because a gate that can be switched off without saying why is a gate nobody can read.
 
-Derived on 2026-12-08: of the 20 pairs, **17 are enforced and 3 recorded**; of the 30 indicators, **12 are enforced and 18 recorded**. Nine of the recorded indicators are the same open question in nine places — panel edges, hairlines and rings that sit well under 3:1 in every theme, and are decoration beside a cue that carries the state. Closing that is one palette decision across three themes rather than nine separate defects, and it is open.
+Derived on 2026-12-10: of the 80 pairs, **77 are enforced and 3 recorded**; of the 62 indicators, **34 are enforced and 28 recorded**. Nine of the recorded indicators are the same open question in nine places — panel edges, hairlines and rings that sit well under 3:1 in every theme, and are decoration beside a cue that carries the state. Closing that is one palette decision across three themes rather than nine separate defects, and it is open.
 
 ## What you may rely on
 
 In the three shipped themes, in both light and dark:
 
 - **Every one of the 71 roles resolves.** That is checked separately, for each mode, under both dark selectors.
-- **The 20 declared text pairings clear 4.5:1**, except the 3 marked recorded, each of which is held to a measured range and carries its reason.
-- **The 12 enforced indicators clear 3:1** (or 4.5 for the two that are text).
+- **The 80 declared text pairings clear 4.5:1**, except the 3 marked recorded, each of which is held to a measured range and carries its reason.
+- **The 34 enforced indicators clear 3:1** (or 4.5 for the two that are text).
 - **The five series colours** are 3:1 against a card and perceptually separable from one another under three simulated dichromacies as well as normal vision.
 - **The eight syntax colours** clear 4.5:1 on the code surface and are separable from one another under the same four visions.
 
