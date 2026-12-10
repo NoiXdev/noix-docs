@@ -9,6 +9,8 @@ This page mirrors `CHANGELOG.md` of the [collection repository](https://github.c
 
 ## Unreleased
 
+## 0.11.0 — 2026-12-10
+
 - `garage` (new): Garage, an S3-compatible object store, as a single node behind Traefik.
   `garage_version` (`v2.6.0`, v2.5.0 or newer within v2), `garage_image` (`dxflrs/garage`),
   `garage_dir` (`/opt/garage`), `garage_data_dir` (`/srv/garage/data`), `garage_meta_dir`
@@ -38,6 +40,12 @@ This page mirrors `CHANGELOG.md` of the [collection repository](https://github.c
 - `harbor`: an upgrade that fails after its backup removes the Harbor containers instead of only
   stopping them, so that a reboot does not start a half-migrated Harbor; `harbor-restore` creates
   them again. Their last logs are kept in `harbor_dir/upgrade-failed.log` (mode `0600`).
+- `mailcow`: the Roundcube update to 1.6.21 no longer stops at `composer update` with "The .git
+  directory is missing from .../vendor/kolab/net_ldap3". The `-complete` tarball ships some
+  packages installed from source without their `.git`, and Composer updates a package the way it
+  was installed. Before `composer update` the role forgets such packages inside `vendor/`, so that
+  the update installs them again; plugins and their configuration stay. A host whose update failed
+  this way keeps `/var/lib/noix-mailcow/update-failed` until it is removed by hand.
 - `portainer`: several servers on one host, and a server without the host's Docker.
   `portainer_traefik_name` (default `portainer_project`, server only, with `portainer_host`)
   names the Traefik router and service and, with `-login`, `-login-client`, `-login-all` and
