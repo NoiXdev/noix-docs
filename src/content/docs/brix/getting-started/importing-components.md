@@ -19,7 +19,7 @@ brix has 98 component families, and both packages hold all of them, split the sa
 - **`@noix-dev/brix-vue`** holds all 98. Eighty-nine come from the main entry point. Nine have their own import path, and a tenth path opens one component of a family the main entry point otherwise carries.
 - **`@noix-dev/brix-react`** holds all 98 too. Eighty-nine come from the main entry point. Nine have their own import path, and a tenth path opens `CommentComposer`, as in Vue.
 
-Beside the components, both main entry points export a few helpers: `cn`, the label provider and hook, `useToasts`, `createUpdateCheck` and the session monitor. The [functions reference](/brix/reference/functions/) lists them per package. The label provider is `provideUiLabels` in Vue and `UiLabelsProvider` in React.
+Beside the components, both main entry points export a few helpers: `cn`, the label provider and hook, `useToasts`, `createUpdateCheck` and the session monitor. The [functions reference](/brix/reference/functions/) lists them per package. The label provider is `createUiLabels` (for the whole application) and `provideUiLabels` (for a subtree) in Vue, and `UiLabelsProvider` in React.
 
 ## The Vue families behind their own door
 

@@ -27,6 +27,17 @@ provideUiLabels({
 
 The source may be reactive, a ref or a getter, so wording can follow a language the user switches at runtime without remounting anything. Inside a component, `useUiLabels()` returns a computed ref of the defaults merged with whatever an ancestor provided.
 
+To install the wording once for the whole application, from a place with no component setup such as a framework's plugin file, use the plugin instead:
+
+```ts
+import { createUiLabels } from '@noix-dev/brix-vue';
+import de from '@noix-dev/brix-core/catalogues/de.json';
+
+app.use(createUiLabels(de));
+```
+
+It takes a value, a ref or a getter too, so switching the locale updates every component. A `provideUiLabels` further down replaces the application's wording for its own subtree, under the rule in the note below.
+
 **React:**
 
 ```tsx
@@ -39,10 +50,12 @@ import { UiLabelsProvider } from '@noix-dev/brix-react';
 
 Inside a component, `useUiLabels()` returns the labels in force as a plain object.
 
+React has no application plugin: `UiLabelsProvider` rendered once at the root is the install-once form, and a locale switch is a state change that renders it with other labels.
+
 Both take a **partial** set and override only the keys you give; everything else keeps its default.
 
 :::caution[A nested provider does not chain]
-A second provider deeper in the tree merges against the **defaults**, not against its parent's overrides, so it drops whatever an outer provider had set for keys it does not restate. That is deliberate: a provider states the complete wording for its subtree. If you nest them, restate everything the inner subtree needs.
+A second provider deeper in the tree, below `createUiLabels` or below another provider, merges against the **defaults**, not against its parent's overrides, so it drops whatever an outer provider had set for keys it does not restate. That is deliberate: a provider states the complete wording for its subtree. If you nest them, restate everything the inner subtree needs.
 :::
 
 ## The catalogues
