@@ -79,7 +79,7 @@
             "type": "DialogSize",
             "required": false,
             "default": null,
-            "description": "The panel's width, a named step of `DIALOG_SIZES`; the surface owns it. Left out, it is `lg`. Width only: there is no height prop.\n\n`sm` is at most 384px wide, `md` 448px, `lg` 672px and `xl` 1024px; `full` is at most the viewport less a 16px gutter. Below its step's limit the panel takes 95% of the viewport's width.\n\nThe names are this package's, not Tailwind's: `sm` and `md` match Tailwind's own, but `lg` is `2xl` and `xl` is `5xl`, so do not read a step as the Tailwind class of the same name.",
+            "description": "The panel's width, a named step of `DIALOG_SIZES`; the surface owns it. Left out, it is `lg`. Width only: there is no height prop.\n\n`sm` is at most 384px wide, `md` 448px, `lg` 672px, `wide` 896px and `xl` 1024px; `full` is at most the viewport less a 16px gutter. Below its step's limit the panel takes 95% of the viewport's width.\n\nThe names are this package's, not Tailwind's: `sm` and `md` match Tailwind's own, but `lg` is `2xl` and `xl` is `5xl`, so do not read a step as the Tailwind class of the same name.",
             "kind": "prop",
             "source": "brix"
           },
@@ -89,6 +89,33 @@
             "required": false,
             "default": null,
             "description": "Draws the panel from an edge instead of the middle: a slide-over is `'end'`, the trailing edge. Forwarded to the surface, which owns the geometry; absent is the centred dialog, and that is not the same as `'end'`. A size step governs a side panel and a top or bottom one ignores it.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "fullscreenBelow",
+            "type": "DialogFullscreenBelow",
+            "required": false,
+            "default": null,
+            "description": "Below this breakpoint the dialog fills the screen: edge to edge, `100dvh` (which follows the browser's bars, not the on-screen keyboard), no radius, the header and the footer clear of the safe area. Above it the centred card, unchanged. Ignored with `edge` or `sheet`.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "sheet",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Draws the dialog as a bottom sheet, a phone part: full width at every viewport, a handle above the header, an 18px top radius, at most `85dvh` tall. It takes the bottom edge, so `edge` is ignored beside it, and `size` is dropped, with a development warning.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "initialFocus",
+            "type": "DialogInitialFocus",
+            "required": false,
+            "default": null,
+            "description": "Where the focus starts as the dialog opens: `close`, `panel` or `first-field`. Absent, the engine's first focusable, which is the close button when it is drawn.",
             "kind": "prop",
             "source": "brix"
           }
@@ -203,6 +230,33 @@
             "description": "Draws the panel from an edge instead of the middle. Absent is the centred dialog, which is not the same as `'end'`. The size step governs a side panel (`start`, `end`) and is ignored by a top or bottom one.",
             "kind": "prop",
             "source": "brix"
+          },
+          {
+            "name": "fullscreenBelow",
+            "type": "DialogFullscreenBelow",
+            "required": false,
+            "default": null,
+            "description": "Below this breakpoint the panel fills the screen: edge to edge, `100dvh` (which follows the browser's bars, not the on-screen keyboard), no radius. Above it the centred card, unchanged. Ignored with `edge` or `sheet`.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "sheet",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Draws the panel as a bottom sheet, a phone part: full width at every viewport, a handle, an 18px top radius, at most `85dvh` tall. It takes the bottom edge, so `edge` is ignored beside it, and `size` is dropped, with a development warning.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "initialFocus",
+            "type": "DialogInitialFocus",
+            "required": false,
+            "default": null,
+            "description": "Where the focus starts: the close button (here, the panel), the panel itself, or the first field a person can see and focus, else the panel. Absent, the engine's first focusable.",
+            "kind": "prop",
+            "source": "brix"
           }
         ],
         "models": ["v-model:open"],
@@ -236,7 +290,7 @@
         "exposed": []
       }
     ],
-    "types": ["DialogEdge", "DialogSize"],
+    "types": ["DialogEdge", "DialogFullscreenBelow", "DialogInitialFocus", "DialogSize"],
     "example": "<script setup lang=\"ts\">\nimport { Button, Dialog } from '@noix-dev/brix-vue';\nimport { ref } from 'vue';\n\nconst open = ref(false);\n</script>\n\n<template>\n    <Button @click=\"open = true\">Show job</Button>\n    <Dialog v-model:open=\"open\" title=\"Repair job 1042\">\n        New rear tyre and a brake adjustment.\n    </Dialog>\n</template>\n"
   },
   "react": {
@@ -261,8 +315,8 @@
             "source": "radix-ui"
           },
           {
-            "name": "onEscapeKeyDown",
-            "type": "(event: KeyboardEvent) => void",
+            "name": "onCloseAutoFocus",
+            "type": "(event: Event) => void",
             "required": false,
             "default": null,
             "description": "",
@@ -270,8 +324,8 @@
             "source": "radix-ui"
           },
           {
-            "name": "onPointerDownOutside",
-            "type": "(event: PointerDownOutsideEvent) => void",
+            "name": "onEscapeKeyDown",
+            "type": "(event: KeyboardEvent) => void",
             "required": false,
             "default": null,
             "description": "",
@@ -306,8 +360,8 @@
             "source": "radix-ui"
           },
           {
-            "name": "onCloseAutoFocus",
-            "type": "(event: Event) => void",
+            "name": "onPointerDownOutside",
+            "type": "(event: PointerDownOutsideEvent) => void",
             "required": false,
             "default": null,
             "description": "",
@@ -338,6 +392,33 @@
             "required": false,
             "default": null,
             "description": "Draws the panel from an edge instead of the middle. Absent is the centred dialog, which is not the same as `'end'`. The size step governs a side panel (`start`, `end`) and is ignored by a top or bottom one.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "fullscreenBelow",
+            "type": "DialogFullscreenBelow",
+            "required": false,
+            "default": null,
+            "description": "Below this breakpoint the panel fills the screen: edge to edge, `100dvh` (which follows the browser's bars, not the on-screen keyboard), no radius. Above it the centred card, unchanged. Ignored with `edge` or `sheet`.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "sheet",
+            "type": "boolean",
+            "required": false,
+            "default": null,
+            "description": "Draws the panel as a bottom sheet, a phone part: full width at every viewport, a handle, an 18px top radius, at most `85dvh` tall. It takes the bottom edge, so `edge` is ignored beside it, and `size` is dropped, with a development warning.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "initialFocus",
+            "type": "DialogInitialFocus",
+            "required": false,
+            "default": null,
+            "description": "Where the focus starts: the close button (here, the panel), the panel itself, or the first field a person can see and focus, else the panel. Absent, the engine's first focusable.",
             "kind": "prop",
             "source": "brix"
           },
@@ -445,8 +526,8 @@
             "source": "radix-ui"
           },
           {
-            "name": "onEscapeKeyDown",
-            "type": "(event: KeyboardEvent) => void",
+            "name": "onCloseAutoFocus",
+            "type": "(event: Event) => void",
             "required": false,
             "default": null,
             "description": "",
@@ -454,8 +535,8 @@
             "source": "radix-ui"
           },
           {
-            "name": "onPointerDownOutside",
-            "type": "(event: PointerDownOutsideEvent) => void",
+            "name": "onEscapeKeyDown",
+            "type": "(event: KeyboardEvent) => void",
             "required": false,
             "default": null,
             "description": "",
@@ -490,8 +571,8 @@
             "source": "radix-ui"
           },
           {
-            "name": "onCloseAutoFocus",
-            "type": "(event: Event) => void",
+            "name": "onPointerDownOutside",
+            "type": "(event: PointerDownOutsideEvent) => void",
             "required": false,
             "default": null,
             "description": "",
@@ -569,6 +650,33 @@
             "description": "Draws the panel from an edge instead of the middle. Absent is the centred dialog, which is not the same as `'end'`. The size step governs a side panel (`start`, `end`) and is ignored by a top or bottom one.",
             "kind": "prop",
             "source": "brix"
+          },
+          {
+            "name": "fullscreenBelow",
+            "type": "DialogFullscreenBelow",
+            "required": false,
+            "default": null,
+            "description": "Below this breakpoint the panel fills the screen: edge to edge, `100dvh` (which follows the browser's bars, not the on-screen keyboard), no radius. Above it the centred card, unchanged. Ignored with `edge` or `sheet`.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "sheet",
+            "type": "boolean",
+            "required": false,
+            "default": null,
+            "description": "Draws the panel as a bottom sheet, a phone part: full width at every viewport, a handle, an 18px top radius, at most `85dvh` tall. It takes the bottom edge, so `edge` is ignored beside it, and `size` is dropped, with a development warning.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "initialFocus",
+            "type": "DialogInitialFocus",
+            "required": false,
+            "default": null,
+            "description": "Where the focus starts: the close button (here, the panel), the panel itself, or the first field a person can see and focus, else the panel. Absent, the engine's first focusable.",
+            "kind": "prop",
+            "source": "brix"
           }
         ],
         "models": [],
@@ -577,7 +685,7 @@
         "exposed": []
       }
     ],
-    "types": ["DialogEdge", "DialogSize"],
+    "types": ["DialogEdge", "DialogFullscreenBelow", "DialogInitialFocus", "DialogSize"],
     "example": "import { Button, Dialog } from '@noix-dev/brix-react';\nimport { useState } from 'react';\n\nexport function Example() {\n    const [open, setOpen] = useState(false);\n    return (\n        <>\n            <Button onClick={() => setOpen(true)}>Show job</Button>\n            <Dialog open={open} onOpenChange={setOpen} title=\"Repair job 1042\">\n                New rear tyre and a brake adjustment.\n            </Dialog>\n        </>\n    );\n}\n"
   }
 }

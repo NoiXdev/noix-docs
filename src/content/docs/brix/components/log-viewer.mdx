@@ -1,0 +1,14 @@
+---
+title: Log viewer
+description: "A log on the code surface: lines that arrive while it follows the tail, a search over the data, and copy all and download."
+sidebar:
+  order: 82
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="log-viewer" />
+
+## Notes
+
+In React, a row is drawn again only when one of its props changes, and `line` is one of them. Pass a `line` function that keeps its identity between renders, for example from `useCallback`, or every row is drawn again at each render of yours. In Vue, a `line` slot is drawn again only when its line, its search hits or one of `lineNumbers`, `timestamps`, `ansi`, `locale` and `timeZone` changes, so a slot that reads other state of yours keeps its first drawing.

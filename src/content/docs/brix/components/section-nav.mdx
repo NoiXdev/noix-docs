@@ -1,0 +1,16 @@
+---
+title: Section nav
+description: "An in-page navigation: links to the sections of one long page, marking the one in view."
+sidebar:
+  order: 58
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="section-nav" />
+
+## Notes
+
+Below `narrowBelow`, the React package opens the sections menu on the press of the pointer; the Vue package opens it on the click. In both packages Enter and Space open it too. A test that opens the React menu has to fire a pointer down, because a click alone opens nothing.
+
+Name the nav with `label` in both packages. In the Vue package an `aria-label` you pass replaces that name; in the React package `label` (or its default) wins over it.

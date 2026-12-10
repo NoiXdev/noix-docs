@@ -1,0 +1,14 @@
+---
+title: Tag input
+description: A field whose value is a list of free-text tags, in the order they were added.
+sidebar:
+  order: 9
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="tag-input" />
+
+## Notes
+
+While the suggestion panel is open, Escape closes it in both packages. In Vue your `keydown` listener on the field runs first, with the panel still open and the key not yet cancelled. In React your `onKeyDown` receives that Escape after the field has closed the panel, already cancelled (`defaultPrevented` is `true`).

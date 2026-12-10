@@ -8,3 +8,9 @@ sidebar:
 import BrixApi from '../../../../components/brix/BrixApi.astro';
 
 <BrixApi family="select" />
+
+## Notes
+
+In the React package an item whose value is `''` is allowed: it stands for no choice, and it carries the tick while nothing is chosen. In the Vue package an item with the value `''` is an error.
+
+In the React package `SelectValue` and `SelectItemText` take no `className` and no `style`. In the Vue package a `class` on either reaches its element.

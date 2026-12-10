@@ -144,28 +144,32 @@ Some components are not in the main import. They need a library, so each has its
 | `@noix-dev/brix-vue/date-picker` | `DatePicker`, `UntilDatePicker` | `@internationalized/date` |
 | `@noix-dev/brix-vue/date-range-picker` | `DateRangePicker` | `@internationalized/date` |
 | `@noix-dev/brix-vue/date-time-picker` | `DateTimePicker` | `@internationalized/date` |
+| `@noix-dev/brix-vue/calendar-view` | `CalendarView` | `@internationalized/date` |
 | `@noix-dev/brix-vue/image-crop-dialog` | `ImageCropDialog` | `cropperjs` |
 | `@noix-dev/brix-vue/image-upload` | `ImageUpload` | `cropperjs` |
 | `@noix-dev/brix-vue/rich-editor` | `RichEditor` | `@tiptap/vue-3`, `@tiptap/starter-kit`, `@tiptap/extension-link` |
 | `@noix-dev/brix-vue/comment-composer` | `CommentComposer` | the same three `@tiptap/*` packages |
 | `@noix-dev/brix-vue/code-editor` | `CodeEditor` | `codemirror`, `@codemirror/state`, `@codemirror/view`, `@codemirror/language`, `@lezer/highlight` |
-| `@noix-dev/brix-vue/chart` | `BarChart`, `StackedBarChart` | `chart.js`, `vue-chartjs` |
+| `@noix-dev/brix-vue/chart` | `BarChart`, `StackedBarChart`, `LineChart` | `chart.js`, `vue-chartjs` |
 
-The React package has the same nine paths. The date paths need two more packages than in Vue:
+The React package has the same ten paths. The date paths and the calendar view need two more packages than in Vue:
 
 | Import path | Components | Install |
 |---|---|---|
 | `@noix-dev/brix-react/date-picker` | `DatePicker`, `UntilDatePicker` | `react-aria`, `react-stately`, `@internationalized/date` |
 | `@noix-dev/brix-react/date-range-picker` | `DateRangePicker` | `react-aria`, `react-stately`, `@internationalized/date` |
 | `@noix-dev/brix-react/date-time-picker` | `DateTimePicker` | `react-aria`, `react-stately`, `@internationalized/date` |
+| `@noix-dev/brix-react/calendar-view` | `CalendarView` | `react-aria`, `react-stately`, `@internationalized/date` |
 | `@noix-dev/brix-react/image-crop-dialog` | `ImageCropDialog` | `cropperjs` |
 | `@noix-dev/brix-react/image-upload` | `ImageUpload` | `cropperjs` |
 | `@noix-dev/brix-react/rich-editor` | `RichEditor` | `@tiptap/core`, `@tiptap/starter-kit`, `@tiptap/extension-link` |
 | `@noix-dev/brix-react/comment-composer` | `CommentComposer` | the same three `@tiptap/*` packages |
 | `@noix-dev/brix-react/code-editor` | `CodeEditor` | `codemirror`, `@codemirror/state`, `@codemirror/view`, `@codemirror/language`, `@lezer/highlight` |
-| `@noix-dev/brix-react/chart` | `BarChart`, `StackedBarChart` | `chart.js` |
+| `@noix-dev/brix-react/chart` | `BarChart`, `StackedBarChart`, `LineChart` | `chart.js` |
 
-For the date paths, install the `react-stately` version your `react-aria` depends on, so that your application has one copy of it. [Packages and exports](/brix/reference/packages-and-exports/#optional-peers-by-the-door-that-needs-them-1) gives the versions.
+The rich editor's presets (mentions, tables, images) need more `@tiptap/*` packages, and the code editor's `diagnostics` need `@codemirror/lint`.
+
+For the date paths and the calendar view, install the `react-stately` version your `react-aria` depends on, so that your application has one copy of it. [Packages and exports](/brix/reference/packages-and-exports/#optional-peers-by-the-door-that-needs-them-1) gives the versions.
 
 [Importing components](/brix/getting-started/importing-components/) says why the paths exist and what each package exports.
 

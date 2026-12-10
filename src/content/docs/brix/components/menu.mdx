@@ -2,7 +2,7 @@
 title: Menu
 description: "The parts a dropdown menu is built from: a root, a trigger, a panel and its rows."
 sidebar:
-  order: 37
+  order: 49
 ---
 
 import BrixApi from '../../../../components/brix/BrixApi.astro';
@@ -10,5 +10,7 @@ import BrixApi from '../../../../components/brix/BrixApi.astro';
 <BrixApi family="menu" />
 
 ## Notes
+
+In the React package `MenuTrigger` opens the menu on the press of the pointer; in the Vue package it opens on the click. In both packages Enter, Space and ArrowDown open it too. A test that opens the React menu has to fire a pointer down, because a click alone opens nothing.
 
 Calling `preventDefault()` in an `onClick` on a row keeps the row from being chosen in the React package. In the Vue package the row is chosen even when your handler calls `preventDefault()`.

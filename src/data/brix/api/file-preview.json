@@ -70,7 +70,43 @@
             "type": "string",
             "required": false,
             "default": "'Preview is being created…'",
-            "description": "The words in the pending frame.",
+            "description": "The words in the pending frame; at `sm`, the frame's name instead.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "size",
+            "type": "FilePreviewSize",
+            "required": false,
+            "default": "'md'",
+            "description": "The frame's size: `sm` 40 × 40, `md` 120 × 160 (today's), `lg` 180 × 240.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": false,
+            "default": "undefined",
+            "description": "The file's name; its extension is the type drawn for a file with no picture.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "type",
+            "type": "string",
+            "required": false,
+            "default": "undefined",
+            "description": "The file's MIME type; a type that is no image draws its label when there is no picture.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "settled",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "No picture is on its way: with none shown (none given, or one that failed to load) the frame draws the file's type, or a file glyph, at once and never the pending frame.",
             "kind": "prop",
             "source": "brix"
           }
@@ -146,7 +182,43 @@
             "type": "string",
             "required": false,
             "default": "'Preview is being created…'",
-            "description": "The words in the pending frame.",
+            "description": "The words in the pending frame; at `sm`, the frame's name instead.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "size",
+            "type": "FilePreviewSize",
+            "required": false,
+            "default": "'md'",
+            "description": "The frame's size: `sm` 40 × 40, `md` 120 × 160 (today's), `lg` 180 × 240.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "The file's name; its extension is the type drawn for a file with no picture.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "type",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "The file's MIME type; a type that is no image draws its label when there is no picture.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "settled",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "No picture is on its way: with none shown (none given, or one that failed to load) the frame draws the file's type, or a file glyph, at once and never the pending frame.",
             "kind": "prop",
             "source": "brix"
           }

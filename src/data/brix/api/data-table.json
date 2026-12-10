@@ -295,6 +295,51 @@
             "description": "A row's menu: a kebab in the actions cell, and a right-click on the row.",
             "kind": "prop",
             "source": "brix"
+          },
+          {
+            "name": "parentKey",
+            "type": "(row: T) => string | number | null",
+            "required": false,
+            "default": "undefined",
+            "description": "The key of the row a row is drawn under, or `null` for a row at the top. Given, the table draws its rows as a tree. It answers the same type `rowKey` does: `'1'` names no row keyed `1`. A key given twice keeps its first row in a tree.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "openKeys",
+            "type": "(string | number)[]",
+            "required": false,
+            "default": "undefined",
+            "description": "The keys of the rows whose children are drawn, separate from `expandedKeys`. Owned by the caller; unbound, the table holds them itself, starting with none open.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "treeFlat",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Draws a tree's rows as a plain list, every row at level 1, with its path when given.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "rowPath",
+            "type": "(row: T) => readonly string[]",
+            "required": false,
+            "default": "undefined",
+            "description": "The names of a row's ancestors, outermost first.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "treeIndentLimit",
+            "type": "number",
+            "required": false,
+            "default": "4",
+            "description": "How many indent steps a tree draws at most; a deeper row keeps the last.",
+            "kind": "prop",
+            "source": "brix"
           }
         ],
         "models": [
@@ -302,7 +347,8 @@
           "v-model:sort",
           "v-model:expandedKeys",
           "v-model:collapsedGroups",
-          "v-model:selectedKeys"
+          "v-model:selectedKeys",
+          "v-model:openKeys"
         ],
         "events": [
           {
@@ -339,6 +385,12 @@
             "name": "update:selectedKeys",
             "payload": "keys: (string | number)[]",
             "description": "Asked for with the new keys, after a row's box or the header box is pressed.",
+            "source": "brix"
+          },
+          {
+            "name": "update:openKeys",
+            "payload": "keys: (string | number)[]",
+            "description": "Asked for with the new keys, after a tree row's caret or a side arrow opens or closes it.",
             "source": "brix"
           }
         ],
@@ -409,6 +461,15 @@
             "required": true,
             "default": null,
             "description": "Whether the group or panel the caret controls is open; the chevron turns down when it is.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "focusable",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "Whether the caret is a tab stop that says its own state. `false` takes it out of the tab order and leaves the open state to the element around it; it is still a button.",
             "kind": "prop",
             "source": "brix"
           }
@@ -556,105 +617,6 @@
         "domTarget": null,
         "props": [
           {
-            "name": "onReset",
-            "type": "() => void",
-            "required": false,
-            "default": null,
-            "description": "Called with nothing when the reset button is pressed.",
-            "kind": "callback",
-            "source": "brix"
-          },
-          {
-            "name": "deferPointerDownOutside",
-            "type": "boolean",
-            "required": false,
-            "default": null,
-            "description": "",
-            "kind": "prop",
-            "source": "radix-ui"
-          },
-          {
-            "name": "onEscapeKeyDown",
-            "type": "(event: KeyboardEvent) => void",
-            "required": false,
-            "default": null,
-            "description": "",
-            "kind": "callback",
-            "source": "radix-ui"
-          },
-          {
-            "name": "onPointerDownOutside",
-            "type": "(event: PointerDownOutsideEvent) => void",
-            "required": false,
-            "default": null,
-            "description": "",
-            "kind": "callback",
-            "source": "radix-ui"
-          },
-          {
-            "name": "onFocusOutside",
-            "type": "(event: FocusOutsideEvent) => void",
-            "required": false,
-            "default": null,
-            "description": "",
-            "kind": "callback",
-            "source": "radix-ui"
-          },
-          {
-            "name": "onInteractOutside",
-            "type": "(event: PointerDownOutsideEvent | FocusOutsideEvent) => void",
-            "required": false,
-            "default": null,
-            "description": "",
-            "kind": "callback",
-            "source": "radix-ui"
-          },
-          {
-            "name": "onCloseAutoFocus",
-            "type": "(event: Event) => void",
-            "required": false,
-            "default": null,
-            "description": "",
-            "kind": "callback",
-            "source": "radix-ui"
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "required": false,
-            "default": null,
-            "description": "Keeps the panel shut however the open state is driven, and disables the trigger.",
-            "kind": "prop",
-            "source": "brix"
-          },
-          {
-            "name": "side",
-            "type": "ComponentPropsWithRef<typeof PopoverPrimitive.Content>['side']",
-            "required": false,
-            "default": null,
-            "description": "Which side of the trigger the panel takes.",
-            "kind": "prop",
-            "source": "brix"
-          },
-          {
-            "name": "align",
-            "type": "ComponentPropsWithRef<typeof PopoverPrimitive.Content>['align']",
-            "required": false,
-            "default": null,
-            "description": "How the panel lines up with the trigger along that side.",
-            "kind": "prop",
-            "source": "brix"
-          },
-          {
-            "name": "sideOffset",
-            "type": "number",
-            "required": false,
-            "default": null,
-            "description": "The gap between the trigger and the panel, in pixels.",
-            "kind": "prop",
-            "source": "brix"
-          },
-          {
             "name": "alignOffset",
             "type": "number",
             "required": false,
@@ -700,8 +662,8 @@
             "source": "radix-ui"
           },
           {
-            "name": "sticky",
-            "type": "Sticky",
+            "name": "deferPointerDownOutside",
+            "type": "boolean",
             "required": false,
             "default": null,
             "description": "",
@@ -718,6 +680,60 @@
             "source": "radix-ui"
           },
           {
+            "name": "onCloseAutoFocus",
+            "type": "(event: Event) => void",
+            "required": false,
+            "default": null,
+            "description": "",
+            "kind": "callback",
+            "source": "radix-ui"
+          },
+          {
+            "name": "onEscapeKeyDown",
+            "type": "(event: KeyboardEvent) => void",
+            "required": false,
+            "default": null,
+            "description": "",
+            "kind": "callback",
+            "source": "radix-ui"
+          },
+          {
+            "name": "onFocusOutside",
+            "type": "(event: FocusOutsideEvent) => void",
+            "required": false,
+            "default": null,
+            "description": "",
+            "kind": "callback",
+            "source": "radix-ui"
+          },
+          {
+            "name": "onInteractOutside",
+            "type": "(event: PointerDownOutsideEvent | FocusOutsideEvent) => void",
+            "required": false,
+            "default": null,
+            "description": "",
+            "kind": "callback",
+            "source": "radix-ui"
+          },
+          {
+            "name": "onPointerDownOutside",
+            "type": "(event: PointerDownOutsideEvent) => void",
+            "required": false,
+            "default": null,
+            "description": "",
+            "kind": "callback",
+            "source": "radix-ui"
+          },
+          {
+            "name": "sticky",
+            "type": "Sticky",
+            "required": false,
+            "default": null,
+            "description": "",
+            "kind": "prop",
+            "source": "radix-ui"
+          },
+          {
             "name": "updatePositionStrategy",
             "type": "UpdatePositionStrategy",
             "required": false,
@@ -725,6 +741,51 @@
             "description": "",
             "kind": "prop",
             "source": "radix-ui"
+          },
+          {
+            "name": "onReset",
+            "type": "() => void",
+            "required": false,
+            "default": null,
+            "description": "Called with nothing when the reset button is pressed.",
+            "kind": "callback",
+            "source": "brix"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "default": null,
+            "description": "Keeps the panel shut however the open state is driven, and disables the trigger.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "side",
+            "type": "ComponentPropsWithRef<typeof PopoverPrimitive.Content>['side']",
+            "required": false,
+            "default": null,
+            "description": "Which side of the trigger the panel takes.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "align",
+            "type": "ComponentPropsWithRef<typeof PopoverPrimitive.Content>['align']",
+            "required": false,
+            "default": null,
+            "description": "How the panel lines up with the trigger along that side.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "sideOffset",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "The gap between the trigger and the panel, in pixels.",
+            "kind": "prop",
+            "source": "brix"
           },
           {
             "name": "columns",
@@ -1145,6 +1206,69 @@
             "source": "brix"
           },
           {
+            "name": "parentKey",
+            "type": "(row: T) => string | number | null",
+            "required": false,
+            "default": null,
+            "description": "The key of the row a row is drawn under, or `null` for a row at the top. Given, the table draws its rows as a tree. It answers the same type `rowKey` does: `'1'` names no row keyed `1`. A key given twice keeps its first row in a tree.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "openKeys",
+            "type": "(string | number)[]",
+            "required": false,
+            "default": null,
+            "description": "The keys of the rows whose children are drawn, separate from `expandedKeys`. Given, the caller owns them; not given, the table holds them, starting from `defaultOpenKeys`.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "onOpenKeysChange",
+            "type": "(keys: (string | number)[]) => void",
+            "required": false,
+            "default": null,
+            "description": "Called with the new keys, after a tree row's caret or a side arrow opens or closes it.",
+            "kind": "callback",
+            "source": "brix"
+          },
+          {
+            "name": "defaultOpenKeys",
+            "type": "(string | number)[]",
+            "required": false,
+            "default": null,
+            "description": "The open rows a table that holds them itself starts with.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "treeFlat",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Draws a tree's rows as a plain list, every row at level 1, with its path when given.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "rowPath",
+            "type": "(row: T) => readonly string[]",
+            "required": false,
+            "default": null,
+            "description": "The names of a row's ancestors, outermost first.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "treeIndentLimit",
+            "type": "number",
+            "required": false,
+            "default": "4",
+            "description": "How many indent steps a tree draws at most; a deeper row keeps the last.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
             "name": "onNavigate",
             "type": "LinkNavigate",
             "required": false,
@@ -1191,6 +1315,15 @@
             "default": null,
             "description": "The glyph (the Vue `#icon` slot). Defaults to a chevron pointing right, which turns down when open.",
             "kind": "render",
+            "source": "brix"
+          },
+          {
+            "name": "focusable",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "Whether the caret is a tab stop that says its own state. `false` takes it out of the tab order and leaves the open state to the element around it; it is still a button.",
+            "kind": "prop",
             "source": "brix"
           }
         ],

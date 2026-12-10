@@ -1,0 +1,14 @@
+---
+title: Timeline
+description: "A vertical list of what happened to a record, in the caller's order, grouped by day."
+sidebar:
+  order: 38
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="timeline" />
+
+## Notes
+
+In the React package an entry is drawn again when `icon`, `action` or `body` is a new function, because each entry compares its props by identity. For a long feed, keep them stable with `useCallback`, or define them outside the component. In the Vue package the slots draw every entry again only when you start or stop passing one of them.

@@ -2,7 +2,7 @@
 title: Code editor
 description: "A code editor on the eight syntax roles: a text surface with line numbers, undo history, bracket matching and highlighting, two-way bound to modelValue."
 sidebar:
-  order: 53
+  order: 70
 ---
 
 import BrixApi from '../../../../components/brix/BrixApi.astro';
@@ -19,4 +19,4 @@ In both packages, a value you give from outside replaces the document and is rep
 
 If the editor library fails to load, Vue emits `loadError` (`@load-error`) and React calls `onLoadError`. Both get the error the import rejected with. With no listener the error goes to `console.error`.
 
-In React, `insertAtCursor` is reached through `ref`. Type the ref with `ComponentProps<typeof CodeEditor>['ref']`: the package exports no name for the handle. In both packages the call does nothing until the editor is built, a moment after the mount.
+In React, `view`, `focus`, `revealLine` and `insertAtCursor` are reached through `ref`. Type the ref with `ComponentProps<typeof CodeEditor>['ref']`: the package exports no name for the handle. In both packages `insertAtCursor` does nothing until the editor is built, a moment after the mount, unless a failed load has drawn the `textFallback` text area, which it then writes to.

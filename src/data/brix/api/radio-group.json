@@ -41,9 +41,9 @@
           {
             "name": "groupLabel",
             "type": "string",
-            "required": true,
-            "default": null,
-            "description": "Names the group for a screen reader.",
+            "required": false,
+            "default": "undefined",
+            "description": "Names the group for a screen reader. May be left out when the group is given an `aria-labelledby` (a `FormField`'s `attrs` carry one), which names it instead.",
             "kind": "prop",
             "source": "brix"
           },
@@ -70,7 +70,7 @@
             "type": "boolean",
             "required": false,
             "default": "false",
-            "description": "Sets `aria-required` on the group.",
+            "description": "Sets `aria-required` on the group; an explicit `aria-required` attribute wins over it.",
             "kind": "prop",
             "source": "brix"
           },
@@ -133,9 +133,9 @@
           {
             "name": "groupLabel",
             "type": "string",
-            "required": true,
-            "default": null,
-            "description": "Names the group for a screen reader.",
+            "required": false,
+            "default": "undefined",
+            "description": "Names the group for a screen reader. May be left out when the group is given an `aria-labelledby` (a `FormField`'s `attrs` carry one), which names it instead.",
             "kind": "prop",
             "source": "brix"
           },
@@ -153,7 +153,7 @@
             "type": "boolean",
             "required": false,
             "default": "false",
-            "description": "Sets `aria-required` on the group.",
+            "description": "Sets `aria-required` on the group; an explicit `aria-required` attribute wins over it.",
             "kind": "prop",
             "source": "brix"
           },
@@ -249,9 +249,9 @@
           {
             "name": "groupLabel",
             "type": "string",
-            "required": true,
+            "required": false,
             "default": null,
-            "description": "Names the group for a screen reader.",
+            "description": "Names the group for a screen reader. May be left out when the group is given an `aria-labelledby` (a `FormField`'s `attrs` carry one), which names it instead.",
             "kind": "prop",
             "source": "brix"
           },
@@ -278,7 +278,7 @@
             "type": "boolean",
             "required": false,
             "default": "false",
-            "description": "Sets `aria-required` on the group.",
+            "description": "Sets `aria-required` on the group; an explicit `aria-required` attribute wins over it.",
             "kind": "prop",
             "source": "brix"
           },
@@ -343,9 +343,9 @@
           {
             "name": "groupLabel",
             "type": "string",
-            "required": true,
+            "required": false,
             "default": null,
-            "description": "Names the group for a screen reader.",
+            "description": "Names the group for a screen reader. May be left out when the group is given an `aria-labelledby` (a `FormField`'s `attrs` carry one), which names it instead.",
             "kind": "prop",
             "source": "brix"
           },
@@ -363,7 +363,7 @@
             "type": "boolean",
             "required": false,
             "default": "false",
-            "description": "Sets `aria-required` on the group.",
+            "description": "Sets `aria-required` on the group; an explicit `aria-required` attribute wins over it.",
             "kind": "prop",
             "source": "brix"
           },

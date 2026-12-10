@@ -2,7 +2,7 @@
 title: Data table
 description: A table that sorts, hides and shows columns, activates rows, picks rows, opens a panel under a row, folds rows under group headers, and pins a trailing actions cell against the right edge while wide columns scroll.
 sidebar:
-  order: 58
+  order: 75
 ---
 
 import BrixApi from '../../../../components/brix/BrixApi.astro';
@@ -11,6 +11,8 @@ import BrixApi from '../../../../components/brix/BrixApi.astro';
 
 ## Notes
 
-In the React package a sortable head with `sortChoices` opens its menu on the press of the pointer. In the Vue package it opens on the click.
+In the React package a sortable head with `sortChoices` and a row's kebab (`rowActions`) open their menus on the press of the pointer. In the Vue package they open on the click. A test that opens a React menu has to fire a pointer down, because a click alone opens nothing.
 
 The Vue package draws a row link from `rowHref` that holds an in-app path as your application's router link, and anything else as a plain link. The React package knows no router: the row link is a plain link, so give `onNavigate(to, event)`, cancel the event and route. The same holds for a link row in a row's menu.
+
+In the React package a press or a key in an element you portal out of a cell or an expanded panel with your own `createPortal` still reaches the table: a press there can activate a row of a `rowActivatable` table, and Escape there closes the expanded panels. In the Vue package the table hears neither from an element you teleport out of it.

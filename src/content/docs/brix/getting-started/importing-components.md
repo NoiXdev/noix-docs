@@ -14,16 +14,16 @@ import { Button, Dialog, Tabs } from '@noix-dev/brix-vue';
 import { Button, Dialog, Tabs } from '@noix-dev/brix-react';
 ```
 
-brix has 57 component families, and both packages hold all of them, split the same way:
+brix has 98 component families, and both packages hold all of them, split the same way:
 
-- **`@noix-dev/brix-vue`** holds all 57. Forty-nine come from the main entry point. Eight have their own import path, and a ninth path opens one component of a family the main entry point otherwise carries.
-- **`@noix-dev/brix-react`** holds all 57 too. Forty-nine come from the main entry point. Eight have their own import path, and a ninth path opens `CommentComposer`, as in Vue.
+- **`@noix-dev/brix-vue`** holds all 98. Eighty-nine come from the main entry point. Nine have their own import path, and a tenth path opens one component of a family the main entry point otherwise carries.
+- **`@noix-dev/brix-react`** holds all 98 too. Eighty-nine come from the main entry point. Nine have their own import path, and a tenth path opens `CommentComposer`, as in Vue.
 
 Beside the components, both main entry points export a few helpers: `cn`, the label provider and hook, `useToasts`, `createUpdateCheck` and the session monitor. The [functions reference](/brix/reference/functions/) lists them per package. The label provider is `provideUiLabels` in Vue and `UiLabelsProvider` in React.
 
 ## The Vue families behind their own door
 
-Eight Vue families are **not** in the main entry point. Each of them either carries a third-party library or imports a family that does, and each has its own import path:
+Nine Vue families are **not** in the main entry point. Each of them either carries a third-party library or imports a family that does, and each has its own import path:
 
 ```ts
 import { DatePicker } from '@noix-dev/brix-vue/date-picker';
@@ -33,10 +33,11 @@ import { ImageCropDialog } from '@noix-dev/brix-vue/image-crop-dialog';
 import { ImageUpload } from '@noix-dev/brix-vue/image-upload';
 import { RichEditor } from '@noix-dev/brix-vue/rich-editor';
 import { CodeEditor } from '@noix-dev/brix-vue/code-editor';
-import { BarChart, StackedBarChart } from '@noix-dev/brix-vue/chart';
+import { BarChart, StackedBarChart, LineChart } from '@noix-dev/brix-vue/chart';
+import { CalendarView } from '@noix-dev/brix-vue/calendar-view';
 ```
 
-**A ninth door opens one component, not a family.** `CommentComposer` carries no library of its own, but it renders the rich editor, so its module graph reaches tiptap. It therefore has a door while the rest of its family, `CommentMessage` and `CommentThread`, stays in the main entry point, the way `FileUpload` stays beside `ImageUpload`:
+**A tenth door opens one component, not a family.** `CommentComposer` carries no library of its own, but it renders the rich editor, so its module graph reaches tiptap. It therefore has a door while the rest of its family, `CommentMessage` and `CommentThread`, stays in the main entry point, the way `FileUpload` stays beside `ImageUpload`:
 
 ```ts
 import { CommentComposer } from '@noix-dev/brix-vue/comment-composer';
@@ -54,9 +55,10 @@ The libraries are declared as **optional** peer dependencies. If you render one 
 | `@noix-dev/brix-vue/rich-editor`       | `@tiptap/vue-3`, `@tiptap/starter-kit`, `@tiptap/extension-link`                                  |
 | `@noix-dev/brix-vue/code-editor`       | `codemirror`, `@codemirror/state`, `@codemirror/view`, `@codemirror/language`, `@lezer/highlight` |
 | `@noix-dev/brix-vue/chart`             | `chart.js`, `vue-chartjs`                                                                         |
+| `@noix-dev/brix-vue/calendar-view`     | `@internationalized/date`: it has no library of its own, but it imports the date picker's calendar |
 | `@noix-dev/brix-vue/comment-composer`  | the three tiptap packages: it has no library of its own, but it renders the rich editor           |
 
-The exact version range each one wants is in [Packages and exports](/brix/reference/packages-and-exports/).
+The rich editor's presets (mentions, tables, images) need more tiptap packages, and the code editor's `diagnostics` need `@codemirror/lint`. The exact version range each one wants is in [Packages and exports](/brix/reference/packages-and-exports/).
 
 ### Why a door rather than the main entry point
 
@@ -68,9 +70,9 @@ The cost is that a family's import path depends on whether it carries a library.
 
 ### Four notes that have caught people out
 
-**The date library is three doors, not one.** It is reached through the calendar panel, which the range and date-and-time pickers import from the single-date one.
+**The date library is four doors, not one.** It is reached through the calendar panel, which the range and date-and-time pickers and the calendar view import from the single-date one.
 
-**"Optional" does not mean "absent" for the date library.** `reka-ui`, which the rest of the Vue components use, depends on `@internationalized/date` directly, so it is in your dependency tree even when you declare nothing. Declare it anyway if you render a date field: the three doors rely on you doing so, and a transitive copy is not a contract.
+**"Optional" does not mean "absent" for the date library.** `reka-ui`, which the rest of the Vue components use, depends on `@internationalized/date` directly, so it is in your dependency tree even when you declare nothing. Declare it anyway if you render a date field or a calendar view: the four doors rely on you doing so, and a transitive copy is not a contract.
 
 **`cropperjs` is the other kind.** Nothing puts it in your tree unless you ask for it, so an application that never imports the two cropper paths installs and builds without it.
 
@@ -78,7 +80,7 @@ The cost is that a family's import path depends on whether it carries a library.
 
 ## The React families behind their own door
 
-The React package has the same nine doors as Vue, under the same names and for the same reason:
+The React package has the same ten doors as Vue, under the same names and for the same reason:
 
 ```ts
 import { DatePicker } from '@noix-dev/brix-react/date-picker';
@@ -88,7 +90,8 @@ import { ImageCropDialog } from '@noix-dev/brix-react/image-crop-dialog';
 import { ImageUpload } from '@noix-dev/brix-react/image-upload';
 import { RichEditor } from '@noix-dev/brix-react/rich-editor';
 import { CodeEditor } from '@noix-dev/brix-react/code-editor';
-import { BarChart, StackedBarChart } from '@noix-dev/brix-react/chart';
+import { BarChart, StackedBarChart, LineChart } from '@noix-dev/brix-react/chart';
+import { CalendarView } from '@noix-dev/brix-react/calendar-view';
 import { CommentComposer } from '@noix-dev/brix-react/comment-composer';
 ```
 
@@ -104,16 +107,17 @@ import { CommentComposer } from '@noix-dev/brix-react/comment-composer';
 | `@noix-dev/brix-react/rich-editor`       | `@tiptap/core`, `@tiptap/starter-kit`, `@tiptap/extension-link`                                   |
 | `@noix-dev/brix-react/code-editor`       | `codemirror`, `@codemirror/state`, `@codemirror/view`, `@codemirror/language`, `@lezer/highlight` |
 | `@noix-dev/brix-react/chart`             | `chart.js`                                                                                        |
+| `@noix-dev/brix-react/calendar-view`     | `react-aria`, `react-stately`, `@internationalized/date`: it imports the date picker's calendar    |
 | `@noix-dev/brix-react/comment-composer`  | the three tiptap packages: it has no library of its own, but it renders the rich editor           |
 
 The lists differ from Vue's in two ways:
 
-- **The date doors need two more packages.** The React calendar is built on `react-aria` and `react-stately`, so the three date paths need them beside `@internationalized/date`, which is all the Vue date paths need.
+- **The date doors need two more packages.** The React calendar is built on `react-aria` and `react-stately`, so the three date paths and the calendar view need them beside `@internationalized/date`, which is all the Vue date paths need.
 - **The React package needs no wrapper package.** The rich editor takes `@tiptap/core` where Vue takes `@tiptap/vue-3`, and the chart takes `chart.js` alone, without a counterpart of `vue-chartjs`.
 
 A package on both lists has the same range in both. An application that never imports these paths installs and builds without them.
 
-**In Vue the date library is always installed; in React it is not.** `reka-ui` depends on `@internationalized/date`, so every Vue application has it. In React nothing the main entry point uses brings it, so an application that renders a date field installs all three packages itself.
+**In Vue the date library is always installed; in React it is not.** `reka-ui` depends on `@internationalized/date`, so every Vue application has it. In React nothing the main entry point uses brings it, so an application that renders a date field or a calendar view installs all three packages itself.
 
 ## What the entry points mean
 

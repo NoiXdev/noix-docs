@@ -8,6 +8,10 @@
       "select",
       "combobox",
       "search-select",
+      "time-zone-select",
+      "multi-select",
+      "tag-input",
+      "search-field",
       "morph-select",
       "checkbox",
       "switch",
@@ -15,7 +19,12 @@
       "radio-group",
       "rating",
       "file-preview",
-      "form-field"
+      "form-field",
+      "repeatable-rows",
+      "duration-field",
+      "money-field",
+      "settings",
+      "save-bar"
     ]
   },
   {
@@ -32,7 +41,10 @@
       "empty-state",
       "record-avatar",
       "keycap",
-      "relative-time"
+      "prose",
+      "relative-time",
+      "spinner",
+      "timeline"
     ]
   },
   {
@@ -51,11 +63,15 @@
       "menu",
       "dropdown",
       "row-actions",
+      "context-menu",
       "frames",
       "containers",
       "nav",
       "breadcrumbs",
-      "stepper"
+      "stepper",
+      "section-nav",
+      "detail-layout",
+      "page-header"
     ]
   },
   {
@@ -64,7 +80,8 @@
       "date-picker",
       "date-range-picker",
       "date-time-picker",
-      "time-picker"
+      "time-picker",
+      "calendar-view"
     ]
   },
   {
@@ -96,9 +113,16 @@
     "items": [
       "data-table",
       "chart",
+      "segmented-bar",
       "sparkline",
       "stat-tile",
-      "filter-check-menu"
+      "json-viewer",
+      "diff-view",
+      "log-viewer",
+      "filter-check-menu",
+      "sortable-list",
+      "board",
+      "filter-bar"
     ]
   },
   {
@@ -111,8 +135,10 @@
       "comments",
       "result-window",
       "build-stamp",
+      "status-dot",
       "update-notice",
-      "autofill"
+      "autofill",
+      "blocking-screen"
     ]
   },
   {

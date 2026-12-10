@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-The `exports` map of each package **is** its public API. A path listed here is one you may import. Anything else inside a package is private and may move without that counting as a breaking change. Everything on this page was read from the four package manifests on 2026-12-08.
+The `exports` map of each package **is** its public API. A path listed here is one you may import. Anything else inside a package is private and may move without that counting as a breaking change. Everything on this page was read from the four package manifests on 2026-12-10.
 
 ## Requirements
 
@@ -54,11 +54,11 @@ Providing labels to a component tree and reading the toast queue are the compone
 
 ## `@noix-dev/brix-vue`
 
-The Vue components. Forty-nine of the 57 families come from the main entry point and eight have their own. A ninth path opens one component of a family the main entry point otherwise carries.
+The Vue components. Eighty-nine of the 98 families come from the main entry point and nine have their own. A tenth path opens one component of a family the main entry point otherwise carries.
 
 | Import path                            | What it is                                                                                     |
 | -------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `@noix-dev/brix-vue`                   | the 49 families, plus `cn`, `provideUiLabels`, `useUiLabels`, `useToasts`, `createSessionMonitor`, `createUpdateCheck` and the public types |
+| `@noix-dev/brix-vue`                   | the 89 families, plus `cn`, `createUiLabels`, `provideUiLabels`, `useUiLabels`, `useToasts`, `useBreakpoint`, `createSessionMonitor`, `createUpdateCheck` and the public types |
 | `@noix-dev/brix-vue/styles.css`        | the Tailwind source declaration: **required** if you use the components                        |
 | `@noix-dev/brix-vue/date-picker`       | `DatePicker`, `UntilDatePicker`, `provideDateFieldGuard`                                       |
 | `@noix-dev/brix-vue/date-range-picker` | `DateRangePicker`                                                                              |
@@ -67,7 +67,8 @@ The Vue components. Forty-nine of the 57 families come from the main entry point
 | `@noix-dev/brix-vue/image-upload`      | `ImageUpload`                                                                                  |
 | `@noix-dev/brix-vue/rich-editor`       | `RichEditor`                                                                                   |
 | `@noix-dev/brix-vue/code-editor`       | `CodeEditor`, `SYNTAX_ROLES`, `syntaxHighlighting`                                             |
-| `@noix-dev/brix-vue/chart`             | `BarChart`, `StackedBarChart`, `SERIES_ROLES`                                                  |
+| `@noix-dev/brix-vue/chart`             | `BarChart`, `StackedBarChart`, `LineChart`, `SERIES_ROLES`                                     |
+| `@noix-dev/brix-vue/calendar-view`     | `CalendarView`                                                                                 |
 | `@noix-dev/brix-vue/comment-composer`  | `CommentComposer`: the one part of the comments family that reaches a library                  |
 | `@noix-dev/brix-vue/package.json`      | the manifest                                                                                   |
 
@@ -82,27 +83,27 @@ Its own dependencies, which you do not install yourself, are `reka-ui`, `class-v
 
 ### Optional peers, by the door that needs them
 
-Install one of these only if you import the path beside it. An application that imports none of the nine doors installs none of them.
+Install one of these only if you import the path beside it. An application that imports none of the ten doors installs none of them.
 
 | Import path                                                                                                             | Optional peers                                                                                                                                   |
 | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `@noix-dev/brix-vue/date-picker`<br />`@noix-dev/brix-vue/date-range-picker`<br />`@noix-dev/brix-vue/date-time-picker` | `@internationalized/date` `^3.12.4`                                                                                                              |
+| `@noix-dev/brix-vue/date-picker`<br />`@noix-dev/brix-vue/date-range-picker`<br />`@noix-dev/brix-vue/date-time-picker`<br />`@noix-dev/brix-vue/calendar-view` | `@internationalized/date` `^3.12.4`                                                                                                              |
 | `@noix-dev/brix-vue/image-crop-dialog`<br />`@noix-dev/brix-vue/image-upload`                                           | `cropperjs` `^2.3.1`                                                                                                                             |
-| `@noix-dev/brix-vue/rich-editor`<br />`@noix-dev/brix-vue/comment-composer`                                             | `@tiptap/vue-3` `^3.35.1`, `@tiptap/starter-kit` `^3.35.1`, `@tiptap/extension-link` `^3.35.1`                                                   |
-| `@noix-dev/brix-vue/code-editor`                                                                                        | `codemirror` `^6.0.2`, `@codemirror/state` `^6.7.6`, `@codemirror/view` `^6.44.2`, `@codemirror/language` `^6.13.1`, `@lezer/highlight` `^1.2.5` |
+| `@noix-dev/brix-vue/rich-editor`<br />`@noix-dev/brix-vue/comment-composer`                                             | `@tiptap/vue-3` `^3.35.1`, `@tiptap/starter-kit` `^3.35.1`, `@tiptap/extension-link` `^3.35.1`; for the editor's presets also `@tiptap/extension-mention`, `@tiptap/suggestion`, `@tiptap/extension-table`, `@tiptap/extension-image` and `@tiptap/pm`, each `^3.35.1` |
+| `@noix-dev/brix-vue/code-editor`                                                                                        | `codemirror` `^6.0.2`, `@codemirror/state` `^6.7.6`, `@codemirror/view` `^6.44.2`, `@codemirror/language` `^6.13.1`, `@lezer/highlight` `^1.2.5`; for `diagnostics` also `@codemirror/lint` `^6.9.8` |
 | `@noix-dev/brix-vue/chart`                                                                                              | `chart.js` `^4.6.1`, `vue-chartjs` `^5.3.4`                                                                                                      |
 
-`@internationalized/date` is the one of these that is in your dependency tree whether you declare it or not, transitively through `reka-ui`. Declare it anyway if you render a date field: the three doors rely on you doing so, and a transitive copy is not a contract.
+`@internationalized/date` is the one of these that is in your dependency tree whether you declare it or not, transitively through `reka-ui`. Declare it anyway if you render a date field or a calendar view: the four doors rely on you doing so, and a transitive copy is not a contract.
 
 A code grammar is **not** on this list. The code editor takes a language through `extensions`, so `@codemirror/lang-html` and its siblings are yours to install and are not peers of brix at all.
 
 ## `@noix-dev/brix-react`
 
-The React components. It holds all 57 families, split as in Vue: 49 come from the main entry point and eight have their own, and a ninth path opens one component of the comments family.
+The React components. It holds all 98 families, split as in Vue: 89 come from the main entry point and nine have their own, and a tenth path opens one component of the comments family.
 
 | Import path                         | What it is                                                                                                   |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `@noix-dev/brix-react`              | the 49 families, plus `cn`, `UiLabelsProvider`, `useUiLabels`, `useToasts`, `createUpdateCheck`, `createSessionMonitor`, `useSessionMonitor` and the public types |
+| `@noix-dev/brix-react`              | the 89 families, plus `cn`, `UiLabelsProvider`, `useUiLabels`, `useToasts`, `useBreakpoint`, `createUpdateCheck`, `createSessionMonitor`, `useSessionMonitor` and the public types |
 | `@noix-dev/brix-react/styles.css`   | the Tailwind source declaration: **required** if you use the components                                      |
 | `@noix-dev/brix-react/date-picker`  | `DatePicker`, `UntilDatePicker`, `provideDateFieldGuard`                                                     |
 | `@noix-dev/brix-react/date-range-picker` | `DateRangePicker`                                                                                       |
@@ -111,7 +112,8 @@ The React components. It holds all 57 families, split as in Vue: 49 come from th
 | `@noix-dev/brix-react/image-upload` | `ImageUpload`                                                                                                |
 | `@noix-dev/brix-react/rich-editor`  | `RichEditor`                                                                                                 |
 | `@noix-dev/brix-react/code-editor`  | `CodeEditor`, `SYNTAX_ROLES`, `syntaxHighlighting`                                                           |
-| `@noix-dev/brix-react/chart`        | `BarChart`, `StackedBarChart`, `SERIES_ROLES`                                                                |
+| `@noix-dev/brix-react/chart`        | `BarChart`, `StackedBarChart`, `LineChart`, `SERIES_ROLES`                                                   |
+| `@noix-dev/brix-react/calendar-view` | `CalendarView`                                                                                              |
 | `@noix-dev/brix-react/comment-composer` | `CommentComposer`: the one part of the comments family that reaches a library                            |
 | `@noix-dev/brix-react/package.json` | the manifest                                                                                                 |
 
@@ -127,19 +129,19 @@ Its own dependencies, which you do not install yourself, are `radix-ui`, `class-
 
 ### Optional peers, by the door that needs them
 
-Install one of these only if you import the path beside it. An application that imports none of the nine doors installs none of them.
+Install one of these only if you import the path beside it. An application that imports none of the ten doors installs none of them.
 
 | Import path                                                                       | Optional peers                                                                                                                                   |
 | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `@noix-dev/brix-react/date-picker`<br />`@noix-dev/brix-react/date-range-picker`<br />`@noix-dev/brix-react/date-time-picker` | `react-aria` `^3.54.0`, `react-stately` `^3.52.0`, `@internationalized/date` `^3.12.4`                                                      |
+| `@noix-dev/brix-react/date-picker`<br />`@noix-dev/brix-react/date-range-picker`<br />`@noix-dev/brix-react/date-time-picker`<br />`@noix-dev/brix-react/calendar-view` | `react-aria` `^3.54.0`, `react-stately` `^3.52.0`, `@internationalized/date` `^3.12.4`                                                      |
 | `@noix-dev/brix-react/image-crop-dialog`<br />`@noix-dev/brix-react/image-upload` | `cropperjs` `^2.3.1`                                                                                                                             |
-| `@noix-dev/brix-react/rich-editor`<br />`@noix-dev/brix-react/comment-composer`   | `@tiptap/core` `^3.35.1`, `@tiptap/starter-kit` `^3.35.1`, `@tiptap/extension-link` `^3.35.1`                                                    |
-| `@noix-dev/brix-react/code-editor`                                                | `codemirror` `^6.0.2`, `@codemirror/state` `^6.7.6`, `@codemirror/view` `^6.44.2`, `@codemirror/language` `^6.13.1`, `@lezer/highlight` `^1.2.5` |
+| `@noix-dev/brix-react/rich-editor`<br />`@noix-dev/brix-react/comment-composer`   | `@tiptap/core` `^3.35.1`, `@tiptap/starter-kit` `^3.35.1`, `@tiptap/extension-link` `^3.35.1`; for the editor's presets also `@tiptap/extension-mention`, `@tiptap/suggestion`, `@tiptap/extension-table`, `@tiptap/extension-image` and `@tiptap/pm`, each `^3.35.1` |
+| `@noix-dev/brix-react/code-editor`                                                | `codemirror` `^6.0.2`, `@codemirror/state` `^6.7.6`, `@codemirror/view` `^6.44.2`, `@codemirror/language` `^6.13.1`, `@lezer/highlight` `^1.2.5`; for `diagnostics` also `@codemirror/lint` `^6.9.8` |
 | `@noix-dev/brix-react/chart`                                                      | `chart.js` `^4.6.1`                                                                                                                              |
 
 There is no wrapper package among them: the React package takes `@tiptap/core` where the Vue package takes `@tiptap/vue-3`, and has no counterpart of `vue-chartjs`. As in Vue, a code grammar is not a peer.
 
-The date doors need `react-aria` and `react-stately` beside `@internationalized/date`, because the React calendar is built on them. In Vue the date library is always in your dependency tree, because `reka-ui` depends on it. In React nothing the main entry point uses brings it, so you install the three packages yourself.
+The date doors and the calendar view need `react-aria` and `react-stately` beside `@internationalized/date`, because the React calendar is built on them. In Vue the date library is always in your dependency tree, because `reka-ui` depends on it. In React nothing the main entry point uses brings it, so you install the three packages yourself.
 
 `react-aria` 3.54.0 depends on `react-stately` at exactly 3.52.0. Install the `react-stately` version your `react-aria` depends on, so that your application has one copy of it.
 

@@ -112,5 +112,5 @@ Teleporting the panel, with the positioning that then has to be computed rather 
 
 ## Next steps
 
-- The [component reference](/brix/components/button/): props, events and slots of all 57 families, for Vue and React.
+- The [component reference](/brix/components/button/): props, events and slots of all 98 families, for Vue and React.
 - [The colour contract](/brix/guide/the-colour-contract/) — where the figures on this page come from.

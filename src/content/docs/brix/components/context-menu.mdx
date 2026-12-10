@@ -1,0 +1,14 @@
+---
+title: Context menu
+description: "The row menu, on any element: a card in a grid, an item in a list."
+sidebar:
+  order: 52
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="context-menu" />
+
+## Notes
+
+The Vue package draws a link row with an in-app path as your application's router link, and anything else as a plain link. The React package knows no router: the row is a plain link, so give `onNavigate(to, event)`, cancel the event and route.

@@ -1,0 +1,14 @@
+---
+title: Page header
+description: "The head of a record or settings page: back link, heading, badges, actions and tabs."
+sidebar:
+  order: 60
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="page-header" />
+
+## Notes
+
+The Vue package draws the back link as your application's router link when one is registered, and as a plain link otherwise. The React package knows no router: the back link is a plain link, so give `onNavigate(to, event)`, cancel the event and route. It is called for a primary press without modifier keys. The back link takes no props of its own in React: an `onClick` you pass lands on the outer wrapper and runs after `onNavigate`.

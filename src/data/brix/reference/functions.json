@@ -375,7 +375,7 @@
             "kind": "function",
             "signature": "(event: Event, row: Node) => boolean",
             "value": null,
-            "description": "Whether a right-click on a body row should open the row's own menu rather than the browser's: false when the event's target sits inside an `a`, `input`, `textarea`, `select` or `[contenteditable]`, or while the document holds a selection that is not collapsed and reaches into the row, so the browser's menu stays on links, fields and selected text. False for an event whose target is not an element. `row` is the row element, which a React caller passes for the reason `isRowActivationTarget` gives."
+            "description": "Whether a right-click on a body row should open the row's own menu rather than the browser's: false when the event's target sits inside an `a`, `img`, `input`, `textarea`, `select` or `[contenteditable]`, or when the secondary press of the gesture went down inside a text selection that existed before it and reaches into the row, so the browser's menu stays on links, images, fields and selected text. A selection the gesture made itself (the word a right-click selects on macOS, a long press on Android) does not count, nor does any selection for a `contextmenu` raised from the keyboard. False for an event whose target is not an element. `row` is the row element, which a React caller passes for the reason `isRowActivationTarget` gives. The rule is `keepsBrowserMenu`'s, which watches the press while a menu target is registered (`registerMenuTarget`): register the rows whose menu this opens."
           },
           {
             "name": "orderedColumns",
@@ -475,7 +475,7 @@
           {
             "name": "DIALOG_SIZES",
             "kind": "constant",
-            "signature": "{ readonly sm: \"max-w-sm\"; readonly md: \"max-w-md\"; readonly lg: \"max-w-2xl\"; readonly xl: \"max-w-5xl\"; readonly full: \"max-w-[calc(100vw-2rem)]\"; }",
+            "signature": null,
             "value": null,
             "description": "The width class each `size` step of a dialog draws, from `sm` to `full`."
           },
@@ -676,7 +676,7 @@
             "kind": "hook",
             "signature": "(monitor: SessionMonitor) => SessionState",
             "value": null,
-            "description": "The monitor's `phase`, `reason` and `remainingMs`, read through `useSyncExternalStore`, so a component re-renders when one of them changes and stops listening when it unmounts. The object is the same one while none of the three changed. Starting and stopping the monitor stays the application's: this hook only reads it."
+            "description": "The monitor's `phase`, `reason`, `remainingMs`, `signedInAgain` and `confirming`, read through `useSyncExternalStore`, so a component re-renders when one of them changes and stops listening when it unmounts. The object is the same one while none of the five changed. Starting and stopping the monitor stays the application's: this hook only reads it."
           }
         ],
         "types": [
@@ -925,7 +925,7 @@
             "kind": "function",
             "signature": "(event: Event, row: Node) => boolean",
             "value": null,
-            "description": "Whether a right-click on a body row should open the row's own menu rather than the browser's: false when the event's target sits inside an `a`, `input`, `textarea`, `select` or `[contenteditable]`, or while the document holds a selection that is not collapsed and reaches into the row, so the browser's menu stays on links, fields and selected text. False for an event whose target is not an element. `row` is the row element, which a React caller passes for the reason `isRowActivationTarget` gives."
+            "description": "Whether a right-click on a body row should open the row's own menu rather than the browser's: false when the event's target sits inside an `a`, `img`, `input`, `textarea`, `select` or `[contenteditable]`, or when the secondary press of the gesture went down inside a text selection that existed before it and reaches into the row, so the browser's menu stays on links, images, fields and selected text. A selection the gesture made itself (the word a right-click selects on macOS, a long press on Android) does not count, nor does any selection for a `contextmenu` raised from the keyboard. False for an event whose target is not an element. `row` is the row element, which a React caller passes for the reason `isRowActivationTarget` gives. The rule is `keepsBrowserMenu`'s, which watches the press while a menu target is registered (`registerMenuTarget`): register the rows whose menu this opens."
           },
           {
             "name": "orderedColumns",
@@ -1025,7 +1025,7 @@
           {
             "name": "DIALOG_SIZES",
             "kind": "constant",
-            "signature": "{ readonly sm: \"max-w-sm\"; readonly md: \"max-w-md\"; readonly lg: \"max-w-2xl\"; readonly xl: \"max-w-5xl\"; readonly full: \"max-w-[calc(100vw-2rem)]\"; }",
+            "signature": null,
             "value": null,
             "description": "The width class each `size` step of a dialog draws, from `sm` to `full`."
           },
@@ -1105,11 +1105,55 @@
     "package": "@noix-dev/brix-core",
     "groups": [
       {
+        "id": "ansi",
+        "title": "Ansi",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "logDisplayText",
+            "kind": "function",
+            "signature": "(text: string) => string",
+            "value": null,
+            "description": "A line's text as it is drawn in one row: a line feed becomes `↵`, a carriage return and every other control character but tab are removed (an escape's own bytes stay visible as text), and the bidirectional overrides and isolates are removed. Each character is mapped on its own, so the text of a line's segments, mapped one by one, is the line's mapped text."
+          },
+          {
+            "name": "parseAnsi",
+            "kind": "function",
+            "signature": "(text: string) => AnsiSegment[]",
+            "value": null,
+            "description": "Reads the SGR codes of a line into segments: 31/91 `--syntax-invalid`, 32/92 `--syntax-string`, 33/93 `--syntax-attribute`, 34/94 `--syntax-tag`, 35/95 `--syntax-keyword`, 36/96 `--syntax-meta`, 90 `--syntax-comment`, and 30, 37, 97 and 39 the code ink; 1 bold, 4 underline; 0 resets all, 22 bold, 24 underline. Every background (40-47, 100-107, 49), inverse (7) and 256-colour or true-colour code (38;5, 38;2, 48;…) is dropped, because no ground under them is measured; any other escape sequence (also one cut off at the end of the text, and the 8-bit CSI) is removed from the text, with the control characters but tab, line feed and carriage return and the bidirectional overrides. A colour ends with its line: state is not carried to the next one. Empty segments are not returned, and a segment carries only the keys that are set."
+          },
+          {
+            "name": "stripAnsi",
+            "kind": "function",
+            "signature": "(text: string) => string",
+            "value": null,
+            "description": "The text with every escape sequence and stray control character removed, as `parseAnsi` removes them: what a reader copies or downloads. Tab, line feed and carriage return stay."
+          }
+        ],
+        "types": ["AnsiSegment", "SyntaxRole"]
+      },
+      {
         "id": "appearance",
         "title": "Appearance",
         "family": null,
         "importPath": "@noix-dev/brix-core",
         "entries": [
+          {
+            "name": "applyContentWidth",
+            "kind": "function",
+            "signature": "(width: ContentWidth, storageKey: string) => void",
+            "value": null,
+            "description": "Apply the content width to the document root and remember it under `storageKey`. 'boxed' writes `data-brix-content-width=\"boxed\"`; 'full' removes the attribute. A frame given `contentWidth=\"preference\"` follows it (`FrameSidebar`). No theme touches it."
+          },
+          {
+            "name": "applyControlSize",
+            "kind": "function",
+            "signature": "(size: ControlSize, storageKey: string) => void",
+            "value": null,
+            "description": "Apply the control size to the document root and remember it under `storageKey`. `touch` sizes every reached control for a finger (48px targets, 18px type, from the tokens package's `control-size.css`); `normal` deletes the attribute. The size is the application's setting for its device rather than a person's preference, so an application usually calls this once, or writes `data-brix-control-size=\"touch\"` into its own markup — on the root, or on a subtree, which then does not reach a panel portalled out of it."
+          },
           {
             "name": "applyPageDensity",
             "kind": "function",
@@ -1137,6 +1181,20 @@
             "signature": "(theme: string, storageKey: string) => void",
             "value": null,
             "description": "Apply the named THEME by writing it as `data-brix-theme` on the document root, and persist it under `storageKey`. One value, replaced on each call. The name is trimmed, and a blank one is ignored. This is not the colour mode; that is `applyTheme`."
+          },
+          {
+            "name": "asContentWidth",
+            "kind": "function",
+            "signature": "(value: unknown) => ContentWidth",
+            "value": null,
+            "description": "Narrow an untrusted value to a content width; anything unrecognised becomes 'full'."
+          },
+          {
+            "name": "asControlSize",
+            "kind": "function",
+            "signature": "(value: unknown) => ControlSize",
+            "value": null,
+            "description": "Narrow an untrusted value to a control size; anything unrecognised becomes 'normal'. It reads a value, not the page: with the attribute written into the application's own markup and nothing stored, the stored value narrows to 'normal' while the page is at touch size. The live size is the attribute, `document.documentElement.dataset.brixControlSize`."
           },
           {
             "name": "asPageDensity",
@@ -1176,9 +1234,23 @@
           {
             "name": "initAppearance",
             "kind": "function",
-            "signature": "(prefix: string, fallbackTheme?: string, knownThemes?: readonly string[], options?: { defaultMode?: ThemePreference; }) => void",
+            "signature": "(prefix: string, fallbackTheme?: string, knownThemes?: readonly string[], options?: { defaultMode?: ThemePreference; contentWidth?: boolean; }) => void",
             "value": null,
-            "description": "Apply everything a user has chosen, from the keys `<prefix>.theme` (the theme's name), `<prefix>.mode` (light, dark or system), `<prefix>.tableDensity` and `<prefix>.pageDensity`. Call it before first paint. A theme's roles only exist under `[data-brix-theme='<name>']`, so a visitor with nothing stored would otherwise get a page with no tokens bound; `fallbackTheme` is bound for them, and defaults to the brand-free reference theme."
+            "description": "Apply everything a user has chosen, from the keys `<prefix>.theme` (the theme's name), `<prefix>.mode` (light, dark or system), `<prefix>.tableDensity` and `<prefix>.pageDensity`, and the control size from `<prefix>.controlSize` (left as the document has it when nothing is stored; see `initControlSize`). Call it before first paint. A theme's roles only exist under `[data-brix-theme='<name>']`, so a visitor with nothing stored would otherwise get a page with no tokens bound; `fallbackTheme` is bound for them, and defaults to the brand-free reference theme."
+          },
+          {
+            "name": "initContentWidth",
+            "kind": "function",
+            "signature": "(storageKey: string) => void",
+            "value": null,
+            "description": "Apply the remembered content width. Missing, unknown or unreadable storage means 'full'."
+          },
+          {
+            "name": "initControlSize",
+            "kind": "function",
+            "signature": "(storageKey: string) => void",
+            "value": null,
+            "description": "Apply the remembered control size. Unlike the densities, nothing stored (or a value that is not a size, or a storage that cannot be read) leaves the document as it is, so a size written into the application's own markup survives; a stored 'normal' deletes the attribute, a hand-written one included. That is kept on purpose (ADR 0027): one `applyControlSize('normal')` on a device takes a hand-written size away on every later load until the key is cleared."
           },
           {
             "name": "initPageDensity",
@@ -1216,6 +1288,13 @@
             "description": "What the storage in force holds under `key`, for a control that shows the stored choice (the appearance picker tells 'system' from the colour it resolves to this way). A storage that throws reads as nothing stored, as it does for the `init*` functions. A key core wrote in this page load answers with that value, whatever the storage reads (see `AppearanceStorage`)."
           },
           {
+            "name": "readContentWidth",
+            "kind": "function",
+            "signature": "() => ContentWidth",
+            "value": null,
+            "description": "The content width the document root carries now: 'boxed' while the attribute says so, 'full' otherwise, and 'full' where there is no document (a server render)."
+          },
+          {
             "name": "setAppearanceStorage",
             "kind": "function",
             "signature": "(next: AppearanceStorage | null) => void",
@@ -1232,6 +1311,8 @@
         ],
         "types": [
           "AppearanceStorage",
+          "ContentWidth",
+          "ControlSize",
           "CookieStorageOptions",
           "PageDensity",
           "TableDensity",
@@ -1249,10 +1330,26 @@
             "kind": "function",
             "signature": "(options: AppearanceBootOptions) => string",
             "value": null,
-            "description": "The body of an inline `<script>` for the document's `<head>` that applies, before first paint, what `initAppearance` would: the theme name (falling back as `initThemeName` does), the colour mode (`system` read from `prefers-color-scheme` once) and both densities (`normal` writes no attribute). It reads `<prefix>.theme`, `<prefix>.mode`, `<prefix>.tableDensity` and `<prefix>.pageDensity` from `localStorage` or, with `source: 'cookie'`, from the cookies `cookieStorage` writes, catches every storage error and never throws."
+            "description": "The body of an inline `<script>` for the document's `<head>` that applies, before first paint, what `initAppearance` would: the theme name (falling back as `initThemeName` does), the colour mode (`system` read from `prefers-color-scheme` once), both densities (`normal` writes no attribute) and the control size (as `initControlSize`: nothing usable stored leaves the markup's own). It reads `<prefix>.theme`, `<prefix>.mode`, `<prefix>.tableDensity`, `<prefix>.pageDensity` and `<prefix>.controlSize` (and, with `contentWidth: true`, `<prefix>.contentWidth`, where only `boxed` writes an attribute) from `localStorage` or, with `source: 'cookie'`, from the cookies `cookieStorage` writes, catches every storage error and never throws."
           }
         ],
         "types": ["AppearanceBootOptions"]
+      },
+      {
+        "id": "block-document",
+        "title": "Block document",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "blockDocument",
+            "kind": "function",
+            "signature": "(panel: HTMLElement, keep?: readonly Element[]) => BlockedDocument",
+            "value": null,
+            "description": "Hold the document under `panel`, which must already be in it, inside a direct child of `body` (a portal's container or the layer itself). `keep` names further children of `body` that stay reachable, such as a live region that has to outlive the panel. The panel should carry `tabindex=\"-1\"`, so it can take the focus when it holds no control."
+          }
+        ],
+        "types": ["BlockedDocument"]
       },
       {
         "id": "breakpoints",
@@ -1292,6 +1389,130 @@
           }
         ],
         "types": ["Build"]
+      },
+      {
+        "id": "calendar-view",
+        "title": "Calendar view",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "addDays",
+            "kind": "function",
+            "signature": "(day: string, n: number) => string",
+            "value": null,
+            "description": "`day` moved by `n` days, on the calendar (never 23 or 25 hours)."
+          },
+          {
+            "name": "calendarAgenda",
+            "kind": "function",
+            "signature": "<E extends CalendarEventLike>(date: string, weekStart: number, events: readonly E[], timeZone?: string) => { day: string; events: E[]; }[]",
+            "value": null,
+            "description": "The agenda of `date`'s week: each day that has events, with its events (all-day and multi-day ones first, on every day they cover, then the timed ones in start order). Days without events are left out. A timed event across midnight is one item on its first day, or on the week's first day when it began before it, so every view shows the part in range."
+          },
+          {
+            "name": "calendarDate",
+            "kind": "function",
+            "signature": "(date: unknown) => string | null",
+            "value": null,
+            "description": "The day a `date` names: a 'YYYY-MM-DD' day, or the day at the head of a date-time ('2026-12-09T10:00:00Z' is 9 December). `null` for anything else, an impossible day such as '2026-02-30' included. A component draws today for `null` and says so in development."
+          },
+          {
+            "name": "calendarEventName",
+            "kind": "function",
+            "signature": "(event: CalendarEventLike & { title: string; status?: string; }, text: CalendarText, allDay: string, words?: CalendarNameWords) => string",
+            "value": null,
+            "description": "An event's accessible name: its time, its title, its days when it covers more than one (with `words.span`), that it goes on from an earlier day (with `words.continued`, on a piece drawn on a later `words.day`), and the caller's status, joined with \", \". The time is the all-day word for an all-day event, the start and end for a timed event that crosses midnight, else the start."
+          },
+          {
+            "name": "calendarEventTime",
+            "kind": "function",
+            "signature": "(event: CalendarEventLike, text: CalendarText, allDay: string) => string",
+            "value": null,
+            "description": "An event's time as the week and the agenda print it: the all-day word, its start and end (\"09:00–10:30\"), or its start alone when it has no end or its end is not after its start."
+          },
+          {
+            "name": "calendarIsAllDay",
+            "kind": "function",
+            "signature": "(event: CalendarEventLike) => boolean",
+            "value": null,
+            "description": "Whether an event is drawn as all-day: it says so, or its start is a plain day."
+          },
+          {
+            "name": "calendarLocale",
+            "kind": "function",
+            "signature": "(given?: string) => string",
+            "value": null,
+            "description": "The language the calendar writes in: `given` (the caller's prop, a default, or the document's `lang`, in that order, which the component reads) when `Intl` accepts it, else the runtime's own default language. One rule for headings, weekday names and times."
+          },
+          {
+            "name": "calendarMonth",
+            "kind": "function",
+            "signature": "<E extends CalendarEventLike>(date: string, weekStart: number, events: readonly E[], timeZone?: string, rows?: number) => MonthWeek<E>[]",
+            "value": null,
+            "description": "The month view of `date`: the weeks that cover its month, from `weekStart` (0 is Sunday). Per week, the bars of all-day and multi-day events in lanes (an event across weeks is a bar in each, with `continuesBefore` and `continuesAfter`), and per day its timed events in start order (equal starts in the order given) and what fits `rows` rows: when the day holds more, the last row is left for \"+n more\". A timed event of 24 hours or more across days is a bar; a shorter one that crosses midnight is one item on its first day, or on the grid's first day when it began before."
+          },
+          {
+            "name": "calendarRange",
+            "kind": "function",
+            "signature": "(view: CalendarViewKind, given: string, givenWeekStart: number) => { start: string; end: string; }",
+            "value": null,
+            "description": "The first and last day a view shows for `date`: the weeks that cover its month, or its week from `weekStart` (0 is Sunday) for the week and the agenda."
+          },
+          {
+            "name": "calendarStep",
+            "kind": "function",
+            "signature": "(view: CalendarViewKind, date: string, n: number) => string",
+            "value": null,
+            "description": "The `date` `n` ranges away: the same day `n` months on for the month view (the month's last day when it has fewer), `n` weeks on for the week and the agenda."
+          },
+          {
+            "name": "calendarText",
+            "kind": "function",
+            "signature": "(locale: string, timeZone?: string) => CalendarText",
+            "value": null,
+            "description": "The words of `locale` for days and times. Days are written in UTC (they are calendar days), and times in `timeZone`, the runtime's own when none is given or `Intl` refuses it. The grid is Gregorian, so every date is written in the Gregorian calendar whatever the language's own calendar is (a Persian or a Buddhist year would name a different month over the same days), and in the language's own digits, in headings and day numbers alike. Build it once per language and zone: it holds nine formatters."
+          },
+          {
+            "name": "calendarWeek",
+            "kind": "function",
+            "signature": null,
+            "value": null,
+            "description": "The week view of `date`: its seven days from `weekStart`, the all-day row (bars, the lanes they take, and each day's pieces) and the timed blocks. A block is placed by the minutes its zone's wall clock shows; blocks that overlap, directly or through one another, share their group's width in equal columns, each taking the first column free at its start (no cascade). A timed event shorter than 24 hours that crosses midnight is two blocks, one either side of it."
+          },
+          {
+            "name": "isoWeek",
+            "kind": "function",
+            "signature": "(day: string) => number",
+            "value": null,
+            "description": "The ISO 8601 week number of `day`: weeks start on Monday and week 1 holds a Thursday."
+          },
+          {
+            "name": "zonedDay",
+            "kind": "function",
+            "signature": "(instant: string | number, timeZone?: string) => string",
+            "value": null,
+            "description": "The day ('YYYY-MM-DD') an instant falls on in `timeZone`, the runtime's own zone when none is given or `Intl` refuses it. A plain day is returned as it is, whatever the zone. `''` for an instant `Date` cannot read."
+          },
+          {
+            "name": "zonedMinutes",
+            "kind": "function",
+            "signature": "(instant: string | number, timeZone?: string) => number",
+            "value": null,
+            "description": "The minutes after midnight that `timeZone`'s wall clock shows at an instant (the runtime's own zone when none is given). On the day the clocks go back, two instants an hour apart can show the same minutes. `NaN` for an instant `Date` cannot read."
+          }
+        ],
+        "types": [
+          "CalendarBar",
+          "CalendarDay",
+          "CalendarDayRow",
+          "CalendarEventLike",
+          "CalendarNameWords",
+          "CalendarText",
+          "CalendarTimedBlock",
+          "CalendarViewKind",
+          "MonthWeek"
+        ]
       },
       {
         "id": "clipboard",
@@ -1488,7 +1709,7 @@
             "kind": "function",
             "signature": "(event: Event, row: Node) => boolean",
             "value": null,
-            "description": "Whether a right-click on a body row should open the row's own menu rather than the browser's: false when the event's target sits inside an `a`, `input`, `textarea`, `select` or `[contenteditable]`, or while the document holds a selection that is not collapsed and reaches into the row, so the browser's menu stays on links, fields and selected text. False for an event whose target is not an element. `row` is the row element, which a React caller passes for the reason `isRowActivationTarget` gives."
+            "description": "Whether a right-click on a body row should open the row's own menu rather than the browser's: false when the event's target sits inside an `a`, `img`, `input`, `textarea`, `select` or `[contenteditable]`, or when the secondary press of the gesture went down inside a text selection that existed before it and reaches into the row, so the browser's menu stays on links, images, fields and selected text. A selection the gesture made itself (the word a right-click selects on macOS, a long press on Android) does not count, nor does any selection for a `contextmenu` raised from the keyboard. False for an event whose target is not an element. `row` is the row element, which a React caller passes for the reason `isRowActivationTarget` gives. The rule is `keepsBrowserMenu`'s, which watches the press while a menu target is registered (`registerMenuTarget`): register the rows whose menu this opens."
           },
           {
             "name": "orderedColumns",
@@ -1519,6 +1740,20 @@
             "description": "The id of the panel a row opens, built from a scope that is unique to the table and the row's key, so rows keyed `1` and `'1'`, and rows of two tables on one page, get ids of their own. The scope is the framework's own id for the table instance; Vue counts those per application, so two separately mounted Vue applications on one page give equal scopes unless each sets `app.config.idPrefix`."
           },
           {
+            "name": "treeKeyAction",
+            "kind": "function",
+            "signature": "(key: string, row: TreeRow<unknown>, dir?: \"ltr\" | \"rtl\") => TreeKeyAction | null",
+            "value": null,
+            "description": "What a key pressed on a tree row asks for, or `null`: the treegrid pattern's two keys. `ArrowRight` opens a closed row that has children and moves into an open one (to its first child); `ArrowLeft` closes an open row and otherwise moves to the row's parent. A row without children has nothing to open, and a row at level 1 has no parent to move to. Every other key is `null`, for the caller's own handling (the arrows up and down, Home, End, Enter)."
+          },
+          {
+            "name": "treeRows",
+            "kind": "function",
+            "signature": "<T>(rows: readonly T[], keyOf: (row: T) => SelectionKey, parentKey: (row: T) => SelectionKey | null, openKeys: ReadonlySet<SelectionKey>) => TreeRow<T>[]",
+            "value": null,
+            "description": "The rows of a tree in the order a table draws them: each row followed by its children, in the order the rows are given, and nothing under a row that is not open. Every row carries its level (from 1), its position among its siblings and their count, whether it has children and whether it is open, which is what `aria-level`, `aria-posinset`, `aria-setsize` and `aria-expanded` say."
+          },
+          {
             "name": "withPageSelected",
             "kind": "function",
             "signature": "(selected: readonly SelectionKey[], pageKeys: readonly SelectionKey[], on: boolean) => SelectionKey[]",
@@ -1539,7 +1774,9 @@
           "RowKeyAction",
           "SelectionKey",
           "SortCycle",
-          "TableSort"
+          "TableSort",
+          "TreeKeyAction",
+          "TreeRow"
         ]
       },
       {
@@ -1609,7 +1846,7 @@
             "kind": "function",
             "signature": "(text: string, format?: DateFormatPattern) => string",
             "value": null,
-            "description": "Puts in the separators while a date is typed, in the order of `format` (day first with dots by default), wherever they can only go: a day digit 4-9 and a month digit 2-9 stand alone ('9999' → '9.9.99'), 0-3 and 0-1 wait for the next digit, and a pair that is no day or month splits ('35' → '3.5.'). A year that comes first closes after four digits, unless its first digit is a zero: `050326` is no year-first date, so it is left for the parser to refuse rather than closed into the year 503. A typed separator ends the part it follows; one with no digits before it (right after an automatic one, say) is absorbed. The last part takes the digits as they come. Anything but digits and the format's separator (another separator, a `T`, a space, a time) is left as typed, and so is text that starts with four digits and a hyphen in a format that does not start with the year (`DD-MM-YYYY`): the mask never grows a first part past two digits, so that text was pasted, and pasted ISO text reaches the parser intact in every format."
+            "description": "Puts in the separators while a date is typed, in the order of `format` (day first with dots by default), wherever they can only go: a day digit 4-9 and a month digit 2-9 stand alone ('9999' → '9.9.99'), 0-3 and 0-1 wait for the next digit, and a pair that is no day or month splits ('35' → '3.5.'). A year that comes first closes after four digits, unless its first digit is a zero: `050326` is no year-first date, so it is left for the parser to refuse rather than closed into the year 503. A typed separator ends the part it follows; one with no digits before it (right after an automatic one, say) is absorbed. The last part takes the digits as they come. Anything but digits and the format's separator (another separator, a `T`, a space, a time) is left as typed, and so is text that starts with four digits and a hyphen in a format that does not start with the year (`DD-MM-YYYY`): the mask never grows a first part past two digits, so that text was pasted, and pasted ISO text reaches the parser intact in every format. The cost: a day and a month typed together and then a hyphen (`0503-2026`) are left as typed too, and `parseDateInput` refuses them."
           },
           {
             "name": "parseDateInput",
@@ -1670,6 +1907,82 @@
           "Weekday",
           "WeekStart"
         ]
+      },
+      {
+        "id": "duration",
+        "title": "Duration",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "formatDuration",
+            "kind": "function",
+            "signature": "(minutes: number) => string",
+            "value": null,
+            "description": "Writes whole minutes as `h:mm`: `formatDuration(45)` is `'0:45'`, `formatDuration(1575)` is `'26:15'`. The same in every language. Throws a `RangeError` for anything but a whole number of minutes from 0 up to `Number.MAX_SAFE_INTEGER`, which `parseDuration` never returns."
+          },
+          {
+            "name": "parseDuration",
+            "kind": "function",
+            "signature": "(text: string) => DurationReading",
+            "value": null,
+            "description": "Reads a duration. The forms, with surrounding space ignored and the units in any case:"
+          }
+        ],
+        "types": ["DurationReading"]
+      },
+      {
+        "id": "file-type",
+        "title": "File type",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "displayFileName",
+            "kind": "function",
+            "signature": "(name: string, fallback: string) => string",
+            "value": null,
+            "description": "A file's name as it is shown: the name without the characters that reorder text around them, so a right-to-left override in `photo` + U+202E + `gpj.exe` cannot make it read `photoexe.jpg`. Every other character is kept, a name in a right-to-left script included. A name with nothing left to see (empty, spaces, or those controls alone) is shown as `fallback`, the label contract's `uploadUnnamed` in the families, so no row is nameless and no download is named `\"\"`."
+          },
+          {
+            "name": "fileIsImage",
+            "kind": "function",
+            "signature": "(name?: string, type?: string) => boolean | null",
+            "value": null,
+            "description": "Whether the file is a picture: its MIME type decides, then the name's extension; `null` when neither says."
+          },
+          {
+            "name": "fileTypeLabel",
+            "kind": "function",
+            "signature": "(name?: string, type?: string) => string | null",
+            "value": null,
+            "description": "The file's type in capitals, as a person reads it: the name's extension when it is a short word (`notes.txt` is `TXT`, `rear-hub-crack.jpg` is `JPG`), else the MIME subtype when that is one (`application/pdf` is `PDF`), else `null`."
+          }
+        ],
+        "types": []
+      },
+      {
+        "id": "dialog-focus",
+        "title": "Dialog focus",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "dialogFocusTarget",
+            "kind": "function",
+            "signature": "(mode: DialogInitialFocus, parts: DialogFocusParts) => HTMLElement",
+            "value": null,
+            "description": "The element `initialFocus` names in this dialog: never `null`, the panel is the last resort."
+          },
+          {
+            "name": "focusDialogTarget",
+            "kind": "function",
+            "signature": "(mode: DialogInitialFocus, parts: DialogFocusParts) => HTMLElement",
+            "value": null,
+            "description": "Focuses the element `initialFocus` names and returns the place that took the focus (it may have handed it to a control inside it). A place the browser refuses (CSS hid it, so nothing could tell from its attributes) is passed over for the next one, at most `FOCUS_ATTEMPTS` (5) of them, and the panel ends the list, so the focus is never left behind the dialog."
+          }
+        ],
+        "types": ["DialogFocusParts", "DialogInitialFocus"]
       },
       {
         "id": "focus-return",
@@ -1746,6 +2059,64 @@
         "types": ["IconEntry", "IconGroup"]
       },
       {
+        "id": "json-lines",
+        "title": "Json lines",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "formatJsonPath",
+            "kind": "function",
+            "signature": "(path: readonly (string | number)[]) => string",
+            "value": null,
+            "description": "A path as text: segments joined with `.`, an index as its digits (`parts.0`), and a key that holds `.`, `[`, `]`, `\"` or whitespace, or is empty, all digits or `*`, as `[\"…\"]` in JSON string escaping (`labour[\"rate.eur\"]`). The root is the empty string."
+          },
+          {
+            "name": "initialCollapsed",
+            "kind": "function",
+            "signature": "(value: unknown, initially: readonly string[] | number | undefined) => Set<string>",
+            "value": null,
+            "description": "The folds a viewer starts with: the paths given, in `formatJsonPath`'s form, or every non-empty object and array at `initially` levels below the root or deeper (`0` folds the root, `1` every node below it), down to 100 levels, past which nothing is drawn to fold. Nothing for `undefined`. A fold takes no wildcard: `parts.*` folds nothing. A malformed path throws, as `parseJsonPath` does."
+          },
+          {
+            "name": "jsonLines",
+            "kind": "function",
+            "signature": "(value: unknown, options: JsonLinesOptions) => JsonLine[]",
+            "value": null,
+            "description": "The lines of `value`, as a viewer draws it: one per key or item, a folded node on one line with its count, a masked value as its word, and a container nested 100 levels down as one line that says it is nested too deep. A masked node is not descended and its value is never drawn; what is read of it is what `isMasked` is given and what `JSON.stringify` would read to decide whether it is left out (its parent's `Object.entries` runs its getter, and a `toJSON` it has runs once). A folded node's children are not drawn, but they are walked for the mask check, so that `copyValue` is false on every line whose subtree holds a masked value or a cycle, folded or not: the clipboard never carries what the page does not show. Every walk is iterative, so a nesting thousands of levels deep draws without a call per level."
+          },
+          {
+            "name": "jsonText",
+            "kind": "function",
+            "signature": "(value: unknown, options?: JsonTextOptions) => string",
+            "value": null,
+            "description": "What \"Copy value\" writes: a string's raw text, anything else as JSON indented by two spaces, drawn as the viewer draws it (a `bigint` as its digits, `NaN` as `null`). The mask is applied as the text is made, from the value as it is then: a masked value (the value itself, raw, when it is the one asked for) is written as `maskedText`, so a value changed in place since the last render still never reaches the clipboard; a cycle is written as `circularText`. Iterative, and past 100 levels a subtree is written on one line, so a deep nesting is not a text of quadratic size. A hole in a sparse array is left out, as the viewer leaves it out."
+          },
+          {
+            "name": "matchJsonPath",
+            "kind": "function",
+            "signature": "(pattern: readonly (string | number | \"*\")[], path: readonly (string | number)[]) => boolean",
+            "value": null,
+            "description": "Whether `path` is the one `pattern` names, `*` standing for any one key or index. A segment matches by its text, whether it or the path's segment is a number or a string, so `pins.1042` names the key `\"1042\"` and `list[\"0\"]` the index 0: a mask errs towards hiding."
+          },
+          {
+            "name": "parseJsonPath",
+            "kind": "function",
+            "signature": "(text: string) => (string | number | \"*\")[]",
+            "value": null,
+            "description": "Reads `formatJsonPath`'s form back: a bare all-digit segment is an index, `*` as a whole bare segment matches any one key or index, a bracketed JSON string is a key, and a bracket holding digits (`list[0]`) or `*` is the bare segment. Throws a `SyntaxError` on any other bracket, on one that is not closed, and on a bare segment `formatJsonPath` never writes (one holding whitespace, a quote or a stray `]`, or text straight after a bracket), so a typo never becomes a mask that silently matches nothing; in `maskedPaths` that fails the render, which hides everything. Note that `[\"*\"]` reads as the wildcard too: a mask names a key called `*` only by matching every key there, which errs towards hiding."
+          }
+        ],
+        "types": [
+          "JsonLine",
+          "JsonLinesOptions",
+          "JsonPath",
+          "JsonTextOptions",
+          "JsonToken",
+          "JsonViewerMask"
+        ]
+      },
+      {
         "id": "labels",
         "title": "Labels",
         "family": null,
@@ -1774,6 +2145,244 @@
           }
         ],
         "types": ["UiLabels"]
+      },
+      {
+        "id": "line-diff",
+        "title": "Line diff",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "diffHunks",
+            "kind": "function",
+            "signature": "(ops: DiffOp[], options: { context: number; open: ReadonlySet<string>; }) => DiffRow[]",
+            "value": null,
+            "description": "Groups line operations into hunks for drawing: every change with `context` unchanged lines on either side. A run of unchanged lines longer than `2 × context` between two changes, and a leading or trailing run longer than `context`, folds into one `fold` row, whose `id` (stable for the same operations) unfolds it when it is in `open`; an unfolded run joins the hunks on either side of it. Each hunk starts with a `hunk` row whose numbers are computed. Operations with no change at all are returned as their lines, with no hunk and no fold."
+          },
+          {
+            "name": "diffLines",
+            "kind": "function",
+            "signature": "(before: string, after: string, options?: { limit?: number; budget?: number; }) => { ops: DiffOp[]; approximate: boolean; }",
+            "value": null,
+            "description": "The line operations that turn `before` into `after`: kept, removed and added lines, with their line numbers on each side, by a shortest-edit-script search over lines. Line endings `\\r\\n` and `\\r` read as `\\n`, and a final newline does not make an empty last line."
+          },
+          {
+            "name": "formatHunkHeader",
+            "kind": "function",
+            "signature": "(hunk: DiffHunk) => string",
+            "value": null,
+            "description": "A hunk's header as a unified diff writes it: `@@ -a,b +c,d @@ section`, or as it was given."
+          },
+          {
+            "name": "parseUnifiedDiff",
+            "kind": "function",
+            "signature": "(text: string) => { hunks: DiffHunk[]; errors: number[]; }",
+            "value": null,
+            "description": "Reads a prepared unified diff: `@@ -a,b +c,d @@ section` hunks, with ` `, `-` and `+` lines and `\\ No newline at end of file` as a `meta` line. File headers (`diff `, `index `, `--- `, `+++ `) and anything before the first hunk are skipped. A line that starts with `@@` and is not a hunk header is reported in `errors` (its 1-based line number in `text`); it starts a hunk of its own whose numbers continue from the one before, keeping the line as `header`, and the lines after it are drawn as context, as written, up to the next valid header."
+          },
+          {
+            "name": "splitDiffRows",
+            "kind": "function",
+            "signature": "(rows: readonly DiffRow[]) => DiffSplitRow[]",
+            "value": null,
+            "description": "Pairs the rows of a diff for drawing old beside new: a kept line on both sides, and within one run of changes the removals against the additions in order, the side with no counterpart left `null` (drawn as a filler). Headers and folds pass through as rows of their own. A note inside a run of changes (`-b`, `\\ No newline at end of file`, `+b`) does not end the run: it follows the run's pairs, so the removal still stands beside its addition."
+          }
+        ],
+        "types": ["DiffHunk", "DiffLine", "DiffOp", "DiffRow", "DiffSplitRow"]
+      },
+      {
+        "id": "log-view",
+        "title": "Log view",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "formatLogTime",
+            "kind": "function",
+            "signature": "(value: LogTime, options?: { locale?: string; timeZone?: string; }) => string",
+            "value": null,
+            "description": "A time as `HH:mm:ss` in 24 hours, in `locale` and `timeZone` (the runtime's when not given, and when the runtime does not know the one given). A string `Date` cannot read is printed as it was given."
+          },
+          {
+            "name": "isLogHeading",
+            "kind": "function",
+            "signature": "(line: LogLine) => line is { kind: \"heading\"; text: string; timestamp?: LogTime; }",
+            "value": null,
+            "description": "Whether an entry is a heading."
+          },
+          {
+            "name": "logLineText",
+            "kind": "function",
+            "signature": "(line: LogLine) => string",
+            "value": null,
+            "description": "A line's text as written, ANSI codes included."
+          },
+          {
+            "name": "logLineTime",
+            "kind": "function",
+            "signature": "(line: LogLine) => LogTime | undefined",
+            "value": null,
+            "description": "A line's time, or `undefined`."
+          },
+          {
+            "name": "logPieces",
+            "kind": "function",
+            "signature": "(segments: readonly AnsiSegment[], hits: readonly (readonly [number, number])[], current?: number) => LogPiece[]",
+            "value": null,
+            "description": "Cuts a line's segments (one plain segment for a line without ANSI) at its search hits, given as `[start, end]` offsets into the plain text, in order and not overlapping. `current` is the start offset of the current hit in this line, or -1. A piece inside a hit drops its role, never its weight or underline."
+          },
+          {
+            "name": "logPlainText",
+            "kind": "function",
+            "signature": "(lines: readonly LogLine[]) => string",
+            "value": null,
+            "description": "Every line's plain text joined with `\\n`, ANSI codes and stray controls removed (`stripAnsi`): what copy all and download write. Neither line numbers nor times are written."
+          },
+          {
+            "name": "logRowOffset",
+            "kind": "function",
+            "signature": "(heights: readonly number[], index: number) => number",
+            "value": null,
+            "description": "Where row `index` starts in a list of fixed row heights, from the same running sums."
+          },
+          {
+            "name": "logSearch",
+            "kind": "function",
+            "signature": "(texts: readonly string[], query: string, limit?: number) => { line: number; start: number; end: number; }[]",
+            "value": null,
+            "description": "Every place `query` occurs in `texts`, case-insensitively and as plain text (no pattern syntax), in reading order: the line's index and the hit's start and end in that line. An empty query hits nothing; hits in one line do not overlap. The fold is locale-free, so a line that holds `İ` is still searched without case. At most `limit` hits are returned, the first ones: a list that holds exactly `limit` may have been cut there."
+          },
+          {
+            "name": "logWindow",
+            "kind": "function",
+            "signature": null,
+            "value": null,
+            "description": "The rows of a list of fixed row heights to mount for a scroll position: from `first` to `last` (inclusive), the rows that meet the viewport plus `overscan` on either side, with `before` and `after` the heights of the spacers that stand for the rows left out. The running sums are kept per `heights` array, so pass the same array while the list is unchanged and a new one when it changes (an appended list is a new array). An empty list answers `last` -1 and no spacers."
+          }
+        ],
+        "types": ["LogLine", "LogPiece", "LogTime", "LogTone"]
+      },
+      {
+        "id": "menu-href",
+        "title": "Menu href",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "menuHref",
+            "kind": "function",
+            "signature": "(url: string | null | undefined) => string | null",
+            "value": null,
+            "description": "The address a menu's link row may be drawn with, or `null`: `null` for no address, an empty one or one of spaces alone, and for an address whose scheme can run script (`javascript:`, `vbscript:`, `data:`, read as the browser reads them: whatever the case, after leading spaces and control characters, and with tabs and line breaks dropped). Every other address is the application's own and is drawn as given: `http:`, `https:`, `mailto:`, `tel:`, `blob:` and a relative path. A row given `null` is drawn with no `href`, as a disabled row is. The rule is `safeHref` read for `menu`."
+          }
+        ],
+        "types": []
+      },
+      {
+        "id": "money",
+        "title": "Money",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "formatMoney",
+            "kind": "function",
+            "signature": "(minor: number, o: MoneyFormat) => FormattedMoney",
+            "value": null,
+            "description": "Writes an amount of minor units as the locale writes it, with the currency's mark apart, so a field can draw the mark as an adornment on the side the locale puts it: de-DE writes `1.234,50` with `€` at the end, en-GB `1,234.50` with `£` at the start. A negative takes a true minus sign (U+2212). The digits are exact for every safe integer: the amount is handed to `Intl` as a decimal string, never divided as a float, with exactly `moneyFractionDigits` minor digits. The digits are the locale's numbering system (`١٬٢٣٤٫٥٠` in ar-EG), which `parseMoney` reads. Throws a `RangeError` for anything but a safe integer, and for a currency `Intl` refuses."
+          },
+          {
+            "name": "formatMoneyAmount",
+            "kind": "function",
+            "signature": "(minor: number, o: MoneyFormat) => string",
+            "value": null,
+            "description": "An amount as the locale writes it whole, the currency's mark included and on its side: `formatMoneyAmount(50000, { locale: 'de-DE', currency: 'EUR' })` is `'500,00 €'`. The digits and the minus sign are `formatMoney`'s; the spacing between the number and the mark is the locale's."
+          },
+          {
+            "name": "moneyCurrencyName",
+            "kind": "function",
+            "signature": "(o: MoneyFormat) => string",
+            "value": null,
+            "description": "The currency's name in the locale's language, from `Intl.DisplayNames` (`'Euro'` for `EUR` in `en`, `'Euro'` in `de`), or the code itself where the runtime has no name for it."
+          },
+          {
+            "name": "moneyFractionDigits",
+            "kind": "function",
+            "signature": "(o: MoneyFormat) => number",
+            "value": null,
+            "description": "How many minor digits the integer carries: `fractionDigits` when given, else the currency's ISO 4217 minor unit (2 for euros, 0 for yen, 3 for dinars, 4 for CLF; 2 for HUF, where `Intl` says 0). Throws a `RangeError` for a `fractionDigits` that is not a whole number from 0 to 20."
+          },
+          {
+            "name": "parseMoney",
+            "kind": "function",
+            "signature": "(text: string, o: MoneyFormat & { allowNegative?: boolean; }) => MoneyReading",
+            "value": null,
+            "description": "Reads an amount typed in any common way into minor units. The rule, in one paragraph: the last `.` or `,` is the decimal mark when one up to the currency's minor digits follow it, every other `.`, `,`, space and apostrophe is grouping, and grouping has to look like grouping (one kind of `.` or `,`, a last group of three, groups of two or three before it, a first group of one to three not starting with 0) — with ONE exception, where the text alone cannot tell a grouped thousand from three decimals: a single `.` or `,` followed by exactly three digits (`1,234`, `1.234`). There the locale breaks the tie. Its grouping mark is read as grouping (`1.234` in de is 1234), its decimal mark as the decimal (`1,234` in de is refused for euros, which have two digits, and read as 1.234 for dinars, which have three), and a mark that is neither, or a locale `Intl` has no data for, is `unreadable` (`1.234` in fr). So `1.234,50` and `1234.5` are 1234.50 euros in every locale, and `1,234` is 1234 euros in en and refused in de."
+          }
+        ],
+        "types": ["FormattedMoney", "MoneyFormat", "MoneyReading"]
+      },
+      {
+        "id": "option-list",
+        "title": "Option list",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "matchesOption",
+            "kind": "function",
+            "signature": "(option: OptionLike, term: string) => boolean",
+            "value": null,
+            "description": "Whether the option matches a typed term: its label, description, hint or path holds the term, in any case. The term is trimmed, and a blank term matches every option."
+          },
+          {
+            "name": "optionSections",
+            "kind": "function",
+            "signature": "<T extends OptionLike>(options: readonly T[]) => OptionSection<T>[]",
+            "value": null,
+            "description": "The options cut into the sections they are drawn in: one per group, in the order of the group's first option, and the options without a group (or with an empty one) as one unheaded run at the place of the first of them. Within a section the options keep their order."
+          }
+        ],
+        "types": ["OptionLike", "OptionSection"]
+      },
+      {
+        "id": "page-buttons",
+        "title": "Page buttons",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "pageButtons",
+            "kind": "function",
+            "signature": "(current: number, last: number) => readonly PageButton[]",
+            "value": null,
+            "description": "The places of a pager's row of numbered page buttons: seven at most. With seven pages or fewer every page has one. Otherwise the first and the last page always do, the current page and one on each side of it, and an ellipsis stands for the two or more pages left out between them; near either end the five first (or last) pages are shown instead, so the row keeps seven places wherever the reader is and no button moves under the pointer while they page through."
+          }
+        ],
+        "types": ["PageButton"]
+      },
+      {
+        "id": "nav-count",
+        "title": "Nav count",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "isNavCount",
+            "kind": "function",
+            "signature": "(count: number | undefined) => count is number",
+            "value": null,
+            "description": "Whether a count is one a row draws: a finite number above 0."
+          },
+          {
+            "name": "navCountTotal",
+            "kind": "function",
+            "signature": "(nodes: readonly NavCountNode[]) => number",
+            "value": null,
+            "description": "What waits in a whole menu: the sum of every count a row draws, reaching into sections and groups. A count of 0 or less, or one that is not a finite number, adds nothing, as it draws nothing; nor does the `count` of a node that has `children` (a section or a group), which no row draws. The object door's form of the total a `NavSidebar` reports as `waiting`."
+          }
+        ],
+        "types": ["NavCountNode"]
       },
       {
         "id": "page-size",
@@ -1836,6 +2445,46 @@
         "types": []
       },
       {
+        "id": "pointer-drag",
+        "title": "Pointer drag",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "createPointerDrag",
+            "kind": "function",
+            "signature": "(options: PointerDragOptions) => PointerDrag",
+            "value": null,
+            "description": "Creates a pointer drag engine for one list, or for a board of several containers. A press on a handle becomes a drag after 4px of travel for a mouse or a pen, and after a 250 ms still press for a finger (earlier travel is a scroll and drops the press); the pointer is captured on the handle only then, so a press on a link or a button inside a handle that never drags still clicks. While it drags, the engine reports a `DragState` through `subscribe`: the dragged id, the container and insertion index under the pointer and the copy's translate; it scrolls the target container's scroller within 40px of its edge, and it ends in `onDrop` or in `onCancel` (`DragCancelReason` names every way). A drag never outlives its button: a mouse move with no button held, the handle leaving the document and a new press each end it. It draws nothing and touches no DOM until a press, so it can be created during a server render."
+          },
+          {
+            "name": "dragCopyOf",
+            "kind": "function",
+            "signature": "(source: Element) => HTMLElement",
+            "value": null,
+            "description": "The picture of a dragged item a family draws under the pointer: a copy of `source` built element by element rather than cloned, so that the caller's content is never rendered a second time and nothing in the copy can load or run anything. Every `id`, `name`, `for`, `form`, `tabindex`, `autofocus` and id reference (`aria-labelledby`, `aria-describedby`, `aria-controls`, `aria-owns` and the like) is left off it and off every element in it, so the document holds no duplicate while it is drawn and no radio in it joins a group of the page; `data-slot` is kept, because styles are keyed on it. Every inline `on…` handler is left off. A `script` is left out. A custom element (a tag name with a hyphen) is drawn as a plain `div` with its class, its measured size and its light-DOM text, so its constructor and its `connectedCallback` do not run again; an `iframe`, an `object` or an `embed` is an empty `div` of its class and size. A `video` or an `audio` loses its `src`, `srcset` and `autoplay` and its `source` and `track` children, and keeps its poster. An `img` keeps its `src`, and is `loading=\"eager\"` when the source had loaded it. What the person typed or chose in its fields is set on the copy from the source. The copy is `inert`, `aria-hidden` and takes no pointer. A canvas is copied as an empty element: its picture is not copied, and neither is a shadow root. Comments are left out. Make it once, when the drag begins, and size it to the source's rect."
+          }
+        ],
+        "types": [
+          "DragAxis",
+          "DragCancel",
+          "DragCancelReason",
+          "DragContainer",
+          "DragDrop",
+          "DragFrame",
+          "DragItem",
+          "DragPhase",
+          "DragPlace",
+          "DragPoint",
+          "DragPointerType",
+          "DragRect",
+          "DragState",
+          "DragTarget",
+          "PointerDrag",
+          "PointerDragOptions"
+        ]
+      },
+      {
         "id": "postal-address",
         "title": "Postal address",
         "family": null,
@@ -1887,6 +2536,45 @@
         "types": ["AddressFieldPart", "AddressOptions", "PostalAddress", "PostalAddressPart"]
       },
       {
+        "id": "prose",
+        "title": "Prose",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "enhanceProse",
+            "kind": "function",
+            "signature": "(root: HTMLElement, options: ProseOptions) => ProseEnhancement",
+            "value": null,
+            "description": "Writes a heading offset's `aria-level` and `data-level`, makes a code block that overflows a named focus stop and, with `wrapTables`, puts each table in `root` in a scroll box and makes an overflowing box a stop too: now, and after every change of the content until `destroy`. Call it in the browser, once the container is in the document; `Prose` calls it for you, with `wrapTables` only for stored HTML."
+          },
+          {
+            "name": "enhanceProseTable",
+            "kind": "function",
+            "signature": "(box: HTMLElement, options: ProseTableOptions) => ProseTableEnhancement",
+            "value": null,
+            "description": "Makes `box`, a scroll box around a table that a framework drew, a named focus stop while its table overflows it (named by the table's caption, else `tableLabel`), and takes the stop off when it fits: now, and after every change of its content until `destroy`. It moves nothing and writes nothing but the stop's three attributes on `box`. `ProseTable` calls it for you."
+          }
+        ],
+        "types": ["ProseEnhancement", "ProseOptions", "ProseTableEnhancement", "ProseTableOptions"]
+      },
+      {
+        "id": "reachability",
+        "title": "Reachability",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "createReachability",
+            "kind": "function",
+            "signature": "(options: ReachabilityOptions) => Reachability",
+            "value": null,
+            "description": "A reachability store. `lost()` from `online` moves to `offline` and schedules a probe after `minDelayMs`; each failed probe doubles the wait, up to `maxDelayMs` (3, 6, 12, 24, 30, 30 s by default); `retry()` probes at once, and a failed retry doubles the wait as a scheduled probe does. A probe that answers `true` moves to `online`, resets the wait to `minDelayMs` and calls `onRecover` once. Nothing is probed while online: the store does not watch a working connection, the application reports the loss. It adds no listener of its own to the page, so `stop()` has nothing more to release than its timer and its probe."
+          }
+        ],
+        "types": ["Reachability", "ReachabilityOptions", "ReachabilityStatus"]
+      },
+      {
         "id": "relative-time",
         "title": "Relative time",
         "family": null,
@@ -1924,6 +2612,85 @@
         "types": ["RelativeTimeOptions", "RelativeTimeRefreshOptions", "RelativeTimeText"]
       },
       {
+        "id": "reorder",
+        "title": "Reorder",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "boardTarget",
+            "kind": "function",
+            "signature": "(position: BoardPosition, key: BoardKey, counts: readonly number[], collapsed: readonly boolean[], carrying: boolean) => BoardPosition",
+            "value": null,
+            "description": "Where a card goes for `key` on a board, as the second axis of `reorderTarget`. `counts` holds the number of cards in each column as the board shows them (a carried card counts in the column it is shown in), and `collapsed` which columns are folded to a strip."
+          },
+          {
+            "name": "carryEscapeGuard",
+            "kind": "function",
+            "signature": "(root: () => Element | null, onEscape?: (event: KeyboardEvent) => void) => CarryEscapeGuard",
+            "value": null,
+            "description": "The Escape guard of a carried item, which never cancels an Escape that ends nothing. While armed, an Escape aimed anywhere inside `root()`, a control the caller put in an item included, is cancelled in the window's capture phase, before any listener of the page sees it: a dialog's or a panel's layer dismisses only an Escape nobody cancelled, and a capture listener on `window` runs before every one on the document. `onEscape` is then called with it, which is where the family ends the carry, and its propagation is stopped, so no other listener hears it. Without `onEscape` the Escape goes on to the family's own key handler, which has to end the carry."
+          },
+          {
+            "name": "carryPlaceOf",
+            "kind": "function",
+            "signature": "<T>(shown: readonly T[], index: number, idOf: (item: T) => string) => CarryPlace",
+            "value": null,
+            "description": "The place of the item at `index` of `shown`, as `placeCarried` reads it."
+          },
+          {
+            "name": "carryPlaceOfTarget",
+            "kind": "function",
+            "signature": "<T>(others: readonly T[], target: { index: number; before: string | null; }, idOf: (item: T) => string) => CarryPlace",
+            "value": null,
+            "description": "The place of a pointer drag's target, as `placeCarried` reads it, so that a pointer drag and the keyboard carry move one place. `target` is the engine's (`DragTarget` of `createPointerDrag`): `index` is the insertion index among `others`, the container's items with the carried one left out, and `before` the id of the item it lands before (`null` at the end); `placeCarried(others, carried, place)` then puts the item exactly where the drop line or the slot showed it. A fractional index is truncated, one outside `others` is clamped to it, and one that is not a number reads as the end."
+          },
+          {
+            "name": "isHeldCarryKey",
+            "kind": "function",
+            "signature": "(event: Pick<KeyboardEvent, \"key\" | \"repeat\">) => boolean",
+            "value": null,
+            "description": "Whether a key is a repeat the families ignore: a held Space or Enter picks up or drops once, on its first keydown; the arrows may repeat. A held Escape is `carryEscapeGuard`'s, which cancels the repeats of the one that ended a carry and no other."
+          },
+          {
+            "name": "moveItem",
+            "kind": "function",
+            "signature": "<T>(items: readonly T[], from: number, to: number) => T[]",
+            "value": null,
+            "description": "A copy of `items` with the item at `from` moved to `to`; the input is never changed. A `from` or `to` outside the list gives an unchanged copy."
+          },
+          {
+            "name": "placeCarried",
+            "kind": "function",
+            "signature": "<T>(others: readonly T[], carried: T, place: CarryPlace, idOf: (item: T) => string) => T[]",
+            "value": null,
+            "description": "The order shown while an item is carried, worked out from the list as it is now rather than from a copy taken when the carry began: `others` (the current items without the carried one) with `carried` placed by `place`. When the item before it has left the list, the one after it holds the place, and when both have, its last index does, clamped. So an item the caller removes during a carry is gone from the drop, and one it adds is in it."
+          },
+          {
+            "name": "reorderKeyAction",
+            "kind": "function",
+            "signature": "(key: string, lifted: boolean) => ReorderKeyAction | null",
+            "value": null,
+            "description": "What `key` (a `KeyboardEvent.key`) means on a handle. At rest Space and Enter pick the item up and every other key is not the handle's (`null`). While it is picked up Space and Enter drop it, Escape puts it back, the four move keys move it, and Tab drops it before the focus moves on."
+          },
+          {
+            "name": "reorderTarget",
+            "kind": "function",
+            "signature": "(index: number, key: ReorderKey, fixed: readonly boolean[]) => number",
+            "value": null,
+            "description": "Where the item at `index` goes for `key`, given which places hold a fixed item. ArrowUp and ArrowDown move one place; Home and End go to the first and the last free place. Nothing passes a fixed item: a move that would land on one, or beyond either end, leaves the index as it is, and a fixed item itself never moves."
+          }
+        ],
+        "types": [
+          "BoardKey",
+          "BoardPosition",
+          "CarryEscapeGuard",
+          "CarryPlace",
+          "ReorderKey",
+          "ReorderKeyAction"
+        ]
+      },
+      {
         "id": "rich-editor-features",
         "title": "Rich editor features",
         "family": null,
@@ -1945,6 +2712,177 @@
           }
         ],
         "types": ["RichEditorFeature", "RichEditorKitOptions"]
+      },
+      {
+        "id": "row-drafts",
+        "title": "Row drafts",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "reconcileDrafts",
+            "kind": "function",
+            "signature": "<T>(drafts: RowDraft<T>[], value: readonly T[], inValue: (row: T) => boolean, nextKey: () => number) => RowDraft<T>[]",
+            "value": null,
+            "description": "The drafts for a value handed in from outside, keeping every key it can. It decides which keys survive, never whether the value is shown: the result always draws `value`. The drafts that are in the value (`inValue`; an empty row a list keeps out of its value is not) are matched to it:"
+          },
+          {
+            "name": "sameRow",
+            "kind": "function",
+            "signature": "(a: unknown, b: unknown) => boolean",
+            "value": null,
+            "description": "Whether two rows hold the same content: the same value, or two plain objects with the same keys whose values are the same, so a copy of a row (`{ ...row }`) is the same row."
+          }
+        ],
+        "types": ["RowDraft"]
+      },
+      {
+        "id": "row-menu",
+        "title": "Row menu",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "claimRowMenu",
+            "kind": "function",
+            "signature": "(close: () => void, returnTo?: () => HTMLElement | null) => () => void",
+            "value": null,
+            "description": "Claims the one open slot for a row menu, closing whichever menu held it. `returnTo` names the element the menu hands focus back to when it closes, for a menu opened while focus sits in this one (`focusBeforeRowMenu`). Returns the release a menu calls when it has closed itself. While the slot is held, the second right-click (`registerMenuTarget`) is listened for, in the capture phase on the document."
+          },
+          {
+            "name": "focusBeforeRowMenu",
+            "kind": "function",
+            "signature": "(doc: Document) => HTMLElement | null",
+            "value": null,
+            "description": "What held focus before a row menu opens, read as it opens: the document's focused element, or, when focus sits in the panel of a row menu that is closing for this one (a switch), or has fallen to the body while that menu still holds the open slot, the element that menu would have handed it back to. Otherwise `null` for the body or nothing."
+          },
+          {
+            "name": "isMenuPress",
+            "kind": "function",
+            "signature": "(event: MouseEvent) => boolean",
+            "value": null,
+            "description": "Whether a press is the one that raises a `contextmenu`: the secondary button, or ctrl with the primary button on an Apple platform. Elsewhere a ctrl+left press is an ordinary click (the habit of picking several rows), and no `contextmenu` follows it."
+          },
+          {
+            "name": "keepsBrowserMenu",
+            "kind": "function",
+            "signature": "(event: Event, target: Element) => boolean",
+            "value": null,
+            "description": "Whether a right-click on `target` keeps the browser's own menu (\"Open link in new tab\", \"Copy\") rather than opening a row menu: true for an event inside an `a`, `img`, `input`, `textarea`, `select` or `[contenteditable]`, and for one whose secondary press went down inside a text selection that existed before the press and reaches into `target`. A selection the gesture made itself (the word a right-click selects on macOS, a long press on Android) does not count, nor does any selection for a `contextmenu` that no secondary press preceded (the ContextMenu key, Shift+F10, a long press): those open the row menu. The press is watched while any menu target is registered on the page (`registerMenuTarget`)."
+          },
+          {
+            "name": "pressSwitchesMenu",
+            "kind": "function",
+            "signature": "(event: Event) => boolean",
+            "value": null,
+            "description": "Whether a press outside an open row menu is aimed at a registered target, so the menu stays open for the `contextmenu` that follows and is switched there rather than dismissed by the press. Called from the panel's outside-interaction handler with the engine's event, whose `detail.originalEvent` is the press; the handler prevents the dismissal when it is true."
+          },
+          {
+            "name": "registerMenuTarget",
+            "kind": "function",
+            "signature": "(element: Element, open: (point: MenuTargetPoint) => boolean | void) => () => void",
+            "value": null,
+            "description": "Registers an element whose right-click opens a row menu, so that a right-click on it while a row menu is open switches to its menu in one gesture (or, on the open menu's own target, moves the menu to the new point). `open` is called with the pointer's point and returns `false` when the element has nothing to open there; the right-click then only closes the open menu and the browser's own menu is left alone. Returns the function that takes the element back out. While any target is registered, the secondary press is watched for `keepsBrowserMenu`."
+          },
+          {
+            "name": "rowMenuOpenElsewhere",
+            "kind": "function",
+            "signature": "(close: () => void) => boolean",
+            "value": null,
+            "description": "Whether a row menu other than the one `close` belongs to holds the open slot: true while a menu closes because another took its place (a switch), when focus belongs to the new menu and the closing one must not take it back."
+          }
+        ],
+        "types": ["MenuTargetPoint"]
+      },
+      {
+        "id": "save-text-file",
+        "title": "Save text file",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "saveTextFile",
+            "kind": "function",
+            "signature": "(name: string, text: string) => boolean",
+            "value": null,
+            "description": "Saves `text` as a file named `name` through a `Blob` and a temporary anchor, and answers whether a download was started: `false` where there is no document (server rendering, a worker) or no `URL.createObjectURL`. The object URL is revoked after 40 seconds: a browser that fetches the file after the click (and some do, for a large blob) cancels a download whose URL is gone."
+          }
+        ],
+        "types": []
+      },
+      {
+        "id": "safe-href",
+        "title": "Safe href",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "safeHref",
+            "kind": "function",
+            "signature": "(url: string | null | undefined, use?: SafeHrefUse) => string | null",
+            "value": null,
+            "description": "The address when the family may draw it for `use` (`link` when left out), else `null`: also `null` for no address, an empty one or one of spaces alone."
+          }
+        ],
+        "types": ["SafeHrefUse"]
+      },
+      {
+        "id": "section-spy",
+        "title": "Section spy",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "currentSection",
+            "kind": "function",
+            "signature": "(entries: readonly SectionTop[], line: number, atEnd: boolean) => string | null",
+            "value": null,
+            "description": "The section an in-page navigation marks as the one in view. `entries` are the listed sections that have an element, in list order, each with its element's top edge in viewport pixels (as `getBoundingClientRect().top` gives it); `line` is the observer line, in pixels below the viewport's top. The answer is the last entry whose top is at or above the line; when none has reached it, the first; and when `atEnd` (the page is scrolled to its end), the last entry, whether its top reached the line or not, so a short last section can still be marked. `null` for an empty list. Touches neither `window` nor `document`."
+          },
+          {
+            "name": "customPropertyPixels",
+            "kind": "function",
+            "signature": "(element: Element, name: string) => number",
+            "value": null,
+            "description": "A custom property of `element`, read as a number of pixels (`48px` and `48` both read 48); 0 when it is not set or does not start with a number. Another unit is not converted: `3rem` reads 3."
+          },
+          {
+            "name": "followSection",
+            "kind": "function",
+            "signature": "(id: string, line: number, scroller?: SectionScroller) => HTMLElement | null",
+            "value": null,
+            "description": "Follows a section: scrolls `scroller` (the window when `null`) so that the top of the element with `id` lands on `line` (smoothly, or at once under reduced motion, whatever the page's own `scroll-behavior`), focuses the element's first heading (else the element), giving it `tabindex=\"-1\"` if it has none, and replaces the URL's hash with `history.replaceState`, keeping the entry's `history.state`, so Back leaves the page and a router keeps what it stored there. The element's own `scroll-margin-top` is not used: `line` is. Returns the element focused, or `null`, having done nothing, when the id names no element or its element draws no box (`display: none`, `hidden`)."
+          },
+          {
+            "name": "frameBarHeight",
+            "kind": "function",
+            "signature": "(element: Element) => number",
+            "value": null,
+            "description": "The frame bar's height, read from the `--brix-frame-bar-height` custom property on `element` (the frame writes it on its root, and it inherits), in pixels; 0 when it is not set."
+          },
+          {
+            "name": "scrolledToEnd",
+            "kind": "function",
+            "signature": "(scroller?: SectionScroller) => boolean",
+            "value": null,
+            "description": "Whether `scroller` (the window when `null`) can scroll and is scrolled to its end, within two pixels. A scroller whose content fits is never at its end, so a page that does not scroll marks its sections by the ordinary rule."
+          },
+          {
+            "name": "SECTION_LINE_SLACK",
+            "kind": "constant",
+            "signature": "number",
+            "value": "4",
+            "description": "How far below the observer line a section's top may sit and still count as past it, in pixels. A followed section lands on the line, and a browser may land it a fraction of a pixel short; a section whose `scroll-margin-top` equals the line lands there too when the browser jumps to it."
+          },
+          {
+            "name": "sectionInView",
+            "kind": "function",
+            "signature": "(ids: readonly string[], line: number, scroller?: SectionScroller) => string | null",
+            "value": null,
+            "description": "The section in view among `ids`, as `currentSection` decides it, with each top measured from `scroller`'s top edge (the viewport's for the window), `SECTION_LINE_SLACK` pixels of room under `line`, and `scrolledToEnd` for the end. An id with no element, or whose element draws no box (`display: none`, `hidden`), is skipped; `null` when none is left. Without `IntersectionObserver`, which jsdom and the server lack, the first section left is current."
+          }
+        ],
+        "types": ["SectionScroller", "SectionTop"]
       },
       {
         "id": "sparkline",
@@ -1991,6 +2929,138 @@
           }
         ],
         "types": ["StepperPosition", "StepperState", "StepperStep"]
+      },
+      {
+        "id": "time-series",
+        "title": "Time series",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "formatTimePoint",
+            "kind": "function",
+            "signature": "(ms: number, options?: { locale?: string; timeZone?: string; date?: \"weekday\" | \"day\" | \"none\"; }) => string",
+            "value": null,
+            "description": "The text of one moment, as a chart's readout heads its values: the weekday, the day, the month and the time (`Wed 9 Dec, 15:00` in `en-GB`), in `locale` and `timeZone`. `date: 'day'` leaves the weekday out (`9 Dec, 15:00`), as a dated tick or a window's end prints it; `date: 'none'` prints the time alone (`15:00`). The day is the zone's, so an instant late in the evening in UTC can be the next day's."
+          },
+          {
+            "name": "formatTimeTick",
+            "kind": "function",
+            "signature": "(ms: number, step: TimeStep, options?: { locale?: string; timeZone?: string; }) => string",
+            "value": null,
+            "description": "The text of a tick, by its step: the time of day for a step under a day (`06:00`), the day and the month for a day, two days or a week (`7 Dec`), the month and the year for a month or a quarter (`Dec 2026`), the year for a year. In `locale` and `timeZone`, the runtime's own when they are not given."
+          },
+          {
+            "name": "formatTimeTicks",
+            "kind": "function",
+            "signature": "(ticks: readonly number[], step: TimeStep, options?: { locale?: string; timeZone?: string; window?: readonly [number, number]; }) => string[]",
+            "value": null,
+            "description": "The text of every tick of a time axis, by `formatTimeTick`, except that over a window (`[min, max]`) that spans more than one calendar day of the zone, a step under a day marks each day: the first tick of a day carries its date (`10 Dec, 00:00`, `formatTimePoint`'s `day` form) and the ticks after it on that day print the time alone. A step of a day or more already prints a date and is left as it is."
+          },
+          {
+            "name": "formatTimeWindow",
+            "kind": "function",
+            "signature": "(min: number, max: number, step: TimeStep, options?: { locale?: string; timeZone?: string; }) => { start: string; end: string; }",
+            "value": null,
+            "description": "The two ends of a time window as a summary names them: as their ticks would print them (`06:00`), or, when the step is under a day and the window spans more than one calendar day of the zone, with their dates (`8 Dec, 14:32`), so a \"last 24 hours\" window is not described as running from a time to the same time."
+          },
+          {
+            "name": "isolatedPoints",
+            "kind": "function",
+            "signature": "(values: readonly (number | null)[]) => boolean[]",
+            "value": null,
+            "description": "Which values stand alone: a value (not `null`) whose neighbours on both sides are `null` or the end of the series. A line cannot be drawn through such a value, so a chart marks it with a point."
+          },
+          {
+            "name": "nearestIndex",
+            "kind": "function",
+            "signature": "(timestamps: readonly number[], x: number) => number",
+            "value": null,
+            "description": "The index of the timestamp nearest `x` in an ascending list, the earlier one on a tie; the first or last when `x` lies outside the list. `-1` for an empty list."
+          },
+          {
+            "name": "spansDays",
+            "kind": "function",
+            "signature": "(a: number, b: number, options?: { timeZone?: string; }) => boolean",
+            "value": null,
+            "description": "Whether two instants fall on different calendar days of `timeZone` (the runtime's own when none is given). A day is the zone's wall-clock day, so the 25-hour day summer time ends on is one day."
+          },
+          {
+            "name": "thresholdRange",
+            "kind": "function",
+            "signature": "(values: readonly (number | null)[], levels: readonly number[]) => { suggestedMin?: number; suggestedMax?: number; }",
+            "value": null,
+            "description": "The suggested ends of a value axis that has to show thresholds, for chart.js's `suggestedMin` and `suggestedMax`: every threshold is inside the plot, and the outermost one has room for its band and its label. The range is the lowest to the highest of the values and the thresholds (gaps left out); a threshold at or past the highest value is given a third of that range above it, one at or past the lowest a third below it (the picture: values to 10 and a capacity of 12 give an axis to 16). Where every value and threshold is at or above zero, the room below stops at zero. A threshold inside the values is only asked to be on the axis. No thresholds, no suggestion."
+          },
+          {
+            "name": "timeTicks",
+            "kind": "function",
+            "signature": "(min: number, max: number, options?: { timeZone?: string; target?: number; }) => { ticks: number[]; step: TimeStep; }",
+            "value": null,
+            "description": "Ticks for a time axis from `min` to `max` (epoch ms, both included when they fall on a tick)."
+          },
+          {
+            "name": "timeWindow",
+            "kind": "function",
+            "signature": "(timestamps: readonly number[]) => { min: number; max: number; } | null",
+            "value": null,
+            "description": "The x window of a chart over ascending timestamps: the first to the last. One timestamp (or several equal ones) is a window of no length, which no axis can draw on, so it gets half a minute, half the smallest tick step, on either side and its point sits in the middle. `null` for no timestamps."
+          }
+        ],
+        "types": ["TimeStep"]
+      },
+      {
+        "id": "segment-shares",
+        "title": "Segment shares",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "formatShare",
+            "kind": "function",
+            "signature": "(tenths: number, locale?: string) => string",
+            "value": null,
+            "description": "A share in tenths of a percent as text, through `Intl.NumberFormat`'s percent in `locale` (the runtime's own when it is not given): at most one decimal, a trailing zero dropped, so `410` is \"41%\", `94` is \"9.4%\" and `6` is \"0.6%\" in English, and `520` is \"52 %\" in German."
+          },
+          {
+            "name": "segmentShares",
+            "kind": "function",
+            "signature": "(values: readonly number[]) => number[]",
+            "value": null,
+            "description": "The shares of a segmented bar's parts, in tenths of a percent."
+          }
+        ],
+        "types": []
+      },
+      {
+        "id": "timeline",
+        "title": "Timeline",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "timelineDayHeading",
+            "kind": "function",
+            "signature": "(day: string, options: TimelineDayHeadingOptions) => string",
+            "value": null,
+            "description": "The heading of a day run: \"Today\" or \"Yesterday\" (the caller's two words) when the day is the one `now` falls on in `timeZone` or the one before it, else the long date with the weekday, with the year only when it is not the current year, in `locale`, else the document's `lang`, else the runtime's locale. A key that is not a day returns `''`."
+          },
+          {
+            "name": "timelineDayKey",
+            "kind": "function",
+            "signature": "(at: Date | number | string, timeZone?: string) => string",
+            "value": null,
+            "description": "The calendar day of `at` in `timeZone` (the runtime's when left out), as `YYYY-MM-DD`, or `''` for a value that is not an instant."
+          },
+          {
+            "name": "timelineDays",
+            "kind": "function",
+            "signature": "<T extends { at: Date | number | string; }>(items: readonly T[], options?: { timeZone?: string; }) => TimelineDay<T>[]",
+            "value": null,
+            "description": "The entries in runs of one calendar day each, in the order given. A run ends wherever an entry's day differs from the one before it, so equal timestamps keep their order and a day the feed returns to opens a second run rather than being merged into the first. An entry whose `at` is not an instant gets the day `''` and is grouped like any other."
+          }
+        ],
+        "types": ["TimelineDay", "TimelineDayHeadingOptions"]
       },
       {
         "id": "time-of-day",
@@ -2170,6 +3240,13 @@
             "description": "The message for a file over `maxBytes`, or null when it fits. `template` fills in `{name}`, `{size}` and `{max}` (the `uploadTooLarge` label)."
           },
           {
+            "name": "formatBytes",
+            "kind": "function",
+            "signature": "(bytes: number) => string",
+            "value": null,
+            "description": "A file's size in decimal units, as a reader sees it beside a file's name: `512 B`, `84 kB`, `1.2 MB`, `3.4 GB`. Whole kilobytes, rounded; one decimal from a megabyte up, dropped when it is zero (`2 MB`). A negative or non-finite size reads `0 B`."
+          },
+          {
             "name": "formatMegabytes",
             "kind": "function",
             "signature": "(bytes: number) => string",
@@ -2229,6 +3306,78 @@
           }
         ],
         "types": ["WallDateTime"]
+      },
+      {
+        "id": "time-zones",
+        "title": "Time zones",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "allTimeZones",
+            "kind": "function",
+            "signature": "() => readonly string[]",
+            "value": null,
+            "description": "Every zone id the runtime knows, from `Intl.supportedValuesOf('timeZone')`, with `UTC` added where the runtime's list has no form of it (V8's has none); `['UTC']` where the runtime has no such list. The list is the runtime's own, never a table kept here, and is read once."
+          },
+          {
+            "name": "deviceTimeZone",
+            "kind": "function",
+            "signature": "() => string | null",
+            "value": null,
+            "description": "The zone the runtime runs in, or `null` where it says none (a server's, by its own rules)."
+          },
+          {
+            "name": "listedTimeZone",
+            "kind": "function",
+            "signature": "(zones: readonly string[], zone: string) => string | null",
+            "value": null,
+            "description": "The id under which `zones` holds `zone`: `zone` itself when it is there, else the spelling of the same zone the list holds (`'Asia/Calcutta'` for `'Asia/Kolkata'` in a list that spells it the old way), else `null`. An id `Intl` refuses and `''` are `null`; nothing throws."
+          },
+          {
+            "name": "matchTimeZone",
+            "kind": "function",
+            "signature": "(option: TimeZoneOption, query: string) => boolean",
+            "value": null,
+            "description": "Whether `query` finds `option`: its city, its id or its generic name contains the query (case ignored), and so does the other spelling of a zone engines spell two ways (`kolkata` finds `Asia/Calcutta`); or the query is an offset (`+2`, `+02`, `UTC+2`, `UTC+02:00`, `-5` with either minus) that the option's offset is, and a bare `utc` or `gmt` finds offset zero. An offset without minutes matches every offset of that hour. An empty query finds every option."
+          },
+          {
+            "name": "sameTimeZone",
+            "kind": "function",
+            "signature": "(a: string | null | undefined, b: string | null | undefined) => boolean",
+            "value": null,
+            "description": "Whether two zone ids name the same zone: the same id, or two spellings of one (`Asia/Kolkata` and `Asia/Calcutta`, `UTC` and `Etc/UTC`), by the runtime's canonical id and the pairs engines disagree on. Two zones with the same offset are not one zone (`Europe/Berlin`, `Europe/Vienna`). An id `Intl` refuses is only itself; `null` and `undefined` are no zone."
+          },
+          {
+            "name": "timeZoneOptions",
+            "kind": "function",
+            "signature": "(options: { zones: readonly string[]; locale: string; at: Date; device: string | null; }) => readonly TimeZoneOption[]",
+            "value": null,
+            "description": "The options a time zone select offers: every id of `zones` that `Intl` accepts, once per zone (a second spelling of a listed zone is left out), with its city, region, generic name in `locale` and offset at `at` (now, for an instant `Date` cannot read). The zone that is the `device` zone, under any spelling, heads the list in the region `'device'` and is not repeated under its own region. Then comes the device's own region, then the rest in the page's order (Europe, America, then the others alphabetically, `other` last); inside a region the rows are ordered by offset, then by city."
+          },
+          {
+            "name": "zoneLabel",
+            "kind": "function",
+            "signature": "(zone: string) => string",
+            "value": null,
+            "description": "The city part of a zone id, underscores read as spaces: `'America/New_York'` is `'New York'`."
+          },
+          {
+            "name": "zoneOffset",
+            "kind": "function",
+            "signature": "(zone: string, at: Date) => string",
+            "value": null,
+            "description": "The zone's offset from UTC at `at`, written `'UTC+01:00'`, with a true minus sign (U+2212) west of Greenwich and `'UTC+00:00'` on it. It is read for that instant, so summer time is in it: the same zone reads differently in January and in July, and a change at a half or a quarter hour (St John's, Lord Howe) is read on the side of it the instant is on. Throws a `RangeError` for a zone `Intl` refuses and for an instant `Date` cannot read."
+          },
+          {
+            "name": "zoneRegion",
+            "kind": "function",
+            "signature": "(zone: string) => TimeZoneRegion",
+            "value": null,
+            "description": "The region a zone id's first segment names, `other` for one that names none."
+          }
+        ],
+        "types": ["TimeZoneOption", "TimeZoneRegion"]
       }
     ]
   }
