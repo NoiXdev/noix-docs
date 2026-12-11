@@ -36,9 +36,10 @@ The role contract, the themes, light and dark, the density rules, the Tailwind w
 | `@noix-dev/brix-tokens/contrast`          | the contrast maths: parsing a colour, a ratio, a wash              |
 | `@noix-dev/brix-tokens/canvasColor`       | resolving a role to a value for a canvas                           |
 | `@noix-dev/brix-tokens/perceptual`        | perceptual distance (ΔEok) and simulated dichromacies              |
+| `@noix-dev/brix-tokens/accent`            | an accent derived from one colour at run time, with a report       |
 | `@noix-dev/brix-tokens/package.json`      | the manifest                                                       |
 
-Its one dependency is `tw-animate-css`. See [Check your theme](/brix/guide/themes-and-modes/#check-your-theme) for the theme check.
+Its one dependency is `tw-animate-css`. See [Check your theme](/brix/guide/themes-and-modes/#check-your-theme) for the theme check, and [An accent from one colour](/brix/guide/themes-and-modes/#an-accent-from-one-colour) for the accent.
 
 ## `@noix-dev/brix-core`
 

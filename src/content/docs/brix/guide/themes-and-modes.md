@@ -1,6 +1,6 @@
 ---
 title: Themes and modes
-description: Roles rather than colours, the three shipped themes, light and dark, accent sets, and writing a theme of your own.
+description: Roles rather than colours, the three shipped themes, light and dark, accent sets, an accent from one colour, and writing a theme of your own.
 sidebar:
   order: 1
 ---
@@ -100,6 +100,50 @@ A theme may offer **accent sets**: a section of the application rebinds the prim
 ```
 
 Which sets exist is a theme's business. Of the three shipped themes, only `kingfisher` offers any — `teal`, `amber` and `indigo`; `graphite` and `noix` ship none, so a `data-brix-accent` wrapper has no effect under them. A component needs to know nothing about this: because it named `--primary` rather than a colour, it picks the section's hue up for free where there is one.
+
+## An accent from one colour
+
+When the colour is only known at run time, for example one a person picks, `@noix-dev/brix-tokens/accent` derives the accent from it. There are three calls.
+
+`applyAccent` puts the accent on an element, in both modes. It writes one attribute on the element and one stylesheet on the element's root, never inline styles. It returns a report for each mode. Call `clearAccent` when the element goes away.
+
+```ts
+import { applyAccent, clearAccent } from '@noix-dev/brix-tokens/accent';
+
+const reports = applyAccent(section, '#3d6b8e'); // { light, dark }
+clearAccent(section);
+```
+
+`accentCss` returns the same stylesheet as text, for one selector of your own. It takes one selector, not a list.
+
+```ts
+import { accentCss, accentGrounds } from '@noix-dev/brix-tokens/accent';
+
+const css = accentCss('#3d6b8e', { selector: '.workshop-section', grounds: accentGrounds('graphite')! });
+```
+
+`accentRoles` returns the roles and the report for one mode, and writes nothing.
+
+```ts
+import { accentGrounds, accentRoles } from '@noix-dev/brix-tokens/accent';
+
+const { roles, report } = accentRoles('#3d6b8e', { mode: 'light', ...accentGrounds('graphite')!.light });
+```
+
+Twelve roles are derived: `--primary`, `--primary-foreground`, `--primary-on-wash`, `--ring`, `--sidebar-primary`, `--sidebar-primary-foreground`, `--accent-base`, `--accent-tint`, `--brand`, `--brand-light`, `--brand-dark` and `--brand-deep`.
+
+**The colour itself is never changed.** It is `--primary` in both modes. The on-wash ink and the ring are the colour made lighter or darker, with its hue, until the ink reads 4.5:1 on a 10% wash and the ring 3:1 against the page and a card. A colour that still fails somewhere is applied as given. Nothing throws. The report says where it fails: each derived role's readings, and every contract pairing that reads a derived role, with its ratio, its floor, whether it is enforced and whether it passes. `report.ok` is false when a reading or an enforced pairing fails.
+
+**One colour serves both modes.** A dark colour will fail the plain `--primary` pairings in dark mode. You decide what to do: pass a lighter colour for dark, for example on an element of its own, or accept the report.
+
+These keep the theme's colour: the info roles when the theme binds them (an unbound info follows the accent), `--chart-*`, `--progress-high`, `--code-selection`, `--brand-alt`, `--brand-alt-light`, `--brand-alt-dark`, `--brand-ink` and `--sidebar-ring`. A theme whose `--sidebar-primary` is not its primary changes there. In `kingfisher` it is a grey in light and a blue in dark, and becomes the colour.
+
+- **A runtime accent wins over an accent set** on the same element. The two are not meant to be combined.
+- **A theme of your own needs `grounds`.** `applyAccent` knows the three shipped themes. For another theme pass `{ grounds: { light, dark } }`, each with `background`, `card` and `popover`. Without them it throws and writes nothing.
+- **Inside a shadow root** the stylesheet is adopted by that root. Its dark rules see only what is inside the root, so put the `dark` class on an element inside it.
+- **On a server nothing happens.** `applyAccent` returns `undefined` and `clearAccent` does nothing. `accentRoles` and `accentCss` work anywhere.
+
+These functions are not in the [functions reference](/brix/reference/functions/), which covers core and the component packages.
 
 ## How an application picks and persists a theme
 
