@@ -26,8 +26,8 @@ The role contract, the themes, light and dark, the density rules, the Tailwind w
 | Import path                               | What it is                                                         |
 | ----------------------------------------- | ------------------------------------------------------------------ |
 | `@noix-dev/brix-tokens`                   | the entry stylesheet: roles, density, Tailwind itself              |
-| `@noix-dev/brix-tokens/wiring.css`        | the entry without Tailwind and its page rules, for a page without Preflight |
-| `@noix-dev/brix-tokens/shadow.css`        | Tailwind's starting values and the edge colour, for a shadow root  |
+| `@noix-dev/brix-tokens/wiring.css`        | the wiring, without Tailwind's entry and without the page rules, for a page without Preflight |
+| `@noix-dev/brix-tokens/shadow.css`        | Tailwind's starting values, for a shadow root only, beside the entry |
 | `@noix-dev/brix-tokens/themes/<name>.css` | one theme: `kingfisher`, `graphite` or `noix`                      |
 | `@noix-dev/brix-tokens/themes/registry.json` | the themes that ship, by name                                   |
 | `@noix-dev/brix-tokens/contract.json`     | the roles, and every pairing the contract measures                 |
