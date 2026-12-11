@@ -102,7 +102,7 @@ Three things render text that the catalogue has no say over, and all three have 
 
 The date fields are in the Vue package only so far.
 
-**The date fields' month and weekday names follow `<html lang>`.** Not the catalogue. When the attribute is empty the calendar falls back to German — so set `<html lang>` if your application is not German.
+**The date fields' month and weekday names follow the language, not the catalogue.** That is their `locale`, else a date defaults provider's `locale`, else the language `createUiLanguage` gives, else `<html lang>`, read once the field has mounted. When none is set the calendar falls back to German — so give the language if your application is not German. See [Server rendering](/brix/guide/server-rendering/#give-the-language).
 
 **The date fields' typed format is fixed.** `DD.MM.YYYY` (and `DD.MM.YYYY HH:MM` for the date-and-time field), whatever the language, and the time list beside the calendar is 24-hour in quarter hours.
 

@@ -115,3 +115,4 @@ Teleporting the panel, with the positioning that then has to be computed rather 
 - The [component reference](/brix/components/button/): props, events and slots of all 98 families, for Vue and React.
 - [The colour contract](/brix/guide/the-colour-contract/) — where the figures on this page come from.
 - [In a shadow root and without Preflight](/brix/guide/without-preflight/) — the entries for a widget in a shadow root, and for brix utilities in a page you do not own.
+- [Server rendering](/brix/guide/server-rendering/) — which Vue components render on a server, which are client-only, and what the application has to give.
