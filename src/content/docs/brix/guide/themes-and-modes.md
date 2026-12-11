@@ -181,6 +181,10 @@ Bind all three optional roles, in both modes:
 
 In raw CSS of your own, write the fallback too: `var(--info, var(--primary))`.
 
+**Inside an accent section**, an unbound info follows the section's colour. A bound info keeps the theme's own colour there, because the accent sets do not restate it. To have info follow the sections, leave the three roles unbound. Do not bind `--info: var(--primary)`: that value is resolved on the theme element and stops following the sections.
+
+**If your theme already uses one of the names**, it now takes effect. A theme that sets `--info` gives its colour to every info-tone component, and the check fails until the theme binds all three roles in both modes. A `--info` set outside the theme selector, on `:root` for example, is drawn but not checked. A `--color-info` in your own `@theme` collides with the one brix declares.
+
 ### Check your theme
 
 `@noix-dev/brix-tokens` exports the contract and the check that holds the shipped themes to it:
@@ -189,7 +193,7 @@ In raw CSS of your own, write the fallback too: `var(--info, var(--primary))`.
 - `@noix-dev/brix-tokens/themes/registry.json`: the themes that ship, by name.
 - `@noix-dev/brix-tokens/theme-check`: `checkTheme(css, { theme })` and `formatThemeReport(report)`.
 
-`checkTheme` takes your stylesheet's text and the theme's name. It looks for the light selector and both dark selectors, and measures every entry of the contract in both modes. It returns a report and does not throw on your stylesheet. A value it cannot read is in the report with the reason. So is a role whose `var()` names a property the rule does not declare, refers back to itself, or carries a fallback. Each of these makes `report.ok` false.
+`checkTheme` takes your stylesheet's text and the theme's name. It looks for the light selector and both dark selectors, and measures every entry of the contract in both modes. It returns a report and does not throw on your stylesheet. A value it cannot read is in the report with the reason. So is a role whose `var()` names a property the rule does not declare, refers back to itself, or carries a fallback. Each of these makes `report.ok` false. So does a theme that binds some of the optional info roles but not all three in both modes (`report.partialOptionalRoles` lists them), and a theme that binds them with an info colour too close to its success colour.
 
 There is no command to run: the check ships as TypeScript source, and Node does not run TypeScript from `node_modules`. Call it from the test runner you already have. With Vitest:
 
