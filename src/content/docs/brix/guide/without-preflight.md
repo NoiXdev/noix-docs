@@ -90,7 +90,7 @@ All of these go in **one CSS file**: the wiring and the component stylesheet onl
 
 - **Where the appearance goes.** Put `data-brix-theme`, and the `dark` class for dark mode, on the element your widget draws into or on any of its ancestors. The `dark` variant matches anything inside an element with the `dark` class, so a `dark` class the host page puts on one of your ancestors turns your widget dark too.
 - **The edge colour.** The page gets no `--border` edge colour on every element. That rule is yours to write, scoped to your widget.
-- **The components.** They need Preflight, so they are not promised to look right here: buttons and fields keep the browser's own control styles, as measured inside a shadow root without a reset.
+- **The components.** They need Preflight, so they are not promised to look right here. Measured without it, in a shadow root and not on a page like this one: a dialog's close button kept the browser's grey fill and padding, a select's trigger the browser's black text, and a dialog's title its heading margin. This recipe has not been looked at with a component.
 - You do not need `shadow.css` here: in a document, Tailwind's own registrations work.
 
 ## What is not promised
