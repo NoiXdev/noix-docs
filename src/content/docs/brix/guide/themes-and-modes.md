@@ -34,6 +34,18 @@ A role is a CSS custom property that **every theme binds, in both modes**. `--pr
 
 Derived from the contract on 2026-12-08. Growing the list is routine; renaming or removing a role is a breaking change, because application code names these tokens directly.
 
+### Three optional roles: info
+
+Three more roles are optional: `--info`, `--info-foreground` and `--info-on-wash`. The contract lists them under `optionalRoles`, each with the role it falls back to:
+
+| Optional role       | Falls back to          |
+| ------------------- | ---------------------- |
+| `--info`            | `--primary`            |
+| `--info-foreground` | `--primary-foreground` |
+| `--info-on-wash`    | `--primary-on-wash`    |
+
+Every part that draws the info tone names them with that fallback: a badge, a callout, a status dot, a timeline marker, a calendar bar, a running timer chip, and the rest. A theme that binds none of them draws info in its primary colours. The three shipped themes bind none of them. To give info a colour of its own, see [Give info a colour of its own](#give-info-a-colour-of-its-own).
+
 ### Name the role, not the alias
 
 The tokens package also declares Tailwind `@theme inline` aliases — `--color-primary`, `--color-brand-alt-dark` — and those are what make `bg-primary` and `text-brand-alt-dark` compile. **Using the utilities is fine and expected.** But in raw CSS of your own — a gradient stop, a `color-mix()`, a shadow — name the role token:
@@ -142,6 +154,33 @@ A theme is one CSS file that binds the contract for one palette, in both modes, 
 
 There is a second trap of the same kind. A token that points at another token, such as `--primary-on-wash: var(--primary)`, is **substituted on the element that declares it**. Rebinding `--primary` further down the tree does not change it. So any token that points at another has to be restated in every block that rebinds what it points at — which is why each accent set repeats its whole token list, in both modes, even where a value is simply its own.
 
+### Give info a colour of its own
+
+Bind all three optional roles, in both modes:
+
+```css
+[data-brix-theme='harbor'] {
+  /* …every role… */
+  --info: #5b21b6;
+  --info-foreground: #ffffff;
+  --info-on-wash: #4c1d95;
+}
+
+.dark [data-brix-theme='harbor'],
+[data-brix-theme='harbor'].dark {
+  /* …every role… */
+  --info: #818cf8;
+  --info-foreground: #0b1220;
+  --info-on-wash: #a5b4fc;
+}
+```
+
+**It is all three or none.** A theme that binds one and leaves another out, in either mode, fails the check below. A part would draw the bound one beside the fallback of the other, and a role left out of the dark block keeps its light value there.
+
+**Info is held apart from success.** Once a theme binds the info roles, the check requires info and success to be at least 0.09 apart in perceived colour (ΔEok). It measures this in normal vision and under three simulated colour-vision deficiencies: deuteranopia, protanopia and tritanopia. An ordinary blue beside a green success can fail it under tritanopia: `#1d4ed8`, `#2563eb` and `#4338ca` read 0.054 to 0.085 beside the shipped themes' green. The colours above lean to violet for that reason, and read 0.13 or more beside each shipped theme's success.
+
+In raw CSS of your own, write the fallback too: `var(--info, var(--primary))`.
+
 ### Check your theme
 
 `@noix-dev/brix-tokens` exports the contract and the check that holds the shipped themes to it:
@@ -171,7 +210,7 @@ Vitest needs no setting for this. If your own `tsc` type-checks the test, use `"
 What the check does **not** cover:
 
 - **Accent sets** are not walked. A theme that ships them has to look at each one in both modes.
-- **The recorded ranges** are not applied. They describe the shipped palettes, so your theme gets their figures in the report, never a failure.
+- **The recorded ranges** are not applied. They describe the shipped palettes, so your theme gets their figures in the report, never a failure. One entry is the exception: the distance between info and success is enforced for a theme that binds the info roles.
 - **Pairings the contract does not list.** Passing means the contract's pairings are readable, not that your theme is accessible.
 
 Still look at every screen in both modes before you believe a theme. **Copy `graphite`**, the reference palette written to be copied, and change values rather than starting from a blank file.
