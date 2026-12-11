@@ -61,9 +61,23 @@ import { createUiLanguage } from '@noix-dev/brix-vue';
 app.use(createUiLanguage('en-GB'));
 ```
 
-`provideUiLanguage(language)` sets it for part of the page and takes a ref or a getter, so switching it rewrites every component below. A component's own `locale` prop wins over both. For the date components, a date defaults provider's `locale` comes before the provided language.
+`provideUiLanguage(language)` sets it for part of the page and takes a ref or a getter, so switching it rewrites every component below. A component's own `locale` prop wins over both. For the date components and the calendar view, a date defaults provider's `locale` comes before the provided language.
 
-Some components default to the runtime's language: the cron field, the relative time, the timeline and the calendar view. A server and a browser can disagree on that, so give the language whenever the page is rendered on a server.
+`<html lang>` is read once, after mount. If your application switches language while it runs, provide a ref through `provideUiLanguage` and change that.
+
+Some components default to the runtime's language: the cron field, the relative time, the timeline and the calendar view, and the numbers of the segmented bar, the filter check menu and the text limit counter. The last three take the provided language but never read `<html lang>`. A server and a browser can disagree on the runtime's language, so give the language whenever the page is rendered on a server.
+
+## Give the time zone and the moment
+
+Nothing provides a time zone or the current time. Some components read both while they render, so a server and a browser in different time zones, or on different sides of midnight, a minute or a second, can draw different markup, and hydration reports it:
+
+- **The timer chip.** A running chip's accessible name gives its start time in the time zone of whatever renders it, which on a server is the server's. The chip has no `time-zone` prop. Its running time is read from the clock.
+- **The cron field's preview** uses the runtime's time zone without `time-zone` and the current time without `now`.
+- **The timeline** measures its days and times from the moment it was set up without `now`, in the runtime's time zone without `time-zone`.
+- **The relative time** follows the clock without `now`.
+- **The calendar view** draws today and the now line from the clock without `now`, in the runtime's time zone without `time-zone`.
+
+Give `time-zone` and `now` where a component takes them.
 
 See [Functions](/brix/reference/functions/) for `createUiLanguage`, `provideUiLanguage` and `useUiLanguage`.
 
@@ -91,7 +105,7 @@ An open `Dialog` or `PopoverPanel` writes none of its panel into the server's ma
 
 ## What was tested, and what was not
 
-Every component's usage example is rendered twice where there is no DOM at all, and must give equal markup, no warning and no timer left running. It is then rendered with the browser's globals hidden and hydrated in a simulated browser, and must give no warning.
+Every component's usage example is rendered twice where there is no DOM at all, and must give equal markup, no warning and no timer left running. That run compiles the components for a server. It is then rendered with the browser's globals hidden and hydrated in a simulated browser at a desktop width, and the components that switch on a screen width once more at a phone's width, and must give no warning. That run hydrates markup built from components compiled for the browser.
 
 Not tested:
 
@@ -99,6 +113,7 @@ Not tested:
 - streaming rendering
 - a framework's own server build
 - a server and a browser in different time zones, with different default languages, or with time passing between the server render and hydration
+- the async component above for the client-only paths: no test runs it
 
 ## Next steps
 
