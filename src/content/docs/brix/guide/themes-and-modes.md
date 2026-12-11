@@ -103,7 +103,7 @@ Which sets exist is a theme's business. Of the three shipped themes, only `kingf
 
 ## An accent from one colour
 
-When the colour is only known at run time, for example one a person picks, `@noix-dev/brix-tokens/accent` derives the accent from it. There are three calls.
+When the colour is only known at run time, for example one a person picks, `@noix-dev/brix-tokens/accent` derives the accent from it, with five functions: `applyAccent`, `clearAccent`, `accentCss`, `accentRoles` and `accentGrounds`. `accentGrounds` gives the grounds of a shipped theme; the other four are below.
 
 `applyAccent` puts the accent on an element, in both modes. It writes one attribute on the element and one stylesheet on the element's root, never inline styles. It returns a report for each mode. Call `clearAccent` when the element goes away.
 
@@ -114,7 +114,7 @@ const reports = applyAccent(section, '#3d6b8e'); // { light, dark }
 clearAccent(section);
 ```
 
-`accentCss` returns the same stylesheet as text, for one selector of your own. It takes one selector, not a list.
+`accentCss` returns the same stylesheet as text, for one selector of your own. It takes one selector, not a list, and refuses one that would break the text, such as an unclosed bracket or a comment.
 
 ```ts
 import { accentCss, accentGrounds } from '@noix-dev/brix-tokens/accent';
@@ -132,9 +132,11 @@ const { roles, report } = accentRoles('#3d6b8e', { mode: 'light', ...accentGroun
 
 Twelve roles are derived: `--primary`, `--primary-foreground`, `--primary-on-wash`, `--ring`, `--sidebar-primary`, `--sidebar-primary-foreground`, `--accent-base`, `--accent-tint`, `--brand`, `--brand-light`, `--brand-dark` and `--brand-deep`.
 
-**The colour itself is never changed.** It is `--primary` in both modes. The on-wash ink and the ring are the colour made lighter or darker, with its hue, until the ink reads 4.5:1 on a 10% wash and the ring 3:1 against the page and a card. A colour that still fails somewhere is applied as given. Nothing throws. The report says where it fails: each derived role's readings, and every contract pairing that reads a derived role, with its ratio, its floor, whether it is enforced and whether it passes. `report.ok` is false when a reading or an enforced pairing fails.
+**The colour itself is never changed.** It is `--primary` in both modes. The on-wash ink and the ring are the colour made lighter or darker, with its hue, until the ink reads 4.5:1 on a 10% wash and the ring 3:1 against the page and a card. Both also have to clear every enforced pairing that draws them on a ground the theme gives, such as the active navigation row. A colour that still fails somewhere is applied as given. Nothing throws. The report says where it fails: each derived role's readings, and every contract pairing that reads a derived role, with its ratio, its floor, whether it is enforced and whether it passes. `report.ok` is false when a reading or an enforced pairing fails.
 
-**One colour serves both modes.** A dark colour will fail the plain `--primary` pairings in dark mode. You decide what to do: pass a lighter colour for dark, for example on an element of its own, or accept the report.
+**One colour serves both modes.** The colour is never moved, so a colour dark enough for light fails in dark wherever the colour itself is drawn: `--primary` as a link's ink or a bar, and `--accent-base` and an unbound `--info`, which are the colour too. `#3d6b8e` fails 12 enforced pairings in `graphite` dark and 6 in `kingfisher` and `noix` dark, all of that kind. The moved ink and ring fail none. You decide what to do: pass a lighter colour for dark, for example on an element of its own, or accept the report.
+
+**Apply it again when the theme changes.** The stylesheet is derived from the theme when `applyAccent` runs. Both modes are in it, so a mode switch needs nothing. After a switch of the theme on or above the element, the ink, the ring and the tint are still the old theme's until you call `applyAccent` again.
 
 These keep the theme's colour: the info roles when the theme binds them (an unbound info follows the accent), `--chart-*`, `--progress-high`, `--code-selection`, `--brand-alt`, `--brand-alt-light`, `--brand-alt-dark`, `--brand-ink` and `--sidebar-ring`. A theme whose `--sidebar-primary` is not its primary changes there. In `kingfisher` it is a grey in light and a blue in dark, and becomes the colour.
 
