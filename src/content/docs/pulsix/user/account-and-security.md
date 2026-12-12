@@ -118,9 +118,14 @@ values, reasons or output. *Recent browser notifications* lists what was sent.
 
 ## Appearance
 
-*Settings → Appearance* sets how lists look. Everything on it is saved with your account,
-so it follows you to every browser and device.
+*Settings → Appearance* sets how Pulsix and its lists look. Everything on it is saved with
+your account, so it follows you to every browser and device.
 
+- **Colour mode:** *Light*, *Dark* or *System*. *Dark* is the default until you choose.
+  *System* follows the setting of your device and changes with it. The card carries a
+  *Preview* badge: light mode is new, and pages that have not been redesigned yet may
+  still show colours meant for dark mode. If your saved settings cannot be loaded, the
+  card says so and the mode cannot be changed until you reload the page.
 - **Density:** *Comfortable*, *Standard* or *Compact*; it changes the row height and the
   type size of every list.
 - **Page size:** how many rows a list shows per page (10, 25, 50 or 100).

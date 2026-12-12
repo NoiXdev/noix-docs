@@ -9,6 +9,19 @@ sidebar:
 
 New and changed:
 
+- **Light mode, as a preview.** *Settings → Appearance* has a *Colour mode* card with
+  *Light*, *Dark* and *System*; *Dark* stays the default. Pages that have not been
+  redesigned yet may still show colours meant for dark mode. See
+  [Appearance](/pulsix/user/account-and-security/#appearance).
+- **Error notifications stay until closed.** Warnings currently show the same way, as
+  errors.
+- **Dark mode contrast.** Secondary text is a little lighter, and chart lines have new
+  colours that are easier to tell apart for people with colour blindness.
+- **Some outlines now show their intended colour:** the underline of the selected tab,
+  focused fields and error panels.
+- **Upgrading.** Keep the managers and the web app on the same version. While managers are
+  upgraded one by one, a chosen colour mode may not save and may show dark until every
+  manager is upgraded.
 - **Batch file values ending in a backslash.** On Windows, a value for a `.bat` or
   `.cmd` command that contains a space and ends in `\` is now refused, because it
   reached the batch file with the backslash doubled. A check sending such a value shows

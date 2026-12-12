@@ -80,6 +80,23 @@ organization in the second form. Every request is checked again, so a revoked or
 token, a changed role or a switched-off organization takes effect on the next call. See
 [Account and security](/pulsix/user/account-and-security/#assistant-tokens).
 
+## Your preferences
+
+The appearance settings of the signed-in person live at `/api/v1/auth/me/preferences`.
+They are personal, so the endpoint needs a signed-in browser session; a token gets `403`.
+
+| Method | Path | Success |
+|---|---|---|
+| GET | `/auth/me/preferences` | 200 `{density, page_size, lists, color_mode?}` |
+| PUT | `/auth/me/preferences` `{density, page_size, lists, color_mode?}` | 200, the stored document |
+
+- `density` is `comfortable`, `standard` or `compact`; `page_size` is 10, 25, 50 or 100;
+  `lists` holds the chosen columns per list.
+- `color_mode` is optional and is `light`, `dark` or `system`. It is left out of the answer
+  while the person has never chosen one, and the app then shows dark. A PUT without it
+  (or with `null`) keeps the stored value, so a client that does not know the field never
+  wipes the choice. Any other value is refused with `422`.
+
 ## Members and invitations
 
 Member management lives under `/api/v1/orgs/{slug}/members` and `/invites`. Owners and
