@@ -17,7 +17,7 @@
         "name": "ResultWindow",
         "importPath": "@noix-dev/brix-vue",
         "peers": [],
-        "description": "The window a product opens to search and jump: a field, grouped rows with the match highlighted, an empty state, a failure state and a keyboard contract, on the published `DialogSurface`. Sections arrive as a prop; a selection leaves as `select`, carrying what the row opens. Nothing here ranks, filters or knows what a record is.",
+        "description": "The window a product opens to search and jump: a field, grouped rows with the match highlighted, an empty state, a failure state and a keyboard contract, on the published `DialogSurface`. Sections arrive as a prop; a selection leaves as `select`, carrying what the row opens and the row itself, and the query to run leaves as `search`. Nothing here ranks, filters, requests or knows what a record is.",
         "domTarget": null,
         "props": [
           {
@@ -73,10 +73,25 @@
             "description": "The shortest query the caller searches for. Under it (and over nothing) the window shows a hint instead of rows. No default: without it nothing changes.",
             "kind": "prop",
             "source": "brix"
+          },
+          {
+            "name": "debounce",
+            "type": "number",
+            "required": false,
+            "default": "250",
+            "description": "Milliseconds from the last typed change to `search`.",
+            "kind": "prop",
+            "source": "brix"
           }
         ],
         "models": ["v-model:open", "v-model:query"],
         "events": [
+          {
+            "name": "search",
+            "payload": "query: string",
+            "description": "The query to run, trimmed: `debounce` ms after the last typed change, at once on Enter while one waits, and `''` at once when the typed query becomes empty.",
+            "source": "brix"
+          },
           {
             "name": "update:open",
             "payload": "open: boolean",
@@ -85,8 +100,8 @@
           },
           {
             "name": "select",
-            "payload": "opens: string",
-            "description": "A row was chosen, by Enter or by a press: emitted with what it opens.",
+            "payload": "opens: string, row: ResultRow",
+            "description": "A row was chosen, by Enter or by a press: emitted with what it opens, and the row itself.",
             "source": "brix"
           },
           {
@@ -155,7 +170,7 @@
         "name": "ResultWindow",
         "importPath": "@noix-dev/brix-react",
         "peers": [],
-        "description": "The window a product opens to search and jump: a field, grouped rows with the match highlighted, an empty state, a failure state and a keyboard contract, on the published `DialogSurface`. Sections arrive as a prop; a selection leaves through `onSelect`, carrying what the row opens. Nothing here ranks, filters or knows what a record is.",
+        "description": "The window a product opens to search and jump: a field, grouped rows with the match highlighted, an empty state, a failure state and a keyboard contract, on the published `DialogSurface`. Sections arrive as a prop; a selection leaves through `onSelect`, carrying what the row opens and the row itself, and the query to run leaves through `onSearch`. Nothing here ranks, filters, requests or knows what a record is.",
         "domTarget": null,
         "props": [
           {
@@ -312,6 +327,24 @@
             "source": "brix"
           },
           {
+            "name": "onSearch",
+            "type": "(query: string) => void",
+            "required": false,
+            "default": null,
+            "description": "The query to run, trimmed: `debounce` ms after the last typed change, at once on Enter while one waits, and `''` at once when the typed query becomes empty.",
+            "kind": "callback",
+            "source": "brix"
+          },
+          {
+            "name": "debounce",
+            "type": "number",
+            "required": false,
+            "default": "250",
+            "description": "Milliseconds from the last typed change to `onSearch`.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
             "name": "pending",
             "type": "boolean",
             "required": false,
@@ -331,10 +364,10 @@
           },
           {
             "name": "onSelect",
-            "type": "(opens: string) => void",
+            "type": "(opens: string, row: ResultRow) => void",
             "required": false,
             "default": null,
-            "description": "A row was chosen, by Enter or by a press: called with what it opens.",
+            "description": "A row was chosen, by Enter or by a press: called with what it opens, and the row itself.",
             "kind": "callback",
             "source": "brix"
           },

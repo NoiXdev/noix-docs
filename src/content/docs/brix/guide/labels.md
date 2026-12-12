@@ -100,9 +100,9 @@ Three things render text that the catalogue has no say over, and all three have 
 
 **Theme names are data, not wording.** The appearance picker lists the theme names your application passes it and derives their display name from the name itself, with the first letter capitalised. The label contract cannot know them, so it is not asked.
 
-The date fields are in the Vue package only so far.
+**The date fields' month and weekday names follow the language, not the catalogue.** That is their `locale`, else a date defaults provider's `locale`, else the language `createUiLanguage` gives (in React, `<UiLanguageProvider language="…">` around the tree), else `<html lang>`, read once the field has mounted. When none is set the calendar falls back to German — so give the language if your application is not German. See [Server rendering](/brix/guide/server-rendering/#give-the-language).
 
-**The date fields' month and weekday names follow the language, not the catalogue.** That is their `locale`, else a date defaults provider's `locale`, else the language `createUiLanguage` gives, else `<html lang>`, read once the field has mounted. When none is set the calendar falls back to German — so give the language if your application is not German. See [Server rendering](/brix/guide/server-rendering/#give-the-language).
+The two packages use different keys here too: a language given with `createUiLanguage` or `provideUiLanguage` does not reach a React tree. An inner `UiLanguageProvider` names its subtree's language and wins over an outer one, and a component's own `locale` wins over both.
 
 **The date fields' typed format is fixed.** `DD.MM.YYYY` (and `DD.MM.YYYY HH:MM` for the date-and-time field), whatever the language, and the time list beside the calendar is 24-hour in quarter hours.
 

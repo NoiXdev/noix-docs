@@ -654,6 +654,29 @@
         "types": []
       },
       {
+        "id": "language",
+        "title": "Language",
+        "family": null,
+        "importPath": "@noix-dev/brix-react",
+        "entries": [
+          {
+            "name": "UiLanguageProvider",
+            "kind": "component",
+            "signature": "({ language, children }: { language: string; children: ReactNode; }) => ReactElement",
+            "value": null,
+            "description": "Says the language once for everything below it, the counterpart of the Vue package's `createUiLanguage` plugin and `provideUiLanguage`: `<UiLanguageProvider language=\"de-CH\">`. The families that write dates, times, numbers, money or time zones (the date components, the calendar view, the money field, the time zone select, the cron field, the relative time, the timeline, the sparkline, the timer chip, the segmented bar, the filter check menu and the text limit counter) read it when they are given no `locale` of their own. A provider further down names a subtree's own language and wins over an outer one."
+          },
+          {
+            "name": "useUiLanguage",
+            "kind": "hook",
+            "signature": "() => string | undefined",
+            "value": null,
+            "description": "The provided language, or `undefined` where nothing above the calling component provides one. Never the document's `lang`: a family reads that itself."
+          }
+        ],
+        "types": []
+      },
+      {
         "id": "toasts",
         "title": "Toasts",
         "family": null,
@@ -1401,6 +1424,13 @@
             "signature": "() => ContentWidth",
             "value": null,
             "description": "The content width the document root carries now: 'boxed' while the attribute says so, 'full' otherwise, and 'full' where there is no document (a server render)."
+          },
+          {
+            "name": "readControlSize",
+            "kind": "function",
+            "signature": "() => ControlSize",
+            "value": null,
+            "description": "The control size the document root carries now: 'touch' while `data-brix-control-size` says so, 'normal' otherwise, and 'normal' where there is no document (a server render). It reads the attribute, whoever wrote it: `applyControlSize`, the boot script, or the application's own markup. A size set on a subtree is not the root's and reads as 'normal' here. Call it when a layout decision is made (a panel opening), not while rendering: the attribute is not known to a server, so a render that read it would differ between server and client."
           },
           {
             "name": "setAppearanceStorage",
@@ -2745,6 +2775,22 @@
         "types": ["NavCountNode"]
       },
       {
+        "id": "number-format",
+        "title": "Number format",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "createNumberFormat",
+            "kind": "function",
+            "signature": "(locale?: string, options?: Intl.NumberFormatOptions) => Intl.NumberFormat",
+            "value": null,
+            "description": "A number format in `locale` with `options`, or in the runtime's own locale when `locale` is left out, empty or a tag `Intl` refuses (`en_US`, with an underscore). A family that groups numbers in a provided language builds its format through this, so a malformed tag from a provider or a prop writes the runtime's numbers rather than throwing while the family renders. Any other error, an option `Intl` refuses among them, is thrown as it was."
+          }
+        ],
+        "types": []
+      },
+      {
         "id": "page-size",
         "title": "Page size",
         "family": null,
@@ -3396,7 +3442,7 @@
             "kind": "function",
             "signature": "(tenths: number, locale?: string) => string",
             "value": null,
-            "description": "A share in tenths of a percent as text, through `Intl.NumberFormat`'s percent in `locale` (the runtime's own when it is not given): at most one decimal, a trailing zero dropped, so `410` is \"41%\", `94` is \"9.4%\" and `6` is \"0.6%\" in English, and `520` is \"52 %\" in German."
+            "description": "A share in tenths of a percent as text, through `Intl.NumberFormat`'s percent in `locale` (the runtime's own when it is not given, is empty or is a tag `Intl` refuses): at most one decimal, a trailing zero dropped, so `410` is \"41%\", `94` is \"9.4%\" and `6` is \"0.6%\" in English, and `520` is \"52 %\" in German."
           },
           {
             "name": "segmentShares",
