@@ -7,11 +7,13 @@ sidebar:
 
 Nuxt renders pages on the server by default, so everything on [Server rendering](/brix/guide/server-rendering/) applies. This page shows a whole Nuxt application, file by file. It is the application the brix release builds from the packed packages with Nuxt 4.7.1. The release serves it with the built server and with `nuxt dev`, and checks what the server writes.
 
-It is the smallest application that passed. Each setting was removed once and kept only if something failed without it. Two are kept although nothing fails without them: `lang` and the link door.
+The release check runs no browser, so it tests the build and what the server sends. Each setting that reaches those was removed once and kept only if something failed without it. Two are kept although nothing fails without them: `lang` and the link door. The browser half of the plugin and the boot script cannot make the release check fail, so they were not tested by removal. They are kept because of what a person saw in a browser (see [What was checked](#what-was-checked)).
 
 ## Install
 
-Install `nuxt`, `@noix-dev/brix-vue`, `@noix-dev/brix-core` and `@noix-dev/brix-tokens`. Add `chart.js` and `vue-chartjs` if you use the chart. As development dependencies, install `tailwindcss` and `@tailwindcss/vite`.
+The application was installed with pnpm. Install `nuxt`, `@noix-dev/brix-vue`, `@noix-dev/brix-core` and `@noix-dev/brix-tokens`. Add `chart.js` and `vue-chartjs` if you use the chart. As development dependencies, install `tailwindcss` and `@tailwindcss/vite`.
+
+Two packages are not in the application's manifest. `typescript` is a required peer of `@noix-dev/brix-vue`, and pnpm installs it as a peer. `@internationalized/date` comes with a dependency of brix. With another package manager, add them if the install or the build asks for them. No other package manager was tried.
 
 ## nuxt.config.ts
 
@@ -29,7 +31,7 @@ export default defineNuxtConfig({
 
 ### Not needed
 
-Measured with Nuxt 4.7.1, these settings are not needed: `build.transpile` for the brix packages, `vite.optimizeDeps` and `ssr: true`. Each was removed once, and the build, the built server and `nuxt dev` all passed. Nuxt compiles the packages' source, and its dev server pre-bundles the components on its own.
+Measured with Nuxt 4.7.1, these settings are not needed: `build.transpile` for the brix packages, `vite.optimizeDeps` and `ssr: true`. Each was removed once, and the build, the built server and `nuxt dev` all passed. Nuxt compiles the packages' source. Its dev server pre-bundles the main entry point on its own, which the release check asserts, and the paths the page imports, which was measured once.
 
 ## assets/app.css
 
@@ -53,24 +55,27 @@ The plugin sets up four things.
 
 - **Labels and language.** `createUiLabels` takes a label catalogue, German here, and `createUiLanguage('de')` gives the language. Without the catalogue, the date field's clear button is named "Clear". Without the language, the calendar view's title reads "December 2026". See [Wording and labels](/brix/guide/labels/).
 - **The link door.** `createLinkDoor` with `NuxtLink` makes brix draw its links with `NuxtLink`. Without the door, brix draws the `RouterLink` that Nuxt registers, and the served link is the same. The release check cannot tell the two apart in the markup.
-- **The boot script.** It is set here with `useHead`, not in `nuxt.config.ts`. Imported there, `@noix-dev/brix-core` made `nuxt dev` warn under Node 24 ("Stripping types is currently unsupported for files under node_modules"), because the packages ship TypeScript source.
+- **The boot script.** It applies the stored theme and mode before the page paints, reading the cookies. It is set here with `useHead`, not in `nuxt.config.ts`. Imported there, `@noix-dev/brix-core` made `nuxt dev` warn under Node 24 ("Stripping types is currently unsupported for files under node_modules"), because the packages ship TypeScript source.
 - **The stored theme and mode,** on `<html>`. See below.
 
-### One fixed theme
+### The stored theme and mode
 
-If your application has one theme and no choice, write `'data-brix-theme': 'kingfisher'` beside `lang` in `app.head.htmlAttrs`. You do not need the cookie code in the plugin below.
-
-### A theme and mode the reader chooses
-
-Do not write the theme in `htmlAttrs` then. A constant `data-brix-theme` there was seen in a browser to overwrite the stored theme on hydration.
-
-Keep the stored appearance in cookies instead:
-
-- `setAppearanceStorage(cookieStorage())` stores the choice in cookies, and the boot script reads them with `source: 'cookie'`.
-- On the server, the plugin reads the two cookies with `useCookie` and gives `useHead` reactive `htmlAttrs`. The server then renders the stored theme and the dark class.
-- In the browser, the two values follow the document after `initAppearance` and after every change. A later update of the head writes the current choice.
+The stored appearance lives in cookies, so the server can render it. On the server, the plugin reads the two cookies with `useCookie`, checks them with `asThemeName` and `asThemePreference`, and gives `useHead` the theme and the dark class as reactive `htmlAttrs`.
 
 A stored `system` mode cannot be known on a server. The server writes no dark class, and the boot script sets it from the reader's colour scheme before the page paints.
+
+The `import.meta.client` block runs in the browser. Line by line:
+
+- `setAppearanceStorage(cookieStorage())` makes the appearance functions write the cookies the server reads.
+- `initAppearance` applies the stored values and, under `system`, follows the reader's colour scheme.
+- The first `mirror()` call copies what is on the document into the two values the head uses. Under a stored `system` mode, the dark class the boot script set becomes the head's value too, so a later update of the head does not remove it.
+- `subscribeAppearance(mirror)` does the same after every change, so the head always writes the current choice.
+
+### One theme
+
+An application with one theme keeps the same plugin with one name in `THEMES`. Nothing else changes.
+
+Do not write the theme as a constant in `app.head.htmlAttrs` instead. A constant there was seen in a browser to overwrite a stored theme on hydration, and the release check does not test that form.
 
 ### Caching
 
@@ -156,8 +161,8 @@ export default defineNuxtPlugin((nuxtApp) => {
 
 ## pages/index.vue
 
-- **On the server.** The components from the main entry point, the date picker and the calendar view render on the server. `@internationalized/date` did not need to be in the manifest.
-- **Client-only components.** The chart is client-only. Draw it inside `<ClientOnly>`, here with a fallback text. Install its optional peers, `chart.js` and `vue-chartjs`, or the build fails, although the server never draws the chart. The other client-only paths take the same wrapper. The crop dialog and the image field must also be imported on the client only: see [Server rendering](/brix/guide/server-rendering/#what-is-client-only).
+- **On the server.** Components from the main entry point render on the server, and so do the date picker and the calendar view. Those are two of the five paths promised to render on a server. The other three are tested by the package's own server tests, not in this application.
+- **Client-only components.** The chart is the one client-only path this page draws. Draw it inside `<ClientOnly>`, here with a fallback text. Install its optional peers, `chart.js` and `vue-chartjs`, or the build fails, although the server never draws the chart. The other client-only paths are expected to take the same wrapper, but they were not run in Nuxt. The crop dialog and the image field cannot be imported on a server at all, so import them on the client only: see [Server rendering](/brix/guide/server-rendering/#what-is-client-only).
 - **Toasts** are raised in the browser, here from a click.
 - **Overlays.** The dialog and the date field's calendar draw nothing on the server. They appear after hydration.
 
@@ -247,18 +252,27 @@ const events: CalendarEvent[] = [{ id: 1, title: 'Wheel build', start: '2026-12-
 
 The release check reads what the built server sends for this page:
 
-- every component's markup and the breadcrumb's link
+- the markup of a `Button`, a `Badge`, a `Card`, a `DataTable` with both rows, a `Breadcrumbs` with its link, a `DatePicker` and a `CalendarView`. The `Dialog` and the `ToastHost` are on the page, but their markup is not checked.
 - German from the language and from the label catalogue
 - the boot script
 - `<html>` with the stored theme and dark class, the fallback without cookies or for an unknown theme, and no dark class for a stored `system` mode
 - no chart in the server's markup
 - the component classes, both themes and the font import in the built CSS
 
-`nuxt dev` then serves the same page and its modules with no error in its log.
+`nuxt dev` then serves the same page, its page module and the pre-bundled main entry point with no error in its log.
 
-The release check runs no browser. A browser hydrated the application once, by hand, on 2026-12-12: Chromium, about 800px wide, on the built server and under `nuxt dev`. The stored theme and dark class held after hydration, and a stored `system` mode followed the colour scheme. The console showed no hydration warning and no error. The dialog opened and closed, a toast showed, the date field's calendar opened with a German month name, the chart drew after mount and the font loaded.
+The release check runs no browser. A person checked the application by hand three times on 2026-12-12, in Chromium at about 800px wide, on the built server and under `nuxt dev`. The first check found the problem with a constant theme in `htmlAttrs` described above. The second and third came after the switch to cookies, the third on the final plugin. The third check saw:
 
-Not checked: Safari and Firefox, a phone width, a change of the system colour scheme while the page is open, a navigation between two pages, streaming, and whether anything flashes before the first paint on a slow connection.
+- without a cookie, the fallback theme and no dark class
+- a stored second theme and dark mode, sent by the server and kept after hydration
+- a stored `system` mode, sent without a dark class; with a dark colour scheme the class was set after hydration and stayed after a toast and an opened dialog, and with a light one it was absent
+- an unknown theme in the cookie, the fallback theme
+- the toast showing, and the dialog opening and closing on Escape
+- under `nuxt dev`, no hydration warning and no error in the console; on the built server, no error. A production build prints no hydration details, so the hydration statement is about `nuxt dev` only.
+
+Two more things were seen once, while the application was being built, and not in those checks: the dark class under `system` kept after a change of the page title, and a prerendered page behind a proxy that removed the cookies, which showed the stored theme after hydration.
+
+Not checked: Safari and Firefox, a phone width, a change of the system colour scheme while the page is open, a navigation between two pages, streaming, whether anything flashes before the first paint on a slow connection, other package managers, other Nuxt versions, and the release check on Linux. The measurements that dropped `build.transpile`, `vite.optimizeDeps` and `ssr: true` hold for Nuxt 4.7.1.
 
 ## Next steps
 

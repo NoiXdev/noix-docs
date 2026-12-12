@@ -32,7 +32,7 @@ The role contract, the themes, light and dark, the density rules, the Tailwind w
 | `@noix-dev/brix-tokens/themes/registry.json` | the themes that ship, by name                                   |
 | `@noix-dev/brix-tokens/contract.json`     | the roles, and every pairing the contract measures                 |
 | `@noix-dev/brix-tokens/theme-check`       | `checkTheme` and `formatThemeReport`, to test a theme of your own  |
-| `@noix-dev/brix-tokens/fonts.css`         | fetches the font family the shipped themes name                    |
+| `@noix-dev/brix-tokens/fonts.css`         | fetches the font family the shipped themes name; import it first in your stylesheet, or the build drops it |
 | `@noix-dev/brix-tokens/contrast`          | the contrast maths: parsing a colour, a ratio, a wash              |
 | `@noix-dev/brix-tokens/canvasColor`       | resolving a role to a value for a canvas                           |
 | `@noix-dev/brix-tokens/perceptual`        | perceptual distance (ΔEok) and simulated dichromacies              |

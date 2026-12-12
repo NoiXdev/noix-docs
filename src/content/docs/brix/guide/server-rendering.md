@@ -107,11 +107,11 @@ An open `Dialog` or `PopoverPanel` writes none of its panel into the server's ma
 
 Every component's usage example is rendered twice where there is no DOM at all, and must give equal markup, no warning and no timer left running. That run compiles the components for a server. It is then rendered with the browser's globals hidden and hydrated in a simulated browser at a desktop width, and the components that switch on a screen width once more at a phone's width, and must give no warning. That run hydrates markup built from components compiled for the browser.
 
-One framework's server build is tested. The brix release builds a Nuxt application from the packed packages and checks what its server sends: see [Using brix from Nuxt](/brix/guide/nuxt/). A browser hydrated that application once, by hand.
+One framework's server build is tested. The brix release builds a Nuxt application from the packed packages and checks what its server sends: see [Using brix from Nuxt](/brix/guide/nuxt/). A person checked that application in a browser by hand, three times on one day.
 
 Not tested:
 
-- hydration in a real browser, beyond that one look at the Nuxt application
+- hydration in a real browser, beyond those hand checks of the Nuxt application
 - streaming rendering
 - a server build of any framework other than Nuxt
 - a server and a browser in different time zones, with different default languages, or with time passing between the server render and hydration
