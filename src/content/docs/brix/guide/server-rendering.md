@@ -31,7 +31,7 @@ The other five doors are client-only:
 | `@noix-dev/brix-vue/image-upload` | The same: it imports the crop dialog. |
 | `@noix-dev/brix-vue/comment-composer` | Not tested. Treat it as client-only. |
 
-Render these on the client only, in whatever way your framework offers. Import the crop dialog and the image field on the client only too, because a plain import fails on the server before anything is rendered. In plain Vue that is an async component rendered once the page has mounted:
+Render these on the client only, in whatever way your framework offers. In Nuxt that is `<ClientOnly>`: see [Using brix from Nuxt](/brix/guide/nuxt/). Import the crop dialog and the image field on the client only too, because a plain import fails on the server before anything is rendered. In plain Vue that is an async component rendered once the page has mounted:
 
 ```vue
 <script setup lang="ts">
@@ -107,16 +107,19 @@ An open `Dialog` or `PopoverPanel` writes none of its panel into the server's ma
 
 Every component's usage example is rendered twice where there is no DOM at all, and must give equal markup, no warning and no timer left running. That run compiles the components for a server. It is then rendered with the browser's globals hidden and hydrated in a simulated browser at a desktop width, and the components that switch on a screen width once more at a phone's width, and must give no warning. That run hydrates markup built from components compiled for the browser.
 
+One framework's server build is tested. The brix release builds a Nuxt application from the packed packages and checks what its server sends: see [Using brix from Nuxt](/brix/guide/nuxt/). A browser hydrated that application once, by hand.
+
 Not tested:
 
-- hydration in a real browser
+- hydration in a real browser, beyond that one look at the Nuxt application
 - streaming rendering
-- a framework's own server build
+- a server build of any framework other than Nuxt
 - a server and a browser in different time zones, with different default languages, or with time passing between the server render and hydration
 - the async component above for the client-only paths: no test runs it
 
 ## Next steps
 
+- [Using brix from Nuxt](/brix/guide/nuxt/) — a whole Nuxt application, file by file.
 - [Importing components](/brix/getting-started/importing-components/) — the paths with their own door.
 - [Wording and labels](/brix/guide/labels/) — the words the components draw, which are a separate setting from the language.
 - [Building on brix](/brix/guide/building-on-brix/) — the other things a component expects from its host.
