@@ -23,6 +23,18 @@ New and changed:
   invitation is invalid or has expired. Ask for a new one.* See
   [Logging in](/pulsix/user/getting-started/#logging-in) and
   [First setup](/pulsix/admin/installation/first-setup/).
+- **Redesigned personal account area.** *Security*, *Appearance*, *Notifications*,
+  *Profile*, *API tokens* and *My activity* have the new look, with the bell and the
+  version in the shell and light mode. Notifications are a table (events down, *In app* /
+  *E-mail* / *Browser* across) showing what is in effect and where it comes from; density
+  is three cards; the authenticator code is six boxes confirmed with *Confirm*, and the
+  secret and recovery codes have copy buttons. Changing sign-in methods, and regenerating
+  recovery codes, ask you to confirm it is you first; a refused regeneration says your
+  current codes still work. A first second factor on a password-only account warns that
+  API tokens were revoked, in the recovery-codes dialog or, for a passkey, in the passkey
+  dialog with *Done*. Tokens and *My activity* are tables with a filter bar and a columns
+  menu; a token secret is shown once and closed only with *Done*. See
+  [Account and security](/pulsix/user/account-and-security/).
 - **A redesigned app shell.** The top bar now carries breadcrumbs, the host search
   (`⌘K` / `Ctrl+K`; *Enter* opens the host list filtered) and the bell. The account menu
   at the foot of the sidebar shows your name, with *My account*, *API explorer*, a colour

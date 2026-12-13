@@ -13,14 +13,17 @@ organization you came from, then your name and role, and the pages *Security*,
 *Appearance*, *Notifications*, *Profile*, *API tokens* and *My activity*. They belong to you, not to an
 organization, and they look the same in every organization. The organization's and the
 instance's settings have a sidebar of their own, see [Settings](/pulsix/user/team-and-roles/#settings).
+The top bar with the bell, and the version at the foot of the sidebar, are there too, and
+the pages follow your colour mode, light or dark. The breadcrumb reads, for example,
+*My account > Notifications*.
 Your pages open even while you belong to no organization yet; the sidebar then has no
 way back to an organization.
 
 - **Security:** password, second factor, passkeys, recovery codes and the lock PIN,
   described below.
 - **Appearance:** see [Appearance](#appearance).
-- **Profile:** your name, e-mail address and organizations, read only; an administrator
-  changes your name and e-mail address.
+- **Profile:** your name, e-mail address and organizations, read only, with your roles as
+  badges; an administrator changes your name and e-mail address.
 - **API tokens:** your personal tokens, see [Personal tokens](#personal-tokens).
 - **My activity:** everything you did, across every organization you belong to, with
   the time, the organization, the action and the object. It is a list like any other;
@@ -56,10 +59,12 @@ what concerns you. *Notifications* in your settings lists the events:
 | Alert resolved | you can see alerts; only for alerts you were told about |
 | Run failed | you can see runs |
 
-Each event has a column per way of telling you: *In app* (the bell), *E-mail* and
-*Browser*. For
+The events are the rows of a table, with a column per way of telling you: *In app* (the
+bell), *E-mail* and *Browser*. For
 each you choose *On*, *Off* or *Inherit* — for all your organizations, for one
-organization, or (alerts only) for one monitoring group of it. The page shows what is
+organization, or (alerts only) for one monitoring group of it; choose the group in the
+select above the table, where *Whole organization* can be picked again after a group.
+Under each choice the table shows what is
 in effect and where it comes from: the installation's default and your organization's
 [notification defaults](/pulsix/user/team-and-roles/#settings), or your own setting. When a host is in several monitoring groups you set
 something for, the group with the highest priority decides; if two such groups have the
@@ -129,8 +134,8 @@ your account, so it follows you to every browser and device.
   *Preview* badge: light mode is new, and pages that have not been redesigned yet may
   still show colours meant for dark mode. If your saved settings cannot be loaded, the
   card says so and the mode cannot be changed until you reload the page.
-- **Density:** *Comfortable*, *Standard* or *Compact*; it changes the row height and the
-  type size of every list.
+- **Density:** *Comfortable*, *Standard* or *Compact*, three cards (without a preview);
+  it changes the row height and the type size of every list.
 - **Page size:** how many rows a list shows per page (10, 25, 50 or 100).
 - **Language:** see [Language](#language).
 - **Saved column choices:** every list with the columns you chose, for example *2 of 9
@@ -210,13 +215,25 @@ code or a passkey. If you lost your second factor as well, see below.
 
 Every account needs at least one second factor. Under *Settings → Security*:
 
-- **Authenticator app**: scan the QR code with any TOTP app, confirm with a code,
-  and store the eight recovery codes shown once. Setting it up, like regenerating the
-  recovery codes, happens in a dialog; the codes stay on screen until you select
-  *I have saved these*.
+- **Authenticator app**: scan the QR code with any TOTP app, or copy the secret with its
+  copy button, enter the code in six boxes and select *Confirm*, and store the eight
+  recovery codes shown once (they have a copy button too). Setting it up, like
+  regenerating the recovery codes, happens in a dialog; the codes stay on screen until you
+  select *I have saved these*.
 - **Passkeys**: register a passkey (platform authenticator, security key or password
-  manager), in a dialog. Passkeys log you in without a password and count as a completed second
+  manager), in a dialog that cannot be closed while the browser's prompt is open. Passkeys
+  log you in without a password and count as a completed second
   factor. You can register several and name them.
+
+Changing your sign-in methods asks you to confirm it is you first, with a code from your
+second factor (or, on a demo instance, your password), also on the administrators' pages.
+Regenerating the recovery codes asks the same when needed; the question stays open while
+the new codes are made, and if it fails, the message says that your current codes still
+work.
+
+If your account had only a password, its first second factor **revokes your API tokens**.
+A warning says so: in the recovery-codes dialog after an authenticator app, and, after a
+passkey, in the passkey dialog, which then stays open until you select *Done*.
 
 At sign-in the code is entered in six boxes (an authenticator app's autofill fills them
 at once) and sent with *Verify* or *Enter*; it is not sent by the sixth digit, and an
@@ -244,7 +261,8 @@ The *Language* card on *Settings → Appearance* sets the language of the interf
 your account. The choices are *Instance default* (the language the administrators
 chose for the installation), *English* and *Deutsch*. The choice is stored with your
 account, so it follows you to every browser and device, and it applies as soon as
-you select it. Dates and numbers are formatted the way that language expects.
+you select it, and the cursor stays where it was. Dates and numbers are formatted the way
+that language expects.
 
 Messages that come from the server, such as error texts, e-mails and webhook
 notifications, and this documentation are in English whatever you choose. The
@@ -375,12 +393,17 @@ member all need you signed in, whatever the token's role. A token can still list
   demoted, the token follows; if you leave an organization, its grant disappears;
 - an optional **expiry date**; leave it empty for a token that never expires.
 
-The token value, which starts with `pxp_`, is shown once. Copy it before you press
-*Done*. A list shows each token with its organizations (for example `acme: Operator`),
-when it was last used, when it expires and when it was created.
+The token value, which starts with `pxp_`, is shown once, with a copy button, and only
+*Done* closes it; copy it first. The kind is chosen on two cards and the expiry with a date
+picker. The list is a table, newest first, showing each token with its organizations (for
+example `acme: Operator`), when it was last used, when it expires and when it was created.
+Search and filters sit in a bar above it with their active filters and *Reset*; a *Columns*
+menu, the page size and the row menu (also on right click) work as on other lists, see
+[Working with lists](/pulsix/user/working-with-lists/#columns). With no tokens, or none
+matching, the list says so.
 
 Use *…* → *Edit* to change the name, the organizations and their roles or the expiry,
-and *Revoke…* to end the token in every organization at once. You can have 50 tokens, and a
+and *Revoke…* to end the token in every organization at once (it asks first). You can have 50 tokens, and a
 token can hold grants in 50 organizations.
 
 A request outside the grants is refused. A personal token that has no grant in an

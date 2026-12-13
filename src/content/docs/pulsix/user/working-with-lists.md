@@ -81,6 +81,11 @@ of Pulsix adds a column that a list shows by default, it appears in your list to
 columns you hid stay hidden. The *Appearance* settings page lists every list with its
 saved columns and a *Reset*.
 
+Your personal token list and *My activity* (under *My account*) use a simpler columns menu:
+it shows or hides columns, and a column you turn back on returns at the end rather than
+at its old place. *My activity* has a filter bar with the time range and object type
+chips, the columns menu and the page size.
+
 ## Opening a row
 
 Click anywhere in a row to open it. A row that has a page of its own — a host, a
