@@ -8,3 +8,9 @@ sidebar:
 import BrixApi from '../../../../components/brix/BrixApi.astro';
 
 <BrixApi family="pin-field" />
+
+## Notes
+
+**Focusing the field from code.** In Vue the component exposes `focus()`: take a template ref on `PinField` and call it. In React `ref` still points at the field's outer element, so the same handle is a prop of its own, `focusRef`, which is filled with an object carrying `focus()`. Both put the caret in the first empty box, in the last box when every box is filled, or in the one input with `variant="single"`, and both do nothing while the field is disabled or not interactive.
+
+**The repeat row.** With `confirm`, the `data-*` attributes you pass are copied to every input of the repeat row as well, so an attribute that tells a password manager to leave the field alone reaches both rows. `data-testid` and `data-slot` are not copied.
