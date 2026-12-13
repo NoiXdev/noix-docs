@@ -20,3 +20,5 @@ In React, if you stop giving `value` (`undefined` after a string), the document 
 The six toolbar glyphs are props in React (`boldIcon`, `italicIcon`, `underlineIcon`, `bulletListIcon`, `orderedListIcon`, `linkIcon`) where Vue has slots (`bold-icon` and so on). A prop that holds nothing draws the default glyph.
 
 In React, `ref` reaches `{ editor, insertText, insertFiles }`. `editor` is the `Editor` of `@tiptap/core`, and you type the ref with `ComponentProps<typeof RichEditor>['ref']`. `editor` is `null` until the editor is built after the mount, and again once it is destroyed. In Vue the component exposes the `@tiptap/vue-3` editor as `editor`, with `insertText` and `insertFiles`.
+
+Inside a `Dialog`, Escape reaches the two editors in a different order. In Vue the editor emits `escape` first and the dialog closes after it; calling `preventDefault()` in your handler keeps the dialog open. In React the dialog takes the key first, so `onEscape` is not called inside a `Dialog`.

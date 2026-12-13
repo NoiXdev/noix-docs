@@ -2723,7 +2723,7 @@
             "kind": "function",
             "signature": "(option: OptionLike, term: string) => boolean",
             "value": null,
-            "description": "Whether the option matches a typed term: its label, description, hint or path holds the term, in any case. The term is trimmed, and a blank term matches every option."
+            "description": "Whether the option matches a typed term: its label, description, hint or path holds the term, in any case and with or without accents (`muller` finds `Müller`, and `müller` finds `Muller`). The term is trimmed, and a blank term matches every option."
           },
           {
             "name": "optionSections",
@@ -3233,6 +3233,22 @@
         "types": []
       },
       {
+        "id": "search-fold",
+        "title": "Search fold",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "foldSearch",
+            "kind": "function",
+            "signature": "(text: string) => string",
+            "value": null,
+            "description": "A text as a search compares it, folded in exactly three steps: lower case that does not depend on the locale; `ß` (and its capital) written as `ss`; and canonical decomposition (NFD) with every combining mark taken off. So `Müller Straße` and `muller strasse` meet, and a letter written with a combining mark meets the same letter written precomposed."
+          }
+        ],
+        "types": []
+      },
+      {
         "id": "safe-href",
         "title": "Safe href",
         "family": null,
@@ -3567,7 +3583,7 @@
             "kind": "constant",
             "signature": null,
             "value": null,
-            "description": "Shows a toast from anywhere: `success`, `error`, `task` (a running toast the caller settles), `promise` (a task that settles as the given work does), `dismiss` by id, and `clear`. Every call goes into the one queue `getToasts` and `subscribeToasts` read; on a server nothing is queued."
+            "description": "Shows a toast from anywhere: `success`, `error`, `warning`, `neutral`, `task` (a running toast the caller settles), `promise` (a task that settles as the given work does), `dismiss` by id, and `clear`. Every call goes into the one queue `getToasts` and `subscribeToasts` read; on a server nothing is queued."
           },
           {
             "name": "TOAST_MAX",
@@ -3582,6 +3598,13 @@
             "signature": "number",
             "value": "6_000",
             "description": "How long a success stays up. Errors stay until closed, and so does a success that carries a `link`, unless the toast names a duration: the host's viewport is portalled to `body`, which puts the link among the last tab stops on the page, and a clock this short expires before a keyboard user can reach it. `toastClockLength` holds the rule."
+          },
+          {
+            "name": "TOAST_WARNING_MS",
+            "kind": "constant",
+            "signature": "number",
+            "value": "10_000",
+            "description": "How long a warning stays when it names no duration of its own, whatever the host's duration is: longer than a success, because a warning is read rather than glanced at. `duration: null` keeps one until it is closed. `toastClockLength` holds the rule."
           }
         ],
         "types": [
@@ -3725,6 +3748,13 @@
             "signature": "(wall: WallDateTime, timeZone?: string) => string",
             "value": null,
             "description": "The instant at which `timeZone`'s clock shows `wall`, as `toISOString()` writes it; in the runtime's own zone when none is given (or one `Intl` refuses), exactly as `new Date('YYYY-MM-DDTHH:MM')` reads it. A wall time that does not exist (the hour the clocks skip in spring) moves forward by the gap; one that exists twice (the hour repeated in autumn) takes the earlier instant. That is `Temporal`'s `'compatible'` rule, and what `Date` does in the runtime's own zone. A year from 1 to 99 is that year, in a zone as without one."
+          },
+          {
+            "name": "zoneToday",
+            "kind": "function",
+            "signature": "(timeZone?: string, now?: Date) => Date",
+            "value": null,
+            "description": "Today in `timeZone`, as a `Date` whose local fields (`getFullYear`, `getMonth`, `getDate`) are that zone's date at `now`: what the date helpers that read today from a `Date` (`parseDateInput`, `parseRangeInput`, `rangePreset`) take. Its local time is noon. Without a zone, or with one `Intl` refuses, it is a copy of `now`, the runtime's own today."
           }
         ],
         "types": ["WallDateTime"]
@@ -3761,7 +3791,7 @@
             "kind": "function",
             "signature": "(option: TimeZoneOption, query: string) => boolean",
             "value": null,
-            "description": "Whether `query` finds `option`: its city, its id or its generic name contains the query (case ignored), and so does the other spelling of a zone engines spell two ways (`kolkata` finds `Asia/Calcutta`); or the query is an offset (`+2`, `+02`, `UTC+2`, `UTC+02:00`, `-5` with either minus) that the option's offset is, and a bare `utc` or `gmt` finds offset zero. An offset without minutes matches every offset of that hour. An empty query finds every option."
+            "description": "Whether `query` finds `option`: its city, its id or its generic name contains the query (case and accents ignored), and so does the other spelling of a zone engines spell two ways (`kolkata` finds `Asia/Calcutta`); or the query is an offset (`+2`, `+02`, `UTC+2`, `UTC+02:00`, `-5` with either minus) that the option's offset is, and a bare `utc` or `gmt` finds offset zero. An offset without minutes matches every offset of that hour. An empty query finds every option."
           },
           {
             "name": "sameTimeZone",
