@@ -30,7 +30,8 @@ Pulsix, the wizard asks for a **setup token**, a code of the form
 
   If setup is already completed, the command says so.
 
-Open the logged link and the token is filled in for you; otherwise paste it into the
+The token field in the wizard shows this command with a copy button. Open the logged
+link and the token is filled in for you; otherwise paste it into the
 first step of the wizard. Case, spaces and dashes do not matter. A wrong token is
 refused and the wizard says so; copy it again from the log. After repeated
 wrong tokens from one address, further attempts from it are refused for a while. The token is derived from your master key, so it
@@ -38,13 +39,17 @@ is the same on every manager and after every restart, and nothing about it is st
 
 ## Steps
 
+The wizard is a split page: the list of steps stands on the left, and on a phone a
+compact *Step n of 4* bar replaces it. Enter submits the current step, and light and
+dark mode both work.
+
 1. **Instance administrator.** The setup token, the language of the interface, e-mail address,
    display name and a password of at least 12 characters. This account manages the installation itself
    (organizations, instance settings) and is also the owner of the first
    organization. The language you pick (English or Deutsch) becomes the instance
    default, see [Interface language](/pulsix/admin/configuration/language/); the
    wizard switches to it as soon as you choose.
-2. **First organization.** A name and a slug. The slug is part of every URL
+2. **First organization.** A name and a slug; the button beside the slug field derives it from the name. The slug is part of every URL
    (`/o/<slug>/…`) and cannot be changed later.
 3. **Outgoing mail (optional).** SMTP host, port, credentials and sender address.
    Mail is needed for invitation e-mails, password reset links and alert e-mails. You

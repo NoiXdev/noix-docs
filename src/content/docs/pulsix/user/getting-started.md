@@ -9,7 +9,12 @@ sidebar:
 
 Open the address your administrator gave you. Log in with e-mail and password, then
 confirm with your authenticator app, or choose *Use a passkey* if you have
-registered one. New accounts start from an invitation link and are asked to set up a
+registered one. The code is entered in six boxes and sent with *Verify* (or *Enter*),
+never by typing the sixth digit; an incomplete code is refused with *Enter all 6
+digits.* After a refused code the boxes are cleared and ready for the next try. Notices
+(for example that your session ended) and errors appear in boxes above the button, and
+after a refused sign-in the cursor returns to the field to fix. The sign-in, lock and
+setup pages follow your colour mode (*Light*, *Dark* or *System*). New accounts start from an invitation link and are asked to set up a
 second factor before anything else. If you forgot your password, use *Forgot
 password?*; see [Account and security](/pulsix/user/account-and-security/#forgot-your-password).
 

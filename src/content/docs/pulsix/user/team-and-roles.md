@@ -70,7 +70,10 @@ invitee receives a link that is valid for seven days, chooses a display name and
 password of at least 12 characters, and is asked to enrol a second factor. People
 who already have a Pulsix account (in another organization, for example) sign in to that account first and then open the link: the invitation shows
 which account they are signed in as and joins it with one click. Opening the link
-without signing in asks them to sign in; the invitation stays valid until then.
+without signing in asks them to sign in; the invitation stays valid until then. An
+expired or already used link says *This invitation is invalid or has expired. Ask for a
+new one.* (in German, *Diese Einladung ist ungültig oder abgelaufen. Bitte um eine neue.*),
+and the fields are locked while the request runs.
 
 Invitations are listed under the member table with the address, role, who sent
 them and when they expire. *Revoke* withdraws one, and its link stops working.

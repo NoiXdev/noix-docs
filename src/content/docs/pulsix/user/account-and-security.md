@@ -175,7 +175,7 @@ Use *Forgot password?* on the sign-in page.
 On the page the link opens, enter the new password twice. Setting it ends every
 session of your account and does **not** sign you in: go to the sign-in page and
 sign in with the new password and your second factor. A link that has expired or
-was already used says so and offers to request a new one.
+was already used shows one message and a way to request a new link.
 
 ### Temporary password
 
@@ -184,7 +184,10 @@ confirm your second factor. Pulsix then shows *Choose a new password* and nothin
 else: enter the temporary password and a new password of your own, which must be
 different from the temporary one. Afterwards you continue into the app. Until you
 have done this, every other page leads back to this screen, also when you sign in
-with a passkey. *Sign out* on that screen leaves without changing anything.
+with a passkey. Like the other pages without the app navigation (the second-factor setup and the
+offer to set a lock PIN), it has a bar with the logo and *Sign out* at the top, which
+leaves without changing anything. Fields are locked while the change is saved, also in
+the password dialog under *Settings → Security*.
 
 A temporary password works for 24 hours. Once it has expired, signing in with it
 fails just like a wrong password, so ask an instance administrator for a new one.
@@ -214,6 +217,11 @@ Every account needs at least one second factor. Under *Settings → Security*:
 - **Passkeys**: register a passkey (platform authenticator, security key or password
   manager), in a dialog. Passkeys log you in without a password and count as a completed second
   factor. You can register several and name them.
+
+At sign-in the code is entered in six boxes (an authenticator app's autofill fills them
+at once) and sent with *Verify* or *Enter*; it is not sent by the sixth digit, and an
+incomplete code is refused with *Enter all 6 digits.* After a refused code the boxes
+are cleared and focused again. The recovery code and passkey options work as before.
 
 Lost your authenticator? Use a recovery code at the second-factor prompt, then
 re-enrol. Without recovery codes an instance administrator has to reset your second
@@ -276,7 +284,8 @@ Pulsix offers to set a new one after your next sign-in, or you set one under
 ### Locking your session
 
 Select the lock icon (*Lock session*) at the top of the page. If you have no PIN yet,
-Pulsix asks you to set one first (*Set PIN and lock*) and then locks the session.
+Pulsix asks you to set one first, entering it twice (*New PIN* and *Repeat PIN*), and
+then locks the session.
 
 A locked session shows only *Session locked* and the four PIN boxes; the page you
 were on is not displayed behind it. The lock belongs to the session, not to the
@@ -286,12 +295,12 @@ only unlock, sign out and show which account it belongs to; Pulsix refuses every
 else, including API requests made with that session.
 
 - **Unlock** with the PIN. The session unlocks as soon as you enter the fourth digit;
-  there is no *Unlock* button. A wrong PIN clears the boxes and says how many attempts
-  are left. If your PIN is an older one with more than 4 digits, the lock screen shows a
+  there is no *Unlock* button. A wrong PIN clears the boxes and is shown at the field with
+  the attempts left; the field does not shake. If your PIN is an older one with more than 4 digits, the lock screen shows a
   single field with an *Unlock* button instead, and a note that you can set a new 4-digit
   PIN under *Settings → Security*.
 - After **five wrong PINs in a row** the session ends. Pulsix takes you to the
-  sign-in page and says so; sign in again with your password and second factor.
+  sign-in page, which says so in a notice above the button; sign in again with your password and second factor.
 - **Sign out** on the lock screen ends the session without unlocking it.
 - A locked session still ends at its normal 12-hour end. After that, the PIN no
   longer helps: Pulsix takes you to the sign-in page, and you sign in again with your

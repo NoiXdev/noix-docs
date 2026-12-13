@@ -9,6 +9,20 @@ sidebar:
 
 New and changed:
 
+- **Redesigned sign-in, lock screen and first-run setup.** Sign-in is a centred card;
+  the second-factor code is six boxes, sent with *Verify* or *Enter* (an incomplete code
+  is refused with *Enter all 6 digits.*) and cleared again after a refused code. Notices
+  and errors appear as boxes above the button. Forgotten password, reset, invitation and
+  the pages without the app navigation (temporary password, second-factor setup, the
+  offer to set a lock PIN) have the new look, the latter with a bar carrying the logo and
+  *Sign out*, and fields lock while saving. The lock PIN is four boxes, asked for twice
+  when set; a wrong PIN no longer shakes but is shown at the field with the attempts
+  left. The first-run setup is a split page with the step list, a copy button for the
+  setup-token command and a button that derives the organization's slug from its name. All
+  of them follow the colour mode. An expired or used invitation link now says *This
+  invitation is invalid or has expired. Ask for a new one.* See
+  [Logging in](/pulsix/user/getting-started/#logging-in) and
+  [First setup](/pulsix/admin/installation/first-setup/).
 - **A redesigned app shell.** The top bar now carries breadcrumbs, the host search
   (`⌘K` / `Ctrl+K`; *Enter* opens the host list filtered) and the bell. The account menu
   at the foot of the sidebar shows your name, with *My account*, *API explorer*, a colour
