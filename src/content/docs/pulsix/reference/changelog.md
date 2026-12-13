@@ -9,6 +9,22 @@ sidebar:
 
 New and changed:
 
+- **A redesigned app shell.** The top bar now carries breadcrumbs, the host search
+  (`⌘K` / `Ctrl+K`; *Enter* opens the host list filtered) and the bell. The account menu
+  at the foot of the sidebar shows your name, with *My account*, *API explorer*, a colour
+  mode choice (*Light*, *Dark*, *System*) and *Log out*, and the version above it.
+  Instance administrators find *+ New organization* in the organization switcher. On a
+  narrow screen a menu button opens the navigation as a drawer. See
+  [The interface](/pulsix/user/getting-started/#the-interface).
+- **Sign in again in place.** When your session ends, Pulsix no longer takes you to the
+  sign-in page. A dialog asks for your password and second factor, or a passkey; the page
+  behind it is hidden, and unsaved input survives signing in as the same account. A
+  different account lands on its own start page. See
+  [When your session has ended](/pulsix/user/account-and-security/#when-your-session-has-ended).
+- **Notices across the full width.** Notices about your session, a new version or demo
+  mode appear as strips under the top bar.
+- **Colour mode in the account menu.** It is the same saved choice as
+  *Settings → Appearance*.
 - **Light mode, as a preview.** *Settings → Appearance* has a *Colour mode* card with
   *Light*, *Dark* and *System*; *Dark* stays the default. Pages that have not been
   redesigned yet may still show colours meant for dark mode. See

@@ -73,7 +73,9 @@ choose otherwise.
 
 They arrive in the **bell** at the top: it shows how many unread notifications you have
 in the organization you are in, and a small dot when other organizations have unread
-ones (listed in its panel). Opening one marks it read and takes you to it; *Mark all
+ones (listed in its panel under *Unread in other organizations*). The panel is titled
+*Notifications* and links to your notification *Settings*; it says *Nothing new here.*
+when there is nothing to read. Opening one marks it read and takes you to it; *Mark all
 read* clears the organization's list. Several notifications of one kind within a minute
 are grouped ("37 critical alerts") and the group opens to its entries. Notifications are
 kept for 30 days.
@@ -122,7 +124,8 @@ values, reasons or output. *Recent browser notifications* lists what was sent.
 your account, so it follows you to every browser and device.
 
 - **Colour mode:** *Light*, *Dark* or *System*. *Dark* is the default until you choose.
-  *System* follows the setting of your device and changes with it. The card carries a
+  *System* follows the setting of your device and changes with it. The account menu at
+  the foot of the sidebar offers the same choice; it is the same saved setting. The card carries a
   *Preview* badge: light mode is new, and pages that have not been redesigned yet may
   still show colours meant for dark mode. If your saved settings cannot be loaded, the
   card says so and the mode cannot be changed until you reload the page.
@@ -304,19 +307,37 @@ your password and a code from your authenticator app (or a recovery code) and se
 stays as it is. Renewing replaces the session, so any other copy of the old session
 stops working.
 
-*Later* (or Escape) closes the dialog and leaves a strip below the top bar with
-the time left and a *Renew* button, so you can finish what you are doing first. When
-the time runs out and the session has not been renewed, Pulsix takes you to the
-sign-in page and says that your session has expired.
+*Later* (or Escape) closes the dialog and leaves a strip across the full width under the
+top bar with the time left and a *Renew* button, so you can finish what you are doing
+first. When the time runs out and the session has not been renewed, Pulsix asks you to
+sign in again, see below.
+
+### When your session has ended
+
+When the session ends, Pulsix no longer sends you to the sign-in page. A dialog says
+*Your session has expired. Sign in again.* (or *Your session has ended. Sign in again
+to continue.* when it ended another way, for example by an administrator or from another
+browser) and asks you to sign in again in place: with your password and a code from your
+authenticator app, or with a passkey.
+
+- The page behind the dialog is hidden until you have signed in, so nothing on it can be
+  read from an unattended screen. It is not closed: what you had typed and not saved is
+  still there once you sign in as the same account.
+- **Sign out** in the dialog signs you out and takes you to the sign-in page.
+- If a different account signs in, Pulsix does not return to the old page. It opens
+  that account's start page instead.
 
 ### When Pulsix has been updated
 
 If an administrator updates Pulsix while one of your tabs stays open, the tab
 notices within a few minutes, or when you return to it, and shows *Pulsix was updated
 to vX* with a link to the release notes. *Reload* loads the new version. *Later*
-turns the message into a strip below the top bar with a *Reload* button, so it never
+turns the message into a strip across the full width under the top bar with a *Reload* button, so it never
 covers what you are working on; it stays until you reload. Until you do, parts of the
 page may no longer match the server.
+
+The notice about demo mode (the second factor is optional on that instance) appears as a
+strip in the same place.
 
 ## API tokens
 

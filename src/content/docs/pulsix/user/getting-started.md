@@ -15,15 +15,23 @@ password?*; see [Account and security](/pulsix/user/account-and-security/#forgot
 
 ## The interface
 
-- **Sidebar**: the organization switcher at the top, then three groups —
+- **Sidebar**: the organization switcher at the top (instance administrators also find
+  *+ New organization* there), then three groups —
   *Infrastructure* (Hosts, Groups, Jump hosts, Credentials, Agents, Workers),
   *Monitoring* (Fleet, Alerts, Checks, Maintenance) and *Automation* (Repositories,
   Playbooks, Templates, Schedules, Runs) — then Settings. Entries your
-  role may not use are hidden.
-- **Top bar**: a host search (`⌘K` / `Ctrl+K` jumps to it) that opens the host list
-  filtered by what you typed.
+  role may not use are hidden. On a narrow screen the sidebar is hidden; the menu button
+  in the top bar opens the navigation as a drawer.
+- **Top bar**: breadcrumbs that show where you are and take you back up, a host search
+  (`⌘K` / `Ctrl+K` jumps to it; *Enter* opens the host list filtered by what you typed),
+  the lock icon and the **bell** with your notifications, see
+  [Notifications](/pulsix/user/account-and-security/#notifications).
+  Notices about your session, a new version or demo mode appear as strips across the full
+  width under the top bar.
 - An organization opens on its host list.
-- **Account menu**: at the bottom of the sidebar. *My account* there opens your personal
+- **Account menu**: at the bottom of the sidebar, showing your name, with the Pulsix
+  version just above it. It offers *My account*, *API explorer*, a colour mode choice
+  (*Light*, *Dark*, *System*) and *Log out*. *My account* opens your personal
   pages (security, appearance, profile, API tokens, activity) with a sidebar of their own;
   see [Account and security](/pulsix/user/account-and-security/#your-settings).
   Every table works the same way, see [Working with lists](/pulsix/user/working-with-lists/).
