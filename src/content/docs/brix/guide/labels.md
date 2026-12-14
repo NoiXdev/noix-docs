@@ -103,6 +103,39 @@ app.use(createUiLabels({ ...descriptionList, ...copy }));
 
 A family whose slice is missing draws its English default.
 
+These families draw other families inside them. Load the listed slices together with the family's own. Each row already includes what the drawn families draw in turn, and a family that draws no other family's words is not listed.
+
+| Family                           | Also load the slices of                           |
+| -------------------------------- | ------------------------------------------------- |
+| `address-field`                  | `dialog`, `form-field`                            |
+| `autofill` (no words of its own) | `dialog`                                          |
+| `calendar-view`                  | `date-picker`, `empty-state`                      |
+| `chart`                          | `empty-state`                                     |
+| `comments`                       | `dialog`, `form-field`, `rich-editor`, `textarea` |
+| `context-menu`                   | `row-actions`                                     |
+| `cron-field`                     | `chip`, `dialog`, `form-field`, `select`          |
+| `data-table`                     | `row-actions`, `table`                            |
+| `date-range-picker`              | `date-picker`                                     |
+| `date-time-picker`               | `date-picker`                                     |
+| `description-list`               | `copy`                                            |
+| `diff-view`                      | `callout`                                         |
+| `filter-bar`                     | `chip`                                            |
+| `image-crop-dialog`              | `dialog`                                          |
+| `image-upload`                   | `dialog`, `file-upload`, `image-crop-dialog`      |
+| `json-viewer`                    | `copy`                                            |
+| `log-viewer`                     | `chip`, `copy`                                    |
+| `morph-select`                   | `combobox`                                        |
+| `multi-select`                   | `chip`                                            |
+| `nav`                            | `dialog`                                          |
+| `pagination`                     | `confirm-dialog`                                  |
+| `rich-editor`                    | `dialog`, `form-field`                            |
+| `session`                        | `dialog`                                          |
+| `tag-input`                      | `chip`                                            |
+| `time-zone-select`               | `search-select`                                   |
+| `timeline`                       | `empty-state`                                     |
+
+`confirm-dialog` and `dialog` need not be loaded for each other. The confirm dialog a dialog opens before discarding changes takes all its words from the dialog's slice, and a confirm dialog draws no close button and no discard question of its own.
+
 A slice is generated from the whole catalogue and holds the same wording. To type a partial set of your own for one family, use the type exported beside its constant, such as `Partial<ToastLabels>`.
 
 ### When the whole catalogue is simpler
@@ -136,7 +169,7 @@ Keep the placeholder names when you translate a key. An unknown name is left in 
 
 ## What it saves
 
-The effect was measured once, on 2026-12-14, in two small test applications built from the published packages, one Vue and one React, each with a label provider and the toast host. The figures are the gzipped entry chunk, as recorded in the brix decision record for this change (ADR 0035). They were reported on that day and are not re-measured.
+The effect was measured once, on 2026-12-14, in two small test applications, one Vue and one React, built from the packed packages (packed locally, as a registry install would deliver them), each with a label provider and the toast host. The figures are the gzipped entry chunk, as recorded in the brix decision record for this change (ADR 0035). They were reported on that day and are not re-measured.
 
 | The application                                   | Vue      | React    |
 | ------------------------------------------------- | -------- | -------- |
