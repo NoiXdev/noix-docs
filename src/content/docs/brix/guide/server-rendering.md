@@ -11,13 +11,16 @@ An application can render its pages on a server and hydrate them in the browser.
 
 **Every component in the main entry point of `@noix-dev/brix-vue`** renders on a server and hydrates in the browser without a warning.
 
-So do five of the paths with their own door (see [Importing components](/brix/getting-started/importing-components/)):
+So do six of the paths with their own door (see [Importing components](/brix/getting-started/importing-components/)):
 
 - `@noix-dev/brix-vue/calendar-view`
 - `@noix-dev/brix-vue/date-picker`
 - `@noix-dev/brix-vue/date-range-picker`
 - `@noix-dev/brix-vue/date-time-picker`
+- `@noix-dev/brix-vue/qr-code`
 - `@noix-dev/brix-vue/rich-editor`
+
+The QR code loads its generator only once it has mounted, so the server draws its loading state and the browser draws the code.
 
 ## What is client-only
 

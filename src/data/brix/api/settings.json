@@ -3,7 +3,7 @@
   "family": "settings",
   "title": "Settings",
   "group": "Controls",
-  "summary": "Settings: a row with its label, hint and error beside the control, and a card of rows.",
+  "summary": "Settings: a row with its label, hint and error beside the control, a card of rows, a figure for a row's hint, a list of items under a row, and a block of free content.",
   "playground": {
     "vue": "/settings",
     "react": "/settings"
@@ -13,6 +13,24 @@
     "importPath": "@noix-dev/brix-vue",
     "peers": [],
     "components": [
+      {
+        "name": "SettingsBlock",
+        "importPath": "@noix-dev/brix-vue",
+        "peers": [],
+        "description": "Free content inside a `SettingsCard`, for what is not a setting: a note, an empty state, a short explanation. It takes a settings row's padding and its `--border` rule, and the first thing in the card takes no rule, as a first row does. It sets no type: a note in it is the caller's (12.5px in `--muted-foreground` reads as the card's description does), and an `EmptyState` in it keeps its own padding.",
+        "domTarget": null,
+        "props": [],
+        "models": [],
+        "events": [],
+        "slots": [
+          {
+            "name": "default",
+            "props": "",
+            "description": "The content."
+          }
+        ],
+        "exposed": []
+      },
       {
         "name": "SettingsCard",
         "importPath": "@noix-dev/brix-vue",
@@ -46,11 +64,25 @@
             "description": "A line under the heading.",
             "kind": "prop",
             "source": "brix"
+          },
+          {
+            "name": "badgeLayout",
+            "type": "'beside' | 'inline'",
+            "required": false,
+            "default": "'beside'",
+            "description": "Where a badge goes: `beside` keeps it on the title's line and drops it under a title that wraps; `inline` lets it follow the title's last word. Only read while a badge is given.",
+            "kind": "prop",
+            "source": "brix"
           }
         ],
         "models": [],
         "events": [],
         "slots": [
+          {
+            "name": "badge",
+            "props": "",
+            "description": "A short status beside the title: a `Badge` with a semantic tone."
+          },
           {
             "name": "default",
             "props": "",
@@ -60,6 +92,109 @@
             "name": "footer",
             "props": "",
             "description": "Under the rows: a `SaveBar`."
+          }
+        ],
+        "exposed": []
+      },
+      {
+        "name": "SettingsFigure",
+        "importPath": "@noix-dev/brix-vue",
+        "peers": [],
+        "description": "A figure inside a settings row's hint, drawn in monospace tabular numerals so a count that changes does not move the words around it.",
+        "domTarget": null,
+        "props": [],
+        "models": [],
+        "events": [],
+        "slots": [
+          {
+            "name": "default",
+            "props": "",
+            "description": "The figure."
+          }
+        ],
+        "exposed": []
+      },
+      {
+        "name": "SettingsList",
+        "importPath": "@noix-dev/brix-vue",
+        "peers": [],
+        "description": "A list of things a setting holds (devices, keys, addresses), drawn inside a `SettingsCard` under the row it belongs to. Its items are `SettingsListItem`s.",
+        "domTarget": null,
+        "props": [
+          {
+            "name": "variant",
+            "type": "'rows' | 'tray'",
+            "required": false,
+            "default": "'rows'",
+            "description": "`rows` draws full-width items under rules; `tray` draws them on a tray.",
+            "kind": "prop",
+            "source": "brix"
+          }
+        ],
+        "models": [],
+        "events": [],
+        "slots": [
+          {
+            "name": "default",
+            "props": "",
+            "description": "The `SettingsListItem`s."
+          }
+        ],
+        "exposed": []
+      },
+      {
+        "name": "SettingsListItem",
+        "importPath": "@noix-dev/brix-vue",
+        "peers": [],
+        "description": "One item of a `SettingsList`: a glyph, a title, a muted meta line, and the caller's actions or a menu. It draws as its list says (`rows` outside one). The title wraps rather than truncating, because what tells two items apart is as often at the end of a name as at the start.",
+        "domTarget": null,
+        "props": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "The item's name. The `title` slot wins over it.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "meta",
+            "type": "string",
+            "required": false,
+            "default": "undefined",
+            "description": "A muted line under the title. The `meta` slot wins over it.",
+            "kind": "prop",
+            "source": "brix"
+          }
+        ],
+        "models": [],
+        "events": [],
+        "slots": [
+          {
+            "name": "title",
+            "props": "",
+            "description": "The title, in place of the `title` prop."
+          },
+          {
+            "name": "meta",
+            "props": "",
+            "description": "The meta line, in place of the `meta` prop."
+          },
+          {
+            "name": "icon",
+            "props": "",
+            "description": "The glyph: an icon."
+          },
+          {
+            "name": "actions",
+            "props": "",
+            "description": "The caller's buttons."
+          },
+          {
+            "name": "menu",
+            "props": "",
+            "description": "One menu trigger, kept at the end of the first line."
           }
         ],
         "exposed": []
@@ -85,7 +220,7 @@
             "type": "string",
             "required": false,
             "default": "undefined",
-            "description": "A line under the label that says what the setting does.",
+            "description": "A line under the label that says what the setting does. The `hint` slot wins over it.",
             "kind": "prop",
             "source": "brix"
           },
@@ -124,6 +259,16 @@
             "name": "default",
             "props": "SettingsRowSlotProps",
             "description": "The control."
+          },
+          {
+            "name": "label-aside",
+            "props": "",
+            "description": "A short note after the label, outside it: a `Badge`."
+          },
+          {
+            "name": "hint",
+            "props": "",
+            "description": "The hint, in place of the `hint` prop: text with a `SettingsFigure` in it."
           }
         ],
         "exposed": []
@@ -137,6 +282,18 @@
     "importPath": "@noix-dev/brix-react",
     "peers": [],
     "components": [
+      {
+        "name": "SettingsBlock",
+        "importPath": "@noix-dev/brix-react",
+        "peers": [],
+        "description": "Free content inside a `SettingsCard`, for what is not a setting: a note, an empty state, a short explanation. It takes a settings row's padding and its `--border` rule, and the first thing in the card takes no rule, as a first row does. It sets no type: a note in it is the caller's (12.5px in `--muted-foreground` reads as the card's description does), and an `EmptyState` in it keeps its own padding.",
+        "domTarget": null,
+        "props": [],
+        "models": [],
+        "events": [],
+        "slots": [],
+        "exposed": []
+      },
       {
         "name": "SettingsCard",
         "importPath": "@noix-dev/brix-react",
@@ -199,11 +356,121 @@
             "source": "brix"
           },
           {
+            "name": "badge",
+            "type": "ReactNode",
+            "required": false,
+            "default": null,
+            "description": "A short status beside the title: a `Badge` with a semantic tone.",
+            "kind": "render",
+            "source": "brix"
+          },
+          {
+            "name": "badgeLayout",
+            "type": "'beside' | 'inline'",
+            "required": false,
+            "default": "'beside'",
+            "description": "Where a badge goes: `beside` keeps it on the title's line and drops it under a title that wraps; `inline` lets it follow the title's last word. Only read while a badge is given.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
             "name": "footer",
             "type": "ReactNode",
             "required": false,
             "default": null,
             "description": "Under the rows: a `SaveBar`.",
+            "kind": "render",
+            "source": "brix"
+          }
+        ],
+        "models": [],
+        "events": [],
+        "slots": [],
+        "exposed": []
+      },
+      {
+        "name": "SettingsFigure",
+        "importPath": "@noix-dev/brix-react",
+        "peers": [],
+        "description": "A figure inside a settings row's hint, drawn in monospace tabular numerals so a count that changes does not move the words around it.",
+        "domTarget": null,
+        "props": [],
+        "models": [],
+        "events": [],
+        "slots": [],
+        "exposed": []
+      },
+      {
+        "name": "SettingsList",
+        "importPath": "@noix-dev/brix-react",
+        "peers": [],
+        "description": "A list of things a setting holds (devices, keys, addresses), drawn inside a `SettingsCard` under the row it belongs to. Its items are `SettingsListItem`s.",
+        "domTarget": null,
+        "props": [
+          {
+            "name": "variant",
+            "type": "'rows' | 'tray'",
+            "required": false,
+            "default": "'rows'",
+            "description": "`rows` draws full-width items under rules; `tray` draws them on a tray.",
+            "kind": "prop",
+            "source": "brix"
+          }
+        ],
+        "models": [],
+        "events": [],
+        "slots": [],
+        "exposed": []
+      },
+      {
+        "name": "SettingsListItem",
+        "importPath": "@noix-dev/brix-react",
+        "peers": [],
+        "description": "One item of a `SettingsList`: a glyph, a title, a muted meta line, and the caller's actions or a menu. It draws as its list says (`rows` outside one). The title wraps rather than truncating, because what tells two items apart is as often at the end of a name as at the start.",
+        "domTarget": null,
+        "props": [
+          {
+            "name": "title",
+            "type": "ReactNode",
+            "required": true,
+            "default": null,
+            "description": "The item's name.",
+            "kind": "render",
+            "source": "brix"
+          },
+          {
+            "name": "meta",
+            "type": "ReactNode",
+            "required": false,
+            "default": null,
+            "description": "A muted line under the title.",
+            "kind": "render",
+            "source": "brix"
+          },
+          {
+            "name": "icon",
+            "type": "ReactNode",
+            "required": false,
+            "default": null,
+            "description": "The glyph: an icon.",
+            "kind": "render",
+            "source": "brix"
+          },
+          {
+            "name": "actions",
+            "type": "ReactNode",
+            "required": false,
+            "default": null,
+            "description": "The caller's buttons.",
+            "kind": "render",
+            "source": "brix"
+          },
+          {
+            "name": "menu",
+            "type": "ReactNode",
+            "required": false,
+            "default": null,
+            "description": "One menu trigger, kept at the end of the first line.",
             "kind": "render",
             "source": "brix"
           }
@@ -231,11 +498,20 @@
           },
           {
             "name": "hint",
-            "type": "string",
+            "type": "ReactNode",
             "required": false,
             "default": null,
-            "description": "A line under the label that says what the setting does.",
-            "kind": "prop",
+            "description": "A line under the label that says what the setting does: text, or a node with a `SettingsFigure` in it.",
+            "kind": "render",
+            "source": "brix"
+          },
+          {
+            "name": "labelAside",
+            "type": "ReactNode",
+            "required": false,
+            "default": null,
+            "description": "A short note after the label, outside it: a `Badge`.",
+            "kind": "render",
             "source": "brix"
           },
           {
