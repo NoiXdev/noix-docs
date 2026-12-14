@@ -172,6 +172,7 @@ files:
 | `remote` | required | Path on the remote, relative to its data root. |
 | `local` | required | Path in the project. One that leaves the project is refused. |
 | `delete` | `false` | Pass `--delete` to rsync, so local files missing on the remote are removed. |
+| `optional` | `false` | When the remote does not have the path, skip it instead of refusing the sync. The preflight names each skipped path. |
 
 ## s3
 
