@@ -1,6 +1,6 @@
 ---
 title: Wording and labels
-description: One label contract behind every string the components render, how to override it, and the three defaults it does not reach.
+description: One label contract behind every string the components render, how to override it, how to load a language per family, and the three defaults it does not reach.
 sidebar:
   order: 4
 ---
@@ -25,7 +25,7 @@ provideUiLabels({
 });
 ```
 
-The source may be reactive, a ref or a getter, so wording can follow a language the user switches at runtime without remounting anything. Inside a component, `useUiLabels()` returns a computed ref of the defaults merged with whatever an ancestor provided.
+The source may be reactive, a ref or a getter, so wording can follow a language the user switches at runtime without remounting anything.
 
 To install the wording once for the whole application, from a place with no component setup such as a framework's plugin file, use the plugin instead:
 
@@ -48,29 +48,78 @@ import { UiLabelsProvider } from '@noix-dev/brix-react';
 </UiLabelsProvider>;
 ```
 
-Inside a component, `useUiLabels()` returns the labels in force as a plain object.
-
 React has no application plugin: `UiLabelsProvider` rendered once at the root is the install-once form, and a locale switch is a state change that renders it with other labels.
 
-Both take a **partial** set and override only the keys you give; everything else keeps its default.
+Both take a **partial** set and override only the keys you give; everything else keeps its default. A key given as `undefined` keeps its default too.
 
 :::caution[A nested provider does not chain]
 A second provider deeper in the tree, below `createUiLabels` or below another provider, merges against the **defaults**, not against its parent's overrides, so it drops whatever an outer provider had set for keys it does not restate. That is deliberate: a provider states the complete wording for its subtree. If you nest them, restate everything the inner subtree needs.
 :::
 
-## The catalogues
+## Each family brings its own defaults
 
-The contract has **215 keys** (derived on 2026-12-08), and two complete catalogues ship in `@noix-dev/brix-core` as public API with identical key sets:
+Every component family reads only its own labels, and its English defaults are a constant of their own in `@noix-dev/brix-core`: `TOAST_LABELS`, `DATA_TABLE_LABELS`, `COPY_LABELS` and so on, one per family. The provider carries only the keys you give. A component lays them over its own family's defaults where it reads them.
+
+So a bundle carries the English defaults only of the families the application draws. There is nothing to configure for this: an application that provides no catalogue at all gets it as it is.
+
+## A language per family
+
+The German and English catalogues come in two forms. The whole catalogue, `@noix-dev/brix-core/catalogues/de.json`, holds every key. Beside it there is one slice per family, `@noix-dev/brix-core/catalogues/<lang>/<family>.json`, for `de` and `en`. A slice is named after its family in lowercase with dashes: `toast`, `data-table`, `date-picker`, `description-list`.
+
+To ship only the words you draw, import the slice of each family you use and spread them into the provider.
+
+**Vue:**
 
 ```ts
-import en from '@noix-dev/brix-core/catalogues/en.json';
-import de from '@noix-dev/brix-core/catalogues/de.json';
+import { createUiLabels } from '@noix-dev/brix-vue';
+import dataTable from '@noix-dev/brix-core/catalogues/de/data-table.json';
+import toast from '@noix-dev/brix-core/catalogues/de/toast.json';
 
-provideUiLabels(de); // Vue
-// <UiLabelsProvider labels={de}> in React
+app.use(createUiLabels({ ...dataTable, ...toast }));
 ```
 
-`en.json` mirrors the built-in defaults; `de.json` is a German set. Both are part of the package's public interface, not internals, so they are a reasonable base to fork for a third language, and `en.json` is the readable list of everything there is to translate.
+**React:**
+
+```tsx
+import { UiLabelsProvider } from '@noix-dev/brix-react';
+import dataTable from '@noix-dev/brix-core/catalogues/de/data-table.json';
+import toast from '@noix-dev/brix-core/catalogues/de/toast.json';
+
+<UiLabelsProvider labels={{ ...dataTable, ...toast }}>
+  <App />
+</UiLabelsProvider>;
+```
+
+A slice holds every key its family reads, a word it shares with other families included. The shared key `cancel`, for example, is in the slice of each family that reads it. So the order of the spread does not matter.
+
+A component reads only its own family's words, also when another family draws it for you. The description list draws the copy family's button for a value with `copy`: the button's name comes from the description list, but the "Copied" it shows afterwards is the copy family's. Load the slice of every family on the page, including one drawn inside another:
+
+```ts
+import copy from '@noix-dev/brix-core/catalogues/de/copy.json';
+import descriptionList from '@noix-dev/brix-core/catalogues/de/description-list.json';
+
+app.use(createUiLabels({ ...descriptionList, ...copy }));
+```
+
+A family whose slice is missing draws its English default.
+
+A slice is generated from the whole catalogue and holds the same wording. To type a partial set of your own for one family, use the type exported beside its constant, such as `Partial<ToastLabels>`.
+
+### When the whole catalogue is simpler
+
+The whole `de.json` and `en.json` still work, unchanged, and they bring every family's wording into the bundle. That is the simpler choice when the application draws many families, or when you do not want to keep a list of slices in step with the families you use. It is also the readable list of everything there is to translate, and a reasonable base to fork for a third language.
+
+The contract has **656 keys** (derived on 2026-12-14), and the two whole catalogues have identical key sets.
+
+## Reading labels in your own code
+
+Inside a component, `useUiLabels()` returns every label in force: a computed ref in Vue, a plain object in React.
+
+:::caution[`useUiLabels()` brings the whole table]
+It merges the overrides over the whole table of English defaults, so calling it in your own code brings that whole table into your bundle, wherever it is called. The components never call it.
+:::
+
+When you only need one family's default wording, import that family's constant from `@noix-dev/brix-core` instead, for example `TOAST_LABELS.dismiss`. A constant holds the English defaults only, not what a provider set. To lay your own wording over it, `mergeFamilyLabels(TOAST_LABELS, overrides)` returns exactly that family's keys. Both are in the [functions reference](/brix/reference/functions/).
 
 ## Placeholders
 
@@ -78,19 +127,31 @@ Some labels carry placeholders in braces, and `formatLabel` from `@noix-dev/brix
 
 ```ts
 import { formatLabel } from '@noix-dev/brix-core';
-import { useUiLabels } from '@noix-dev/brix-vue';
+import pagination from '@noix-dev/brix-core/catalogues/de/pagination.json';
 
-const labels = useUiLabels();
-const text = formatLabel(labels.value.pagerRange, { from: 1, to: 25, total: 240 });
+const text = formatLabel(pagination.pagerRange, { from: 1, to: 25, total: 240 });
 ```
 
-In React, `useUiLabels()` returns the object itself, so it is `labels.pagerRange`.
-
 Keep the placeholder names when you translate a key. An unknown name is left in place rather than replaced, so a renamed placeholder shows up literally in the interface.
+
+## What it saves
+
+The effect was measured once, on 2026-12-14, in two small test applications built from the published packages, one Vue and one React, each with a label provider and the toast host. The figures are the gzipped entry chunk, as recorded in the brix decision record for this change (ADR 0035). They were reported on that day and are not re-measured.
+
+| The application                                   | Vue      | React    |
+| ------------------------------------------------- | -------- | -------- |
+| the toast reads the whole table (`useUiLabels()`) | 50.85 kB | 92.79 kB |
+| the toast reads its family's labels               | 42.78 kB | 84.95 kB |
+| the same, with the German toast slice provided    | 42.88 kB | 85.04 kB |
+| the same, with the whole `de.json` provided       | 54.18 kB | 96.89 kB |
+
+In those applications the toast's German slice cost about 0.1 kB, where the whole `de.json` cost about 11.4 kB in Vue and 11.9 kB in React. Calling `useUiLabels()` cost about 8 kB.
 
 ## Why it works across package copies
 
 The labels are held under a key from the **global symbol registry** (`Symbol.for`), not under a module-level `Symbol()` or `createContext()`. Provider and consumer live in different modules, and a dependency tree can resolve two copies of a package: two versions hoisted differently, a linked checkout beside a registry install. A module-level key would give each copy its own, the components would silently fall back to the English defaults, and your wording would disappear with no error anywhere.
+
+Two copies of the same version share one key. A copy from before the per-family labels and a copy from after them do not: they use different keys, and each copy's components draw the English defaults under the other copy's provider.
 
 The Vue and the React package use different keys, on purpose. Labels given with `provideUiLabels` do not reach a React tree; use `UiLabelsProvider` there.
 

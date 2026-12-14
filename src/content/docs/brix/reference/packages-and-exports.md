@@ -51,6 +51,7 @@ Framework-free TypeScript, with no framework peer and no dependencies. It applie
 | `@noix-dev/brix-core/appearance`         | the appearance helpers alone                                       |
 | `@noix-dev/brix-core/catalogues/en.json` | the English label catalogue: public API, not an internal           |
 | `@noix-dev/brix-core/catalogues/de.json` | the German label catalogue                                         |
+| `@noix-dev/brix-core/catalogues/<lang>/<family>.json` | one family's slice of a catalogue, `de` or `en` ([Wording and labels](/brix/guide/labels/#a-language-per-family)) |
 | `@noix-dev/brix-core/package.json`       | the manifest                                                       |
 
 Providing labels to a component tree and reading the toast queue are the component package's job. Those functions come from `@noix-dev/brix-vue` or `@noix-dev/brix-react`, not from the core. The [functions reference](/brix/reference/functions/) lists what each package exports.
@@ -150,7 +151,7 @@ The date doors and the calendar view need `react-aria` and `react-stately` besid
 
 ## Ships source, not a build
 
-There is no `dist` and no compile step. Each package's `files` names `src`, and the `exports` map points straight at source: `.css`, `.ts` and `.json` in the tokens package, `.ts` and the two label catalogues in the core, `.ts` and `.css` in the two component packages, whose `.ts` entry points re-export the `.vue` or `.tsx` component files. The test suites are left out of the published tarballs.
+There is no `dist` and no compile step. Each package's `files` names `src`, and the `exports` map points straight at source: `.css`, `.ts` and `.json` in the tokens package, `.ts` and the label catalogues, whole and per family, in the core, `.ts` and `.css` in the two component packages, whose `.ts` entry points re-export the `.vue` or `.tsx` component files. The test suites are left out of the published tarballs.
 
 Three consequences:
 

@@ -110,7 +110,7 @@ The functions read and write the document directly, so call them in a browser.
     ```
 
     - `UiLabelsProvider` takes `labels`, a partial set of labels, and overrides the English defaults for everything below it. A nested provider drops what an outer one set.
-    - `useUiLabels` returns the labels in force.
+    - `useUiLabels` returns the labels in force, and brings the whole table of English defaults into the bundle of whoever calls it. See [Wording and labels](/brix/guide/labels/#reading-labels-in-your-own-code).
     - `useToasts` returns the live toasts. Raise one with `toast` from `@noix-dev/brix-core`.
     - `cn` joins class lists and lets the last utility of a kind win.
   </TabItem>

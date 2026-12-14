@@ -1770,7 +1770,7 @@
           {
             "name": "cronFieldName",
             "kind": "function",
-            "signature": "(index: number, labels?: UiLabels) => string",
+            "signature": "(index: number, labels?: CronFieldNameLabels) => string",
             "value": null,
             "description": "The label contract's name of a field, by its index in a five-field expression."
           },
@@ -1798,14 +1798,14 @@
           {
             "name": "describeCron",
             "kind": "function",
-            "signature": "(schedule: CronSchedule, options?: { locale?: string; labels?: UiLabels; }) => string",
+            "signature": "(schedule: CronSchedule, options?: { locale?: string; labels?: CronDescribeLabels; }) => string",
             "value": null,
             "description": "The schedule in plain words, built only from the label contract's wording (`labels`, the English defaults when not given) and `Intl`'s names and times in `locale` (the document's language when not given). It knows every minute, every n minutes, every hour at a minute, and one or a few times of day on every day, on days of the week, on days of the month, or on either, with the months added when they are restricted. Anything else is read field by field."
           },
           {
             "name": "describeCronError",
             "kind": "function",
-            "signature": "(error: CronError, options?: { labels?: UiLabels; }) => string",
+            "signature": "(error: CronError, options?: { labels?: CronErrorLabels; }) => string",
             "value": null,
             "description": "A refusal in plain words, from the label contract (`labels`, the English defaults when not given): the field's name and the reason, with the token and the field's range where they say something. `Hour: 25 is outside 0 to 23.`"
           },
@@ -2048,21 +2048,21 @@
           {
             "name": "dateInvalidFor",
             "kind": "function",
-            "signature": "(format: DateFormatPattern, labels: PlaceholderLabels) => string",
+            "signature": "(format: DateFormatPattern, labels: DateInvalidLabels) => string",
             "value": null,
             "description": "The error a date field shows for text it cannot read in `format`: the `dateInvalid` label for the default format, otherwise `dateInvalidFormat` with `{format}` the built placeholder."
           },
           {
             "name": "datePlaceholderFor",
             "kind": "function",
-            "signature": "(format: DateFormatPattern, labels: PlaceholderLabels) => string",
+            "signature": "(format: DateFormatPattern, labels: DatePlaceholderLabels) => string",
             "value": null,
             "description": "The placeholder of a date field in `format`: the `datePlaceholder` label for the default format, so an override of it keeps working, and otherwise the three part labels in the format's order with its separator (`MM/DD/YYYY`, German `MM/TT/JJJJ`)."
           },
           {
             "name": "dateTimePlaceholderFor",
             "kind": "function",
-            "signature": "(format: DateFormatPattern, labels: PlaceholderLabels) => string",
+            "signature": "(format: DateFormatPattern, labels: DateTimePlaceholderLabels) => string",
             "value": null,
             "description": "The placeholder of a date and time field in `format`: the `dateTimePlaceholder` label for the default format, otherwise the date placeholder and the `datePlaceholderTime` label after a space."
           },
@@ -2462,11 +2462,242 @@
         "importPath": "@noix-dev/brix-core",
         "entries": [
           {
+            "name": "ADDRESS_FIELD_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the address field family reads, with their English defaults."
+          },
+          {
+            "name": "APPEARANCE_PICKER_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the appearance picker family reads, with their English defaults."
+          },
+          {
+            "name": "BLOCKING_SCREEN_LABELS",
+            "kind": "constant",
+            "signature": "Readonly<{ blockingRetry: string; blockingRetryIn: string; blockingReconnecting: string; blockingConnected: string; }>",
+            "value": null,
+            "description": "The labels named for the blocking screen family, with their English defaults. The family draws none of them itself: the caller passes them as its action, its countdown and its `announce`."
+          },
+          {
+            "name": "BOARD_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the board family reads, with their English defaults."
+          },
+          {
+            "name": "BREADCRUMBS_LABELS",
+            "kind": "constant",
+            "signature": "Readonly<{ breadcrumbsLabel: string; breadcrumbsMore: string; }>",
+            "value": null,
+            "description": "The labels the breadcrumbs family reads, with their English defaults."
+          },
+          {
+            "name": "BUILD_STAMP_LABELS",
+            "kind": "constant",
+            "signature": "Readonly<{ buildStampTitle: string; buildStampDev: string; }>",
+            "value": null,
+            "description": "The labels the build stamp family reads, with their English defaults."
+          },
+          {
+            "name": "CALENDAR_VIEW_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the calendar view family reads, with their English defaults."
+          },
+          {
+            "name": "CALLOUT_LABELS",
+            "kind": "constant",
+            "signature": "Readonly<{ dismiss: string; }>",
+            "value": null,
+            "description": "The labels the callout family reads, with their English defaults."
+          },
+          {
+            "name": "CHANGE_DIFF_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the change diff family reads, with their English defaults."
+          },
+          {
+            "name": "CHART_LABELS",
+            "kind": "constant",
+            "signature": "Readonly<{ lineChartSummary: string; lineChartSeries: string; lineChartEmptyTitle: string; lineChartReadout: string; }>",
+            "value": null,
+            "description": "The labels the chart family reads, with their English defaults."
+          },
+          {
+            "name": "CHIP_LABELS",
+            "kind": "constant",
+            "signature": "Readonly<{ chipRemove: string; chipLocked: string; }>",
+            "value": null,
+            "description": "The labels the chip family reads, with their English defaults."
+          },
+          {
+            "name": "cleanUiLabels",
+            "kind": "function",
+            "signature": "(overrides: Partial<UiLabels>) => Partial<UiLabels>",
+            "value": null,
+            "description": "The given overrides without the keys whose value is `undefined`. An explicit `undefined` must not win over a default: it would render as the text \"undefined\". The providers carry what this returns, and every merge lays it over the defaults."
+          },
+          {
+            "name": "CODE_EDITOR_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the code editor family reads, with their English defaults."
+          },
+          {
+            "name": "COLOUR_PICKER_LABELS",
+            "kind": "constant",
+            "signature": "Readonly<{ colourPickerChoose: string; colourPickerNone: string; colourPickerCustom: string; colourPickerMix: string; }>",
+            "value": null,
+            "description": "The labels the colour picker family reads, with their English defaults."
+          },
+          {
+            "name": "COMBOBOX_LABELS",
+            "kind": "constant",
+            "signature": "Readonly<{ search: string; clearSelection: string; loadingResults: string; noMatches: string; createOption: string; }>",
+            "value": null,
+            "description": "The labels the combobox family reads, with their English defaults."
+          },
+          {
+            "name": "COMMENTS_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the comments family reads, with their English defaults."
+          },
+          {
+            "name": "CONFIRM_DIALOG_LABELS",
+            "kind": "constant",
+            "signature": "Readonly<{ cancel: string; confirm: string; }>",
+            "value": null,
+            "description": "The labels the confirm dialog family reads, with their English defaults."
+          },
+          {
+            "name": "CONTEXT_MENU_LABELS",
+            "kind": "constant",
+            "signature": "Readonly<{ tableActions: string; }>",
+            "value": null,
+            "description": "The labels the context menu family reads, with their English defaults."
+          },
+          {
+            "name": "COPY_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the copy family reads, with their English defaults."
+          },
+          {
+            "name": "CRON_FIELD_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the cron field family reads, with their English defaults."
+          },
+          {
+            "name": "DATA_TABLE_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the data table family reads, with their English defaults."
+          },
+          {
+            "name": "DATE_PICKER_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the date picker family reads, with their English defaults."
+          },
+          {
+            "name": "DATE_RANGE_PICKER_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the date range picker family reads, with their English defaults."
+          },
+          {
+            "name": "DATE_TIME_PICKER_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the date and time picker family reads, with their English defaults."
+          },
+          {
             "name": "DEFAULT_UI_LABELS",
             "kind": "constant",
             "signature": "Readonly<UiLabels>",
             "value": null,
             "description": "The English wording of every label, frozen: what a key the application does not override reads. `mergeUiLabels` lays the overrides over it, and `catalogues/en.json` mirrors it."
+          },
+          {
+            "name": "DESCRIPTION_LIST_LABELS",
+            "kind": "constant",
+            "signature": "Readonly<{ descriptionEmpty: string; descriptionCopy: string; }>",
+            "value": null,
+            "description": "The labels the description list family reads, with their English defaults."
+          },
+          {
+            "name": "DIALOG_LABELS",
+            "kind": "constant",
+            "signature": "Readonly<{ close: string; dialogDiscardTitle: string; dialogDiscardKeep: string; dialogDiscardConfirm: string; }>",
+            "value": null,
+            "description": "The labels the dialog family reads, with their English defaults."
+          },
+          {
+            "name": "DIFF_VIEW_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the diff view family reads, with their English defaults."
+          },
+          {
+            "name": "DURATION_FIELD_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the duration field family reads, with their English defaults."
+          },
+          {
+            "name": "EMPTY_STATE_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the empty state family reads, with their English defaults."
+          },
+          {
+            "name": "FILE_UPLOAD_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the file upload family reads, with their English defaults."
+          },
+          {
+            "name": "FILTER_BAR_LABELS",
+            "kind": "constant",
+            "signature": "Readonly<{ filterBarFold: string; filterBarFoldCount: string; filterRemove: string; filterReset: string; resultCount: string; }>",
+            "value": null,
+            "description": "The labels the filter bar family reads, with their English defaults."
+          },
+          {
+            "name": "FILTER_CHECK_MENU_LABELS",
+            "kind": "constant",
+            "signature": "Readonly<{ search: string; reset: string; searchIn: string; variants: string; revealMore: string; hideMore: string; nothingFound: string; }>",
+            "value": null,
+            "description": "The labels the filter check menu family reads, with their English defaults."
+          },
+          {
+            "name": "FORM_FIELD_LABELS",
+            "kind": "constant",
+            "signature": "Readonly<{ formFieldOptional: string; }>",
+            "value": null,
+            "description": "The labels the form field family reads, with their English defaults."
           },
           {
             "name": "formatLabel",
@@ -2476,14 +2707,375 @@
             "description": "Fills `{name}` placeholders in a label template; an unknown placeholder stays as written."
           },
           {
+            "name": "ICON_PICKER_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the icon picker family reads, with their English defaults."
+          },
+          {
+            "name": "IMAGE_CROP_DIALOG_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the image crop dialog family reads, with their English defaults."
+          },
+          {
+            "name": "IMAGE_UPLOAD_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the image upload family reads, with their English defaults."
+          },
+          {
+            "name": "JSON_VIEWER_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the JSON viewer family reads, with their English defaults."
+          },
+          {
+            "name": "LOG_VIEWER_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the log viewer family reads, with their English defaults."
+          },
+          {
+            "name": "mergeFamilyLabels",
+            "kind": "function",
+            "signature": "<T extends Partial<UiLabels>>(defaults: Readonly<T>, overrides: Partial<UiLabels>) => T",
+            "value": null,
+            "description": "One family's defaults with the overrides in force laid over them: an object with exactly the keys of `defaults`, an override winning where it is not `undefined`. A key of `overrides` the family does not read is left out, so a component never carries words it does not draw."
+          },
+          {
             "name": "mergeUiLabels",
             "kind": "function",
             "signature": "(overrides: Partial<UiLabels>) => UiLabels",
             "value": null,
             "description": "The defaults with the given overrides laid over them. Only the given keys are replaced, and a key whose value is `undefined` is ignored. A component package wraps this in its own framework's provider and reader; the merge itself is framework-free."
+          },
+          {
+            "name": "MONEY_FIELD_LABELS",
+            "kind": "constant",
+            "signature": "Readonly<{ moneyFieldNegative: string; moneyFieldAtMost: string; moneyFieldAtLeast: string; moneyFieldUnreadable: string; }>",
+            "value": null,
+            "description": "The labels the money field family reads, with their English defaults."
+          },
+          {
+            "name": "MORPH_SELECT_LABELS",
+            "kind": "constant",
+            "signature": "Readonly<{ entryLabel: string; entryPlaceholder: string; typePlaceholder: string; }>",
+            "value": null,
+            "description": "The labels the morph select family reads, with their English defaults."
+          },
+          {
+            "name": "MULTI_SELECT_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the multi select family reads, with their English defaults."
+          },
+          {
+            "name": "NAV_LABELS",
+            "kind": "constant",
+            "signature": "Readonly<{ navMenu: string; navMenuWaiting: string; navCloseMenu: string; }>",
+            "value": null,
+            "description": "The labels the navigation family reads, with their English defaults."
+          },
+          {
+            "name": "NOTIFICATION_LIST_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the notification list family reads, with their English defaults."
+          },
+          {
+            "name": "PAGINATION_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the pagination family reads, with their English defaults."
+          },
+          {
+            "name": "PIN_FIELD_LABELS",
+            "kind": "constant",
+            "signature": "Readonly<{ pinFieldGroup: string; pinFieldDigit: string; pinFieldFilled: string; pinFieldRepeat: string; pinFieldMatch: string; pinFieldMismatch: string; }>",
+            "value": null,
+            "description": "The labels the PIN field family reads, with their English defaults."
+          },
+          {
+            "name": "PROSE_LABELS",
+            "kind": "constant",
+            "signature": "Readonly<{ proseTable: string; proseCode: string; }>",
+            "value": null,
+            "description": "The labels the prose family reads, with their English defaults."
+          },
+          {
+            "name": "REPEATABLE_ROWS_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the repeatable rows family reads, with their English defaults."
+          },
+          {
+            "name": "RESULT_WINDOW_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the result window family reads, with their English defaults."
+          },
+          {
+            "name": "RICH_EDITOR_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the rich editor family reads, with their English defaults."
+          },
+          {
+            "name": "ROW_ACTIONS_LABELS",
+            "kind": "constant",
+            "signature": "Readonly<{ moreActions: string; }>",
+            "value": null,
+            "description": "The labels the row actions family reads, with their English defaults."
+          },
+          {
+            "name": "SAVE_BAR_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the save bar family reads, with their English defaults."
+          },
+          {
+            "name": "SEARCH_FIELD_LABELS",
+            "kind": "constant",
+            "signature": "Readonly<{ searchFieldClear: string; }>",
+            "value": null,
+            "description": "The labels the search field family reads, with their English defaults."
+          },
+          {
+            "name": "SEARCH_SELECT_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the search select family reads, with their English defaults."
+          },
+          {
+            "name": "SECTION_NAV_LABELS",
+            "kind": "constant",
+            "signature": "Readonly<{ sectionNavLabel: string; sectionNavCurrent: string; }>",
+            "value": null,
+            "description": "The labels the section navigation family reads, with their English defaults."
+          },
+          {
+            "name": "SEGMENTED_BAR_LABELS",
+            "kind": "constant",
+            "signature": "Readonly<{ segmentedBarPart: string; }>",
+            "value": null,
+            "description": "The labels the segmented bar family reads, with their English defaults."
+          },
+          {
+            "name": "SELECT_LABELS",
+            "kind": "constant",
+            "signature": "Readonly<{ selectPlaceholder: string; }>",
+            "value": null,
+            "description": "The labels the select family reads, with their English defaults."
+          },
+          {
+            "name": "SESSION_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the session family reads, with their English defaults."
+          },
+          {
+            "name": "SORTABLE_LIST_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the sortable list family reads, with their English defaults."
+          },
+          {
+            "name": "SPARKLINE_LABELS",
+            "kind": "constant",
+            "signature": "Readonly<{ sparklineRangeText: string; sparklineFlatText: string; sparklineEmpty: string; }>",
+            "value": null,
+            "description": "The labels the sparkline family reads, with their English defaults."
+          },
+          {
+            "name": "SPLIT_BUTTON_LABELS",
+            "kind": "constant",
+            "signature": "Readonly<{ moreActions: string; }>",
+            "value": null,
+            "description": "The labels the split button family reads, with their English defaults."
+          },
+          {
+            "name": "STAT_TILE_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the stat tile family reads, with their English defaults."
+          },
+          {
+            "name": "STATUS_DOT_LABELS",
+            "kind": "constant",
+            "signature": "Readonly<{ statusDotSuccess: string; statusDotWarning: string; statusDotDanger: string; statusDotNeutral: string; statusDotInfo: string; }>",
+            "value": null,
+            "description": "The labels the status dot family reads, with their English defaults."
+          },
+          {
+            "name": "STEPPER_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the stepper family reads, with their English defaults."
+          },
+          {
+            "name": "TABLE_LABELS",
+            "kind": "constant",
+            "signature": "Readonly<{ tableLoading: string; }>",
+            "value": null,
+            "description": "The labels the table family reads, with their English defaults."
+          },
+          {
+            "name": "TAG_INPUT_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the tag input family reads, with their English defaults."
+          },
+          {
+            "name": "TEXTAREA_LABELS",
+            "kind": "constant",
+            "signature": "Readonly<{ textLimitReached: string; textLimitOver: string; }>",
+            "value": null,
+            "description": "The labels the textarea family reads, with their English defaults."
+          },
+          {
+            "name": "TIME_PICKER_LABELS",
+            "kind": "constant",
+            "signature": "Readonly<{ timePickerHour: string; timePickerMinute: string; timePickerChoose: string; timePickerClear: string; timePickerDone: string; }>",
+            "value": null,
+            "description": "The labels the time picker family reads, with their English defaults."
+          },
+          {
+            "name": "TIME_ZONE_SELECT_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the time zone select family reads, with their English defaults."
+          },
+          {
+            "name": "TIMELINE_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the timeline family reads, with their English defaults."
+          },
+          {
+            "name": "TIMER_CHIP_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the timer chip family reads, with their English defaults."
+          },
+          {
+            "name": "TOAST_LABELS",
+            "kind": "constant",
+            "signature": "Readonly<{ dismiss: string; toastOpen: string; writeError: string; }>",
+            "value": null,
+            "description": "The labels the toast family reads, with their English defaults."
+          },
+          {
+            "name": "UPDATE_NOTICE_LABELS",
+            "kind": "constant",
+            "signature": "Readonly<{ dismiss: string; updateTitle: string; updateText: string; updateReload: string; }>",
+            "value": null,
+            "description": "The labels the update notice family reads, with their English defaults."
+          },
+          {
+            "name": "USER_MENU_LABELS",
+            "kind": "constant",
+            "signature": "Readonly<{ menuLinkNewTab: string; }>",
+            "value": null,
+            "description": "The labels the user menu family reads, with their English defaults."
           }
         ],
-        "types": ["UiLabels"]
+        "types": [
+          "AddressFieldUiLabels",
+          "AppearancePickerLabels",
+          "BlockingScreenLabels",
+          "BoardLabels",
+          "BreadcrumbsLabels",
+          "BuildStampLabels",
+          "CalendarViewLabels",
+          "CalloutLabels",
+          "ChangeDiffLabels",
+          "ChartLabels",
+          "ChipLabels",
+          "CodeEditorLabels",
+          "ColourPickerLabels",
+          "ComboboxLabels",
+          "CommentsLabels",
+          "ConfirmDialogLabels",
+          "ContextMenuLabels",
+          "CopyLabels",
+          "CronFieldLabels",
+          "DataTableLabels",
+          "DatePickerLabels",
+          "DateRangePickerLabels",
+          "DateTimePickerLabels",
+          "DescriptionListLabels",
+          "DialogLabels",
+          "DiffViewLabels",
+          "DurationFieldLabels",
+          "EmptyStateLabels",
+          "FileUploadLabels",
+          "FilterBarLabels",
+          "FilterCheckMenuLabels",
+          "FormFieldLabels",
+          "IconPickerLabels",
+          "ImageCropDialogUiLabels",
+          "ImageUploadUiLabels",
+          "JsonViewerLabels",
+          "LogViewerLabels",
+          "MoneyFieldLabels",
+          "MorphSelectLabels",
+          "MultiSelectLabels",
+          "NavLabels",
+          "NotificationListLabels",
+          "PaginationLabels",
+          "PinFieldLabels",
+          "ProseLabels",
+          "RepeatableRowsLabels",
+          "ResultWindowLabels",
+          "RichEditorLabels",
+          "RowActionsLabels",
+          "SaveBarLabels",
+          "SearchFieldLabels",
+          "SearchSelectLabels",
+          "SectionNavLabels",
+          "SegmentedBarLabels",
+          "SelectLabels",
+          "SessionLabels",
+          "SortableListLabels",
+          "SparklineLabels",
+          "SplitButtonLabels",
+          "StatTileLabels",
+          "StatusDotLabels",
+          "StepperLabels",
+          "TableLabels",
+          "TagInputLabels",
+          "TextareaLabels",
+          "TimelineLabels",
+          "TimePickerLabels",
+          "TimerChipLabels",
+          "TimeZoneSelectLabels",
+          "ToastLabels",
+          "UiLabels",
+          "UpdateNoticeLabels",
+          "UserMenuLabels"
+        ]
       },
       {
         "id": "line-diff",
