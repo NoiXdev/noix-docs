@@ -60,9 +60,19 @@ connections that are already open.
 role. *Waiting devices: approve* cannot be given to an organization token: create a
 personal assistant token under *My account → API tokens* instead. It works only while you
 hold the permission to approve devices in that organization (operator or above, or the
-extra permission **Approve devices**) and the token's role there is your own. Approving
+permission **Approve waiting devices**, personally or through an [access
+group](/pulsix/user/access-groups/)) and the token's role there is your own. Approving
 turns the device's monitoring on; rejecting removes the device and cannot be undone. The
 activity feed names the token.
+
+A personal assistant token can also hold *Jobs: request runs* below the operator role,
+when you hold **Run templates** in that organization, personally or through an access
+group, and the token's role there is your own (see [Access groups and
+permissions](/pulsix/user/access-groups/#through-the-assistant)). The assistant then asks
+for runs and retries of the templates your permission covers, and only those: a request
+for another template is refused with *You may request runs of other templates, not …*.
+It never runs anything itself, and an operator, admin or owner approves each request, as
+for everyone else. An organization token never gets this.
 
 Every tool an assistant can use, with the area that unlocks it and the role it needs, is
 listed under **Developer → MCP** (see [Developer area](#developer-area)).
@@ -387,7 +397,9 @@ pulsix-assistant-customer-a`) and its helper, and revoke the token in that Pulsi
   buttons, and where to create a token. Below, every tool an assistant can use, grouped
   by the area that unlocks it: what it does; whether it only reads, changes something or
   cannot be undone; whether only a personal token gets it; the minimum role and the
-  permissions it needs; and its fields. Tools your role cannot use say what they need.
+  permissions it needs; and its fields. Tools your role cannot use say what they need,
+  for example *Needs Operator or a granted permission: Run templates* for the tools that
+  ask for runs: a grant holder's personal assistant token gets them.
   The list comes straight from the server, so it always matches what assistants get.
   Tool texts are in English on purpose: they are what the assistant reads.
 

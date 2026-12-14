@@ -9,6 +9,32 @@ sidebar:
 
 New and changed:
 
+- **Access groups and run permissions.** Owners and admins can give a member single
+  permissions on top of their role, personally or through an **access group** (*Settings →
+  Organization → Access groups*), a named set of members. **Run templates** lets, for
+  example, a viewer start runs, dry runs and retries of all templates or of selected ones,
+  and cancel the runs they started; it never lets them edit templates, run ad-hoc commands
+  or approve run requests. *All templates* includes templates created later. The member
+  page's *Extra permissions* card is now the **Access** card, the member list has an
+  *Access* column, and an extra permission a member had is now their personal permission
+  *Approve waiting devices*. A template's *Overview* tab says who can run it (with **Give
+  run permission…** for owners and admins), *Run* appears only on templates you may run,
+  and the *Templates* page has an *I can run* filter. A new template setting, *Follow-up
+  runs for people with a run grant*, decides whether such a run starts the template's
+  follow-ups as configured (the default) or only those its starter may run, with *Run
+  without follow-ups*. A holder's personal assistant token can ask for runs of the
+  templates they may run; an operator or above still approves them. See [Access groups and
+  permissions](/pulsix/user/access-groups/) and the [API
+  reference](/pulsix/reference/api/#access-groups-and-permissions).
+- **Upgrading with access groups.** Stop every manager before the new version starts.
+  Extra permissions are carried over as personal permissions, but one added on a manager
+  that was not upgraded yet while the upgrade ran is not: give it again afterwards. In the
+  activity feed, a role change that drops permissions the new role includes now records
+  them under the key `dropped_permissions` (it was `dropped_extra_permissions`, so a
+  script or filter that reads the old key from activity entries finds nothing from now on), and its
+  summary reads *changed member role to …; dropped permissions now in the role: …*. A
+  member removal that took access with it reads *removed member and N access group
+  memberships, M permissions*.
 - **Redesigned sign-in, lock screen and first-run setup.** Sign-in is a centred card;
   the second-factor code is six boxes, sent with *Verify* or *Enter* (an incomplete code
   is refused with *Enter all 6 digits.*) and cleared again after a refused code. Notices

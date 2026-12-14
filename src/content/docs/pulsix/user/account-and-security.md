@@ -52,7 +52,7 @@ what concerns you. *Notifications* in your settings lists the events:
 | Event | Offered when |
 |---|---|
 | Run request waiting for your approval | you may approve runs |
-| Device waiting for approval | you may [approve devices](/pulsix/user/team-and-roles/#extra-permissions) |
+| Device waiting for approval | you may [approve devices](/pulsix/user/access-groups/#the-permissions) |
 | Alert opened or worse — critical | you can see alerts |
 | Alert opened or worse — warning | you can see alerts |
 | Host or agent unreachable | you can see alerts |
@@ -405,6 +405,16 @@ matching, the list says so.
 Use *…* → *Edit* to change the name, the organizations and their roles or the expiry,
 and *Revoke…* to end the token in every organization at once (it asks first). You can have 50 tokens, and a
 token can hold grants in 50 organizations.
+
+Permissions you hold on top of your role in an organization, personally or through an
+[access group](/pulsix/user/access-groups/), go with a personal **API token** whose role
+there is your own: with *Run templates* such a token runs the templates you may run. A
+token limited to a lower role carries none, and organization tokens never do. A personal
+**assistant token** never runs anything: with *Run templates* it can hold the area *Jobs:
+request runs*, which is then offered when you create or edit it, and asks for runs of the
+templates your permission covers (see [Through the
+assistant](/pulsix/user/access-groups/#through-the-assistant)). Only personal assistant
+tokens ask for runs through a permission.
 
 A request outside the grants is refused. A personal token that has no grant in an
 organization gets `403` with *token is scoped to another organization*, the same answer

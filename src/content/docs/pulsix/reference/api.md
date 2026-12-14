@@ -115,6 +115,81 @@ signed-in browser session (a token gets `403`).
 An invitation also stops working once the person who sent it can no longer manage
 members of the organization.
 
+Each member in `GET /members` carries `access_group_count` (the access groups they are
+in) and `grant_count` (the permissions granted to them personally). `GET /orgs/{slug}`
+carries `grants`: the permissions the caller holds there beyond the role with the
+credential used, each `{permission, all}`, where `all` is `false` when they hold it for
+some templates only.
+
+## Access groups and permissions
+
+[Access groups and permissions](/pulsix/user/access-groups/) live under
+`/api/v1/orgs/{slug}`. Every route below needs a signed-in browser session and the owner
+or admin role; any token gets `403`, whatever its role. Changes appear in the activity
+feed.
+
+| Method | Path | Success |
+|---|---|---|
+| GET | `/access/permissions` | 200 `{permissions: [{permission, kind, implies, request?, minimum_role}]}` — what can be granted |
+| GET | `/access-groups` | 200 `{access_groups: [...]}` — each `{id, name, description, member_count, revision, grants, updated_at}` |
+| POST | `/access-groups` `{name, description?}` | 201 the group + `ETag` |
+| GET | `/access-groups/{id}` | 200 the group with `members: [{user_id, display_name, email, role, added_at}]` + `ETag` |
+| PATCH | `/access-groups/{id}` `{name, description}` | 200 + `ETag` — requires `If-Match` |
+| DELETE | `/access-groups/{id}` | 200 `{}` — its memberships and grants go with it |
+| PUT | `/access-groups/{id}/members/{userId}` | 200 `{}` — adds a member; adding one already in the group changes nothing |
+| DELETE | `/access-groups/{id}/members/{userId}` | 200 `{}` — removes a member, likewise idempotent |
+| GET | `/access-grants?subject=&permission=&template=` | 200 `{access_grants: [...]}` |
+| POST | `/access-grants` `{subject: {kind, id}, permission, all, resource_ids?}` | 201 the grant |
+| PATCH | `/access-grants/{id}` `{all?, add?, remove?}` | 200 the grant |
+| DELETE | `/access-grants/{id}` | 200 `{}` |
+| GET | `/members/{userId}/access` | 200 `{user_id, role, groups, grants, effective}` |
+| GET | `/job-templates/{id}/access` | 200 `{roles: [{role, people}], grants}` — who may run the template |
+| GET | `/job-templates/{id}/runners` | 200 `{members, groups, member_total, group_total}` |
+
+- **Permissions.** `permission` is `templates.run` (*Run templates*) or `devices.approve`
+  (*Approve waiting devices*). `kind` is `template` for a permission whose grants select
+  templates and empty for one that always applies to everything; `request` names what a
+  holder's personal assistant token may ask for (`jobs.request` for `templates.run`).
+- **A grant** is `{id, subject: {kind, id, name}, permission, all, resources: [{id,
+  name}], held, updated_at}`. `subject.kind` is `user` or `group`. `all: true` covers every
+  template, including those created later, and `resources` is then empty. `held` is
+  `false` only for a former extra permission an older server removed during an upgrade:
+  it grants nothing until it is saved again or revoked.
+- **Creating.** A subject holds each permission once: a second grant of the same
+  permission answers `409`; edit the existing one. `resource_ids` holds 1 to 500 template
+  ids when `all` is `false`; `devices.approve` is always granted with `all: true` and no
+  `resource_ids`. A permission the
+  person's role already includes answers `422` (a group is never refused for that). An
+  empty or unknown permission, a template of another organization, more than 500 templates
+  or more than 200 groups answer `422`; a duplicate group name answers `409`.
+- **Editing.** `PATCH /access-grants/{id}` adds and removes templates, so two people
+  editing the same grant at once do not undo each other; `all` switches between all
+  templates and the selection. A change that would leave the selection empty answers
+  `422`: delete the grant instead.
+- **Filters.** `subject` is `user:{id}` or `group:{id}`; `template` lists the grants whose
+  selection names that template (grants of all templates are not listed).
+- **A member's access.** `groups` are the member's access groups (`{id, name}`), `grants`
+  their own grants and those of their groups, and `effective` per permission they hold
+  `{permission, by_role, all, resources}`: what is decided, whichever way they hold it.
+- **Runners.** `/job-templates/{id}/runners` is for any member who may see templates, in a
+  signed-in browser session; tokens get `403`. It names up to 20 people (display names
+  only) and up to 20 access groups who may run the template, with the totals.
+- `PUT /members/{userId}/extra-permissions` from earlier releases still works: it replaces
+  the member's personal grants of permissions that always apply to everything.
+
+**Per row.** A job template (list, read, create and `PUT`) carries
+`caller_permissions`: what the caller holds on it with this credential, by role or
+grant: `templates.run`, and `jobs.request` where the credential may ask for its runs. A
+job carries `caller_permissions` from its template (for a job without a template, what
+the role holds) and `caller_may_cancel`, which also decides *Do not start follow-ups*.
+On the jobs list both are left out when empty or false. They are hints for showing
+actions; the routes decide. `GET /job-templates?caller_permission=templates.run` lists
+only the templates the caller may run.
+
+A refused run of a template outside the caller's permission answers `403` with a detail
+such as *You may run other templates, not deploy-web. Ask an admin of this
+organization.*
+
 ## Schedules
 
 Job templates can run on a timetable through `/api/v1/orgs/{slug}/schedules`. Viewers can
@@ -197,6 +272,15 @@ the right to see templates; everything else the right to change them.
 | GET | `/repos/{id}/playbooks` | 200 `{sources?, playbooks: [...]}` — the playbooks the repository's last sync discovered |
 | POST | `/repos/{id}/playbooks` `{path}` | 200 `{playbook, created}` — registers a discovered path as a playbook, or returns the one already registered |
 
+- **Follow-ups for permission holders.** A template carries `grant_follow_ups`:
+  `as_configured` (the default) or `runnable_only`. A write without it keeps the stored
+  value; setting it needs the right to change templates and to run jobs. For a caller who
+  runs the template through a grant, `runnable_only` refuses a run (`POST
+  /job-templates/{id}/run`) or a retry (`POST /jobs/{id}/retry-failed`) whose follow-ups
+  include a template the caller may not run, with `422` and the problem's `code`
+  `follow_ups_not_runnable` and `templates: [{id, name}]`, the templates refused. Send the
+  run again with `follow_ups: []`, or the retry with `without_follow_ups: true`, to start
+  it without follow-ups. Follow-ups named in a run's body are checked whatever the setting.
 - **Fields.** A field of `extra_vars_schema` may carry `active` (absent means active),
   `origin` (`manual` when absent, `source`, `adjusted`, `gone`), `source` (`kind` —
   `argument_spec`, `vars_prompt`, `marker` or `sidecar` — with `role`, `entry_point`,
@@ -358,7 +442,7 @@ curl -H "Authorization: Bearer pxt_…" \
 |---|---|---|
 | GET | `/settings/assistant` | 200 `{settings: {assistant_enabled, approved_runs_start_follow_ups}}` |
 | PUT | `/settings/assistant` `{assistant_enabled?, approved_runs_start_follow_ups?}` | Admins, signed-in browser session only. A field left out keeps its value; a body with neither answers 422 |
-| POST | `/job-templates/{id}/run-requests` `{reason, host_id?}` | 201 `{request, picture, fingerprint, approval_path}`; needs the operator role. `422` when `host_id` is outside the template's limit or the template's hosts match nothing; `429` when the token already has 20 requests waiting |
+| POST | `/job-templates/{id}/run-requests` `{reason, host_id?}` | 201 `{request, picture, fingerprint, approval_path}`; needs the operator role, or a personal assistant token of a member whose *Run templates* covers the template. `422` when `host_id` is outside the template's limit or the template's hosts match nothing; `429` when the token already has 20 requests waiting |
 | POST | `/jobs/{id}/retry-requests` `{reason}` | 201, as above, for a failed run's failed hosts; `429` as above |
 | GET | `/run-requests?status=` | 200 `{requests: [...]}`; `pending`, `approved`, `rejected` or `expired` |
 | GET | `/run-requests/pending-count` | 200 `{count}`: the requests waiting for a decision |

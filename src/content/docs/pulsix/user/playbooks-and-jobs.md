@@ -202,12 +202,20 @@ SSH credential for hosts that do not carry their own. A template is started with
 *Run* in its row on the *Templates* page, or on one host with *Run template…* on the
 host's page or in its row of the host list.
 
+*Run* appears in a template's row only when you may run that template: through your role
+(operator and above), or through a [permission](/pulsix/user/access-groups/) for all
+templates or for that one. If you may run only some templates through a permission, the
+*Templates* page has the filter chip **I can run**, which lists just those; *Run
+template…* on a host likewise offers only the templates you may run (*No template you
+may run.* when there is none).
+
 Each template has its own page: open it from its name on the *Templates* page. The
 header shows its playbook, repository and branch, the commit of the last sync and the
 hosts it targets, with **Run**, **Dry run** and **Edit**. Its tabs:
 
-- **Overview** — recent runs, the schedules, triggers and follow-ups it starts, and
-  run requests waiting for it.
+- **Overview** — recent runs, the schedules, triggers and follow-ups it starts, run
+  requests waiting for it, and who can run it (see [Who can run a
+  template](#who-can-run-a-template)).
 - **Variables** — the template's variables (see [Template
   variables](#template-variables)).
 - **Schedules** and **Triggers** — the template's schedules and webhook triggers, to
@@ -217,9 +225,34 @@ hosts it targets, with **Run**, **Dry run** and **Edit**. Its tabs:
   for *All runs* or *Manual runs only*, plus the organization's run rules that also
   apply. See [Webhook and template runs](/pulsix/user/notifications/#webhook-and-template-runs).
 - **Settings** — the template's form; **Edit** makes it editable, **Save** or
-  **Cancel** ends it. Leaving with unsaved changes asks first.
+  **Cancel** ends it. Leaving with unsaved changes asks first. Below it, the card
+  **Follow-up runs for people with a run grant**, with its own *Save*: *Run as configured*
+  or *Only those they may run* (see [Follow-up runs](/pulsix/user/access-groups/#follow-up-runs)
+  under access groups). Operators, admins and owners change it; for everyone else it is
+  read only.
 
 A new template is still created from *New template* on the *Templates* page.
+
+**Run** and **Dry run** in the header appear when you may run the template. Someone who
+runs it through a permission starts a dry run from the run question, asked as a dry run.
+
+### Who can run a template
+
+The *Overview* tab tells everyone who opens the template, while signed in, who may run it:
+
+- **Owners and admins** see the card **Who can run this**. Its first row is *By role*, for
+  example *Owners, admins and operators (5 people)*; below it each access group and person
+  with a permission that covers the template, whether it is personal or through a group,
+  and whether it applies to all templates or selected ones. **Give run permission…** lets
+  a person or an access group run this template: it adds the template to their *Run
+  templates*, or gives them that permission for this template. People whose role runs
+  every template already are not listed. *Remove from it* takes the template out of a
+  selection; when the selection holds only this template, it asks to remove the
+  permission. A permission for all templates is changed on its group's or member's page.
+- **Everyone else** reads one line: *You can run this template.*, or *You can't run this
+  template.* followed by who can, for example *Who can: Alex, Sam (and 3 more) · access
+  group Deployers.* Names only, never e-mail addresses. For a template that enrols agents
+  a permission holder reads *You can dry-run this template.* with the reason.
 
 ### Enrolling agents in a run
 
@@ -482,8 +515,11 @@ triggers have none either.
 After *Start run* the run page opens. Its
 sidebar shows the run's status, the actions, and the facts: zone, worker, what
 triggered it (a schedule links to it), and when it started and finished. The actions are
-*Cancel run* while the run is live and *Retry failed* once it has ended; the page
-is split into sections:
+*Cancel run* while the run is live and *Retry failed* once it has ended. *Retry failed*
+appears for whoever may run the run's template; *Cancel run* and *Do not start follow-ups*
+for operators and above, and for someone who started the run through a
+[permission](/pulsix/user/access-groups/) on its template. A run without a template
+follows the role alone. The page is split into sections:
 
 - **Result**: progress by play and task, the state of each host, and a card for every
   failed task with the error and, where Pulsix can tell, a hint such as a missing
@@ -613,6 +649,14 @@ template keeps its own list. Schedules and webhook triggers always use the templ
 list, and editing a template does not change the follow-ups of a run already under way.
 
 A run that an assistant requested starts follow-ups when you approve it only if your organization allows that; see [Assistant access](/pulsix/user/assistant-access/).
+
+Someone who runs a template through a [permission](/pulsix/user/access-groups/) rather
+than their role may change the follow-ups in the run dialog, but each one left must be a
+template they may run, or the run is refused. Whether the template's own follow-ups
+start for them is the template's setting *Follow-up runs for people with a run grant*;
+see [Follow-up runs](/pulsix/user/access-groups/#follow-up-runs) under access groups.
+Under *Only those they may run*, *Run without follow-ups* starts the run, or the retry,
+without any.
 
 On the run page, a follow-up's own run says *Follow-up of* and links to the run that
 started it, and its trigger is *Follow-up*. The **Follow-ups** section of the first
