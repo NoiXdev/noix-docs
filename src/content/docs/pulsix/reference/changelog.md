@@ -35,6 +35,26 @@ New and changed:
   summary reads *changed member role to …; dropped permissions now in the role: …*. A
   member removal that took access with it reads *removed member and N access group
   memberships, M permissions*.
+- **Redesigned host pages.** The host list and a host's page have the new look, in light
+  and dark mode. With more than one zone the list is grouped by zone, each zone with its
+  count and the health of its hosts; a zone folds and unfolds with a click, and the
+  *Group by zone* chip, remembered per person, turns it off. The list has a new filter
+  bar, a columns menu with drag handles, and *Open* in the row menu is a link the
+  browser's own menu can open in a new tab or copy; only the host's name opens the host.
+  The host page's header is a card with the facts, tags edited in place (Enter or a comma
+  adds one, tags from facts are locked) and a summary strip whose *Open alerts* and
+  *Agent* open their tabs; the tabs sit on its edge and show counts. Checks are a table
+  whose rows open with an arrow (on a phone only the check and its status show), graphs
+  draw the rules' warn and crit limits as dashed lines and break where results were
+  dropped, and the alert timeline unfolds under the alert. Snoozing offers *1 hour*, *4
+  hours*, *24 hours*, *Until a time* and *Until the alert's severity next changes*, also on
+  the Alerts page. In the host, SSH access and credential dialogs a new zone, jump host
+  or credential is created by typing its name and choosing *Create "name"*; the jump
+  host is chosen on three cards and the key snippets are tabs with copy buttons. The SSH
+  access dialog asks before discarding unsaved changes. Deleting a host, forgetting an
+  item and removing a host from a group ask in a question that also shows a refusal.
+  See [Hosts](/pulsix/user/hosts/), [Graphs](/pulsix/user/monitoring/#graphs) and the
+  [API reference](/pulsix/reference/api/#conventions).
 - **Redesigned sign-in, lock screen and first-run setup.** Sign-in is a centred card;
   the second-factor code is six boxes, sent with *Verify* or *Enter* (an incomplete code
   is refused with *Enter all 6 digits.*) and cleared again after a refused code. Notices

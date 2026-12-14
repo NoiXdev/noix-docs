@@ -140,7 +140,8 @@ your account, so it follows you to every browser and device.
 - **Language:** see [Language](#language).
 - **Saved column choices:** every list with the columns you chose, for example *2 of 9
   columns*, and a *Reset* that brings back its default columns. A list you never changed
-  reads *Standard*.
+  reads *Standard*. *Reset* leaves the host list's grouping by zone as it is; a list
+  whose only saved choice is its grouping shows no *Reset*.
 
 A list uses the columns you saved as they are. If a later version adds a column to a
 list you already customized, you add it yourself through *Columns* or *Reset*.

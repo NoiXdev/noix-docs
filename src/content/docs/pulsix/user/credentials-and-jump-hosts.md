@@ -73,8 +73,9 @@ directory, and all of them are stripped out of everything the run reports.
 Either way, the dialog then shows the **public key** once, with a comment
 `pulsix:<org>:<credential name>` (renaming the credential later updates the comment
 on every read), and three ready-made snippets to install it on the target: an
-`authorized_keys` line, a cloud-init snippet, and a Terraform snippet. Copy whichever
-fits how you provision the host. The private key itself is never shown, downloaded or
+`authorized_keys` line, a cloud-init snippet, and a Terraform snippet, each on its own
+tab with a copy button. Copy whichever fits how you provision the host. A host's SSH
+access dialog shows the same under *Install this key on the host*. The private key itself is never shown, downloaded or
 returned by the API.
 
 ## Expiry
@@ -145,8 +146,8 @@ Which jump host a managed host actually uses is resolved in this order:
 
 In the host dialog, the **Jump host** field offers three choices: **Inherited** (the
 default, which follows steps 2 to 4 and shows what it currently resolves to),
-**Direct, no jump host**, and a specific jump host from this list. *Create jump
-host…* in the same field adds a new one on the spot. Changing the field needs
+**Direct, no jump host**, and a specific jump host from this list. Typing a name that
+is not in the list offers *Create "name"*, which adds a new one on the spot. Changing the field needs
 permission to change the inventory, and creating a jump host needs permission to
 manage credentials.
 

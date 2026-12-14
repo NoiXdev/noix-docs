@@ -60,6 +60,17 @@ factor.
 - The host list reads given hosts by id: `?id=…&id=…` (at most 500 ids; ids of
   other organizations or of deleted hosts are left out). Without `page`, all of them
   come in one answer and `limit` does not apply.
+- The host list groups by zone with `?group=zone` (page mode only; without `page` it
+  answers `422`): the hosts come ordered by zone name, then by the chosen sort. `folded`
+  names zones whose hosts are left out of the page and out of `total`; repeat it
+  (`?folded=…&folded=…`, or separate ids with commas). An id that names no zone of the
+  organization is ignored, a malformed one answers `400`, and `folded` without
+  `group=zone` answers `422`. The answer then carries `zones`, one entry per zone with a
+  matching host, folded ones included, in page order: `{zone_id, total, crit, warn, ok,
+  unknown}`. `total` counts the zone's hosts that match the filters, folded or not; the
+  four health counts add up to it and are present only for callers who may see checks
+  (`crit`: an open critical alert, `warn`: another open alert, `unknown`: not monitored
+  or a client whose agent is offline). Without `group`, nothing changes.
 - Errors are `application/problem+json` with `status`, `title`, `detail` and, for
   validation errors, an `errors` array with field locations.
 - Config objects support `If-Match` with the `ETag` returned on read, so concurrent
@@ -91,7 +102,15 @@ They are personal, so the endpoint needs a signed-in browser session; a token ge
 | PUT | `/auth/me/preferences` `{density, page_size, lists, color_mode?}` | 200, the stored document |
 
 - `density` is `comfortable`, `standard` or `compact`; `page_size` is 10, 25, 50 or 100;
-  `lists` holds the chosen columns per list.
+  `lists` holds, per list, the chosen `columns` (with `known`) and an optional `group`.
+- `group` is the list's grouping; the host list uses `zone` or `none`, and an entry
+  without it means the list's default (grouped by zone when the organization has more
+  than one zone). A value that is not a short lower-case name answers `422`.
+- A `PUT` replaces the whole `lists` map, but an entry **without `columns`** keeps that
+  list's stored columns (and `known`), so a client can save a grouping alone;
+  `columns: null` clears them back to the list's defaults. `group` is taken as sent, so
+  leaving it out resets the grouping. A `GET` leaves `columns` out of an entry that has
+  none stored, for example `{"group": "zone"}`.
 - `color_mode` is optional and is `light`, `dark` or `system`. It is left out of the answer
   while the person has never chosen one, and the app then shows dark. A PUT without it
   (or with `null`) keeps the stored value, so a client that does not know the field never

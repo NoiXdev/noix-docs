@@ -54,8 +54,8 @@ There are two ways in, depending on what Pulsix should do with the host:
 - **To monitor it**, open *Agents → Enrol agent* and run the install command on the
   host. The agent creates the host in Pulsix and switches **Monitored** on (see
   [Agents](/pulsix/user/agents/)).
-- **To run playbooks on it**, open *Hosts → Add host*, enter name, address, zone and
-  tags, and switch **Managed** on. Then set the SSH user and credential in the host's
+- **To run playbooks on it**, open *Hosts → Add host*, enter name, address, zone (type a
+  new name to create the zone on the spot) and tags, and switch **Managed** on. Then set the SSH user and credential in the host's
   *SSH access* dialog (⋯ menu on its page). To monitor it as well, use **Enrol agent**
   on the *Connection* tab's **Agent** card.
 

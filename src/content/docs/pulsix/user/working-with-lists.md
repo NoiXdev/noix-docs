@@ -30,6 +30,12 @@ Every list has the same toolbar above it:
 - **Reset** clears the search and every filter at once.
 - While anything is filtered, the toolbar shows *N of M*, for example *3 of 6 agents*.
 
+The [host list](/pulsix/user/hosts/#the-host-list) already has the redesigned filter bar:
+the filters sit in one row with the *Columns* menu at its end, *Reset filters* clears them,
+the count reads *N hosts* (the number that match, not *N of M*), and on a narrow screen
+everything but the search folds behind a **Filter** button. Its footer reads *25 per page*
+and *Page 1 / 2*.
+
 The search, the filters, the sort and the page are all part of the address. Reload the
 page, press Back, or share the link, and the list comes back exactly as it was.
 Changing a filter or the search goes back to page 1.
@@ -81,14 +87,16 @@ of Pulsix adds a column that a list shows by default, it appears in your list to
 columns you hid stay hidden. The *Appearance* settings page lists every list with its
 saved columns and a *Reset*.
 
-Your personal token list and *My activity* (under *My account*) use a simpler columns menu:
-it shows or hides columns, and a column you turn back on returns at the end rather than
-at its old place. *My activity* has a filter bar with the time range and object type
+Your personal token list, *My activity* (under *My account*), the host list and a host's
+*Runs* tab use a different columns menu: it has a search, you move a column by dragging
+its handle (or with Space and the arrow keys), and a column you turn back on returns at
+the end rather than at its old place. *Show all*, *Reset order* and *Reset* sit at its
+foot. *My activity* has a filter bar with the time range and object type
 chips, the columns menu and the page size.
 
 ## Opening a row
 
-Click anywhere in a row to open it. A row that has a page of its own — a host, a
+Click anywhere in a row to open it (on the host list, click the host's name). A row that has a page of its own — a host, a
 group, a run, a playbook — opens that page; **Ctrl**-click (**⌘**-click on a Mac) or a
 middle click on its name opens it in a new tab. A row without a page opens the dialog
 you would otherwise reach through *Edit* in the row menu: checks, rules, maintenance
@@ -111,14 +119,22 @@ to be buttons inside a row are here now:
 - **Repositories, job templates and schedules:** their run, sync, edit and delete
   actions.
 - **Alert routes:** *Enable* and *Disable*.
-- **Hosts:** the capability switches, *Run template*, *View active runs* (when the
-  host has any) and *Delete*.
+- **Hosts:** *Open*, *Edit*, *Run command*, *Run template…*, *View active runs* (when
+  the host has any), the capability switches and *Delete…*.
 
 You only see the actions your role may use; a viewer's menu is shorter. Actions that
 destroy something still ask for confirmation.
 
 **Right-click** a row for the same menu at the pointer. When the row opens a page, it
-also offers *Open in new tab* and *Copy link*.
+also offers *Open in new tab* and *Copy link*. On the host list, *Open* is itself a link
+instead: the browser's own menu on it opens the host in a new tab or copies the link.
+
+## Grouping
+
+The host list can group its rows by zone, each zone under a header row that folds and
+unfolds, with its count and the health of its hosts. It is on by default when the
+organization has more than one zone, and your choice is saved with your account. See
+[Grouped by zone](/pulsix/user/hosts/#grouped-by-zone).
 
 ## Density
 

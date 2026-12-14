@@ -44,10 +44,11 @@ what is planned.
 
 ## Reading a host
 
-Open a host and look at its **Checks** section. Each check is one block:
+Open a host and look at its **Checks** tab. Each check is one row of a table, with its
+key, what kind of check it is, **where it comes from** (the organization, a monitoring
+group by name, or this host), how often it runs, its status and its key value. The
+arrow at the start of the row opens a panel below it (Escape closes it) with:
 
-- the check's **name**, what it measures, **where it comes from** (the organization,
-  a monitoring group by name, or this host) and how often it runs;
 - one line per reading. A whole-host reading is named by the metric alone
   (`cpu.used_pct`); a reading that belongs to a mount or a unit is named by both
   (`/var disk.used_pct`, `sshd service.state`). Every mount or unit a check names
@@ -56,7 +57,7 @@ Open a host and look at its **Checks** section. Each check is one block:
 Each reading also carries a state — *ok*, *warn*, *crit* or *unknown* — decided by
 whichever [rule](/pulsix/user/rules-and-states/) applies to it. A reading no rule has
 judged yet reads **not yet evaluated**; a host with nothing measured at all reads **no
-data**. Opening a reading shows the *effective rules* behind its state: which rule
+data**. *Rules* on a reading unfolds the *effective rules* behind its state: which rule
 decided it, where that rule came from, and the rules it outranked.
 
 Things a reading can say instead of a number:
@@ -69,8 +70,8 @@ Things a reading can say instead of a number:
 | **value is not a finite number** / **value is out of range** | The check produced a number Pulsix cannot keep (infinite, undefined, or beyond ±10¹⁰⁰). That is a fault in the check, not a reading; it is shown in place of the number like a failed collection. |
 | **No reading yet** | The check is known but has not reported for the first time — normal for the first minutes after an agent is installed, and for a disk check for its first five minutes. |
 
-If the host is not **monitored**, the Checks section is replaced by a *Monitoring is
-off* card and nothing is measured. Turn the Monitored capability on, with an agent
+If the host is not **monitored**, the Checks tab shows a *Monitoring is off* notice
+instead and nothing is measured. Turn the Monitored capability on, with an agent
 installed, and the readings start arriving.
 
 ### Local checks
@@ -91,12 +92,21 @@ the readings are stored but neither judged nor shown.
 
 ### Graphs
 
-Every numeric reading has a **Graph** button. It opens a chart over the **last
-hour**, the **last 24 hours** or the **last 7 days**, and it keeps updating while
-open. The **last 30 days** and **last 90 days** are offered when the organization keeps
+Every numeric reading has a **Graph** button. It opens a chart over the last hour; the
+**Range** choice switches between **1 h**, **24 h** and **7 d**, and it keeps updating
+while open. Only one graph is open at a time. The **last 30 days** and **last 90 days** are offered when the organization keeps
 measurements that long (see [How long readings are kept](#how-long-readings-are-kept));
 they show about 168 points, so one point stands for several hours. Discrete readings such as a service's state have no graph — there is no line to
 draw through `active` and `failed`.
+
+Where a rule judges the reading against a limit (`>`, `>=`, `<` or `<=`), the
+graph draws it as a dashed line, *warn* in amber and *crit* in red, with the bad side
+shaded; a rule's *clears at* value is a thin solid line named in the legend. Rules
+written as an expression, or that compare for equality, draw no line. A check measured
+from several probing points gets a **Probing point** choice, *Combined* or one point;
+those graphs, and the all-items chart, draw no limits. Where the agent recently had to
+drop results, the line breaks at the start of that gap. If a chart cannot be loaded, it
+says so and the rest of the page stays usable.
 
 Graphs are per host and per reading. The [fleet
 overview](/pulsix/user/rules-and-states/#the-fleet-overview) lists every host's state,
@@ -346,7 +356,7 @@ If it stays cut off for longer, the oldest readings are dropped, and Pulsix tell
   *Not reported* means the agent is too old to report this, or has not checked in yet —
   update the agent to see it.
 - When the agent recently dropped check results, the host's *Checks* tab says how many
-  and from when to when. The graphs have a gap in exactly that span. The note disappears
+  and from when to when. The graphs break their line where that span starts. The note disappears
   30 days after the loss.
 
 Readings older than three of the check's intervals are marked *stale*. A host that

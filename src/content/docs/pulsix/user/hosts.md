@@ -20,29 +20,73 @@ lets you filter on them.
 ## The host list
 
 *Hosts* lists every host with its zone, tags, capabilities, how many runs are active
-on it and when it was last seen. Filter the list by name, by zone, with the chips
-(*Managed*, *Monitored*, *With active runs*) or with a tag selector such as
-`role = db`. Click a column name to sort, choose the columns with *Columns* and the
-page size in the footer; see [Working with lists](/pulsix/user/working-with-lists/#search-and-filters).
-The search and filters stay in the address, so Back and reload keep them.
+on it and when it was last seen; *Agent version* and *Operating system* can be added as
+columns. *Add zone* and *Add host* sit at the top. Filter the list with the search (it
+matches the name or the address), the zone choice, the chips (*Managed*, *Monitored*,
+*With active runs*, *Group by zone*) or with a tag selector such as `role = db` and its
+*Run* button; a selector Pulsix cannot read is refused below the box with the reason.
+While anything is filtered, the active filters appear as pills with *Reset filters* and the
+number of matching hosts, for example *30 hosts*. On a narrow screen everything but the
+search folds behind a **Filter** button. Click a column name to sort, choose the page size
+in the footer (*25 per page*, with *Page 1 / 2* beside it); see [Working with
+lists](/pulsix/user/working-with-lists/#search-and-filters). The search and filters stay in
+the address, so Back and reload keep them.
 
-- **The host's name is a link** to its page; the row highlights when you hover it or move
-  to it with the keyboard, and Cmd-click or middle-click on the name opens the host in a
-  new tab. Right-click anywhere on the row for the same menu as the ⋯ button, plus
-  *Open in new tab* and *Copy link*.
+- **The host's name is a link** to its page: Cmd-click or middle-click opens it in a new
+  tab, and right-clicking the name gives the browser's own menu. The dot before the name
+  shows the agent: green online, amber another status, an empty grey ring for no agent or
+  a client that is off.
 - **Active runs** shows, for example, **2 running** for a host with unfinished runs (queued,
   running or being cancelled). It is a link to the runs list filtered to that host's
   live runs; the row menu has *View active runs (2)* for the same.
 - **Capabilities are shown as read-only labels** — "Managed" or "not managed",
   "Monitored" or "not monitored" — never as switches, so clicking a row can never
   change anything by accident.
-- **The ⋯ menu** at the end of a row offers *Open*, *Edit*, *Run command*, *Run
-  template…*, *Switch monitoring on/off*, *Switch management on/off* and *Delete…*,
-  which asks for confirmation (and *View active runs* when the host has some). Opening the menu does not open the host. *Run command*
-  opens the *Run command* dialog, which runs one shell command, with this host
-  already selected. *Run template…* starts a job template on this host only (see
-  [Running a template on one host](#running-a-template-on-one-host)). Both are
-  offered only on managed hosts, and entries your role may not use are hidden.
+- **The ⋯ menu** at the end of a row, or a right-click elsewhere on the row, offers *Open*,
+  *Edit*, *Run command*, *Run template…*, *View active runs* (when the host has some),
+  *Switch monitoring on/off*, *Switch management on/off* and *Delete…*. *Open* is a link:
+  the browser's own menu on it opens the host in a new tab or copies the link. Opening
+  the menu does not open the host. *Run command* opens the *Run command* dialog, which
+  runs one shell command, with this host already selected. *Run template…* starts a job
+  template on this host only (see [Running a template on one
+  host](#running-a-template-on-one-host)). Both are offered only on managed hosts, and
+  entries your role may not use are hidden. *Delete…* asks first (see [Removing a
+  host](#removing-a-host)).
+
+With no hosts yet, the list says *Nothing here yet* with an **Add host** button; when
+nothing matches the filters, *Nothing matches* with **Reset filters**.
+
+### Grouped by zone
+
+When the organization has more than one zone, the list is grouped by zone: each zone has
+a header row with its name, its slug and how many hosts it has, then its hosts, in the
+sort you chose. A zone without a matching host is left out. The **Group by zone** chip
+turns grouping off or on again; your choice is saved with your account, so it applies in
+every browser, and changing it goes back to the first page. While grouped, the *Zone*
+column is hidden and cannot be sorted.
+
+- **Health per zone.** After the count, coloured dots count the zone's hosts that match
+  the filters by state: red for a host with an open critical alert, amber for one with
+  another open alert, an empty grey ring for one that is not monitored or a client that is
+  off, and green for the rest, as in the host's header. Acknowledged and snoozed alerts
+  still count. Counts of zero are left out, and the dots show only to roles that may see
+  checks.
+- **Fold and unfold.** Click a zone's header, or its arrow, to fold its hosts away; click
+  again to unfold them. Folding goes back to the first page. Folded zones are not
+  remembered: a reload shows every zone open again.
+- **Pages.** A page holds the chosen number of hosts from open zones; a folded zone takes
+  no room, only its header shows. A zone that runs on to the next page repeats its header
+  there, with its full count and *(continued)*. The footer counts only the hosts of open
+  zones.
+
+### Columns
+
+*Columns* at the end of the filter bar opens a menu with a search and a checkbox per
+column. *Host* is always shown. Drag a column by its handle to move it (or, with the
+keyboard, Space to pick it up, the arrow keys to move it and Space to drop it). A column
+you turn back on returns at the end. Columns that are hidden by default are marked *off*.
+*Show all*, *Reset order* and *Reset* sit at the foot of the menu. Your choice is saved
+with your account, like the grouping.
 
 ## Servers and clients
 
@@ -73,14 +117,18 @@ A [monitoring group](/pulsix/user/monitoring/#monitoring-groups) can select by k
 |---|---|
 | **Name** | What the host is called in Pulsix. |
 | **Address** | The IP address or host name Pulsix connects to. |
-| **Zone** | Which workers handle the host. You can create a zone from here. |
-| **Kind** | **Server** (the default) or **Client**. See [Servers and clients](#servers-and-clients). |
+| **Zone** | Which workers handle the host. Type to find one; typing a name that does not exist offers *Create "name"*, which opens the zone dialog with it, and the new zone is then chosen. |
+| **Kind** | Two buttons, **Server** (the default) or **Client**. See [Servers and clients](#servers-and-clients). |
 | **Jump host** | How the host reaches its jump host: **Inherited**, **Direct, no jump host**, or a specific jump host. See below. |
-| **Tags** | `key=value` tags that you set yourself. Tags that come from facts are updated automatically and are not edited here. |
+| **Tags** | `key=value` tags that you set yourself, each added with Enter or a comma; one still being typed is saved too. Tags that come from facts are updated automatically and are not edited here. |
 | **Managed**, **Monitored** | Two switches, each with a one-line explanation. |
 
-The host, its jump host setting and its tags are saved together: either all of it is
-created or none of it.
+*Create host* (*Save host* when editing) saves the host, its jump host setting and its
+tags together: either all of it is created or none of it. A refusal shows in the dialog,
+which stays open.
+
+**Add zone** at the top of the list opens the zone dialog on its own: a name and a slug,
+which is filled in from the name; *Create zone* adds it. A refusal shows in the dialog.
 
 SSH user and credential are not part of this dialog. Set them in the host's *SSH
 access* dialog once the host exists (see [SSH access and jump hosts](#ssh-access-and-jump-hosts)).
@@ -93,9 +141,9 @@ access* dialog once the host exists (see [SSH access and jump hosts](#ssh-access
   dialog shows the zone's default and notes that an inventory group can override it.
 - **Direct, no jump host** connects straight to the host, whatever a group or zone
   would otherwise say.
-- **A specific jump host** from your organization's list. *Create jump host…* in the
-  list adds one without leaving the dialog; it needs permission to manage
-  credentials.
+- **A specific jump host** from your organization's list. Typing a name that is not in
+  the list offers *Create "name"*, which adds the jump host without leaving the dialog; it
+  needs permission to manage credentials.
 
 Changing the jump host needs permission to change the inventory. Without it, the
 dialog does not show the field.
@@ -133,23 +181,31 @@ measured only if it runs an agent.
 A managed host's **Connection** tab summarises its SSH access: address, port, login
 user, credential (an SSH key or password stored under
 [*Credentials*](/pulsix/user/credentials-and-jump-hosts/)) and the **route** Pulsix
-takes to reach it, as a chain such as *worker (zone) → jump host → host*. Change
-any of it with **Edit…** there, or with *SSH access…* in the host's ⋯ menu; both
-open the same **SSH access** dialog:
+takes to reach it, as a chain such as *worker (zone) → jump host → host*, with where
+the route comes from (for example *zone default*). Change any of it with **Edit…** there,
+or with *SSH access…* in the host's ⋯ menu; both open the same **SSH access** dialog:
 
-- **Address**, **port**, **user** and **credential**.
-- **Jump host**: *inherit* (from the host's inventory group, then the zone default;
-  the dialog shows what that resolves to now), *direct* (no jump host) or a
-  *specific* jump host. Below it, a live **route** shows the chain that would apply
-  with what you have chosen.
-- **Key snippets** for an SSH-key credential — `authorized_keys`, cloud-init and
-  Terraform — folded away until you open them, so you have what you need to authorize
-  the connection right at hand.
-- **Save and test**: a connection test always uses the settings that are saved, so the
-  dialog saves your changes first and then starts the test.
+- **Address**, **user**, **port** and **credential**. Typing a credential name that does
+  not exist offers *Create "name"*, with permission to manage credentials.
+- **Jump host** as three cards: **Inherit** (from the host's inventory group, then the
+  zone default; the card shows what that resolves to now), **Direct** (the worker
+  connects to the host itself) or **Specific** (always through the jump host you pick
+  below it). A **Route preview** shows the chain that would apply with what you have
+  chosen.
+- **Install this key on the host**, folded away until you open it: the credential's
+  public key with a copy button, and tabs for an `authorized_keys` line, a cloud-init
+  snippet and a Terraform snippet, each with its own copy button.
+- **Test connection** checks the saved values from the worker. While you have changed
+  something it reads **Save and test**: a connection test always uses the settings that
+  are saved, so it saves your changes first and then starts the test. The result shows
+  in the dialog, with a link to its run.
+
+*Save* stays off until something changed. Closing the dialog with unsaved changes —
+*Cancel*, Escape, the × or a click outside — asks *Discard changes?*: *Cancel* keeps the
+dialog and your edits, *Discard* closes it. The host dialog does not ask.
 
 Testing the connection and pinning the host's SSH key on first use run from the
-Connection tab (or *Start connection test* in the ⋯ menu): a connection test is a real job — it checks reachability, captures the
+Connection tab (*Run connection test*, or *Start connection test* in the ⋯ menu): a connection test is a real job — it checks reachability, captures the
 host key, logs in and verifies passwordless sudo and Python presence, and records the
 outcome in the host's test history. You can only pin a key a test actually observed.
 Every job that connects to a pinned host checks its key strictly, through jump hosts
@@ -165,72 +221,102 @@ the pinned key completes the pin automatically (the daily test does so within a 
 tab stays current without you having to trigger it yourself — and again right after
 a key rotation finishes.
 
-The one-time **bootstrap** installs that login on a brand-new host: it needs the
-operator login you use exactly once (a password or a private key) and replaces
+The one-time **bootstrap** (*Bootstrap…* in the ⋯ menu) installs that login on a
+brand-new host: it needs the login user and the one-time login you use exactly once,
+*Password* or *Private key*, and *Bootstrap host* starts it and opens its run. It replaces
 nothing — it creates the credential's account, installs its public key and grants
 passwordless sudo. The one-time login is sealed into the job and used once; it is
 never stored, logged or shown anywhere.
 
 ## Host page
 
-A host's page has a **header** and, below it, **tabs**.
+A host's page starts with a **header card**: the host itself, its facts, its tags and a
+summary strip, with the **tabs** along its lower edge. The open tab's content sits in a
+card below it.
 
 ### The header
 
-- The host's status dot and name, one overall state (**OK**, a number of warnings or
-  critical states, or **Monitoring off**), and a label for each capability that is on.
-  While the state is not known yet, no state is shown.
-- The host's key facts: address (with a button to copy it), zone, operating system,
-  the route Pulsix uses to reach it (*via* a jump host, or direct) and the agent's
-  version.
-- The host's **tags**, which you can add and remove here. Only the tags you set
-  yourself are changed; tags that come from facts keep following the facts.
+- The host's name, one overall state (**OK**, a number of warnings, a number of critical
+  states, or **Monitoring off**), *Client* or *Off* for a client, and a label for each
+  capability that is on. While the state is not known yet, no state is shown. For a client
+  that is off, a line below says when it was last seen and its last state.
+- The host's key facts: *Address* (with a button to copy it), *Zone*, *System*, *Route*
+  (*via* a jump host, shown only when there is one) and *Agent* (online or not, and its
+  version). A fact Pulsix does not know is left out.
+- The host's **tags**, edited in place: type `key=value` and press Enter or a comma to
+  add one (a paste with several adds them all), the × on a tag or Backspace in the
+  empty field removes one. Only the tags you set yourself are changed. Tags that come
+  from facts carry a lock (*From the host's facts*) and keep following the facts; a tag of
+  yours that is the same as one from the facts shows once, locked, and can be removed
+  again once the fact changes. A malformed tag is refused right there, and a tag that the
+  server refuses has to be typed again. Without the right to change hosts the tags are
+  read only.
 - **Run command** (offered on managed hosts to roles that may run commands) and
   **Run template…**, and a **⋯** menu with *Edit…*, *SSH access…*, *Start connection
   test*, *Bootstrap…* and *Delete…*. Entries your role may not use are hidden.
+- The **summary strip**: *State*, *Seen* (how long since the host was last seen), *Open
+  alerts* (with how many are critical; *Monitoring is off* while it is), which opens the
+  *Alerts* tab, and *Agent* with the last connection test, which opens the *Connection*
+  tab.
 
 Whether a host is managed or monitored is switched in *Edit…*, not in the header.
 
 ### The tabs
 
 The open tab is part of the page's address, so a link or a reload brings you back to
-the same tab. Nothing is cut off: every tab grows with its content.
+the same tab; the arrow keys move between tabs. *Checks* shows how many checks the host
+has and *Alerts* how many alerts are open, coloured by the worst. On a phone the tab bar
+scrolls sideways. Each tab is one column and grows with its content.
 
-1. **Overview** — the host at a glance: key readings, open alerts, the latest runs,
-   a short connection summary and the checks by state.
-2. **Checks** — one row per check with its status and key value; open a row to see its
-   readings. Each reading offers *Ignore*, *Rules* and *Graph*. Rules in effect,
-   including rules for items the host no longer reports, are listed below. See
-   [Monitoring and checks](/pulsix/user/monitoring/) and
+1. **Overview** — the host at a glance: the key readings (CPU, memory, disks, load,
+   each with the last 24 hours as a small line), the open alerts, the checks by state with
+   *All n* to the Checks tab, a short connection summary with *Change…* to the SSH access
+   dialog, the latest three runs with *All runs*, and the status pages the host is on.
+2. **Checks** — a table with one row per check: *Check* (its key, its kind and where it
+   comes from: the organization, a monitoring group or this host), *Interval*, *Status* and
+   *Key value*, failing checks first. The arrow at the start of a row opens a panel below
+   it, and Escape closes it again; the first failing check opens by itself. The panel has
+   a line per reading with its state and value, and *Ignore* or *Watch*, *Graph* (for
+   numbers) and *Forget* (when the item is stale), with *Rules* and *Why ignored* to
+   unfold. On a phone the table shows only *Check* and *Status*; the rest is in the panel.
+   Below come the rules on items the host no longer reports and the monitoring groups the
+   host is in. See [Monitoring and checks](/pulsix/user/monitoring/) and
    [Rules and states](/pulsix/user/rules-and-states/).
-3. **Alerts** — the alerts open for this host, each with an expandable timeline, a link
-   to the host's alert history, and the alert routes that cover it. If your role may
-   acknowledge alerts, you can acknowledge and snooze an alert right here. See
-   [Alerting](/pulsix/user/alerting/). The number of open alerts is shown on the tab.
-4. **Runs** — the most recent runs that targeted this host, with a link to all of
-   them. See [Runs for a host](#runs-for-a-host).
+3. **Alerts** — the alerts open for this host, with *Full history, including closed
+   alerts*. Each shows its check and reason, its peak and current severity and whether
+   it is acknowledged, with *Acknowledge* and *Snooze* (or their reverse) if your role
+   may handle alerts, and *Show timeline*, which unfolds the alert's timeline below it.
+   *Who is notified?* unfolds the alert routes that cover the host. See [Alerting](/pulsix/user/alerting/).
+   With nothing open, the tab says the host is healthy.
+4. **Runs** — the runs that targeted this host, with a status and a kind filter and a
+   *Columns* menu, and a link to all of them. See [Runs for a host](#runs-for-a-host).
 5. **Inventory & facts** — the inventory groups the host is in, and for each whether its
-   values for this host are complete; then what the agent reports about the host. With the
+   values for this host are complete (*complete* or how many are still to fill in); then
+   what the agent reports about the host. With the
    right to change the inventory you can manage the memberships here: **Add to group…**
    picks a group the host is not yet in and shows that group's form for this host, **Edit
    values…** changes the host's values in a group, and **Remove from group…** takes it out
-   after asking. Groups the host is in only through a subgroup are listed below, greyed
+   after asking; the values for that group are deleted, and a refusal shows in the
+   question. Groups the host is in only through a subgroup are listed below, greyed
    out with *via <subgroup>*; change those on the subgroup. See [Assigning
    hosts](/pulsix/user/inventory-and-variables/#assigning-hosts).
-6. **Connection** — the SSH summary, the **connection test** and the **Agent** card
-   (whether an agent reports, since when, its version and certificate, and how many
-   readings it had to drop — see [When a host goes
-   quiet](/pulsix/user/monitoring/#when-a-host-goes-quiet)).
+6. **Connection** — one card with four parts: **SSH access** (see [SSH access and jump
+   hosts](#ssh-access-and-jump-hosts)), the **connection test** with its result per step,
+   the observed host key and *Pin host key*, the **Agent** (whether an agent reports, since
+   when, its version and certificate, and how many readings it had to drop — see [When a
+   host goes quiet](/pulsix/user/monitoring/#when-a-host-goes-quiet) — with *Enrol agent*
+   when there is none) and **Key snippets**, whose *Show key snippets…* opens the SSH
+   access dialog with the snippets unfolded.
 
 ### When a capability is off
 
 A switched-off capability does not leave empty or misleading sections behind.
 
-- **Monitoring is off.** The Checks and Alerts tabs show one card instead, *Monitoring
+- **Monitoring is off.** The Overview, Checks and Alerts tabs show one notice instead, *Monitoring
   is off — no checks are measured and no alerts raised*, with an **Enable** button if
   your role may change it. If alerts were still open when monitoring was switched
-  off, the card says how many, and links to them. The header shows *Monitoring off*
-  and no counts.
+  off, the notice says how many, and links to them. The header shows *Monitoring off*
+  and no counts, and the summary strip's *Open alerts* says *Monitoring is off*.
 - **Management is off.** The SSH part of the Connection tab shows *Management is off*
   (Pulsix does not connect to this host over SSH), with an **Enable** button. The
   **Agent** card stays, because the agent belongs to monitoring.
@@ -240,8 +326,8 @@ come back.
 
 ### Runs for a host
 
-The **Runs** tab lists the runs whose targets included this host; a row opens the
-run. *All runs for
+The **Runs** tab lists the runs whose targets included this host, filtered by status
+and kind if you like; a row opens the run. *All runs for
 this host* opens the runs page filtered to the host, shown as a chip, *Host: name*,
 which you can remove. The other run filters still work with it. See
 [Playbooks and jobs](/pulsix/user/playbooks-and-jobs/).
@@ -257,7 +343,7 @@ variables included, apply as usual.
 
 ## Edits made at the same time
 
-The host dialog, the tag editor in the header and the SSH access dialog all change
+The host dialog, the tags in the header and the SSH access dialog all change
 the same host. If someone else changed the host after you opened it, saving does
 not overwrite their change: Pulsix says the host changed and offers *Reload*, after
 which you make your change again on the current state.
@@ -272,7 +358,8 @@ properties in selectors](/pulsix/reference/selector-syntax/).
 
 ## Removing a host
 
-*Delete…* — in the host page's ⋯ menu or a row's ⋯ menu — asks for confirmation, then
-removes the host with its agent (whose certificate is no longer accepted), its group
-memberships, its alerts — open and closed — and its maintenance windows. It cannot be
-undone. The activity feed keeps the record that it happened.
+*Delete…* — in the host page's ⋯ menu or a row's ⋯ menu — asks *Delete host name?
+This cannot be undone.* If the deletion is refused, the reason shows in that question,
+which stays open. Otherwise it removes the host with its agent (whose certificate is no longer accepted), its group
+memberships, its alerts — open and closed — and its maintenance windows; from the host's
+page you are taken back to the list. The activity feed keeps the record that it happened.

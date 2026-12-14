@@ -81,13 +81,14 @@ the browser tab's icon shows a **red dot**, for everyone who can see alerts — 
 background tab tells you something needs attention. Acknowledging, snoozing or muting
 the alerts clears it. Only the organization open in that tab counts.
 
-A host's own page has an **Alerts** card listing its currently open alerts; a link
-beside it opens the full history for that host, including closed alerts, on the
-Alerts page.
+A host's own page has an **Alerts** tab listing its currently open alerts; *Full
+history, including closed alerts* opens the full history for that host on the Alerts
+page, and *Who is notified?* unfolds the alert routes that cover the host.
 
 ## Acknowledging
 
-**Acknowledge**, with an optional note, says a human has seen this — nothing more. It
+**Acknowledge**, with an optional note of up to 1000 characters (*Acknowledge alert*
+dialog), says a human has seen this — nothing more. It
 does not stop anything, and nothing is suppressed because of it; see
 [Muting](#muting-snooze-and-silence) for what does.
 
@@ -108,16 +109,18 @@ reading the old nod as still covering what came after it.
 
 On the Alerts page these actions are in the row's **…** menu (right-click the row opens
 the same menu): *Acknowledge* or *Unacknowledge*, *Snooze* or *Unsnooze* and *Show
-timeline*.
+timeline*. On a host's *Alerts* tab they are buttons on each alert. If an action is
+refused, the reason shows in its dialog.
 
 ## Muting: snooze and silence
 
 Two different ways to stop an alert bothering you, shown the same way on the list —
 **Muted**, with the reason and until when:
 
-- **Snooze** applies to one open alert. Pick a time, or choose "until the alert's
-  severity next changes" for a snooze that lifts itself the moment anything does.
-  **Unsnooze** lifts it early.
+- **Snooze** applies to one open alert. The *Snooze alert* dialog offers *1 hour*, *4
+  hours*, *24 hours*, *Until a time* (with a date and time to pick) and *Until the alert's
+  severity next changes*, a snooze that lifts itself the moment anything does. *Snooze*
+  stays off until you choose. **Unsnooze** lifts it early.
 - **Silence** is wider: it mutes every alert matching a host, an [inventory
   group](/pulsix/user/inventory-and-variables/), a [monitoring
   group](/pulsix/user/monitoring/#monitoring-groups) — for example every database
@@ -204,6 +207,9 @@ each with the reason it had at that moment, interleaved with everything a person
 worse severity, snoozed, unsnoozed, closed — in the order it actually happened. It is
 the answer to "what happened, and when did someone notice", for one episode start to
 finish.
+
+On a host's *Alerts* tab, *Show timeline* unfolds the timeline right below the alert,
+grouped by day, and *Hide timeline* folds it again.
 
 ## Who can see and change this
 
