@@ -44,7 +44,7 @@ chmod 600 hub-key.txt
 An age identity file of your own works the same way. The Hortix image creates one and prints its public recipient (the file is written with mode 0600):
 
 ```sh
-docker run --rm --user "$(id -u):$(id -g)" -v "$PWD":/keys noixdev/hortix:1.0.0-rc.1 keygen --out /keys/mykey.txt
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD":/keys noixdev/hortix:1.0.0-rc.2 keygen --out /keys/mykey.txt
 ```
 
 Add the printed recipient, which starts with `age1`, to `encryption.recipients` in the [config file](/hortix/guide/config-as-code/) to have every new archive also open with that key. Keep the file offline.
@@ -107,7 +107,7 @@ Below `db/`, `volumes/` or `paths/` every entry has two path components: the ser
 ```json
 {
   "format": 1,
-  "hortix_version": "v1.0.0-rc.1",
+  "hortix_version": "v1.0.0-rc.2",
   "agent_id": "…",
   "agent_name": "local",
   "job": "shop",
@@ -132,7 +132,7 @@ Below `db/`, `volumes/` or `paths/` every entry has two path components: the ser
 You can also let Hortix list an archive. With the image and the key file:
 
 ```sh
-docker run --rm -v "$PWD":/work -v "$PWD/hub-key.txt":/key.txt:ro noixdev/hortix:1.0.0-rc.1 \
+docker run --rm -v "$PWD":/work -v "$PWD/hub-key.txt":/key.txt:ro noixdev/hortix:1.0.0-rc.2 \
   archive inspect /work/shop-20261215T093700Z.tar.zst.age --identity /key.txt
 ```
 

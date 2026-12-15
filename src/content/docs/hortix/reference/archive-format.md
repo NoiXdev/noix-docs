@@ -32,7 +32,7 @@ The stream holds one member per database dump, one tree of members per volume or
 ```json
 {
   "format": 1,
-  "hortix_version": "v1.0.0-rc.1",
+  "hortix_version": "v1.0.0-rc.2",
   "agent_id": "…",
   "agent_name": "local",
   "job": "shop",

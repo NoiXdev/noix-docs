@@ -1,11 +1,11 @@
 ---
 title: Known limitations
-description: What Hortix 1.0.0-rc.1 does not do yet or does in a surprising way, with a workaround where there is one.
+description: What Hortix 1.0.0-rc.2 does not do yet or does in a surprising way, with a workaround where there is one.
 sidebar:
   order: 5
 ---
 
-This is the list of things you can run into in the release candidate `1.0.0-rc.1`. Each item says what happens and, where there is one, what to do about it. Some of these will change in a later release.
+This is the list of things you can run into in the release candidate `1.0.0-rc.2`. Each item says what happens and, where there is one, what to do about it. Some of these will change in a later release.
 
 ## Backups
 
@@ -73,4 +73,4 @@ This is the list of things you can run into in the release candidate `1.0.0-rc.1
 
 ## Release candidate
 
-Hortix `1.0.0-rc.1` is a release candidate. It may change between candidates, and behaviour that may change is marked on the page that describes it. Report anything missing or wrong on [GitHub](https://github.com/NoiXdev/hortix/issues).
+Hortix `1.0.0-rc.2` is a release candidate. It may change between candidates, and behaviour that may change is marked on the page that describes it. Report anything missing or wrong on [GitHub](https://github.com/NoiXdev/hortix/issues).
