@@ -55,10 +55,18 @@ Only admins add or remove keys. Viewers can read the list. The rules:
 - On the host's page you can add up to 32 keys, one per line. A key that is already in the list is skipped.
 - The keys must be X25519 keys (`age1...`). Post-quantum keys (`age-keygen -pq`) are refused for hosts, because they cannot be combined with the hub's key.
 - An online host receives the change right away, an offline one when it reconnects; it applies from the next archive. Nothing is re-encrypted.
-- Revoking a host removes its keys, and its name becomes free for another host.
+- Revoking a host removes its keys, and its name becomes free for another host. If the host has an entry in `encryption.agents`, remove that entry when you revoke the host (see below).
 - Each archive records the keys it was encrypted to. The run's detail shows them under **Encrypted to**, and `hortix archive inspect` prints them as `Recipients:`. Archives from before this feature show "not recorded".
 
 Keys in the config file are tied to a host by its name. A host that enrolls under a name before the real host does gets that name's keys, until the name is no longer unique: then neither host gets them, and each host's page shows the problem "encryption keys from the config file match more than one host named `<name>`; rename the hosts". So enroll the customer's host first, then add its entry to the config file, and look at the host's page to see that the keys are there.
+
+When you revoke a host, remove its entry from `encryption.agents` (or rename the entry) and reload. A revoked host no longer gets the keys, but the entry stays tied to the name. Names are not unique: they default to the host name, and two customers can easily both have a host called `web01`. The next host that enrolls under that name, or is renamed to it, would get the first customer's keys on its archives.
+
+The hub writes a line to its log when the keys of a config entry change hands:
+
+- when a host starts getting an entry's keys, after it enrolls, after a rename, or after its namesake is revoked: "host `<name>` now gets the encryption keys of its config entry";
+- when an enrollment or a rename makes a name ambiguous, a warning with the problem text above;
+- at start and on every reload, a line for each entry that matches no host, for instance because of a typo in the name.
 
 ## Online, offline and the hub being down
 
@@ -81,6 +89,8 @@ A revoked agent is not stopped. It keeps running its cached policy and keeps try
 :::
 
 To reuse the machine, remove the old agent's data volume and enroll it again with a new token. It then appears as a new host.
+
+If the revoked host had keys in the config file, remove its `encryption.agents` entry, unless the same customer's host takes over the name. See [Encryption keys](#encryption-keys).
 
 ## Standalone agents
 

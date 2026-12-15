@@ -35,7 +35,7 @@ What a customer key opens, and what it does not:
 A customer restores with their own identity and the steps in [Manual restore](/hortix/guide/manual-restore/#restore-with-a-key-of-a-host).
 
 :::caution
-Config keys are tied to a host by its **name**. A host that enrolls under a name before the real host does gets the keys of that name, until the name is ambiguous. Then neither host gets them, and the host page shows the problem. To avoid it, enroll the customer's host first, then add its entry to the config file, and check the host's page. Per-host keys must be X25519 keys (`age1...`). On the host's page you can add up to 32 keys, one per line.
+Config keys are tied to a host by its **name**. A host that enrolls under a name before the real host does gets the keys of that name, until the name is ambiguous. Then neither host gets them, and the host page shows the problem. To avoid it, enroll the customer's host first, then add its entry to the config file, and check the host's page. When you revoke a host, remove its `encryption.agents` entry as well: names default to the host name and can collide, so the next host that enrolls under that name, or is renamed to it, would get the customer's key on its archives. The hub logs when a host starts getting an entry's keys. Per-host keys must be X25519 keys (`age1...`). On the host's page you can add up to 32 keys, one per line.
 :::
 
 ## The keys and their backup
