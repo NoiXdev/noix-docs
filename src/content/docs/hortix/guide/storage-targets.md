@@ -1,6 +1,6 @@
 ---
 title: Storage targets
-description: Choose where archives go, an S3-compatible bucket or an SFTP server with a pinned host key, how archives are laid out, and per-host logins.
+description: Store archives in an S3-compatible bucket or on an SFTP server with a pinned host key, and see how they are laid out and how each host logs in.
 sidebar:
   order: 2
 ---
