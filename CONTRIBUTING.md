@@ -15,18 +15,18 @@ tool itself, use the issues of that tool's repo. For questions, use
 
 ## Fix it yourself
 
-Every page has an "Edit page" link that opens its source on GitHub. The
-exception is the brix component pages, see below. Edit the file, and GitHub
+Every guide page has an "Edit page" link that opens its source on GitHub. The
+exception is the generated brix pages, see below. Edit the file, and GitHub
 offers to create a fork and a branch for you.
 
-For larger changes, fork the repo and work locally. Open the pull request
-against `develop`, the default branch. `main` is what gets deployed. A
-maintainer merges `develop` into `main`.
-
-For anything larger than a small fix, please open an issue first so we can
-agree on the approach.
+For larger changes, please open an issue first so we can agree on the
+approach. Then fork the repo and work locally. Open the pull request against
+`develop`, the default branch. `main` is what gets deployed. A maintainer
+merges `develop` into `main`.
 
 ## Run it locally
+
+You need Node.js 22 or later.
 
 ```bash
 npm ci
@@ -48,6 +48,8 @@ Every page:
 - Internal links must resolve. The build fails on broken links.
 - If you move or rename a page, add the old URL to `redirects` in
   `astro.config.mjs`.
+- Body headings start at `##`. The title comes from the frontmatter. Blocks of
+  `KEY=value` lines use the `ini` code fence.
 
 Copy:
 
@@ -60,9 +62,10 @@ Copy:
 
 ## brix component pages
 
-The pages under `src/content/docs/brix/components/`, and the data in
-`src/data/brix/`, are generated from the brix repo by `npm run brix:sync`. They
-have no "Edit page" link. Do not edit them or the data by hand: fix the source
+The pages under `src/content/docs/brix/components/`, the functions reference
+`src/content/docs/brix/reference/functions.mdx`, and the data in
+`src/data/brix/` are generated from the brix repo by `npm run brix:sync`. The
+pages have no "Edit page" link. Do not edit them or the data by hand: fix the source
 in the brix repo, and the sync brings it here. Notes written by hand below
 `<BrixApi />` are the exception.
 

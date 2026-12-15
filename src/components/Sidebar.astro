@@ -7,7 +7,8 @@
 // A page without a topic (e.g. /contributing/, listed in the plugin's `exclude`)
 // would otherwise keep Starlight's full, unscoped sidebar. There the sidebar
 // lists the products instead: one link per product, in the order of products.ts,
-// pointing at the product's first link.
+// pointing at the product's first link. The list follows products.ts, so a topic
+// without a products.ts entry (like Klubkern) is not listed.
 import Default from '@astrojs/starlight/components/Sidebar.astro';
 import { TopicsDropdown } from 'starlight-sidebar-topics-dropdown';
 import { products } from '../data/products';

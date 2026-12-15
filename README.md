@@ -8,7 +8,7 @@ page or from the switcher at the top of the sidebar.
 
 ## Found a mistake?
 
-Every page has an "Edit page" link that opens its source on GitHub. Fix it
+Every guide page has an "Edit page" link that opens its source on GitHub. Fix it
 there and open a pull request. Or [open an issue](https://github.com/NoiXdev/noix-docs/issues/new/choose)
 and tell us what is wrong. A question is better asked on
 [Discord](https://discord.gg/Wcx8qJ9bXW).

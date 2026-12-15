@@ -16,7 +16,7 @@ the page URL, what is wrong and, if you know it, what is right.
 
 ## Fix it yourself
 
-Every page has an "Edit page" link at the bottom. It opens the page's source on
+Every guide page has an "Edit page" link at the bottom. It opens the page's source on
 GitHub. Change the text, and GitHub offers to create a fork and a branch for
 you. Then open a pull request.
 
