@@ -18,6 +18,8 @@ import { REFERENCE_PACKAGES, referenceAnchor } from './lib/brix-api.mjs';
  * 5. Fills "On this page" on the brix functions page, whose headings a component draws and
  *    Starlight therefore cannot see: one entry per package tab, its groups below it. The hash
  *    handling on that page (`FrameworkHash`) picks the tab a link belongs to.
+ * 6. Drops the "Edit page" link from generated pages (brix component pages and the functions
+ *    reference): they are written by `npm run brix:sync`, so the fix belongs in the brix repo.
  */
 const ORG_ID = `${SITE}/#organization`;
 
@@ -38,6 +40,11 @@ const organization = {
 
 export const onRequest = defineRouteMiddleware((context) => {
   const route = context.locals.starlightRoute;
+
+  // 6. No edit link on generated pages
+  if (route.id.startsWith('brix/components/') || route.id === 'brix/reference/functions') {
+    route.editUrl = undefined;
+  }
 
   // The not-found page: report it to Marketix (the queue stub is in the site
   // head) and skip the rest, since it has no preview image or article.

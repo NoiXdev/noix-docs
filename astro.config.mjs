@@ -298,6 +298,7 @@ export default defineConfig({
       title: 'NoiXdev Docs',
       description:
         'Guides for every NoiXdev tool: how to install, set up and use our open-source software for the Mac, the desktop, your own server and your development setup.',
+      editLink: { baseUrl: 'https://github.com/NoiXdev/noix-docs/edit/develop/' },
       customCss: ['./src/styles/noix.css'],
       favicon: '/favicon.svg',
       head: [
@@ -353,7 +354,7 @@ export default defineConfig({
           {
             // The splash landing page (index.mdx) is not part of any product
             // topic; exclude it so it isn't forced under a topic sidebar.
-            exclude: ['/'],
+            exclude: ['/', '/contributing'],
           },
         ),
         starlightLinksValidator({ exclude: isBrixReferenceAnchor }),
