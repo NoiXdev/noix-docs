@@ -1,0 +1,14 @@
+---
+title: Context menu
+description: "The row menu, on any element: a card in a grid, an item in a list."
+sidebar:
+  order: 54
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="context-menu" />
+
+## Notes
+
+Both packages draw a link row with an in-app path through your application's link door (`createLinkDoor` or `provideLinkDoor` in Vue, `LinkDoorProvider` in React), and anything else as a plain link. Without a door, the Vue package draws the in-app row as your registered router link, and the React package as a plain link. The React package also takes `onNavigate(to, event)`, which overrides the door: cancel the event and route.

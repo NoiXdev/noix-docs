@@ -1,0 +1,181 @@
+---
+/**
+ * The functions, hooks and constants the brix packages export beside the components, drawn from the copied data in `src/data/brix/reference/functions.json` (written by
+ * `npm run brix:sync`, never by hand).
+ *
+ * As in `BrixApi`, every value from the data is rendered as a text node: a signature is never
+ * interpolated into Markdown or HTML. In a description exactly one thing is read: a span in
+ * single backticks becomes `<code>`. Nothing else is interpreted.
+ *
+ * Anchors: `#vue`, `#react` and `#core` pick a tab, and `#<key>-<group id>` picks the tab and
+ * scrolls to the group, as on the component pages (`FrameworkHash`). The core package has no
+ * framework; it is a third tab so that one page holds everything the three packages export.
+ */
+import { Badge, Code, TabItem, Tabs } from '@astrojs/starlight/components';
+import { REFERENCE_PACKAGES, familyPage, importLine, referenceAnchor, referenceLang } from '../../lib/brix-api.mjs';
+import reference from '../../data/brix/reference/functions.json';
+import FrameworkHash from './FrameworkHash.astro';
+import '../../styles/brix-api.css';
+
+interface ReferenceEntry {
+  name: string;
+  kind: 'function' | 'hook' | 'component' | 'constant';
+  signature: string | null;
+  value: string | null;
+  description: string;
+}
+interface ReferenceGroup {
+  id: string;
+  title: string;
+  family: string | null;
+  importPath: string;
+  entries: ReferenceEntry[];
+  types: string[];
+}
+interface ReferencePackage {
+  package: string;
+  groups: ReferenceGroup[];
+}
+interface ReferenceApi {
+  schema: 1;
+  title: string;
+  summary: string;
+  vue: ReferencePackage;
+  react: ReferencePackage;
+  core: ReferencePackage;
+}
+
+const data = reference as ReferenceApi;
+if (data.schema !== 1) {
+  throw new Error(`BrixReference: the functions data has schema ${data.schema}; this component reads schema 1.`);
+}
+
+/** A description as one line of text and inline code parts. */
+const parts = (text: string) =>
+  text
+    .replace(/\s*\n\s*/g, ' ')
+    .trim()
+    .split('`')
+    .map((part, i) => ({ code: i % 2 === 1, text: part }))
+    .filter((part) => part.text !== '');
+
+const frameworks = (REFERENCE_PACKAGES as [keyof Pick<ReferenceApi, 'vue' | 'react' | 'core'>, string][]).map(
+  ([key, label]) => ({ key, label, pkg: data[key] }),
+);
+---
+
+<div class="brix-reference">
+  <FrameworkHash />
+
+  <Tabs syncKey="brix-framework">
+    {
+      frameworks.map(({ key, label, pkg }) => (
+        <TabItem label={label}>
+          {pkg.groups.length === 0 ? (
+            <p>The {label} package exports no functions.</p>
+          ) : (
+            <Fragment>
+              <p class="brix-package">
+                From <code>{pkg.package}</code>.
+              </p>
+              <nav class="brix-jump" aria-label={`${label} groups`}>
+                <ul>
+                  {pkg.groups.map((group) => (
+                    <li>
+                      <a href={`#${referenceAnchor(key, group.id)}`}>{group.title}</a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+
+              {pkg.groups.map((group) => (
+                <section class="brix-group">
+                  <h2 id={referenceAnchor(key, group.id)} data-brix-heading>{group.title}</h2>
+                  {group.family && (
+                    <p class="brix-family">
+                      <a href={`${familyPage(group.family)}#${key}`}>Component page</a>
+                    </p>
+                  )}
+                  {group.entries.length > 0 && (
+                    <Fragment>
+                      <Code
+                        code={importLine(
+                          group.entries.map((e) => e.name),
+                          group.importPath,
+                        )}
+                        lang={referenceLang(key)}
+                      />
+                      <div class="brix-table" tabindex="0" role="region" aria-label={`${label} ${group.title}`}>
+                        <table>
+                          <caption class="sr-only">{`${label} ${group.title}`}</caption>
+                          <thead>
+                            <tr>
+                              <th scope="col">Name</th>
+                              <th scope="col">Signature</th>
+                              <th scope="col">Description</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {group.entries.map((entry) => (
+                              <tr>
+                                <th scope="row" class="brix-name">
+                                  <code>{entry.name}</code>{' '}
+                                  <Badge text={entry.kind} variant={entry.kind === 'constant' ? 'caution' : 'note'} size="small" />
+                                </th>
+                                <td class="brix-type">
+                                  {entry.signature ? (
+                                    <code>{entry.signature}</code>
+                                  ) : (
+                                    <Fragment>
+                                      <span class="brix-none" aria-hidden="true">–</span>
+                                      <span class="sr-only">none</span>
+                                    </Fragment>
+                                  )}
+                                  {entry.value && (
+                                    <p class="brix-value">
+                                      Value <code>{entry.value}</code>
+                                    </p>
+                                  )}
+                                </td>
+                                <td>
+                                  <p>{parts(entry.description).map((part) => (part.code ? <code>{part.text}</code> : part.text))}</p>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </Fragment>
+                  )}
+                  {group.types.length > 0 && (
+                    <p class="brix-types">
+                      Exported types: {group.types.map((name, i) => <Fragment>{i > 0 && ', '}<code>{name}</code></Fragment>)}.
+                    </p>
+                  )}
+                </section>
+              ))}
+            </Fragment>
+          )}
+        </TabItem>
+      ))
+    }
+  </Tabs>
+</div>
+
+<style>
+  .brix-group {
+    margin-top: 2.5rem;
+  }
+  .brix-group > h2 {
+    font-size: var(--sl-text-h3);
+  }
+  .brix-family {
+    font-weight: 600;
+  }
+  .brix-table td .brix-value {
+    margin-top: 0.35rem;
+  }
+  .brix-type {
+    min-width: 12rem;
+  }
+</style>

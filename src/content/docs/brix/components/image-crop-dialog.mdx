@@ -1,0 +1,18 @@
+---
+title: Image crop
+description: A modal that crops, rotates, flips and zooms an image and hands the result back as a File.
+sidebar:
+  order: 70
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="image-crop-dialog" />
+
+## Notes
+
+In the React package, an export that finishes after the dialog was closed or given another `src` calls nothing. In the Vue package it still emits `apply`.
+
+An export that fails, for example on a canvas the browser will not read, is logged with `console.error` in the React package and calls neither `onApply` nor `onCancel`. In the Vue package the error is not caught, so it reaches Vue's own error handling.
+
+The React component does not take the dialog's `description`, `persistent`, `hideClose`, `edge` or `deferPointerDownOutside`. It takes the dialog's other props, such as `onEscapeKeyDown`, `onPointerDownOutside` and `onOpenAutoFocus`. The Vue component hands any attribute it does not declare on to its dialog.

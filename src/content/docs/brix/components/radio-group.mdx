@@ -1,0 +1,14 @@
+---
+title: Radio group
+description: One of a few options as a list, each a filled circle with a label and, where it helps, a line of description under it.
+sidebar:
+  order: 15
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="radio-group" />
+
+## Notes
+
+In both packages, once you have given a value, setting it back to `undefined` means nothing is chosen, and nothing is submitted. The group does not take the choice back. In the React package this is the exception to the [usual rule](/brix/getting-started/installation/#vue-and-react).

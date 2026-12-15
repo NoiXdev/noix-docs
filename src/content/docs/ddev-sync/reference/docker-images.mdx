@@ -1,0 +1,45 @@
+---
+title: Docker images
+description: The two ddev-sync Docker images, their tag scheme, and every tag published on Docker Hub.
+sidebar:
+  order: 6
+---
+
+import DockerTags from '../../../../components/DockerTags.astro';
+
+ddev-sync ships as two images on Docker Hub. Both have versioned tags only, with no `latest`, so a tag always names a specific release.
+
+## `noixdev/ddev-sync`
+
+The engine. The add-on starts it as the `sync` service beside your DDEV project, and `ddev sync` runs inside it. You need this image for every project.
+
+![Newest version](https://img.shields.io/docker/v/noixdev/ddev-sync?sort=semver&label=newest)
+![Image size](https://img.shields.io/docker/image-size/noixdev/ddev-sync?sort=semver)
+
+<DockerTags image="noixdev/ddev-sync" />
+
+## `noixdev/ddev-sync-endpoint`
+
+The far side of `provider: docker`: a small SSH endpoint that runs inside a production Docker stack, so you can sync from it with ordinary SSH access to the Docker host and no Docker rights. You only need it if your target uses the Docker provider.
+
+![Newest version](https://img.shields.io/docker/v/noixdev/ddev-sync-endpoint?sort=semver&label=newest)
+![Image size](https://img.shields.io/docker/image-size/noixdev/ddev-sync-endpoint?sort=semver)
+
+<DockerTags image="noixdev/ddev-sync-endpoint" />
+
+## Tag scheme
+
+- There is no `latest`. Every tag is a version, such as `0.1.0-rc.10`.
+- The add-on pins the engine version it was released with, so you never choose an engine tag by hand.
+- Pin the endpoint to the same version as the add-on where you can. Both images are built in one release job with one version. The endpoint only starts at `0.1.0-rc.2`, so older engine tags have no endpoint counterpart.
+
+## Using a local build
+
+To run an engine image you built yourself, set both variables in `.ddev/.env.local`:
+
+```bash
+DDEV_SYNC_IMAGE=ddev-sync
+DDEV_SYNC_VERSION=dev
+```
+
+[Updating](/ddev-sync/getting-started/updating/) walks through it.

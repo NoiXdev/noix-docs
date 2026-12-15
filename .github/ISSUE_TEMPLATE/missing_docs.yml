@@ -1,0 +1,42 @@
+name: Missing docs
+description: Something you needed is not documented
+labels: ["missing-docs", "needs-triage"]
+body:
+  - type: dropdown
+    id: product
+    attributes:
+      label: Product
+      description: Which tool is the page or topic about?
+      options:
+        - macSCP
+        - MacCommander
+        - Radarix
+        - dotfix
+        - Shotix
+        - S3Manager
+        - BetterVertTabs
+        - Printy
+        - NFC Keyboard Emulator
+        - Inventorix
+        - Marketix
+        - Pulsix
+        - ddev-sync
+        - Portainer GitHub Runner
+        - Error Pages
+        - Infra Collection
+        - brix
+        - Other / not sure
+    validations:
+      required: true
+  - type: textarea
+    id: what-is-missing
+    attributes:
+      label: What is missing?
+      description: Which question did the docs not answer? Which page did you expect it on?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why did you need it?
+      description: What were you trying to do? This helps us write the right page.

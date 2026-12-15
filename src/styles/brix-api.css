@@ -1,0 +1,88 @@
+/* What the two brix API components (`BrixApi`, `BrixReference`) draw alike. Each imports this
+   file; a rule only one of them needs stays in that component's own style block. Every selector
+   starts at a component root, so it outranks the theme's table rules as a scoped rule would. */
+
+:is(.brix-api, .brix-reference) .brix-jump ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  padding: 0;
+  list-style: none;
+  font-size: var(--sl-text-sm);
+}
+:is(.brix-api, .brix-reference) .brix-jump li {
+  margin: 0;
+}
+
+/* Each table scrolls inside its own box on a narrow screen instead of widening the page; the
+   box takes keyboard focus so it can be scrolled without a pointer. */
+:is(.brix-api, .brix-reference) .brix-table {
+  overflow-x: auto;
+  border: 1px solid var(--nx-line);
+  border-radius: 12px;
+  background: var(--nx-surface);
+}
+:is(.brix-api, .brix-reference) .brix-table:focus-visible {
+  outline: 2px solid var(--nx-focus);
+  outline-offset: 3px;
+}
+:is(.brix-api, .brix-reference) .brix-table table {
+  display: table;
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  border: 0;
+  font-size: var(--sl-text-sm);
+}
+:is(.brix-api, .brix-reference) .brix-table :is(th, td) {
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-bottom: 1px solid var(--nx-line);
+  text-align: start;
+  vertical-align: top;
+  background: transparent;
+}
+:is(.brix-api, .brix-reference) .brix-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+:is(.brix-api, .brix-reference) .brix-table thead th {
+  color: var(--nx-ink-2);
+  font-weight: 600;
+  white-space: nowrap;
+}
+:is(.brix-api, .brix-reference) .brix-table tbody th {
+  font-weight: normal;
+}
+:is(.brix-api, .brix-reference) .brix-table td p {
+  margin: 0;
+}
+@media (max-width: 40rem) {
+  :is(.brix-api, .brix-reference) .brix-table table {
+    min-width: 36rem;
+  }
+}
+
+:is(.brix-api, .brix-reference) .brix-name {
+  white-space: nowrap;
+}
+:is(.brix-api, .brix-reference) .brix-name .sl-badge {
+  margin-inline-start: 0.35rem;
+}
+/* A long type or signature wraps at its separators rather than forcing the column wide. */
+:is(.brix-api, .brix-reference) :is(.brix-type code, code.brix-type) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+:is(.brix-api, .brix-reference) .brix-none {
+  color: var(--sl-color-gray-3);
+}
+
+/* The usage example's heading is an h2 for the outline but reads like the h3s of a component
+   (`Props`, `Events`): the h2-only optical size of noix.css is put back to the h3 default. */
+:is(.brix-api, .brix-reference) .brix-example {
+  font-size: var(--sl-text-h5);
+  color: var(--nx-ink-2);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-variation-settings: normal;
+}

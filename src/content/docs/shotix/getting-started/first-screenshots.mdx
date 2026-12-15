@@ -1,0 +1,87 @@
+---
+title: First screenshots
+description: Enter URLs, choose sizes and the colour scheme, take the screenshots, and find the images and their names.
+sidebar:
+  order: 3
+---
+
+import { Image } from 'astro:assets';
+import finishedRun from '../../../../assets/shotix/finished-run.png';
+
+Shotix takes full-page screenshots of websites at several sizes, in light and dark. This page walks through one run in the app. [Install Shotix](/shotix/getting-started/install/) first if you have not yet.
+
+## Enter the URLs
+
+Type or paste the pages into **URLs, one per line**. `https://` is optional: `example.com/about` means `https://example.com/about`. For a page without encryption, write `http://` in front.
+
+To take a list from a text file, choose **Load list…** and pick a `.txt` file with one URL per line. Its URLs are added below the ones already in the field. Blank lines and lines that start with `#` are skipped, so a list can carry comments.
+
+## Choose the sizes
+
+Under **Sizes**, each size is a button with the width and height of the browser window, in pixels. Click a size to turn it on or off. Shotix takes one image per page for each size that is on. Three sizes are ready to use:
+
+| Size | Typical device |
+|---|---|
+| 1520 × 949 | A laptop or desktop browser. On by default. |
+| 390 × 774 | A phone. On by default. |
+| 1920 × 1080 | A large desktop screen. |
+
+To add a size, choose **+ custom**, type it as width × height, such as `1280x800`, and press Enter. Esc cancels. The **×** on a size removes it from the list.
+
+The width sets the layout the page shows. The height matters for parts of a page that fill the screen, such as a full-height header. The image itself always shows the whole page, however long.
+
+## Choose the colour scheme
+
+Under **Colour scheme**, choose **Light**, **Dark** or **Both**. Shotix tells the page which scheme the system prefers, as a computer set to light or dark mode would. With **Both**, each page and size is taken twice.
+
+Pages that ignore the system setting look the same in both. If a site stores its own light/dark choice, see [the localStorage key for the colour scheme](/shotix/guide/options/#localstorage-key-for-the-colour-scheme).
+
+## Take the screenshots
+
+Choose **Take screenshots**, or press <kbd>⌘</kbd> <kbd>↵</kbd> on macOS and <kbd>Ctrl</kbd> <kbd>↵</kbd> on Windows and Linux.
+
+While the run is going, Shotix shows a progress bar and the shot in progress, such as "3 of 8 · about · 1520 · Light". **Cancel** stops it at once. The images taken so far are kept.
+
+<Image src={finishedRun} alt="Shotix after a run: the line 8 of 8 images done, Open folder, and one line with a tick per image." width={460} densities={[1, 2]} />
+
+When the run is done, Shotix shows how many images were taken and lists each one:
+
+- **✓** The image was taken. Click the line to show the file in your file manager.
+- **!** A warning about an image. The image was still taken and has its own ✓ line. "HTTP 404" means the server answered "not found", so the image probably shows an error page.
+- **✗** The image could not be taken. The line says why, for example when the page did not load in time.
+
+**Open folder** opens the folder with the images.
+
+If the run does not start, a red line under the button says why: no URL, a URL that is not valid, no size or no colour scheme.
+
+## Where the images go
+
+The images go to the **Output folder** under [Advanced settings](/shotix/guide/options/#output-folder): `Shotix` in your Pictures folder, unless you choose another. Shotix creates the folder if it does not exist.
+
+By default, the app puts each run's images into a folder of their own inside it, named after the collection and the time the run started. See [Subfolder for each run](/shotix/guide/options/#subfolder-for-each-run).
+
+Each image is a PNG file named
+
+```text
+<host>_<page>_<width>_<theme>.png
+```
+
+| Part | Meaning |
+|---|---|
+| `<host>` | The host name of the URL. A port other than the default is added with a dash, as in `localhost-8080`. |
+| `<page>` | The path of the URL in lower case. Every run of characters other than `a`–`z` and `0`–`9` becomes one dash. `home` for the start page. |
+| `<width>` | The width of the size. |
+| `<theme>` | `light` or `dark`. |
+
+| URL | Size | Scheme | File |
+|---|---|---|---|
+| `https://www.example.com/` | 1520 × 949 | Light | `www.example.com_home_1520_light.png` |
+| `https://example.com/about/team` | 390 × 774 | Dark | `example.com_about-team_390_dark.png` |
+| `http://localhost:8080/shop` | 1520 × 949 | Light | `localhost-8080_shop_1520_light.png` |
+
+The query string (`?…`) is not part of the name. If two URLs of one run end up with the same name, the second gets `-2`, the third `-3`, and so on. A file of the same name from an earlier run is replaced.
+
+## Next steps
+
+- [Save the URLs as a collection](/shotix/guide/collections-and-presets/) to take the same pages again later.
+- [Adjust the options](/shotix/guide/options/) for cookie banners, slow pages or retina images.

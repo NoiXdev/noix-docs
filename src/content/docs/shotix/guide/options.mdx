@@ -1,0 +1,109 @@
+---
+title: Options
+description: Every advanced setting in Shotix and when to use it, from pixel density and extra wait to cookies, hidden elements, the output folder and the browser.
+sidebar:
+  order: 2
+---
+
+import { Image } from 'astro:assets';
+import advancedSettings from '../../../../assets/shotix/advanced-settings.png';
+
+Shotix takes full-page screenshots of websites at several sizes, in light and dark. Most pages need no options at all. This page explains the ones under **Advanced settings**, below the colour scheme. [Install Shotix](/shotix/getting-started/install/) first if you have not yet.
+
+<Image src={advancedSettings} alt="Shotix with Advanced settings open: preset, pixel density, extra wait, mobile rendering, hidden elements, cookies, localStorage key, output folder, update check and browser." width={460} densities={[1, 2]} />
+
+Click **Advanced settings** to open or close them. Shotix remembers whether they are open. If a field holds something it cannot use, a red line says so, also while the section is closed, and **Take screenshots** stays off until you fix it.
+
+Everything from **Pixel density** to **Subfolder for each run** belongs to the settings that a [preset or collection](/shotix/guide/collections-and-presets/) saves. **Check for updates**, **Keep window on top** and **Browser** apply to the whole app. The **Preset** list is explained in [Collections and presets](/shotix/guide/collections-and-presets/#presets).
+
+## Pixel density
+
+**1×**, **2×** or **3×**. The image has this many pixels for each pixel of the page: a 1520 wide size at **2×** gives an image 3040 pixels wide. The layout of the page stays the same, and so does the file name.
+
+Use **2×** or **3×** for sharp images on high-resolution screens, in print or for zooming in. The files get larger, and a run takes longer.
+
+## Extra wait (ms)
+
+Milliseconds to wait before each image, on top of what Shotix waits anyway. Enter a whole number, 0 or more. 1000 is one second.
+
+Shotix already waits until the page stops loading and its images and fonts are there. Add an extra wait for things that change later by themselves:
+
+- image sliders and carousels;
+- content that fades in after a delay;
+- notices or overlays that appear a few seconds after the page loads;
+- maps and embedded videos that load slowly.
+
+## Mobile rendering (touch) below 768 px
+
+On by default in the app. For each size narrower than 768 pixels, Shotix renders the page as a phone would: with touch input and the page's mobile viewport. Sizes of 768 pixels and wider are always rendered as a desktop browser.
+
+Leave it on to see what phone users see, such as a menu made for touch. Turn it off to see how the page looks in a narrow desktop browser window.
+
+## Also hide (CSS selectors)
+
+Shotix always hides common cookie banners and back-to-top buttons. To hide more, enter CSS selectors, separated by commas:
+
+```text
+#chat-widget, .promo-bar, [data-role="newsletter"]
+```
+
+Each matching element is removed from the image, and the page closes the gap as if it were not there. Use it for chat buttons, newsletter pop-ups, a cookie banner Shotix does not know, or anything else that covers the page.
+
+To find a selector, open the page in your browser, right-click the element and choose **Inspect**. An `id` becomes `#id`, a class becomes `.class`. A comma always separates two selectors in this field, so write a selector that contains a comma as two.
+
+## Set cookies before loading
+
+Cookies Shotix sets before it loads each page, as `name=value`, separated by semicolons:
+
+```text
+intro=1; lang=en
+```
+
+Each cookie is set for every site of the run. Use cookies to skip an intro, choose a language, or tell a cookie banner that the choice is made, if the site keeps it in a cookie. "Not a valid cookie: … (expected name=value)" means a part has no name or no `=`.
+
+Shotix starts with a fresh browser for each run. Your logins and cookies from your own browser are never used.
+
+:::caution
+Cookies are saved in plain text, in your collections and presets and in [exported files](/shotix/guide/collections-and-presets/#export). Do not share a file that holds a session or login cookie.
+:::
+
+## localStorage key for the colour scheme
+
+For sites with their own light/dark switch that remember the choice in the browser's local storage. Enter the key the site uses, such as `theme`. Before the page's own scripts run, Shotix stores `light` or `dark` under that key, whichever the image is for, so the site starts in that colour scheme.
+
+The site must use the values `light` and `dark`. Leave the field empty for sites that follow the system's colour scheme: they work without it. To find the key, switch the site to dark mode in your browser and look at its local storage in the browser's developer tools.
+
+## Output folder
+
+Where the images are saved. The default is `Shotix` in your Pictures folder. Enter a full path, or one that starts with `~` for your home folder, or choose **Choose…** to pick a folder. Shotix creates the folder when it does not exist. "Enter the full path of a folder, such as ~/Pictures/Shotix." means the path is not a full path.
+
+The output folder is part of the settings, so a preset or collection can write to its own folder. It is never [exported](/shotix/guide/collections-and-presets/#export).
+
+## Subfolder for each run
+
+On by default in the app. Each run writes its images to its own folder inside the output folder, named after the collection and the start time: `<collection name> YYYY-MM-DD HH-MM-SS`, in your local time, such as `Shop 2026-12-09 14-32-05`. Without a loaded collection, the name is the time only: `2026-12-09 14-32-05`.
+
+Characters that folders cannot hold (`/ \ : * ? " < > |`) become `-`, dots and spaces at the start and end are dropped, and the collection name is cut to 80 characters. A name that Windows keeps for devices, such as `CON` or `NUL`, gets a `_` in front. If a folder with that name exists already, ` (2)`, ` (3)` and so on is added. **Open folder** after a run opens that run's folder. A run that is cancelled or fails before it starts, for example while the browser is still starting, leaves no folder.
+
+The setting is saved with presets, collections and exported files like the other screenshot settings. On the [command line](/shotix/guide/command-line/) it is off unless you pass `--subfolder` or the preset or collection has it on.
+
+## Check for updates
+
+On by default. Shotix asks GitHub once at the start and then once a day whether a newer version is out. See [Updates](/shotix/guide/updates/).
+
+## Keep window on top
+
+Off by default. Keeps the Shotix window above other windows. It takes effect at once and Shotix remembers it. It applies to the whole app, not to presets or collections.
+
+## Browser
+
+The browser Shotix loads the pages with.
+
+- **Built-in:** the browser engine Shotix downloaded on the first start. The default.
+- **Own browser:** a browser installed on your computer, such as Google Chrome or Microsoft Edge.
+
+When you choose **Own browser**, Shotix fills in the path you used last, or else the first browser it finds in the usual places. To use another one, type the path to its program file and press Enter, or choose **Choose…**. On macOS you can pick the app itself, such as **Google Chrome** in Applications. "No browser could be started from this path." means Shotix could not start the browser at that path.
+
+If there is no file at the path, runs use the built-in browser, and download it first if needed.
+
+Use your own browser when the download of the built-in browser is blocked. The [command line](/shotix/guide/command-line/#browser) uses this setting too. The `SHOTIX_CHROME` environment variable takes precedence over it. See [Troubleshooting](/shotix/reference/troubleshooting/#the-browser-download-fails).

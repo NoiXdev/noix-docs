@@ -1,0 +1,14 @@
+---
+title: Spinner
+description: A small turning arc that says work is under way, alone or beside a few words.
+sidebar:
+  order: 39
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="spinner" />
+
+## Notes
+
+In the React package the props are typed as an `svg`'s. With `children` they land on the wrapping `span`, so a `ref` you pass then receives the `span`, not the `svg`.

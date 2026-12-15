@@ -1,0 +1,20 @@
+---
+title: Dialog
+description: "A modal panel over a scrim: a title, a body that scrolls, an optional footer row and a close button."
+sidebar:
+  order: 41
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="dialog" />
+
+## Notes
+
+When the dialog closes, the React package always moves the focus back, even when it has already left the dialog. The Vue package then leaves the focus where it is.
+
+The focus goes back to the element that had it when the dialog opened. A dialog opened from a menu row sends it to the menu's trigger instead, because the row has gone with its menu. The React package also uses the trigger when the element the dialog opened from is still on the page but cannot take the focus, for example because it was disabled meanwhile, and moves the focus to `body` when neither can take it. The Vue package uses the trigger only when that element has left the page.
+
+In both packages a `role="alertdialog"` you pass replaces `role="dialog"`. In Vue, pass `role` only when you have one: a `role` bound to `undefined` removes `role="dialog"`. In React a `role` of `undefined` leaves `role="dialog"` in place.
+
+Where the dialog is drawn is set by a portal target (`portal-target` in Vue, `portalTarget` in React, or one provided for the whole application). A selector is the form to use under server rendering in Vue, which writes the overlay into the render's output for that selector. React looks a selector up once the page is drawn, so nothing is drawn on the server. In both packages a selector that matches nothing draws nothing, with a warning in development, and `null` draws the dialog where it is declared.

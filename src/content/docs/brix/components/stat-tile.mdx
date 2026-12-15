@@ -1,0 +1,14 @@
+---
+title: Stat tile
+description: "A number that matters, with its label: a card with a 28px value in tabular figures, an optional unit, an optional trend and state, and a slot for a chart."
+sidebar:
+  order: 81
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="stat-tile" />
+
+## Notes
+
+Both packages draw a tile with `to`, a path or a route object, through your application's link door (`createLinkDoor` or `provideLinkDoor` in Vue, `LinkDoorProvider` in React). Without a door, the Vue package draws it as your registered router link, or a plain link where there is none, and the React package as a plain link. In the Vue package your listeners reach the router link, which starts the navigation before they run, so calling `preventDefault()` there does not stop it; a door's `navigate` runs after them and does stand down. The React package also takes `onNavigate(to, event)`, which overrides the door for a path: cancel the event and route. It is called after your `onClick`, and not when that prevented the default. In the Vue package a `press` or `retry` listener that you add or remove while no prop changes shows at the tile's next render.

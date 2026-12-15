@@ -1,0 +1,728 @@
+{
+  "schema": 1,
+  "family": "notification-list",
+  "title": "Notification list",
+  "group": "Application",
+  "summary": "The notification bell and the panel it opens: a trigger carrying an unread count, a row of filter chips, the rows, a status line, a mark-one-read affordance and a mark-all.",
+  "playground": {
+    "vue": "/notification-list",
+    "react": "/notification-list"
+  },
+  "vue": {
+    "package": "@noix-dev/brix-vue",
+    "importPath": "@noix-dev/brix-vue",
+    "peers": [],
+    "components": [
+      {
+        "name": "NotificationList",
+        "importPath": "@noix-dev/brix-vue",
+        "peers": [],
+        "description": "The notification bell and the panel it opens: a trigger carrying an unread count, a row of filter chips, the rows, a status line, a mark-one-read affordance and a mark-all. Items arrive as a prop; opening, reading, reading all and filtering leave as events. Nothing polls, nothing subscribes, nothing knows an endpoint. The panel IS the published `PopoverPanel`, so its focus, Escape and outside-click behaviour is that shell's.",
+        "domTarget": null,
+        "props": [
+          {
+            "name": "items",
+            "type": "Notification[]",
+            "required": true,
+            "default": null,
+            "description": "The notifications to list, in order; the unread count on the trigger is taken from them.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "filters",
+            "type": "NotificationFilter[]",
+            "required": true,
+            "default": null,
+            "description": "The chips. The family owns the row and the pressed state; the consumer owns the meaning.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "activeFilter",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "The key of the chip drawn as pressed; none is pressed when it matches no chip.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "cap",
+            "type": "number",
+            "required": false,
+            "default": "undefined",
+            "description": "How high the trigger's count may read: above it the count reads `cap+`. Without it the count reads in full.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "unreadCount",
+            "type": "number | null",
+            "required": false,
+            "default": "undefined",
+            "description": "The unread count, where the application knows more than the `items` it handed over (a server's total). Without it, or `null`, the count is the unread items among `items`.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "loading",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "The caller is fetching: the panel says so in place of the list.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "default": "undefined",
+            "description": "Replaces the trigger's whole accessible name for this instance.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "readAllLabel",
+            "type": "string",
+            "required": false,
+            "default": "undefined",
+            "description": "The mark-all button's text; the contract's wording when not given.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "readOneLabel",
+            "type": "string",
+            "required": false,
+            "default": "undefined",
+            "description": "The accessible name of a row's mark-read button; the contract's wording when not given.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "emptyLabel",
+            "type": "string",
+            "required": false,
+            "default": "undefined",
+            "description": "Shown when there is nothing to list; the contract's wording when not given.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "loadingLabel",
+            "type": "string",
+            "required": false,
+            "default": "undefined",
+            "description": "Shown while `loading`; the contract's wording when not given.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "unreadable",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "A read row draws a button that marks it unread again, in the place of mark-read.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "dismissible",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Every row draws a button after its actions that dismisses it.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "error",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Loading failed: the status line says so, and \"Try again\" follows it for a `retry` listener.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "errorLabel",
+            "type": "string",
+            "required": false,
+            "default": "undefined",
+            "description": "The error line's text; the contract's wording when not given.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "retryLabel",
+            "type": "string",
+            "required": false,
+            "default": "undefined",
+            "description": "The retry button's text; the contract's wording when not given.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "hideReadAll",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Takes the mark-all button away, so the `head-action` content can stand in its place.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "afterLabel",
+            "type": "string",
+            "required": false,
+            "default": "undefined",
+            "description": "Names the `after` content: it is then a section under a small heading with this text.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "marker",
+            "type": "string",
+            "required": false,
+            "default": "undefined",
+            "description": "Something unread elsewhere: a non-empty text draws a dot on the bell and joins the bell's accessible name after the count's part.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Whether the panel is open, as `v-model:open`.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "expanded",
+            "type": "string[]",
+            "required": false,
+            "default": "[]",
+            "description": "The ids of the `expandable` rows that are open, as `v-model:expanded`.",
+            "kind": "prop",
+            "source": "brix"
+          }
+        ],
+        "models": ["v-model:open", "v-model:expanded"],
+        "events": [
+          {
+            "name": "filter",
+            "payload": "key: string",
+            "description": "A chip was pressed: emitted with its key.",
+            "source": "brix"
+          },
+          {
+            "name": "dismiss",
+            "payload": "id: string",
+            "description": "A row's dismiss button was pressed (with `dismissible`): the consumer removes it.",
+            "source": "brix"
+          },
+          {
+            "name": "update:open",
+            "payload": "value: boolean",
+            "description": "Emitted with the new value when `open` changes.",
+            "source": "brix"
+          },
+          {
+            "name": "open",
+            "payload": "id: string",
+            "description": "A ROW was opened: emitted with the item's id. Not the panel's open state, see `update:open`.",
+            "source": "brix"
+          },
+          {
+            "name": "unread",
+            "payload": "id: string",
+            "description": "A read row was marked unread by its own button (with `unreadable`).",
+            "source": "brix"
+          },
+          {
+            "name": "retry",
+            "payload": "",
+            "description": "\"Try again\" was pressed, after the error line. Drawn only for a listener.",
+            "source": "brix"
+          },
+          {
+            "name": "update:expanded",
+            "payload": "value: string[]",
+            "description": "Emitted with the new value when `expanded` changes.",
+            "source": "brix"
+          },
+          {
+            "name": "read",
+            "payload": "id: string",
+            "description": "A row was marked read, by opening it while unread or by its own button.",
+            "source": "brix"
+          },
+          {
+            "name": "read-all",
+            "payload": "",
+            "description": "The mark-all button was pressed.",
+            "source": "brix"
+          }
+        ],
+        "slots": [
+          {
+            "name": "row",
+            "props": "{ item: Notification }",
+            "description": "What a row shows. Without it a row draws nothing visible, and development warns."
+          },
+          {
+            "name": "bell",
+            "props": "",
+            "description": "The bell glyph. Defaults to the package's own bell."
+          },
+          {
+            "name": "check",
+            "props": "",
+            "description": "The mark-one-read glyph. Defaults to the package's own tick."
+          },
+          {
+            "name": "unread",
+            "props": "",
+            "description": "The mark-one-unread glyph. Defaults to the package's own envelope with a dot."
+          },
+          {
+            "name": "dismiss",
+            "props": "",
+            "description": "The dismiss glyph. Defaults to the package's own cross."
+          },
+          {
+            "name": "see-all",
+            "props": "",
+            "description": "After the foot line's sentence: a way to every notification, such as a \"See all\" link."
+          },
+          {
+            "name": "details",
+            "props": "{ item: Notification }",
+            "description": "The region under an open `expandable` row: the caller's content, not a button."
+          },
+          {
+            "name": "chevron",
+            "props": "",
+            "description": "The glyph after an `expandable` row's content. Defaults to the package's own chevron."
+          },
+          {
+            "name": "after",
+            "props": "",
+            "description": "The end of the panel, under a rule, after the foot line, in every state."
+          },
+          {
+            "name": "head-action",
+            "props": "",
+            "description": "The head's own action, after the mark-all button. The family gives it no look."
+          }
+        ],
+        "exposed": []
+      }
+    ],
+    "types": ["Notification", "NotificationFilter"],
+    "example": "<script setup lang=\"ts\">\nimport { NotificationList } from '@noix-dev/brix-vue';\n\nconst items = [\n    { id: 'W-1043', readAt: null },\n    { id: 'W-1044', readAt: '2026-12-07T09:00:00Z' },\n];\nconst filters = [{ key: 'all', label: 'All' }];\n</script>\n\n<template>\n    <NotificationList :items=\"items\" :filters=\"filters\" active-filter=\"all\">\n        <template #row=\"{ item }\">Job {{ item.id }} is ready</template>\n    </NotificationList>\n</template>\n"
+  },
+  "react": {
+    "package": "@noix-dev/brix-react",
+    "importPath": "@noix-dev/brix-react",
+    "peers": [],
+    "components": [
+      {
+        "name": "NotificationList",
+        "importPath": "@noix-dev/brix-react",
+        "peers": [],
+        "description": "The notification bell and the panel it opens: a trigger carrying an unread count, a row of filter chips, the rows, a status line, a mark-one-read affordance and a mark-all. Items arrive as a prop; opening, reading, reading all and filtering leave as callbacks. Nothing polls, nothing subscribes, nothing knows an endpoint. The panel IS the published `PopoverPanel`, so its dismissal and portal are that shell's.",
+        "domTarget": null,
+        "props": [
+          {
+            "name": "items",
+            "type": "Notification[]",
+            "required": true,
+            "default": null,
+            "description": "The notifications to list, in order; the unread count on the trigger is taken from them.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "filters",
+            "type": "NotificationFilter[]",
+            "required": true,
+            "default": null,
+            "description": "The chips. The family owns the row and the pressed state; the consumer owns the meaning.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "activeFilter",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "The key of the chip drawn as pressed; none is pressed when it matches no chip.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "cap",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "How high the trigger's count may read: above it the count reads `cap+`. Without it the count reads in full.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "unreadCount",
+            "type": "number | null",
+            "required": false,
+            "default": null,
+            "description": "The unread count, where the application knows more than the `items` it handed over (a server's total). Without it, or `null`, the count is the unread items among `items`.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "loading",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "The caller is fetching: the panel says so in place of the list.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Replaces the trigger's whole accessible name for this instance.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "readAllLabel",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "The mark-all button's text; the contract's wording when not given.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "readOneLabel",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "The accessible name of a row's mark-read button; the contract's wording when not given.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "emptyLabel",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Shown when there is nothing to list; the contract's wording when not given.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "loadingLabel",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Shown while `loading`; the contract's wording when not given.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "unreadable",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "A read row draws a button that marks it unread again, in the place of mark-read.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "dismissible",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Every row draws a button after its actions that dismisses it.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "error",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Loading failed: the status line says so, and \"Try again\" follows it for an `onRetry`.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "errorLabel",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "The error line's text; the contract's wording when not given.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "retryLabel",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "The retry button's text; the contract's wording when not given.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "onRetry",
+            "type": "() => void",
+            "required": false,
+            "default": null,
+            "description": "\"Try again\" was pressed, after the error line. The button is drawn only when this is given.",
+            "kind": "callback",
+            "source": "brix"
+          },
+          {
+            "name": "expanded",
+            "type": "string[]",
+            "required": false,
+            "default": null,
+            "description": "The ids of the `expandable` rows that are open. Give it and the caller owns it.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "defaultExpanded",
+            "type": "string[]",
+            "required": false,
+            "default": null,
+            "description": "The open rows while the list keeps its own state.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "onExpandedChange",
+            "type": "(expanded: string[]) => void",
+            "required": false,
+            "default": null,
+            "description": "The open rows' model: called with the new list of ids as a row opens or shuts.",
+            "kind": "callback",
+            "source": "brix"
+          },
+          {
+            "name": "hideReadAll",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Takes the mark-all button away, so `headAction` can stand in its place.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "afterLabel",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Names `after`: it is then a section under a small heading with this text.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "marker",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Something unread elsewhere: a non-empty text draws a dot on the bell and joins the bell's accessible name after the count's part.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "required": false,
+            "default": null,
+            "description": "Whether the panel is open. Give it and the caller owns it; leave it out and the panel keeps its own.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "required": false,
+            "default": null,
+            "description": "Whether the panel starts open while it keeps its own state.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "onOpenChange",
+            "type": "(open: boolean) => void",
+            "required": false,
+            "default": null,
+            "description": "The panel's model: called with `true` or `false` as the panel opens or closes.",
+            "kind": "callback",
+            "source": "brix"
+          },
+          {
+            "name": "onOpen",
+            "type": "(id: string) => void",
+            "required": false,
+            "default": null,
+            "description": "A ROW was opened: called with the item's id. Not the panel's open state, see `onOpenChange`.",
+            "kind": "callback",
+            "source": "brix"
+          },
+          {
+            "name": "onRead",
+            "type": "(id: string) => void",
+            "required": false,
+            "default": null,
+            "description": "A row was marked read, by opening it while unread or by its own button.",
+            "kind": "callback",
+            "source": "brix"
+          },
+          {
+            "name": "onUnread",
+            "type": "(id: string) => void",
+            "required": false,
+            "default": null,
+            "description": "A read row was marked unread by its own button (with `unreadable`).",
+            "kind": "callback",
+            "source": "brix"
+          },
+          {
+            "name": "onDismiss",
+            "type": "(id: string) => void",
+            "required": false,
+            "default": null,
+            "description": "A row's dismiss button was pressed (with `dismissible`): the consumer removes it.",
+            "kind": "callback",
+            "source": "brix"
+          },
+          {
+            "name": "onReadAll",
+            "type": "() => void",
+            "required": false,
+            "default": null,
+            "description": "The mark-all button was pressed.",
+            "kind": "callback",
+            "source": "brix"
+          },
+          {
+            "name": "onFilter",
+            "type": "(key: string) => void",
+            "required": false,
+            "default": null,
+            "description": "A chip was pressed: called with its key.",
+            "kind": "callback",
+            "source": "brix"
+          },
+          {
+            "name": "row",
+            "type": "(state: { item: Notification }) => ReactNode",
+            "required": false,
+            "default": null,
+            "description": "What a row shows. Without it a row draws nothing visible, and development warns.",
+            "kind": "render",
+            "source": "brix"
+          },
+          {
+            "name": "bell",
+            "type": "ReactNode",
+            "required": false,
+            "default": null,
+            "description": "The bell glyph. Anything that draws nothing draws the package's own bell.",
+            "kind": "render",
+            "source": "brix"
+          },
+          {
+            "name": "check",
+            "type": "ReactNode",
+            "required": false,
+            "default": null,
+            "description": "The mark-one-read glyph. Falls back as `bell` does.",
+            "kind": "render",
+            "source": "brix"
+          },
+          {
+            "name": "unread",
+            "type": "ReactNode",
+            "required": false,
+            "default": null,
+            "description": "The mark-one-unread glyph, an envelope with a dot by default. Falls back as `bell` does.",
+            "kind": "render",
+            "source": "brix"
+          },
+          {
+            "name": "dismiss",
+            "type": "ReactNode",
+            "required": false,
+            "default": null,
+            "description": "The dismiss glyph, a cross by default. Falls back as `bell` does.",
+            "kind": "render",
+            "source": "brix"
+          },
+          {
+            "name": "seeAll",
+            "type": "ReactNode",
+            "required": false,
+            "default": null,
+            "description": "After the foot line's sentence: a way to every notification, such as a \"See all\" link.",
+            "kind": "render",
+            "source": "brix"
+          },
+          {
+            "name": "details",
+            "type": "(state: { item: Notification }) => ReactNode",
+            "required": false,
+            "default": null,
+            "description": "The region under an open `expandable` row: the caller's content, not a button.",
+            "kind": "render",
+            "source": "brix"
+          },
+          {
+            "name": "chevron",
+            "type": "ReactNode",
+            "required": false,
+            "default": null,
+            "description": "The glyph after an `expandable` row's content, a chevron by default. Falls back as `bell` does.",
+            "kind": "render",
+            "source": "brix"
+          },
+          {
+            "name": "after",
+            "type": "ReactNode",
+            "required": false,
+            "default": null,
+            "description": "The end of the panel, under a rule, after the foot line, in every state.",
+            "kind": "render",
+            "source": "brix"
+          },
+          {
+            "name": "headAction",
+            "type": "ReactNode",
+            "required": false,
+            "default": null,
+            "description": "The head's own action, after the mark-all button. The family gives it no look.",
+            "kind": "render",
+            "source": "brix"
+          }
+        ],
+        "models": [],
+        "events": [],
+        "slots": [],
+        "exposed": []
+      }
+    ],
+    "types": ["Notification", "NotificationFilter"],
+    "example": "import { NotificationList } from '@noix-dev/brix-react';\n\nconst items = [\n    { id: 'W-1043', readAt: null },\n    { id: 'W-1044', readAt: '2026-12-07T09:00:00Z' },\n];\nconst filters = [{ key: 'all', label: 'All' }];\n\nexport function Example() {\n    return (\n        <NotificationList\n            items={items}\n            filters={filters}\n            activeFilter=\"all\"\n            row={({ item }) => <>Job {item.id} is ready</>}\n        />\n    );\n}\n"
+  }
+}

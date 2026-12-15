@@ -1,0 +1,14 @@
+---
+title: JSON viewer
+description: "A parsed JSON value on the code surface: keys, strings and numbers in the syntax roles, a fold on every non-empty object and array, and values that are never drawn."
+sidebar:
+  order: 82
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="json-viewer" />
+
+## Notes
+
+A malformed path in `maskedPaths`, or an `isMasked` that throws, throws while the viewer renders, in both packages. In Vue nothing is drawn when this happens at the mount, and on a later update the error goes to your application's error handler. In React the error unmounts your whole tree unless an error boundary sits above the viewer, so put one around it.

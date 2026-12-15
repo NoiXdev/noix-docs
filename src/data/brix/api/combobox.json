@@ -1,0 +1,269 @@
+{
+  "schema": 1,
+  "family": "combobox",
+  "title": "Combobox",
+  "group": "Controls",
+  "summary": "A text field that searches a list and picks one entry from it.",
+  "playground": {
+    "vue": "/combobox",
+    "react": "/combobox"
+  },
+  "vue": {
+    "package": "@noix-dev/brix-vue",
+    "importPath": "@noix-dev/brix-vue",
+    "peers": [],
+    "components": [
+      {
+        "name": "Combobox",
+        "importPath": "@noix-dev/brix-vue",
+        "peers": [],
+        "description": "A text field that searches a list and picks one entry from it. The list is the caller's: typing emits a debounced `search`, and `options` is whatever the caller answers with.",
+        "domTarget": null,
+        "props": [
+          {
+            "name": "modelValue",
+            "type": "T | null",
+            "required": true,
+            "default": null,
+            "description": "The chosen option's id, or `null` for none. `T` is the id type, a number or a string, taken from the ids in `options`.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "options",
+            "type": "readonly Option[]",
+            "required": true,
+            "default": null,
+            "description": "The options to show for the current search, each an `id` (a number or a string) and a `label`; the caller supplies them.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "A short caption inside the field. It is also the field's accessible name whenever it is given, so inside a `FormField` it replaces the visible label as that name. Pass it only where there is no other label, or pass an `aria-label` of your own, which wins.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "required": false,
+            "default": "undefined",
+            "description": "Text shown in the empty field.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "emptyText",
+            "type": "string",
+            "required": false,
+            "default": "undefined",
+            "description": "Overrides the label contract's `noMatches` for this field's empty list.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "loading",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Shows a loading line in the list while the caller fetches options.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Greys the field out and ignores input.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "creatable",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Offers a quick-create row for a typed term that matches no option exactly.",
+            "kind": "prop",
+            "source": "brix"
+          }
+        ],
+        "models": ["v-model"],
+        "events": [
+          {
+            "name": "update:modelValue",
+            "payload": "id: T | null",
+            "description": "The chosen option's id, or `null` when the field is cleared.",
+            "source": "brix"
+          },
+          {
+            "name": "search",
+            "payload": "term: string",
+            "description": "The text typed, debounced by a quarter of a second.",
+            "source": "brix"
+          },
+          {
+            "name": "create",
+            "payload": "term: string",
+            "description": "The term typed in the quick-create row's offer, trimmed, when that row is chosen.",
+            "source": "brix"
+          }
+        ],
+        "slots": [
+          {
+            "name": "clear-icon",
+            "props": "",
+            "description": "The glyph on the clear button. Defaults to the package's own cross."
+          }
+        ],
+        "exposed": []
+      }
+    ],
+    "types": [],
+    "example": "<script setup lang=\"ts\">\nimport { Combobox } from '@noix-dev/brix-vue';\nimport { ref } from 'vue';\n\nconst customer = ref<number | null>(null);\nconst customers = [\n    { id: 1, label: 'Ines Carvalho' },\n    { id: 2, label: 'Tomas Weber' },\n];\n</script>\n\n<template>\n    <Combobox v-model=\"customer\" :options=\"customers\" label=\"Customer\" />\n</template>\n"
+  },
+  "react": {
+    "package": "@noix-dev/brix-react",
+    "importPath": "@noix-dev/brix-react",
+    "peers": [],
+    "components": [
+      {
+        "name": "Combobox",
+        "importPath": "@noix-dev/brix-react",
+        "peers": [],
+        "description": "A text field that searches a list and picks one entry from it. The list is the caller's: typing reports a debounced `onSearch`, and `options` is whatever the caller answers with.",
+        "domTarget": null,
+        "props": [
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Greys the field out and ignores input.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Text shown in the empty field.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "value",
+            "type": "T | null",
+            "required": false,
+            "default": null,
+            "description": "The chosen option's id, or `null` for none. `null` is a controlled, empty field. `T` is the id type, a number or a string, taken from the ids in `options`.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "defaultValue",
+            "type": "T | null",
+            "required": false,
+            "default": null,
+            "description": "The option the field starts on while it keeps its own.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "onValueChange",
+            "type": "(id: T | null) => void",
+            "required": false,
+            "default": null,
+            "description": "The chosen option's id, or `null` when the field is cleared.",
+            "kind": "callback",
+            "source": "brix"
+          },
+          {
+            "name": "onSearch",
+            "type": "(term: string) => void",
+            "required": false,
+            "default": null,
+            "description": "The text typed, debounced by a quarter of a second.",
+            "kind": "callback",
+            "source": "brix"
+          },
+          {
+            "name": "onCreate",
+            "type": "(term: string) => void",
+            "required": false,
+            "default": null,
+            "description": "The term typed in the quick-create row's offer, trimmed, when that row is chosen.",
+            "kind": "callback",
+            "source": "brix"
+          },
+          {
+            "name": "options",
+            "type": "readonly Option<T>[]",
+            "required": true,
+            "default": null,
+            "description": "The options to show for the current search, each an `id` (a number or a string) and a `label`; the caller supplies them.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "A short caption inside the field. It is also the field's accessible name whenever it is given, so inside a `FormField` it replaces the visible label as that name. Pass it only where there is no other label, or pass an `aria-label` of your own, which wins.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "emptyText",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Overrides the label contract's `noMatches` for this field's empty list.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "loading",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Shows a loading line in the list while the caller fetches options.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "creatable",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Offers a quick-create row for a typed term that matches no option exactly.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "clearIcon",
+            "type": "ReactNode",
+            "required": false,
+            "default": null,
+            "description": "The glyph on the clear button. Anything that draws nothing (`undefined`, `null`, `false`, `true`, an empty or whitespace-only string, an empty fragment) draws the package's own cross, as a Vue slot that renders nothing falls back to its default; `0` is content.",
+            "kind": "render",
+            "source": "brix"
+          }
+        ],
+        "models": [],
+        "events": [],
+        "slots": [],
+        "exposed": []
+      }
+    ],
+    "types": [],
+    "example": "import { Combobox } from '@noix-dev/brix-react';\nimport { useState } from 'react';\n\nconst customers = [\n    { id: 1, label: 'Ines Carvalho' },\n    { id: 2, label: 'Tomas Weber' },\n];\n\nexport function Example() {\n    const [customer, setCustomer] = useState<number | null>(null);\n\n    return (\n        <Combobox\n            value={customer}\n            onValueChange={setCustomer}\n            options={customers}\n            label=\"Customer\"\n        />\n    );\n}\n"
+  }
+}

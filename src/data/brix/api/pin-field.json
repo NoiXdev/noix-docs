@@ -1,0 +1,368 @@
+{
+  "schema": 1,
+  "family": "pin-field",
+  "title": "PIN field",
+  "group": "More pickers",
+  "summary": "A code field, one box per digit.",
+  "playground": {
+    "vue": "/pin-field",
+    "react": "/pin-field"
+  },
+  "vue": {
+    "package": "@noix-dev/brix-vue",
+    "importPath": "@noix-dev/brix-vue",
+    "peers": [],
+    "components": [
+      {
+        "name": "PinField",
+        "importPath": "@noix-dev/brix-vue",
+        "peers": [],
+        "description": "A code field, one box per digit. The model is the digits as a string, dense from the left: `'12'` is two boxes filled and four empty, never a gap. It is the only shape the model can take, so a box beyond the first empty one is not a place to type: a digit typed there lands in the first empty box, and focus follows it.",
+        "domTarget": null,
+        "props": [
+          {
+            "name": "modelValue",
+            "type": "string | null",
+            "required": false,
+            "default": "''",
+            "description": "The digits, as a string.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "length",
+            "type": "number",
+            "required": false,
+            "default": "6",
+            "description": "The number of boxes, 6 by default; 4 for a four-digit PIN.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "interactive",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "Boxes you type into (`true`), or boxes that only reflect the value (`false`).",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "masked",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "Draw a bullet for a digit, and use a password input for the typed ones.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "autofocus",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Focus the first empty box on mount (interactive only).",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Greys the boxes out and takes them out of the tab order.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "default": "undefined",
+            "description": "The visible label above the boxes, which names the field.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "labels",
+            "type": "Partial<PinFieldLabels>",
+            "required": false,
+            "default": "undefined",
+            "description": "Overrides the six phrases below member by member; the rest keep the contract's.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "autocomplete",
+            "type": "string",
+            "required": false,
+            "default": "'off'",
+            "description": "The `autocomplete` of the first box (or of the one input with `variant=\"single\"`); the other boxes keep `off`. `'off'` by default. Any other value lets a whole filled code in.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "variant",
+            "type": "'boxes' | 'single'",
+            "required": false,
+            "default": "'boxes'",
+            "description": "`'boxes'` (one input per digit, the default) or `'single'` (one input under drawn boxes, which a password manager can see as one field). Ignored when not interactive.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "confirm",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Ask for the code a second time, in a second row under the first (interactive only). `complete` then fires only when both rows hold the same code. Off by default.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "The browser's own check: every box is `required` (an empty box fails the form) and takes a one-digit `pattern`; with `variant=\"single\"` the one input is `required`, with a `pattern` of `length` digits and `minlength` equal to `length`. The repeat row of `confirm` is never required, its own mismatch message being its check. Off by default.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "pattern",
+            "type": "string",
+            "required": false,
+            "default": "undefined",
+            "description": "With `variant=\"single\"`, the one input's `pattern`, with or without `required`; with it, it replaces the pattern built from `length`. Ignored with boxes, which keep their one digit.",
+            "kind": "prop",
+            "source": "brix"
+          }
+        ],
+        "models": ["v-model"],
+        "events": [
+          {
+            "name": "update:modelValue",
+            "payload": "value: string",
+            "description": "Called with the digits the boxes show after every edit, a paste or a deletion.",
+            "source": "brix"
+          },
+          {
+            "name": "complete",
+            "payload": "value: string",
+            "description": "A person finished a code by typing or pasting: called with the whole code. Never for a value set from outside. With `confirm`, only once the second row holds the same code.",
+            "source": "brix"
+          },
+          {
+            "name": "mismatch",
+            "payload": "",
+            "description": "With `confirm`: the second row was filled with a different code, and has been cleared.",
+            "source": "brix"
+          }
+        ],
+        "slots": [],
+        "exposed": [
+          {
+            "name": "focus",
+            "type": "() => void",
+            "description": "Puts the caret in the field: the first empty box, the last when every box is filled, or the one input with `variant=\"single\"`. Does nothing while the field is disabled or not interactive."
+          }
+        ]
+      }
+    ],
+    "types": [],
+    "example": "<script setup lang=\"ts\">\nimport { PinField } from '@noix-dev/brix-vue';\nimport { ref } from 'vue';\n\nconst code = ref('');\n</script>\n\n<template>\n    <PinField v-model=\"code\" label=\"Bike locker code\" />\n</template>\n"
+  },
+  "react": {
+    "package": "@noix-dev/brix-react",
+    "importPath": "@noix-dev/brix-react",
+    "peers": [],
+    "components": [
+      {
+        "name": "PinField",
+        "importPath": "@noix-dev/brix-react",
+        "peers": [],
+        "description": "A code field, one box per digit. The model is the digits as a string, dense from the left: `'12'` is two boxes filled and four empty, never a gap. It is the only shape the model can take, so a box beyond the first empty one is not a place to type: a digit typed there lands in the first empty box, and focus follows it.",
+        "domTarget": null,
+        "props": [
+          {
+            "name": "value",
+            "type": "string | null",
+            "required": false,
+            "default": null,
+            "description": "The digits, as a string.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | null",
+            "required": false,
+            "default": null,
+            "description": "The digits the field starts with while it keeps its own.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "required": false,
+            "default": null,
+            "description": "Called with the digits the boxes show after every edit, a paste or a deletion.",
+            "kind": "callback",
+            "source": "brix"
+          },
+          {
+            "name": "onComplete",
+            "type": "(value: string) => void",
+            "required": false,
+            "default": null,
+            "description": "A person finished a code by typing or pasting: called with the whole code. Never for a value set from outside. With `confirm`, only once the second row holds the same code.",
+            "kind": "callback",
+            "source": "brix"
+          },
+          {
+            "name": "onMismatch",
+            "type": "() => void",
+            "required": false,
+            "default": null,
+            "description": "With `confirm`: the second row was filled with a different code, and has been cleared.",
+            "kind": "callback",
+            "source": "brix"
+          },
+          {
+            "name": "length",
+            "type": "number",
+            "required": false,
+            "default": "6",
+            "description": "The number of boxes, 6 by default; 4 for a four-digit PIN.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "interactive",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "Boxes you type into (`true`), or boxes that only reflect the value (`false`).",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "masked",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "Draw a bullet for a digit, and use a password input for the typed ones.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "autofocus",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Focus the first empty box on mount (interactive only).",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Greys the boxes out and takes them out of the tab order.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "The visible label above the boxes, which names the field.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "labels",
+            "type": "Partial<PinFieldLabels>",
+            "required": false,
+            "default": null,
+            "description": "Overrides the six phrases below member by member; the rest keep the contract's.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "autoComplete",
+            "type": "string",
+            "required": false,
+            "default": "'off'",
+            "description": "The `autocomplete` of the first box (or of the one input with `variant=\"single\"`); the other boxes keep `off`. `'off'` by default. Any other value lets a whole filled code in.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "variant",
+            "type": "'boxes' | 'single'",
+            "required": false,
+            "default": "'boxes'",
+            "description": "`'boxes'` (one input per digit, the default) or `'single'` (one input under drawn boxes, which a password manager can see as one field). Ignored when not interactive.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "confirm",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Ask for the code a second time, in a second row under the first (interactive only). `onComplete` then fires only when both rows hold the same code. Off by default.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "The name of the one input with `variant=\"single\"`; not drawn with boxes.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "The browser's own check: every box is `required` (an empty box fails the form) and takes a one-digit `pattern`; with `variant=\"single\"` the one input is `required`, with a `pattern` of `length` digits and `minLength` equal to `length`. The repeat row of `confirm` is never required, its own mismatch message being its check. Off by default.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "pattern",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "With `variant=\"single\"`, the one input's `pattern`, with or without `required`; with it, it replaces the pattern built from `length`. Ignored with boxes, which keep their one digit.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "focusRef",
+            "type": "Ref<{ focus(): void }>",
+            "required": false,
+            "default": null,
+            "description": "Filled with `{ focus() }`, the twin of the Vue family's exposed `focus`: it puts the caret in the first empty box, the last when every box is filled, or the one input with `variant=\"single\"`, and does nothing while the field is disabled or not interactive. `ref` stays on the group of boxes (on the row with `variant=\"single\"`).",
+            "kind": "prop",
+            "source": "brix"
+          }
+        ],
+        "models": [],
+        "events": [],
+        "slots": [],
+        "exposed": []
+      }
+    ],
+    "types": [],
+    "example": "import { PinField } from '@noix-dev/brix-react';\nimport { useState } from 'react';\n\nexport function Example() {\n    const [code, setCode] = useState('');\n    return <PinField value={code} onValueChange={setCode} label=\"Bike locker code\" />;\n}\n"
+  }
+}

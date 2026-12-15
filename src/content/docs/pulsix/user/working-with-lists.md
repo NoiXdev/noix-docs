@@ -1,0 +1,130 @@
+---
+title: Working with lists
+description: Search, filter, sort and page every list, choose its columns, use the row menu and right-click, and set the density.
+sidebar:
+  order: 1.5
+---
+
+Every table in Pulsix (hosts, runs, alerts, members, tokens and the rest) works the
+same way. This page describes what all lists share.
+
+## Sorting
+
+Click a column name to sort by it. The first click sorts ascending, the second
+descending, and the third goes back to the list's default order. The arrow next to the
+name shows the current direction. Columns without an arrow cannot be sorted.
+
+The sort is part of the address (`?sort=name&order=desc`), so you can bookmark or share
+it, and the Back button returns to it. Changing a filter keeps the sort.
+
+## Search and filters
+
+Every list has the same toolbar above it:
+
+- **Search** narrows the list as you type; the cross clears it.
+- **Quick filter chips** switch the most common filters on and off with one click, for
+  example *Managed* or *Expired*. A pressed chip is active.
+- **More filters:** a few filters are pickers (status, kind, zone and so on) right in
+  the toolbar; the rarer ones sit behind **+ Filter**.
+- **Active filters** appear as small pills; the cross on a pill removes that filter.
+- **Reset** clears the search and every filter at once.
+- While anything is filtered, the toolbar shows *N of M*, for example *3 of 6 agents*.
+
+The search, the filters, the sort and the page are all part of the address. Reload the
+page, press Back, or share the link, and the list comes back exactly as it was.
+Changing a filter or the search goes back to page 1.
+
+Which filters a list offers follows what its rows contain:
+
+| List | Filters |
+|---|---|
+| Hosts | search, zone, *Managed*, *Monitored*, *With active runs* |
+| Runs | status, kind, trigger, template, schedule, host |
+| Alerts | state, severity, host; scope, acknowledged and muted under **+ Filter** |
+| Fleet | host search, state, zone, monitoring group, tag |
+| Agents | search, status, *Outdated*; enrolment tokens: *Expired* |
+| Credentials | search, kind, *Expiring soon*, *Expired*, *Unused* |
+| Checks | search, plugin, state |
+| Maintenance | search, status (active now, upcoming, past) |
+| Rules | search, severity, state |
+| Templates | search, playbook, scope |
+| Schedules | status; template under **+ Filter** |
+| Members | search, role, status |
+| Activity | person, time range, object type |
+| Tokens | search, kind, organization, *Expired* |
+| Secrets | search, *Unused* |
+| Notifications | channels: kind, status; alert routes: status |
+| Users (instance) | search |
+| Backups (instance) | kind, status |
+| Groups | search, parent group, values, *Has a jump host* |
+
+## Pages and page size
+
+A list shows one page at a time. The footer reads, for example, *1–25 of 137 hosts*,
+and has the page buttons and a *Rows per page* choice of 10, 25, 50 or 100. The page
+size is one setting for all lists; changing it in any footer changes it everywhere, and
+it is saved with your account (see [Appearance](/pulsix/user/account-and-security/#appearance)).
+The big lists (hosts, runs, alerts, users, activity) are paged by the server, so the
+total in the footer is always the number of rows that match your filter, not only the
+rows loaded so far. Smaller lists are sorted and paged in the browser.
+
+## Columns
+
+*Columns* above a list opens a menu with one checkbox per column. Untick a column to hide
+it, tick it to show it, and use the arrows (or drag a row) to change the order. The
+first column, the one that names the row, is always shown. *Restore defaults* brings back
+the columns a list starts with.
+
+Your choice is saved with your account, so it applies in every browser, and a tab that
+comes back to the foreground picks up a change made in another tab. When a later version
+of Pulsix adds a column that a list shows by default, it appears in your list too; the
+columns you hid stay hidden. The *Appearance* settings page lists every list with its
+saved columns and a *Reset*.
+
+## Opening a row
+
+Click anywhere in a row to open it. A row that has a page of its own — a host, a
+group, a run, a playbook — opens that page; **Ctrl**-click (**⌘**-click on a Mac) or a
+middle click on its name opens it in a new tab. A row without a page opens the dialog
+you would otherwise reach through *Edit* in the row menu: checks, rules, maintenance
+windows, alert routes, channels, rotations, repositories, job templates, secrets,
+jump hosts and tokens. Alerts open their timeline, credentials their details.
+Links and buttons inside a row keep doing their own thing, and with the keyboard
+**Tab** reaches each row's name and **Enter** opens it.
+
+When your role may not edit an item, its row does not open the edit dialog; the
+row menu still shows what you may do.
+
+## The row menu
+
+The **…** button at the end of a row opens the actions for that row. Actions that used
+to be buttons inside a row are here now:
+
+- **Alerts:** *Acknowledge* and *Unacknowledge*, *Snooze* and *Unsnooze*, and *Show
+  timeline*, which opens the alert's history in a dialog.
+- **Jump hosts:** *Pin host key* and *Unpin host key*.
+- **Repositories, job templates and schedules:** their run, sync, edit and delete
+  actions.
+- **Alert routes:** *Enable* and *Disable*.
+- **Hosts:** the capability switches, *Run template*, *View active runs* (when the
+  host has any) and *Delete*.
+
+You only see the actions your role may use; a viewer's menu is shorter. Actions that
+destroy something still ask for confirmation.
+
+**Right-click** a row for the same menu at the pointer. When the row opens a page, it
+also offers *Open in new tab* and *Copy link*.
+
+## Density
+
+Density sets how much space a row takes: *Comfortable* (the address of a host under its
+name, more air), *Standard* and *Compact* (tight rows, smaller type). Choose it under
+*Settings → Appearance*; it applies to every list.
+
+## Active runs on the hosts list
+
+The *Active runs* column shows how many runs on a host have not finished yet (queued,
+claimed, running or being cancelled), for example **2 running**. The number is a link
+to the runs list, filtered to that host's live runs. A **With active runs** chip above
+the list shows only the hosts that have some, and the runs list has *Active* in its
+status filter.

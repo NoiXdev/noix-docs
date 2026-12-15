@@ -1,0 +1,14 @@
+---
+title: Session
+description: An idle timer and the dialogs that warn before a session ends and say when it has.
+sidebar:
+  order: 89
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="session" />
+
+## Notes
+
+In the React package the [session monitor](/brix/reference/functions/#react-session-monitor) is a store: `phase`, `reason`, `remainingMs`, `signedInAgain` and `confirming` are plain values, and `subscribe` tells you when one changed. Read them with [`useSessionMonitor(monitor)`](/brix/reference/functions/#react-session-monitor), and start and stop the monitor in an effect. In the Vue package the same five are refs of the [session monitor](/brix/reference/functions/#vue-session-monitor).

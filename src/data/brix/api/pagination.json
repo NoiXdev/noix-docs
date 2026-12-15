@@ -1,0 +1,309 @@
+{
+  "schema": 1,
+  "family": "pagination",
+  "title": "Pagination",
+  "group": "Structure & overlays",
+  "summary": "The strip under a list: which entries are on screen, an optional switch for how many there are per page, and the two arrows.",
+  "playground": {
+    "vue": "/pagination",
+    "react": "/pagination"
+  },
+  "vue": {
+    "package": "@noix-dev/brix-vue",
+    "importPath": "@noix-dev/brix-vue",
+    "peers": [],
+    "components": [
+      {
+        "name": "Pagination",
+        "importPath": "@noix-dev/brix-vue",
+        "peers": [],
+        "description": "The strip under a list: which entries are on screen, an optional switch for how many there are per page, and the two arrows. It only reports what a reader asked for (`update:page`, `update:perPage`); fetching, and holding the page, are the parent's.",
+        "domTarget": null,
+        "props": [
+          {
+            "name": "currentPage",
+            "type": "number",
+            "required": true,
+            "default": null,
+            "description": "The page the list holds, counted from 1; a page past the last one is shown as the last.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "lastPage",
+            "type": "number",
+            "required": true,
+            "default": null,
+            "description": "The number of the last page; `0` before anything has loaded reads as page 1 of 1.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "total",
+            "type": "number",
+            "required": true,
+            "default": null,
+            "description": "How many entries the whole list has, across every page.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "perPage",
+            "type": "number",
+            "required": true,
+            "default": null,
+            "description": "How many entries one page holds.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "pageLabel",
+            "type": "(current: number, last: number) => string",
+            "required": false,
+            "default": "undefined",
+            "description": "Replaces the position text; receives the shown page and the clamped last page.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "pageSizeSwitch",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Shows the page-size switch; list views opt in.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "showAll",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "True while the list shows all entries (up to the cap): the switch reads \"All\".",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "pageSizes",
+            "type": "readonly S[]",
+            "required": false,
+            "default": "undefined",
+            "description": "The sizes the switch offers, in order; positive integers only, each once. Defaults to `PAGE_SIZE_OPTIONS`.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "rangeLabel",
+            "type": "(from: number, to: number, total: number) => string",
+            "required": false,
+            "default": "undefined",
+            "description": "Replaces the range text: receives the first and the last entry shown and the total, and `(0, 0, 0)` for an empty list.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "pageButtons",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Replaces the page text with a row of numbered page buttons, folded on a narrow pager.",
+            "kind": "prop",
+            "source": "brix"
+          }
+        ],
+        "models": ["v-model:perPage"],
+        "events": [
+          {
+            "name": "update:page",
+            "payload": "page: number",
+            "description": "The page a reader asked for; or, when there are entries, the inputs agree and the held page is out of range, the nearest page there is (never on mount).",
+            "source": "brix"
+          },
+          {
+            "name": "update:perPage",
+            "payload": "choice: S | 'all'",
+            "description": "The page size a reader chose. The list resets to page 1 itself; the pager never also emits `update:page`.",
+            "source": "brix"
+          }
+        ],
+        "slots": [
+          {
+            "name": "trigger-icon",
+            "props": "",
+            "description": "The glyph on the size button. Defaults to the package's own chevron."
+          },
+          {
+            "name": "previous-icon",
+            "props": "",
+            "description": "The glyph on the previous-page arrow. Defaults to the character ‹."
+          },
+          {
+            "name": "next-icon",
+            "props": "",
+            "description": "The glyph on the next-page arrow. Defaults to the character ›."
+          }
+        ],
+        "exposed": []
+      }
+    ],
+    "types": [],
+    "example": "<script setup lang=\"ts\">\nimport { Pagination } from '@noix-dev/brix-vue';\nimport { ref } from 'vue';\n\nconst page = ref(1);\n</script>\n\n<template>\n    <Pagination\n        :current-page=\"page\"\n        :last-page=\"3\"\n        :total=\"42\"\n        :per-page=\"20\"\n        @update:page=\"page = $event\"\n    />\n</template>\n"
+  },
+  "react": {
+    "package": "@noix-dev/brix-react",
+    "importPath": "@noix-dev/brix-react",
+    "peers": [],
+    "components": [
+      {
+        "name": "Pagination",
+        "importPath": "@noix-dev/brix-react",
+        "peers": [],
+        "description": "The strip under a list: which entries are on screen, an optional switch for how many there are per page, and the two arrows. It only reports what a reader asked for (`onPageChange`, `onPerPageChange`, the Vue family's `update:page` and `update:perPage`); fetching, and holding the page, are the parent's. Neither the page nor the size is a model here, because neither is one in the Vue family: `currentPage` and `perPage` are plain props, so there is no `defaultPage` and the pager keeps no state of its own but the open prompt.",
+        "domTarget": null,
+        "props": [
+          {
+            "name": "currentPage",
+            "type": "number",
+            "required": true,
+            "default": null,
+            "description": "The page the list holds, counted from 1; a page past the last one is shown as the last.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "lastPage",
+            "type": "number",
+            "required": true,
+            "default": null,
+            "description": "The number of the last page; `0` before anything has loaded reads as page 1 of 1.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "total",
+            "type": "number",
+            "required": true,
+            "default": null,
+            "description": "How many entries the whole list has, across every page.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "perPage",
+            "type": "number",
+            "required": true,
+            "default": null,
+            "description": "How many entries one page holds.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "pageLabel",
+            "type": "(current: number, last: number) => string",
+            "required": false,
+            "default": null,
+            "description": "Replaces the position text; receives the shown page and the clamped last page.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "pageSizeSwitch",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Shows the page-size switch; list views opt in.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "showAll",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "True while the list shows all entries (up to the cap): the switch reads \"All\".",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "onPageChange",
+            "type": "(page: number) => void",
+            "required": false,
+            "default": null,
+            "description": "The page a reader asked for; or, when there are entries, the inputs agree and the held page is out of range, the nearest page there is (never on mount).",
+            "kind": "callback",
+            "source": "brix"
+          },
+          {
+            "name": "onPerPageChange",
+            "type": "(choice: S | 'all') => void",
+            "required": false,
+            "default": null,
+            "description": "The page size a reader chose. The list resets to page 1 itself; the pager never also calls `onPageChange`.",
+            "kind": "callback",
+            "source": "brix"
+          },
+          {
+            "name": "pageSizes",
+            "type": "readonly S[]",
+            "required": false,
+            "default": null,
+            "description": "The sizes the switch offers, in order; positive integers only, each once. Defaults to `PAGE_SIZE_OPTIONS`.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "rangeLabel",
+            "type": "(from: number, to: number, total: number) => string",
+            "required": false,
+            "default": null,
+            "description": "Replaces the range text: receives the first and the last entry shown and the total, and `(0, 0, 0)` for an empty list.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "triggerIcon",
+            "type": "ReactNode",
+            "required": false,
+            "default": null,
+            "description": "The glyph on the size button. Defaults to the package's own chevron.",
+            "kind": "render",
+            "source": "brix"
+          },
+          {
+            "name": "previousIcon",
+            "type": "ReactNode",
+            "required": false,
+            "default": null,
+            "description": "The glyph on the previous-page arrow. Defaults to the character ‹.",
+            "kind": "render",
+            "source": "brix"
+          },
+          {
+            "name": "nextIcon",
+            "type": "ReactNode",
+            "required": false,
+            "default": null,
+            "description": "The glyph on the next-page arrow. Defaults to the character ›.",
+            "kind": "render",
+            "source": "brix"
+          },
+          {
+            "name": "pageButtons",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Replaces the page text with a row of numbered page buttons, folded on a narrow pager.",
+            "kind": "prop",
+            "source": "brix"
+          }
+        ],
+        "models": [],
+        "events": [],
+        "slots": [],
+        "exposed": []
+      }
+    ],
+    "types": [],
+    "example": "import { Pagination } from '@noix-dev/brix-react';\nimport { useState } from 'react';\n\nexport function Example() {\n    const [page, setPage] = useState(1);\n\n    return (\n        <Pagination\n            currentPage={page}\n            lastPage={3}\n            total={42}\n            perPage={20}\n            onPageChange={setPage}\n        />\n    );\n}\n"
+  }
+}

@@ -1,0 +1,14 @@
+---
+title: Disclosure
+description: A row that opens a panel below it.
+sidebar:
+  order: 50
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="disclosure" />
+
+## Notes
+
+In the Vue package an `open` given without an `update:open` listener is only the starting state: the panel keeps its own copy, and a press still opens and shuts it. In the React package an `open` given without `onOpenChange` holds the panel as it is. Use `defaultOpen` there for a starting state.

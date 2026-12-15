@@ -1,0 +1,20 @@
+---
+title: Date range
+description: "A from/to date field for list filters: one text field (01.10.2026 – 31.10.2026, from …, until …) that can be typed into, and a calendar with presets and two months, one at the touch size."
+sidebar:
+  order: 64
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="date-range-picker" />
+
+## Notes
+
+The React door needs `react-aria`, `react-stately` and `@internationalized/date`. The Vue door needs `@internationalized/date` alone.
+
+The range picker opens the date picker's calendar, so the differences in its [notes](/brix/components/date-picker/#notes) apply here as well, except the two about `min` and `max`: the range picker takes no bounds. In React, ArrowLeft and ArrowRight follow the direction of the page language, `react-aria` announces the months on show in its own wording, and the roles in the calendar are `react-aria`'s. It never announces a selected date here, because the range picker's calendar holds no selection of its own.
+
+From 768px wide the range picker shows two months. In React, a key that moves focus out of the two months on show moves the view by two months: ArrowLeft on 1 November shows September and October. In Vue it moves by one month, so the month you left stays in view: the same key shows October and November.
+
+In React the field joins a `provideDateFieldGuard` guard only when it is rendered inside the guard's `Provider`.

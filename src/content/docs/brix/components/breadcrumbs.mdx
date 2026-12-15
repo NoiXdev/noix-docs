@@ -1,0 +1,14 @@
+---
+title: Breadcrumbs
+description: "The trail to the page you are on: a nav named \"Breadcrumb\" that holds an ordered list of links."
+sidebar:
+  order: 58
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="breadcrumbs" />
+
+## Notes
+
+Both packages draw a crumb with `to`, a path or a route object, through your application's link door (`createLinkDoor` or `provideLinkDoor` in Vue, `LinkDoorProvider` in React). Without a door, the Vue package draws it as your registered router link, or a plain link where there is none, and the React package as a plain link. The React package also takes `onNavigate(to, event)`, which overrides the door for a path: cancel the event and route. It is called for a primary press without modifier keys on a crumb or a folded row that has `to` and no `target` other than `_self`, and not when the press was already cancelled. The folded entries are links in both packages. In the React package the "…" button opens its menu on the press of the pointer; in the Vue package it opens on the click.

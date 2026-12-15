@@ -1,0 +1,43 @@
+---
+/**
+ * Replaces Starlight's site title with the NoiXdev wordmark ("Noi" + mark +
+ * "dev", as on noix.dev) and a small "Docs" tag.
+ */
+import Mark from './brand/Mark.astro';
+const { siteTitleHref } = Astro.locals.starlightRoute;
+---
+
+<a href={siteTitleHref} class="site-title" translate="no">
+  <span class="sr-only">NoiXdev Docs</span>
+  <span class="wordmark" aria-hidden="true">Noi<Mark class="wm-x" />dev</span>
+  <span class="tag" aria-hidden="true">Docs</span>
+</a>
+
+<style>
+  .site-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-decoration: none;
+    color: var(--sl-color-white);
+    white-space: nowrap;
+    min-width: 0;
+  }
+  .wordmark {
+    display: inline-flex;
+    align-items: center;
+    font: 700 1.45rem/1 var(--nx-font-display);
+    letter-spacing: -0.035em;
+  }
+  .wordmark :global(.wm-x) { width: 0.95em; height: 0.95em; margin: 0 0.02em; }
+  .tag {
+    font: 600 0.8rem/1 var(--nx-font-display);
+    padding: 0.35rem 0.6rem;
+    border-radius: 999px;
+    color: var(--sl-color-accent-high);
+    background: var(--sl-color-accent-low);
+  }
+  :global(:root[data-theme='light']) .tag { color: var(--sl-color-accent); }
+  .site-title:hover .wordmark :global(.wm-x) { transform: rotate(90deg); }
+  .wordmark :global(.wm-x) { transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+</style>

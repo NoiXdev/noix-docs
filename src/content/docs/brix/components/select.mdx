@@ -1,0 +1,18 @@
+---
+title: Select
+description: A field that opens a list of options and picks one of them.
+sidebar:
+  order: 4
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="select" />
+
+## Notes
+
+In the React package an item whose value is `''` is allowed: it stands for no choice, and it carries the tick while nothing is chosen. In the Vue package an item with the value `''` is an error.
+
+In the React package `SelectValue` and `SelectItemText` take no `className` and no `style`. In the Vue package a `class` on either reaches its element.
+
+Where the list is drawn is set by a portal target (`portal-target` in Vue, `portalTarget` in React, or one provided for the whole application). A selector is the form to use under server rendering in Vue, which writes the overlay into the render's output for that selector. React looks a selector up once the page is drawn, so nothing is drawn on the server. In both packages a selector that matches nothing draws nothing, with a warning in development, and `null` draws the list where it is declared.

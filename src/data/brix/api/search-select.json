@@ -1,0 +1,479 @@
+{
+  "schema": 1,
+  "family": "search-select",
+  "title": "Search select",
+  "group": "Controls",
+  "summary": "A button that opens a searchable list and picks one entry from it.",
+  "playground": {
+    "vue": "/search-select",
+    "react": "/search-select"
+  },
+  "vue": {
+    "package": "@noix-dev/brix-vue",
+    "importPath": "@noix-dev/brix-vue",
+    "peers": [],
+    "components": [
+      {
+        "name": "SearchSelect",
+        "importPath": "@noix-dev/brix-vue",
+        "peers": [],
+        "description": "A button that opens a searchable list and picks one entry from it. Matching is local unless `serverFilter` is set, in which case typing emits a debounced `search` and `options` is whatever the caller answers with.",
+        "domTarget": null,
+        "props": [
+          {
+            "name": "modelValue",
+            "type": "string | number | null",
+            "required": true,
+            "default": null,
+            "description": "The chosen option's value, or `null` for none.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "options",
+            "type": "readonly SearchSelectOption[]",
+            "required": true,
+            "default": null,
+            "description": "The options to choose from, each a `value` and a `label`, optionally disabled, described, hinted, grouped and placed in a tree.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "The trigger's id, so a `<label for>` can name it.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "required": false,
+            "default": "undefined",
+            "description": "The trigger's text while nothing is chosen; the contract's `selectPlaceholder` when not given.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "selectedLabel",
+            "type": "string",
+            "required": false,
+            "default": "undefined",
+            "description": "The trigger's text while `modelValue` is a value no option holds, so a stored value the list no longer offers is shown rather than read as empty. An option that holds the value wins. Without it such a value shows the placeholder.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "searchOnOpen",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "With `serverFilter`, opening the list emits `search` with `''` at once, not debounced, so a remote list loads its first page. Without `serverFilter` it does nothing.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "searchPlaceholder",
+            "type": "string",
+            "required": false,
+            "default": "undefined",
+            "description": "Overrides the label contract's `search` for this control's search field.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "emptyText",
+            "type": "string",
+            "required": false,
+            "default": "undefined",
+            "description": "Overrides the label contract's `noMatches` for this control's empty list.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "selectedUnavailable",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "With a kept value no option holds, draws it as unavailable: the value in italic and a neutral tag before the clear button. A value an option holds is drawn as usual. Give it with `selectedLabel`: the raw value is never drawn, so without a label the trigger reads the placeholder in italic with the tag.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "unavailableLabel",
+            "type": "string",
+            "required": false,
+            "default": "undefined",
+            "description": "The unavailable tag's words; the label contract's `selectUnavailable` when not given.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "hintInTrigger",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Draws the chosen option's hint after its label in the closed trigger.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Greys the trigger out; the list does not open.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "clearable",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "Draws a clear button beside the trigger while a value is chosen; on by default.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "loading",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Shows a loading line in place of the list while the caller fetches options.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "creatable",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Offers a quick-create row for a typed term that matches no option exactly.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "actions",
+            "type": "readonly SearchSelectAction[]",
+            "required": false,
+            "default": "undefined",
+            "description": "Rows at the end of the list that do something rather than choose a value, each an `id`, a `label`, an optional `icon` and an `onSelect`. Drawn after the options and the quick-create row, below a rule, whatever is typed. Without it, or with an empty array, the list is drawn as before.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "serverFilter",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "When true the component stops filtering locally and defers to the parent, which reacts to `search` and feeds back a pre-filtered `options` list.",
+            "kind": "prop",
+            "source": "brix"
+          }
+        ],
+        "models": ["v-model"],
+        "events": [
+          {
+            "name": "update:modelValue",
+            "payload": "value: string | number | null",
+            "description": "The chosen option's value, or `null` when the select is cleared.",
+            "source": "brix"
+          },
+          {
+            "name": "search",
+            "payload": "term: string",
+            "description": "The text typed, debounced by a quarter of a second. Only emitted when `serverFilter` is set; with `searchOnOpen` too, opening the list emits `''` at once. A search still waiting when the list closes is dropped.",
+            "source": "brix"
+          },
+          {
+            "name": "update:open",
+            "payload": "open: boolean",
+            "description": "`true` when the list opens and `false` when it closes, once each. It reports, does not control: there is no `open` prop, so a `v-model:open` follows the list and cannot open or close it. An unmount while the list is open sends no `false`.",
+            "source": "brix"
+          },
+          {
+            "name": "create",
+            "payload": "term: string",
+            "description": "The term typed in the quick-create row's offer, trimmed, when that row is chosen.",
+            "source": "brix"
+          }
+        ],
+        "slots": [
+          {
+            "name": "option-mark",
+            "props": "{ option: SearchSelectOption; place: 'row' | 'trigger' }",
+            "description": "A glyph before an option's label, in its row (`place` `'row'`) and in the closed trigger (`'trigger'`), 16px, inked by the row's state. It wins over the option's `colour`; drawing nothing for an option falls back to its colour dot, or to no mark without one."
+          },
+          {
+            "name": "chevron-icon",
+            "props": "",
+            "description": "The arrow at the trigger's end. Defaults to the package's own chevron."
+          },
+          {
+            "name": "search-icon",
+            "props": "",
+            "description": "The glyph beside the search field. Defaults to the package's own magnifier."
+          },
+          {
+            "name": "clear-icon",
+            "props": "",
+            "description": "The glyph on the clear button. Defaults to the package's own cross."
+          }
+        ],
+        "exposed": []
+      }
+    ],
+    "types": ["SearchSelectAction", "SearchSelectOption"],
+    "example": "<script setup lang=\"ts\">\nimport { Label, SearchSelect } from '@noix-dev/brix-vue';\nimport { ref } from 'vue';\n\nconst part = ref<string | number | null>(null);\nconst parts = [\n    { value: 'chain', label: 'Chain' },\n    { value: 'tube', label: 'Inner tube' },\n    { value: 'brake-pad', label: 'Brake pad' },\n];\n</script>\n\n<template>\n    <Label for=\"part\">Part</Label>\n    <SearchSelect id=\"part\" v-model=\"part\" :options=\"parts\" />\n</template>\n"
+  },
+  "react": {
+    "package": "@noix-dev/brix-react",
+    "importPath": "@noix-dev/brix-react",
+    "peers": [],
+    "components": [
+      {
+        "name": "SearchSelect",
+        "importPath": "@noix-dev/brix-react",
+        "peers": [],
+        "description": "A button that opens a searchable list and picks one entry from it. Matching is local unless `serverFilter` is set, in which case typing reports a debounced `onSearch` and `options` is whatever the caller answers with.",
+        "domTarget": null,
+        "props": [
+          {
+            "name": "value",
+            "type": "string | number | null",
+            "required": false,
+            "default": null,
+            "description": "The chosen option's value, or `null` for none. `null` is a controlled, empty select.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | number | null",
+            "required": false,
+            "default": null,
+            "description": "The value the select starts on while it keeps its own.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string | number | null) => void",
+            "required": false,
+            "default": null,
+            "description": "The chosen option's value, or `null` when the select is cleared.",
+            "kind": "callback",
+            "source": "brix"
+          },
+          {
+            "name": "onCreate",
+            "type": "(term: string) => void",
+            "required": false,
+            "default": null,
+            "description": "The term typed in the quick-create row's offer, trimmed, when that row is chosen.",
+            "kind": "callback",
+            "source": "brix"
+          },
+          {
+            "name": "onSearch",
+            "type": "(term: string) => void",
+            "required": false,
+            "default": null,
+            "description": "The text typed, debounced by a quarter of a second. Only reported when `serverFilter` is set; with `searchOnOpen` too, opening the list reports `''` at once. A search still waiting when the list closes is dropped.",
+            "kind": "callback",
+            "source": "brix"
+          },
+          {
+            "name": "onOpenChange",
+            "type": "(open: boolean) => void",
+            "required": false,
+            "default": null,
+            "description": "Called with `true` when the list opens and with `false` when it closes, once each. It reports, does not control: there is no `open` prop. An unmount while the list is open sends no `false`.",
+            "kind": "callback",
+            "source": "brix"
+          },
+          {
+            "name": "options",
+            "type": "readonly SearchSelectOption[]",
+            "required": true,
+            "default": null,
+            "description": "The options to choose from, each a `value` and a `label`, optionally disabled, described, hinted, grouped and placed in a tree.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "The trigger's text while nothing is chosen; the contract's `selectPlaceholder` when not given.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "selectedLabel",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "The trigger's text while `value` is a value no option holds, so a stored value the list no longer offers is shown rather than read as empty. An option that holds the value wins. Without it such a value shows the placeholder.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "selectedUnavailable",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "With a kept value no option holds, draws it as unavailable: the value in italic and a neutral tag before the clear button. A value an option holds is drawn as usual. Give it with `selectedLabel`: the raw value is never drawn, so without a label the trigger reads the placeholder in italic with the tag.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "unavailableLabel",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "The unavailable tag's words; the label contract's `selectUnavailable` when not given.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "hintInTrigger",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Draws the chosen option's hint after its label in the closed trigger.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "renderMark",
+            "type": "(option: SearchSelectOption, place: 'row' | 'trigger') => ReactNode",
+            "required": false,
+            "default": null,
+            "description": "A glyph before an option's label, in its row (`place` `'row'`) and in the closed trigger (`'trigger'`), 16px, inked by the row's state. It wins over the option's `colour`; drawing nothing for an option (`null`, `false`) falls back to its colour dot, or to no mark.",
+            "kind": "render",
+            "source": "brix"
+          },
+          {
+            "name": "searchOnOpen",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "With `serverFilter`, opening the list calls `onSearch` with `''` at once, not debounced, so a remote list loads its first page. Without `serverFilter` it does nothing.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "searchPlaceholder",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Overrides the label contract's `search` for this control's search field.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "emptyText",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Overrides the label contract's `noMatches` for this control's empty list.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "clearable",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "Draws a clear button beside the trigger while a value is chosen; on by default.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "loading",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Shows a loading line in place of the list while the caller fetches options.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "creatable",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Offers a quick-create row for a typed term that matches no option exactly.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "actions",
+            "type": "readonly SearchSelectAction[]",
+            "required": false,
+            "default": null,
+            "description": "Rows at the end of the list that do something rather than choose a value, each an `id`, a `label`, an optional `icon` and an `onSelect`. Drawn after the options and the quick-create row, below a rule, whatever is typed. Without it, or with an empty array, the list is drawn as before.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "serverFilter",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "When true the component stops filtering locally and defers to the parent, which reacts to `onSearch` and feeds back a pre-filtered `options` list.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Lands on the outer box, which is what the panel is measured against.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "chevronIcon",
+            "type": "ReactNode",
+            "required": false,
+            "default": null,
+            "description": "The arrow at the trigger's end. Anything that draws nothing (`undefined`, `null`, `false`, `true`, an empty or whitespace-only string, an empty fragment) draws the package's own chevron, as a Vue slot that renders nothing falls back to its default; `0` is content.",
+            "kind": "render",
+            "source": "brix"
+          },
+          {
+            "name": "searchIcon",
+            "type": "ReactNode",
+            "required": false,
+            "default": null,
+            "description": "The glyph beside the search field. Anything that draws nothing (`undefined`, `null`, `false`, `true`, an empty or whitespace-only string, an empty fragment) draws the package's own magnifier, as a Vue slot that renders nothing falls back to its default; `0` is content.",
+            "kind": "render",
+            "source": "brix"
+          },
+          {
+            "name": "clearIcon",
+            "type": "ReactNode",
+            "required": false,
+            "default": null,
+            "description": "The glyph on the clear button. Anything that draws nothing (`undefined`, `null`, `false`, `true`, an empty or whitespace-only string, an empty fragment) draws the package's own cross, as a Vue slot that renders nothing falls back to its default; `0` is content.",
+            "kind": "render",
+            "source": "brix"
+          }
+        ],
+        "models": [],
+        "events": [],
+        "slots": [],
+        "exposed": []
+      }
+    ],
+    "types": ["SearchSelectAction", "SearchSelectOption"],
+    "example": "import { Label, SearchSelect } from '@noix-dev/brix-react';\nimport { useState } from 'react';\n\nconst parts = [\n    { value: 'chain', label: 'Chain' },\n    { value: 'tube', label: 'Inner tube' },\n    { value: 'brake-pad', label: 'Brake pad' },\n];\n\nexport function Example() {\n    const [part, setPart] = useState<string | number | null>(null);\n\n    return (\n        <>\n            <Label htmlFor=\"part\">Part</Label>\n            <SearchSelect id=\"part\" value={part} onValueChange={setPart} options={parts} />\n        </>\n    );\n}\n"
+  }
+}

@@ -1,0 +1,14 @@
+---
+title: Multi select
+description: "SearchSelect for several values: the value is an array of string ids in the order they were chosen, and the chips in the box show that order."
+sidebar:
+  order: 8
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="multi-select" />
+
+## Notes
+
+While the list is open, Escape closes it in both packages. In Vue your `keydown` listener on the field runs first, with the list still open and the key not yet cancelled. In React your `onKeyDown` receives that Escape after the field has closed the list, already cancelled (`defaultPrevented` is `true`).

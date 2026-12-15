@@ -1,0 +1,14 @@
+---
+title: Checkbox
+description: A box a person ticks to turn one option on or off.
+sidebar:
+  order: 12
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="checkbox" />
+
+## Notes
+
+Calling `preventDefault()` in your `onClick` keeps the box from changing in the React package. In the Vue package the box changes whatever your handler does.

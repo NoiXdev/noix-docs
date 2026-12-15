@@ -1,0 +1,152 @@
+[
+  {
+    "label": "Controls",
+    "items": [
+      "input",
+      "textarea",
+      "label",
+      "select",
+      "combobox",
+      "search-select",
+      "time-zone-select",
+      "multi-select",
+      "tag-input",
+      "search-field",
+      "morph-select",
+      "checkbox",
+      "switch",
+      "segmented-choice",
+      "radio-group",
+      "rating",
+      "file-preview",
+      "form-field",
+      "repeatable-rows",
+      "duration-field",
+      "money-field",
+      "cron-field",
+      "settings",
+      "save-bar"
+    ]
+  },
+  {
+    "label": "Display",
+    "items": [
+      "badge",
+      "button",
+      "callout",
+      "card",
+      "change-diff",
+      "chip",
+      "copy",
+      "description-list",
+      "empty-state",
+      "record-avatar",
+      "keycap",
+      "prose",
+      "qr-code",
+      "relative-time",
+      "spinner",
+      "timeline"
+    ]
+  },
+  {
+    "label": "Structure & overlays",
+    "items": [
+      "dialog",
+      "confirm-dialog",
+      "tabs",
+      "table",
+      "pagination",
+      "split-button",
+      "toast",
+      "popover-panel",
+      "tooltip",
+      "disclosure",
+      "menu",
+      "dropdown",
+      "row-actions",
+      "context-menu",
+      "frames",
+      "containers",
+      "nav",
+      "breadcrumbs",
+      "stepper",
+      "section-nav",
+      "detail-layout",
+      "page-header"
+    ]
+  },
+  {
+    "label": "Date & time",
+    "items": [
+      "date-picker",
+      "date-range-picker",
+      "date-time-picker",
+      "time-picker",
+      "calendar-view"
+    ]
+  },
+  {
+    "label": "Files & media",
+    "items": [
+      "file-upload",
+      "image-upload",
+      "image-crop-dialog"
+    ]
+  },
+  {
+    "label": "Editors",
+    "items": [
+      "rich-editor",
+      "code-editor"
+    ]
+  },
+  {
+    "label": "More pickers",
+    "items": [
+      "colour-picker",
+      "icon-picker",
+      "pin-field",
+      "address-field"
+    ]
+  },
+  {
+    "label": "Data",
+    "items": [
+      "data-table",
+      "chart",
+      "segmented-bar",
+      "sparkline",
+      "stat-tile",
+      "json-viewer",
+      "diff-view",
+      "log-viewer",
+      "filter-check-menu",
+      "sortable-list",
+      "board",
+      "filter-bar"
+    ]
+  },
+  {
+    "label": "Application",
+    "items": [
+      "session",
+      "timer-chip",
+      "user-menu",
+      "notification-list",
+      "comments",
+      "result-window",
+      "build-stamp",
+      "status-dot",
+      "update-notice",
+      "autofill",
+      "blocking-screen"
+    ]
+  },
+  {
+    "label": "Appearance",
+    "items": [
+      "appearance-picker"
+    ]
+  }
+]

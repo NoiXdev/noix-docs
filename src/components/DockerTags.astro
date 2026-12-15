@@ -1,0 +1,67 @@
+---
+// Lists the tags of a Docker Hub repository, fetched when the site is built so
+// the page never goes stale between releases. A Docker Hub outage or a
+// network-less build must not break the docs, so every failure degrades to a
+// link instead of throwing.
+interface Props {
+  image: string;
+}
+
+const { image } = Astro.props;
+
+// Overridable so the fallback can be exercised without taking Docker Hub down.
+const api = (import.meta.env.DOCKER_HUB_API ?? process.env.DOCKER_HUB_API ?? 'https://hub.docker.com/v2').replace(/\/$/, '');
+
+interface Tag {
+  name: string;
+  pushed: string;
+}
+
+let tags: Tag[] | null = null;
+try {
+  const found: Tag[] = [];
+  let url: string | null = `${api}/repositories/${image}/tags?page_size=100`;
+  // Capped so a misbehaving API cannot keep the build paging forever.
+  for (let pages = 0; url && pages < 20; pages++) {
+    const response: Response = await fetch(url, { signal: AbortSignal.timeout(10000) });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const page: { next: string | null; results: { name: string; tag_last_pushed?: string; last_updated: string }[] } = await response.json();
+    for (const entry of page.results) {
+      found.push({ name: String(entry.name), pushed: String(entry.tag_last_pushed ?? entry.last_updated).slice(0, 10) });
+    }
+    url = page.next ?? null;
+  }
+  // Newest first; ISO dates sort as strings.
+  found.sort((a, b) => b.pushed.localeCompare(a.pushed) || b.name.localeCompare(a.name));
+  tags = found;
+} catch {
+  tags = null;
+}
+---
+
+{
+  tags === null ? (
+    <p>
+      Could not read the tags at build time - see <a href={`https://hub.docker.com/r/${image}/tags`}>Docker Hub</a>.
+    </p>
+  ) : tags.length === 0 ? (
+    <p>No tags published yet.</p>
+  ) : (
+    <table>
+      <thead>
+        <tr>
+          <th>Tag</th>
+          <th>Last pushed</th>
+        </tr>
+      </thead>
+      <tbody>
+        {tags.map((tag) => (
+          <tr>
+            <td><code>{tag.name}</code></td>
+            <td>{tag.pushed}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}

@@ -1,0 +1,212 @@
+{
+  "schema": 1,
+  "family": "split-button",
+  "title": "Split button",
+  "group": "Structure & overlays",
+  "summary": "A filled primary pill with an arrow joined to it: the main part runs `primary`, the arrow opens a menu of the alternatives.",
+  "playground": {
+    "vue": "/split-button",
+    "react": "/split-button"
+  },
+  "vue": {
+    "package": "@noix-dev/brix-vue",
+    "importPath": "@noix-dev/brix-vue",
+    "peers": [],
+    "components": [
+      {
+        "name": "SplitButton",
+        "importPath": "@noix-dev/brix-vue",
+        "peers": [],
+        "description": "A filled primary pill with an arrow joined to it: the main part runs `primary`, the arrow opens a menu of the alternatives. With no `items` it is one plain button.",
+        "domTarget": null,
+        "props": [
+          {
+            "name": "primary",
+            "type": "SplitButtonItem",
+            "required": true,
+            "default": null,
+            "description": "What the main part of the button runs: a `value` and a `label`.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "items",
+            "type": "SplitButtonItem[]",
+            "required": true,
+            "default": null,
+            "description": "The alternatives the arrow's menu offers, each a `value` and a `label`, optionally with a hint. With none it is one plain button.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Greys both parts out; nothing can be chosen.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "loading",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "A request the main part started is running: the main part is busy and ignores presses, and the arrow fades and opens nothing.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "disabledReason",
+            "type": "string",
+            "required": false,
+            "default": "undefined",
+            "description": "Disables both parts and says why: focusable, presses refused, faded at half strength, the reason a description. Wins over `disabled` and `loading`.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "testid",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "Prefix of the test ids: `{testid}`, `{testid}-menu`, `{testid}-item-{value}`.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "menuLabel",
+            "type": "string",
+            "required": false,
+            "default": "undefined",
+            "description": "Accessible name of the arrow, which has no text of its own. Defaults to the contract's `moreActions`.",
+            "kind": "prop",
+            "source": "brix"
+          }
+        ],
+        "models": [],
+        "events": [
+          {
+            "name": "select",
+            "payload": "value: string",
+            "description": "Called with the value of what was chosen: the primary's when the main part is pressed.",
+            "source": "brix"
+          }
+        ],
+        "slots": [
+          {
+            "name": "trigger-icon",
+            "props": "",
+            "description": "The glyph on the arrow. Defaults to the package's own chevron."
+          }
+        ],
+        "exposed": []
+      }
+    ],
+    "types": ["SplitButtonItem"],
+    "example": "<script setup lang=\"ts\">\nimport { SplitButton } from '@noix-dev/brix-vue';\nimport { ref } from 'vue';\n\nconst chosen = ref('nothing yet');\n</script>\n\n<template>\n    <SplitButton\n        testid=\"job-action\"\n        :primary=\"{ value: 'ready', label: 'Mark as ready' }\"\n        :items=\"[{ value: 'part', label: 'Order a part' }]\"\n        @select=\"chosen = $event\"\n    />\n    <p>Chosen: {{ chosen }}</p>\n</template>\n"
+  },
+  "react": {
+    "package": "@noix-dev/brix-react",
+    "importPath": "@noix-dev/brix-react",
+    "peers": [],
+    "components": [
+      {
+        "name": "SplitButton",
+        "importPath": "@noix-dev/brix-react",
+        "peers": [],
+        "description": "A filled primary pill with an arrow joined to it: the main part runs `primary`, the arrow opens a menu of the alternatives. With no `items` it is one plain button.",
+        "domTarget": null,
+        "props": [
+          {
+            "name": "primary",
+            "type": "SplitButtonItem",
+            "required": true,
+            "default": null,
+            "description": "What the main part of the button runs: a `value` and a `label`.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "items",
+            "type": "SplitButtonItem[]",
+            "required": true,
+            "default": null,
+            "description": "The alternatives the arrow's menu offers, each a `value` and a `label`, optionally with a hint. With none it is one plain button.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Greys both parts out; nothing can be chosen.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "loading",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "A request the main part started is running: the main part is busy and ignores presses, and the arrow fades and opens nothing.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "disabledReason",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Disables both parts and says why: focusable, presses refused, faded at half strength, the reason a description. Wins over `disabled` and `loading`.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "testid",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "Prefix of the test ids: `{testid}`, `{testid}-menu`, `{testid}-item-{value}`.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "menuLabel",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Accessible name of the arrow, which has no text of its own. Defaults to the contract's `moreActions`.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "triggerIcon",
+            "type": "ReactNode",
+            "required": false,
+            "default": null,
+            "description": "The glyph on the arrow. Defaults to the package's own chevron.",
+            "kind": "render",
+            "source": "brix"
+          },
+          {
+            "name": "onSelect",
+            "type": "(value: string) => void",
+            "required": false,
+            "default": null,
+            "description": "Called with the value of what was chosen: the primary's when the main part is pressed.",
+            "kind": "callback",
+            "source": "brix"
+          }
+        ],
+        "models": [],
+        "events": [],
+        "slots": [],
+        "exposed": []
+      }
+    ],
+    "types": ["SplitButtonItem"],
+    "example": "import { SplitButton } from '@noix-dev/brix-react';\nimport { useState } from 'react';\n\nexport function Example() {\n    const [chosen, setChosen] = useState('nothing yet');\n    return (\n        <>\n            <SplitButton\n                testid=\"job-action\"\n                primary={{ value: 'ready', label: 'Mark as ready' }}\n                items={[{ value: 'part', label: 'Order a part' }]}\n                onSelect={setChosen}\n            />\n            <p>Chosen: {chosen}</p>\n        </>\n    );\n}\n"
+  }
+}

@@ -1,0 +1,16 @@
+---
+title: Navigation
+description: "A navigation column of sections, groups and rows, as a full column, a narrow rail or a drawer, and the top bar's button that opens the drawer."
+sidebar:
+  order: 57
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="nav" />
+
+## Notes
+
+Both packages draw a row with `to`, a path or a route object, through your application's link door (`createLinkDoor` or `provideLinkDoor` in Vue, `LinkDoorProvider` in React). Without a door, the Vue package draws it as your registered router link, or a plain link where there is none, and the React package as a plain link. The React package also takes `onNavigate(to, event)` on `NavSidebar` (or on one row), which overrides the door for a path: cancel the event and route; it is not called when an `onClick` you gave the row prevented the default. In the Vue package the router link navigates before an `onClick` you put on a row runs, so calling `preventDefault()` in it does not stop the navigation. In the React package a keydown listener on the document or `body` does not hear a Tab pressed inside a flyout panel, unless it listens in the capture phase.
+
+With `closeOnNavigate`, a drawer closes when a row in it is followed. In the Vue package a router row always closes it. A plain link row whose press you cancel in your own handler, to route by hand, leaves the drawer open, so set `open` to false yourself. In the React package a row that `onNavigate` cancels still closes the drawer; a press your `onClick` cancels does not.

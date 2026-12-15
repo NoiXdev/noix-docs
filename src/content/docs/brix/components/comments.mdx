@@ -1,0 +1,26 @@
+---
+title: Comments
+description: "Comments and their answers: one message, a thread with a level filter, and a box to write in."
+sidebar:
+  order: 93
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="comments" />
+
+## Notes
+
+In both packages, `CommentComposer` has its own import path, `@noix-dev/brix-react/comment-composer` or `@noix-dev/brix-vue/comment-composer`, because it renders the rich editor. `CommentMessage` and `CommentThread` come from the main entry point. In React the composer needs `@tiptap/core`, `@tiptap/starter-kit` and `@tiptap/extension-link`.
+
+In React, the composer's `value` and `level` and the thread's `filterLevel` are optional. Leave one out and the component keeps its own, starting from `defaultValue`, `defaultLevel` or `defaultFilterLevel`. In Vue, `modelValue` is required, and `level` and `filterLevel` change only when you bind them.
+
+In React, if you stop giving the composer's `value` (`undefined` after a string), the draft stays as it is and edits are still reported. A later string replaces the draft again.
+
+`CommentMessage`'s `body` slot is the `bodySlot` prop in React, because `body` is already the HTML prop. `children` is the same place, as the default slot is in Vue, and `bodySlot` wins over it.
+
+`CommentThread`'s `meta`, `body`, `attachments` and `actions` slots are the render props `meta`, `bodySlot`, `attachments` and `actions` in React. Each gets `{ comment, answer }`. A render prop that returns nothing for a comment counts as not given: that comment keeps its rendered body and draws no actions row. In Vue a scoped slot that renders nothing still draws an empty body or actions row. In both packages nothing returned for `attachments` draws no attachments row.
+
+`CommentThread`'s `event` slot is the `event` render prop in React, and it works the other way round: if it returns nothing for an event, that event's item stays empty. In Vue an `event` slot that renders nothing draws the standard event row.
+
+In both packages the composer does not clear the draft after a send. In React, clear it by giving `value` and setting it to `''`. A composer that keeps its own draft is cleared by remounting it with a new `key`.

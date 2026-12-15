@@ -1,0 +1,16 @@
+---
+title: Toast
+description: A stack of short messages that report an outcome or a running task; by default a plain success closes by itself, and an error or a success with a link stays until closed.
+sidebar:
+  order: 47
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="toast" />
+
+## Notes
+
+Both packages draw a toast's link through your application's link door (`createLinkDoor` or `provideLinkDoor` in Vue, `LinkDoorProvider` in React). Without a door, the Vue package draws it as your registered router link, or a plain link to a path where there is none, and the React package as a plain link to a path, which `onNavigate(to, event)` on `ToastHost` can route (it overrides the door for a path). A route object that nothing can draw, with no door and no router link, draws no link at all.
+
+Where the toast stack is drawn is set by a portal target (`portal-target` in Vue, `portalTarget` in React, or one provided for the whole application). A selector is the form to use under server rendering in Vue, which writes the overlay into the render's output for that selector. React looks a selector up once the page is drawn, so nothing is drawn on the server. In both packages a selector that matches nothing draws nothing, with a warning in development, and `null` draws the toast stack where it is declared.

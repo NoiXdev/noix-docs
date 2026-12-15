@@ -1,0 +1,180 @@
+---
+title: Installation
+description: Install the brix packages, set up the stylesheet in one file, and pick a theme.
+sidebar:
+  order: 2
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+## Install the packages
+
+Install the tokens, the core, the component package for your framework and Tailwind CSS 4. Tailwind is a peer dependency of the tokens: install it in your application, and the tokens import it for you.
+
+<Tabs syncKey="brix-framework">
+  <TabItem label="Vue">
+    ```bash
+    pnpm add @noix-dev/brix-tokens @noix-dev/brix-core @noix-dev/brix-vue tailwindcss
+    ```
+
+    The components are drawn with the roles the tokens bind and use the core for appearance, the label contract and the toast store. Install all three.
+  </TabItem>
+  <TabItem label="React">
+    ```bash
+    pnpm add @noix-dev/brix-react @noix-dev/brix-tokens @noix-dev/brix-core tailwindcss
+    ```
+
+    React 19 is required. `@noix-dev/brix-react` is incomplete: it holds the families listed in its README, and the rest follow as they land.
+  </TabItem>
+</Tabs>
+
+## Set up the stylesheet
+
+Put three lines in your Tailwind entry stylesheet, **all three in the same CSS file**. Put them in place of your own `@import 'tailwindcss'`, because the tokens import Tailwind for you.
+
+<Tabs syncKey="brix-framework">
+  <TabItem label="Vue">
+    ```css
+    /* src/app.css: one file, imported once from your entry point */
+    @import '@noix-dev/brix-tokens';
+    @import '@noix-dev/brix-tokens/themes/kingfisher.css';
+    @import '@noix-dev/brix-vue/styles.css';
+    ```
+  </TabItem>
+  <TabItem label="React">
+    ```css
+    /* src/app.css: one file, imported once from your entry point */
+    @import '@noix-dev/brix-tokens';
+    @import '@noix-dev/brix-tokens/themes/kingfisher.css';
+    @import '@noix-dev/brix-react/styles.css';
+    ```
+  </TabItem>
+</Tabs>
+
+:::caution[One file, not three imports]
+The third line tells Tailwind where the components are. It can only tell the Tailwind root it is imported into. If you import the three files separately from your JavaScript entry point, each becomes its own root. The colours still load and the page still looks themed, but every component class is dropped. The build stays green and shows no error.
+:::
+
+No theme is imported for you. The contract says which roles exist, and a theme says what they look like. Import one as `@noix-dev/brix-tokens/themes/<name>.css`. Three ship with the tokens: `kingfisher`, `graphite` and `noix`.
+
+## Pick a theme and a mode
+
+Set the theme on the root element. Dark is a mode of every theme and is switched with the `dark` class.
+
+```html
+<html data-brix-theme="kingfisher" class="dark"></html>
+```
+
+Density is a user preference. Use `data-brix-table-density` for tables and `data-brix-page-density` for pages, both on the root element. The value `normal` sets no attribute at all.
+
+## Apply the remembered appearance
+
+`@noix-dev/brix-core` applies the theme, the colour mode and the densities to the document and remembers each one in `localStorage`. Call it before the application mounts, so the first paint is already right.
+
+```ts
+import { initAppearance } from '@noix-dev/brix-core';
+
+// Storage prefix, fallback theme, and the themes this application ships.
+initAppearance('myapp', 'graphite', ['graphite', 'noix', 'kingfisher']);
+```
+
+The functions read and write the document directly, so call them in a browser.
+
+## Use a component
+
+<Tabs syncKey="brix-framework">
+  <TabItem label="Vue">
+    ```vue
+    <script setup lang="ts">
+    import { Button, Badge, Card, CardHeader, CardTitle, CardContent } from '@noix-dev/brix-vue';
+    </script>
+
+    <template>
+      <Card>
+        <CardHeader>
+          <CardTitle>Workshop</CardTitle>
+        </CardHeader>
+        <CardContent class="flex items-center gap-2">
+          <Badge tone="teal">open</Badge>
+          <Button variant="brand" size="xl">Sign in</Button>
+        </CardContent>
+      </Card>
+    </template>
+    ```
+  </TabItem>
+  <TabItem label="React">
+    The React package exports [`UiLabelsProvider`](/brix/reference/functions/#react-labels), [`useUiLabels`](/brix/reference/functions/#react-labels), [`useToasts`](/brix/reference/functions/#react-toasts) and [`cn`](/brix/reference/functions/#react-class-names) besides its component families.
+
+    ```tsx
+    import { Badge, UiLabelsProvider, useToasts, useUiLabels } from '@noix-dev/brix-react';
+    ```
+
+    - `UiLabelsProvider` takes `labels`, a partial set of labels, and overrides the English defaults for everything below it. A nested provider drops what an outer one set.
+    - `useUiLabels` returns the labels in force, and brings the whole table of English defaults into the bundle of whoever calls it. See [Wording and labels](/brix/guide/labels/#reading-labels-in-your-own-code).
+    - `useToasts` returns the live toasts. Raise one with `toast` from `@noix-dev/brix-core`.
+    - `cn` joins class lists and lets the last utility of a kind win.
+  </TabItem>
+</Tabs>
+
+## Vue and React
+
+Every component exists in both packages. It draws the same classes in both, and its page lists both APIs. The API translates the same way everywhere:
+
+- A Vue `v-model` is `value`, `onValueChange` and `defaultValue` in React. A named model such as `v-model:open` is `open`, `onOpenChange` and `defaultOpen`.
+- A Vue event is an `on…` callback, the default slot is `children`, and a named slot is a prop that takes a node or a render function.
+- `class` is `className`, and it lands on the same element.
+
+A few things behave differently in the React package:
+
+- While `value` is `undefined` the component shows its own state. Pass a defined `value` again and the state is yours again. A few components, such as `Select` and `MorphSelect`, keep treating it as yours once you have given one.
+- The attributes a component writes for its own state, such as `aria-expanded`, win over yours, with a few documented exceptions.
+- Where a component's page says so under "Notes", calling `preventDefault()` in your handler stops the component's own.
+- Labels you give with [`provideUiLabels`](/brix/reference/functions/#vue-labels) in Vue do not reach a React tree. Use `UiLabelsProvider` there.
+
+In both packages a press or a key inside an open menu, dialog or panel stops at the component: a handler on an element around the component does not see it, while a listener on the document still does.
+
+Server rendering is not promised for the React package: nothing is tested under it. For the Vue package, see [Server rendering](/brix/guide/server-rendering/).
+
+## Components behind their own path
+
+Some components are not in the main import. They need a library, so each has its own path, and the library is an optional peer dependency that you install yourself. An application that never imports these paths builds without them.
+
+| Import path | Components | Install |
+|---|---|---|
+| `@noix-dev/brix-vue/date-picker` | `DatePicker`, `UntilDatePicker` | `@internationalized/date` |
+| `@noix-dev/brix-vue/date-range-picker` | `DateRangePicker` | `@internationalized/date` |
+| `@noix-dev/brix-vue/date-time-picker` | `DateTimePicker` | `@internationalized/date` |
+| `@noix-dev/brix-vue/calendar-view` | `CalendarView` | `@internationalized/date` |
+| `@noix-dev/brix-vue/image-crop-dialog` | `ImageCropDialog` | `cropperjs` |
+| `@noix-dev/brix-vue/image-upload` | `ImageUpload` | `cropperjs` |
+| `@noix-dev/brix-vue/rich-editor` | `RichEditor` | `@tiptap/vue-3`, `@tiptap/starter-kit`, `@tiptap/extension-link` |
+| `@noix-dev/brix-vue/comment-composer` | `CommentComposer` | the same three `@tiptap/*` packages |
+| `@noix-dev/brix-vue/code-editor` | `CodeEditor` | `codemirror`, `@codemirror/state`, `@codemirror/view`, `@codemirror/language`, `@lezer/highlight` |
+| `@noix-dev/brix-vue/chart` | `BarChart`, `StackedBarChart`, `LineChart` | `chart.js`, `vue-chartjs` |
+| `@noix-dev/brix-vue/qr-code` | `QrCode` | `uqr` |
+
+The React package has the same eleven paths. The date paths and the calendar view need two more packages than in Vue:
+
+| Import path | Components | Install |
+|---|---|---|
+| `@noix-dev/brix-react/date-picker` | `DatePicker`, `UntilDatePicker` | `react-aria`, `react-stately`, `@internationalized/date` |
+| `@noix-dev/brix-react/date-range-picker` | `DateRangePicker` | `react-aria`, `react-stately`, `@internationalized/date` |
+| `@noix-dev/brix-react/date-time-picker` | `DateTimePicker` | `react-aria`, `react-stately`, `@internationalized/date` |
+| `@noix-dev/brix-react/calendar-view` | `CalendarView` | `react-aria`, `react-stately`, `@internationalized/date` |
+| `@noix-dev/brix-react/image-crop-dialog` | `ImageCropDialog` | `cropperjs` |
+| `@noix-dev/brix-react/image-upload` | `ImageUpload` | `cropperjs` |
+| `@noix-dev/brix-react/rich-editor` | `RichEditor` | `@tiptap/core`, `@tiptap/starter-kit`, `@tiptap/extension-link` |
+| `@noix-dev/brix-react/comment-composer` | `CommentComposer` | the same three `@tiptap/*` packages |
+| `@noix-dev/brix-react/code-editor` | `CodeEditor` | `codemirror`, `@codemirror/state`, `@codemirror/view`, `@codemirror/language`, `@lezer/highlight` |
+| `@noix-dev/brix-react/chart` | `BarChart`, `StackedBarChart`, `LineChart` | `chart.js` |
+| `@noix-dev/brix-react/qr-code` | `QrCode` | `uqr` |
+
+The rich editor's presets (mentions, tables, images) need more `@tiptap/*` packages, and the code editor's `diagnostics` need `@codemirror/lint`.
+
+For the date paths and the calendar view, install the `react-stately` version your `react-aria` depends on, so that your application has one copy of it. [Packages and exports](/brix/reference/packages-and-exports/#optional-peers-by-the-door-that-needs-them-1) gives the versions.
+
+[Importing components](/brix/getting-started/importing-components/) says why the paths exist and what each package exports.
+
+## Next
+
+Look up a component's props, events and slots in the [component reference](/brix/components/button/), and the functions and constants the packages export beside the components in the [functions reference](/brix/reference/functions/). Try the components in the [Vue playground](https://brix.noix.dev/vue/) or the [React playground](https://brix.noix.dev/react/).

@@ -1,0 +1,254 @@
+{
+  "schema": 1,
+  "family": "user-menu",
+  "title": "User menu",
+  "group": "Application",
+  "summary": "The person's account at the edge of the shell: a round avatar that opens a panel with who they are, a few rows, and, set apart at the bottom, the row for leaving.",
+  "playground": {
+    "vue": "/user-menu",
+    "react": "/user-menu"
+  },
+  "vue": {
+    "package": "@noix-dev/brix-vue",
+    "importPath": "@noix-dev/brix-vue",
+    "peers": [],
+    "components": [
+      {
+        "name": "UserMenu",
+        "importPath": "@noix-dev/brix-vue",
+        "peers": [],
+        "description": "The person's account at the edge of the shell: a round avatar that opens a panel with who they are, a few rows, and, set apart at the bottom, the row for leaving.",
+        "domTarget": null,
+        "props": [
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "The person's name: it names the trigger, heads the menu and gives the initials without an image.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "secondary",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "The quiet line under the name: a role, an address, a tenant.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "image",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "An image for the identity; initials are drawn from `name` when absent.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "items",
+            "type": "UserMenuItem[]",
+            "required": true,
+            "default": null,
+            "description": "The menu's rows, in order: each an `id`, a `label`, and optionally a hint or disabled. A row may also be a `link` or a `radio` row (see `UserMenuItem`).",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "leave",
+            "type": "{ id: string; label: string }",
+            "required": false,
+            "default": null,
+            "description": "The row for leaving, drawn apart and in the destructive ink.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "side",
+            "type": "'top' | 'right' | 'bottom' | 'left'",
+            "required": false,
+            "default": null,
+            "description": "The side of the trigger the panel opens on. Below it when absent.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "align",
+            "type": "'start' | 'center' | 'end'",
+            "required": false,
+            "default": null,
+            "description": "How the panel lines up with the trigger along that side. Its end when absent.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "trigger",
+            "type": "'avatar' | 'row'",
+            "required": false,
+            "default": null,
+            "description": "The trigger's shape: `avatar` (today's round avatar) or `row`, the full-width row of a navigation column's footer, which opens upward when `side` is absent.",
+            "kind": "prop",
+            "source": "brix"
+          }
+        ],
+        "models": [],
+        "events": [
+          {
+            "name": "update:open",
+            "payload": "open: boolean",
+            "description": "Called with what the menu asks for as it opens and closes. The menu keeps its own state.",
+            "source": "brix"
+          },
+          {
+            "name": "select",
+            "payload": "id: string",
+            "description": "Called with the id of the row chosen, the leaving row's included.",
+            "source": "brix"
+          },
+          {
+            "name": "choose",
+            "payload": "id: string, value: string",
+            "description": "Called with a `radio` row's id and the value of the option chosen in it.",
+            "source": "brix"
+          }
+        ],
+        "slots": [],
+        "exposed": []
+      }
+    ],
+    "types": ["UserMenuItem"],
+    "example": "<script setup lang=\"ts\">\nimport { UserMenu } from '@noix-dev/brix-vue';\n\nconst items = [\n    { id: 'jobs', label: 'My repair jobs' },\n    { id: 'settings', label: 'Settings' },\n];\n</script>\n\n<template>\n    <UserMenu name=\"Mara Quist\" :items=\"items\" />\n</template>\n"
+  },
+  "react": {
+    "package": "@noix-dev/brix-react",
+    "importPath": "@noix-dev/brix-react",
+    "peers": [],
+    "components": [
+      {
+        "name": "UserMenu",
+        "importPath": "@noix-dev/brix-react",
+        "peers": [],
+        "description": "The person's account at the edge of the shell: a round avatar that opens a panel with who they are, a few rows, and, set apart at the bottom, the row for leaving.",
+        "domTarget": null,
+        "props": [
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "The person's name: it names the trigger, heads the menu and gives the initials without an image.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "secondary",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "The quiet line under the name: a role, an address, a tenant.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "image",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "An image for the identity; initials are drawn from `name` when absent.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "items",
+            "type": "UserMenuItem[]",
+            "required": true,
+            "default": null,
+            "description": "The menu's rows, in order: each an `id`, a `label`, and optionally a hint or disabled. A row may also be a `link` or a `radio` row (see `UserMenuItem`).",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "leave",
+            "type": "{ id: string; label: string }",
+            "required": false,
+            "default": null,
+            "description": "The row for leaving, drawn apart and in the destructive ink.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "side",
+            "type": "'top' | 'right' | 'bottom' | 'left'",
+            "required": false,
+            "default": null,
+            "description": "The side of the trigger the panel opens on. Below it when absent.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "align",
+            "type": "'start' | 'center' | 'end'",
+            "required": false,
+            "default": null,
+            "description": "How the panel lines up with the trigger along that side. Its end when absent.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "trigger",
+            "type": "'avatar' | 'row'",
+            "required": false,
+            "default": null,
+            "description": "The trigger's shape: `avatar` (today's round avatar) or `row`, the full-width row of a navigation column's footer, which opens upward when `side` is absent.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "onSelect",
+            "type": "(id: string) => void",
+            "required": false,
+            "default": null,
+            "description": "Called with the id of the row chosen, the leaving row's included.",
+            "kind": "callback",
+            "source": "brix"
+          },
+          {
+            "name": "onChoose",
+            "type": "(id: string, value: string) => void",
+            "required": false,
+            "default": null,
+            "description": "Called with a `radio` row's id and the value of the option chosen in it.",
+            "kind": "callback",
+            "source": "brix"
+          },
+          {
+            "name": "onNavigate",
+            "type": "LinkNavigate",
+            "required": false,
+            "default": null,
+            "description": "Called for a primary press without modifier keys on a link row with a string `to`, no `download` and no `target` other than `_self`, as the press reaches the row; cancel the event and route. A row it cancels still calls `onSelect` with its id, after `onNavigate`, and closes the menu, as a row the library chooses does, and so does a row the link door's `navigate` routes. It overrides the door for a string `to`. Given neither, the row is a plain anchor. A row with `href` is never handed to it. React-only.",
+            "kind": "callback",
+            "source": "brix"
+          },
+          {
+            "name": "onOpenChange",
+            "type": "(open: boolean) => void",
+            "required": false,
+            "default": null,
+            "description": "Called with what the menu asks for as it opens and closes. The menu keeps its own state.",
+            "kind": "callback",
+            "source": "brix"
+          }
+        ],
+        "models": [],
+        "events": [],
+        "slots": [],
+        "exposed": []
+      }
+    ],
+    "types": ["UserMenuItem"],
+    "example": "import { UserMenu } from '@noix-dev/brix-react';\n\nconst items = [\n    { id: 'jobs', label: 'My repair jobs' },\n    { id: 'settings', label: 'Settings' },\n];\n\nexport function Example() {\n    return <UserMenu name=\"Mara Quist\" items={items} />;\n}\n"
+  }
+}

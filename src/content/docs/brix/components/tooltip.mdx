@@ -1,0 +1,16 @@
+---
+title: Tooltip
+description: "A short hint for a control that takes focus: it opens on hover and on keyboard focus and closes on Escape."
+sidebar:
+  order: 49
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="tooltip" />
+
+## Notes
+
+Calling `preventDefault()` in an `onFocus` or `onPointerMove` on the trigger keeps the tooltip shut in the React package. In the Vue package your handler runs first and the tooltip opens all the same.
+
+Where the tooltip is drawn is set by a portal target (`portal-target` in Vue, `portalTarget` in React, or one provided for the whole application). A selector is the form to use under server rendering in Vue, which writes the overlay into the render's output for that selector. React looks a selector up once the page is drawn, so nothing is drawn on the server. In both packages a selector that matches nothing draws nothing, with a warning in development, and `null` draws the tooltip where it is declared.

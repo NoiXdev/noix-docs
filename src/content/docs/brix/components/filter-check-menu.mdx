@@ -1,0 +1,14 @@
+---
+title: Filter menu
+description: "A filter dropdown: checkboxes, one level of grouping (a group's children are leaves, never deeper), an optional count beside each entry, an optional search field, an optional tail collapsed behind a reveal, and a reset."
+sidebar:
+  order: 85
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="filter-check-menu" />
+
+## Notes
+
+An `onClick` you pass lands on the trigger. Calling `preventDefault()` in it keeps the menu shut in the React package. In the Vue package the trigger opens the menu even when your handler calls `preventDefault()`.

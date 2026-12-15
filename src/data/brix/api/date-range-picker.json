@@ -1,0 +1,263 @@
+{
+  "schema": 1,
+  "family": "date-range-picker",
+  "title": "Date range",
+  "group": "Date & time",
+  "summary": "A from/to date field for list filters: one text field (`01.10.2026 – 31.10.2026`, `from …`, `until …`) that can be typed into, and a calendar with presets and two months, one at the touch size.",
+  "playground": {
+    "vue": "/date-range-picker",
+    "react": "/date-range-picker"
+  },
+  "vue": {
+    "package": "@noix-dev/brix-vue",
+    "importPath": "@noix-dev/brix-vue/date-range-picker",
+    "peers": ["@internationalized/date"],
+    "components": [
+      {
+        "name": "DateRangePicker",
+        "importPath": "@noix-dev/brix-vue/date-range-picker",
+        "peers": ["@internationalized/date"],
+        "description": "A from/to date field for list filters: one text field (`01.10.2026 – 31.10.2026`, `from …`, `until …`) that can be typed into, and a calendar with presets and two months, one at the touch size. The models are two ISO dates ('YYYY-MM-DD'), `''` when empty, and either side may be empty on its own. `id`, `name`, `data-testid`, `aria-*` and `required` land on the inner text input.",
+        "domTarget": null,
+        "props": [
+          {
+            "name": "from",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "The start of the range as ISO `'YYYY-MM-DD'`, or `''` for an open start.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "to",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "description": "The end of the range as ISO `'YYYY-MM-DD'`, or `''` for an open end.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Greys the field out; it cannot be typed into and the calendar does not open.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "required": false,
+            "default": "undefined",
+            "description": "The language (a BCP 47 tag) of the calendar's names and of `format=\"locale\"`; when not given, the provided language (`createUiLanguage`), else the document's `<html lang>` once the field has mounted, German when that is empty or refused.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "format",
+            "type": "'locale' | DateFormatPattern",
+            "required": false,
+            "default": "undefined",
+            "description": "The order and separator each end is typed and shown in, or `'locale'` for the one the language writes; `'DD.MM.YYYY'` when not given.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "weekStart",
+            "type": "WeekStart",
+            "required": false,
+            "default": "undefined",
+            "description": "The calendar's first column and the first day of \"This week\", or `'locale'` for the language's own; Monday when not given.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "timeZone",
+            "type": "string",
+            "required": false,
+            "default": "undefined",
+            "description": "The IANA zone whose date is today: the calendar's ring, the presets and the one the open calendar marks, and the century of a typed two-digit year. The browser's own zone when not given; a zone the browser does not know is the browser's own too, with a development warning.",
+            "kind": "prop",
+            "source": "brix"
+          }
+        ],
+        "models": ["v-model:from", "v-model:to"],
+        "events": [
+          {
+            "name": "update:from",
+            "payload": "value: string",
+            "description": "The committed start, after `update:range`.",
+            "source": "brix"
+          },
+          {
+            "name": "update:to",
+            "payload": "value: string",
+            "description": "The committed end, after `update:range` and `update:from`.",
+            "source": "brix"
+          },
+          {
+            "name": "update:range",
+            "payload": "value: DateRange",
+            "description": "Both ends in one event, once per commit: what a filter view binds.",
+            "source": "brix"
+          }
+        ],
+        "slots": [],
+        "exposed": []
+      }
+    ],
+    "types": [],
+    "example": "<script setup lang=\"ts\">\nimport { DateRangePicker } from '@noix-dev/brix-vue/date-range-picker';\nimport { ref } from 'vue';\n\nconst from = ref('2026-12-10');\nconst to = ref('2026-12-14');\n</script>\n\n<template>\n    <DateRangePicker v-model:from=\"from\" v-model:to=\"to\" aria-label=\"Workshop booking period\" />\n</template>\n"
+  },
+  "react": {
+    "package": "@noix-dev/brix-react",
+    "importPath": "@noix-dev/brix-react/date-range-picker",
+    "peers": ["@internationalized/date", "react-aria", "react-stately"],
+    "components": [
+      {
+        "name": "DateRangePicker",
+        "importPath": "@noix-dev/brix-react/date-range-picker",
+        "peers": ["@internationalized/date", "react-aria", "react-stately"],
+        "description": "A from/to date field for list filters: one text field (`01.10.2026 – 31.10.2026`, `from …`, `until …`) that can be typed into, and a calendar with presets and two months, one at the touch size. The values are two ISO dates ('YYYY-MM-DD'), `''` when empty, and either side may be empty on its own: `from`, `onFromChange` and `defaultFrom`, `to`, `onToChange` and `defaultTo`. `id`, `name`, `data-testid`, `aria-*`, `required` and `ref` land on the inner text input; `className` and `style` on the outer element.",
+        "domTarget": null,
+        "props": [
+          {
+            "name": "from",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "The start of the range as ISO `'YYYY-MM-DD'`, or `''` for an open start.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "onFromChange",
+            "type": "(value: string) => void",
+            "required": false,
+            "default": null,
+            "description": "The committed start, after `onRangeChange`.",
+            "kind": "callback",
+            "source": "brix"
+          },
+          {
+            "name": "defaultFrom",
+            "type": "string",
+            "required": false,
+            "default": "''",
+            "description": "The start the field begins with while it keeps its own.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "to",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "The end of the range as ISO `'YYYY-MM-DD'`, or `''` for an open end.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "onToChange",
+            "type": "(value: string) => void",
+            "required": false,
+            "default": null,
+            "description": "The committed end, after `onRangeChange` and `onFromChange`.",
+            "kind": "callback",
+            "source": "brix"
+          },
+          {
+            "name": "defaultTo",
+            "type": "string",
+            "required": false,
+            "default": "''",
+            "description": "The end the field begins with while it keeps its own.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "onRangeChange",
+            "type": "(range: DateRange) => void",
+            "required": false,
+            "default": null,
+            "description": "Both ends in one call, once per commit: what a filter view binds.",
+            "kind": "callback",
+            "source": "brix"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Greys the field out; it cannot be typed into and the calendar does not open.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "The language (a BCP 47 tag) of the calendar's names and of `format=\"locale\"`; when not given, the provided language (`UiLanguageProvider`), else the document's `<html lang>`, German when that is empty or refused.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "format",
+            "type": "'locale' | DateFormatPattern",
+            "required": false,
+            "default": null,
+            "description": "The order and separator each end is typed and shown in, or `'locale'` for the one the language writes; `'DD.MM.YYYY'` when not given.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "weekStart",
+            "type": "WeekStart",
+            "required": false,
+            "default": null,
+            "description": "The calendar's first column and the first day of \"This week\", or `'locale'` for the language's own; Monday when not given.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "timeZone",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "The IANA zone whose date is today: the calendar's ring, the presets and the one the open calendar marks, and the century of a typed two-digit year. The browser's own zone when not given; a zone the browser does not know is the browser's own too, with a development warning.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Lands on the outer element.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "style",
+            "type": "CSSProperties",
+            "required": false,
+            "default": null,
+            "description": "Lands on the outer element.",
+            "kind": "prop",
+            "source": "brix"
+          }
+        ],
+        "models": [],
+        "events": [],
+        "slots": [],
+        "exposed": []
+      }
+    ],
+    "types": [],
+    "example": "import { DateRangePicker } from '@noix-dev/brix-react/date-range-picker';\nimport { useState } from 'react';\n\nexport function Example() {\n    const [from, setFrom] = useState('2026-12-10');\n    const [to, setTo] = useState('2026-12-14');\n    return (\n        <DateRangePicker\n            from={from}\n            to={to}\n            onFromChange={setFrom}\n            onToChange={setTo}\n            aria-label=\"Workshop booking period\"\n        />\n    );\n}\n"
+  }
+}

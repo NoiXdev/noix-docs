@@ -1,0 +1,16 @@
+---
+title: User menu
+description: "The person's account at the edge of the shell: a round avatar that opens a panel with who they are, a few rows, and, set apart at the bottom, the row for leaving."
+sidebar:
+  order: 91
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="user-menu" />
+
+## Notes
+
+In the React package the trigger, the avatar or the row (`trigger="row"`), opens the menu on the press of the pointer; in the Vue package it opens on the click. In both packages Enter, Space and ArrowDown open it too. A test that opens the React menu has to fire a pointer down, because a click alone opens nothing. A handler you pass as `onPointerDown` can keep the React menu shut by calling `preventDefault()`. In the Vue package a handler you pass as `onClick` does the same.
+
+Both packages draw a link row with `to`, a path or a route object, through your application's link door (`createLinkDoor` or `provideLinkDoor` in Vue, `LinkDoorProvider` in React). Without a door, the Vue package draws it as your registered router link, or a plain link where there is none, and the React package as a plain link. The React package also takes `onNavigate(to, event)`, which overrides the door for a path: cancel the event and route. A row you cancel there, or that the door's `navigate` routes, still calls `onSelect` after it, and the menu closes.

@@ -1,0 +1,165 @@
+{
+  "schema": 1,
+  "family": "row-actions",
+  "title": "Row actions",
+  "group": "Structure & overlays",
+  "summary": "One row of a listing, with its actions.",
+  "playground": {
+    "vue": "/row-actions",
+    "react": "/row-actions"
+  },
+  "vue": {
+    "package": "@noix-dev/brix-vue",
+    "importPath": "@noix-dev/brix-vue",
+    "peers": [],
+    "components": [
+      {
+        "name": "RowActions",
+        "importPath": "@noix-dev/brix-vue",
+        "peers": [],
+        "description": "One row of a listing, with its actions. Every listing row exposes them twice and from the same `actions` array: a right-click anywhere on the row opens the menu at the cursor, and a visible kebab at the row's end opens it under itself, for the pointer that does not right-click and for the keyboard.",
+        "domTarget": null,
+        "props": [
+          {
+            "name": "actions",
+            "type": "RowMenuAction[]",
+            "required": true,
+            "default": null,
+            "description": "The row's actions, in order: each a label and a handler, or a label and an `href` (a `RowLinkAction`), optionally with a hint, danger ink or disabled. They fill both the kebab menu and the right-click menu.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "kebabTestid",
+            "type": "string",
+            "required": false,
+            "default": "'kebab'",
+            "description": "The kebab's `data-testid`.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "menuLabel",
+            "type": "string",
+            "required": false,
+            "default": "undefined",
+            "description": "Accessible name of the kebab, which has no text of its own. Defaults to the contract's `moreActions`.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "kebabTooltip",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Shows the kebab's name in a tooltip on hover and on keyboard focus, as its name.",
+            "kind": "prop",
+            "source": "brix"
+          }
+        ],
+        "models": [],
+        "events": [],
+        "slots": [
+          {
+            "name": "default",
+            "props": "",
+            "description": "The row's own content, at the left of the kebab."
+          },
+          {
+            "name": "kebab-icon",
+            "props": "",
+            "description": "The character on the kebab. Defaults to `⋮`."
+          }
+        ],
+        "exposed": []
+      }
+    ],
+    "types": ["RowAction", "RowLinkAction", "RowMenuAction"],
+    "example": "<script setup lang=\"ts\">\nimport { RowActions } from '@noix-dev/brix-vue';\nimport { ref } from 'vue';\n\nconst status = ref('In workshop');\nconst actions = [\n    { label: 'Mark as ready', handler: () => (status.value = 'Ready') },\n    { label: 'Order a part', handler: () => (status.value = 'Waiting for a part') },\n    { label: 'Open job card', href: '/jobs/1042' },\n];\n</script>\n\n<template>\n    <RowActions :actions=\"actions\">Job 1042: {{ status }}</RowActions>\n</template>\n"
+  },
+  "react": {
+    "package": "@noix-dev/brix-react",
+    "importPath": "@noix-dev/brix-react",
+    "peers": [],
+    "components": [
+      {
+        "name": "RowActions",
+        "importPath": "@noix-dev/brix-react",
+        "peers": [],
+        "description": "One row of a listing, with its actions. Every listing row exposes them twice and from the same `actions` array: a right-click anywhere on the row opens the menu at the cursor, and a visible kebab at the row's end opens it under itself, for the pointer that does not right-click and for the keyboard.",
+        "domTarget": null,
+        "props": [
+          {
+            "name": "actions",
+            "type": "RowMenuAction[]",
+            "required": true,
+            "default": null,
+            "description": "The row's actions, in order: each a label and a handler, or a label and an `href` (a `RowLinkAction`), optionally with a hint, danger ink or disabled. They fill both the kebab menu and the right-click menu.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "kebabTestid",
+            "type": "string",
+            "required": false,
+            "default": "'kebab'",
+            "description": "The kebab's `data-testid`.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "menuLabel",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Accessible name of the kebab, which has no text of its own. Defaults to the contract's `moreActions`.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "kebabTooltip",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Shows the kebab's name in a tooltip on hover and on keyboard focus, as its name.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "required": false,
+            "default": null,
+            "description": "The row's own content, at the left of the kebab.",
+            "kind": "render",
+            "source": "brix"
+          },
+          {
+            "name": "kebabIcon",
+            "type": "ReactNode",
+            "required": false,
+            "default": null,
+            "description": "The character on the kebab. Defaults to `⋮`; an empty node falls back to it.",
+            "kind": "render",
+            "source": "brix"
+          },
+          {
+            "name": "onNavigate",
+            "type": "LinkNavigate",
+            "required": false,
+            "default": null,
+            "description": "Called with the destination and the press for a plain primary press on a link row whose `href` is an in-app path; cancel the event and route. It overrides the application's link door (`LinkDoorProvider`). Given neither, every link row is the browser's.",
+            "kind": "callback",
+            "source": "brix"
+          }
+        ],
+        "models": [],
+        "events": [],
+        "slots": [],
+        "exposed": []
+      }
+    ],
+    "types": ["RowAction", "RowLinkAction", "RowMenuAction"],
+    "example": "import { RowActions } from '@noix-dev/brix-react';\nimport { useState } from 'react';\n\nexport function Example() {\n    const [status, setStatus] = useState('In workshop');\n    const actions = [\n        { label: 'Mark as ready', handler: () => setStatus('Ready') },\n        { label: 'Order a part', handler: () => setStatus('Waiting for a part') },\n        { label: 'Open job card', href: '/jobs/1042' },\n    ];\n    return <RowActions actions={actions}>Job 1042: {status}</RowActions>;\n}\n"
+  }
+}

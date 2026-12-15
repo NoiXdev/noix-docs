@@ -1,0 +1,14 @@
+---
+title: Frames
+description: "Page frames that lay out an application's regions: split, sidebar and centred."
+sidebar:
+  order: 55
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="frames" />
+
+## Notes
+
+The Vue `FrameSidebar` exposes `scrollToTop()` on its template ref. The React `FrameSidebar` has no such method: to scroll the content region back to the top, change `scrollKey`, or set `scrollTop` to 0 on the element `contentRef` hands you.

@@ -1,0 +1,8 @@
+# Search engines and AI answer engines are welcome. Everything here is public.
+User-agent: *
+Allow: /
+
+Sitemap: https://docs.noix.dev/sitemap-index.xml
+
+# Plain-Markdown versions of every guide for language models:
+# https://docs.noix.dev/llms.txt and https://docs.noix.dev/llms-full.txt

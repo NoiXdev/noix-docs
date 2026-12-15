@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "family": "input",
+  "title": "Input",
+  "group": "Controls",
+  "summary": "A single-line text field.",
+  "playground": {
+    "vue": "/input",
+    "react": "/input"
+  },
+  "vue": {
+    "package": "@noix-dev/brix-vue",
+    "importPath": "@noix-dev/brix-vue",
+    "peers": [],
+    "components": [
+      {
+        "name": "Input",
+        "importPath": "@noix-dev/brix-vue",
+        "peers": [],
+        "description": "A single-line text field.",
+        "domTarget": null,
+        "props": [
+          {
+            "name": "defaultValue",
+            "type": "string | number",
+            "required": false,
+            "default": null,
+            "description": "The text the field starts with when no `v-model` is bound.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "modelValue",
+            "type": "string | number",
+            "required": false,
+            "default": null,
+            "description": "The field's text.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "size",
+            "type": "'default' | 'lg'",
+            "required": false,
+            "default": null,
+            "description": "`default` is the compact field of a dense screen. `lg` is the roomier, phone-friendly field for a full-width entry surface; it only changes geometry, the focus/invalid/disabled tokens stay.",
+            "kind": "prop",
+            "source": "brix"
+          }
+        ],
+        "models": ["v-model"],
+        "events": [
+          {
+            "name": "update:modelValue",
+            "payload": "payload: string | number",
+            "description": "Called with the field's text after every change.",
+            "source": "brix"
+          }
+        ],
+        "slots": [],
+        "exposed": []
+      }
+    ],
+    "types": [],
+    "example": "<script setup lang=\"ts\">\nimport { Input, Label } from '@noix-dev/brix-vue';\n</script>\n\n<template>\n    <Label for=\"customer\">Customer name</Label>\n    <Input id=\"customer\" />\n</template>\n"
+  },
+  "react": {
+    "package": "@noix-dev/brix-react",
+    "importPath": "@noix-dev/brix-react",
+    "peers": [],
+    "components": [
+      {
+        "name": "Input",
+        "importPath": "@noix-dev/brix-react",
+        "peers": [],
+        "description": "A single-line text field.",
+        "domTarget": null,
+        "props": [
+          {
+            "name": "value",
+            "type": "string | number",
+            "required": false,
+            "default": null,
+            "description": "The field's text. Give it and the caller owns it; leave it out and the field keeps its own.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | number",
+            "required": false,
+            "default": null,
+            "description": "The text the field starts with while it keeps its own.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "required": false,
+            "default": null,
+            "description": "Called with the field's text after every change, beside a consumer's own `onChange`.",
+            "kind": "callback",
+            "source": "brix"
+          },
+          {
+            "name": "size",
+            "type": "'default' | 'lg'",
+            "required": false,
+            "default": null,
+            "description": "`default` is the compact field of a dense screen. `lg` is the roomier, phone-friendly field for a full-width entry surface; it only changes geometry, the focus/invalid/disabled tokens stay.",
+            "kind": "prop",
+            "source": "brix"
+          }
+        ],
+        "models": [],
+        "events": [],
+        "slots": [],
+        "exposed": []
+      }
+    ],
+    "types": [],
+    "example": "import { Input, Label } from '@noix-dev/brix-react';\n\nexport function Example() {\n    return (\n        <>\n            <Label htmlFor=\"customer\">Customer name</Label>\n            <Input id=\"customer\" />\n        </>\n    );\n}\n"
+  }
+}

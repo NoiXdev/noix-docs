@@ -1,0 +1,14 @@
+---
+title: Sparkline
+description: A word-sized trend line with no axes, drawn as plain SVG.
+sidebar:
+  order: 80
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="sparkline" />
+
+## Notes
+
+In the Vue package an `aria-label` you pass replaces the computed name. The React package takes no `aria-label`: the name always comes from `label` and the summary.

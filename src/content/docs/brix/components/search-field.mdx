@@ -1,0 +1,14 @@
+---
+title: Search field
+description: A search input in a field box, with a clear button and a debounced search.
+sidebar:
+  order: 10
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="search-field" />
+
+## Notes
+
+In the React package the field takes the Escape that clears it before any handler hears it: an `onKeyDown` you give it sees that Escape already cancelled, after the text is cleared. In the Vue package your `keydown` listener runs first and sees the Escape before the clear.

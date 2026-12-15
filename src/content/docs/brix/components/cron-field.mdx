@@ -1,0 +1,14 @@
+---
+title: Cron field
+description: A text field for a cron expression, with a builder, a description and a preview.
+sidebar:
+  order: 22
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="cron-field" />
+
+## Notes
+
+The two packages behave the same and differ only in names. The Vue field takes `v-model`, reports `@validity` and takes the builder button's glyph in the `builder-icon` slot; read-only is the `readonly` attribute. The React field takes `value`, `defaultValue` and `onValueChange`, reports `onValidity`, takes the glyph as the `builderIcon` prop, and read-only is the `readOnly` prop. In both, the class and style go on the root and every other attribute goes on the input.
