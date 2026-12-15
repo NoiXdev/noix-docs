@@ -19,7 +19,7 @@ A restore runs on the **target host**, in the containers that carry the job's la
 - The job must be present on the target host: containers with the same `hortix.job` name, the same service names and the same databases, volumes and paths as when the archive was made.
 - The target host must be online and enrolled.
 - A database container must be running. Its engine must match the archive: a PostgreSQL dump cannot be restored into MySQL.
-- Entries without a matching container are skipped, and the plan lists each one.
+- Entries without a matching container are skipped, and the plan lists each one. (The command-line restore refuses them instead, unless you pass `--skip-unmapped`.)
 
 ## Restore from the web interface
 

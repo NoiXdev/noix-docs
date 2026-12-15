@@ -17,6 +17,8 @@ You need three things:
 Without a key, an archive cannot be opened. Not by you, not by anyone else. See [Installation](/hortix/getting-started/installation/#keep-the-keys).
 :::
 
+Work in **one directory** for the whole page: the one that holds the archive and the key file (`hub-key.txt`). Every command below is run from it and never changes directory. The unpacked archive goes into a subdirectory `out/`.
+
 The commands below are the ones used to restore the `shop` job of the [first backup](/hortix/getting-started/first-backup/) on a machine that had nothing of Hortix installed.
 
 ## 1. Get the archive
@@ -66,8 +68,8 @@ docker run --rm -v "$PWD":/work -w /work alpine:3.22 sh -c \
 ## 4. Decrypt and unpack
 
 ```sh
-mkdir restore && cd restore
-age -d -i ../hub-key.txt ../shop-20261215T093700Z.tar.zst.age | zstd -d | tar x
+mkdir out
+age -d -i hub-key.txt shop-20261215T093700Z.tar.zst.age | zstd -d | tar x -C out
 ```
 
 The three tools run as one pipe. Nothing unencrypted is written until `tar` unpacks it. Newer versions of `age` print a warning that the file could be opened by a future quantum computer. It is harmless and can be ignored.
@@ -86,7 +88,7 @@ paths/<service>/<path>/...              the files of one path
 manifest.json                           what the archive holds
 ```
 
-Every entry has exactly three path components after `db/`, `volumes/` or `paths/`: the service, then a name. The name of a volume is the label's value. The name of a path is the path with the leading `/` removed and every `/` written as `__`, so `/srv/wiki` becomes `srv__wiki`. A MySQL or MariaDB database is a `.sql` file.
+Below `db/`, `volumes/` or `paths/` every entry has two path components: the service, then a name. The name of a volume is the label's value. The name of a path is the path with the leading `/` removed and every `/` written as `__`, so `/srv/wiki` becomes `srv__wiki`. A MySQL or MariaDB database is a `.sql` file.
 
 `manifest.json` is the last member. It lists each entry with its kind, service, name, image, size and SHA-256, plus the job, the host, the Hortix version and the time:
 
@@ -112,7 +114,7 @@ Every entry has exactly three path components after `db/`, `volumes/` or `paths/
 }
 ```
 
-(Shortened. A real manifest lists every entry with its SHA-256 and size.) `mount_destination` tells you where a volume was mounted in its container. For a database entry the SHA-256 is that of the dump file, so `sha256sum db/shop-db/shop.dump` should print the value in the manifest.
+(Shortened. A real manifest lists every entry with its SHA-256 and size.) `mount_destination` tells you where a volume was mounted in its container. For a database entry the SHA-256 is that of the dump file, so `sha256sum out/db/shop-db/shop.dump` (on macOS `shasum -a 256 out/db/shop-db/shop.dump`) should print the value in the manifest.
 
 You can also let Hortix list an archive. With the image and the key file:
 
@@ -126,19 +128,19 @@ docker run --rm -v "$PWD":/work -v "$PWD/hub-key.txt":/key.txt:ro noixdev/hortix
 **PostgreSQL.** The dump is in custom format and is restored with `pg_restore`. `--create` makes the database from the dump. Run it against a server and a login that may create databases. For a container called `pg`:
 
 ```sh
-docker cp db/shop-db/shop.dump pg:/tmp/shop.dump
+docker cp out/db/shop-db/shop.dump pg:/tmp/shop.dump
 docker exec pg pg_restore -U postgres --create -d postgres /tmp/shop.dump
 ```
 
 `-d postgres` is only the database `pg_restore` connects to. The data lands in a new database with the original name, `shop`. If a database of that name exists, drop it first (`dropdb`) or use `--clean --if-exists`. If the dump's owner role does not exist on the new server, create it first, or restore the roles from `_globals.sql`.
 
-`_globals.sql` is plain SQL: `psql -U postgres -f _globals.sql`. It creates the roles and **may overwrite the passwords of roles that already exist**, including the superuser. Load it into a new server, and skip it when you only need the data.
+`_globals.sql` is plain SQL: `psql -U postgres -f out/db/shop-db/_globals.sql`. It creates the roles and **may overwrite the passwords of roles that already exist**, including the superuser. Load it into a new server, and skip it when you only need the data.
 
 **MySQL and MariaDB.** The dump is a `.sql` file without `CREATE DATABASE`. Create the database, then load the file into it:
 
 ```sh
 docker exec db sh -c 'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" -e "CREATE DATABASE app"'
-docker exec -i db sh -c 'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" app' < db/app-db/app.sql
+docker exec -i db sh -c 'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" app' < out/db/app-db/app.sql
 ```
 
 Use `mysql` instead of `mariadb` on a MySQL server.
@@ -159,9 +161,15 @@ age -d -i hub-key.txt shop-20261215T093700Z.tar.zst.age | zstd -d \
 If you already unpacked the archive, copy from the directory instead. Ownership then is whatever your unpacking gave the files:
 
 ```sh
-docker run --rm -v shop_uploads:/dest -v "$PWD/restore/volumes/shop-web/uploads":/src:ro \
-  alpine:3.22 cp -a /src/. /dest/
+SRC=out/volumes/shop-web/uploads
+if [ -z "$(ls -A "$SRC" 2>/dev/null)" ]; then
+  echo "nothing to copy from $SRC"
+else
+  docker run --rm -v shop_uploads:/dest -v "$PWD/$SRC":/src:ro alpine:3.22 cp -a /src/. /dest/
+fi
 ```
+
+The check stops when the source directory is missing or empty. Without it, Docker would create an empty directory for a wrong path and `cp` would copy nothing and still succeed. Look at the volume afterwards (`docker run --rm -v shop_uploads:/d alpine:3.22 ls -la /d`).
 
 Start your containers with the volume mounted as before.
 

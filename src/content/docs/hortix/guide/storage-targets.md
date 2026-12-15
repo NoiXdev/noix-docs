@@ -15,7 +15,7 @@ Works with Amazon S3, MinIO, Backblaze B2 and other services that speak the S3 A
 
 | Field | Meaning |
 |---|---|
-| **Endpoint** | The service's host and port, without `https://`, for example `minio.example.lan:9000`. For Amazon S3, the regional address, for example `s3.eu-central-1.amazonaws.com`. Always fill it in: an empty endpoint makes the run fail. |
+| **Endpoint** | The service's host and port, without `https://`, for example `minio.example.lan:9000`. Leave it empty for Amazon S3 (the region is then resolved from the bucket). Entering `s3.<region>.amazonaws.com` also works. Every other provider needs its endpoint. |
 | **Region** | The bucket's region, for example `eu-central-1`. |
 | **Bucket** | The bucket's name. It must exist. |
 | **Prefix** | An optional folder inside the bucket. Archives go below it. |

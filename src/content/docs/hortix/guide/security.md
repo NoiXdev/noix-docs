@@ -67,7 +67,13 @@ Everything is in the hub's data volume, `/var/lib/hortix`:
 
 The hub does not receive the contents of your backups. Archives go from the agent straight to the targets.
 
-Hortix does not back up its own data volume. If you declare everything in the [config file](/hortix/guide/config-as-code/) and keep `HORTIX_SECRET_KEY`, you can rebuild a hub from them. If you use the web interface, back up the volume, together with the key.
+Hortix does not back up its own data volume, so back it up yourself, together with `HORTIX_SECRET_KEY` and a saved copy of the hub private key.
+
+The [config file](/hortix/guide/config-as-code/) can recreate targets, policies, channels, users and credentials. It cannot hold the hub's age key or its certificate authority: both are generated on the first start and live only in the data volume. A hub rebuilt without the volume therefore has a new key and a new authority, and `HORTIX_SECRET_KEY` alone does not bring them back. In that case:
+
+- archives made before open only with the saved hub private key or a recipient key of your own, and the new hub marks them **Unverified**;
+- every host must enroll again;
+- history (runs, audit log) is gone.
 
 ## Agents
 

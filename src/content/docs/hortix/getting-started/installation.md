@@ -19,7 +19,7 @@ The image is `noixdev/hortix:1.0.0-rc.1`. A release candidate never moves the `l
 
 ## Install on one server
 
-1. **Create a directory with a `.env` file** that holds the key sealing what the hub stores: S3 and SFTP logins, credentials, the hub's own private encryption key, the key of its internal certificate authority and two-factor secrets.
+1. **Create a directory with a `.env` file** that holds the key sealing what the hub stores: S3 and SFTP logins, credentials, notification channel secrets, the hub's own private encryption key, the key of its internal certificate authority and two-factor secrets.
 
    ```sh
    mkdir hortix && cd hortix
@@ -64,7 +64,7 @@ The image is `noixdev/hortix:1.0.0-rc.1`. A release candidate never moves the `l
 
 6. **Create a target and a policy.** Open **Targets** and create an S3 target with the endpoint, region, bucket, access key and secret key. Then open **Policies** and create a policy with a schedule such as `0 3 * * *`, that target and a retention. The first policy you create becomes the default policy.
 
-   For a self-hosted S3 such as MinIO, enter its address as the endpoint, without `https://`, and turn on **Use path-style addressing**. Without TLS, also turn on **Allow plain HTTP (insecure)**. For Amazon S3, enter the regional address, for example `s3.eu-central-1.amazonaws.com`.
+   For a self-hosted S3 such as MinIO, enter its address as the endpoint, without `https://`, and turn on **Use path-style addressing**. Without TLS, also turn on **Allow plain HTTP (insecure)**. Leave the endpoint empty for Amazon S3, or enter `s3.<region>.amazonaws.com`.
 
 7. **Label a container.** In its Compose file:
 
@@ -96,7 +96,7 @@ The session cookie then becomes `Secure`, and a browser on plain `http` drops it
 
 Two secrets decide whether you can ever get your data back.
 
-**`HORTIX_SECRET_KEY`** is the hub's master key. It seals everything the hub stores in its database: the hub's own private age key, the key of its certificate authority, the logins of your S3 and SFTP targets, the database credentials and the two-factor secrets. If you lose it, the hub cannot open any of these. You would set the hub up again, enter the targets and credentials again and re-enroll every agent. Back up the `.env` file.
+**`HORTIX_SECRET_KEY`** is the hub's master key. It seals everything the hub stores in its database: the hub's own private age key, the key of its certificate authority, the logins of your S3 and SFTP targets, the database credentials, the secrets of notification channels and the two-factor secrets. If you lose it, the hub cannot open any of these. You would set the hub up again, enter the targets and credentials again and re-enroll every agent. Back up the `.env` file.
 
 **The hub private key** is what opens your archives. Every archive is encrypted to the hub's public key, so only its private half can decrypt them. The web interface shows that private half exactly once:
 

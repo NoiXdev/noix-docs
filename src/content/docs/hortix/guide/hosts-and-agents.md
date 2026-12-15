@@ -18,8 +18,7 @@ An agent proves itself to the hub with a one-time **enrollment token**. The step
 
 A token carries the secret and the fingerprint of the hub's certificate authority. The agent connects to the address in `HORTIX_HUB_URL` (the address the hub publishes for agents, default port 8443) and checks that it talks to the hub the token came from. It then generates its own key and receives a client certificate from the hub.
 
-- A token is valid for 5 minutes up to 30 days. On the command line the default is 24 hours.
-- A token can be used by 1 to 1000 agents. The default is 1 on the command line.
+- In the web interface a token is valid for 5 minutes up to 30 days and can be used by 1 to 1000 agents. `hortix token create` accepts any positive lifetime and number of uses. Its defaults are 24 hours and 1 use.
 - The token is shown once. **Enrollment tokens** on the Agents page lists every token with its uses, expiry and state (active, revoked, expired, used up) and the hosts that enrolled with it. Revoke a token to stop further enrollments. Hosts it already enrolled stay.
 - An agent that is enrolled keeps its identity in its data volume. The token is only read at the first start. If the volume is lost, the host must enroll again, as a new host.
 - Revoking a host also revokes the token it enrolled with, so that token cannot be used again.
