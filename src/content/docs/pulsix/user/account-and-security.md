@@ -58,6 +58,7 @@ what concerns you. *Notifications* in your settings lists the events:
 | Host or agent unreachable | you can see alerts |
 | Alert resolved | you can see alerts; only for alerts you were told about |
 | Run failed | you can see runs |
+| Your run request was decided | you can see runs |
 
 The events are the rows of a table, with a column per way of telling you: *In app* (the
 bell), *E-mail* and *Browser*. For
@@ -70,11 +71,14 @@ in effect and where it comes from: the installation's default and your organizat
 something for, the group with the highest priority decides; if two such groups have the
 same priority and disagree, you are notified.
 
-Out of the box, run requests, devices, critical alerts and *Run failed* are on in the app
-(*Run failed* only for members who can see runs; its browser and e-mail columns are off);
+Out of the box, run requests, devices, critical alerts, *Run failed* and *Your run request
+was decided* are on in the app (*Run failed* only for members who can see runs; its browser and e-mail columns are off);
 everything else is off, and e-mail is off, until you or your organization turn it on. To stop hearing about failed runs, set
 *Run failed* to *Off*; an *Off* default set by an administrator still applies unless you
-choose otherwise.
+choose otherwise. *Your run request was decided* is off for e-mail and for browsers.
+
+*Your run request was decided* tells you, when you asked for a run or for a retry of
+failed hosts, that someone else approved or rejected the request.
 
 They arrive in the **bell** at the top: it shows how many unread notifications you have
 in the organization you are in, and a small dot when other organizations have unread
@@ -85,12 +89,24 @@ read* clears the organization's list. Several notifications of one kind within a
 are grouped ("37 critical alerts") and the group opens to its entries. Notifications are
 kept for 30 days.
 
+### Live updates
+
+You do not have to reload for any of this. The bell and its counts update by
+themselves, and so does the first page of the **Runs** and **Run requests** lists in
+their default order. On any other page or sort order of those lists, a **Runs changed –
+Refresh** or **Run requests changed – Refresh** button appears when something changed;
+it reloads the list when you choose.
+
+A new notification also shows briefly as a message in the tab you have open. Several
+within a few seconds are combined into one message, such as "3 new notifications".
+Turning off a notification's *In app* setting stops this message as well.
+
 - A muted alert — snoozed, silenced or in a maintenance window — does not notify you;
   if it opens or gets worse while muted, you are told once the mute ends.
 - Once an alert is acknowledged you hear nothing more about it until it gets worse than
   the acknowledgement covered, or resolves. If you were told about an alert, you hear
   that it resolved even while it is muted.
-- You never hear about your own run requests, and only about organizations and things
+- You never hear about waiting run requests you asked for yourself, nor about your own decisions, and only about organizations and things
   you can still see. Leaving an organization removes its notifications and your
   settings there.
 

@@ -19,6 +19,13 @@ see [Retention](/pulsix/admin/configuration/retention/).
 Software: a container runtime with Compose support (Docker Engine 24 or newer, or a
 compatible runtime) and a reverse proxy that terminates TLS (Traefik, Caddy, nginx).
 
+Pages in the app update by themselves, over a long-lived connection to the manager. The
+proxy must pass such streaming responses through without buffering or compressing them,
+and must keep an idle connection open for at least 60 seconds. The bundled proxy already
+does this. If yours does not, pages still update, only on a slower schedule.
+
+If the database address sets no connect timeout, the manager uses 10 seconds.
+
 ## Worker host
 
 Workers run as containers, with the same runtime requirement as the manager host;
