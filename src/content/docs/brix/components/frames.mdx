@@ -2,7 +2,7 @@
 title: Frames
 description: "Page frames that lay out an application's regions: split, sidebar and centred."
 sidebar:
-  order: 55
+  order: 56
 ---
 
 import BrixApi from '../../../../components/brix/BrixApi.astro';
@@ -12,3 +12,5 @@ import BrixApi from '../../../../components/brix/BrixApi.astro';
 ## Notes
 
 The Vue `FrameSidebar` exposes `scrollToTop()` on its template ref. The React `FrameSidebar` has no such method: to scroll the content region back to the top, change `scrollKey`, or set `scrollTop` to 0 on the element `contentRef` hands you.
+
+`barOver` on `FrameSidebar` is meant to be set once. Changing it while the page is running rebuilds parts of the frame, and the two packages differ in how much: the Vue frame remounts the bar, the navigation and the content, so the content's scroll position, the navigation's open groups and the focus are lost. The React frame remounts the bar, the navigation and the footer, and keeps the content mounted.
