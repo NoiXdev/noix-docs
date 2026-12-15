@@ -58,7 +58,7 @@ brew install age zstd          # macOS
 sudo apt install age zstd      # Debian, Ubuntu
 ```
 
-If you would rather not install anything, run the same commands in a throwaway container. Mount the directory that holds the archive and the key:
+If you would rather not install anything, run the same commands in a throwaway container. Mount the directory that holds the archive and the key. This command already decrypts and unpacks the archive into `out/`, so it **replaces step 4**: continue with step 5.
 
 ```sh
 docker run --rm -v "$PWD":/work -w /work alpine:3.22 sh -c \
@@ -67,8 +67,10 @@ docker run --rm -v "$PWD":/work -w /work alpine:3.22 sh -c \
 
 ## 4. Decrypt and unpack
 
+Skip this step if you used the container command in step 3.
+
 ```sh
-mkdir out
+mkdir -p out
 age -d -i hub-key.txt shop-20261215T093700Z.tar.zst.age | zstd -d | tar x -C out
 ```
 
@@ -148,7 +150,7 @@ Use `mysql` instead of `mariadb` on a MySQL server.
 
 ## 7. Copy volumes and paths back
 
-The files of a volume are in `volumes/<service>/<name>/`, with the paths inside the volume as they were. The simplest way to put them into a Docker volume, keeping owners and permissions, is to let `tar` run in a container as `root`. This streams the archive straight into the volume, with no unpacked copy on disk:
+The files of a volume are in `volumes/<service>/<name>/`, with the paths inside the volume as they were. The simplest way to put them into a Docker volume, keeping owners and permissions, is to let `tar` run in a container as `root`. This streams the archive straight into the volume, with no unpacked copy on disk. The `age` and `zstd` commands run on the host here, so install them (step 3) even if you unpacked in a container; only `tar` runs in the container:
 
 ```sh
 docker volume create shop_uploads

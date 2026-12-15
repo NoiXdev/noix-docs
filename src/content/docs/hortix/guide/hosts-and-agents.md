@@ -1,6 +1,6 @@
 ---
 title: Hosts and agents
-description: Enroll agents with tokens, how a host is told apart and renamed, offline detection, what happens when the hub is down, and revoking a host.
+description: Enroll agents with tokens and see how hosts are told apart and renamed, how offline detection works, what happens when the hub is down, and how to revoke a host.
 sidebar:
   order: 4
 ---

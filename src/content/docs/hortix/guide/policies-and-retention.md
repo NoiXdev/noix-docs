@@ -1,6 +1,6 @@
 ---
 title: Policies and retention
-description: Schedules, the default policy and per-job assignment, time zones, missed runs, and how keep-last, daily, weekly and monthly retention choose what to delete.
+description: Set schedules, the default policy and per-job assignment, and learn how time zones, missed runs and keep-last, daily, weekly and monthly retention work.
 sidebar:
   order: 3
 ---

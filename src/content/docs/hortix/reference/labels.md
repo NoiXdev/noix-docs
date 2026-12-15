@@ -1,6 +1,6 @@
 ---
 title: Label reference
-description: Every hortix.* container label, its accepted values and what Hortix reports when a value is wrong.
+description: Look up every hortix.* container label with its accepted values and what Hortix reports when a value is wrong.
 sidebar:
   order: 1
 ---

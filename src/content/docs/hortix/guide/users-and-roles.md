@@ -1,6 +1,6 @@
 ---
 title: Users and roles
-description: The first admin, admin and viewer roles, password rules and sessions, two-factor sign-in, users from the config file and the audit log.
+description: Set up the first admin, the admin and viewer roles, password rules, sessions, two-factor sign-in, users from the config file and the audit log.
 sidebar:
   order: 9
 ---

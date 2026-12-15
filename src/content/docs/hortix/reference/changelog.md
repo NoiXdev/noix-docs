@@ -1,6 +1,6 @@
 ---
 title: Changelog
-description: Release history of Hortix - the release notes are on GitHub.
+description: The release history of Hortix is kept in the release notes on GitHub.
 sidebar:
   order: 7
 ---

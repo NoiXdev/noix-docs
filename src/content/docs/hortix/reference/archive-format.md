@@ -1,6 +1,6 @@
 ---
 title: Archive format
-description: The layout of a Hortix archive - file name, encryption, tar members, manifest fields and checksums - as far as a manual restore needs it.
+description: Read how a Hortix archive is laid out, from its file name and encryption to the tar members, manifest fields and checksums, as far as a manual restore needs it.
 sidebar:
   order: 4
 ---

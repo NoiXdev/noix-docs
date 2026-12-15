@@ -1,6 +1,6 @@
 ---
 title: Notifications
-description: E-mail and webhook channels, the seven events, how events reach a channel, retries, and the webhook payload and signature.
+description: Send notifications through e-mail and webhook channels, with the seven events, how they reach a channel, how retries work, and what the webhook payload and signature look like.
 sidebar:
   order: 8
 ---

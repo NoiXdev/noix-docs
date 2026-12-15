@@ -1,6 +1,6 @@
 ---
 title: Configuration reference
-description: Every key of the config file, its default and rules, the environment variables that override it, and the variables that exist outside the file.
+description: Look up every key of the config file with its default and rules, the environment variables that override it and the variables that exist outside the file.
 sidebar:
   order: 2
 ---

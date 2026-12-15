@@ -1,6 +1,6 @@
 ---
 title: Security
-description: How archives are encrypted, which keys exist and how to back them up, what the hub stores, how agents authenticate, and which ports to expose.
+description: Learn how archives are encrypted, which keys exist and how to back them up, what the hub stores, how agents authenticate and which ports to expose.
 sidebar:
   order: 11
 ---

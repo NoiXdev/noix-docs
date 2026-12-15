@@ -1,6 +1,6 @@
 ---
 title: Storage targets
-description: Where archives go - S3-compatible buckets and SFTP servers with a pinned host key, how they are laid out, and per-host logins.
+description: Choose where archives go, an S3-compatible bucket or an SFTP server with a pinned host key, how archives are laid out, and per-host logins.
 sidebar:
   order: 2
 ---
@@ -24,6 +24,8 @@ Works with Amazon S3, MinIO, Backblaze B2 and other services that speak the S3 A
 | **Allow plain HTTP (insecure)** | Talk HTTP instead of HTTPS. Only for a trusted network. |
 
 Give the access key the rights to list, read, write and delete objects below the prefix. Hortix does not create the bucket. Retention deletes archives, and a restore reads them.
+
+If you leave **Region** empty, Hortix first asks the service for the bucket's location, so the access key also needs `s3:GetBucketLocation`. Set the region to skip that request.
 
 In the config file the same fields are `endpoint`, `region`, `bucket`, `prefix`, `access_key`, `secret_key`, `path_style` and `insecure`.
 

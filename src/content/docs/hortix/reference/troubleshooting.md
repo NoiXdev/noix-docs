@@ -1,6 +1,6 @@
 ---
 title: Troubleshooting
-description: The messages and symptoms you are most likely to meet, what causes them and what to do.
+description: Find the messages and symptoms you are most likely to meet, what causes them and what to do.
 sidebar:
   order: 6
 ---

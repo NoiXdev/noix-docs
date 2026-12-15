@@ -1,6 +1,6 @@
 ---
 title: Command line
-description: Every hortix subcommand with its flags, the environment fallback of flags, and exit codes.
+description: Look up every hortix subcommand with its flags, the environment fallback of each flag and the exit codes.
 sidebar:
   order: 3
 ---

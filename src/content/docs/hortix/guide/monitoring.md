@@ -1,6 +1,6 @@
 ---
 title: Monitoring
-description: The hub's Prometheus metrics and JSON health endpoint, how to turn them on and protect them, the metric names, and example alerts.
+description: Scrape the hub's Prometheus metrics and JSON health endpoint, turn them on and protect them, and use the metric names and example alerts.
 sidebar:
   order: 10
 ---
