@@ -18,6 +18,7 @@
       "segmented-choice",
       "radio-group",
       "rating",
+      "slider",
       "file-preview",
       "form-field",
       "repeatable-rows",
