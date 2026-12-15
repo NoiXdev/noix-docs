@@ -163,13 +163,15 @@ encryption:
 | Key | Meaning |
 |---|---|
 | `name` | Required. The host's name. It is unique within the file. |
-| `recipients` | Required, not empty. Each must be a valid age recipient. |
+| `recipients` | Required, not empty. Each must be an X25519 age recipient (`age1...`). |
 
 - **Matching** is by name: exact, case-sensitive, against hosts that are not revoked. If no host has the name yet, the entry waits and applies when a host enrolls under that name or is renamed to it.
+- **Revoked hosts.** A revoked host matches no entry, but the entry stays tied to the name. Remove a host's entry when you revoke the host. Names default to the host name and can collide, so the next host that enrolls under that name, or is renamed to it, would get the keys.
 - **Ambiguity.** If more than one active host has the name, the keys apply to **none** of them, so that one customer's key never ends up on another customer's archives. Each of those hosts shows the problem "encryption keys from the config file match more than one host named `<name>`; rename the hosts" on its page. Rename the hosts to make the name unique.
 - **Order.** The keys of an archive are the hub's key, then `encryption.recipients`, then the host's keys from the file, then the keys added on the host's page. A key that appears twice counts once.
 - **Format.** Per-host keys must be X25519 keys (`age1...`). Post-quantum keys (`age-keygen -pq`, `age1pq...`) are refused for hosts, because they cannot be combined with the hub's key in one archive. On the host's page you can add up to 32 keys, one per line.
-- The entries are read again on every reload. Removing an entry removes its keys from the next archives of that host. Archives already made keep the keys they were made with. In the web interface, keys from the file show as **Managed by config** and cannot be removed there.
+- **Log.** The hub logs when a host starts getting an entry's keys (after an enrollment, a rename or the revoke of a namesake), warns when an enrollment or a rename makes a name ambiguous, and at start and on every reload lists each entry that matches no host.
+- The entries are read again on every reload. Removing an entry removes its keys from the next archives of that host: an online host gets the change right away, an offline one when it reconnects. Archives already made keep the keys they were made with. In the web interface, keys from the file show as **Managed by config** and cannot be removed there.
 
 ### `users`
 
