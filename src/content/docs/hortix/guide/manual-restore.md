@@ -96,6 +96,7 @@ Below `db/`, `volumes/` or `paths/` every entry has two path components: the ser
 {
   "format": 1,
   "hortix_version": "v1.0.0-rc.1",
+  "agent_id": "…",
   "agent_name": "local",
   "job": "shop",
   "created_at": "2026-12-15T09:37:00Z",

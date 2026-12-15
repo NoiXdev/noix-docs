@@ -84,7 +84,7 @@ hortix backup --all --recipient-file recipients.txt
 
 - Exactly one of `--job` and `--all` is required, and at least one recipient.
 - You cannot mix post-quantum (`age1pq...`) and ordinary recipients.
-- With all four `--keep-*` flags at 0, which is the default, nothing is deleted.
+- With all four `--keep-*` flags at 0, which is the default, no backup archive is deleted. Safety backups (`pre-restore/`) older than 7 days are still deleted on every run without problems.
 - A job with label problems is still backed up, but retention is skipped. The command then exits with `1`.
 - Without a target (`HORTIX_S3_ENDPOINT` unset) the archive stays in the data directory.
 

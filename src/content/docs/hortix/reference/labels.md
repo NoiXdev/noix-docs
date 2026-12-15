@@ -21,8 +21,8 @@ Label values are strings. In YAML, quote `true` and `false` so they stay strings
 | `hortix.db.password-env` | Name of an environment variable of the container | none | Needs `hortix.db`. |
 | `hortix.db.credential` | A credential id | none | Needs `hortix.db`. The credential must be released to the host and job. |
 | `hortix.db.password` | not supported | | Always reported as a problem: plain-text passwords are not accepted. Use `hortix.db.password-env` or `hortix.db.credential`. |
-| `hortix.volumes` | Comma list of volume names | none | Volumes mounted into this container. |
-| `hortix.paths` | Comma list of absolute paths | none | Each must start with `/`. A relative path is a problem and is skipped. |
+| `hortix.volumes` | Comma list of volume names | none | Volumes mounted into this container. A volume that is not mounted in the container is reported as a problem and skipped. |
+| `hortix.paths` | Comma list of absolute paths | none | Each must start with `/`. A relative path, or a path that is not on a volume or bind mount, is reported as a problem and skipped. |
 | `hortix.exclude` | Comma list of glob patterns | none | `**` matches any number of directories. Applies to all volumes and paths of this container. |
 | `hortix.stop` | `true` or `false` | `false` | Case does not matter. Any other value is a problem. |
 | `hortix.pre` | Shell command | none | Runs inside the container with `sh -c` before the backup. |

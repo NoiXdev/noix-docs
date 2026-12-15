@@ -49,9 +49,9 @@ Durations are written like `30m` or `90s`.
 | `name` | the host name | The name of the host in the web interface. In all-in-one mode the default is `local`. |
 | `hub_url` | none | The hub's agent address: `host:port`, a bare host (port 8443) or an `https://` or `grpcs://` URL without a path. Empty means a standalone agent. |
 | `enroll_token` | none | The enrollment token, read at the first start only. Also `enroll_token_file`. |
-| `data_dir` | `/var/lib/hortix` | Where the agent keeps its identity, its policy cache, its queue of results and the scratch space where archives are built. |
+| `data_dir` | `/var/lib/hortix` | Where the agent keeps its identity, its policy cache, its queue of results and the scratch space where archives are built. In all-in-one mode the embedded agent uses `hub.data_dir` and ignores this key. |
 | `timezone` | `UTC` | The time zone cron schedules run in. Must be a name the system knows, such as `Europe/Berlin`. |
-| `helper_image` | the image of the running container | The image used for restore helper containers. When Hortix does not run in a container, `noixdev/hortix:<version>`. |
+| `helper_image` | the image of the running container | The image used for restore helper containers. When Hortix does not run in a container, `noixdev/hortix:<version>` without the version's leading `v`, for example `noixdev/hortix:1.0.0-rc.1`. |
 | `discovery_interval` | `60s` | How often containers are scanned. At least `10s`. |
 
 ### `targets`
@@ -96,7 +96,7 @@ A list.
 |---|---|---|
 | `id` | none | Required. Same rules as a target id. |
 | `name` | the id | Unique. |
-| `schedule` | none | A standard five-field cron expression. A `TZ=` or `CRON_TZ=` prefix is refused: use `agent.timezone`. |
+| `schedule` | required | A standard five-field cron expression. A `TZ=` or `CRON_TZ=` prefix is refused: use `agent.timezone`. |
 | `default` | `false` | The policy for jobs that have none. Only one policy may be the default. |
 | `targets` | none | Target ids, in order. Each must exist. |
 | `retention.keep_last` | `0` | Keep the newest N archives. |
@@ -196,7 +196,7 @@ When both the long name and the short name are set, the long name wins. `HORTIX_
 | Variable | Used by | Meaning |
 |---|---|---|
 | `HORTIX_CONFIG` | every mode | Path of the config file. |
-| `HORTIX_AGENT_ID` | `backup`, `restore`, `archive` | The id the command-line commands store archives under. Without it a random UUID is written to `agent-id` in the data directory. 1 to 64 letters, digits, `.`, `_` or `-`, starting with a letter or digit. |
+| `HORTIX_AGENT_ID` | `backup`, `restore`, `archive` | The id the command-line commands store archives under. Without it, `backup` and `restore` write a random UUID to `agent-id` in the data directory the first time. `archive list` does not create one: it fails with "no agent id on this host yet; run a backup first or set HORTIX_AGENT_ID". 1 to 64 letters, digits, `.`, `_` or `-`, starting with a letter or digit. |
 | `HORTIX_S3_ENDPOINT` | `backup`, `restore`, `archive` | Host and port of the S3 service used by the command-line commands. See below. |
 | `HORTIX_S3_REGION` | same | The bucket's region. |
 | `HORTIX_S3_BUCKET` | same | The bucket. Required when `HORTIX_S3_ENDPOINT` is set. |
