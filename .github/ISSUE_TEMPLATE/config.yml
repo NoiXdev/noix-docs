@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Bug in a tool
+    url: https://github.com/NoiXdev
+    about: Open the tool's own repository and file the issue there.
+  - name: Question
+    url: https://discord.gg/Wcx8qJ9bXW
+    about: Ask on Discord.

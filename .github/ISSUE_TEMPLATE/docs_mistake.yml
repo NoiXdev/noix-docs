@@ -1,0 +1,32 @@
+name: Mistake in the docs
+description: Something on a docs page is wrong or out of date
+labels: ["docs-mistake", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping. A bug in a tool itself belongs in that tool's own
+        repository, not here.
+
+        For a small fix, you can skip this form. Use the "Edit page" link at the
+        bottom of the page and GitHub guides you through a pull request.
+  - type: input
+    id: page-url
+    attributes:
+      label: Page URL
+      description: The address of the page, for example https://docs.noix.dev/radarix/guide/accounts/.
+      placeholder: https://docs.noix.dev/...
+    validations:
+      required: true
+  - type: textarea
+    id: what-is-wrong
+    attributes:
+      label: What is wrong?
+      description: Quote the sentence or describe the step that does not match what you see.
+    validations:
+      required: true
+  - type: textarea
+    id: what-it-should-say
+    attributes:
+      label: What should it say?
+      description: If you know the right answer, write it here.
