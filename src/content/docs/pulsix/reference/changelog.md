@@ -40,7 +40,7 @@ New and changed:
   count and the health of its hosts; a zone folds and unfolds with a click, and the
   *Group by zone* chip, remembered per person, turns it off. The list has a new filter
   bar, a columns menu with drag handles, and *Open* in the row menu is a link the
-  browser's own menu can open in a new tab or copy; only the host's name opens the host.
+  browser's own menu can open in a new tab or copy; a press anywhere on a host's row, or Enter on it, opens the host.
   The host page's header is a card with the facts, tags edited in place (Enter or a comma
   adds one, tags from facts are locked) and a summary strip whose *Open alerts* and
   *Agent* open their tabs; the tabs sit on its edge and show counts. Checks are a table

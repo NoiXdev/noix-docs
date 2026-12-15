@@ -32,8 +32,9 @@ in the footer (*25 per page*, with *Page 1 / 2* beside it); see [Working with
 lists](/pulsix/user/working-with-lists/#search-and-filters). The search and filters stay in
 the address, so Back and reload keep them.
 
-- **The host's name is a link** to its page: Cmd-click or middle-click opens it in a new
-  tab, and right-clicking the name gives the browser's own menu. The dot before the name
+- **A press on a host's row opens its page**, and so does Enter on the row. The host's name
+  is a link: Cmd-click or middle-click opens it in a new tab, and right-clicking the name
+  gives the browser's own menu. The dot before the name
   shows the agent: green online, amber another status, an empty grey ring for no agent or
   a client that is off.
 - **Active runs** shows, for example, **2 running** for a host with unfinished runs (queued,
