@@ -1,0 +1,16 @@
+Documentation licence
+
+The text and images under src/content/ are licensed under the Creative
+Commons Attribution 4.0 International licence (CC BY 4.0).
+
+  https://creativecommons.org/licenses/by/4.0/
+  Legal code: https://creativecommons.org/licenses/by/4.0/legalcode
+
+You may share and adapt the material for any purpose, including commercially,
+as long as you give appropriate credit, link to the licence and say if you
+made changes.
+
+Attribution: NoiXdev, docs.noix.dev
+
+Everything else in this repository (code, configuration, scripts) is licensed
+under the MIT licence in the file LICENSE.
