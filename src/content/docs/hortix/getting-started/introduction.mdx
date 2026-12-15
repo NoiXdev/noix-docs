@@ -49,6 +49,7 @@ An agent can also run on its own, without a hub, from a configuration file. A st
 - **The Docker socket is effectively root on the host.** Hub and agent containers mount it to find and copy your containers. Restrict who can reach the web interface and put it behind a reverse proxy for TLS.
 - **Docker Swarm is not supported.** On a host in Swarm mode, discovery stops with an error.
 - **The web interface speaks plain HTTP.** TLS is the job of your reverse proxy.
+- **Some things are not finished yet.** [Known limitations](/hortix/reference/known-limitations/) lists what you can run into and how to work around it.
 
 ## Where to go next
 

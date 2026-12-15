@@ -213,7 +213,7 @@ export const products: Product[] = [
     links: [
       { label: 'Getting started', href: '/hortix/getting-started/introduction/' },
       { label: 'Guide', href: '/hortix/guide/labels/' },
-      { label: 'Restore', href: '/hortix/guide/restore/' },
+      { label: 'Reference', href: '/hortix/reference/labels/' },
     ],
     repo: 'https://github.com/NoiXdev/hortix',
     site: `${SITE}/en/projects/hortix`,
