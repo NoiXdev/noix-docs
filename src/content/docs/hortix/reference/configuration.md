@@ -142,7 +142,7 @@ A list of channels.
 
 | Key | Default | Meaning |
 |---|---|---|
-| `recipients` | none | Extra age public keys. Every new archive is encrypted to them as well as to the hub's key. Each must be a valid age recipient. |
+| `recipients` | none | Extra age public keys. Every new archive is encrypted to them as well as to the hub's key. Each must be a valid age recipient. A hub accepts only X25519 keys (`age1...`) here, because post-quantum keys cannot be combined with its own key; from the next release candidate it refuses them on start and reload. A standalone agent accepts post-quantum keys, if all its keys are post-quantum. |
 | `agents` | none | Extra keys for the archives of single hosts, a list of `name` and `recipients`. See below. |
 | `keep_private_key` | `true` | Whether the hub keeps its private key after you have shown it once. See [Security](/hortix/guide/security/). |
 

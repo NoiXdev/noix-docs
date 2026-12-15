@@ -147,7 +147,7 @@ Writes a new age identity file (mode `0600`) and prints its public key, which st
 | Flag | Meaning |
 |---|---|
 | `--out <file>` | Required. The file to write. It must not exist yet. |
-| `--post-quantum` | Create a post-quantum hybrid key (`age1pq...`) instead of an ordinary one. |
+| `--post-quantum` | Create a post-quantum hybrid key (`age1pq...`) instead of an ordinary one. Only for standalone agents: a hub works with ordinary keys only. |
 
 ## config
 
