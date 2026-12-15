@@ -14,7 +14,7 @@ You need:
 - room on the host's disk for one archive at a time. The agent builds each archive in its data volume before it uploads it, and a run fails if less than 1 GiB is free there.
 
 :::caution[Release candidate]
-The image is `noixdev/hortix:1.0.0-rc.1`. A release candidate never moves the `latest` tag, so always use the version tag shown here.
+The image is `noixdev/hortix:1.0.0-rc.2`. A release candidate never moves the `latest` tag, so always use the version tag shown here.
 :::
 
 ## Install on one server
@@ -33,7 +33,7 @@ The image is `noixdev/hortix:1.0.0-rc.1`. A release candidate never moves the `l
    ```yaml
    services:
      hortix:
-       image: ${HORTIX_IMAGE:-noixdev/hortix:1.0.0-rc.1}
+       image: ${HORTIX_IMAGE:-noixdev/hortix:1.0.0-rc.2}
        command: all-in-one
        restart: unless-stopped
        stop_grace_period: 2m
@@ -118,7 +118,7 @@ Port `8443` carries each agent's connection with mutual TLS under the hub's own 
 ```yaml
 services:
   hub:
-    image: ${HORTIX_IMAGE:-noixdev/hortix:1.0.0-rc.1}
+    image: ${HORTIX_IMAGE:-noixdev/hortix:1.0.0-rc.2}
     command: hub
     restart: unless-stopped
     ports:
@@ -142,7 +142,7 @@ The hub's `command` is `hub`. It has no embedded agent and needs no Docker socke
    ```yaml
    services:
      agent:
-       image: ${HORTIX_IMAGE:-noixdev/hortix:1.0.0-rc.1}
+       image: ${HORTIX_IMAGE:-noixdev/hortix:1.0.0-rc.2}
        command: agent
        restart: unless-stopped
        stop_grace_period: 2m

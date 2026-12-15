@@ -16,7 +16,7 @@ Mount the file at `/etc/hortix/hortix.yml`, or point `HORTIX_CONFIG` at another 
 ```yaml
 services:
   hortix:
-    image: ${HORTIX_IMAGE:-noixdev/hortix:1.0.0-rc.1}
+    image: ${HORTIX_IMAGE:-noixdev/hortix:1.0.0-rc.2}
     command: all-in-one
     environment:
       HORTIX_SECRET_KEY: ${HORTIX_SECRET_KEY}
