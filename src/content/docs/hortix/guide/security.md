@@ -14,11 +14,29 @@ Every archive is encrypted with [age](https://age-encryption.org) to a list of *
 The recipients are:
 
 - the **hub's own key**, which the hub generates when it first starts, and
-- any further keys you add in `encryption.recipients` in the [config file](/hortix/guide/config-as-code/), such as an age key of your own.
+- any further keys you add in `encryption.recipients` in the [config file](/hortix/guide/config-as-code/), such as an age key of your own, and
+- the keys of the host that made the archive, if it has any (see [keys per host and per customer](#keys-per-host-and-per-customer)).
 
 Anyone who holds the private half of any recipient can decrypt the archives made for it. Anyone who holds none cannot, including the people who run your storage. The **Encryption key** page lists the recipients.
 
 An archive is verified when it is read: age authenticates the data, and the manifest records a SHA-256 for every entry.
+
+### Keys per host and per customer
+
+If several customers' hosts connect to one hub, each customer can hold a key of their own that opens their archives and nobody else's. Add the customer's public key to their host, on the host's page under **Encryption keys** or with `encryption.agents` in the [config file](/hortix/reference/configuration/#encryptionagents). Every new archive of that host is then encrypted to the hub's keys and to the customer's key. The customer keeps the identity (the private half) and never gives it to you.
+
+What a customer key opens, and what it does not:
+
+- It opens the archives of **that host** made after the key was added, and nothing else. It cannot open another host's archives.
+- It does not open archives made **before** it was added. Archives are never re-encrypted. Each archive records the keys it was encrypted to, so you can check (run detail, or `hortix archive inspect`).
+- It does not take the hub out of the picture. The hub's key stays on every archive, so you can still restore through the hub, and so anyone who holds the hub private key can open every host's archives. There is no mode in which the hub cannot read an archive.
+- A key you remove from a host stops being used for new archives. A copy of the identity still opens the archives it was added to.
+
+A customer restores with their own identity and the steps in [Manual restore](/hortix/guide/manual-restore/#restore-with-a-key-of-a-host).
+
+:::caution
+Config keys are tied to a host by its **name**. A host that enrolls under a name before the real host does gets the keys of that name, until the name is ambiguous. Then neither host gets them, and the host page shows the problem. To avoid it, enroll the customer's host first, then add its entry to the config file, and check the host's page. Per-host keys must be X25519 keys (`age1...`), at most 32 per host.
+:::
 
 ## The keys and their backup
 

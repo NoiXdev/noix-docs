@@ -143,7 +143,33 @@ A list of channels.
 | Key | Default | Meaning |
 |---|---|---|
 | `recipients` | none | Extra age public keys. Every new archive is encrypted to them as well as to the hub's key. Each must be a valid age recipient. |
+| `agents` | none | Extra keys for the archives of single hosts, a list of `name` and `recipients`. See below. |
 | `keep_private_key` | `true` | Whether the hub keeps its private key after you have shown it once. See [Security](/hortix/guide/security/). |
+
+#### `encryption.agents`
+
+Each entry gives one host keys of its own. Archives of that host are encrypted to them as well as to the hub's key and the keys in `encryption.recipients`. Nothing is removed from any archive.
+
+```yaml
+encryption:
+  recipients:
+    - age1...            # every archive, as before
+  agents:
+    - name: shop-prod    # the host's name as shown in the hub
+      recipients:
+        - age1...        # the customer's key
+```
+
+| Key | Meaning |
+|---|---|
+| `name` | Required. The host's name. It is unique within the file. |
+| `recipients` | Required, not empty. Each must be a valid age recipient. |
+
+- **Matching** is by name: exact, case-sensitive, against hosts that are not revoked. If no host has the name yet, the entry waits and applies when a host enrolls under that name or is renamed to it.
+- **Ambiguity.** If more than one active host has the name, the keys apply to **none** of them, so that one customer's key never ends up on another customer's archives. Each of those hosts shows the problem "encryption keys from the config file match more than one host named `<name>`; rename the hosts" on its page. Rename the hosts to make the name unique.
+- **Order.** The keys of an archive are the hub's key, then `encryption.recipients`, then the host's keys from the file, then the keys added on the host's page. A key that appears twice counts once.
+- **Format.** Per-host keys must be X25519 keys (`age1...`). Post-quantum keys (`age-keygen -pq`, `age1pq...`) are refused for hosts, because they cannot be combined with the hub's key in one archive. A host has at most 32 keys, and each key is one line.
+- The entries are read again on every reload. Removing an entry removes its keys from the next archives of that host. Archives already made keep the keys they were made with. In the web interface, keys from the file show as **Managed by config** and cannot be removed there.
 
 ### `users`
 
@@ -168,7 +194,7 @@ A list of database logins that `hortix.db.credential` labels refer to.
 
 ## Environment overrides
 
-Any single value outside a list can be set as `HORTIX_<PATH>`: the path in upper case, with dots turned into underscores. A variable that is empty counts as not set. The environment wins over the file. Lists (`targets`, `policies`, `notifications`, `users`, `credentials`, `encryption.recipients`) cannot be set this way.
+Any single value outside a list can be set as `HORTIX_<PATH>`: the path in upper case, with dots turned into underscores. A variable that is empty counts as not set. The environment wins over the file. Lists (`targets`, `policies`, `notifications`, `users`, `credentials`, `encryption.recipients`, `encryption.agents`) cannot be set this way.
 
 | Variable | Key | Short name |
 |---|---|---|

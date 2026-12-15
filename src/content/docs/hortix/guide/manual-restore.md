@@ -10,7 +10,7 @@ An archive is an ordinary tar stream, compressed with zstd and encrypted with ag
 You need three things:
 
 1. **The archive file** from your storage target.
-2. **A key that opens it**: the hub private key you saved at setup, or the age key of your own that you added as a recipient.
+2. **A key that opens it**: the hub private key you saved at setup, the age key of your own that you added as a recipient, or the key of the host that made the archive.
 3. **The tools** `age`, `zstd` and `tar`.
 
 :::caution
@@ -48,6 +48,16 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD":/keys noixdev/hortix:1.0.0-
 ```
 
 Add the printed recipient, which starts with `age1`, to `encryption.recipients` in the [config file](/hortix/guide/config-as-code/) to have every new archive also open with that key. Keep the file offline.
+
+### Restore with a key of a host
+
+If your host has an age key of its own, for instance because you are a customer of a service that runs the hub, that key opens the archives of your host. Use it in place of `hub-key.txt` in every command on this page:
+
+```sh
+age -d -i my-key.txt shop-20261215T093700Z.tar.zst.age | zstd -d | tar x -C out
+```
+
+Your key opens only the archives that were encrypted to it: those of your host, made after the key was added. If `age` answers `no identity matched any of the recipients`, the archive is from another host or from before your key was added. `archive inspect` with `--identity my-key.txt` lists the keys an archive was encrypted to under `Recipients:`.
 
 ## 3. Install the tools
 

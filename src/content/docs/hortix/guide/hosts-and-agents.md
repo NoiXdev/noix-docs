@@ -41,6 +41,24 @@ The agent rescans its containers every minute and tells the hub the list of jobs
 
 The host's page lists **Label problems** for containers whose labels belong to no job, for instance because of an invalid job name.
 
+## Encryption keys
+
+Every archive is encrypted to the hub's keys. A host can have keys of its own as well, for instance one key per customer whose host this is. On the host's page, the section **Encryption keys** lists:
+
+- the hub-wide keys, marked **All hosts**, which cannot be changed here;
+- the keys of this host. Keys from the [config file](/hortix/reference/configuration/#encryptionagents) are marked **Managed by config** and are read-only. Keys that an admin adds on this page can be removed again, after a confirmation.
+
+Archives of this host are encrypted to these keys as well as the hub's keys. Archives made before a change keep the keys they were made with.
+
+Only admins add or remove keys. Viewers can read the list. The rules:
+
+- Paste one key per line. A host can have at most 32 keys.
+- The keys must be X25519 keys (`age1...`). Post-quantum keys (`age-keygen -pq`) are refused for hosts, because they cannot be combined with the hub's key.
+- A change reaches the agent with its next policy, and applies to the next archive. Nothing is re-encrypted.
+- Each archive records the keys it was encrypted to. The run's detail shows them under **Encrypted to**, and `hortix archive inspect` prints them as `Recipients:`. Archives from before this feature show "not recorded".
+
+Keys in the config file are tied to a host by its name. A host that enrolls under a name before the real host does gets that name's keys, until the name is no longer unique: then neither host gets them, and each host's page shows the problem "encryption keys from the config file match more than one host named `<name>`; rename the hosts". So enroll the customer's host first, then add its entry to the config file, and look at the host's page to see that the keys are there.
+
 ## Online, offline and the hub being down
 
 The hub tracks each agent's connection. A host that has had no connection for more than five minutes is **offline**. It appears under **Offline hosts** on the overview, an `agent_offline` notification is sent, and `agent_online` follows when it is back. Time is counted from the later of the agent's last contact and the hub's own start, so a hub restart does not make every host look offline.

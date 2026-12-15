@@ -11,7 +11,7 @@ One run of a job produces one archive. This page describes the file so that you 
 
 - **Name:** `<job>-<UTC time>.tar.zst.age`, with the time as `YYYYMMDDTHHMMSSZ`. For example `shop-20261215T093700Z.tar.zst.age`.
 - **Layers:** a tar stream, compressed with [zstd](https://facebook.github.io/zstd/), encrypted with [age](https://age-encryption.org). Open it with `age -d -i key.txt file | zstd -d | tar x`.
-- **Recipients:** the hub's age key and any keys in `encryption.recipients`. An identity that belongs to one of them opens the archive.
+- **Recipients:** the hub's age key, any keys in `encryption.recipients` and any keys of the host that made the archive. The manifest lists them (`recipients`); archives from before this field show "not recorded". An identity that belongs to one of them opens the archive.
 - **Place in the target:** `<prefix>/<host id>/<job>/<name>`. Safety backups taken before a restore are in `<prefix>/<host id>/<job>/pre-restore/`. An SFTP target has the same layout below its path. On an SFTP target, a file that ends in `.partial` is an upload that did not finish and is not an archive.
 
 ## The tar stream
