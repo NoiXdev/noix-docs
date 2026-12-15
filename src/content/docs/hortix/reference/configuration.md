@@ -168,7 +168,7 @@ encryption:
 - **Matching** is by name: exact, case-sensitive, against hosts that are not revoked. If no host has the name yet, the entry waits and applies when a host enrolls under that name or is renamed to it.
 - **Ambiguity.** If more than one active host has the name, the keys apply to **none** of them, so that one customer's key never ends up on another customer's archives. Each of those hosts shows the problem "encryption keys from the config file match more than one host named `<name>`; rename the hosts" on its page. Rename the hosts to make the name unique.
 - **Order.** The keys of an archive are the hub's key, then `encryption.recipients`, then the host's keys from the file, then the keys added on the host's page. A key that appears twice counts once.
-- **Format.** Per-host keys must be X25519 keys (`age1...`). Post-quantum keys (`age-keygen -pq`, `age1pq...`) are refused for hosts, because they cannot be combined with the hub's key in one archive. A host has at most 32 keys, and each key is one line.
+- **Format.** Per-host keys must be X25519 keys (`age1...`). Post-quantum keys (`age-keygen -pq`, `age1pq...`) are refused for hosts, because they cannot be combined with the hub's key in one archive. On the host's page you can add up to 32 keys, one per line.
 - The entries are read again on every reload. Removing an entry removes its keys from the next archives of that host. Archives already made keep the keys they were made with. In the web interface, keys from the file show as **Managed by config** and cannot be removed there.
 
 ### `users`

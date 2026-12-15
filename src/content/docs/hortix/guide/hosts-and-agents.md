@@ -52,9 +52,10 @@ Archives of this host are encrypted to these keys as well as the hub's keys. Arc
 
 Only admins add or remove keys. Viewers can read the list. The rules:
 
-- Paste one key per line. A host can have at most 32 keys.
+- On the host's page you can add up to 32 keys, one per line. A key that is already in the list is skipped.
 - The keys must be X25519 keys (`age1...`). Post-quantum keys (`age-keygen -pq`) are refused for hosts, because they cannot be combined with the hub's key.
-- A change reaches the agent with its next policy, and applies to the next archive. Nothing is re-encrypted.
+- An online host receives the change right away, an offline one when it reconnects; it applies from the next archive. Nothing is re-encrypted.
+- Revoking a host removes its keys, and its name becomes free for another host.
 - Each archive records the keys it was encrypted to. The run's detail shows them under **Encrypted to**, and `hortix archive inspect` prints them as `Recipients:`. Archives from before this feature show "not recorded".
 
 Keys in the config file are tied to a host by its name. A host that enrolls under a name before the real host does gets that name's keys, until the name is no longer unique: then neither host gets them, and each host's page shows the problem "encryption keys from the config file match more than one host named `<name>`; rename the hosts". So enroll the customer's host first, then add its entry to the config file, and look at the host's page to see that the keys are there.
