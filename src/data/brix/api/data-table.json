@@ -216,6 +216,15 @@
             "source": "brix"
           },
           {
+            "name": "groupLabel",
+            "type": "(groupKey: string | number, rows: T[]) => string",
+            "required": false,
+            "default": "undefined",
+            "description": "A group's name, for its header's caret. Asked only about a group that draws a header, with the rows it draws while unfolded, the ones the `group` slot gets: in a tree (`parentKey` without `treeFlat`) the tree as drawn, each open row followed by its children, so a row under a closed row is not among them, nor a second row whose key is already given; otherwise the group's run of rows as given.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
             "name": "selectedKeys",
             "type": "(string | number)[]",
             "required": false,
@@ -301,7 +310,7 @@
             "type": "(row: T) => string",
             "required": false,
             "default": "undefined",
-            "description": "A row's name, for its selection box and its menu's kebab.",
+            "description": "A row's name, for its selection box, its menu's kebab and its carets.",
             "kind": "prop",
             "source": "brix"
           },
@@ -431,7 +440,7 @@
           {
             "name": "group",
             "props": "{ groupKey: string | number; rows: T[]; collapsed: boolean }",
-            "description": "The header row of one group, given its key, its rows and whether it is folded. A press on it folds or unfolds the group; a link, a field or a label inside keeps its own click, but a button also folds the group, so put such an action in the row's `actions` cell."
+            "description": "The header row of one group, given its key, the rows it draws while unfolded and whether it is folded. In a tree (`parentKey` without `treeFlat`) the rows are the tree as drawn, each open row followed by its children, so a row under a closed row is not among them, nor a second row whose key is already given; otherwise they are the group's run of rows as given. A press on it folds or unfolds the group; a link, a field or a label inside keeps its own click, but a button also folds the group, so put such an action in the row's `actions` cell."
           },
           {
             "name": "expand-icon",
@@ -1056,6 +1065,15 @@
             "source": "brix"
           },
           {
+            "name": "groupLabel",
+            "type": "(groupKey: string | number, rows: T[]) => string",
+            "required": false,
+            "default": null,
+            "description": "A group's name, for its header's caret. Asked only about a group that draws a header, with the rows it draws while unfolded, the ones the `group` render prop gets: in a tree (`parentKey` without `treeFlat`) the tree as drawn, each open row followed by its children, so a row under a closed row is not among them, nor a second row whose key is already given; otherwise the group's run of rows as given.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
             "name": "onCollapsedGroupsChange",
             "type": "(keys: (string | number)[]) => void",
             "required": false,
@@ -1132,7 +1150,7 @@
             "type": "(state: { groupKey: string | number; rows: T[]; collapsed: boolean }) => ReactNode",
             "required": false,
             "default": null,
-            "description": "The header row of one group, given its key, its rows and whether it is folded. A press on it folds or unfolds the group; a link, a field or a label inside keeps its own click, but a button also folds the group, so put such an action in the row's `actions` cell.",
+            "description": "The header row of one group, given its key, the rows it draws while unfolded and whether it is folded. In a tree (`parentKey` without `treeFlat`) the rows are the tree as drawn, each open row followed by its children, so a row under a closed row is not among them, nor a second row whose key is already given; otherwise they are the group's run of rows as given. A press on it folds or unfolds the group; a link, a field or a label inside keeps its own click, but a button also folds the group, so put such an action in the row's `actions` cell.",
             "kind": "render",
             "source": "brix"
           },
@@ -1240,7 +1258,7 @@
             "type": "(row: T) => string",
             "required": false,
             "default": null,
-            "description": "A row's name, for its selection box and its menu's kebab.",
+            "description": "A row's name, for its selection box, its menu's kebab and its carets.",
             "kind": "prop",
             "source": "brix"
           },
