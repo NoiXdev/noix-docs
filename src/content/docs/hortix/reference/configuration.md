@@ -148,6 +148,10 @@ A list of channels.
 
 #### `encryption.agents`
 
+:::note[Coming in the next release candidate]
+Encryption keys per host are not part of `1.0.0-rc.1`. They come with the next release candidate.
+:::
+
 Each entry gives one host keys of its own. Archives of that host are encrypted to them as well as to the hub's key and the keys in `encryption.recipients`. Nothing is removed from any archive.
 
 ```yaml
