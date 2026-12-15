@@ -257,6 +257,13 @@ const redirects = {
   '/ddev-sync/guide/first-sync/': '/ddev-sync/getting-started/first-sync/',
   '/ddev-sync/reference/commands/': '/ddev-sync/reference/cli/',
   '/ddev-sync/reference/profiles/': '/ddev-sync/guide/frameworks/',
+  // Six products each carried their own copy of the contributing page; one site-wide page replaces them.
+  '/dotfix/reference/contributing-docs/': '/contributing/',
+  '/inventorix/reference/contributing-docs/': '/contributing/',
+  '/macscp/reference/contributing-docs/': '/contributing/',
+  '/marketix/reference/contributing-docs/': '/contributing/',
+  '/nfc-keyboard-emulator/reference/contributing-docs/': '/contributing/',
+  '/s3manager/reference/contributing-docs/': '/contributing/',
   // The Pulsix check reference was one long page; each check now has its own.
   '/pulsix/reference/check-plugins/': '/pulsix/reference/checks/',
   '/pulsix/reference/script-checks/': '/pulsix/reference/checks/script/',
