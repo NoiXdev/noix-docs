@@ -1,0 +1,79 @@
+---
+title: Restore
+description: Restore a job from the web interface - pick an archive, choose what to restore, pick the host, and use the safety backup to undo it.
+sidebar:
+  order: 5
+---
+
+import { Image } from 'astro:assets';
+import confirm from '../../../../assets/hortix/restore-confirm.png';
+
+A restore writes an archive back into the containers of a job: it replaces databases and the contents of volumes and paths. It always takes a safety backup of the current state first. Restoring needs an admin account. A viewer can read the archive lists and the history of restores.
+
+Read this page before you need it. To restore without Hortix at all, see [Manual restore](/hortix/guide/manual-restore/).
+
+## Before you start
+
+A restore runs on the **target host**, in the containers that carry the job's labels.
+
+- The job must be present on the target host: containers with the same `hortix.job` name, the same service names and the same databases, volumes and paths as when the archive was made.
+- The target host must be online and enrolled.
+- A database container must be running. Its engine must match the archive: a PostgreSQL dump cannot be restored into MySQL.
+- Entries without a matching container are skipped, and the plan lists each one.
+
+## Restore from the web interface
+
+1. Open the job and find the archive in the **Archives** table. Choose **Restore** next to it. The table lists what the hub found on the job's targets: normal backups, and the safety backups of earlier restores (kind **Pre-restore**). If the hub holds no record of the host's own report of an archive, it is marked **Unverified** (see below).
+2. **Archive.** Check the archive's name, target, size and creation time, and see its contents: each database, the database roles and each volume or path.
+3. **Selection.** Choose **Everything**, or **Choose entries** and tick the databases, volumes and paths you want. **Include database roles** adds the roles of the database servers involved. It is off by default (see [Database roles](#database-roles)).
+4. **Target host.** Choose the host to restore to. Only hosts that have the job are listed, with the archive's source host marked. Offline and revoked hosts show their state. Pick another host to restore a job onto a new machine.
+5. **Confirm.** The host works out a plan and shows what it will do, line by line. Check it, type the job name to confirm and choose **Start restore**.
+
+<Image src={confirm} alt="The last step of the restore wizard in dark appearance: the plan lists that a web container is stopped, a database is dropped and recreated, a volume's contents are replaced and paths matching cache/** are kept, followed by a warning and a field to type the job name." width={720} densities={[1, 2]} />
+
+Planning changes nothing. If the plan is not what you want, go back and change the selection. If planning fails, nothing was changed, and **Plan again** tries once more.
+
+The restore page then follows the run, refreshing every two seconds, with these steps: download and verify the archive, safety backup, stop containers, restore each entry, start containers. Each shows its time. When it ends, the state is **Finished**, **Failed** or **Interrupted**. A finished or failed restore also sends a `restore_finished` or `restore_failed` [notification](/hortix/guide/notifications/). The job page lists every restore under **Restores**.
+
+## What a restore does
+
+- **Stops containers.** Every container of the job that is not a database is stopped for the duration, and so is any database container that gets files restored. That includes the application containers of the job during a database-only restore. They are started again at the end.
+- **Databases** are dropped and recreated from the dump. Open connections to the database are terminated first. Everything in that database that is not in the dump is gone. Databases you did not select are not touched.
+- **Volumes and paths** have their contents replaced with what is in the archive. Paths that match `hortix.exclude` were never in the archive and are left alone instead of being deleted.
+- A restore can combine files and databases of different containers. It refuses to restore the files and the databases of the **same** container in one run. Do it in two runs.
+
+If a restore did not finish, the restore page warns that containers may be stopped. Check the host and start them if needed.
+
+### Database roles
+
+PostgreSQL archives hold the server's roles (a `_globals.sql` entry). Restoring them replays the roles into the server. Existing roles are kept, but the passwords of roles that exist, **including the superuser**, can be overwritten with the ones from the archive. This matters most when you restore onto another host. Turn **Include database roles** on only if you need the roles. MySQL and MariaDB archives hold no roles.
+
+### The safety backup
+
+Before it writes anything, a restore backs up the current state of the job to the same targets, as an archive in the job's `pre-restore/` folder. The restore page links to it under **Safety backup**. To undo a restore, restore from that archive with **Restore this backup**. Safety backups are removed by retention once they are 7 days old.
+
+The safety backup is encrypted like any archive, to the same keys.
+
+### The key
+
+When the hub keeps its private key, which is the default, you need no key for a restore. The hub opens the archive's header and gives the agent a key for **that one archive**. The agent never gets the key that opens everything.
+
+If you set `encryption.keep_private_key: false` in the [config file](/hortix/guide/config-as-code/), the hub forgets its private key after you have shown it once. The wizard then asks for a **Key file**: paste an age identity or upload it. It is used for that request only and is not stored. Any age key that opens the archive works, so an archive that was also encrypted to a key of your own opens with that key.
+
+## Unverified archives
+
+The hub lists archives by looking into the targets. It also remembers which archives each host reported itself. An archive it finds on a target without that report is marked **Unverified**. Someone with write access to the target may have put it there. To restore one you must tick **Restore this unverified archive anyway**. Do that when you know where it came from, for example after the hub lost its database.
+
+## Restore onto another host
+
+The wizard's **Target host** step restores an archive made on one host onto another. It works when the other host runs the same job: the containers have the same job name, service names, volumes, paths and databases.
+
+For S3 and SFTP targets with a **per-host login**, the target host's login needs read access to the source host's folder. [Storage targets](/hortix/guide/storage-targets/#per-host-logins) says how.
+
+## Restore from the command line
+
+A standalone agent has no web interface. `hortix restore --job <name> --archive <key|file> --identity <key file>` restores a job from an archive in the target or a local file. It prints a plan, asks for confirmation, and takes a safety backup unless you pass `--no-safety-backup`. `hortix archive list --job <name>` and `hortix archive inspect <key|file> --identity <key file>` show what is stored.
+
+## Test it
+
+Do a restore before you need one. The simplest way is to restore a job onto a second host, or to copy the job's labelled containers into a test Compose project and restore into those. Check that the data is what you expect, then look at the safety backup that the restore left behind.

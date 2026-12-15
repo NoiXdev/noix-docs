@@ -1,0 +1,57 @@
+---
+title: Introduction
+description: What Hortix backs up, how the hub and the agents fit together, and where the release candidate stands.
+sidebar:
+  order: 1
+---
+
+import { Image } from 'astro:assets';
+import overview from '../../../../assets/hortix/overview.png';
+
+Hortix backs up Docker workloads, driven by labels on your containers. You put a few `hortix.*` labels next to a container in its Compose file. Hortix finds the container, dumps its databases, copies its volumes and paths, encrypts the result and uploads it to storage you control.
+
+<Image src={overview} alt="The Hortix overview in dark appearance: tiles for hosts and job health, the size of the latest backups on one target, and a table of two healthy jobs on the host local." width={720} densities={[1, 2]} />
+
+:::caution[Release candidate]
+Hortix is at release candidate `1.0.0-rc.1`. It works and is being tested, but it may change between candidates. Do not yet make it the only copy of data you cannot lose. Behaviour that may change is marked "may change in a later release" on the page that describes it.
+:::
+
+## What it does
+
+- **Label-driven backups.** One group of containers with the same `hortix.job` label is one job. A job backs up PostgreSQL and MySQL/MariaDB databases, Docker volumes and paths inside containers. It can run hooks before and after, and stop a container for a consistent copy. See [Labels](/hortix/guide/labels/).
+- **One encrypted archive per run.** Every run of a job produces one archive file: a tar stream, compressed with zstd, encrypted with [age](https://age-encryption.org). Encryption happens on the host that runs the backup, before anything is uploaded.
+- **Storage you control.** Archives go to S3-compatible storage (Amazon S3, MinIO, Backblaze B2 and similar) or to an SFTP server with a pinned host key. A policy can name several targets. See [Storage targets](/hortix/guide/storage-targets/).
+- **Policies.** A policy bundles a cron schedule, the targets, and a keep-last, daily, weekly and monthly retention. See [Policies and retention](/hortix/guide/policies-and-retention/).
+- **A web interface** in English and German, in dark and light appearance, for the overview, hosts, jobs and runs, targets, policies, credentials, notifications, users, the audit log and the hub's encryption key.
+- **Restore** from the web interface, onto the same or another host, with a safety backup taken first. An archive can also be restored by hand with `age`, `zstd` and `tar`, without Hortix. See [Restore](/hortix/guide/restore/) and [Manual restore](/hortix/guide/manual-restore/).
+- **Notifications** by e-mail and webhook for failed, missed and recovered backups, for offline hosts and for restores. See [Notifications](/hortix/guide/notifications/).
+- **Monitoring** with a Prometheus metrics endpoint and a JSON health endpoint. See [Monitoring](/hortix/guide/monitoring/).
+
+## Hub and agents
+
+Hortix is one program that runs in different modes.
+
+| Part | What it does |
+|---|---|
+| **Hub** | The web interface and API. Holds the targets, policies, credentials, users and the history of runs. Tells each agent what to do, tracks whether runs arrive, sends notifications and acts as the certificate authority for its agents. |
+| **Agent** | Runs on a Docker host. Discovers the labelled containers once a minute, runs the schedule, builds the archives, uploads them to the targets and reports the result to the hub. |
+| **All-in-one** | The hub and an agent for the same host in one container. The right start for a single server. |
+
+Backup data never passes through the hub. An agent uploads straight to the targets. The hub only receives the results of the runs and the list of jobs.
+
+With a hub you can add more hosts: each runs an agent that enrolls once with a token and then connects to the hub. An agent keeps the last policy it received, so scheduled backups keep running while the hub is unreachable, and their results are delivered afterwards. See [Hosts and agents](/hortix/guide/hosts-and-agents/).
+
+An agent can also run on its own, without a hub, from a configuration file. A standalone agent has no web interface. Its schedule, targets and credentials come from the file.
+
+## Things to know before you start
+
+- **Without the key, archives cannot be restored.** Archives are encrypted to public keys. The hub has one of its own, and its private half is shown once in the web interface. Keep a copy, or encrypt to a key of your own. [Installation](/hortix/getting-started/installation/#keep-the-keys) and [Security](/hortix/guide/security/) explain what to keep.
+- **The Docker socket is effectively root on the host.** Hub and agent containers mount it to find and copy your containers. Restrict who can reach the web interface and put it behind a reverse proxy for TLS.
+- **Docker Swarm is not supported.** On a host in Swarm mode, discovery stops with an error.
+- **The web interface speaks plain HTTP.** TLS is the job of your reverse proxy.
+
+## Where to go next
+
+1. [Install Hortix](/hortix/getting-started/installation/) on one server with Docker Compose.
+2. [Run your first backup](/hortix/getting-started/first-backup/) of a labelled container.
+3. Read how [restore](/hortix/guide/restore/) works before you need it, and try [restoring by hand](/hortix/guide/manual-restore/) once.

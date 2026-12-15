@@ -205,6 +205,20 @@ export const products: Product[] = [
     site: `${SITE}/en/projects/pulsix`,
   },
   {
+    slug: 'hortix',
+    name: 'Hortix',
+    tagline: 'Label a container. Get encrypted Docker backups.',
+    category: 'selfhosted',
+    runsOn: 'Your own server with Docker · Docker hosts',
+    links: [
+      { label: 'Getting started', href: '/hortix/getting-started/introduction/' },
+      { label: 'Guide', href: '/hortix/guide/labels/' },
+      { label: 'Restore', href: '/hortix/guide/restore/' },
+    ],
+    repo: 'https://github.com/NoiXdev/hortix',
+    site: `${SITE}/en/projects/hortix`,
+  },
+  {
     slug: 'ddev-sync',
     name: 'ddev-sync',
     tagline: 'Bring production home, without the real customer data.',

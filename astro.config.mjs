@@ -124,6 +124,15 @@ const topics = [
     ],
   },
   {
+    label: 'Hortix',
+    link: '/hortix/getting-started/introduction/',
+    items: [
+      { label: 'Getting started', items: [{ autogenerate: { directory: 'hortix/getting-started' } }] },
+      { label: 'Guide', items: [{ autogenerate: { directory: 'hortix/guide' } }] },
+      { label: 'Reference', items: [{ autogenerate: { directory: 'hortix/reference' } }] },
+    ],
+  },
+  {
     label: 'S3Manager',
     link: '/s3manager/getting-started/introduction/',
     items: [

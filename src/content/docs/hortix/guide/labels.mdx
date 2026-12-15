@@ -1,0 +1,148 @@
+---
+title: Labels
+description: Every hortix.* label in practice - jobs, databases, volumes, paths, excludes, hooks and stopping a container.
+sidebar:
+  order: 1
+---
+
+import { Image } from 'astro:assets';
+import jobPage from '../../../../assets/hortix/job-page.png';
+
+What Hortix backs up is declared next to the container, in its labels. An agent reads the labels of all containers on its Docker host once a minute, and once more at every scheduled run, so a run always uses the containers of that moment.
+
+<Image src={jobPage} alt="The job page of a job called shop in dark appearance: its policy and schedule, a members table with a PostgreSQL container and a web container with a volume, two successful runs and two archives with a Restore link." width={720} densities={[1, 2]} />
+
+The job page shows what the agent found: the **Members** table lists each container and what is backed up from it, and **Label problems** appears when a label could not be used.
+
+## Label overview
+
+| Label | Value | What it does |
+|---|---|---|
+| `hortix.job` | A job name | Puts the container into that job. Without it the container is ignored. |
+| `hortix.db` | `postgres`, `postgresql`, `mysql` or `mariadb` | Dumps the databases of this container. |
+| `hortix.db.databases` | Comma list of names | Dumps only these databases. Default: all. |
+| `hortix.db.user` | A user name | The database user. |
+| `hortix.db.user-env` | An environment variable name | Reads the user from this variable of the container. |
+| `hortix.db.password-env` | An environment variable name | Reads the password from this variable of the container. |
+| `hortix.db.credential` | A credential id | Uses a [credential](#database-logins) stored on the hub. |
+| `hortix.volumes` | Comma list of volume names | Backs up these volumes of the container. |
+| `hortix.paths` | Comma list of absolute paths | Backs up these directories or files inside the container. |
+| `hortix.exclude` | Comma list of glob patterns | Leaves matching paths out of volumes and paths. |
+| `hortix.stop` | `true` or `false` | Stops the container while its volumes and paths are copied. |
+| `hortix.pre` | A shell command | Runs inside the container before the backup. |
+| `hortix.post` | A shell command | Runs inside the container after the backup. |
+
+Any other label that starts with `hortix.` is reported as an unknown label. `hortix.db.password` is refused on purpose: plain-text passwords in labels are not supported.
+
+## Jobs
+
+The value of `hortix.job` is the job name. It is also part of the archive name and of its place in the bucket, so it has rules: lower-case letters, digits, `_` and `-`, starting with a letter or digit, at most 63 characters. A container with an invalid job name is ignored, and the problem is listed on the host's page.
+
+All containers with the same job name on one host form **one job**: one schedule, one run, one archive. That is how an application and its database are saved at the same moment. Put the label on every container that contributes something.
+
+Within a job, each container is a **service**, named after its Compose service. If two containers of the job share a service name (for example from two Compose projects), the names get the project as a prefix and the job page shows a problem. A scaled service with several replicas is backed up from replica 1 only, with a problem noting it.
+
+Hortix does not support Docker Swarm. On a host in Swarm mode discovery stops with an error.
+
+## Databases
+
+```yaml
+labels:
+  hortix.job: shop
+  hortix.db: postgres
+```
+
+`hortix.db` accepts `postgres` (alias `postgresql`) and `mysql` (alias `mariadb`). The container must be running. A stopped database container fails the run before anything else happens.
+
+Hortix runs the dump tools inside the database container with `docker exec`, so they must be in the image. The official `postgres`, `mysql` and `mariadb` images have them.
+
+- **PostgreSQL:** each database is dumped with `pg_dump` in custom format (`.dump`). The server's roles and tablespaces are saved too, with `pg_dumpall --globals-only`, as a separate `_globals.sql` entry.
+- **MySQL and MariaDB:** each database is dumped with `mariadb-dump` (or `mysqldump`) with `--single-transaction`, including routines, events and triggers, as a `.sql` file.
+
+Without `hortix.db.databases`, Hortix lists the databases of the server and dumps each one except the system databases: `template0`, `template1` and `postgres` on PostgreSQL, `information_schema`, `performance_schema`, `mysql` and `sys` on MySQL and MariaDB. Name the databases to limit the dump: `hortix.db.databases: shop,analytics`. A name you list is dumped even if it is a system database.
+
+### Database logins
+
+Hortix needs a login that can read every database it dumps. It looks in this order and stops at the first match:
+
+1. **`hortix.db.credential: <id>`**: a credential stored on the hub (see below).
+2. **Explicit labels**: `hortix.db.user` or `hortix.db.user-env` for the user and `hortix.db.password-env` for the password. `*-env` labels name a variable of the container. If the container only has `VAR_FILE` (the Docker secrets convention), Hortix reads the file inside the running container. With only a password variable, the user is the image's default (`root` for MySQL and MariaDB, `POSTGRES_USER` or `postgres` for PostgreSQL).
+3. **Image conventions**: for PostgreSQL `POSTGRES_USER` and `POSTGRES_PASSWORD`; for MySQL and MariaDB `MYSQL_ROOT_PASSWORD` or `MARIADB_ROOT_PASSWORD` as `root`, else `MYSQL_USER` and `MYSQL_PASSWORD`, or `MARIADB_USER` and `MARIADB_PASSWORD`.
+
+For a container built from one of the official images, `hortix.db: postgres` alone is enough.
+
+A **credential** holds a user and a password in the hub, sealed at rest. Create one on the **Credentials** page or in the [config file](/hortix/guide/config-as-code/). A label alone does not fetch it: an admin must **Allow** the credential for each host and job that names it. Until then the credential shows as *Waiting for approval* and the job cannot use it. This keeps a stray label on another host from reaching a password.
+
+Passwords never appear in the archive, the job page, the run steps or the logs.
+
+## Volumes and paths
+
+```yaml
+services:
+  web:
+    labels:
+      hortix.job: shop
+      hortix.volumes: uploads,media
+      hortix.paths: /srv/config
+```
+
+`hortix.volumes` names volumes mounted into **this container**. The name is the volume's own name or, in a Compose project, the name you wrote in the Compose file: `uploads` finds `shop_uploads` in project `shop`. A name that is not mounted in the container is reported as a problem.
+
+`hortix.paths` names absolute directories or files inside the container. The path must lie on a volume or a bind mount; a path in the container's own writable layer is refused with a problem.
+
+A volume or path is copied from the container as Docker sees it (with `docker cp` semantics), so it works for running and stopped containers alike. Owners, permissions and symbolic links are kept.
+
+If a mount lies inside a volume or path you declared, it is not part of that copy. Declare it itself to back it up. The job page lists such mounts as a problem so you do not miss one by accident.
+
+### Excluding files
+
+`hortix.exclude` takes glob patterns with `**` for any number of directories, matched against paths **relative to the root of each volume or path**:
+
+```yaml
+hortix.exclude: "cache/**,tmp,**/*.log"
+```
+
+A pattern that matches a directory excludes everything inside it. The patterns apply to all volumes and paths of this container. On a restore, paths that match are left alone instead of being deleted, because the backup never contained them.
+
+## Stopping a container
+
+```yaml
+hortix.stop: "true"
+```
+
+With `hortix.stop`, the container is stopped before its volumes and paths are copied and started again afterwards. Use it for software that keeps files open and inconsistent while running, where a dump is not available.
+
+- Only a container that is running right then is stopped, and only a container Hortix stopped is started again.
+- A stop waits up to 30 seconds for the container to exit, then Docker kills it.
+- The container is started again even if the copy fails or the run is cancelled.
+- Database dumps are taken before any container is stopped. A database container is not stopped unless you put `hortix.stop` on it too.
+
+Quote the value in YAML (`"true"`) so it stays a string. This is also why `stop_grace_period` in the Compose file of Hortix is long: a shutdown of the agent must not kill a backup that has stopped your application.
+
+## Hooks
+
+```yaml
+hortix.pre: "pg_dump -U app app > /var/backups/app.sql"
+hortix.post: "rm -f /var/backups/app.sql"
+```
+
+`hortix.pre` runs inside the container with `sh -c`, before the dumps and copies. `hortix.post` runs afterwards. Both get `HORTIX_JOB`, and the post hook also gets `HORTIX_STATUS` set to `success` or `failure`.
+
+- A failing pre hook (exit code other than 0) fails the run, and nothing is backed up.
+- Post hooks run whenever the pre phase was reached, also after a failure, for up to 10 minutes. A failing post hook shows as a failed step and a warning. It does not change the run's result.
+- The output of a hook is discarded. It may contain secrets of the container.
+- The container must be running and have `sh`.
+
+Hooks run for each container of the job that sets them, in the order of the services.
+
+## When a label is wrong
+
+A label that cannot be used does not stop the other labels. Hortix backs up what it can, and reports each problem with the container, the label and a message:
+
+- on the job page under **Label problems**, and on the run page;
+- as a warning in the job's health;
+- on the host's page, for containers whose labels belong to no job (an invalid job name).
+
+A job with label problems is backed up **without retention**: no older archive is deleted until the problem is gone. This stops an incomplete archive from pushing complete ones out.
+
+Typical problems: a volume that is not mounted in the container, a relative path in `hortix.paths`, a path that is not on a mount, an unknown `hortix.db` type, a `hortix.stop` value other than `true` or `false`, and two sources that map to the same name in the archive.
