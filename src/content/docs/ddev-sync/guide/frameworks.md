@@ -102,9 +102,11 @@ The optional `typo3-processedfiles` feature adds a rule `clear-processed-files`.
 
 **Sanitize rules:** `clear-sessions`, `clear-watchdog`, `anonymize-users`, `reset-user-passwords`, `local-admin` and `flush-cache`. The local admin is created with Drush.
 
-**Setup:** `composer install`, `vendor/bin/drush updatedb --yes`, `vendor/bin/drush cache:rebuild`.
+**Setup:** `composer install`, `updatedb --no-interaction` (allowed to fail) and `cache:rebuild`.
 
-**Verified:** Drupal 11.4 with the `standard` install profile and explicit credentials, which is the only path run (2026-10-27). Drupal 10 and 12 have not been run.
+**Drush 15:** The Drush commands run through `vendor/bin/drush`, or through `vendor/bin/dr` when the project's `composer.lock` has Drush 15 or later. Drush 15 no longer has its own `drush` command. Nothing needs to be configured for this. A project without Drush in `composer.lock` keeps `vendor/bin/drush`.
+
+**Verified:** Drupal 11.4 with Drush 13 and the `standard` install profile and explicit credentials, which is the only path run (2026-10-27). Drupal 12 with the Drush 15 release candidate and the same path (2026-12-14). Drupal 10 has not been run.
 
 ## Shopware
 
