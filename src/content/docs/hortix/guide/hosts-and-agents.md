@@ -43,8 +43,8 @@ The host's page lists **Label problems** for containers whose labels belong to n
 
 ## Encryption keys
 
-:::note[Coming in the next release candidate]
-Encryption keys per host are not part of `1.0.0-rc.1`. They come with the next release candidate.
+:::note[New in 1.0.0-rc.2]
+Encryption keys per host are new in `1.0.0-rc.2`. They need a hub on `1.0.0-rc.2`; a host that still runs `1.0.0-rc.1` gets them too, because the hub adds them to the policy it sends.
 :::
 
 Every archive is encrypted to the hub's keys. A host can have keys of its own as well, for instance one key per customer whose host this is. On the host's page, the section **Encryption keys** lists:

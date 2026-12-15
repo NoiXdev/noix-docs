@@ -51,7 +51,7 @@ Durations are written like `30m` or `90s`.
 | `enroll_token` | none | The enrollment token, read at the first start only. Also `enroll_token_file`. |
 | `data_dir` | `/var/lib/hortix` | Where the agent keeps its identity, its policy cache, its queue of results and the scratch space where archives are built. In all-in-one mode the embedded agent uses `hub.data_dir` and ignores this key. |
 | `timezone` | `UTC` | The time zone cron schedules run in. Must be a name the system knows, such as `Europe/Berlin`. |
-| `helper_image` | the image of the running container | The image used for restore helper containers. When Hortix does not run in a container, `noixdev/hortix:<version>` without the version's leading `v`, for example `noixdev/hortix:1.0.0-rc.1`. |
+| `helper_image` | the image of the running container | The image used for restore helper containers. When Hortix does not run in a container, `noixdev/hortix:<version>` without the version's leading `v`, for example `noixdev/hortix:1.0.0-rc.2`. |
 | `discovery_interval` | `60s` | How often containers are scanned. At least `10s`. |
 
 ### `targets`
@@ -142,14 +142,14 @@ A list of channels.
 
 | Key | Default | Meaning |
 |---|---|---|
-| `recipients` | none | Extra age public keys. Every new archive is encrypted to them as well as to the hub's key. Each must be a valid age recipient. A hub accepts only X25519 keys (`age1...`) here, because post-quantum keys cannot be combined with its own key; from the next release candidate it refuses them on start and reload. A standalone agent accepts post-quantum keys, if all its keys are post-quantum. |
+| `recipients` | none | Extra age public keys. Every new archive is encrypted to them as well as to the hub's key. Each must be a valid age recipient. A hub accepts only X25519 keys (`age1...`) here, because post-quantum keys cannot be combined with its own key; from `1.0.0-rc.2` on it refuses them on start and reload. A standalone agent accepts post-quantum keys, if all its keys are post-quantum. |
 | `agents` | none | Extra keys for the archives of single hosts, a list of `name` and `recipients`. See below. |
 | `keep_private_key` | `true` | Whether the hub keeps its private key after you have shown it once. See [Security](/hortix/guide/security/). |
 
 #### `encryption.agents`
 
-:::note[Coming in the next release candidate]
-Encryption keys per host are not part of `1.0.0-rc.1`. They come with the next release candidate.
+:::note[New in 1.0.0-rc.2]
+Encryption keys per host are new in `1.0.0-rc.2`. They need a hub on `1.0.0-rc.2`; a host that still runs `1.0.0-rc.1` gets them too, because the hub adds them to the policy it sends.
 :::
 
 Each entry gives one host keys of its own. Archives of that host are encrypted to them as well as to the hub's key and the keys in `encryption.recipients`. Nothing is removed from any archive.
