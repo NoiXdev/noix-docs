@@ -7,7 +7,7 @@ sidebar:
 
 brix components render text of their own: what a table says when it has no rows, what a pager's range reads, what a session warning asks. All of it comes from **one contract**, so an application can supply its own wording — or another language — in one place.
 
-The defaults are English. A German catalogue ships beside them.
+The defaults are English. A German and a Polish catalogue ship beside them.
 
 ## Providing your own wording
 
@@ -64,7 +64,7 @@ So a bundle carries the English defaults only of the families the application dr
 
 ## A language per family
 
-The German and English catalogues come in two forms. The whole catalogue, `@noix-dev/brix-core/catalogues/de.json`, holds every key. Beside it there is one slice per family, `@noix-dev/brix-core/catalogues/<lang>/<family>.json`, for `de` and `en`. A slice is named after its family in lowercase with dashes: `toast`, `data-table`, `date-picker`, `description-list`.
+The German, English and Polish catalogues come in two forms. The whole catalogue, `@noix-dev/brix-core/catalogues/de.json`, holds every key. Beside it there is one slice per family, `@noix-dev/brix-core/catalogues/<lang>/<family>.json`, for `de`, `en` and `pl`. A slice is named after its family in lowercase with dashes: `toast`, `data-table`, `date-picker`, `description-list`.
 
 To ship only the words you draw, import the slice of each family you use and spread them into the provider.
 
@@ -140,9 +140,11 @@ A slice is generated from the whole catalogue and holds the same wording. To typ
 
 ### When the whole catalogue is simpler
 
-The whole `de.json` and `en.json` still work, unchanged, and they bring every family's wording into the bundle. That is the simpler choice when the application draws many families, or when you do not want to keep a list of slices in step with the families you use. It is also the readable list of everything there is to translate, and a reasonable base to fork for a third language.
+The whole `de.json`, `en.json` and `pl.json` still work, unchanged, and they bring every family's wording into the bundle. That is the simpler choice when the application draws many families, or when you do not want to keep a list of slices in step with the families you use. It is also the readable list of everything there is to translate, and a reasonable base to fork for another language.
 
-The contract has **656 keys** (derived on 2026-12-14), and the two whole catalogues have identical key sets.
+The contract has **666 keys** (derived on 2026-12-17), and the three whole catalogues have identical key sets.
+
+A label that carries a count is worded the same for every number, as in `Results: {count}`, because the contract has no plural forms. Keep that form in a catalogue of your own, so that one sentence is right for 1, 2 and 5.
 
 ## Reading labels in your own code
 
