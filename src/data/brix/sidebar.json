@@ -139,6 +139,7 @@
       "result-window",
       "build-stamp",
       "status-dot",
+      "presence",
       "update-notice",
       "autofill",
       "blocking-screen"

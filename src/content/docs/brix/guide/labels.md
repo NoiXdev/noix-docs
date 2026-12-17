@@ -142,7 +142,7 @@ A slice is generated from the whole catalogue and holds the same wording. To typ
 
 The whole `de.json`, `en.json` and `pl.json` still work, unchanged, and they bring every family's wording into the bundle. That is the simpler choice when the application draws many families, or when you do not want to keep a list of slices in step with the families you use. It is also the readable list of everything there is to translate, and a reasonable base to fork for another language.
 
-The contract has **666 keys** (derived on 2026-12-17), and the three whole catalogues have identical key sets.
+The contract has **678 keys** (derived on 2026-12-17), and the three whole catalogues have identical key sets.
 
 A label that carries a count is worded the same for every number, as in `Results: {count}`, because the contract has no plural forms. Keep that form in a catalogue of your own, so that one sentence is right for 1, 2 and 5.
 
