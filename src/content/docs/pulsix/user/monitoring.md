@@ -102,6 +102,51 @@ Graphs are per host and per reading. The [fleet
 overview](/pulsix/user/rules-and-states/#the-fleet-overview) lists every host's state,
 but a graph across several hosts is not built yet.
 
+### All items
+
+Some checks report the same reading for several items: the receive rate of every
+network interface, the used space of every disk, the CPU of every guest, every
+temperature sensor. When you open such a check on the host's **Checks** tab, an **All
+items** block appears below its readings, with one entry per such reading, for
+example *Receive rate · 4 items*. Its **Chart** button opens one chart for all the
+items. The entry appears only for a numeric reading that at least two items report.
+Counts such as restarts or errors, state values, fixed values such as a total size or a
+temperature limit, and readings that exist only once per host have no All items
+chart.
+
+The chart offers the same ranges as a single graph: 1 h, 24 h and 7 d, plus 30 d and
+90 d when the organization keeps measurements that long. It refreshes while open, and
+longer ranges refresh less often: every 30 seconds at 1 h, every 60 seconds at 24 h,
+every 2 minutes at 7 d and every 5 minutes at 30 d and 90 d. Use **Chart mode** to
+choose how the items are drawn.
+
+**Each item** draws one line per item. At most ten items are drawn: the ones with the
+highest peak in the chosen range. If there are more, a note says so, for example
+*Showing the 10 items with the highest peak; 3 more items not shown.* The legend below
+the chart names every line. Click a name to hide or show its line. An item keeps its
+colour: the colour follows the item's name, not its rank, so it does not change when
+another item enters or leaves the top ten. Different items can occasionally share a
+colour, and the legend tells them apart.
+
+**Combined** draws a single line across all items. **Combine with** picks how:
+*Sum*, *Average*, *Minimum* or *Maximum*. In each time slot every item is first
+averaged on its own, and the items are then combined, so an item that reports often
+does not weigh more than one that reports rarely. The default depends on the kind of
+reading:
+
+| Reading | Default |
+|---|---|
+| Rates and byte counts (traffic, throughput, used bytes) | Sum |
+| Capacity percentages (disk, inode, pool and storage fill, wear) | Maximum |
+| Load percentages (CPU, busy workers, connection use) | Average |
+| Temperatures | Maximum |
+
+Where the worst item matters more than the total, the default is the maximum or, for
+remaining spare capacity, the minimum. You can change the fold at any time.
+
+CPU is measured for the whole host, so there are no per-core lines yet. For a check
+probed from several locations, the chart shows the combined result, not each location.
+
 ## Changing what is measured
 
 Open **Checks**. The list shows every check definition in the organization, what it
@@ -130,8 +175,7 @@ one wins:**
 this host  >  monitoring group  >  the whole organization
 ```
 
-Between two groups, the one with the higher **priority** wins; if the priority is the
-same, the older group does. Only one definition per key ever runs on a host, and the
+Between groups, [nesting and priority](#nested-groups) decide. Only one definition per key ever runs on a host, and the
 host's Checks section names the one that did.
 
 That is how you retune a single machine without touching the rest: leave the
@@ -195,9 +239,89 @@ the activity log. Excluding wins: an excluded host stays out even if the selecto
 matches it later. Deleting a host removes it from every group's hand-made entries;
 deleting a group removes its entries.
 
-**Priority** matters only when two groups bind a check with the same key to the same
-host: the higher priority wins, and between equals the older group does. Leave it at
-zero until you actually have overlapping groups.
+**Priority** matters only when two groups that are not above or below each other bind
+a check with the same key to the same host: the higher priority wins, and between
+equals the older group does. Leave it at zero until you actually have overlapping
+groups.
+
+### Nested groups
+
+Groups can be nested. Choose a **Parent group** when you create or edit a group
+(*None (top level)* keeps it at the top). A tree of groups can be five levels deep, and
+a group can never be placed under itself or one of its own children. The list only
+offers parents that keep the tree valid.
+
+With a parent set, **Membership** decides how the group's selector and added hosts are
+read:
+
+- **Only hosts of the parent group:** they count only for hosts that are directly in the
+  parent group. The child is a narrowing of the parent.
+- **Independent:** they decide on their own. The members still count for the parent
+  group.
+
+A group with no selector and no hosts of its own works as a **folder**: it only holds
+child groups. A child placed under a folder defaults to *Independent*, because *Only
+hosts of the parent group* would leave it empty, and the dialog says so.
+
+**Membership.** A host in a child group is also a member of every group above it.
+Excluding a host on a group removes it from that whole branch: the group and all the
+groups under it.
+
+**What adds up.** Everything that binds to a group reaches the hosts of its child
+groups too: check definitions, rules, [maintenance windows and
+silences](/pulsix/user/maintenance-windows/#what-a-window-covers), [alert
+routes](/pulsix/user/notifications/), [status page group
+components](/pulsix/user/status-pages/), personal notification settings, a [vantage
+group](/pulsix/reference/checks/vantage-points/) (a parent used as one gains its
+children's agents for probing) and the [fleet](/pulsix/user/rules-and-states/#the-fleet-overview)
+group filter.
+
+**What overrides.** When more than one group binds the same check key or the same rule
+metric to a host, Pulsix decides in this order:
+
+1. A rule for a specific probing point beats one for every probing point.
+2. A child group beats its ancestors.
+3. Between groups that are not above or below each other, the higher priority wins,
+   then the older group.
+4. Conflicts are shown: when tied groups of equal priority hold rules that judge
+   differently (another threshold, clear condition or duration), the older group wins
+   and the host's checks mark the entry as a conflict. Writing the same rule with
+   different spacing is not a conflict.
+
+Rules and checks bound to a host or to one item still beat every group.
+
+**Switching a rule off.** A disabled rule in a nested group means "no rule here" for
+that group's hosts: the rules of its parent groups and the organization-wide rule no
+longer judge that metric for them. A disabled rule in a top-level group has no effect
+on its own. A rule switched off for one probing point also blocks the group's own rule
+for every probing point, its parents' rules and the organization's rule.
+
+For example, "Linux servers" warns at 80 % CPU. "Linux servers / Build" can bind its own
+CPU rule at 95 %, which overrides the parent's for the build machines only, and
+inherits every other rule. If it binds the same rule switched off, the build machines
+get no CPU warning at all, while the other Linux servers still warn at 80 %.
+
+**Where to see it.**
+
+- **Checks → Monitoring groups** is a folding tree. Member counts include child groups,
+  with the direct count next to it.
+- *Hosts* marks hosts that come from a child group as *from a child group*, with *via*
+  and the child's name, and an added host that the parent group keeps out as *outside
+  the parent group*.
+- A host's Checks section has a **Monitoring groups** card listing the host's groups by
+  path.
+- In that section, checks and rules name the group path they come from, say *overrides*
+  and the group they displaced, and carry a **Conflict** badge with the tied groups
+  named beside it. Rules switched off by a group are listed under *Rules switched off
+  by a group*.
+- The dialog of a group rule lists the hosts where that rule is in a conflict.
+
+**Deleting a group** moves its child groups up one level; they are not deleted.
+
+**For API users.** Groups take `parent_id` and `membership_mode`. In an update, leaving
+either out keeps the current value; sending `null` moves the group to the top level or
+resets the mode to its default. Do not nest groups until every Pulsix server instance
+runs a release with this feature.
 
 A group that a check uses as a [vantage point](/pulsix/reference/checks/vantage-points/)
 cannot be deleted: *Delete…* is refused and names the checks. Take the group out of

@@ -127,6 +127,20 @@ A schedule's notifications are a sub-resource: `GET` and `PUT`
 The response names each channel (`{id, name, kind}`). Reading needs the right to see
 schedules, replacing them the right to edit schedules.
 
+A job template's rules work the same way at `GET` and `PUT`
+`/job-templates/{id}/notifications`, with `on` one of `failure`, `change` or `success`.
+The body also carries `all_runs`: the ids of the channels whose rule covers every run of
+the template; any other channel's rule covers manual runs only. A `PUT` without
+`all_runs` means none, so a script written before it existed resets every rule to
+manual-only. A channel in `all_runs` must appear in a rule, otherwise the answer is 422.
+
+The organization's run rules are `GET` and `PUT` `/api/v1/orgs/{slug}/run-notifications`,
+with the same `{rules: [{on, channels}]}` body; a `PUT` replaces all of them. Reading
+needs the right to see notification channels, replacing them the right to manage them.
+
+In a notification event, `run.trigger` can be `chain` for a follow-up run that has no
+schedule or trigger.
+
 `GET /api/v1/orgs/{slug}/calendar?from=…&to=…` (RFC 3339 times, at most six weeks
 apart) returns `{entries, maintenance, truncated}`. Each entry is one occurrence of a
 schedule: `state` is `planned` for one still ahead, otherwise the recorded outcome
