@@ -2,7 +2,7 @@
 title: Data table
 description: A table that sorts, hides and shows columns, activates rows, picks rows, opens a panel under a row, folds rows under group headers, and pins a trailing actions cell against the right edge while wide columns scroll.
 sidebar:
-  order: 79
+  order: 83
 ---
 
 import BrixApi from '../../../../components/brix/BrixApi.astro';
@@ -16,3 +16,9 @@ In the React package a sortable head with `sortChoices` and a row's kebab (`rowA
 Both packages draw a row link from `rowHref` that holds an in-app path through your application's link door (`createLinkDoor` or `provideLinkDoor` in Vue, `LinkDoorProvider` in React), and anything else as a plain link. Without a door, the Vue package draws it as your registered router link, and the React package as a plain link. The React package also takes `onNavigate(to, event)`, which overrides the door: cancel the event and route. The same holds for a link row in a row's menu.
 
 In the React package a press or a key in an element you portal out of a cell or an expanded panel with your own `createPortal` still reaches the table: a press there can activate a row of a `rowActivatable` table, and Escape there closes the expanded panels. In the Vue package the table hears neither from an element you teleport out of it.
+
+With `virtual`, the Vue table emits `endReached` and the React table calls `onEndReached`. React always calls the latest function, so passing a new function on each render changes nothing. Both ask again when `loadingMore` or `loading` ends, so a list too short to scroll still asks after each append. A load that fails and appends nothing does not ask again, so offer a retry of your own.
+
+On the server and in the first client render, the Vue table with `virtual` draws the first 30 rows and one spacer, and that markup hydrates. The React table draws the same 30 rows on its first render, but the React package makes no promise about server rendering.
+
+Both tables ignore `virtual` with `groupKey`, with a tree (`parentKey` without `treeFlat`) and with expanded panels, draw every row, and warn once in development. In Vue the panels are the `expanded` slot; in React they are the `expanded` render prop. While the table draws cards, both ignore `virtual` without a warning.

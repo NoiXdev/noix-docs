@@ -1,0 +1,16 @@
+---
+title: Message list
+description: A dense list of messages, a listbox with one active row and a selection of several, with a head that a selection bar replaces and an end that loads more.
+sidebar:
+  order: 97
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="message-list" />
+
+## Notes
+
+Escape clears a selection in both packages, and reaches you differently. In Vue the list cancels the key and stops it, so a listener on the list's root never hears it. In React the list cancels it from the window's capture phase and clears the selection first; the key still bubbles, so an `onKeyDown` on the list does hear it, already cancelled (`defaultPrevented` is `true`). In both packages a dialog around the list stays open, and an Escape with nothing to clear is left alone. Only the listbox clears on Escape: the key on the head's box or on the clear button clears nothing.
+
+Without `now`, the two packages read the clock at different times. Vue reads it at setup, at mount and when the rows change, and renders under a server. React reads it at the first render and again, while rendering, when the rows change; the React package makes no promise about server rendering. In neither package does the list tick, so pass `now` if a list stays open across midnight.

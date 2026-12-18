@@ -1,0 +1,16 @@
+---
+title: Task list
+description: "A list of the background work an application runs: each task with a progress bar, a state and its actions, and the list's own actions."
+sidebar:
+  order: 102
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="task-list" />
+
+## Notes
+
+In the Vue package `TaskList` and `TaskTray` notice a task changed in place: a mutated item, a push and a splice on the array you pass are noticed as a new array is. In the React package they follow a new `items` array only. Give a new array whenever a task changes, or the outcome on the status line, the focus handed on when a row leaves and the `clearDoneAfter` timers do not follow the change.
+
+An `onClick` you pass to `TaskTray` lands on its trigger. Calling `preventDefault()` in it keeps the panel shut in the React package. In the Vue package the trigger opens the panel even when your handler calls `preventDefault()`.

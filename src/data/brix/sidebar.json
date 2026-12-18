@@ -11,6 +11,7 @@
       "time-zone-select",
       "multi-select",
       "tag-input",
+      "recipient-field",
       "search-field",
       "morph-select",
       "checkbox",
@@ -47,6 +48,7 @@
       "qr-code",
       "relative-time",
       "spinner",
+      "progress-bar",
       "timeline"
     ]
   },
@@ -70,6 +72,7 @@
       "frames",
       "containers",
       "nav",
+      "tree-nav",
       "breadcrumbs",
       "stepper",
       "section-nav",
@@ -109,6 +112,7 @@
       "colour-picker",
       "icon-picker",
       "pin-field",
+      "numeric-keypad",
       "address-field"
     ]
   },
@@ -118,6 +122,7 @@
       "data-table",
       "chart",
       "segmented-bar",
+      "meter",
       "sparkline",
       "stat-tile",
       "json-viewer",
@@ -126,7 +131,9 @@
       "filter-check-menu",
       "sortable-list",
       "board",
-      "filter-bar"
+      "dashboard-grid",
+      "filter-bar",
+      "message-list"
     ]
   },
   {
@@ -136,6 +143,7 @@
       "timer-chip",
       "user-menu",
       "notification-list",
+      "task-list",
       "comments",
       "result-window",
       "build-stamp",
