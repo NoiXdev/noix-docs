@@ -1623,7 +1623,7 @@
             "kind": "function",
             "signature": "(locale: string, timeZone?: string) => CalendarText",
             "value": null,
-            "description": "The words of `locale` for days and times. Days are written in UTC (they are calendar days), and times in `timeZone`, the runtime's own when none is given or `Intl` refuses it. The grid is Gregorian, so every date is written in the Gregorian calendar whatever the language's own calendar is (a Persian or a Buddhist year would name a different month over the same days), and in the language's own digits, in headings and day numbers alike. Build it once per language and zone: it holds nine formatters."
+            "description": "The words of `locale` for days and times. Days are written in UTC (they are calendar days), and times in `timeZone`, the runtime's own when none is given or `Intl` refuses it. The grid is Gregorian, so every date is written in the Gregorian calendar whatever the language's own calendar is (a Persian or a Buddhist year would name a different month over the same days), and in the language's own digits, in headings and day numbers alike. Build it once per language and zone: it holds ten formatters."
           },
           {
             "name": "calendarWeek",
@@ -1956,6 +1956,20 @@
         "importPath": "@noix-dev/brix-core",
         "entries": [
           {
+            "name": "cardParts",
+            "kind": "function",
+            "signature": "(drawn: readonly DataTableColumn[], options?: { titleColumn?: string; statusColumn?: string; linkColumn?: string; }) => DataTableCardParts",
+            "value": null,
+            "description": "Splits the columns a table draws, in the order it draws them, into a card's parts. The status is the drawn column `statusColumn` names, else none. The title is the drawn column `titleColumn` names, else the one `linkColumn` names, else the first drawn column, never the status; a named column that is not drawn (hidden in the column menu) is passed over, so the next choice takes its place, and with no other column drawn there is no title. Every other drawn column is a field unless it says `card: false`; the title and the status are drawn whatever it says. Pure: a card list built by hand splits its columns by the same rule."
+          },
+          {
+            "name": "cardsQuery",
+            "kind": "function",
+            "signature": "(target: BreakpointName | string) => string",
+            "value": null,
+            "description": "The media query a data table's `cardsBelow` asks of the viewport. A breakpoint name gives \"narrower than\" it, `(max-width: <px - 1>px)`, so `cardsQuery('md')` is `(max-width: 767px)` and matches a phone; a string that starts with `(` is a media query of its own and is returned as given, so `(min-width: 0px)` matches at every width. Anything else throws a `TypeError` naming the accepted names, as `breakpointQuery` does. Touches neither `window` nor `document`."
+          },
+          {
             "name": "defaultVisibleKeys",
             "kind": "function",
             "signature": "(columns: readonly DataTableColumn[]) => string[]",
@@ -2040,6 +2054,20 @@
             "description": "The roving tab stop of a table's body rows: `last` when it is among `stops`, else the first stop, else `null`. `stops` are the keys of the drawn rows that take focus, in order, and `last` is the key of the row that held focus last, or `null`."
           },
           {
+            "name": "sortEntries",
+            "kind": "function",
+            "signature": "(drawn: readonly DataTableColumn[]) => DataTableSortEntry[]",
+            "value": null,
+            "description": "The entries of the sort menu a card list draws in place of the sortable heads, in the order the table draws its columns: a column with `sortChoices` lists each choice (its `column` and `label`), and a `sortable` column lists itself (its `key` and `label`). A sort column listed twice keeps its first entry. Each entry is drawn once ascending and once descending."
+          },
+          {
+            "name": "sortEntryLabel",
+            "kind": "function",
+            "signature": "(sort: TableSort, entries: readonly DataTableSortEntry[], columns?: readonly DataTableColumn[]) => string | null",
+            "value": null,
+            "description": "The words a card list's sort control prints for the sort in force: the entry that names its column, else the column of that key among `columns` (one the column menu hides), else the key itself; `null` while nothing is sorted."
+          },
+          {
             "name": "treeKeyAction",
             "kind": "function",
             "signature": "(key: string, row: TreeRow<unknown>, dir?: \"ltr\" | \"rtl\") => TreeKeyAction | null",
@@ -2069,8 +2097,10 @@
           }
         ],
         "types": [
+          "DataTableCardParts",
           "DataTableColumn",
           "DataTableSortChoice",
+          "DataTableSortEntry",
           "RowActivatable",
           "RowKeyAction",
           "SelectionKey",
@@ -2317,6 +2347,85 @@
           }
         ],
         "types": []
+      },
+      {
+        "id": "frame-list-detail",
+        "title": "Frame list detail",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "clampFrameListWidth",
+            "kind": "function",
+            "signature": "(width: number, frameWidth?: number) => number",
+            "value": null,
+            "description": "`width` held into `frameListBounds(frameWidth)` and rounded to a whole pixel. A width that is not a number (`NaN`, `undefined` read as one) is the minimum."
+          },
+          {
+            "name": "FRAME_DETAIL_MIN_WIDTH",
+            "kind": "constant",
+            "signature": "number",
+            "value": "360",
+            "description": "The width a resizable list always leaves the detail pane, in CSS pixels."
+          },
+          {
+            "name": "FRAME_LIST_MAX_WIDTH",
+            "kind": "constant",
+            "signature": "number",
+            "value": "480",
+            "description": "The widest a resizable list is drawn, in CSS pixels."
+          },
+          {
+            "name": "FRAME_LIST_MIN_WIDTH",
+            "kind": "constant",
+            "signature": "number",
+            "value": "240",
+            "description": "The narrowest a resizable list is drawn, in CSS pixels."
+          },
+          {
+            "name": "FRAME_LIST_SIZES",
+            "kind": "constant",
+            "signature": "Readonly<{ sm: 280; md: 340; lg: 400 }>",
+            "value": null,
+            "description": "The list pane's named widths, in CSS pixels. Frozen."
+          },
+          {
+            "name": "FRAME_LIST_STEP",
+            "kind": "constant",
+            "signature": "number",
+            "value": "16",
+            "description": "How far one separator arrow key press moves the list, in CSS pixels."
+          },
+          {
+            "name": "FRAME_LIST_STEP_LARGE",
+            "kind": "constant",
+            "signature": "number",
+            "value": "64",
+            "description": "How far one separator arrow key press moves the list with Shift held, in CSS pixels."
+          },
+          {
+            "name": "frameListBounds",
+            "kind": "function",
+            "signature": "(frameWidth?: number) => FrameListBounds",
+            "value": null,
+            "description": "The range a resizable list's width is held to in a frame `frameWidth` pixels wide: `FRAME_LIST_MIN_WIDTH` to `FRAME_LIST_MAX_WIDTH`, and never so wide that the detail drops under `FRAME_DETAIL_MIN_WIDTH`. Where the frame is narrower than both minimums together the list keeps its minimum and `max` equals `min`: the list stays usable and the detail takes what is left. A width that is not known yet (the server, a first render before any measuring) leaves the upper bound at `FRAME_LIST_MAX_WIDTH`."
+          },
+          {
+            "name": "frameSeparatorDrag",
+            "kind": "function",
+            "signature": "(startWidth: number, dx: number, bounds: FrameListBounds, direction?: \"ltr\" | \"rtl\") => number",
+            "value": null,
+            "description": "The list's width while a pointer drags the separator: the width it had when the drag began, moved by the pointer's horizontal travel `dx` in the reading direction, clamped."
+          },
+          {
+            "name": "frameSeparatorStep",
+            "kind": "function",
+            "signature": "(press: FrameSeparatorKey, width: number, bounds: FrameListBounds, direction?: \"ltr\" | \"rtl\") => number | null",
+            "value": null,
+            "description": "The list's width after a key press on the separator, or `null` for a key the separator does not take. ArrowLeft and ArrowRight move it `FRAME_LIST_STEP` pixels, `FRAME_LIST_STEP_LARGE` with Shift, following the reading direction: the list is at the start, so the arrow that points away from it widens it (ArrowRight in a left-to-right page, ArrowLeft in a right-to-left one). Home goes to the minimum and End to the maximum. The result is clamped, so at either end a further press answers the same width: the separator clamps, it never wraps. A key pressed with Alt, Ctrl or Meta is the browser's (Alt with ArrowLeft goes back in the history), so it answers `null` too; Shift is the large step."
+          }
+        ],
+        "types": ["FrameListBounds", "FrameListSize", "FrameSeparatorKey"]
       },
       {
         "id": "group-text",
@@ -2774,6 +2883,13 @@
             "description": "Fills `{name}` placeholders in a label template; an unknown placeholder stays as written."
           },
           {
+            "name": "FRAMES_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the frames family reads, with their English defaults."
+          },
+          {
             "name": "ICON_PICKER_LABELS",
             "kind": "constant",
             "signature": null,
@@ -2828,6 +2944,13 @@
             "signature": "Readonly<{ moneyFieldNegative: string; moneyFieldAtMost: string; moneyFieldAtLeast: string; moneyFieldUnreadable: string; }>",
             "value": null,
             "description": "The labels the money field family reads, with their English defaults."
+          },
+          {
+            "name": "MONTH_NAVIGATOR_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the month navigator family reads, with their English defaults."
           },
           {
             "name": "MORPH_SELECT_LABELS",
@@ -3122,12 +3245,14 @@
           "FilterBarLabels",
           "FilterCheckMenuLabels",
           "FormFieldLabels",
+          "FramesLabels",
           "IconPickerLabels",
           "ImageCropDialogUiLabels",
           "ImageUploadUiLabels",
           "JsonViewerLabels",
           "LogViewerLabels",
           "MoneyFieldLabels",
+          "MonthNavigatorLabels",
           "MorphSelectLabels",
           "MultiSelectLabels",
           "NavLabels",
@@ -3334,6 +3459,73 @@
           }
         ],
         "types": ["LogLine", "LogPiece", "LogTime", "LogTone"]
+      },
+      {
+        "id": "month-grid",
+        "title": "Month grid",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "addMonths",
+            "kind": "function",
+            "signature": "(month: string, n: number) => string",
+            "value": null,
+            "description": "`month` ('YYYY-MM') moved by `n` months; the month itself for a month that is not one."
+          },
+          {
+            "name": "calendarGridKey",
+            "kind": "function",
+            "signature": "(event: CalendarGridKeyEvent, from: CalendarGridSpot, options: CalendarGridKeyOptions) => CalendarGridSpot | null",
+            "value": null,
+            "description": "Where a key moves in a calendar grid, from a day or from a week's number, or `null` for a key the grid leaves to the browser. ArrowLeft and ArrowRight move a day in the reading direction (from a week's first day, back reaches its number when `weekColumn` is set, and forward from a number reaches its first day), ArrowUp and ArrowDown a week (a number to the next), Home and End to the week's first and last day, PageUp and PageDown a month keeping the day (the month's last when it has fewer), and a year with Shift. An arrow, Home, End or a page key with Alt, Ctrl or Meta is left to the browser, and so is every other key. A day past `min` or `max` is never landed on: the move stops at the bound, and a week wholly past one is not reached. Back from the first available day of a week that starts before `min` reaches that week's number, and a number's ArrowUp and ArrowDown stop at the first and the last of `weeks`."
+          },
+          {
+            "name": "calendarMarks",
+            "kind": "function",
+            "signature": "(events: readonly (CalendarEventLike & { tone?: unknown; })[], timeZone?: string, range?: { start: string; end: string; }) => MonthMark[]",
+            "value": null,
+            "description": "The calendar view's events as a month navigator's marks: one per day an event touches in `timeZone` (the runtime's own when none is given or `Intl` refuses it), with how many events touch the day and the most urgent semantic tone among them (a consumer's own tone counts as neutral), in day order. A day is read as the calendar view reads it: an all-day event from its start day to its end (a plain-day end inclusive, an instant exclusive), a timed event on every day from its start to its end, exclusive, so one that ends at midnight stays on its day. Give `range` to keep the days of the months on show; without it an event is spread over a year at most. An event whose start cannot be read is left out."
+          },
+          {
+            "name": "calendarMonthOf",
+            "kind": "function",
+            "signature": "(value: unknown) => string | null",
+            "value": null,
+            "description": "The month a value names, 'YYYY-MM': a month as it is, or the month of a day or a date-time ('2026-12-09' and '2026-12-09T10:00:00Z' are '2026-12'). `null` for anything else, a thirteenth month included."
+          },
+          {
+            "name": "monthBand",
+            "kind": "function",
+            "signature": "(range: { start: string; end: string; } | undefined | null, month: string, weekStart: number) => { start: string; end: string; } | null",
+            "value": null,
+            "description": "The part of a range (`start` to `end`, inclusive days) a month navigator draws as its band: the range cut to the six weeks of `month`, or `null` when nothing of it is on show, when it is not a range of days, or when it covers the whole month, because the grid then is the range."
+          },
+          {
+            "name": "monthGrid",
+            "kind": "function",
+            "signature": "(month: string, weekStart: number, bounds?: { min?: string; max?: string; }) => MonthGridWeek[]",
+            "value": null,
+            "description": "The weeks a month navigator draws for `month` ('YYYY-MM'): always six, from `weekStart` (0 is Sunday), so the grid's height never changes between months. Each carries the ISO week number of its fourth day (the calendar view's rule, which gives a week that starts on Sunday the number most of its days carry), and each day says whether it belongs to another month and whether it lies past `min` or `max`. An empty list for a month that is not one."
+          },
+          {
+            "name": "readMonthMarks",
+            "kind": "function",
+            "signature": "(marks: readonly MonthMark[]) => Map<string, MonthMarkReading>",
+            "value": null,
+            "description": "The caller's marks read once, per day: a day given more than once takes its most urgent tone (danger, warning, info, success, neutral) and the sum of its counts when every mark for it gave one, else no count. A mark with a count of 0 marks nothing; a tone that is not one of the five is neutral, and a mark whose day is not a day is left out."
+          }
+        ],
+        "types": [
+          "CalendarGridKeyEvent",
+          "CalendarGridKeyOptions",
+          "CalendarGridSpot",
+          "MonthGridDay",
+          "MonthGridWeek",
+          "MonthMark",
+          "MonthMarkReading",
+          "MonthMarkTone"
+        ]
       },
       {
         "id": "menu-href",
