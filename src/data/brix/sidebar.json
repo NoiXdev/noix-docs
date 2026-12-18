@@ -84,7 +84,8 @@
       "date-range-picker",
       "date-time-picker",
       "time-picker",
-      "calendar-view"
+      "calendar-view",
+      "month-navigator"
     ]
   },
   {

@@ -14,16 +14,16 @@ import { Button, Dialog, Tabs } from '@noix-dev/brix-vue';
 import { Button, Dialog, Tabs } from '@noix-dev/brix-react';
 ```
 
-brix has 100 component families, and both packages hold all of them, split the same way:
+brix has 103 component families, and both packages hold all of them, split the same way:
 
-- **`@noix-dev/brix-vue`** holds all 100. Ninety come from the main entry point. Ten have their own import path, and an eleventh path opens one component of a family the main entry point otherwise carries.
-- **`@noix-dev/brix-react`** holds all 100 too. Ninety come from the main entry point. Ten have their own import path, and an eleventh path opens `CommentComposer`, as in Vue.
+- **`@noix-dev/brix-vue`** holds all 103. Ninety-two come from the main entry point. Eleven have their own import path, and a twelfth path opens one component of a family the main entry point otherwise carries.
+- **`@noix-dev/brix-react`** holds all 103 too. Ninety-two come from the main entry point. Eleven have their own import path, and a twelfth path opens `CommentComposer`, as in Vue.
 
 Beside the components, both main entry points export a few helpers: `cn`, the label provider and hook, `useToasts`, `createUpdateCheck` and the session monitor. The [functions reference](/brix/reference/functions/) lists them per package. The label provider is `createUiLabels` (for the whole application) and `provideUiLabels` (for a subtree) in Vue, and `UiLabelsProvider` in React.
 
 ## The Vue families behind their own door
 
-Ten Vue families are **not** in the main entry point. Each of them either carries a third-party library or imports a family that does, and each has its own import path:
+Eleven Vue families are **not** in the main entry point. Each of them either carries a third-party library or imports a family that does, and each has its own import path:
 
 ```ts
 import { DatePicker } from '@noix-dev/brix-vue/date-picker';
@@ -35,10 +35,11 @@ import { RichEditor } from '@noix-dev/brix-vue/rich-editor';
 import { CodeEditor } from '@noix-dev/brix-vue/code-editor';
 import { BarChart, StackedBarChart, LineChart } from '@noix-dev/brix-vue/chart';
 import { CalendarView } from '@noix-dev/brix-vue/calendar-view';
+import { MonthNavigator } from '@noix-dev/brix-vue/month-navigator';
 import { QrCode } from '@noix-dev/brix-vue/qr-code';
 ```
 
-**An eleventh door opens one component, not a family.** `CommentComposer` carries no library of its own, but it renders the rich editor, so its module graph reaches tiptap. It therefore has a door while the rest of its family, `CommentMessage` and `CommentThread`, stays in the main entry point, the way `FileUpload` stays beside `ImageUpload`:
+**A twelfth door opens one component, not a family.** `CommentComposer` carries no library of its own, but it renders the rich editor, so its module graph reaches tiptap. It therefore has a door while the rest of its family, `CommentMessage` and `CommentThread`, stays in the main entry point, the way `FileUpload` stays beside `ImageUpload`:
 
 ```ts
 import { CommentComposer } from '@noix-dev/brix-vue/comment-composer';
@@ -57,6 +58,7 @@ The libraries are declared as **optional** peer dependencies. If you render one 
 | `@noix-dev/brix-vue/code-editor`       | `codemirror`, `@codemirror/state`, `@codemirror/view`, `@codemirror/language`, `@lezer/highlight` |
 | `@noix-dev/brix-vue/chart`             | `chart.js`, `vue-chartjs`                                                                         |
 | `@noix-dev/brix-vue/calendar-view`     | `@internationalized/date`: it has no library of its own, but it imports the date picker's calendar |
+| `@noix-dev/brix-vue/month-navigator`   | `@internationalized/date`: it has no library of its own, but it imports the date picker's calendar |
 | `@noix-dev/brix-vue/comment-composer`  | the three tiptap packages: it has no library of its own, but it renders the rich editor           |
 | `@noix-dev/brix-vue/qr-code`           | `uqr`                                                                                             |
 
@@ -72,9 +74,9 @@ The cost is that a family's import path depends on whether it carries a library.
 
 ### Four notes that have caught people out
 
-**The date library is four doors, not one.** It is reached through the calendar panel, which the range and date-and-time pickers and the calendar view import from the single-date one.
+**The date library is five doors, not one.** It is reached through the calendar panel, which the range and date-and-time pickers, the calendar view and the month navigator import from the single-date one.
 
-**"Optional" does not mean "absent" for the date library.** `reka-ui`, which the rest of the Vue components use, depends on `@internationalized/date` directly, so it is in your dependency tree even when you declare nothing. Declare it anyway if you render a date field or a calendar view: the four doors rely on you doing so, and a transitive copy is not a contract.
+**"Optional" does not mean "absent" for the date library.** `reka-ui`, which the rest of the Vue components use, depends on `@internationalized/date` directly, so it is in your dependency tree even when you declare nothing. Declare it anyway if you render a date field, a calendar view or a month navigator: the five doors rely on you doing so, and a transitive copy is not a contract.
 
 **`cropperjs` is the other kind.** Nothing puts it in your tree unless you ask for it, so an application that never imports the two cropper paths installs and builds without it. `uqr`, the QR code's generator, is the same kind.
 
@@ -82,7 +84,7 @@ The cost is that a family's import path depends on whether it carries a library.
 
 ## The React families behind their own door
 
-The React package has the same eleven doors as Vue, under the same names and for the same reason:
+The React package has the same twelve doors as Vue, under the same names and for the same reason:
 
 ```ts
 import { DatePicker } from '@noix-dev/brix-react/date-picker';
@@ -94,6 +96,7 @@ import { RichEditor } from '@noix-dev/brix-react/rich-editor';
 import { CodeEditor } from '@noix-dev/brix-react/code-editor';
 import { BarChart, StackedBarChart, LineChart } from '@noix-dev/brix-react/chart';
 import { CalendarView } from '@noix-dev/brix-react/calendar-view';
+import { MonthNavigator } from '@noix-dev/brix-react/month-navigator';
 import { CommentComposer } from '@noix-dev/brix-react/comment-composer';
 import { QrCode } from '@noix-dev/brix-react/qr-code';
 ```
@@ -111,12 +114,13 @@ import { QrCode } from '@noix-dev/brix-react/qr-code';
 | `@noix-dev/brix-react/code-editor`       | `codemirror`, `@codemirror/state`, `@codemirror/view`, `@codemirror/language`, `@lezer/highlight` |
 | `@noix-dev/brix-react/chart`             | `chart.js`                                                                                        |
 | `@noix-dev/brix-react/calendar-view`     | `react-aria`, `react-stately`, `@internationalized/date`: it imports the date picker's calendar    |
+| `@noix-dev/brix-react/month-navigator`   | `react-aria`, `react-stately`, `@internationalized/date`: it imports the date picker's calendar    |
 | `@noix-dev/brix-react/comment-composer`  | the three tiptap packages: it has no library of its own, but it renders the rich editor           |
 | `@noix-dev/brix-react/qr-code`           | `uqr`                                                                                             |
 
 The lists differ from Vue's in two ways:
 
-- **The date doors need two more packages.** The React calendar is built on `react-aria` and `react-stately`, so the three date paths and the calendar view need them beside `@internationalized/date`, which is all the Vue date paths need.
+- **The date doors need two more packages.** The React calendar is built on `react-aria` and `react-stately`, so the three date paths, the calendar view and the month navigator need them beside `@internationalized/date`, which is all the Vue date paths need.
 - **The React package needs no wrapper package.** The rich editor takes `@tiptap/core` where Vue takes `@tiptap/vue-3`, and the chart takes `chart.js` alone, without a counterpart of `vue-chartjs`.
 
 A package on both lists has the same range in both. An application that never imports these paths installs and builds without them.
