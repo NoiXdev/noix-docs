@@ -46,7 +46,7 @@
             "kind": "function",
             "signature": "(language: string) => Plugin",
             "value": null,
-            "description": "A Vue plugin: `app.use(createUiLanguage('de-CH'))` says the language once for the application. The families that write dates, times, numbers, money or time zones (the date components, the calendar view, the money field, the time zone select, the cron field, the relative time, the timeline, the sparkline, the timer chip, the segmented bar, the filter check menu and the text limit counter) read it when they are given no `locale` of their own. For the date pickers and the calendar view, a date defaults provider's `locale` still comes before it."
+            "description": "A Vue plugin: `app.use(createUiLanguage('de-CH'))` says the language once for the application. The families that write dates, times, numbers, money or time zones (the date components, the calendar view, the money field, the time zone select, the cron field, the relative time, the timeline, the sparkline, the timer chip, the segmented bar, the meter, the filter check menu and the text limit counter) read it when they are given no `locale` of their own. For the date pickers and the calendar view, a date defaults provider's `locale` still comes before it."
           },
           {
             "name": "provideUiLanguage",
@@ -671,7 +671,7 @@
             "kind": "component",
             "signature": "({ language, children }: { language: string; children: ReactNode; }) => ReactElement",
             "value": null,
-            "description": "Says the language once for everything below it, the counterpart of the Vue package's `createUiLanguage` plugin and `provideUiLanguage`: `<UiLanguageProvider language=\"de-CH\">`. The families that write dates, times, numbers, money or time zones (the date components, the calendar view, the money field, the time zone select, the cron field, the relative time, the timeline, the sparkline, the timer chip, the segmented bar, the filter check menu and the text limit counter) read it when they are given no `locale` of their own. A provider further down names a subtree's own language and wins over an outer one."
+            "description": "Says the language once for everything below it, the counterpart of the Vue package's `createUiLanguage` plugin and `provideUiLanguage`: `<UiLanguageProvider language=\"de-CH\">`. The families that write dates, times, numbers, money or time zones (the date components, the calendar view, the money field, the time zone select, the cron field, the relative time, the timeline, the sparkline, the timer chip, the segmented bar, the meter, the filter check menu and the text limit counter) read it when they are given no `locale` of their own. A provider further down names a subtree's own language and wins over an outer one."
           },
           {
             "name": "useUiLanguage",
@@ -1560,7 +1560,7 @@
             "kind": "function",
             "signature": "<E extends CalendarEventLike>(date: string, weekStart: number, events: readonly E[], timeZone?: string) => { day: string; events: E[]; }[]",
             "value": null,
-            "description": "The agenda of `date`'s week: each day that has events, with its events (all-day and multi-day ones first, on every day they cover, then the timed ones in start order). Days without events are left out. A timed event across midnight is one item on its first day, or on the week's first day when it began before it, so every view shows the part in range."
+            "description": "The agenda of `date`'s week: each day that has events, with its events (all-day and multi-day ones first, on every day they cover, then the timed ones in start order). Days without events are left out. A timed event across midnight is one item on its first day, or on the week's first day when it began before it, so every view shows the part in range. The compact list and the components' agenda print a day's parts with `calendarDayPieces`, which also lists a short night job on its second day."
           },
           {
             "name": "calendarDate",
@@ -1570,11 +1570,18 @@
             "description": "The day a `date` names: a 'YYYY-MM-DD' day, or the day at the head of a date-time ('2026-12-09T10:00:00Z' is 9 December). `null` for anything else, an impossible day such as '2026-02-30' included. A component draws today for `null` and says so in development."
           },
           {
+            "name": "calendarDayPieces",
+            "kind": "function",
+            "signature": "<E extends CalendarEventLike>(day: string, events: readonly E[], timeZone?: string) => CalendarDayPiece<E>[]",
+            "value": null,
+            "description": "The events that touch one day, each with the part of it that falls on that day: an all-day event on every day it covers, a timed event of 24 hours or more on every day it covers, and a shorter one that crosses midnight on both of its days. All-day events come first, earlier start days first and then in the order given; then the timed parts, by the minute the part starts on the day's wall clock (0 for a part that began on an earlier day), then by the event's start, then in the order given. A `day` that is not a day is today in the runtime's zone."
+          },
+          {
             "name": "calendarEventName",
             "kind": "function",
             "signature": "(event: CalendarEventLike & { title: string; status?: string; }, text: CalendarText, allDay: string, words?: CalendarNameWords) => string",
             "value": null,
-            "description": "An event's accessible name: its time, its title, its days when it covers more than one (with `words.span`), that it goes on from an earlier day (with `words.continued`, on a piece drawn on a later `words.day`), and the caller's status, joined with \", \". The time is the all-day word for an all-day event, the start and end for a timed event that crosses midnight, else the start."
+            "description": "An event's accessible name: its time, its title, its days when it covers more than one (with `words.span`), that it goes on from an earlier day (with `words.continued`, on a piece drawn on a later `words.day`), and the caller's status, joined with \", \". The time is the all-day word for an all-day event, the start and end for a timed event that crosses midnight, else the start; with `words.piece`, it is that part's time as `calendarPieceTime` prints it."
           },
           {
             "name": "calendarEventTime",
@@ -1602,7 +1609,14 @@
             "kind": "function",
             "signature": "<E extends CalendarEventLike>(date: string, weekStart: number, events: readonly E[], timeZone?: string, rows?: number) => MonthWeek<E>[]",
             "value": null,
-            "description": "The month view of `date`: the weeks that cover its month, from `weekStart` (0 is Sunday). Per week, the bars of all-day and multi-day events in lanes (an event across weeks is a bar in each, with `continuesBefore` and `continuesAfter`), and per day its timed events in start order (equal starts in the order given) and what fits `rows` rows: when the day holds more, the last row is left for \"+n more\". A timed event of 24 hours or more across days is a bar; a shorter one that crosses midnight is one item on its first day, or on the grid's first day when it began before."
+            "description": "The month view of `date`: the weeks that cover its month, from `weekStart` (0 is Sunday). Per week, the bars of all-day and multi-day events in lanes (an event across weeks is a bar in each, with `continuesBefore` and `continuesAfter`), and per day its timed events in start order (equal starts in the order given) and what fits `rows` rows: when the day holds more, the last row is left for \"+n more\". A timed event of 24 hours or more across days is a bar; a shorter one that crosses midnight is one item on its first day, or on the grid's first day when it began before. `rows` is `Infinity` for no limit: every event of a day gets a row and no day keeps one for '+n more'."
+          },
+          {
+            "name": "calendarPieceTime",
+            "kind": "function",
+            "signature": "(piece: CalendarDayPiece<CalendarEventLike>, text: CalendarText, allDay: string) => string",
+            "value": null,
+            "description": "A day's part of an event as the compact list and the agenda print it: the all-day word for an all-day event and for a part that covers the whole day (a middle day, a first day that starts at midnight, or a part from midnight to the next), its start to the end of the day on a first day (\"14:00–24:00\"), the start of the day to its end on a last day (\"00:00–11:00\"), and otherwise what `calendarEventTime` prints. An end at exactly the next midnight is written as the end of the day (\"22:00–24:00\"), in the language's way (`CalendarText.dayEnd`, else \"24:00\")."
           },
           {
             "name": "calendarRange",
@@ -1623,7 +1637,7 @@
             "kind": "function",
             "signature": "(locale: string, timeZone?: string) => CalendarText",
             "value": null,
-            "description": "The words of `locale` for days and times. Days are written in UTC (they are calendar days), and times in `timeZone`, the runtime's own when none is given or `Intl` refuses it. The grid is Gregorian, so every date is written in the Gregorian calendar whatever the language's own calendar is (a Persian or a Buddhist year would name a different month over the same days), and in the language's own digits, in headings and day numbers alike. Build it once per language and zone: it holds ten formatters."
+            "description": "The words of `locale` for days and times. Days are written in UTC (they are calendar days), and times in `timeZone`, the runtime's own when none is given or `Intl` refuses it. The grid is Gregorian, so every date is written in the Gregorian calendar whatever the language's own calendar is (a Persian or a Buddhist year would name a different month over the same days), and in the language's own digits, in headings and day numbers alike. Build it once per language and zone: it holds eleven formatters."
           },
           {
             "name": "calendarWeek",
@@ -1657,6 +1671,7 @@
         "types": [
           "CalendarBar",
           "CalendarDay",
+          "CalendarDayPiece",
           "CalendarDayRow",
           "CalendarEventLike",
           "CalendarNameWords",
@@ -1970,11 +1985,32 @@
             "description": "The media query a data table's `cardsBelow` asks of the viewport. A breakpoint name gives \"narrower than\" it, `(max-width: <px - 1>px)`, so `cardsQuery('md')` is `(max-width: 767px)` and matches a phone; a string that starts with `(` is a media query of its own and is returned as given, so `(min-width: 0px)` matches at every width. Anything else throws a `TypeError` naming the accepted names, as `breakpointQuery` does. Touches neither `window` nor `document`."
           },
           {
+            "name": "defaultDragItems",
+            "kind": "function",
+            "signature": "(keys: readonly (string | number)[]) => DraggedItem[]",
+            "value": null,
+            "description": "The default payload items: each key as `{ id: String(key), kind: 'row', label: String(key) }`."
+          },
+          {
             "name": "defaultVisibleKeys",
             "kind": "function",
             "signature": "(columns: readonly DataTableColumn[]) => string[]",
             "value": null,
             "description": "The one definition of \"visible by default\", shared by the column menu's reset and by any per-user preference default a caller keeps: a column is on unless it opts out with `defaultVisible: false`, and an `alwaysVisible` column is on regardless (it cannot be hidden, so a reset must keep it)."
+          },
+          {
+            "name": "dragKeys",
+            "kind": "function",
+            "signature": "(key: string | number, selectedKeys: readonly (string | number)[] | undefined) => (string | number)[]",
+            "value": null,
+            "description": "The keys a drag from this row carries: the selection in its order when the row is chosen, else the row. The selection is taken whole, keys on no page the table shows included."
+          },
+          {
+            "name": "frozenWidthsReady",
+            "kind": "function",
+            "signature": "(widths: readonly number[]) => boolean",
+            "value": null,
+            "description": "Whether measured head widths may be frozen: every width is a finite number above 0."
           },
           {
             "name": "headSelection",
@@ -2005,6 +2041,13 @@
             "description": "Whether a click on a body row should activate the row (open it, expand it): true for a click on the plain cells, false for one on a genuine control, in the trailing actions cell or the selection cell, or while a text selection reaches into the row. A caller whose event's `currentTarget` is not the row, as with the native event a React handler hands on, passes the row as the second argument, or any text selection in the page blocks the press."
           },
           {
+            "name": "isRowDraggable",
+            "kind": "function",
+            "signature": "<T>(setting: RowDraggable<T> | undefined, row: T) => boolean",
+            "value": null,
+            "description": "Whether `row` can be dragged under `setting`; `undefined` and `false` say no, `true` says yes for every row, and a predicate is asked about this row. A data table calls it per row on every render, so a predicate should be cheap and pure."
+          },
+          {
             "name": "nextSort",
             "kind": "function",
             "signature": "(sort: TableSort, key: string, cycle?: SortCycle) => TableSort",
@@ -2024,6 +2067,27 @@
             "signature": "(columns: readonly DataTableColumn[], visibleKeys: readonly string[], order: \"columns\" | \"visibleKeys\") => DataTableColumn[]",
             "value": null,
             "description": "Which columns a table draws, in which order. `'columns'` keeps the definition order and draws a column that is `alwaysVisible` or named in `visibleKeys`, as a table always has. `'visibleKeys'` draws the named columns in the order of the keys, a key naming no column skipped and a repeated key counted once (the first), with every `alwaysVisible` column the keys do not name drawn before them, in definition order. Pure, so a table built by hand orders by the same rule."
+          },
+          {
+            "name": "pageRows",
+            "kind": "function",
+            "signature": "(viewportHeight: number, stickyHeight: number, rowHeight: number) => number",
+            "value": null,
+            "description": "How many rows PageUp and PageDown move: the rows that fit under the sticky header, at least 1."
+          },
+          {
+            "name": "reachesEnd",
+            "kind": "function",
+            "signature": "(end: number, count: number, threshold: number) => boolean",
+            "value": null,
+            "description": "Whether a window reaches within `threshold` rows of the last row."
+          },
+          {
+            "name": "refocusKeyAfterLeave",
+            "kind": "function",
+            "signature": "<K extends string | number>(previousStops: readonly K[], previousDrawn: readonly K[], leaving: string | number, stops: readonly K[]) => K | undefined",
+            "value": null,
+            "description": "The stop that takes a row's place when it leaves a windowed table's stops: the stop now at the position it held among the previous stops (the number of previous stops drawn before it), else the last. `leaving` is matched as text, so a key read back from an attribute finds a number key. A row that was no stop counts the stops before it. `undefined` when no stop is left."
           },
           {
             "name": "rowKeyAction",
@@ -2054,6 +2118,13 @@
             "description": "The roving tab stop of a table's body rows: `last` when it is among `stops`, else the first stop, else `null`. `stops` are the keys of the drawn rows that take focus, in order, and `last` is the key of the row that held focus last, or `null`."
           },
           {
+            "name": "scrollTopFor",
+            "kind": "function",
+            "signature": "(input: { index: number; rowHeight: number; scrollTop: number; viewportHeight: number; offset: number; stickyHeight: number; }) => number",
+            "value": null,
+            "description": "The scrollTop that shows row `index` whole below a sticky header, moving as little as possible."
+          },
+          {
             "name": "sortEntries",
             "kind": "function",
             "signature": "(drawn: readonly DataTableColumn[]) => DataTableSortEntry[]",
@@ -2082,11 +2153,53 @@
             "description": "The rows of a tree in the order a table draws them: each row followed by its children, in the order the rows are given, and nothing under a row that is not open. Every row carries its level (from 1), its position among its siblings and their count, whether it has children and whether it is open, which is what `aria-level`, `aria-posinset`, `aria-setsize` and `aria-expanded` say."
           },
           {
+            "name": "VIRTUAL_ESTIMATED_ROW_HEIGHT",
+            "kind": "constant",
+            "signature": "number",
+            "value": "32",
+            "description": "The row height assumed before one is measured: the normal density's text row, rounded up."
+          },
+          {
+            "name": "VIRTUAL_INITIAL_ROWS",
+            "kind": "constant",
+            "signature": "number",
+            "value": "30",
+            "description": "The rows a windowed table draws before anything is measured (the server and the first client render)."
+          },
+          {
+            "name": "VIRTUAL_OVERSCAN",
+            "kind": "constant",
+            "signature": "number",
+            "value": "8",
+            "description": "How many rows a windowed table draws beyond each edge of its view."
+          },
+          {
+            "name": "virtualRowCount",
+            "kind": "function",
+            "signature": "(input: { rows: number; rowCount?: number; loadingMore: boolean; footer: boolean; }) => number",
+            "value": null,
+            "description": "The `aria-rowcount` of a windowed table: the header row, the body rows (`rowCount` when the caller knows the whole list is longer than the rows it has), the loading row while more are loading, and the footer row. Never fewer than the rows that carry an index."
+          },
+          {
+            "name": "virtualWindow",
+            "kind": "function",
+            "signature": "(input: VirtualWindowInput) => VirtualWindow",
+            "value": null,
+            "description": "The rows a windowed table draws for a scroll position: every row whose box meets the view, extended by the overscan on each side, plus every kept index, with a gap for each stretch that is not drawn. A scroll position past the end is read as the furthest one the list allows. The gaps and the rows together are always `count * rowHeight` tall, and no gap is 0 high."
+          },
+          {
             "name": "withPageSelected",
             "kind": "function",
             "signature": "(selected: readonly SelectionKey[], pageKeys: readonly SelectionKey[], on: boolean) => SelectionKey[]",
             "value": null,
             "description": "The list after a press on the header box: every missing page key added at the end, in row order (a key the page lists twice is added once), or every page key removed. A caller passes `on` as the box's next value, which is `true` from unchecked and from indeterminate and `false` from checked."
+          },
+          {
+            "name": "withRangeSelected",
+            "kind": "function",
+            "signature": "(selected: readonly SelectionKey[], pageKeys: readonly SelectionKey[], anchor: SelectionKey | null, key: SelectionKey, on: boolean) => SelectionKey[]",
+            "value": null,
+            "description": "The list after a Shift-press on a row's box: every page key from the anchor to `key`, inclusive, set to `on`. Keys the range adds go at the end in row order, as the header box adds them; a key outside the page is never touched. Without an anchor, or with one or `key` no longer on the page, it is a plain press on `key` (`withRowSelected`)."
           },
           {
             "name": "withRowSelected",
@@ -2102,12 +2215,16 @@
           "DataTableSortChoice",
           "DataTableSortEntry",
           "RowActivatable",
+          "RowDraggable",
           "RowKeyAction",
           "SelectionKey",
           "SortCycle",
           "TableSort",
           "TreeKeyAction",
-          "TreeRow"
+          "TreeRow",
+          "VirtualSegment",
+          "VirtualWindow",
+          "VirtualWindowInput"
         ]
       },
       {
@@ -2241,6 +2358,113 @@
           "Weekday",
           "WeekStart"
         ]
+      },
+      {
+        "id": "drag-items",
+        "title": "Drag items",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "claimDrop",
+            "kind": "function",
+            "signature": "(event: DragEvent, name: string) => void",
+            "value": null,
+            "description": "Says that an inner target takes this drag, under the name an outer target may print (\"Drop to upload into …\"). It does not stop the event: an outer target reads the claim as the event bubbles past it, and stands back."
+          },
+          {
+            "name": "claimedDrop",
+            "kind": "function",
+            "signature": "(event: DragEvent) => { name: string; } | null",
+            "value": null,
+            "description": "The claim an inner target made on this event, or `null`."
+          },
+          {
+            "name": "DRAG_ITEMS_TYPE",
+            "kind": "constant",
+            "signature": "string",
+            "value": "'application/x-brix-items+json'",
+            "description": "The type brix items travel under. Lower case, because engines lower-case types."
+          },
+          {
+            "name": "DRAG_WATCHDOG_MS",
+            "kind": "constant",
+            "signature": "number",
+            "value": "1000",
+            "description": "How long a target waits for the next dragover before it assumes the drag is gone. Engines raise a dragover every 350 ± 200 ms while the pointer rests, so 1000 ms outlasts the slowest of them."
+          },
+          {
+            "name": "dragHasFiles",
+            "kind": "function",
+            "signature": "(event: DragEvent) => boolean",
+            "value": null,
+            "description": "Whether a drag carries files and no brix items: files from the operating system."
+          },
+          {
+            "name": "dragHasItems",
+            "kind": "function",
+            "signature": "(event: DragEvent) => boolean",
+            "value": null,
+            "description": "Whether a drag carries brix items, read from its types alone, so on any drag event."
+          },
+          {
+            "name": "dragItemCount",
+            "kind": "function",
+            "signature": "(event: DragEvent) => number | null",
+            "value": null,
+            "description": "How many brix items a drag carries, by `readDragItems`'s rule, or `null`."
+          },
+          {
+            "name": "dragRefusesAll",
+            "kind": "function",
+            "signature": "(event: DragEvent, accept: string) => boolean",
+            "value": null,
+            "description": "Whether a drag can already be refused while it hovers, before the drop: every item is a file with a type, `accept` names no extension (a hover cannot read names), and no item's type matches a type token. A folder has no type, so a drag holding one is never refused here. `false` with an empty `accept`. The verdict is a hint taken from the reported types only: `matchesAccept` decides the drop, and may accept by its extension a file the hover refused (a `.csv` reported as `application/vnd.ms-excel` under `text/csv`). Never block a drop on this verdict."
+          },
+          {
+            "name": "matchesAccept",
+            "kind": "function",
+            "signature": "(file: Pick<File, \"name\" | \"type\">, accept: string) => boolean",
+            "value": null,
+            "description": "Whether a file is one `accept` names, in the `<input accept>` syntax: comma-separated tokens, case-insensitive; `.ext` matches the end of the name, `type/*` the type's family and a full type exactly. A file whose type is empty, or matches no type token, still matches when its extension is a common one whose type the token names (`report.csv` reported as `application/vnd.ms-excel` matches `text/csv`): a short table in core maps png, jpg, jpeg, gif, webp, svg, avif, heic, heif, pdf, csv, txt, json, xml, zip, mp3, mp4, doc, docx, xls, xlsx, ppt and pptx. A file with no type and any other extension is refused by an `accept` of type tokens only, so list its `.ext` beside them. A token that is none of the three forms (`*`, `pdf`) is ignored, and an `accept` with no valid token, or an empty one, takes every file."
+          },
+          {
+            "name": "pickFiles",
+            "kind": "function",
+            "signature": "(options?: { accept?: string; multiple?: boolean; folder?: boolean; }) => Promise<DroppedFiles>",
+            "value": null,
+            "description": "Opens the system's file picker and gives what was picked in the shape `readDroppedFiles` gives, so a caller's button and a drop take one path: each file's path is its relative path in a picked folder, else its name. `accept` and `multiple` are the input's; `folder` picks a folder. Its `folders` are the ones its files lie in: an empty folder inside a picked one is not listed, because a picker hands on files only. Call it inside a user gesture (a click), or the engine opens nothing. It resolves empty on `cancel`, and may never settle in an engine that raises no `cancel` event."
+          },
+          {
+            "name": "readDragItems",
+            "kind": "function",
+            "signature": "(event: DragEvent) => DragItems | null",
+            "value": null,
+            "description": "The brix items a drag carries, or `null`. On `drop` it parses the data and checks its shape; on any other event, where engines hide the data, it is the in-page record when the drag carries the brix type, and `null` for a drag that started in another window."
+          },
+          {
+            "name": "readDroppedFiles",
+            "kind": "function",
+            "signature": "(event: DragEvent, options?: { folders?: boolean; onProgress?: (filesRead: number) => void; }) => Promise<DroppedFiles>",
+            "value": null,
+            "description": "The files and folders of a drop. It takes every entry of the transfer before its first `await`, as an engine empties the list once the drop handler returns, then walks each folder through every batch its reader gives. Each path is `/`-separated with the dropped folder's name first; `folders` lists every folder walked. With `folders: false` a dropped folder is not read and goes to `unwalked`; a file or a folder that cannot be read goes to `unreadable` and the walk goes on. `onProgress` hears the running count of files read, after each one; a callback that throws is ignored and the file stays read. An item the engine gives neither an entry nor a file for goes to `unreadable` as `''`. Where the engine gives no entries it reads the transfer's files, each path its name. It never rejects."
+          },
+          {
+            "name": "trackDragPresence",
+            "kind": "function",
+            "signature": "(onGone: () => void, options?: { watchdogMs?: number; }) => DragPresence",
+            "value": null,
+            "description": "A target's presence count: `enter` on `dragenter`, `over` on `dragover`, `leave` on `dragleave`, and `onGone` once the last level is left, so crossing a child never ends the drag. A watchdog started on `enter` and `over` calls `onGone` when no dragover came for `watchdogMs` (default `DRAG_WATCHDOG_MS`), for an engine that loses a `dragleave`. It never reads `relatedTarget`. `onGone` is called at most once per presence: a `leave` outside does nothing, and an `over` outside (a lost `dragenter`, or a drag back after the watchdog) starts a new presence as an `enter` does. The HTML order, `dragenter` on the next element before `dragleave` on the last, keeps the depth above 0 while the pointer crosses a child. The caller calls `reset()` when it unmounts, or a pending watchdog calls `onGone` afterwards."
+          },
+          {
+            "name": "writeDragItems",
+            "kind": "function",
+            "signature": "(event: DragEvent, payload: DragItems, options?: { preview?: Element; offset?: { x: number; y: number; }; text?: boolean; clear?: boolean; }) => void",
+            "value": null,
+            "description": "Writes a brix payload onto a starting drag: its JSON under `DRAG_ITEMS_TYPE`, a line of text per item (unless `text: false`), the move effect and, given a `preview`, the drag image, offset 8px in and half its height down unless `offset` says otherwise. It clears earlier data first unless `clear: false`. It also keeps the payload as the in-page record, which a target in this window reads before the drop, and arms one-time listeners on the document that clear it on `dragend`, `drop` or the first `pointermove`. Does nothing without a `dataTransfer`; throws a `TypeError` on an empty list of items."
+          }
+        ],
+        "types": ["DraggedItem", "DragItems", "DragPresence", "DroppedFile", "DroppedFiles"]
       },
       {
         "id": "duration",
@@ -2488,6 +2712,29 @@
         "types": ["IconEntry", "IconGroup"]
       },
       {
+        "id": "keypad-keys",
+        "title": "Keypad keys",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "claimHardwareKeys",
+            "kind": "function",
+            "signature": "(pad: Element) => () => void",
+            "value": null,
+            "description": "Makes `pad` the keypad that takes hardware keys, over any claimed before it, until the returned function releases it."
+          },
+          {
+            "name": "keypadKeyOf",
+            "kind": "function",
+            "signature": "(event: KeyboardEvent, pad: Element) => KeypadKey | null",
+            "value": null,
+            "description": "What a numeric keypad does with a key pressed anywhere on the page, or `null` when it leaves the key alone."
+          }
+        ],
+        "types": ["KeypadKey"]
+      },
+      {
         "id": "json-filter",
         "title": "Json filter",
         "family": null,
@@ -2703,7 +2950,7 @@
           {
             "name": "CHART_LABELS",
             "kind": "constant",
-            "signature": "Readonly<{ lineChartSummary: string; lineChartSeries: string; lineChartEmptyTitle: string; lineChartReadout: string; }>",
+            "signature": "Readonly<{ lineChartSummary: string; lineChartSeries: string; lineChartEmptyTitle: string; lineChartReadout: string; stackedBarChartTotal: string; }>",
             "value": null,
             "description": "The labels the chart family reads, with their English defaults."
           },
@@ -2778,6 +3025,13 @@
             "description": "The labels the cron field family reads, with their English defaults."
           },
           {
+            "name": "DASHBOARD_GRID_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the dashboard grid family reads, with their English defaults."
+          },
+          {
             "name": "DATA_TABLE_LABELS",
             "kind": "constant",
             "signature": null,
@@ -2832,6 +3086,13 @@
             "signature": null,
             "value": null,
             "description": "The labels the diff view family reads, with their English defaults."
+          },
+          {
+            "name": "DROP_AREA_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the drop area family reads, with their English defaults."
           },
           {
             "name": "DURATION_FIELD_LABELS",
@@ -2939,6 +3200,20 @@
             "description": "The defaults with the given overrides laid over them. Only the given keys are replaced, and a key whose value is `undefined` is ignored. A component package wraps this in its own framework's provider and reader; the merge itself is framework-free."
           },
           {
+            "name": "MESSAGE_LIST_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the message list family reads, with their English defaults."
+          },
+          {
+            "name": "METER_LABELS",
+            "kind": "constant",
+            "signature": "Readonly<{ meterValueText: string; meterLeading: string; }>",
+            "value": null,
+            "description": "The labels the meter family reads, with their English defaults."
+          },
+          {
             "name": "MONEY_FIELD_LABELS",
             "kind": "constant",
             "signature": "Readonly<{ moneyFieldNegative: string; moneyFieldAtMost: string; moneyFieldAtLeast: string; moneyFieldUnreadable: string; }>",
@@ -2981,6 +3256,13 @@
             "description": "The labels the notification list family reads, with their English defaults."
           },
           {
+            "name": "NUMERIC_KEYPAD_LABELS",
+            "kind": "constant",
+            "signature": "Readonly<{ numericKeypadGroup: string; numericKeypadBackspace: string; numericKeypadSubmit: string; numericKeypadMinimum: string; numericKeypadCount: string; }>",
+            "value": null,
+            "description": "The labels the numeric keypad family reads, with their English defaults."
+          },
+          {
             "name": "PAGINATION_LABELS",
             "kind": "constant",
             "signature": null,
@@ -2990,7 +3272,7 @@
           {
             "name": "PIN_FIELD_LABELS",
             "kind": "constant",
-            "signature": "Readonly<{ pinFieldGroup: string; pinFieldDigit: string; pinFieldFilled: string; pinFieldRepeat: string; pinFieldMatch: string; pinFieldMismatch: string; }>",
+            "signature": null,
             "value": null,
             "description": "The labels the PIN field family reads, with their English defaults."
           },
@@ -3002,9 +3284,16 @@
             "description": "The labels the presence family reads, with their English defaults."
           },
           {
+            "name": "PROGRESS_BAR_LABELS",
+            "kind": "constant",
+            "signature": "Readonly<{ progressBarAnnounce: string; progressBarDone: string; }>",
+            "value": null,
+            "description": "The labels the progress bar family reads, with their English defaults."
+          },
+          {
             "name": "PROSE_LABELS",
             "kind": "constant",
-            "signature": "Readonly<{ proseTable: string; proseCode: string; }>",
+            "signature": "Readonly<{ proseTable: string; proseCode: string; mergeFieldName: string; mergeFieldUnknown: string; }>",
             "value": null,
             "description": "The labels the prose family reads, with their English defaults."
           },
@@ -3014,6 +3303,13 @@
             "signature": "Readonly<{ qrCodeLoading: string; qrCodeTooLong: string; qrCodeFailed: string; }>",
             "value": null,
             "description": "The labels the QR code family reads, with their English defaults."
+          },
+          {
+            "name": "RECIPIENT_FIELD_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the recipient field family reads, with their English defaults."
           },
           {
             "name": "REPEATABLE_ROWS_LABELS",
@@ -3156,6 +3452,13 @@
             "description": "The labels the tag input family reads, with their English defaults."
           },
           {
+            "name": "TASK_LIST_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the task list family reads, with their English defaults."
+          },
+          {
             "name": "TEXTAREA_LABELS",
             "kind": "constant",
             "signature": "Readonly<{ textLimitReached: string; textLimitOver: string; }>",
@@ -3198,6 +3501,13 @@
             "description": "The labels the toast family reads, with their English defaults."
           },
           {
+            "name": "TREE_NAV_LABELS",
+            "kind": "constant",
+            "signature": "Readonly<{ moreActions: string; treeNavSum: string; treeNavSectionSum: string; }>",
+            "value": null,
+            "description": "The labels the tree navigation family reads, with their English defaults."
+          },
+          {
             "name": "UPDATE_NOTICE_LABELS",
             "kind": "constant",
             "signature": "Readonly<{ dismiss: string; updateTitle: string; updateText: string; updateReload: string; }>",
@@ -3232,6 +3542,7 @@
           "ContextMenuLabels",
           "CopyLabels",
           "CronFieldLabels",
+          "DashboardGridLabels",
           "DataTableLabels",
           "DatePickerLabels",
           "DateRangePickerLabels",
@@ -3239,6 +3550,7 @@
           "DescriptionListLabels",
           "DialogLabels",
           "DiffViewLabels",
+          "DropAreaLabels",
           "DurationFieldLabels",
           "EmptyStateLabels",
           "FileUploadLabels",
@@ -3251,17 +3563,22 @@
           "ImageUploadUiLabels",
           "JsonViewerLabels",
           "LogViewerLabels",
+          "MessageListLabels",
+          "MeterLabels",
           "MoneyFieldLabels",
           "MonthNavigatorLabels",
           "MorphSelectLabels",
           "MultiSelectLabels",
           "NavLabels",
           "NotificationListLabels",
+          "NumericKeypadLabels",
           "PaginationLabels",
           "PinFieldLabels",
           "PresenceLabels",
+          "ProgressBarLabels",
           "ProseLabels",
           "QrCodeLabels",
+          "RecipientFieldLabels",
           "RepeatableRowsLabels",
           "ResultWindowLabels",
           "RichEditorLabels",
@@ -3282,12 +3599,14 @@
           "StepperLabels",
           "TableLabels",
           "TagInputLabels",
+          "TaskListLabels",
           "TextareaLabels",
           "TimelineLabels",
           "TimePickerLabels",
           "TimerChipLabels",
           "TimeZoneSelectLabels",
           "ToastLabels",
+          "TreeNavLabels",
           "UiLabels",
           "UpdateNoticeLabels",
           "UserMenuLabels"
@@ -3544,6 +3863,78 @@
         "types": []
       },
       {
+        "id": "message-list",
+        "title": "Message list",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "formatMessageDate",
+            "kind": "function",
+            "signature": "(value: Date | number | string, options: MessageDateOptions) => { text: string; iso: string; } | null",
+            "value": null,
+            "description": "The text a message row prints for its date, and the machine value for its `datetime`. On the calendar day of `now` in `timeZone` it is the time (\"09:42\"), in the same calendar year the day and a short month (\"17 Dec\"), and otherwise the day, a short month and the year (\"31 Dec 2025\"); a future date follows the same rule. The wording is the runtime's (`Intl.DateTimeFormat`). A locale or a zone the runtime does not know is left out and the call retried, so neither throws. Returns `null` for a value that does not parse to a finite time."
+          },
+          {
+            "name": "isAppendedList",
+            "kind": "function",
+            "signature": "(before: readonly SelectionKey[], after: readonly SelectionKey[]) => boolean",
+            "value": null,
+            "description": "Whether `after` is `before` with rows added at its end: it starts with every key of `before`, in order, and `before` is not empty. An append keeps the scroll position; anything else is a new list."
+          },
+          {
+            "name": "labelParts",
+            "kind": "function",
+            "signature": "(template: string, name: string, value: string) => { before: string; value: string; after: string; }",
+            "value": null,
+            "description": "A label template split round one placeholder, so the value can be drawn in its own element (a bold number): `before`, the value, `after`. Other placeholders stay as written. A template that does not name the placeholder is all `before`, and the value is not drawn."
+          },
+          {
+            "name": "MESSAGE_LIST_NARROW",
+            "kind": "constant",
+            "signature": "number",
+            "value": "400",
+            "description": "The list's own width, in pixels, under which the selection slot is told it is narrow."
+          },
+          {
+            "name": "MESSAGE_LIST_SKELETON_ROWS",
+            "kind": "constant",
+            "signature": "number",
+            "value": "8",
+            "description": "The skeleton rows a first load draws on the server and before the list is measured."
+          },
+          {
+            "name": "messageListKeyTarget",
+            "kind": "function",
+            "signature": "(key: string, index: number, count: number, pageRows: number) => number | undefined",
+            "value": null,
+            "description": "The index of the row a key makes active, or `undefined` when the key moves nothing (any other key, or no rows). `index` is the active row's, or -1 for none. The keys clamp at both ends, as every listbox does: ArrowDown and ArrowUp by one, Home and End to the ends, PageDown and PageUp by `pageRows` (at least one). With no active row ArrowDown and PageDown go to the first row, ArrowUp and PageUp to the last."
+          },
+          {
+            "name": "messageRangeSelection",
+            "kind": "function",
+            "signature": "(base: readonly SelectionKey[], loaded: readonly SelectionKey[], anchor: SelectionKey | null, target: SelectionKey) => SelectionKey[]",
+            "value": null,
+            "description": "The selection Shift asks for: `base` as it is, in its order, then every loaded key from `anchor` to `target` (in row order, either direction, both ends included) that `base` does not hold. The range is derived from the anchor each time, never accumulated, so moving back from a longer range drops what it had added. With no anchor, or one that is not loaded, the range is the target alone."
+          },
+          {
+            "name": "messageRowName",
+            "kind": "function",
+            "signature": "(item: MessageListItem, dateText: string, labels: MessageListLabels) => string",
+            "value": null,
+            "description": "A row's accessible name, its parts in a fixed order and joined with a comma: Unread, Flagged, the sender, the subject, the date's text, the attachments, Answered or Forwarded, and the thread (only above 1). A part the message does not have is skipped. The preview is never in the name: it is the row's description."
+          },
+          {
+            "name": "messageSelectionBar",
+            "kind": "function",
+            "signature": null,
+            "value": null,
+            "description": "What the head draws for the loaded rows and the checked keys: whether the selection bar replaces the head (`open`, while anything is checked), the count it names (every checked key, loaded or not), the head box's state (the data table's {@link headSelection}), and whether the caller's note under the bar is drawn: only while every loaded row is checked and more exist than are loaded (`hasMore`, or a `total` above the loaded count)."
+          }
+        ],
+        "types": ["MessageDateOptions", "MessageListItem", "MessageListKey"]
+      },
+      {
         "id": "money",
         "title": "Money",
         "family": null,
@@ -3724,6 +4115,29 @@
           }
         ],
         "types": []
+      },
+      {
+        "id": "pin-code",
+        "title": "Pin code",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "filterPinFieldText",
+            "kind": "function",
+            "signature": "(raw: string, options?: PinFieldCharsetOptions) => string",
+            "value": null,
+            "description": "Keeps the characters a PIN field takes, in order, closed up, upper-cased if asked. Only ASCII is kept (`0`-`9`, and with `'alphanumeric'` `A`-`Z` and `a`-`z`), so upper-casing never lengthens a character."
+          },
+          {
+            "name": "pinFieldCharacterPattern",
+            "kind": "function",
+            "signature": "(options?: PinFieldCharsetOptions) => string",
+            "value": null,
+            "description": "The native `pattern` for one character of a PIN field (`\\d` for digits). With `'alphanumeric'` it is `[A-Za-z0-9]`, or `[A-Z0-9]` with `uppercase`."
+          }
+        ],
+        "types": ["PinFieldCharset", "PinFieldCharsetOptions"]
       },
       {
         "id": "pointer-drag",
@@ -3942,6 +4356,122 @@
         "types": ["ProseEnhancement", "ProseOptions", "ProseTableEnhancement", "ProseTableOptions"]
       },
       {
+        "id": "merge-fields",
+        "title": "Merge fields",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "createMergeFieldElement",
+            "kind": "function",
+            "signature": "(document: Document, token: string, fields: readonly MergeField[] | true, words: MergeFieldWords) => HTMLSpanElement",
+            "value": null,
+            "description": "A chip as the content rule draws it: `fields` a list draws the field's label (or marks the token unknown); `true` draws the token itself, braces kept."
+          },
+          {
+            "name": "formatMergeField",
+            "kind": "function",
+            "signature": "(token: string) => string",
+            "value": null,
+            "description": "A token as the value holds it: `'{{' + token + '}}'`, with no spaces."
+          },
+          {
+            "name": "isMergeFieldToken",
+            "kind": "function",
+            "signature": "(token: string) => boolean",
+            "value": null,
+            "description": "A token's shape: a letter or `_`, then letters, digits, `_` and `.`."
+          },
+          {
+            "name": "MERGE_FIELD_PATTERN",
+            "kind": "constant",
+            "signature": "RegExp",
+            "value": null,
+            "description": "`{{ name }}` with optional spaces inside the braces, the name in the first group. It carries no flags, because a shared global pattern keeps `lastIndex` between callers: copy it with `g`."
+          },
+          {
+            "name": "splitMergeFields",
+            "kind": "function",
+            "signature": "(text: string) => (string | { token: string; })[]",
+            "value": null,
+            "description": "Splits text into its plain runs and its tokens, in order: a token is `{ token }`, a run a string. No run is empty; text without a token is one string, and empty text is no part at all."
+          },
+          {
+            "name": "wrapMergeFields",
+            "kind": "function",
+            "signature": "(root: ParentNode, make: (token: string) => Element) => number",
+            "value": null,
+            "description": "Replaces every `{{token}}` in the text nodes under `root` with `make(token)`, outside `code`, `pre`, `script`, `style`, `textarea` and an element already `[data-type=\"merge-field\"]`. Returns how many it replaced. Browser only."
+          }
+        ],
+        "types": ["MergeField", "MergeFieldWords"]
+      },
+      {
+        "id": "recipients",
+        "title": "Recipients",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "isRecipientAddress",
+            "kind": "function",
+            "signature": "(text: string) => boolean",
+            "value": null,
+            "description": "Whether a text reads as an address: one `@`, a local part, a domain with a dot, no spaces, and none of the characters that structure a recipient list (`<`, `>`, `\"`, `,` and `;`), so that a bracket left unbalanced or text beside one is refused. Deliberately loose otherwise, so that no real address is refused; the text is not trimmed first."
+          },
+          {
+            "name": "parseRecipients",
+            "kind": "function",
+            "signature": "(text: string, separators?: readonly string[]) => { recipients: Recipient[]; rest: string[]; }",
+            "value": null,
+            "description": "Reads a pasted or imported list into recipients: split by `splitRecipientText`, each part read by `readRecipient` and kept when its address passes `isRecipientAddress`. The refused parts come back trimmed in `rest`, in order; empty parts are skipped and duplicates are kept."
+          },
+          {
+            "name": "readRecipient",
+            "kind": "function",
+            "signature": "(part: string) => { address: string; name?: string; } | undefined",
+            "value": null,
+            "description": "Reads one part as `Name <address>`, `\"Last, First\" <address>` or a bare address, without checking that the address is one. Text after the closing bracket, an unclosed bracket, or brackets that hold no address keep the whole part as the address, so that the check refuses it (its brackets are characters the check never takes); an empty part reads as nothing."
+          },
+          {
+            "name": "RECIPIENT_SEPARATORS",
+            "kind": "constant",
+            "signature": "readonly string[]",
+            "value": null,
+            "description": "The separators a recipient field commits on and splits a paste by: a comma and a semicolon."
+          },
+          {
+            "name": "recipientKey",
+            "kind": "function",
+            "signature": "(recipient: Pick<Recipient, \"address\">) => string",
+            "value": null,
+            "description": "The form two recipients are compared in: the address, trimmed and in lower case."
+          },
+          {
+            "name": "recipientLabel",
+            "kind": "function",
+            "signature": "(recipient: Pick<Recipient, \"address\" | \"name\">) => string",
+            "value": null,
+            "description": "What a recipient is called: its trimmed name when it has one, else its address."
+          },
+          {
+            "name": "recipientTextIsOpen",
+            "kind": "function",
+            "signature": "(text: string) => boolean",
+            "value": null,
+            "description": "Whether a text holds an unclosed double quote or angle bracket, so that a separator typed after it is part of a name or an address rather than the end of a recipient."
+          },
+          {
+            "name": "splitRecipientText",
+            "kind": "function",
+            "signature": "(text: string, separators?: readonly string[]) => string[]",
+            "value": null,
+            "description": "Splits a text on the separators and on line breaks that stand outside double quotes and angle brackets. The parts are returned untrimmed, empty ones included, in order."
+          }
+        ],
+        "types": ["Recipient", "RecipientSuggestion"]
+      },
+      {
         "id": "reachability",
         "title": "Reachability",
         "family": null,
@@ -4074,6 +4604,105 @@
         ]
       },
       {
+        "id": "dashboard-grid",
+        "title": "Dashboard grid",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "cellAt",
+            "kind": "function",
+            "signature": null,
+            "value": null,
+            "description": "The grid line nearest a point, on each axis: the column line from the grid's start edge (its right edge in `rtl`) and the row line from its top. One column step is a column's width and a gap; one row step is `rowHeight` and a gap. Not clamped. A family passes a dragged widget's top-start corner for a move (the start cell) and its bottom-end corner for a resize (the end line, so the width is the line's `x` less the start column)."
+          },
+          {
+            "name": "clampSize",
+            "kind": "function",
+            "signature": "(item: DashboardItem, size: DashboardSize, columns: number) => DashboardSize & { limit: DashboardSizeLimit | null; }",
+            "value": null,
+            "description": "A size kept within the widget's limits at its place: the width from `minW` to `maxW` and to the columns left from the widget's start column (never under `minW`), the height from `minH` to `maxH`, both rounded. `limit` names the first bound the asked size passed, checked in the order `atMostWide`, `atLeastWide`, `atMostTall`, `atLeastTall`, and is `null` when nothing was clamped."
+          },
+          {
+            "name": "dashboardKeyAction",
+            "kind": "function",
+            "signature": "(key: string, lifted: boolean) => ReorderKeyAction | null",
+            "value": null,
+            "description": "What `key` means on a dashboard grid's handle: core's `reorderKeyAction`, with ArrowLeft and ArrowRight a second axis that moves while the widget is carried and is not the handle's at rest."
+          },
+          {
+            "name": "dashboardMoveTarget",
+            "kind": "function",
+            "signature": "(items: readonly DashboardItem[], id: string, at: DashboardCell, key: DashboardGridKey, columns: number, dir?: \"ltr\" | \"rtl\") => DashboardCell",
+            "value": null,
+            "description": "The carried widget's next start cell for `key`. `items` is the layout the carry began from (the carried widget's own place in it is ignored) and `at` the cell it is at now. ArrowLeft and ArrowRight go one column in the reading direction (in `rtl` ArrowLeft goes to the next column), kept so that the widget fits; ArrowUp goes one row up, not above row 0; ArrowDown one row down, not past the lowest bottom of the other widgets, and a widget already below it stays; Home and End go to the first and the last column the widget fits, on the same row."
+          },
+          {
+            "name": "dashboardResizeTarget",
+            "kind": "function",
+            "signature": null,
+            "value": null,
+            "description": "The carried widget's next size for `key`. The key toward the end edge in the reading direction (ArrowRight, or ArrowLeft in `rtl`) adds a column and the other takes one; ArrowDown adds a row and ArrowUp takes one; Home and End change nothing. The size is kept within the widget's limits at its place in `items` (`clampSize`), so a key past a limit returns the size unchanged and names the limit."
+          },
+          {
+            "name": "firstFreePlace",
+            "kind": "function",
+            "signature": "(items: readonly DashboardItem[], size: DashboardSize, columns: number) => DashboardCell",
+            "value": null,
+            "description": "The first cell, by row and then by column, where a widget of `size` overlaps nothing; its width is kept from 1 to the columns. `{ x: 0, y: 0 }` on an empty layout. A caller adds a widget there."
+          },
+          {
+            "name": "moveTo",
+            "kind": "function",
+            "signature": "<T extends DashboardItem>(items: readonly T[], id: string, cell: DashboardCell, columns: number) => T[]",
+            "value": null,
+            "description": "The layout with the widget `id` moved to start at `cell`, clamped to the columns and to row 0. The layout is normalised first; the moved widget is placed first, and every other widget, in reading order of its place, keeps it unless it overlaps something already placed, and is then pushed down. Nothing moves up. An unknown `id` returns the normalised layout."
+          },
+          {
+            "name": "normaliseLayout",
+            "kind": "function",
+            "signature": "<T extends DashboardItem>(items: readonly T[], columns: number) => T[]",
+            "value": null,
+            "description": "The layout made valid: every widget's size kept within its limits (`sizeLimits`), its start column so that it fits the columns, its row not under 0, all rounded (a place that is not a finite number reads as 0); then every overlap resolved by placing the widgets one by one in reading order, each pushed down below what it overlaps. A valid layout comes back equal, each item a copy; the input's order and every extra field are kept."
+          },
+          {
+            "name": "pushedCount",
+            "kind": "function",
+            "signature": "(before: readonly DashboardItem[], after: readonly DashboardItem[], id: string) => number",
+            "value": null,
+            "description": "How many widgets other than `id` are on another row in `after` than in `before`, matched by id: the count a step announces as pushed down."
+          },
+          {
+            "name": "readingOrder",
+            "kind": "function",
+            "signature": "<T extends DashboardItem>(items: readonly T[]) => T[]",
+            "value": null,
+            "description": "The items sorted into reading order: by row, then by column; items on one cell keep the order they were given in. Returns a new array, and is the one function here that does not keep the input's order."
+          },
+          {
+            "name": "resizeTo",
+            "kind": "function",
+            "signature": "<T extends DashboardItem>(items: readonly T[], id: string, size: DashboardSize, columns: number) => T[]",
+            "value": null,
+            "description": "The layout with the widget `id` kept at its place and given `size`, within its limits (`clampSize`); what it now overlaps is pushed down as `moveTo` pushes. An unknown `id` returns the normalised layout."
+          },
+          {
+            "name": "sizeLimits",
+            "kind": "function",
+            "signature": "(item: DashboardItem, columns: number) => { minW: number; maxW: number; minH: number; maxH: number; }",
+            "value": null,
+            "description": "The bounds a widget's size keeps on a grid of `columns`: `minW` from 1 to the columns, `maxW` from `minW` to the columns, `minH` at least 1 and `maxH` at least `minH`, unbounded when not given. Each is rounded, and a limit that is not a finite number reads as its default."
+          }
+        ],
+        "types": [
+          "DashboardCell",
+          "DashboardGridKey",
+          "DashboardItem",
+          "DashboardSize",
+          "DashboardSizeLimit"
+        ]
+      },
+      {
         "id": "rich-editor-features",
         "title": "Rich editor features",
         "family": null,
@@ -4120,6 +4749,22 @@
         "types": ["RowDraft"]
       },
       {
+        "id": "row-errors",
+        "title": "Row errors",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "rowErrorsFromPaths",
+            "kind": "function",
+            "signature": "(messages: Readonly<Record<string, string | readonly string[]>>, path: string) => Record<number, PathRowErrors>",
+            "value": null,
+            "description": "Reads the keys of `messages` that name a row of the list at `path` into one entry per row index, which a caller hands to `RepeatableRows`' `errors`. It reads `path.N.field` (dot form) and `path[N][field]` or `path[N].field` (bracket form); a deeper key keeps the rest as its field in dot form (`parts[2][size][front]` gives `size.front`), and `path.N` or `path[N]` alone gives the row's message. A list gives its first message; an empty list or string gives none. It ignores a key of another path (or one that only starts with `path`), an `N` that is not a whole number (`parts.x.qty`, `parts.-1.qty`, and `parts.1.5.qty`, whose field would start with a number), and a malformed key. `path` is compared as text, never read as a pattern. The first message given for a row or a field is kept, and a field named like a member every object inherits (`constructor`, `toString`, `__proto__`) is kept as an own property like any other."
+          }
+        ],
+        "types": ["PathRowErrors"]
+      },
+      {
         "id": "row-menu",
         "title": "Row menu",
         "family": null,
@@ -4149,9 +4794,9 @@
           {
             "name": "keepsBrowserMenu",
             "kind": "function",
-            "signature": "(event: Event, target: Element) => boolean",
+            "signature": "(event: Event, target: Element, options?: MenuTargetOptions) => boolean",
             "value": null,
-            "description": "Whether a right-click on `target` keeps the browser's own menu (\"Open link in new tab\", \"Copy\") rather than opening a row menu: true for an event inside an `a`, `img`, `input`, `textarea`, `select` or `[contenteditable]`, and for one whose secondary press went down inside a text selection that existed before the press and reaches into `target`. A selection the gesture made itself (the word a right-click selects on macOS, a long press on Android) does not count, nor does any selection for a `contextmenu` that no secondary press preceded (the ContextMenu key, Shift+F10, a long press): those open the row menu. The press is watched while any menu target is registered on the page (`registerMenuTarget`)."
+            "description": "Whether a right-click on `target` keeps the browser's own menu (\"Open link in new tab\", \"Copy\") rather than opening a row menu: true for an event inside an `a`, `img`, `input`, `textarea`, `select` or `[contenteditable]`, and for one whose secondary press went down inside a text selection that existed before the press and reaches into `target`. A selection the gesture made itself (the word a right-click selects on macOS, a long press on Android) does not count, nor does any selection for a `contextmenu` that no secondary press preceded (the ContextMenu key, Shift+F10, a long press): those open the row menu. The press is watched while any menu target is registered on the page (`registerMenuTarget`). With `ownLink` the target is itself a link and is not one of those: only a link, image or field inside it or round it is."
           },
           {
             "name": "pressSwitchesMenu",
@@ -4163,9 +4808,9 @@
           {
             "name": "registerMenuTarget",
             "kind": "function",
-            "signature": "(element: Element, open: (point: MenuTargetPoint) => boolean | void) => () => void",
+            "signature": "(element: Element, open: (point: MenuTargetPoint) => boolean | void, options?: MenuTargetOptions) => () => void",
             "value": null,
-            "description": "Registers an element whose right-click opens a row menu, so that a right-click on it while a row menu is open switches to its menu in one gesture (or, on the open menu's own target, moves the menu to the new point). `open` is called with the pointer's point and returns `false` when the element has nothing to open there; the right-click then only closes the open menu and the browser's own menu is left alone. Returns the function that takes the element back out. While any target is registered, the secondary press is watched for `keepsBrowserMenu`."
+            "description": "Registers an element whose right-click opens a row menu, so that a right-click on it while a row menu is open switches to its menu in one gesture (or, on the open menu's own target, moves the menu to the new point). `open` is called with the pointer's point and returns `false` when the element has nothing to open there; the right-click then only closes the open menu and the browser's own menu is left alone. Returns the function that takes the element back out. While any target is registered, the secondary press is watched for `keepsBrowserMenu`. With `ownLink` the target is itself a link and the second right-click reads it as `keepsBrowserMenu` does."
           },
           {
             "name": "rowMenuOpenElsewhere",
@@ -4175,7 +4820,7 @@
             "description": "Whether a row menu other than the one `close` belongs to holds the open slot: true while a menu closes because another took its place (a switch), when focus belongs to the new menu and the closing one must not take it back."
           }
         ],
-        "types": ["MenuTargetPoint"]
+        "types": ["MenuTargetOptions", "MenuTargetPoint"]
       },
       {
         "id": "save-text-file",
@@ -4504,6 +5149,131 @@
         "types": []
       },
       {
+        "id": "meter",
+        "title": "Meter",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "leadingIndexes",
+            "kind": "function",
+            "signature": "(values: readonly number[]) => number[]",
+            "value": null,
+            "description": "The indexes of every value equal to the highest, when that is above 0; else none."
+          },
+          {
+            "name": "meterShares",
+            "kind": "function",
+            "signature": "(values: readonly number[], outOf?: number) => (number | null)[]",
+            "value": null,
+            "description": "The shares of a meter or of a meter list's options, in tenths of a percent. Without `outOf`, the shares of the sum (`segmentShares`: they add up to exactly 1 000). With `outOf`, each value over `outOf` on its own, rounded to a tenth, a value above 0 never under 1; `null` for every value when `outOf` is not a finite number above 0. A negative or non-finite value counts as 0."
+          },
+          {
+            "name": "readMeter",
+            "kind": "function",
+            "signature": "(input: MeterReadingInput) => MeterReading",
+            "value": null,
+            "description": "One bar's numbers and words, so both packages draw and name it alike."
+          }
+        ],
+        "types": ["MeterReading", "MeterReadingInput"]
+      },
+      {
+        "id": "progress",
+        "title": "Progress",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "announceDue",
+            "kind": "function",
+            "signature": "(previous: number, next: number | null, lastAt: number | null, now: number) => \"done\" | \"quarter\" | null",
+            "value": null,
+            "description": "Whether a progress bar's opt-in announcement is due: at the end, or at a new quarter."
+          },
+          {
+            "name": "PROGRESS_ANNOUNCE_INTERVAL",
+            "kind": "constant",
+            "signature": "number",
+            "value": "10_000",
+            "description": "The shortest time between two quarter announcements, in ms."
+          },
+          {
+            "name": "progressPercent",
+            "kind": "function",
+            "signature": "(value: number | null | undefined, max?: number) => number | null",
+            "value": null,
+            "description": "The whole percent a progress bar exposes as `aria-valuenow`, or `null` while indeterminate."
+          }
+        ],
+        "types": []
+      },
+      {
+        "id": "tasks",
+        "title": "Tasks",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "createTaskClearer",
+            "kind": "function",
+            "signature": "(clear: (id: string) => void) => TaskClearer",
+            "value": null,
+            "description": "The self-clearing of finished tasks (`clearDoneAfter`), shared by `TaskList` and `TaskTray` in both component packages: `clear(id)` is called once per id when its timer runs out, never twice for the same id, even if the caller keeps the task. Never for a failed or cancelled task. It starts timers, so call it on the client only, after mount."
+          },
+          {
+            "name": "groupTasks",
+            "kind": "function",
+            "signature": "<T extends TaskLike>(items: readonly T[]) => { group: TaskGroup; items: T[]; }[]",
+            "value": null,
+            "description": "The tasks by group, in the fixed group order, each keeping the caller's order; no empty group."
+          },
+          {
+            "name": "TASK_GROUPS",
+            "kind": "constant",
+            "signature": "readonly TaskGroup[]",
+            "value": null,
+            "description": "The groups a task list draws, in their fixed order: the failed first."
+          },
+          {
+            "name": "taskActions",
+            "kind": "function",
+            "signature": "(state: TaskState, pausable?: boolean) => TaskAction[]",
+            "value": null,
+            "description": "The actions a task in this state offers, in the order they are drawn."
+          },
+          {
+            "name": "taskGroup",
+            "kind": "function",
+            "signature": "(state: TaskState) => TaskGroup",
+            "value": null,
+            "description": "The group a task in this state is drawn in: queued and paused wait, done and cancelled finish."
+          },
+          {
+            "name": "taskOutcome",
+            "kind": "function",
+            "signature": "(before: readonly TaskLike[], after: readonly TaskLike[]) => { kind: \"failed\" | \"done\" | \"all-done\"; id?: string; } | null",
+            "value": null,
+            "description": "The one outcome a change of a task list is announced by, or `null`."
+          },
+          {
+            "name": "taskSummary",
+            "kind": "function",
+            "signature": "(items: readonly TaskLike[]) => { unfinished: number; running: number; failed: number; tone: TaskTone | null; }",
+            "value": null,
+            "description": "The counts a task tray summarises, and its bar's tone once nothing is left."
+          },
+          {
+            "name": "taskTone",
+            "kind": "function",
+            "signature": "(task: Pick<TaskLike, \"state\" | \"tone\">) => TaskTone | null",
+            "value": null,
+            "description": "The tone a task's bar and state word take: the task's own `tone`, else its state's (paused and cancelled neutral, done success, failed danger), else `null`, the primary fill, for queued and running."
+          }
+        ],
+        "types": ["TaskAction", "TaskClearer", "TaskGroup", "TaskLike", "TaskState", "TaskTone"]
+      },
+      {
         "id": "timeline",
         "title": "Timeline",
         "family": null,
@@ -4703,6 +5473,78 @@
           }
         ],
         "types": ["ToastClock", "ToastHoldCause"]
+      },
+      {
+        "id": "tree-nav",
+        "title": "Tree nav",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "TREE_NAV_DRAG_OPEN_MS",
+            "kind": "constant",
+            "signature": "number",
+            "value": "700",
+            "description": "How long a drag rests on a shut folder before the folder opens."
+          },
+          {
+            "name": "TREE_NAV_TYPEAHEAD_MS",
+            "kind": "constant",
+            "signature": "number",
+            "value": "500",
+            "description": "How long typed characters build one type-ahead prefix."
+          },
+          {
+            "name": "treeNavAncestors",
+            "kind": "function",
+            "signature": "(rows: readonly TreeNavNode[], key: string) => string[]",
+            "value": null,
+            "description": "The keys of the rows above `key`, the top row first: the folders to open for it to be drawn. Empty for a top row and for a key no row has."
+          },
+          {
+            "name": "treeNavCounts",
+            "kind": "function",
+            "signature": "(rows: readonly TreeNavNode[], open: Iterable<string>, sumShut: boolean) => ReadonlyMap<string, TreeNavCount>",
+            "value": null,
+            "description": "The count every row draws, keyed by the row: an entry only for a row with something to draw. An open or childless row draws its own count. A shut folder, under `sumShut`, draws its own count and every descendant's (open or shut below it), danger when any of those is, and is `summed` only when a descendant added to it; without `sumShut` it draws its own."
+          },
+          {
+            "name": "treeNavEntry",
+            "kind": "function",
+            "signature": "(visible: readonly TreeRow<TreeNavNode>[], current: string | undefined, last: string | undefined) => string | undefined",
+            "value": null,
+            "description": "The row that takes the tree's one tab stop: the current row if it is drawn, else the row focused last if it is drawn, else the first row; `undefined` for a tree with no rows."
+          },
+          {
+            "name": "treeNavKey",
+            "kind": "function",
+            "signature": "(key: string, visible: readonly TreeRow<TreeNavNode>[], at: string, dir?: \"ltr\" | \"rtl\") => TreeNavMove | null",
+            "value": null,
+            "description": "What a key pressed on the row `at` asks for, or `null`: the tree view pattern's keys. ArrowDown and ArrowUp move to the next and the previous drawn row and clamp at the ends; Home and End go to the first and the last. ArrowRight opens a shut folder and enters an open one, ArrowLeft shuts an open folder and otherwise climbs to the parent (both follow `dir`, as `treeKeyAction`), and neither does anything at a leaf or a shut top row. `*` opens every shut sibling of `at` that has children. Every other key is `null`; the caller leaves a key with Alt, Ctrl or Meta alone before asking."
+          },
+          {
+            "name": "treeNavRefocus",
+            "kind": "function",
+            "signature": "(before: readonly TreeRow<TreeNavNode>[], rows: readonly TreeNavNode[], drawn: ReadonlySet<string>, key: string) => string | undefined",
+            "value": null,
+            "description": "Where the focus goes when the row that held it, `key`, is no longer drawn. A row still in `rows` that a shut folder hides hands it to its nearest drawn folder. A row that left the data hands it to its next drawn sibling, else the drawn sibling before it, else its parent, read from `before`, the rows drawn until then; failing those, the first drawn row. `drawn` holds the keys drawn now, in order. `undefined` when nothing is drawn; `key` itself while it is still drawn."
+          },
+          {
+            "name": "treeNavTypeAhead",
+            "kind": "function",
+            "signature": "(labels: readonly string[], from: number, prefix: string) => number",
+            "value": null,
+            "description": "The index of the row type-ahead moves to, or -1: the next label that starts with `prefix`, ignoring case. A one-character prefix looks from the row after `from`, a longer one from `from` itself, so typing on keeps the row it found; the search wraps once round the list."
+          },
+          {
+            "name": "treeNavVisible",
+            "kind": "function",
+            "signature": "<T extends TreeNavNode>(rows: readonly T[], open: Iterable<string>) => TreeRow<T>[]",
+            "value": null,
+            "description": "The rows a tree navigation draws, in order: each row followed by its children when it is open. The data table's `treeRows` over the rows' `key` and `parentKey`: a row whose parent names no row is a top row, a cycle is broken and drawn, and levels count from 1."
+          }
+        ],
+        "types": ["TreeNavCount", "TreeNavCountTone", "TreeNavMove", "TreeNavNode"]
       },
       {
         "id": "upload-limit",
