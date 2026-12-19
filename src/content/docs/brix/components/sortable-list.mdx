@@ -2,9 +2,17 @@
 title: Sortable list
 description: "A list a person puts in order, by a pointer or by keyboard on each row's handle and, with moveButtons, by a pair of buttons at the row's end."
 sidebar:
-  order: 93
+  order: 94
 ---
 
 import BrixApi from '../../../../components/brix/BrixApi.astro';
 
 <BrixApi family="sortable-list" />
+
+## Notes
+
+A row's nested list is the `list` slot in Vue and the `renderList(item, { index, lifted })` prop in React, beside `renderItem`. Both draw the list under the row's line.
+
+A `SortableGroup` keeps a crossing only through its move handler: `@move` in Vue, `onMove` in React. Without one, an item dropped on another list goes back where it was.
+
+The React `SortableGroup` forwards `ref` to its root `div`, and that root keeps its own `role="group"` and the `aria-label` from `label` over a caller's props. In Vue a caller's `role` or `aria-label` falls through onto the root and replaces them.

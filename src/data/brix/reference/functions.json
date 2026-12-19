@@ -1579,9 +1579,9 @@
           {
             "name": "calendarEventName",
             "kind": "function",
-            "signature": "(event: CalendarEventLike & { title: string; status?: string; }, text: CalendarText, allDay: string, words?: CalendarNameWords) => string",
+            "signature": "(event: CalendarEventLike & { title: string; detail?: string; status?: string; }, text: CalendarText, allDay: string, words?: CalendarNameWords) => string",
             "value": null,
-            "description": "An event's accessible name: its time, its title, its days when it covers more than one (with `words.span`), that it goes on from an earlier day (with `words.continued`, on a piece drawn on a later `words.day`), and the caller's status, joined with \", \". The time is the all-day word for an all-day event, the start and end for a timed event that crosses midnight, else the start; with `words.piece`, it is that part's time as `calendarPieceTime` prints it."
+            "description": "An event's accessible name: its time, its title, its `detail`, its state (`words.state`), its days when it covers more than one (with `words.span`), that it goes on from an earlier day (with `words.continued`, on a piece drawn on a later `words.day`), and the caller's status, joined with \", \". The time is the all-day word for an all-day event, the start and end for a timed event that crosses midnight, else the start; with `words.piece`, it is that part's time as `calendarPieceTime` prints it."
           },
           {
             "name": "calendarEventTime",
@@ -1607,9 +1607,16 @@
           {
             "name": "calendarMonth",
             "kind": "function",
-            "signature": "<E extends CalendarEventLike>(date: string, weekStart: number, events: readonly E[], timeZone?: string, rows?: number) => MonthWeek<E>[]",
+            "signature": "<E extends CalendarEventLike>(date: string, weekStart: number, events: readonly E[], timeZone?: string, rows?: number, lines?: 1 | 2) => MonthWeek<E>[]",
             "value": null,
-            "description": "The month view of `date`: the weeks that cover its month, from `weekStart` (0 is Sunday). Per week, the bars of all-day and multi-day events in lanes (an event across weeks is a bar in each, with `continuesBefore` and `continuesAfter`), and per day its timed events in start order (equal starts in the order given) and what fits `rows` rows: when the day holds more, the last row is left for \"+n more\". A timed event of 24 hours or more across days is a bar; a shorter one that crosses midnight is one item on its first day, or on the grid's first day when it began before. `rows` is `Infinity` for no limit: every event of a day gets a row and no day keeps one for '+n more'."
+            "description": "The month view of `date`: the weeks that cover its month, from `weekStart` (0 is Sunday). Per week, the bars of all-day and multi-day events in lanes (an event across weeks is a bar in each, with `continuesBefore` and `continuesAfter`), and per day its timed events in start order (equal starts in the order given) and what fits `rows` rows: when the day holds more, the last row is left for \"+n more\". A timed event of 24 hours or more across days is a bar; a shorter one that crosses midnight is one item on its first day, or on the grid's first day when it began before. `rows` is `Infinity` for no limit: every event of a day gets a row and no day keeps one for '+n more'. With `lines` 2, `rows` counts lanes: a bar keeps its week's lane and a timed row takes two free lanes in a row (`lanes: 2`), and \"+n more\" takes the last lane when the rest does not fit; a single free lane between bars is left empty."
+          },
+          {
+            "name": "calendarMoved",
+            "kind": "function",
+            "signature": "(event: CalendarEventLike, to: { day: string; minutes: number; }, timeZone?: string) => { start: string; end: string; }",
+            "value": null,
+            "description": "A timed event moved to start `to.minutes` after midnight on `to.day` in `timeZone`, its length kept (an event with no end is given the 30 minutes it is drawn): the new start and end as ISO strings with the zone's offset at each."
           },
           {
             "name": "calendarPieceTime",
@@ -1621,16 +1628,37 @@
           {
             "name": "calendarRange",
             "kind": "function",
-            "signature": "(view: CalendarViewKind, given: string, givenWeekStart: number) => { start: string; end: string; }",
+            "signature": "(view: CalendarViewKind, given: string, givenWeekStart: number, workDays?: readonly number[]) => { start: string; end: string; }",
             "value": null,
-            "description": "The first and last day a view shows for `date`: the weeks that cover its month, or its week from `weekStart` (0 is Sunday) for the week and the agenda."
+            "description": "The first and last day a view shows for `date`: the weeks that cover its month, its week from `weekStart` (0 is Sunday) for the week and the agenda, the first and the last of its week's `workDays` for the work week, and the day itself for the day view."
+          },
+          {
+            "name": "calendarResized",
+            "kind": "function",
+            "signature": "(event: CalendarEventLike, endMinutes: number, timeZone?: string) => { start: string; end: string; }",
+            "value": null,
+            "description": "A timed event given a new end, `endMinutes` after midnight on its start's day in `timeZone` (1440 is the next midnight): its start kept, both as ISO strings with the zone's offset. An event with no end gets one."
+          },
+          {
+            "name": "calendarShownDays",
+            "kind": "function",
+            "signature": "(view: CalendarViewKind, given: string, weekStart: number, workDays?: readonly number[]) => string[]",
+            "value": null,
+            "description": "The days a view shows for `date`, in order: the day itself for `day`, the work days of its week (from `weekStart`, 0 is Sunday) for `workweek`, the seven days of its week for `week` and `agenda`, and every day of the weeks that cover its month for `month`. `workDays` are ISO weekdays, 1 (Monday) to 7, Monday to Friday by default; invalid and repeated ones are dropped."
+          },
+          {
+            "name": "calendarSnap",
+            "kind": "function",
+            "signature": "(minutes: number, step: number) => number",
+            "value": null,
+            "description": "`minutes` rounded to the nearest whole `step` (a step under 1 leaves them as they are)."
           },
           {
             "name": "calendarStep",
             "kind": "function",
-            "signature": "(view: CalendarViewKind, date: string, n: number) => string",
+            "signature": "(view: CalendarViewKind, date: string, n: number, workDays?: readonly number[], weekStart?: number) => string",
             "value": null,
-            "description": "The `date` `n` ranges away: the same day `n` months on for the month view (the month's last day when it has fewer), `n` weeks on for the week and the agenda."
+            "description": "The `date` `n` ranges away: the same day `n` months on for the month view (the month's last day when it has fewer), `n` weeks on for the week and the agenda, `n` days on for the day view, and for the work week `n` weeks on and then the first work day of that week (from `weekStart`, 0 is Sunday, Monday when it is not given)."
           },
           {
             "name": "calendarText",
@@ -1644,7 +1672,7 @@
             "kind": "function",
             "signature": null,
             "value": null,
-            "description": "The week view of `date`: its seven days from `weekStart`, the all-day row (bars, the lanes they take, and each day's pieces) and the timed blocks. A block is placed by the minutes its zone's wall clock shows; blocks that overlap, directly or through one another, share their group's width in equal columns, each taking the first column free at its start (no cascade). A timed event shorter than 24 hours that crosses midnight is two blocks, one either side of it."
+            "description": "The week view of `date`: its seven days from `weekStart`, the all-day row (bars, the lanes they take, and each day's pieces) and the timed blocks. A block is placed by the minutes its zone's wall clock shows; blocks that overlap, directly or through one another, share their group's width in equal columns, each taking the first column free at its start (no cascade). A timed event shorter than 24 hours that crosses midnight is two blocks, one either side of it. With `days` (in order, as `calendarShownDays` gives them for a work week or a day) only those days are laid out: a block's `day` and a bar's `startCol` and `span` count them, and a bar over a day that is not shown is cut at it."
           },
           {
             "name": "isoWeek",
@@ -1659,6 +1687,13 @@
             "signature": "(instant: string | number, timeZone?: string) => string",
             "value": null,
             "description": "The day ('YYYY-MM-DD') an instant falls on in `timeZone`, the runtime's own zone when none is given or `Intl` refuses it. A plain day is returned as it is, whatever the zone. `''` for an instant `Date` cannot read."
+          },
+          {
+            "name": "zonedInstant",
+            "kind": "function",
+            "signature": "(day: string, minutes: number, timeZone?: string) => string",
+            "value": null,
+            "description": "The instant `timeZone`'s wall clock shows `minutes` after midnight on `day` (the runtime's own zone when none is given), as an ISO string with the offset the zone has then. Minutes past 24:00 run into the next day. A wall time the clocks skip moves to the next minute that exists: 02:30 on the day Berlin springs forward is '03:00+02:00'."
           },
           {
             "name": "zonedMinutes",
@@ -4168,10 +4203,12 @@
           "DragDrop",
           "DragFrame",
           "DragItem",
+          "DragOrigin",
           "DragPhase",
           "DragPlace",
           "DragPoint",
           "DragPointerType",
+          "DragPressOptions",
           "DragRect",
           "DragState",
           "DragTarget",
@@ -4559,6 +4596,20 @@
             "description": "The place of a pointer drag's target, as `placeCarried` reads it, so that a pointer drag and the keyboard carry move one place. `target` is the engine's (`DragTarget` of `createPointerDrag`): `index` is the insertion index among `others`, the container's items with the carried one left out, and `before` the id of the item it lands before (`null` at the end); `placeCarried(others, carried, place)` then puts the item exactly where the drop line or the slot showed it. A fractional index is truncated, one outside `others` is clamped to it, and one that is not a number reads as the end."
           },
           {
+            "name": "groupPlaces",
+            "kind": "function",
+            "signature": "(list: SortableGroupList, home: SortableGroupPlace) => number[]",
+            "value": null,
+            "description": "The places a carried item may land in one list of a group, as insertion indexes among the list's items without it, in order. In the list it came from (`home`) they are its free run, so nothing passes a fixed item. In another list a gap is open unless it is before a fixed first item, after a fixed last one or between two fixed items; an empty list has one place, and a list that does not accept the item has none."
+          },
+          {
+            "name": "groupTarget",
+            "kind": "function",
+            "signature": "(lists: readonly SortableGroupList[], at: SortableGroupPlace, key: SortableGroupKey, home: SortableGroupPlace, dir?: \"ltr\" | \"rtl\") => SortableGroupPlace",
+            "value": null,
+            "description": "Where a carried item goes for `key` in a group of lists, as the second axis of `reorderTarget`. ArrowUp and ArrowDown move one gap within the list and stop at a fixed neighbour; only from the list's first gap (ArrowUp) or its last (ArrowDown) do they cross, to the nearest earlier or later list that has a place, at its entry end (its last gap going up, its first going down). When that entry gap is closed, or no list is left that way, the place stays. Home and End walk the current list's free run. ArrowLeft and ArrowRight follow the reading direction `dir` and go to the previous or next list that has a place, at its open place nearest the current index (core's `nearestGroupPlace`), skipping a list with none."
+          },
+          {
             "name": "isHeldCarryKey",
             "kind": "function",
             "signature": "(event: Pick<KeyboardEvent, \"key\" | \"repeat\">) => boolean",
@@ -4571,6 +4622,13 @@
             "signature": "<T>(items: readonly T[], from: number, to: number) => T[]",
             "value": null,
             "description": "A copy of `items` with the item at `from` moved to `to`; the input is never changed. A `from` or `to` outside the list gives an unchanged copy."
+          },
+          {
+            "name": "nearestGroupPlace",
+            "kind": "function",
+            "signature": "(list: SortableGroupList, index: number, home: SortableGroupPlace) => number | null",
+            "value": null,
+            "description": "The open place of `list` nearest `index`, the lower one on a tie; in the home list that is the index clamped into the item's free run. `null` where the list offers no place."
           },
           {
             "name": "placeCarried",
@@ -4600,7 +4658,10 @@
           "CarryEscapeGuard",
           "CarryPlace",
           "ReorderKey",
-          "ReorderKeyAction"
+          "ReorderKeyAction",
+          "SortableGroupKey",
+          "SortableGroupList",
+          "SortableGroupPlace"
         ]
       },
       {

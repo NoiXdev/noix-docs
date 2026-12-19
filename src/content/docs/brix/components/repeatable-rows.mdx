@@ -8,3 +8,7 @@ sidebar:
 import BrixApi from '../../../../components/brix/BrixApi.astro';
 
 <BrixApi family="repeatable-rows" />
+
+## Notes
+
+`KeyValueRows` takes no `moveButtons`. In Vue the attribute is dropped at run time, also when it is written `move-buttons`, so a key and value list never draws the move buttons. In React the prop is only left out of `KeyValueRowsProps`. The component hands its other props on to `RepeatableRows`, so a caller who casts past the type gets the buttons.
