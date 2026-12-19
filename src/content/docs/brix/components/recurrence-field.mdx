@@ -1,0 +1,14 @@
+---
+title: Recurrence
+description: "A field for the rule an event repeats by: a subset of the iCalendar repeat rule (RFC 5545, the value of the RRULE property without its name), read, written and described by core's parseRecurrence, formatRecurrence and describeRecurrence."
+sidebar:
+  order: 74
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="recurrence-field" />
+
+## Notes
+
+In both packages a class and a style you pass go on the field's root, and every other attribute (`id`, `aria-*`, handlers) goes on the trigger that opens the presets. In the React package a `ref` you pass reaches that trigger too, so you can focus it from your own code.

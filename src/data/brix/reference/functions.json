@@ -1925,6 +1925,116 @@
         ]
       },
       {
+        "id": "recurrence",
+        "title": "Recurrence",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "describeRecurrence",
+            "kind": "function",
+            "signature": "<L extends RecurrenceDescribeLabels>(rule: RecurrenceRule, options?: RecurrenceStartOptions & { locale?: string; labels?: L; weekStart?: Weekday; }) => string",
+            "value": null,
+            "description": "The rule in plain words, built from the label contract's templates (`labels`, the English defaults when not given) in three steps, each wrapping the last: the frequency and interval, what it falls on, how it ends. Weekday names and dates come from `Intl` in `locale` (the document's language when not given); a weekly rule's weekdays are listed in the week's order from `weekStart` (Monday, 1, when not given), joined as a list. A rule that leaves its day to the start, and a yearly rule, name the start's; with no readable `start` that part is left out."
+          },
+          {
+            "name": "followStart",
+            "kind": "function",
+            "signature": "(text: string, from: string, to: string, options?: { timeZone?: string; weekStart?: Weekday; }) => string",
+            "value": null,
+            "description": "The rule rewritten for a start moved from `from` to `to` (decision 7 of the approved page): a weekly rule whose only day is `from`'s weekday takes `to`'s; a monthly rule on `from`'s day takes `to`'s day, on `from`'s place in the month takes `to`'s, and on the last working day keeps it when `to` is one and takes `to`'s place otherwise. A yearly rule, and a rule that leaves its day to the start, follow by themselves. A last date is rewritten in the new start's kind when the start gains or loses a time. Anything else, a kept rule and `''` come back as given, the same string."
+          },
+          {
+            "name": "formatRecurrence",
+            "kind": "function",
+            "signature": "(rule: RecurrenceRule, options?: RecurrenceStartOptions & { weekStart?: Weekday; }) => string",
+            "value": null,
+            "description": "The rule's text, its parts in a fixed order (`FREQ`, `INTERVAL` only over 1, `BYDAY`, `BYMONTHDAY`, `BYSETPOS`, `COUNT` or `UNTIL`, `WKST`), so the same rule is always the same text. `UNTIL` takes the start's kind: a date for a start that is a date (or none), else the last second of the chosen day in `timeZone`, as UTC. `WKST` is the rule's own when it has one, else it is written when `weekStart` (Monday, 1, when not given) is not Monday and a weekly rule has an interval over 1 and more than one day, where it changes which weeks are hit."
+          },
+          {
+            "name": "formatRecurrenceDate",
+            "kind": "function",
+            "signature": "(date: string, options?: { locale?: string; year?: boolean; }) => string",
+            "value": null,
+            "description": "A day as `describeRecurrence` names it, from `'YYYY-MM-DD'`: in full (`'30 June 2027'` in `en-GB`) or, with `year: false`, its day and month only. The text as given when it is no date."
+          },
+          {
+            "name": "parseRecurrence",
+            "kind": "function",
+            "signature": "(text: string, options?: RecurrenceStartOptions) => RecurrenceReading",
+            "value": null,
+            "description": "Reads a rule's text: `{ kind: 'none' }` for `''`, `{ kind: 'rule', rule }` for a rule the field can edit, and `{ kind: 'kept', text }` for any other text, never an error. A leading `RRULE:` is read. With `start`, a rule that leaves its day to the start (`FREQ=WEEKLY` with no `BYDAY`) is filled from it, and a monthly rule whose day is not one of the start's choices is kept; without it, nothing is filled and nothing is checked against a start."
+          },
+          {
+            "name": "RECURRENCE_COUNT_MAX",
+            "kind": "constant",
+            "signature": "number",
+            "value": "999",
+            "description": "The largest number of times the field edits."
+          },
+          {
+            "name": "RECURRENCE_INTERVAL_MAX",
+            "kind": "constant",
+            "signature": "number",
+            "value": "99",
+            "description": "The largest interval the field edits: every 99 days, weeks, months or years."
+          },
+          {
+            "name": "recurrenceOffStart",
+            "kind": "function",
+            "signature": "(rule: RecurrenceRule, start: string, options?: { timeZone?: string; }) => boolean",
+            "value": null,
+            "description": "Whether the start is off the rule's pattern: a weekly rule whose weekdays do not hold the start's. RFC 5545 still counts the start as the first time. A monthly or yearly rule the field edits always holds its start, so this is `false` for them, and for a start that cannot be read."
+          },
+          {
+            "name": "recurrencePositionWord",
+            "kind": "function",
+            "signature": "<L extends RecurrenceDescribeLabels>(position: RecurrencePosition, labels?: L) => string",
+            "value": null,
+            "description": "The word for a weekday's place in its month, from the label contract."
+          },
+          {
+            "name": "recurrencePresets",
+            "kind": "function",
+            "signature": "(start: string, options?: { timeZone?: string; }) => RecurrencePreset[]",
+            "value": null,
+            "description": "The presets that follow from the start: no repeat, every day, every week on the start's weekday, every month on the start's place in the month (or on the last such weekday when it is in the month's last seven days), and every year on its date. Only no repeat for a start that cannot be read."
+          },
+          {
+            "name": "recurrenceStartChoices",
+            "kind": "function",
+            "signature": "(start: string, options?: { timeZone?: string; }) => RecurrenceMonthly[]",
+            "value": null,
+            "description": "The monthly choices that follow from the start (decision 5 of the approved page): its day; its place in the month and its weekday (the last such weekday when it is in the month's last seven days); and the last working day, when the start is one. Empty for a start that cannot be read."
+          },
+          {
+            "name": "recurrenceStartDate",
+            "kind": "function",
+            "signature": "(start: string, options?: { timeZone?: string; }) => string | null",
+            "value": null,
+            "description": "The start's day as `'YYYY-MM-DD'`, read as the functions above read it, or `null` for a start that cannot be read. A last date before it is refused by the field."
+          },
+          {
+            "name": "recurrenceWeekdayName",
+            "kind": "function",
+            "signature": "(weekday: Weekday, options?: { locale?: string; width?: \"long\" | \"short\"; }) => string",
+            "value": null,
+            "description": "A weekday's name in `locale`, `long` or `short`; 7 January 2001 was a Sunday."
+          }
+        ],
+        "types": [
+          "RecurrenceDescribeLabels",
+          "RecurrenceEnd",
+          "RecurrenceFrequency",
+          "RecurrenceMonthly",
+          "RecurrencePosition",
+          "RecurrencePreset",
+          "RecurrenceReading",
+          "RecurrenceRule",
+          "RecurrenceStartOptions"
+        ]
+      },
+      {
         "id": "crop-variant",
         "title": "Crop variant",
         "family": null,
@@ -2109,6 +2219,13 @@
             "signature": "(viewportHeight: number, stickyHeight: number, rowHeight: number) => number",
             "value": null,
             "description": "How many rows PageUp and PageDown move: the rows that fit under the sticky header, at least 1."
+          },
+          {
+            "name": "placeholderSpan",
+            "kind": "function",
+            "signature": "(window: VirtualWindow, loaded: number) => Array<{ start: number; end: number; }>",
+            "value": null,
+            "description": "The reserved indices a window draws: for a table whose window is computed over a `rowCount` larger than the rows it has, the parts of the window's runs at or beyond `loaded`, the indices that have no row yet and are drawn as placeholders. In order, each `start < end`."
           },
           {
             "name": "reachesEnd",
@@ -2770,6 +2887,85 @@
         "types": ["KeypadKey"]
       },
       {
+        "id": "coordinates",
+        "title": "Coordinates",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "clampPrecision",
+            "kind": "function",
+            "signature": "(precision: number) => number",
+            "value": null,
+            "description": "`precision` held to a whole number of decimal places from 0 to 8: `Infinity` gives 8 and `-Infinity` 0, and only a value that is not a number (`NaN`) gives the default, 6."
+          },
+          {
+            "name": "coordinateInRange",
+            "kind": "function",
+            "signature": "(axis: CoordinateAxis, value: number) => boolean",
+            "value": null,
+            "description": "Whether `value` is a finite coordinate inside its axis's range, the ends included."
+          },
+          {
+            "name": "DEFAULT_COORDINATE_PRECISION",
+            "kind": "constant",
+            "signature": "number",
+            "value": "6",
+            "description": "The precision a location field writes when it is given none: six places, about 11 cm."
+          },
+          {
+            "name": "formatCoordinate",
+            "kind": "function",
+            "signature": "(value: number, precision: number) => string",
+            "value": null,
+            "description": "A coordinate as a box writes it: rounded to `precision`, with a point, in its shortest form (`51.2`, not `51.200000`), never with an exponent and never as `-0`."
+          },
+          {
+            "name": "holdableLocation",
+            "kind": "function",
+            "signature": "(value: unknown) => value is LocationPoint",
+            "value": null,
+            "description": "Whether `value` is a location a field can hold: two finite numbers, each in its range."
+          },
+          {
+            "name": "locateErrorCode",
+            "kind": "function",
+            "signature": "(code: number) => LocateErrorCode",
+            "value": null,
+            "description": "The name of a geolocation error's numeric code: 1 is `denied`, 3 is `timeout`, and every other code, 2 included, is `unavailable`."
+          },
+          {
+            "name": "parseCoordinate",
+            "kind": "function",
+            "signature": "(text: string) => CoordinateReading",
+            "value": null,
+            "description": "Reads a box's text as decimal degrees. A point and a lone comma are both a decimal mark (`50,9375`); a sign, the minus sign included, may lead. Empty text is `empty`; anything else that is not one decimal number, a second comma or an exponent included, is `unreadable`. The range is not checked here: `coordinateInRange` does that."
+          },
+          {
+            "name": "parseCoordinatePair",
+            "kind": "function",
+            "signature": "(text: string) => [string, string] | null",
+            "value": null,
+            "description": "Splits pasted text into a latitude and a longitude, or `null` when it is not a pair. The separators, in order: a semicolon, a comma with whitespace (a tab too) on either side of it, a tab, whitespace; failing those, a single comma between two point decimals (`50.937531,6.960279`), or the second of three commas (`50,9375,6,9602`). A pair is exactly two parts that each read as a number; the parts are returned as text, for the boxes to show and read."
+          },
+          {
+            "name": "roundCoordinate",
+            "kind": "function",
+            "signature": "(value: number, precision: number) => number",
+            "value": null,
+            "description": "A coordinate rounded to `precision` decimal places, half away from zero, decided on its decimal digits rather than on its binary form, so a typed half (`32.6573065`, `1.005`) rounds away from zero as written. Never `-0`."
+          },
+          {
+            "name": "roundTypedCoordinate",
+            "kind": "function",
+            "signature": "(text: string, precision: number) => number | undefined",
+            "value": null,
+            "description": "A typed coordinate rounded to `precision` decimal places, half away from zero, on the digits as typed, however many there are (`50.1234564999999999` at 6 is `50.123456`); `undefined` when the text does not read as a number (`parseCoordinate`). Never `-0`. Exponent text such as `1e3` is not a typed coordinate and gives `undefined`."
+          }
+        ],
+        "types": ["CoordinateAxis", "CoordinateReading", "LocateErrorCode", "LocationPoint"]
+      },
+      {
         "id": "json-filter",
         "title": "Json filter",
         "family": null,
@@ -3214,6 +3410,13 @@
             "description": "The labels the JSON viewer family reads, with their English defaults."
           },
           {
+            "name": "LOCATION_FIELD_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the location field family reads, with their English defaults."
+          },
+          {
             "name": "LOG_VIEWER_LABELS",
             "kind": "constant",
             "signature": null,
@@ -3240,6 +3443,13 @@
             "signature": null,
             "value": null,
             "description": "The labels the message list family reads, with their English defaults."
+          },
+          {
+            "name": "MESSAGE_READER_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the message reader family reads, with their English defaults."
           },
           {
             "name": "METER_LABELS",
@@ -3345,6 +3555,13 @@
             "signature": null,
             "value": null,
             "description": "The labels the recipient field family reads, with their English defaults."
+          },
+          {
+            "name": "RECURRENCE_FIELD_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the recurrence field family reads, with their English defaults."
           },
           {
             "name": "REPEATABLE_ROWS_LABELS",
@@ -3597,8 +3814,10 @@
           "ImageCropDialogUiLabels",
           "ImageUploadUiLabels",
           "JsonViewerLabels",
+          "LocationFieldLabels",
           "LogViewerLabels",
           "MessageListLabels",
+          "MessageReaderLabels",
           "MeterLabels",
           "MoneyFieldLabels",
           "MonthNavigatorLabels",
@@ -3614,6 +3833,7 @@
           "ProseLabels",
           "QrCodeLabels",
           "RecipientFieldLabels",
+          "RecurrenceFieldLabels",
           "RepeatableRowsLabels",
           "ResultWindowLabels",
           "RichEditorLabels",
@@ -3968,6 +4188,236 @@
           }
         ],
         "types": ["MessageDateOptions", "MessageListItem", "MessageListKey"]
+      },
+      {
+        "id": "message-frame",
+        "title": "Message frame",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "attachMessageFrame",
+            "kind": "function",
+            "signature": "(frame: HTMLIFrameElement, handlers: MessageFrameHandlers, initialHeight?: number) => () => void",
+            "value": null,
+            "description": "Attaches the page to a frame whose document has loaded: link presses are caught in the capture phase, and the content is measured now and whenever it resizes (a `ResizeObserver` of the page's on the frame's root, where the page has one), starting the loop guard from `initialHeight`. A growth measured within a moment of the last growth the page reported counts as its echo ({@link nextFrameHeight}); once the guard stops, the frame scrolls on its own until its width changes. The width is the frame element's, read on the page's side, so the scrollbar a stopped frame lets in cannot read as a new width and start the guard again. Returns the function that detaches all of it. A frame whose document cannot be read (not loaded, not same-origin) attaches nothing. Call it on every `load`, after {@link messageFrameNavigated} and {@link messageFrameTampered}."
+          },
+          {
+            "name": "handleMessageLinkPress",
+            "kind": "function",
+            "signature": "(event: MouseEvent, handlers: MessageFrameHandlers) => void",
+            "value": null,
+            "description": "Handles one press in the frame's document: a press on any link is always kept from the frame. An in-mail anchor scrolls; an address the page would open or report is reported with its parsed address, then opened by the page unless the report cancelled it; any other is dropped unreported. A middle press (`auxclick`) and a modified one take the same path. Exported for the suites; {@link attachMessageFrame} uses it."
+          },
+          {
+            "name": "measureMessageFrame",
+            "kind": "function",
+            "signature": "(doc: Document) => number",
+            "value": null,
+            "description": "The height the frame's content asks for, and any horizontal scrollbar: the tallest of the root's box, the body's box and the body's content (`scrollHeight`), so a mail whose root and body are tied to the window (`html, body { height: 100% }`) is measured by what it holds, never by a window of 0. The root's own `scrollHeight` is left out on purpose: it is never less than the window, so the frame could never shrink to a shorter content."
+          },
+          {
+            "name": "messageFrameNavigated",
+            "kind": "function",
+            "signature": "(frame: HTMLIFrameElement) => boolean",
+            "value": null,
+            "description": "Whether a frame that just loaded holds something other than its written document: a navigation the pass should have made impossible. The written document is known by its base style (`style[data-brix-base]`, which the mail cannot reach from the page); a document the page cannot read at all is a navigation too. The caller then writes the document again. A frame with no `srcdoc` yet is not a navigation."
+          },
+          {
+            "name": "messageFrameTampered",
+            "kind": "function",
+            "signature": "(frame: HTMLIFrameElement) => boolean",
+            "value": null,
+            "description": "Whether a frame's written document, once loaded, holds anything the pass removed or the frame refuses: a `<script>`, a `<template>`, a nested document, a `<base>`, a `<link>`, a `<meta>` past the policy and the referrer rule, an element with a shadow root, or an `on…` attribute. The frame parses the document again after the pass, and a parser that reads it differently could make one appear; the caller then writes an empty document instead. A frame it cannot read is tampered."
+          },
+          {
+            "name": "messageLinkRoute",
+            "kind": "function",
+            "signature": "(href: string) => MessageLinkRoute",
+            "value": null,
+            "description": "How a link in a mail is handled, by its address as written: `#…` scrolls to its target in the mail; an absolute `http:` or `https:` address is opened in a new tab; `mailto:` is reported only; anything else (a relative address, `javascript:`, `data:`, another scheme) is dropped."
+          }
+        ],
+        "types": ["MessageFrameHandlers", "MessageLinkRoute"]
+      },
+      {
+        "id": "message-mail",
+        "title": "Message mail",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "MESSAGE_FRAME_LOOP_LIMIT",
+            "kind": "constant",
+            "signature": "number",
+            "value": "3",
+            "description": "How many growths in a row, each the echo of the frame's own resize, stop the frame following."
+          },
+          {
+            "name": "MESSAGE_FRAME_MAX_HEIGHT",
+            "kind": "constant",
+            "signature": "number",
+            "value": "20000",
+            "description": "The tallest the frame grows, in px. At the ceiling it stops following its content and scrolls on its own, as a stopped guard does. It is the backstop that needs no timing: a mail whose every echo arrives too late to count as one (a delayed transition, a slow stepped animation) still stops here."
+          },
+          {
+            "name": "MESSAGE_FRAME_ROLES",
+            "kind": "constant",
+            "signature": "readonly [\"--foreground\", \"--muted-foreground\", \"--primary-on-wash\", \"--ring\", \"--muted\", \"--background\", \"--border\"]",
+            "value": null,
+            "description": "The roles the frame's base style is written with, each as a resolved colour."
+          },
+          {
+            "name": "MESSAGE_PAPER_ROLES",
+            "kind": "constant",
+            "signature": "Readonly<MessageRoles>",
+            "value": null,
+            "description": "The light paper's roles where no light rule of the theme can be read (a stylesheet of another origin, a tree with no `data-brix-theme`): fixed light values, never the page's dark roles, which would put a mail's own dark ink on a dark ground. Measured against the white ground with the tokens package's contrast maths: the ink 17.40, the muted text 7.00, the link and the focus ring 6.39, and the muted text on the blocked box's ground 6.71; the quote's edge reads 1.54, and is decoration beside the quote's muted text."
+          },
+          {
+            "name": "messageBaseStyle",
+            "kind": "function",
+            "signature": "(roles: MessageRoles, colorScheme: \"light\" | \"dark\", paper?: boolean) => string",
+            "value": null,
+            "description": "The base style written first in the frame's head. Every rule but the root's sizing is wrapped in `:where()`, so anything the mail says wins: the text and link colours, a quote's edge, a link's focus ring, the blocked box, `img { max-width: 100% }` and the body's padding. The roles are written as `--brix-*` properties so a mail's own custom properties cannot collide with them. `paper` gives the root the resolved `--background`: the light paper a coloured mail is drawn on while the page is dark. Otherwise the root is transparent and the frame shows the page's ground."
+          },
+          {
+            "name": "messageFrameDocument",
+            "kind": "function",
+            "signature": "(mail: PreparedMail, options: { roles: MessageRoles; colorScheme: \"light\" | \"dark\"; remoteContent: boolean; paper?: boolean; }) => string",
+            "value": null,
+            "description": "The whole document the frame is given as `srcdoc`: the policy `<meta>`, the referrer `<meta>` and the base style first in its head, then the mail's own head and body as the pass left them. A plain-text mail is escaped and set in one `div[data-brix-text]` that keeps its line breaks."
+          },
+          {
+            "name": "messageFrameEnvironment",
+            "kind": "function",
+            "signature": "(host: Element) => { dark: boolean; theme: string | null; }",
+            "value": null,
+            "description": "Where a message body sits: whether its page is dark, and the theme it is drawn in."
+          },
+          {
+            "name": "messageFrameLook",
+            "kind": "function",
+            "signature": "(host: HTMLElement, mail: PreparedMail, scheme: MessageScheme) => MessageFrameLook",
+            "value": null,
+            "description": "How a prepared mail is drawn inside `host`: with the resolved `scheme`, a mail on a dark page that goes on paper takes the theme's light roles (read from its light rule) or, where none can be read, {@link MESSAGE_PAPER_ROLES}; every other mail takes the roles `host` sees, in the page's mode when it follows and in light otherwise. Reads the document: call it after mount."
+          },
+          {
+            "name": "messageFramePolicy",
+            "kind": "function",
+            "signature": "(remoteContent: boolean) => string",
+            "value": null,
+            "description": "The policy the frame's document carries, as a `<meta http-equiv=\"Content-Security-Policy\">`: nothing is fetched but inline styles and `data:` and `blob:` pictures and fonts, no frame, worker or plug-in loads, no form is sent and no `<base>` applies; while `remoteContent` is on, `https:` pictures too."
+          },
+          {
+            "name": "nextFrameHeight",
+            "kind": "function",
+            "signature": "(state: FrameHeightState, measured: number, measurement: { width: number; own: boolean; }) => { height: number; stopped: boolean; state: FrameHeightState; }",
+            "value": null,
+            "description": "The frame's next height after a measurement of its content, with the loop guard. A mail sized to its window (`min-height: 100vh`, `110vh`, `calc(100vh + 10%)`, a `height: 100%` chain with padding) grows the frame, which grows the window, without end, by the same step or by a larger one each time. So the guard counts growths of any size that are `own`, measured as the echo of the frame's own resize, and on the third in a row it stops: the height stays where it was and the frame scrolls on its own. A growth that is not an echo (a picture that loaded) and anything but a growth start the count again, and so does a new `width`, which also lets a stopped frame follow its content again. Past {@link MESSAGE_FRAME_MAX_HEIGHT} it stops at the ceiling, whatever the timing. A new document starts from a fresh state."
+          },
+          {
+            "name": "prepareMessageMail",
+            "kind": "function",
+            "signature": "(mail: { html?: string | null; text?: string | null; }, options: MessageMailOptions) => PreparedMail | null",
+            "value": null,
+            "description": "Reads a received mail and makes it ready for the frame. With `html` that has content the mail is parsed with `DOMParser` (which runs and fetches nothing) and treated:"
+          },
+          {
+            "name": "readMessageRoles",
+            "kind": "function",
+            "signature": "(host: HTMLElement, overrides: Readonly<Record<string, string>> | null) => MessageRoles",
+            "value": null,
+            "description": "The roles the frame's base style needs, each resolved to a colour as `host` sees it. A hidden probe is put inside `host`, given `overrides` (a theme's light rule) as inline custom properties, which beat the dark rule and resolve every `var()` on that one element, and read role by role through `color: var(--role)`; then it is removed. A role that resolves to nothing is `''`."
+          },
+          {
+            "name": "readThemeLightRule",
+            "kind": "function",
+            "signature": "(doc: Document, theme: string) => Record<string, string> | null",
+            "value": null,
+            "description": "The custom properties a theme declares for light mode: those of every rule whose selector is exactly `[data-brix-theme='<theme>']`, in every stylesheet the document can read (a cross-origin sheet that refuses its rules is skipped), inside `@layer`, `@media` and `@supports` too. Later rules win. `null` when no such rule is found. This is how the message reader writes a light paper while the page is dark: one document cannot draw an element outside the `.dark` scope."
+          },
+          {
+            "name": "resolveMessageScheme",
+            "kind": "function",
+            "signature": "(mail: PreparedMail, scheme: MessageScheme) => \"follow\" | \"paper\"",
+            "value": null,
+            "description": "Whether a prepared mail is drawn following the page's mode or on a light paper. `follow` and `paper` force it. `auto`: plain text follows, an HTML mail that sets colours of its own and declares no dark scheme goes on paper, and every other mail follows."
+          }
+        ],
+        "types": [
+          "FrameHeightState",
+          "MessageFrameLook",
+          "MessageMailOptions",
+          "MessageRoles",
+          "MessageScheme",
+          "PreparedMail"
+        ]
+      },
+      {
+        "id": "message-reader",
+        "title": "Message reader",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "foldRecipients",
+            "kind": "function",
+            "signature": "(lists: Partial<Record<MessageRecipientList, readonly MessageAddress[] | undefined>>, collapseAfter: number, expanded: boolean) => FoldedRecipients",
+            "value": null,
+            "description": "Folds the header's recipient lists: while folded each list shows its first `collapseAfter` recipients and hides the rest; open, every list shows everything. A list that is missing or empty is left out. A `collapseAfter` that is not a finite number of at least 0 is the default, 3."
+          },
+          {
+            "name": "formatMessageHeaderDate",
+            "kind": "function",
+            "signature": "(value: Date | number | string, options: MessageDateOptions) => { text: string; iso: string; } | null",
+            "value": null,
+            "description": "The date a message header prints, in full, and the machine value for its `datetime`. On the calendar day of `now` in `timeZone` it is the time and the runtime's word for the day (\"08:30 · today\"); otherwise the weekday, the day, a short month, the year and the time (\"Wed 18 Dec 2026, 09:42\"). The wording is the runtime's (`Intl`); a locale or zone the runtime does not know is left out and the call retried. Returns `null` for a value that is not a finite time."
+          },
+          {
+            "name": "isSelfAddress",
+            "kind": "function",
+            "signature": "(address: string, self?: string | readonly string[]) => boolean",
+            "value": null,
+            "description": "Whether `address` is one of the reader's own (`self`, one address or several), compared without regard to case and surrounding space. The header draws such a recipient as \"me\"."
+          },
+          {
+            "name": "MESSAGE_HEADER_COLLAPSE_AFTER",
+            "kind": "constant",
+            "signature": "number",
+            "value": "3",
+            "description": "How many names each recipient list shows while folded, by default."
+          },
+          {
+            "name": "MESSAGE_HEADER_NARROW",
+            "kind": "constant",
+            "signature": "number",
+            "value": "480",
+            "description": "The header's own width, in px, under which its actions fold to one and \"More\"."
+          },
+          {
+            "name": "MESSAGE_HEADER_VISIBLE_ACTIONS",
+            "kind": "constant",
+            "signature": "number",
+            "value": "5",
+            "description": "How many actions the header draws as buttons before \"More\", by default."
+          },
+          {
+            "name": "MESSAGE_RECIPIENT_LISTS",
+            "kind": "constant",
+            "signature": "readonly MessageRecipientList[]",
+            "value": null,
+            "description": "The order the header draws its recipient lists in."
+          },
+          {
+            "name": "splitMessageActions",
+            "kind": "function",
+            "signature": "<T>(actions: readonly T[], visible: number) => { shown: T[]; more: T[]; }",
+            "value": null,
+            "description": "Splits the header's actions into the buttons it draws and the rows of its \"More\" menu: the first `visible` are buttons and the rest go in the menu, but when every action fits none is moved, and at least one is always a button. A `visible` that is not a finite number is the default, 5."
+          }
+        ],
+        "types": ["FoldedRecipients", "MessageAddress", "MessageRecipientList"]
       },
       {
         "id": "money",

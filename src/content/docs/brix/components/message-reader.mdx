@@ -1,0 +1,14 @@
+---
+title: Message reader
+description: "One received message in two parts: a header with its subject, sender, date, recipients and actions, and a body that draws its HTML or plain text in a sandboxed frame sized to its content."
+sidebar:
+  order: 101
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="message-reader" />
+
+## Notes
+
+The header's More button opens its menu on the press of the pointer in the React package, and on the click in the Vue package. In both packages Enter, Space and ArrowDown open it too. A test that opens the React menu has to fire a pointer down, because a click alone opens nothing.
