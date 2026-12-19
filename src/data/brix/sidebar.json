@@ -90,6 +90,7 @@
       "time-picker",
       "calendar-view",
       "month-navigator",
+      "availability-grid",
       "recurrence-field"
     ]
   },
@@ -149,6 +150,7 @@
       "notification-list",
       "task-list",
       "comments",
+      "chat",
       "result-window",
       "build-stamp",
       "status-dot",
