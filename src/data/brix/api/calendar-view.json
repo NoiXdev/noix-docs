@@ -39,6 +39,24 @@
             "source": "brix"
           },
           {
+            "name": "views",
+            "type": "CalendarViewName[]",
+            "required": false,
+            "default": "() => ['month', 'week', 'agenda']",
+            "description": "The views the switch offers, drawn in the order Day, Work week, Week, Month, Agenda; one view hides the switch.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "workDays",
+            "type": "number[]",
+            "required": false,
+            "default": "undefined",
+            "description": "The work week's days, ISO weekdays from 1 (Monday) to 7 (Sunday), in the week's order; Monday to Friday when not given or when none is valid.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
             "name": "date",
             "type": "string",
             "required": false,
@@ -120,6 +138,15 @@
             "source": "brix"
           },
           {
+            "name": "eventLines",
+            "type": "1 | 2",
+            "required": false,
+            "default": "1",
+            "description": "The lines of a month's timed row: `2` draws the time range and the `detail` under the title, in six lanes of a day (a bar and \"+n more\" take one).",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
             "name": "eventLabel",
             "type": "(scope: { event: CalendarEvent; day: string; name: string }) => string",
             "required": false,
@@ -143,6 +170,33 @@
             "required": false,
             "default": "'sm'",
             "description": "Where `auto` turns compact: a breakpoint name, compact when the viewport is narrower than it, or a media query stating the wide side, compact when it does not match (`'(min-width: 500px)'` is compact under 500px). A name that is not a breakpoint throws.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "editable",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Lets the reader move a timed block of the hours views and change its end, by pointer (and by keyboard); `event-change` says where. An event's own `editable: false`, and `state: 'cancelled'`, keep it still.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "step",
+            "type": "number",
+            "required": false,
+            "default": "15",
+            "description": "The minutes a move, a resize, a mark or a pressed slot snaps to: a divisor of 60 from 5 to 60, else 15.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "selectable",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Lets the reader mark a range of empty time in the hours views by dragging, or press one step of it; `range-select` says which.",
             "kind": "prop",
             "source": "brix"
           },
@@ -187,6 +241,18 @@
             "payload": "day: string",
             "description": "Enter on a day; only offered when something listens.",
             "source": "brix"
+          },
+          {
+            "name": "event-change",
+            "payload": "change: CalendarEventChange",
+            "description": "An editable event was dropped somewhere new: the caller moves it by giving new `events`.",
+            "source": "brix"
+          },
+          {
+            "name": "range-select",
+            "payload": "range: CalendarRangeSelect",
+            "description": "A range of empty time was marked, or one step of it pressed; the mark stays until a new `events` array or the next press.",
+            "source": "brix"
           }
         ],
         "slots": [
@@ -199,18 +265,27 @@
             "name": "event-content",
             "props": "CalendarEventScope",
             "description": "In place of an event's title, in every view, in the compact day list (`kind` `day`) and in the \"+n more\" list, inside the title's box: one line, cut with an ellipsis. Not read: give `eventLabel` its words. Drawn again when its event, the reactive state it reads or the slot's function changes, not for a plain value changed in place. Rendering nothing draws an empty title."
+          },
+          {
+            "name": "day-header",
+            "props": "CalendarDayScope",
+            "description": "Read-only content for a day: beside a month cell's number (`kind` `cell`), under a week column's weekday (`column`) and after the day's name in a heading (`heading`). The day is described by it once it has drawn something; nothing in it may take focus."
           }
         ],
         "exposed": []
       }
     ],
     "types": [
+      "CalendarDayKind",
+      "CalendarDayScope",
       "CalendarEvent",
+      "CalendarEventChange",
       "CalendarEventKind",
       "CalendarEventScope",
       "CalendarLayout",
       "CalendarLayoutName",
       "CalendarRange",
+      "CalendarRangeSelect",
       "CalendarViewName"
     ],
     "example": "<script setup lang=\"ts\">\nimport { CalendarView, type CalendarEvent } from '@noix-dev/brix-vue/calendar-view';\nimport { ref } from 'vue';\n\nconst date = ref('2026-12-09');\nconst events: CalendarEvent[] = [\n    { id: 1, title: 'Service, Mara Linden', start: '2026-12-08T09:00:00+01:00', tone: 'success' },\n    {\n        id: 2,\n        title: 'Wheel build',\n        start: '2026-12-09T11:30:00+01:00',\n        end: '2026-12-09T13:00:00+01:00',\n    },\n    { id: 3, title: 'Supplier visit', start: '2026-12-11', allDay: true, tone: 'info' },\n    { id: 4, title: 'Pick-up #1042', start: '2026-12-15T16:30:00+01:00' },\n];\n</script>\n\n<template>\n    <CalendarView v-model:date=\"date\" :events=\"events\" />\n</template>\n"
@@ -251,6 +326,24 @@
             "required": false,
             "default": "'month'",
             "description": "The view to start on while the component keeps its own.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "views",
+            "type": "CalendarViewName[]",
+            "required": false,
+            "default": "DEFAULT_VIEWS",
+            "description": "The views the switch offers, drawn in the order Day, Work week, Week, Month, Agenda; one view hides the switch.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "workDays",
+            "type": "number[]",
+            "required": false,
+            "default": null,
+            "description": "The work week's days, ISO weekdays from 1 (Monday) to 7 (Sunday), in the week's order; Monday to Friday when not given or when none is valid.",
             "kind": "prop",
             "source": "brix"
           },
@@ -381,6 +474,51 @@
             "source": "brix"
           },
           {
+            "name": "editable",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Lets the reader move a timed block of the hours views and change its end, by pointer (and by keyboard); `onEventChange` says where. An event's own `editable: false`, and `state: 'cancelled'`, keep it still.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "step",
+            "type": "number",
+            "required": false,
+            "default": "15",
+            "description": "The minutes a move, a resize, a mark or a pressed slot snaps to: a divisor of 60 from 5 to 60, else 15.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "selectable",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Lets the reader mark a range of empty time in the hours views by dragging, or press one step of it; `onRangeSelect` says which.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "onRangeSelect",
+            "type": "(range: CalendarRangeSelect) => void",
+            "required": false,
+            "default": null,
+            "description": "Called when a range of empty time was marked, or one step of it pressed; the mark stays until a new `events` array or the next press.",
+            "kind": "callback",
+            "source": "brix"
+          },
+          {
+            "name": "onEventChange",
+            "type": "(change: CalendarEventChange) => void",
+            "required": false,
+            "default": null,
+            "description": "Called once an editable event is dropped somewhere new: the caller moves it by giving new `events`.",
+            "kind": "callback",
+            "source": "brix"
+          },
+          {
             "name": "eventStatus",
             "type": "ReactNode | ((scope: { event: CalendarEvent }) => ReactNode)",
             "required": false,
@@ -395,6 +533,15 @@
             "required": false,
             "default": "false",
             "description": "Lists every event of a month day in its cell, with no '+n more'; the week row grows to its fullest day.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "eventLines",
+            "type": "1 | 2",
+            "required": false,
+            "default": "1",
+            "description": "The lines of a month's timed row: `2` draws the time range and the `detail` under the title, in six lanes of a day (a bar and \"+n more\" take one).",
             "kind": "prop",
             "source": "brix"
           },
@@ -451,6 +598,15 @@
             "description": "Where `auto` turns compact: a breakpoint name, compact when the viewport is narrower than it, or a media query stating the wide side, compact when it does not match (`'(min-width: 500px)'` is compact under 500px). A name that is not a breakpoint throws.",
             "kind": "prop",
             "source": "brix"
+          },
+          {
+            "name": "dayHeader",
+            "type": "ReactNode | ((scope: CalendarDayScope) => ReactNode)",
+            "required": false,
+            "default": null,
+            "description": "Read-only content for a day: a node, or a function of the day, the view, where it is drawn (`kind`), and whether it is today or outside the month. Drawn beside a month cell's number (`cell`), under a week column's weekday (`column`, every head then 52px) and after the day's name in the agenda's, the \"+n more\" panel's and the compact day list's headings (`heading`), in the family's default look. Its box is hidden from assistive technology, and the day, the column or the heading is described by it once it has drawn something, read after mount; put nothing focusable in it.",
+            "kind": "render",
+            "source": "brix"
           }
         ],
         "models": [],
@@ -460,12 +616,16 @@
       }
     ],
     "types": [
+      "CalendarDayKind",
+      "CalendarDayScope",
       "CalendarEvent",
+      "CalendarEventChange",
       "CalendarEventKind",
       "CalendarEventScope",
       "CalendarLayout",
       "CalendarLayoutName",
       "CalendarRange",
+      "CalendarRangeSelect",
       "CalendarViewName"
     ],
     "example": "import { CalendarView, type CalendarEvent } from '@noix-dev/brix-react/calendar-view';\nimport { useState } from 'react';\n\nconst events: CalendarEvent[] = [\n    { id: 1, title: 'Service, Mara Linden', start: '2026-12-08T09:00:00+01:00', tone: 'success' },\n    {\n        id: 2,\n        title: 'Wheel build',\n        start: '2026-12-09T11:30:00+01:00',\n        end: '2026-12-09T13:00:00+01:00',\n    },\n    { id: 3, title: 'Supplier visit', start: '2026-12-11', allDay: true, tone: 'info' },\n    { id: 4, title: 'Pick-up #1042', start: '2026-12-15T16:30:00+01:00' },\n];\n\nexport function Example() {\n    const [date, setDate] = useState('2026-12-09');\n    return <CalendarView date={date} onDateChange={setDate} events={events} />;\n}\n"

@@ -95,6 +95,7 @@
     "label": "Files & media",
     "items": [
       "file-upload",
+      "drop-area",
       "image-upload",
       "image-crop-dialog"
     ]
