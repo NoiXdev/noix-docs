@@ -24,6 +24,7 @@
       "form-field",
       "repeatable-rows",
       "duration-field",
+      "location-field",
       "money-field",
       "cron-field",
       "settings",
@@ -88,7 +89,8 @@
       "date-time-picker",
       "time-picker",
       "calendar-view",
-      "month-navigator"
+      "month-navigator",
+      "recurrence-field"
     ]
   },
   {
@@ -134,7 +136,8 @@
       "board",
       "dashboard-grid",
       "filter-bar",
-      "message-list"
+      "message-list",
+      "message-reader"
     ]
   },
   {
