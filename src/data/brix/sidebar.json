@@ -25,6 +25,7 @@
       "repeatable-rows",
       "duration-field",
       "location-field",
+      "location-map",
       "money-field",
       "cron-field",
       "settings",
