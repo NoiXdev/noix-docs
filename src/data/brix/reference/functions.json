@@ -232,19 +232,19 @@
           {
             "name": "createPortalTarget",
             "kind": "function",
-            "signature": "(target: MaybeRefOrGetter<PortalTarget | undefined>) => Plugin",
+            "signature": "(target: MaybeRefOrGetter<PortalTarget | undefined>, options?: PortalTargetOptions) => Plugin",
             "value": null,
             "description": "A Vue plugin that sets where every overlay of the application is drawn: `app.use(createPortalTarget('#workshop-frame'))`. This is the form for a place with no component setup to call `providePortalTarget` in, such as a framework's plugin file. Nothing here touches `window` or `document`, so it installs on a server-rendered application too; give a selector there, because no element exists while the server renders (Vue's `Teleport` resolves an element only in the browser). Unset, every overlay goes to `document.body`, as before the target existed. See `providePortalTarget` for what reads it and for a ref as the target."
           },
           {
             "name": "providePortalTarget",
             "kind": "function",
-            "signature": "(target: MaybeRefOrGetter<PortalTarget | undefined>) => void",
+            "signature": "(target: MaybeRefOrGetter<PortalTarget | undefined>, options?: PortalTargetOptions) => void",
             "value": null,
             "description": "Sets where every overlay below the calling component is drawn, in place of the application's: a selector, an element, or `null` for in place (see `PortalTarget`). The dialog, the popover panel and the pickers on it, the menus, the select list, the tooltip, the toast stack, the date field's calendar, the navigation flyout, the blocking screen's overlay and the rich editor's mention list all read it; the shells a consumer places (`Dialog`, `DialogSurface`, `PopoverPanel`, `MenuContent`, `MenuSubContent`, `SelectContent`, `Tooltip`, `ToastHost`) take a `portal-target` prop of their own that wins over it."
           }
         ],
-        "types": ["PortalTarget"]
+        "types": ["PortalRotation", "PortalTarget", "PortalTargetOptions"]
       },
       {
         "id": "badge",
@@ -851,12 +851,12 @@
           {
             "name": "PortalTargetProvider",
             "kind": "component",
-            "signature": "({ target, children }: { target?: PortalTarget; children: ReactNode; }) => ReactElement",
+            "signature": "({ target, rotation, children }: { target?: PortalTarget; rotation?: PortalRotation; children: ReactNode; }) => ReactElement",
             "value": null,
             "description": "Sets where every overlay below it is drawn, the counterpart of the Vue package's `createPortalTarget` plugin and `providePortalTarget`: `<PortalTargetProvider target=\"#workshop-frame\">`. `target` is a selector, an element, or `null` for in place (see `PortalTarget`); left out, every overlay goes to `document.body`, as before the target existed. Rendered once at the root of the tree it is the install-once form, and a provider further down names a subtree's own. It touches no `window` or `document`, so it renders on a server too."
           }
         ],
-        "types": ["PortalTarget"]
+        "types": ["PortalRotation", "PortalTarget"]
       },
       {
         "id": "badge",
@@ -3792,7 +3792,7 @@
           {
             "name": "TREE_NAV_LABELS",
             "kind": "constant",
-            "signature": "Readonly<{ moreActions: string; treeNavSum: string; treeNavSectionSum: string; }>",
+            "signature": null,
             "value": null,
             "description": "The labels the tree navigation family reads, with their English defaults."
           },
@@ -5311,6 +5311,13 @@
             "description": "The separators a recipient field commits on and splits a paste by: a comma and a semicolon."
           },
           {
+            "name": "recipientDropIndex",
+            "kind": "function",
+            "signature": "(point: { x: number; y: number; }, rects: readonly RecipientChipRect[], dir?: \"ltr\" | \"rtl\") => number",
+            "value": null,
+            "description": "Where a chip dragged over a field lands among its chips, which wrap in lines: the line nearest the pointer on the block axis, then before the first chip of that line whose midpoint the pointer has not passed in the reading direction, else after the line's last chip. `rects` are the chips in their order, without the dragged one."
+          },
+          {
             "name": "recipientKey",
             "kind": "function",
             "signature": "(recipient: Pick<Recipient, \"address\">) => string",
@@ -5332,14 +5339,33 @@
             "description": "Whether a text holds an unclosed double quote or angle bracket, so that a separator typed after it is part of a name or an address rather than the end of a recipient."
           },
           {
+            "name": "replaceRecipientGroup",
+            "kind": "function",
+            "signature": null,
+            "value": null,
+            "description": "Replaces the group at `index` by `members`, in its place and in their order. A member whose address is already a recipient (ignoring case), or repeats an earlier member, is dropped; with `max`, the members that do not fit are not read. A member whose address is in `elsewhere`, the addresses another field of the same group holds (compared ignoring case), is left out and counted apart, so that one recipient never sits in two fields. Answers `undefined` for an index that holds no recipient."
+          },
+          {
             "name": "splitRecipientText",
             "kind": "function",
             "signature": "(text: string, separators?: readonly string[]) => string[]",
             "value": null,
             "description": "Splits a text on the separators and on line breaks that stand outside double quotes and angle brackets. The parts are returned untrimmed, empty ones included, in order."
+          },
+          {
+            "name": "stepRecipientField",
+            "kind": "function",
+            "signature": "(count: number, from: number, direction: 1 | -1, accepts: (field: number) => boolean) => number",
+            "value": null,
+            "description": "The field a key move reaches from field `from` of `count`, one step in `direction`, passing by the fields `accepts` refuses; `-1` when there is none, so the move clamps at the ends."
           }
         ],
-        "types": ["Recipient", "RecipientSuggestion"]
+        "types": [
+          "Recipient",
+          "RecipientChipRect",
+          "RecipientGroupReplacement",
+          "RecipientSuggestion"
+        ]
       },
       {
         "id": "reachability",
@@ -5496,6 +5522,43 @@
           "SortableGroupList",
           "SortableGroupPlace"
         ]
+      },
+      {
+        "id": "rotated-target",
+        "title": "Rotated target",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "registerRotatedTarget",
+            "kind": "function",
+            "signature": "(target: () => PortalTarget | undefined, rotation: () => PortalRotation | undefined) => () => void",
+            "value": null,
+            "description": "Says that a portal target is turned by a quarter turn against the screen (an ancestor carries `transform: rotate(90deg)`, say, for a screen mounted in portrait), so that every panel anchored inside it is placed beside its anchor as the target sees it: the popover panel and the pickers on it, the select list, the menus and the context menu, the tooltip, the navigation flyout (the combobox draws its list in place, and it turns with its field). Returns the function that takes the entry back."
+          },
+          {
+            "name": "rotationOf",
+            "kind": "function",
+            "signature": "(element: Element | null | undefined) => PortalRotation | null",
+            "value": null,
+            "description": "Plumbing for the component packages, which ask it before they choose how to place a part; an application has no need of it."
+          },
+          {
+            "name": "turnedClientPoint",
+            "kind": "function",
+            "signature": "(element: HTMLElement, point: { x: number; y: number; }) => { x: number; y: number; }",
+            "value": null,
+            "description": "Plumbing for the component packages, whose cursor anchor needs it; an application has no need of it."
+          },
+          {
+            "name": "wrapPositioningPlatform",
+            "kind": "function",
+            "signature": "() => void",
+            "value": null,
+            "description": "Plumbing for the component packages' providers; an application calls `registerRotatedTarget`."
+          }
+        ],
+        "types": []
       },
       {
         "id": "dashboard-grid",
@@ -6469,6 +6532,107 @@
           }
         ],
         "types": ["TreeNavCount", "TreeNavCountTone", "TreeNavMove", "TreeNavNode"]
+      },
+      {
+        "id": "tree-nav-move",
+        "title": "Tree nav move",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "moveTreeNavRow",
+            "kind": "function",
+            "signature": "<T extends TreeNavNode>(rows: readonly T[], move: TreeNavMoveEvent) => T[]",
+            "value": null,
+            "description": "A copy of the flat rows with `move` applied: the row takes `parentKey` (`null` for the top, and a parent no row has reads as the top) and lands at `index` among its new siblings, clamped. The rows below it follow it, because they name it. A key no row has, or a parent that is the row itself or below it, gives an unchanged copy. The input is never changed."
+          },
+          {
+            "name": "treeNavCarryHome",
+            "kind": "function",
+            "signature": "(rows: readonly TreeNavNode[], key: string) => TreeNavCarryPlace",
+            "value": null,
+            "description": "The carried row's own place: where it is now."
+          },
+          {
+            "name": "treeNavCarryKey",
+            "kind": "function",
+            "signature": "(rows: readonly TreeNavNode[], open: Iterable<string>, key: string, place: TreeNavCarryPlace, pressed: string, dir?: \"ltr\" | \"rtl\") => TreeNavCarryStep | null",
+            "value": null,
+            "description": "Where a carried row goes for `pressed` (a `KeyboardEvent.key`); `null` for a key that is not a carry key. The places are the gaps of the drawn tree with the carried row and its sub-tree left out, each at a depth from the depth of the row below it (1 at the end) to one deeper than the row above it. ArrowUp and ArrowDown go to the next gap and keep the depth, clamped into it, but never nest under a row that does not already show children. Home goes to the first place and End to the last place of the top level, where a pointer below the last row lands. ArrowRight (ArrowLeft in a right-to-left page) goes one deeper, into the folder above, and opens it when it is shut; ArrowLeft goes one level out. A key at an end gives the same place."
+          },
+          {
+            "name": "treeNavCarryResolve",
+            "kind": "function",
+            "signature": "(rows: readonly TreeNavNode[], key: string, place: TreeNavCarryPlace) => { parentKey: string | null; index: number; }",
+            "value": null,
+            "description": "The parent and the index a place names in the rows as they are now. A parent that has left the rows, or that is now under the carried row, reads as the end of the top."
+          },
+          {
+            "name": "treeNavCarryWords",
+            "kind": "function",
+            "signature": "(rows: readonly TreeNavNode[], key: string, place: TreeNavCarryPlace) => TreeNavCarryWords",
+            "value": null,
+            "description": "The folder, the 1-based position and the count of siblings, the carried row included."
+          },
+          {
+            "name": "treeNavPointerPlace",
+            "kind": "function",
+            "signature": null,
+            "value": null,
+            "description": "The pointer's place over the drawn rows (`drawn`, in order, each with its `rects` entry). The top quarter of a row is the place before it, the bottom quarter the place after it (before the first child of an open folder that shows others), and the middle half the row itself, the place after its last child. Above the first row is before it; below the last row is the end of the top. Over the carried row or a row below it, `null`: a release there puts the row back."
+          },
+          {
+            "name": "treeNavSubtree",
+            "kind": "function",
+            "signature": "(rows: readonly TreeNavNode[], key: string) => Set<string>",
+            "value": null,
+            "description": "The row and every row below it, as the tree draws them. Empty for a key no row has."
+          }
+        ],
+        "types": [
+          "TreeNavCarryPlace",
+          "TreeNavCarryStep",
+          "TreeNavCarryWords",
+          "TreeNavMoveEvent",
+          "TreeNavPointerTarget"
+        ]
+      },
+      {
+        "id": "turned-frame",
+        "title": "Turned frame",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "readPortalRotation",
+            "kind": "function",
+            "signature": "(value: unknown) => PortalRotation | null",
+            "value": null,
+            "description": "Plumbing for the component packages, which read a provider's rotation with it."
+          },
+          {
+            "name": "screenToTurnedFrame",
+            "kind": "function",
+            "signature": "(rect: FrameRect, frame: TurnedFrame) => FrameRect",
+            "value": null,
+            "description": "A rectangle on the screen (what `getBoundingClientRect()` gives for an element inside the frame), mapped into the frame's own border box: the inverse of `turnedFrameToScreen`."
+          },
+          {
+            "name": "turnedFrameScale",
+            "kind": "function",
+            "signature": "(frame: TurnedFrame) => number",
+            "value": null,
+            "description": "The frame's even scale: how many screen pixels one of its own pixels covers. It is read from the hull along the axis the frame's width lies on, and is 1 for a frame with no size."
+          },
+          {
+            "name": "turnedFrameToScreen",
+            "kind": "function",
+            "signature": "(rect: FrameRect, frame: TurnedFrame) => FrameRect",
+            "value": null,
+            "description": "A rectangle in the frame's own border box (its CSS pixels, from its top-left corner as the frame itself sees it), mapped onto the screen. A quarter turn keeps it a rectangle."
+          }
+        ],
+        "types": ["FrameRect", "PortalRotation", "TurnedFrame"]
       },
       {
         "id": "upload-limit",
