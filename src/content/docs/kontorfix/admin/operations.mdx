@@ -56,10 +56,26 @@ With the optional `reverb` service, the admin UI shows sync results as they happ
    | `REVERB_SCHEME` | `https` |
    | `REVERB_ALLOWED_ORIGINS` | Optional. The sites allowed to open a websocket. Defaults to the host of `APP_URL`. |
 
-   Comment out `REVERB_PORT` again, or leave it out. The build takes the browser's port from it, and with the example value `8080` the browser would dial the container port instead of your proxy, and never connect. Without it, the browser and the server both use port 443 of the public hostname.
+   Comment out `REVERB_PORT` again, or leave it out. Kontorfix sends its events to `REVERB_HOST` on that port, and the example value `8080` is the container port, which your proxy does not serve. Without it, Kontorfix uses port 443 of the public hostname.
 
-2. The browser side of these values is built into the image when it is built. The published image does not know your websocket hostname, so build your own: check out the [repository](https://github.com/NoiXdev/kontorfix) at the release you run, put your `.env` into its `docker/` folder and run `docker compose build` there. Set `KONTORFIX_IMAGE` to a name of your own first, for example `kontorfix-local:0.16.0`, so a later `docker compose pull` does not replace your build with the published image.
-3. Start the stack with the profile: `docker compose --profile reverb up -d`.
+2. The browser side of these values is built into the image. The published image does not know your websocket hostname, so build your own. Check out the [repository](https://github.com/NoiXdev/kontorfix) at the release you run, and in the checkout's top folder run:
+
+   ```bash
+   docker build -f docker/Dockerfile -t kontorfix-local:0.16.0 \
+     --build-arg VITE_REVERB_APP_KEY=<your REVERB_APP_KEY> \
+     --build-arg VITE_REVERB_HOST=ws.packages.example.com \
+     .
+   ```
+
+   The build needs only these two values. It needs no `.env` in the checkout, so do not copy it there. The browser connects over `https` on port 443 by default.
+
+3. In the directory where you started Kontorfix, set `KONTORFIX_IMAGE=kontorfix-local:0.16.0` in `.env`, and run from that same directory:
+
+   ```bash
+   docker compose --profile reverb up -d
+   ```
+
+   Compose uses the local image because it exists. Always run `up` in this directory: Compose names the project, and with it the volumes, after the directory. Run from anywhere else, it would start an empty instance with new volumes next to your data.
 
 The websocket server refuses to start if `BROADCAST_CONNECTION` is not `reverb`, or if the secret is empty or a published example value. After five failed attempts the container stays down. The status page shows the reason under *Broadcasting (Reverb)*.
 
@@ -79,4 +95,4 @@ The containers run as user `www-data` (uid 33), not as root. If uploads fail wit
 docker run --rm -v <project>_artifacts:/data alpine chown -R 33:33 /data
 ```
 
-If you built your own image for live updates, skip the pull. Check out the new release in your copy of the repository, change the version in `KONTORFIX_IMAGE` and run `docker compose build` before `docker compose up -d`.
+If you built your own image for live updates, skip the pull. Check out the new release in your copy of the repository and build it with `docker build` as in [Live updates](#live-updates), with the new version in the tag. Then change the version in `KONTORFIX_IMAGE` in your `.env` and run `docker compose --profile reverb up -d` in the directory where you started Kontorfix.
