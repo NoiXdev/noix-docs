@@ -1,0 +1,38 @@
+---
+title: Introduction
+description: What Kontorfix is, who uses it, and where each reader starts in this documentation.
+sidebar:
+  order: 1
+---
+
+import { Image } from 'astro:assets';
+import dashboard from '../../../../assets/kontorfix/dashboard.png';
+
+Kontorfix is a self-hosted registry for private software packages. It serves Composer, npm, Python and Docker packages from your own server, under your own addresses, behind access tokens you can revoke. You publish packages once, assign them to customers, and each customer gets an isolated portal that shows only what they may use.
+
+<Image src={dashboard} alt="The Kontorfix dashboard with counts of packages, registries and tokens, a failed package, the sync status bar and the most recently synced packages." width={460} densities={[1, 2]} />
+
+## Key ideas
+
+- **Registries** group packages. Each registry has its own path, and can have its own domain.
+- **Tokens** give access. Registry tokens and personal API keys are separate, and each is either read-only or allowed to publish.
+- **Customers** are organizations. Each one sees only the registries and packages assigned to it.
+- **Proxy and cache:** public packages can be mirrored and kept locally.
+- **Sign-in** works with a password and two-factor, with passkeys, or with single sign-on.
+- **REST API:** everything the admin UI does is available through a versioned API.
+
+## Three readers
+
+| Reader | What they do | Start here |
+|---|---|---|
+| **Operator** | Installs Kontorfix on a server, configures and runs it. | This Administration section. |
+| **Team** | Maintains packages, registries, customers and tokens in the admin UI. | Handbook |
+| **Customer** | Signs in to the portal, finds their packages, and sets up Composer, npm, pip or Docker. | Customer portal |
+
+The customer pages assume no admin knowledge. You can send a customer straight to them.
+
+## UI language
+
+The Kontorfix interface is in German. This documentation is in English. A label on screen is quoted as shown, in italics, with an English gloss the first time it appears on a page, for example *Speichern* (Save). Later on the same page only the German label is used.
+
+Screenshots show a fictional demo setup. All names, packages and tokens in them are made up.
