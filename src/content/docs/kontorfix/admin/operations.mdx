@@ -1,0 +1,82 @@
+---
+title: Operations
+description: Check the instance on the status page, read the activity log, watch the job queue, turn on live updates and update to a new release.
+sidebar:
+  order: 4
+---
+
+import { Image } from 'astro:assets';
+import status from '../../../../assets/kontorfix/status.png';
+
+This page covers running Kontorfix day to day. Everything here is for administrators of the operator organization.
+
+## Status page
+
+*Status* in the sidebar shows whether the instance and the services it depends on are healthy. Problems are listed first, under *Probleme* (problems), and healthy checks below, under *In Ordnung* (fine). *Aktualisieren* (refresh) runs all checks again. With many upstreams, that can take a few seconds.
+
+<Image src={status} alt="The Status page reporting Alles in Ordnung for ten checks: APP_URL, TRUSTED_PROXIES, Datenbank, Cache / Redis, Queue, Speicher, E-Mail-Eindeutigkeit and three upstreams." width={460} densities={[1, 2]} />
+
+| Check | What it tells you |
+|---|---|
+| `APP_URL` | Whether `APP_URL` names a host. Without one, Kontorfix cannot pin its links or refuse unknown hostnames. |
+| `TRUSTED_PROXIES` | Red while the value is empty, `*` or broader than your proxy's address. |
+| *Datenbank* (database) | Whether the database answers. |
+| *Cache / Redis* | A write and read test against the cache. |
+| *Queue* | Waiting and failed jobs. Red as soon as one job has failed, with a link to the failed jobs. |
+| *Speicher* (storage) | A connection test against the package storage. |
+| *E-Mail-Eindeutigkeit* (unique email) | Whether the database enforces unique email addresses. |
+| *Broadcasting (Reverb)* | Only with live updates: whether the websocket server is configured, or why it refused to start. |
+| *Upstream: …* | One per upstream registry: whether it answers. |
+| *Schwachstellen-Scanner*, *Aktualität der Prüfungen* | Only with the scanner turned on: whether it answers, and whether its newest result is recent. |
+
+## Activity log
+
+*Aktivität* (activity) in the sidebar opens the *Aktivitätsprotokoll* (activity log): who changed what across organizations, registries, packages and users. Entries are grouped by day. Filter by area with the select at the top, and switch between *Neueste zuerst* (newest first) and *Älteste zuerst* (oldest first). Open an entry to see the fields it changed, and the raw data if you need it.
+
+## Queue and live updates
+
+### Job queue
+
+Syncs from Git, webhook deliveries and notifications run as background jobs in the `worker` container. The queue dashboard is linked as *Queue (Horizon)* at the bottom of the sidebar, at `/horizon`. It shows throughput, waiting time, the state of the workers and the failed jobs, which you can retry there. Failed jobs are deleted after seven days.
+
+A sync may run for up to 15 minutes. So the worker is given up to 930 seconds to finish when it stops. A redeploy of the worker can take that long while a sync is running. When nothing is running, it stops in seconds.
+
+### Live updates
+
+With the optional `reverb` service, the admin UI shows sync results as they happen. Without it, Kontorfix works the same; only the live updates are missing. The service needs its own public hostname behind your proxy, for example `ws.packages.example.com`, routed to `reverb:8080`. Attach the `reverb` service to the proxy network as well, as described for `app` in [Connect the reverse proxy](/kontorfix/admin/installation/docker/#3-connect-the-reverse-proxy).
+
+1. In `.env`, uncomment the broadcasting block. Its comments explain each value. The important ones:
+
+   | Variable | Value |
+   |---|---|
+   | `BROADCAST_CONNECTION` | `reverb` |
+   | `REVERB_APP_KEY` | A value of your own. It is public. |
+   | `REVERB_APP_SECRET` | A fresh secret: `openssl rand -hex 32`. Never use a value from an example file. |
+   | `REVERB_HOST` | The public websocket hostname. |
+   | `REVERB_SCHEME` | `https` |
+   | `REVERB_ALLOWED_ORIGINS` | Optional. The sites allowed to open a websocket. Defaults to the host of `APP_URL`. |
+
+   Comment out `REVERB_PORT` again, or leave it out. The build takes the browser's port from it, and with the example value `8080` the browser would dial the container port instead of your proxy, and never connect. Without it, the browser and the server both use port 443 of the public hostname.
+
+2. The browser side of these values is built into the image when it is built. The published image does not know your websocket hostname, so build your own: check out the [repository](https://github.com/NoiXdev/kontorfix) at the release you run, put your `.env` into its `docker/` folder and run `docker compose build` there. Set `KONTORFIX_IMAGE` to a name of your own first, for example `kontorfix-local:0.16.0`, so a later `docker compose pull` does not replace your build with the published image.
+3. Start the stack with the profile: `docker compose --profile reverb up -d`.
+
+The websocket server refuses to start if `BROADCAST_CONNECTION` is not `reverb`, or if the secret is empty or a published example value. After five failed attempts the container stays down. The status page shows the reason under *Broadcasting (Reverb)*.
+
+`REVERB_APP_SECRET` is a real credential: whoever knows it can read live updates of every organization. Do not publish the websocket port on the host; let only the proxy reach it.
+
+## Updating
+
+1. Make a [backup](/kontorfix/admin/backups/).
+2. Pull the new image: point `KONTORFIX_IMAGE` at the new version, or its verified digest (see [Pin and verify the image](/kontorfix/admin/installation/docker/#pin-and-verify-the-image)), and run `docker compose pull`.
+3. Run `docker compose up -d` (add `--profile reverb` if you use live updates).
+
+The `app` container runs the database migrations when it starts, so there is no separate migration step.
+
+The containers run as user `www-data` (uid 33), not as root. If uploads fail with "Permission denied" after an update from an old installation whose volume was created by root, fix the ownership once (replace `<project>` with your Compose project name):
+
+```bash
+docker run --rm -v <project>_artifacts:/data alpine chown -R 33:33 /data
+```
+
+If you built your own image for live updates, skip the pull. Check out the new release in your copy of the repository, change the version in `KONTORFIX_IMAGE` and run `docker compose build` before `docker compose up -d`.

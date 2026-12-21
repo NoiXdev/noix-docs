@@ -1,0 +1,68 @@
+---
+title: Security
+description: How Kontorfix protects accounts and credentials, with two-factor, passkeys, password confirmation and the handling of tokens and API keys.
+sidebar:
+  order: 6
+---
+
+import { Image } from 'astro:assets';
+import twoFactor from '../../../../assets/kontorfix/settings-two-factor.png';
+
+This page explains the protections every account has, and what you as the operator can set. For the server side (HTTPS, proxy, Content Security Policy), see [Running the container](/kontorfix/admin/installation/docker/).
+
+Each person manages their own sign-in under *Einstellungen* (settings), in the *Sicherheit* (security) group. The pages there, and the token pages under *Zugänge* (access), carry a lock icon: they ask for the password again (see [Password confirmation](#password-confirmation)).
+
+<Image src={twoFactor} alt="The settings page with the groups Konto, Sicherheit and Zugänge on the left and the card Zwei-Faktor-Authentifizierung, marked Aus, with the button Zwei-Faktor aktivieren." width={460} densities={[1, 2]} />
+
+## Two-factor
+
+*Zwei-Faktor* turns on a time-based code from an authenticator app, asked at every sign-in with a password.
+
+1. Choose *Zwei-Faktor aktivieren* (turn on two-factor).
+2. Scan the QR code, or type in the *Einrichtungsschlüssel* (setup key) by hand.
+3. Save the *Wiederherstellungscodes* (recovery codes). Each works once and lets you sign in without the app. *Als Textdatei speichern* (save as text file) downloads them.
+4. Enter the six digits from the app under *Bestätigungscode* (confirmation code) and choose *Bestätigen* (confirm).
+
+A sign-in with a passkey needs no code. A sign-in through an [OIDC provider](/kontorfix/admin/configuration/oidc/) needs none either: the identity provider is responsible for the second factor.
+
+## Passkeys
+
+*Passkeys* lets people sign in without a password, with Touch ID, Windows Hello or a security key. Give the passkey a name under *Neuer Passkey* (new passkey) and choose *Passkey hinzufügen* (add passkey). The device then asks for a fingerprint, face or PIN. A passkey can be removed with *Entfernen* (remove).
+
+Passkeys need HTTPS. They are bound to the hostname in `APP_URL`. If you move the instance to another hostname, existing passkeys stop working there.
+
+## Password confirmation
+
+Pages that hand out a credential or change how someone signs in ask for the password again: two-factor, passkeys, access tokens, API keys and the token pages in the admin UI. The page *Kurz bestätigen* (quick confirmation) accepts the password, or *Mit Passkey bestätigen* (confirm with passkey).
+
+One confirmation is valid for 15 minutes for all of these pages. `AUTH_PASSWORD_TIMEOUT` in `.env` sets the window in seconds (`900`). Changing an account's email address needs a confirmation from the last five minutes, because the address is the way to reset the password.
+
+Accounts without a password of their own, for example ones created through single sign-on, can use *Link zum Setzen schicken* (send a link to set one). The link goes to the address stored on the account.
+
+Changing the password signs out every other session of that account. It does not revoke tokens, API keys or passkeys. Revoke those one by one if you think one has leaked.
+
+## Tokens and API keys
+
+Kontorfix has two kinds of credentials:
+
+| | Registry tokens | API keys |
+|---|---|---|
+| Used by | Composer, npm, pip and Docker | Scripts and integrations using the REST API |
+| Starts with | `kfx_` | `kfxapi_` |
+| Permission | read, or read and publish | read, or read and write |
+
+Both are shown once, when they are created. Kontorfix stores only a hash, so a lost token cannot be shown again: create a new one and revoke the old one.
+
+Expiry limits are set in `.env`:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `KONTORFIX_REGISTRY_TOKEN_TTL_DAYS` | `0` | Default lifetime in days for registry tokens created without an expiry. `0` means no expiry. |
+| `KONTORFIX_API_KEY_MAX_TTL_DAYS` | `0` | Longest lifetime in days an API key may be given. `0` means no limit. |
+| `KONTORFIX_API_KEY_SUCCESSOR_MAX_TTL_DAYS` | `90` | Longest lifetime of a key created by presenting another key (rotation). |
+
+Changes apply only to tokens and keys created afterwards.
+
+## Sign-in attempts
+
+Kontorfix slows down repeated failed sign-ins per account and per address, and logs failed and throttled attempts. Someone who already signed in successfully from a browser keeps priority there. Rate limiting at your proxy is still the protection against attempts spread over many addresses.
