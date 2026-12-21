@@ -145,15 +145,7 @@ appears in the activity feed. Removing a member removes their personal permissio
 group memberships; changing the role to one that already includes a personal permission
 drops it.
 
-### Terraform workspace permissions
-
-The permissions list gains three entries for workspaces:
-
-- "Plan workspaces": start plans of Terraform workspaces and discard the ones that wait.
-- "Apply plans (no deletions or replacements)": apply a plan that deletes, replaces and forgets nothing. It implies planning.
-- "Apply plans that delete, replace or forget": apply a plan that deletes, replaces or forgets resources. It implies applying.
-
-Each is granted for "All workspaces" (which includes workspaces created later) or for "Selected workspaces". A selection with no workspace left reads "No workspaces left — this permission has no effect". The "Who can plan and apply" card of a workspace lists the holders. A member who holds one of these grants can give a personal assistant token the area "Terraform: request plans and applies". A plan grant lets that token request plans only; requesting an apply needs an apply grant (or a role that includes it).
+The permissions for Terraform workspaces are listed on [Access groups and permissions](/pulsix/user/access-groups/#terraform-workspace-permissions).
 
 ## Activity feed
 

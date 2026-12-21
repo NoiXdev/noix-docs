@@ -64,6 +64,16 @@ A permission that acts on templates applies either to **All templates** or to
 A group or a person holds each permission once. Giving more templates edits that one
 permission; it never adds a second.
 
+## Terraform workspace permissions
+
+Three more permissions are for workspaces:
+
+- "Plan workspaces": start plans of Terraform workspaces and discard the ones that wait.
+- "Apply plans (no deletions or replacements)": apply a plan that deletes, replaces and forgets nothing. It implies planning.
+- "Apply plans that delete, replace or forget": apply a plan that deletes, replaces or forgets resources. It implies applying.
+
+Each is granted for "All workspaces" (which includes workspaces created later) or for "Selected workspaces". A selection with no workspace left reads "No workspaces left — this permission has no effect". The "Who can plan and apply" card of a workspace lists the holders. A member who holds one of these grants can give a personal assistant token the area "Terraform: request plans and applies". A plan grant lets that token request plans only; requesting an apply needs an apply grant (or a role that includes it).
+
 ## Access groups
 
 *Settings → Organization → Access groups*, after *Members*, lists the groups with their
