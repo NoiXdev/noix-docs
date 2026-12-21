@@ -145,6 +145,16 @@ appears in the activity feed. Removing a member removes their personal permissio
 group memberships; changing the role to one that already includes a personal permission
 drops it.
 
+### Terraform workspace permissions
+
+The permissions list gains three entries for workspaces:
+
+- "Plan workspaces": start plans of Terraform workspaces and discard the ones that wait.
+- "Apply plans (no deletions or replacements)": apply a plan that deletes, replaces and forgets nothing. It implies planning.
+- "Apply plans that delete, replace or forget": apply a plan that deletes, replaces or forgets resources. It implies applying.
+
+Each is granted for "All workspaces" (which includes workspaces created later) or for "Selected workspaces". A selection with no workspace left reads "No workspaces left — this permission has no effect". The "Who can plan and apply" card of a workspace lists the holders. A member who holds one of these grants can give a personal assistant token the area "Terraform: request plans and applies". A plan grant lets that token request plans only; requesting an apply needs an apply grant (or a role that includes it).
+
 ## Activity feed
 
 *Settings → Organization → Activity* lists every change made in the organization:
@@ -152,6 +162,8 @@ who did what to which object, when, with a short summary. Filter by person or ob
 type; the [API](/pulsix/reference/api/) can also filter by time. Your own actions
 across all organizations are available through the API (`GET /api/v1/me/activity`);
 the app has no page for them yet.
+
+Turning a workspace's automatic apply on or off is recorded in the activity log as `PUT setWorkspaceAutoApply`, and an automatic apply is recorded as `workspace.auto_apply` with the schedule or the webhook as its actor. An apply that an approved request started is recorded on the workspace too, as `POST applyWorkspacePlan` with the approver as its actor and "(approved request …)" in its summary.
 
 ## Instance administrators
 

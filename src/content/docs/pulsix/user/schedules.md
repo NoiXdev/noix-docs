@@ -147,6 +147,10 @@ an upcoming one to open its schedule. A schedule that fires very often (every
 minute, say) is shown only in part, and the calendar says so. Times are shown in
 your browser's time zone.
 
+## Terraform workspaces
+
+A schedule or webhook can target a Terraform workspace instead of a job template: the schedule "Plans workspace …", and a call to the webhook plans the workspace. They are listed on the workspace's Automation card. A workspace schedule's "Run now" starts a plan and has no dry run. A webhook of a workspace skips pushes to other branches (`skipped_branch`); see [Automation](/pulsix/user/terraform/automation/).
+
 ## Who may do what
 
 Anyone who can see the organization's job templates can also see its schedules. An

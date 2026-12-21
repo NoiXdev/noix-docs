@@ -84,6 +84,10 @@ Nothing changes for you except that its name, URL, branch and subfolder become
 read-only and it can no longer be deleted here; your templates, schedules, runs and
 credential stay as they are.
 
+### Repositories used by a Terraform workspace
+
+A repository that a Terraform workspace uses: only an admin changes its url, branch, subpath or credential or removes its git server key pin, and nobody deletes it before the workspace. An operator gets "a Terraform workspace uses this repository, so only an admin changes its url, branch, subpath or credential".
+
 ## Playbook pages
 
 Every playbook has a page of its own: click its row under *Playbooks*. The header
@@ -691,3 +695,7 @@ the success of another, see [Follow-up runs](#follow-up-runs).
 Repositories, templates, live runs, ad-hoc commands, schedules and webhook triggers
 ship with v0.2.
 :::
+
+## Terraform run requests
+
+A request has two new kinds, "Terraform plan" and "Terraform apply", which an assistant asks for. The request page shows the workspace, the plan and what an approval does: "Approving starts a plan of this workspace. A plan changes nothing; it shows what an apply would do." or "Approving applies the plan below to the real infrastructure." The approver needs the right to run jobs, and for a plan that deletes or replaces also the permission to apply such plans on that workspace. An approval is refused when the plan changed since the page was opened ("The plan changed since you opened this page. Reload to see the current plan, then decide again."), when a Terraform run of the workspace is queued or in progress, or when the workspace no longer exists. A viewer who holds only a plan grant cannot approve a request of their own assistant; a person with the right to run jobs approves it.

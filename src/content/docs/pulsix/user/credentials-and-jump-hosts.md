@@ -121,6 +121,16 @@ A credential that nothing references yet re-keys immediately — no jobs.
 Rotation keeps the usage links intact: hosts and jump hosts keep pointing at the
 credential, and deleting it still requires clearing those references first.
 
+## Credentials for Terraform workspaces
+
+Two kinds serve Terraform workspaces.
+
+**S3 state backend** holds where a workspace keeps its state: Endpoint (empty for AWS), Region, Bucket, Key prefix, Path-style addressing, Server-side encryption and Skip S3 compatibility checks, plus the Access key ID and Secret access key, which are write-only ("Leave both empty to keep the stored keys."). "Test" checks the stored settings; it needs a saved credential, and while the form holds unsaved changes it waits with "Save the changes first: the test uses the stored settings and keys." Saving changes only the settings you touched, so a rename keeps a change another admin saved meanwhile. One credential serves one workspace, and two credentials may not overlap: a location inside a prefix of another credential's, or one that contains it, is refused. The list shows how many workspaces use each credential. See [State and secrets](/pulsix/user/terraform/state-and-secrets/).
+
+**Environment variables** holds provider credentials as name and value pairs. Values are write-only: "Values are never shown again. Saving new variables replaces the whole set; leave the rows closed to keep the stored ones." Names that steer the run (`PATH`, `TF_LOG*`, proxy and endpoint names and the others listed under State and secrets) are refused with "This name is one the run itself uses and cannot be set here." Use `TF_VAR_<name>` for a secret input variable.
+
+A credential that a workspace uses cannot be deleted, and a change of an S3 state backend's location that a workspace's state key no longer fits is refused.
+
 ## Usage and deletion
 
 Each credential's row shows what uses it — how many hosts and how many jump hosts.

@@ -569,6 +569,12 @@ one follows on schedule. Admins change the digest; operators see it.
 
 Each alert route's row menu has *Enable* or *Disable* next to *Edit* and *Delete*.
 
+## Terraform workspace notices
+
+Personal notifications gain two events that a member can switch per channel in the notification matrix: "Terraform plan waits for an apply" ("A plan of a Terraform workspace that no automatic apply took, for example because it deletes something.") and "Automatic apply corrected drift" ("An automatic apply put a workspace back to what its repository says."). The second is off by default. Channels of the organization gain the events `workspace.apply_waiting` and `workspace.drift`, chosen per workspace on its Notifications card, with the placeholders `workspace.*` and `plan.*`, a plan section in a webhook body and `run.trigger` value `auto_apply`.
+Terraform runs send no generic "run failed" notice; see [Automation](/pulsix/user/terraform/automation/).
+A workspace notice is mailed or pushed only while the member still may act on some workspace: one whose role or grants no longer allow it gets the mail or push no more.
+
 ## Run requests
 
 A [run request](/pulsix/user/assistant-access/#approve-a-run) waits until someone

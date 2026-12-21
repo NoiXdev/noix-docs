@@ -473,3 +473,7 @@ A request expires one hour after it was made. Each request carries
 `requested_by_token_name` and `token_state` (`active`, `revoked`, `expired` or
 `deleted`; `revoked` also when the token can no longer ask in this organization).
 Activity entries made with a token carry `token_name`.
+
+## Terraform workspaces
+
+Opening a plan of a workspace whose settings changed since the plan ran now answers 200 with no fingerprint and a `not_appliable` reason (`settings_moved`, `version_gone`, `expired`, `no_settings` or `not_pending`) instead of the 409 that earlier releases answered. The apply route still refuses with 409 when the plan changed under the caller. Jobs created by an automatic apply have the trigger `auto_apply`. A workspace has `GET` and `PUT /workspaces/{id}/notifications` for the channel rules of its Notifications card (reading needs read access, saving needs write access and the right to see channels). `GET /workspaces/{id}/plans/{plan}/events?run=plan|apply` returns the events of the plan's run or of the run that applied it, under the Terraform read area, so that an assistant that reads workspaces needs no access to jobs. An assistant's request for a job-template schedule without `template_id` answers 400. A 409 of a workspace, its plans, a run request's approval or rejection, or a workspace schedule's run carries a `code` next to its message: `busy`, `changed`, `decided`, `expired`, `name_taken` or `backend_taken`; a client should read the code, not the message, which may change.

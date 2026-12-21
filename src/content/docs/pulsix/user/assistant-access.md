@@ -251,6 +251,10 @@ before you approve, or leave the switch off so that approved runs start no follo
 revisions change before you approve, the approval is refused and the page reloads, like
 any other change.
 
+## Terraform workspaces
+
+The token dialog has a row "Terraform" with the areas "Terraform: read" (workspaces, their plans and the output of their runs, never a secret value) and "Terraform: request plans and applies" (also ask for plans and for the apply of a reviewed plan, which a person still has to approve). Six tools belong to them: list workspaces, get a workspace, get a plan, get a run's log, request a plan, request an apply. The assistant never approves, never edits a workspace, its schedules or webhooks, or its repository, and never sees a secret value. An assistant token without the Terraform read area gets "not found" for the schedules and webhooks of a workspace, and for its plan and apply runs and their requests: the runs list and the request list leave them out. In a token list the areas appear as "Terraform: read" and "Terraform: request plans and applies".
+
 ## Connect Claude Code
 
 Keep the token out of every configuration file and out of the conversation: Claude

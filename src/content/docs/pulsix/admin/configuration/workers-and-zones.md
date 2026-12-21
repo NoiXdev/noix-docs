@@ -268,6 +268,10 @@ keeps working either way:
 The same badges appear on the *Agents* page and on a host's **Agent** card. Update the
 manager first, then workers, then agents.
 
+### The Terraform column
+
+The Workers page has a Terraform column. A worker that can run Terraform jobs shows "Can run Terraform jobs (OpenTofu …)"; any other worker shows why: "Play-uid separation off", "The play-uid helper did not answer", "No usable OpenTofu, or a version other than the manager's", "Terraform turned off on this worker" or "Runs more than one job at a time; keep PULSIX_MAX_CONCURRENT at 1". See [Workers for Terraform](/pulsix/user/terraform/workers/).
+
 ### After a restore
 
 Workers reconnect on their own after the manager is

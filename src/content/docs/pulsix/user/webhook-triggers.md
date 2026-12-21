@@ -260,6 +260,10 @@ Deliveries are refused until a person approves the review, which enables the tri
 again, or enables it directly. See [schedules](/pulsix/user/schedules/#paused-for-review-after-an-assistants-change)
 for the full list of changes and how reviews work.
 
+## Terraform workspaces
+
+A schedule or webhook can target a Terraform workspace instead of a job template: the schedule "Plans workspace …", and a call to the webhook plans the workspace. They are listed on the workspace's Automation card. A workspace schedule's "Run now" starts a plan and has no dry run. A webhook of a workspace skips pushes to other branches (`skipped_branch`); see [Automation](/pulsix/user/terraform/automation/).
+
 ## Who may do what
 
 Job template triggers follow the same permissions as the template itself: anyone
