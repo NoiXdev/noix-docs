@@ -1,0 +1,73 @@
+---
+title: Webhooks and notifications
+description: Sync packages when a Git host reports a push, send sync events to other systems, and mail a digest of failures to the right people.
+sidebar:
+  order: 7
+---
+
+import { Image } from 'astro:assets';
+import recipients from '../../../../assets/kontorfix/notification-recipients.png';
+
+Webhooks connect Kontorfix with other systems in both directions, and notifications tell people by mail when something in the background failed. Both are set up by super admins: *Webhooks* and *Benachrichtigungen* (notifications) in the sidebar.
+
+The *Webhooks* page has three tabs: *Eingehend* (incoming), *Ausgehend* (outgoing) and *Audit*.
+
+## Incoming webhooks
+
+Without a webhook, Kontorfix picks up new tags of a Git package at the next hourly sync. With one, a push to the repository starts the sync right away.
+
+Create one endpoint per Git host or repository:
+
+1. On the *Eingehend* tab, choose *Endpunkt anlegen* (create endpoint).
+2. Enter a *Name*, for example `GitHub – acme/shop`, and choose the *Provider*: GitHub, GitLab, Gitea or Bitbucket.
+3. Kontorfix shows the *Endpoint-URL* and the *Secret* once. Copy both.
+4. At your Git host, add a webhook for push events with that URL and secret.
+
+A push starts a sync of every package whose repository address matches the repository in the push. Kontorfix checks the secret the way each provider sends it, and refuses requests without a valid one.
+
+In the list, *Zuletzt empfangen* (last received) shows when the endpoint was last used. The row's actions copy the URL, turn the endpoint off, create a new secret, or delete it. A new secret replaces the old one at once: until you enter it at the Git host, its pushes are refused.
+
+*Legacy-Endpunkte* (legacy endpoints) at the bottom are the older addresses that share one secret from the `KONTORFIX_INCOMING_WEBHOOK_SECRET` variable. The endpoints above are the recommended way.
+
+## Outgoing webhooks
+
+An outgoing webhook sends an HTTP `POST` to an address of yours when something happens to a package, for example to post in a chat channel or to start a deployment.
+
+On the *Ausgehend* tab, choose *Webhook hinzufügen* (add webhook):
+
+- *URL*: the address that receives the events, for example `https://hooks.example.com/kontorfix`.
+- *Secret (optional)*: used to sign each request (see below).
+- *Events*:
+  - *Paket synchronisiert* (package synced): a sync succeeded.
+  - *Sync fehlgeschlagen* (sync failed): a sync failed for good, after its retries.
+  - *Version veröffentlicht* (version released) can be ticked, but the current version of Kontorfix does not send it yet.
+- *Organisation* (organization): who owns the webhook. It cannot be changed later.
+- *Aktiv* (active).
+
+Every active webhook receives the events of all organizations on the instance. The *Organisation* column only says who owns it.
+
+Each request is JSON with the event, the package's name, type and sync status, and the time. A `sync.failed` event also carries the error. The header `X-Kontorfix-Event` names the event. With a secret, `X-Kontorfix-Signature` carries `sha256=` and an HMAC-SHA256 of the request body made with your secret. Compute the same on your side and compare before you trust a request.
+
+Kontorfix waits up to 15 seconds for an answer and does not follow redirects. A failed delivery is tried three times in all, after 10 seconds and after one minute. Addresses inside private or reserved networks are refused. *Test senden* (send test) sends a test event to an active webhook.
+
+## Audit
+
+The *Audit* tab lists the deliveries of outgoing webhooks, with their status, *Erfolgreich* (successful) or *Fehlgeschlagen* (failed), and their payload, and the events received by incoming endpoints, with whether the signature was valid. *Erneut zustellen* (deliver again) sends the same payload once more to the webhook's current URL. Deliveries are kept for 30 days.
+
+## Notifications
+
+Notifications are mail digests of failures in the background. They are sent per organization, to the recipients set up for it.
+
+<Image src={recipients} alt="The page Benachrichtigungsempfänger with one recipient, support@nordlicht.example, named Support-Team, of the organization Nordlicht Webagentur, subscribed to the events Sync fehlgeschlagen and Webhook nicht zustellbar, and turned on." width={460} densities={[1, 2]} />
+
+*Benachrichtigungen* → *Empfänger hinzufügen* (add recipient) asks for:
+
+- *E-Mail* and *Name (optional)*.
+- *Events*: *Sync fehlgeschlagen* and *Webhook nicht zustellbar* (webhook could not be delivered).
+- *Aktiv*.
+
+The recipient is created in the organization selected at the top of the sidebar. With *Alle Organisationen* (all organizations) selected, it is created in your own.
+
+How often the digest goes out is set per organization, under *Ausfall-Digest* (failure digest) in its [settings](/kontorfix/guide/customers/#failure-digest-and-portal): hourly (the default), daily or off. *Aus* (off) stops all mail for that organization, however many recipients it has.
+
+Both events are recorded only once a run has failed for good: a sync after its retries, a webhook after its last attempt. A digest lists only what is new since the last one. Mail must be configured, see [Mail](/kontorfix/admin/configuration/mail/).

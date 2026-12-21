@@ -1,0 +1,53 @@
+---
+title: Getting started
+description: Who sees what in the admin UI, how the sidebar is organized, and what the dashboard tells you at a glance.
+sidebar:
+  order: 1
+---
+
+import { Image } from 'astro:assets';
+import dashboard from '../../../../assets/kontorfix/dashboard.png';
+
+This Handbook is for the team that maintains packages, registries, customers and tokens in the Kontorfix admin UI. Installing and configuring the instance is covered in the [Administration](/kontorfix/admin/introduction/) section.
+
+## Who sees what
+
+What you see in the admin UI depends on your role:
+
+| Role | What they see |
+|---|---|
+| **Super admin** (an admin of the operator organization, or an account marked *Super-Admin*) | Everything, for every organization: also customers, users, robots, webhooks, notifications, domains and the system settings. |
+| **Admin** or **Maintainer** of an organization | The registry pages of the organizations they administer: packages, registries, upstreams, domains, retention, tokens, Git tokens and mirror sources. |
+| **Member** | No admin UI. Members sign in to the customer portal only. |
+
+The pages below say when something is for super admins only.
+
+## Finding your way
+
+The sidebar is grouped into sections:
+
+- *Übersicht* (overview): the dashboard, and for super admins *Status*.
+- *Registry*: *Pakete* (packages), *Registries*, *Upstreams*, *Domains* and *Retention*.
+- *Zugriff* (access): *Tokens*, *Git-Tokens*, *Mirror-Quellen* (mirror sources), and for super admins *Webhooks* and *Benachrichtigungen* (notifications).
+- *Verwaltung* (administration), super admins only: *Kunden* (customers), *Nutzer* (users), *Robots* and *OIDC-Provider*.
+- *System*, super admins only: the instance settings, *Speicherbereinigung* (storage clean-up) and *Aktivität* (activity).
+- *Portal*: *Kundenportal* (customer portal) opens the portal of your own organization.
+
+At the top of the sidebar, the *Organisation* (organization) select narrows every list to one organization. *Alle Organisationen* (all organizations) shows everything you may administer. The search field in the top bar (<kbd>⌘</kbd> <kbd>K</kbd>) finds packages and registries by name, and for super admins also customers.
+
+Your own account settings, including your personal tokens and API keys, are under your name at the bottom of the sidebar → *Einstellungen* (settings).
+
+## The dashboard
+
+*Dashboard* is the first page after signing in. All figures are limited to the organizations in the current scope.
+
+<Image src={dashboard} alt="The dashboard showing tiles for Pakete, Registries, Tokens and Fehlgeschlagene Jobs, a red card listing one failed package with its error, the Sync-Status bar with its legend, and the list Zuletzt synchronisiert." width={460} densities={[1, 2]} />
+
+- **Tiles.** *Pakete* counts packages per type. *Registries* counts registries and their domains. *Tokens* counts registry tokens that are not revoked, with the number of upstreams below. Each tile opens its list. Super admins viewing all organizations also get *Fehlgeschlagene Jobs* (failed jobs), which links to the status page.
+- ***Fehlgeschlagene Pakete*** (failed packages). Up to six packages whose last sync failed, each with its error, so you see the cause without opening the package. *Alle … ansehen* (view all) opens the package list filtered to failed packages. With nothing failed, it shows a green dot and *Keine fehlgeschlagenen Pakete.* (no failed packages).
+- ***Sync-Status*** shows how many packages are *Synchronisiert* (synced), *Läuft* (running), *Ausstehend* (pending) and *Fehlgeschlagen* (failed). What each state means is explained in [Sync states and failures](/kontorfix/guide/packages/#sync-states-and-failures).
+- ***Zuletzt synchronisiert*** (recently synced) lists the six packages synced last.
+
+With live updates turned on (see [Live updates](/kontorfix/admin/operations/#live-updates)), super admins get a message for every finished or failed sync, and the dashboard refreshes itself.
+
+On a new instance without packages, *Sync-Status* and *Zuletzt synchronisiert* are replaced by a card with *Erstes Paket anlegen* (create the first package). Continue with [Packages](/kontorfix/guide/packages/).

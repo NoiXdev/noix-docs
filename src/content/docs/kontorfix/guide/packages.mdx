@@ -1,0 +1,158 @@
+---
+title: Packages
+description: Add packages from a Git repository, a foreign registry or by upload, use private Git credentials, look after Docker images, and read sync states and failures.
+sidebar:
+  order: 2
+---
+
+import { Image } from 'astro:assets';
+import packageCreate from '../../../../assets/kontorfix/package-create.png';
+import packageFailed from '../../../../assets/kontorfix/package-failed.png';
+import packageSharing from '../../../../assets/kontorfix/package-sharing.png';
+
+*Pakete* (packages) in the sidebar lists every package in the current scope. Filter by name, type, status and registry. A package belongs to one organization, and it reaches customers only once it is assigned to a registry (see [Registries](/kontorfix/guide/registries/)).
+
+## Where versions come from
+
+Each package has a source. The form offers only the sources its type allows:
+
+| Type | From Git | From a foreign registry | By upload |
+|---|---|---|---|
+| Composer | yes (default) | yes | no |
+| npm | no | yes | yes (default) |
+| Python | yes | yes | yes (default) |
+| Docker | no | no | yes (only source) |
+
+- *Git-Mirror* imports the tags of a Git repository as versions.
+- *Mirror (fremde Registry)* (foreign registry) copies versions from another Composer, npm or Python registry, through a [mirror source](/kontorfix/guide/upstreams-and-mirrors/#mirror-sources).
+- *Publish (Push)* creates versions when you upload them: `npm publish`, `twine upload` or `docker push`. The package name is reserved, and no repository is needed.
+
+npm has no Git mirror on purpose: what `npm publish` uploads is usually a build, not the repository tree, so a mirror of the tree would install the wrong content.
+
+## Add a package from Git
+
+<Image src={packageCreate} alt="The form Paket hinzufügen with the fields Typ (Composer), Quelle (Git-Mirror or Mirror), Repository-URL with the button Prüfen, the switch Privates Repository, Name, and a list of registries to tick." width={460} densities={[1, 2]} />
+
+1. In *Pakete*, choose *Paket hinzufügen* (add package).
+2. Set *Typ* (type), and for Python set *Quelle* (source) to *Git-Mirror*.
+3. Enter the HTTPS clone address under *Repository-URL*, for example `https://git.example.com/vendor/package.git`.
+4. Choose *Prüfen* (check). Kontorfix reads the repository, reports the versions it found, and fills in *Name* from `composer.json`, `package.json` or `pyproject.toml`. If the file is missing or has no name, type the name yourself.
+5. Tick the registries the package should go into, or leave them for later.
+6. Choose *Anlegen* (create). The first sync starts at once.
+
+*Anlegen* stays disabled until *Prüfen* succeeded. You can check up to ten repositories a minute.
+
+Tags become versions. For Python, a leading `v` is dropped (`v1.2.3` becomes `1.2.3`), tags that do not read as a version, such as `nightly`, are skipped, and each tag is packed as a source archive without running any build step. A Python package that needs a build before release belongs under *Publish (Push)*. A Git-mirrored Python package refuses `twine upload`, because the next sync would overwrite the upload.
+
+## Private Git repositories
+
+For a private repository, turn on *Privates Repository (Token nötig)* (private repository, token needed) before *Prüfen*. Then either:
+
+- pick a stored credential under *Gespeicherter Token* (stored token), or
+- paste a one-off token under *Token einfügen* (paste token).
+
+A stored credential takes precedence over a pasted one. Tokens work over HTTPS only. For an `ssh://` address, set up a deploy key on the server instead.
+
+### Create a token at your Git host
+
+Give the token read access to the repository and nothing more:
+
+- **GitHub:** a fine-grained personal access token, limited to the repositories you sync, with *Contents: Read-only*.
+- **GitLab:** a project deploy token, or a personal access token with `read_repository`.
+- **Bitbucket:** an app password with *Repositories: Read*.
+
+### Stored Git credentials
+
+*Git-Tokens* in the sidebar holds credentials you can reuse for many packages of an organization. *Token hinterlegen* (store token) asks for:
+
+- *Provider*: GitHub, GitLab, Bitbucket or *Generisch (HTTPS)* (generic). It sets the user name Git signs in with.
+- *Host*: the token is only ever sent to this host. It defaults to the provider's own host. A self-hosted GitLab or GitHub Enterprise needs its host here, with the port if it is not the default one, for example `gitlab.example.com:8443`. Changing the host later asks for the token again.
+- *Benutzername* (user name), optional, and the *Token*.
+
+*Testen* (test) on a row checks the credential against a repository address you enter.
+
+A credential of the operator organization can be shared: *Für alle Organisationen freigeben* (share with all organizations) or with selected ones under *Freigegeben für* (shared with). Other organizations can then assign it to their packages, but only the operator can change it. If a share is withdrawn, the next sync of a package that uses the credential fails with a message saying so.
+
+Tokens are stored encrypted and never shown again. To rotate one, edit the credential (or the package's *Quelle* tab) and paste the new token, then revoke the old one at the Git host. Deleting a credential makes every package that uses it fail at its next sync until it gets a new token.
+
+## Mirror from another registry
+
+Choose *Mirror (fremde Registry)* as the source, pick a *Mirror-Quelle* (mirror source) of the same type, and enter the package's name there under *Name bei der Quelle* (name at the source). *Prüfen* checks that the source answers and lists the versions it found. How to set up mirror sources is described in [Upstreams and mirrors](/kontorfix/guide/upstreams-and-mirrors/#mirror-sources).
+
+## Publish by upload
+
+With *Publish (Push)*, the form only reserves the name. Versions appear when someone uploads them with a registry token that may publish. See [Tokens and API keys](/kontorfix/guide/tokens-and-api-keys/).
+
+## Sync states and failures
+
+Git and mirror packages sync:
+
+- right after they are created;
+- every hour, all of them;
+- when a Git host reports a push through an [incoming webhook](/kontorfix/guide/webhooks-and-notifications/#incoming-webhooks);
+- when you choose *Jetzt synchronisieren* (sync now): on the *Quelle* tab of a Git package, and in the header of a mirror package.
+
+| Shown as | Meaning |
+|---|---|
+| *Wartet* (waiting) in the package list, *Ausstehend* (pending) on the dashboard | Waiting for its first or next sync. |
+| *Läuft…* (running) | A sync is in progress. |
+| *Synchronisiert* (synced) | The last sync succeeded. |
+| *Fehlgeschlagen* (failed) | The last sync failed. The error is shown with it. |
+
+<Image src={packageFailed} alt="The page of the package kraemer/produktkatalog with the badge Fehlgeschlagen and a red box Sync fehlgeschlagen: Authentication failed: remote rejected the access token. Below are the figures Downloads, Speicher, Versionen and the tabs of the package." width={460} densities={[1, 2]} />
+
+A failed sync shows its error in three places: on the dashboard, in the package list under the status, and on the package page under *Sync fehlgeschlagen* (sync failed). A failed package keeps serving the versions it already has.
+
+Kontorfix retries a sync that fails on its way: after one minute, and again after five. The third failure is final, and only then are the `sync.failed` webhook and the notification sent. A setup problem fails at once, without retries, and the message says what to change, for example a package without a repository address, or a Git credential no longer shared with the organization.
+
+Common causes:
+
+- **Authentication failed** after it used to work: the token expired or was revoked. Store a new one.
+- **Access denied when checking:** the token is missing, wrong, or lacks read access to that repository.
+- **The credential is bound to another host:** the repository address uses a different host or port than the credential's *Host*. Edit the credential.
+
+## The package page
+
+Open a package to see its downloads, storage and version count, and these tabs:
+
+- *Übersicht* (overview): the README.
+- *Installation*: the install command for a registry the package is in.
+- *Registries*: the registries the package is assigned to.
+- *Freigaben* (shares): assignments with version ranges and end dates, and licences. See [Assign and limit](/kontorfix/guide/registries/#assign-packages) and [Licences](/kontorfix/guide/customers/#licences).
+- *Quelle*: the repository address and token, with *Speichern & neu synchronisieren* (save and sync again).
+- *Versionen* (versions), for Python *Distributionen* (distributions): each version with its downloads, size and dependencies.
+- *Aktivität* (activity) and *Verwaltung* (management).
+
+*Quelle*, *Aktivität* and *Verwaltung* appear only for people who manage the package.
+
+### Management
+
+On the *Verwaltung* tab:
+
+- *Paket als verwaist markieren* (mark the package as abandoned), with an optional *Empfohlener Ersatz* (recommended replacement) and *Begründung* (reason). The Composer, npm and Python indexes then mark the package as abandoned, with the replacement if you named one.
+- *Für andere Organisationen freigeben* (share with other organizations): see [Sharing](#sharing).
+- *Paket löschen …* (delete package) removes all versions and files. Builds that fetch it then get a 404. This cannot be undone.
+
+## Sharing
+
+A package normally serves only registries of its own organization. A package of the operator organization can be shared: on *Verwaltung*, turn on *Für andere Organisationen freigeben* and save. It is then marked *geteilt* (shared) and can be assigned to any registry on the instance, and licensed to customers.
+
+Who may share is set in the system settings, under [Package sharing](/kontorfix/admin/configuration/system/#package-sharing): super admins only, or also maintainers of the operator organization.
+
+<Image src={packageSharing} alt="The Freigaben tab of the shared package nordlicht/shop-theme. Under Registries, assignments are grouped by customer, each with a version range, an end date and the status aktiv. Under Organisationen, two customers hold a licence with a version range and an end date." width={460} densities={[1, 2]} />
+
+## Docker images
+
+Docker packages are created by pushing. Either create the package first (type Docker, then *Anlegen*), or let a push create it: see [Docker push](/kontorfix/admin/configuration/system/#docker-push) in the system settings. Each customer can narrow that setting further (see [Customers](/kontorfix/guide/customers/#settings)).
+
+A Docker package has its own page with these tabs:
+
+- *Tags*: every tag with its digest, platform, size and push date. *Belegt* (occupied) is the storage of the repository, each image counted once. *Davon geteilt* (of which shared) is the part used by more than one tag.
+- *Zugang* (access): the `docker login`, `pull` and `push` commands for the registry the image is in.
+- *Registries*: where it is assigned.
+- *Aufbewahrung* (retention): which retention policy applies, with a dry run. Policies are described in [Retention and clean-up](/kontorfix/admin/configuration/retention/).
+- *Aktivität* and *Verwaltung*, as for other packages.
+
+With the vulnerability scanner turned on ([Turning on the vulnerability scanner](/kontorfix/admin/installation/docker/#turning-on-the-vulnerability-scanner)), the tag list has a *Schwachstellen* (vulnerabilities) column, and *Jetzt prüfen* (check now) scans a tag again. A registry can refuse to serve images with findings: see [Scan blocking](/kontorfix/guide/registries/#scan-blocking).
+
+Docker assignments have no version range. An end date works as for other packages.
