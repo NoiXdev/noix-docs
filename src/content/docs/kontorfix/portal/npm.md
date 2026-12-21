@@ -31,6 +31,8 @@ The first line is a comment: *Pfad-Variante* (path variant), which works right a
 
 The block has one `@scope:registry=` line for each scope among your packages, and one `_authToken` line at the end. npm sends that token as a bearer token to every address that starts with the part after `//`.
 
+Keep the `_authToken` line out of version control: it contains your token. A project `.npmrc` is often committed, so put the `@scope:registry=` lines there if you like, and the `//…:_authToken=` line into `.npmrc` in your home directory. npm combines both files. Never commit a project `.npmrc` that contains the token.
+
 Only packages whose names start with a listed scope come from Kontorfix. Everything else is still installed from the public npm registry. If your organization has no scoped npm package yet, the line reads `@<scope>:registry=…`: replace `@<scope>` with the scope you will use.
 
 ## One registry
@@ -55,7 +57,7 @@ If the registry has a hostname of its own, a second block follows:
 //packages.acme.example/:_authToken=<token>
 ```
 
-Use one of the two blocks, not both: they set the same scope. The *Domain-Variante* (domain variant) is the one to use in production once its DNS entry exists. The *Pfad-Variante* works under your provider's address from the start.
+Use one of the two blocks, not both: they set the same scope. As above, the `_authToken` line belongs in `.npmrc` in your home directory, not in a committed project file. The *Domain-Variante* (domain variant) is the one to use in production once its DNS entry exists. The *Pfad-Variante* works under your provider's address from the start.
 
 ## Install a package
 
@@ -70,7 +72,7 @@ Every package page in the portal shows this command for that package under *Pake
 Publishing goes to one registry, never to the organization-wide address. That address answers every upload with *Veröffentlichen ist nur je Registry möglich — nutzen Sie die Registry-eigene Adresse.* (publishing is only possible per registry, use the registry's own address).
 
 1. Use the lines from the registry's own *Einrichtung* tab.
-2. Use a token with the right *Veröffentlichen* (publish) for that registry. Only admins and maintainers of your organization can create one. If you need to publish, ask your provider for the *Maintainer* role in your organization.
+2. Use a token with the right *Veröffentlichen* (publish) for that registry. If you do not have one, see [If you need to publish](/kontorfix/portal/access-tokens/#if-you-need-to-publish).
 3. Run `npm publish` in your package. Its name must start with the scope from `.npmrc`.
 
 ## When it fails

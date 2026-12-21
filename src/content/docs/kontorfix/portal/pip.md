@@ -80,7 +80,7 @@ password = <token>
 
 For a registry with its own hostname, `repository` is that address, for example `https://packages.acme.example/`.
 
-Upload with `twine upload --repository kontorfix dist/*`. The token needs the right *Veröffentlichen* (publish) for that registry. Only admins and maintainers of your organization can create one. If you need to publish, ask your provider for the *Maintainer* role in your organization.
+Upload with `twine upload --repository kontorfix dist/*`. The token needs the right *Veröffentlichen* (publish) for that registry. If you do not have one, see [If you need to publish](/kontorfix/portal/access-tokens/#if-you-need-to-publish).
 
 ## When it fails
 

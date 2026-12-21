@@ -73,7 +73,7 @@ The page reminds you with *Setzt docker login … voraus.* (requires docker logi
 
 ## Push an image
 
-Pushing needs a token with the right *Veröffentlichen* (publish) for that registry. Only admins and maintainers of your organization can create one. If you need to push, ask your provider for the *Maintainer* role in your organization. Whether a push may create an image that does not exist in the registry yet is a setting your provider makes for your organization. If pushing a new image is refused, ask your provider to allow *Repositories beim Push anlegen* (create repositories on push) for your organization.
+Pushing needs a token with the right *Veröffentlichen* (publish) for that registry. If you do not have one, see [If you need to publish](/kontorfix/portal/access-tokens/#if-you-need-to-publish). Whether a push may create an image that does not exist in the registry yet is a setting your provider makes for your organization. If pushing a new image is refused, ask your provider to allow *Repositories beim Push anlegen* (create repositories on push) for your organization.
 
 ## When it fails
 

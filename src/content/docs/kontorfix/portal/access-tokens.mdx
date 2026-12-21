@@ -19,7 +19,7 @@ A token has a *Recht* (right):
 - *Lesen* (read): install packages and pull images. This is all you need to install.
 - *Veröffentlichen* (publish): also upload new versions with `npm publish`, `twine upload` or `docker push`.
 
-Only admins and maintainers of your organization can create a token with *Veröffentlichen*. Everyone else sees *Recht: Lesen* (right: read) next to the form instead of a choice. If you need to publish, ask your provider for the *Maintainer* role in your organization.
+Only admins and maintainers of your organization can create a token with *Veröffentlichen*. Everyone else sees *Recht: Lesen* (right: read) next to the form instead of a choice.
 
 A token also has a reach. Where you create it decides which registries it opens:
 
@@ -32,6 +32,12 @@ A token also has a reach. Where you create it decides which registries it opens:
 The organization-wide address `/o/<org>` on the *Einrichtung* page accepts only a token that works for every registry. A token for one registry gets a `403` there.
 
 Use a token per machine or build pipeline, with a name that says where it is used, so you can revoke one without breaking the others.
+
+### If you need to publish
+
+Ask your provider for a token with the right *Veröffentlichen* for the registry you publish to. Your provider can create it for you.
+
+If you want to create publish tokens yourself, ask your provider for the *Maintainer* role in your organization instead. That role also opens your provider's admin area for your organization.
 
 ## Create a token on the setup page
 
