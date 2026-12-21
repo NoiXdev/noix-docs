@@ -1,0 +1,70 @@
+---
+title: Packages and registries
+description: Find the packages your provider makes available to you, see which registry serves them, and open a package's install command and versions.
+sidebar:
+  order: 2
+---
+
+import { Image } from 'astro:assets';
+import portalPackages from '../../../../assets/kontorfix/portal-packages.png';
+import portalRegistries from '../../../../assets/kontorfix/portal-registries.png';
+import portalRegistry from '../../../../assets/kontorfix/portal-registry.png';
+import portalPackage from '../../../../assets/kontorfix/portal-package.png';
+
+Your portal has three areas along the top: *Pakete* (packages), *Registries* and *Einrichtung* (setup). Its address is `/c/<org>/`, where `<org>` is the short name of your organization.
+
+A **registry** is the address your tools install from. Your provider can give you one or several, and each one serves a set of packages. Some registries have a hostname of their own, others live under the provider's address.
+
+If your account belongs to more than one organization, a field next to the logo switches between their portals.
+
+## The package list
+
+*Pakete* lists every package your organization may install.
+
+<Image src={portalPackages} alt="The Pakete area with a green bar Zugang eingerichtet, a search field and a type filter, and three packages: @bergmann/tracker (npm), bergmann/terminbuchung (Composer) and nordlicht/shop-theme (Composer, marked geteilt), each with its latest version, description and the registry Bergmann Kundenbereich." width={460} densities={[1, 2]} />
+
+The bar above the list tells you whether your organization is set up:
+
+- *Zugang einrichten* (set up access) with three steps means no token of your organization has been used yet. *Einrichtung öffnen* (open setup) takes you to the setup of a registry.
+- *Zugang eingerichtet* (access set up) means a token of your organization has been used, and names it and when. *Einrichtung ansehen* (view setup) opens the setup again.
+
+Search by name, or filter by *Typ* (type): Composer, npm, Python or Docker. The columns are *Name*, *Typ*, *Letzte Version* (latest version), *Beschreibung* (description) and *Registries*. Choose a registry in the last column to see the package there.
+
+Markers next to a name:
+
+- *geteilt* (shared): the package comes from your provider's own collection, *Vom Betreiber bereitgestellt.* (provided by the operator).
+- *abgelaufen* (expired): your access to the package in that registry has ended, and installs answer with a 404. If you still need it, ask your provider to extend your licence for that package.
+
+Next to a registry, *Neuere Version verfügbar — nicht von Ihrer Lizenz abgedeckt.* (newer version available, not covered by your licence) means your provider has released versions that your licence does not include. The highest version you may use is named in front of it. If you need the newer ones, ask your provider to extend your licence for that package.
+
+*Organisationsweite Quelle* (organization-wide source) in the *Registries* column means you get the package only through the organization-wide address on the *Einrichtung* page, not through a single registry. See [Access tokens](/kontorfix/portal/access-tokens/).
+
+## Registries
+
+*Registries* shows one card per registry, with its address and how many packages it serves.
+
+<Image src={portalRegistries} alt="The Registries area with one card, Bergmann Kundenbereich, its address https://pakete.bergmann-schreinerei.example and the count 3 Pakete." width={460} densities={[1, 2]} />
+
+A registry's page has three tabs:
+
+- *Einrichtung*: the configuration for each tool, for this registry only. Use it when you want a token and an address that reach this one registry. It also holds the configuration for publishing, which the organization-wide setup does not have.
+- *Pakete*: the packages of this registry, with an *Installation* column that holds each package's install command and a button to copy it.
+- *Zugriffstokens* (access tokens): your own tokens for this registry. See [Access tokens](/kontorfix/portal/access-tokens/).
+
+<Image src={portalRegistry} alt="The Einrichtung tab of the registry Bergmann Kundenbereich: the token chooser set to Platzhalter (<token>) with the button Token erstellen, then the blocks Composer einrichten, Composer-Zugang (auth.json), npm einrichten with a path and a domain variant, pip einrichten, Veröffentlichen mit twine and Docker einrichten." width={460} densities={[1, 2]} />
+
+The tool pages explain each block: [Composer](/kontorfix/portal/composer/), [npm](/kontorfix/portal/npm/), [pip](/kontorfix/portal/pip/) and [Docker](/kontorfix/portal/docker/).
+
+## A package
+
+A package's page shows its name, type and description, and *In Registry* (in registry) with the registry's name and address.
+
+<Image src={portalPackage} alt="The page of the Composer package bergmann/terminbuchung in the registry Bergmann Kundenbereich, with the sections Übersicht, Installation with the command composer require bergmann/terminbuchung, and Versionen with v1.0.0 and its dependencies." width={460} densities={[1, 2]} />
+
+- *Übersicht* (overview): the package's README, if it has one.
+- *Installation*: the command for this package, under *Paket installieren* (install package), with a copy button. *Setzt eine eingerichtete Registry voraus.* (requires a configured registry) and the link *Einrichtung für … öffnen* (open setup for …) remind you that the tool must be configured first.
+- *Versionen* (versions): pick a version to see its release date, *Abhängigkeiten* (dependencies) and *Dev-Abhängigkeiten* (dev dependencies).
+
+For a Docker image, the sections are *Bezug* (pull) with the command under *Image beziehen* (pull image), and *Tags* with *Tag*, *Digest* and *Aktualisiert* (updated). The page may also show *Schwachstellen* (vulnerabilities) and *Aufbewahrung* (retention), which says which old tags your provider removes automatically.
+
+A package that is no longer maintained shows a warning, and names a recommended replacement after *Empfohlener Ersatz* (recommended replacement) if there is one.
