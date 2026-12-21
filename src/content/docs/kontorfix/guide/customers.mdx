@@ -49,7 +49,7 @@ A licence gives a customer a [shared package](/kontorfix/guide/packages/#sharing
 
 <Image src={orgLicences} alt="The Lizenzen tab of the customer Krämer und Söhne Elektrotechnik with the explanation of licences and one licensed package, nordlicht/shop-theme, with the version window 3.0.0 and an end date." width={460} densities={[1, 2]} />
 
-On the customer's *Lizenzen* tab, choose *Paket lizenzieren* (license package). From the package side, the *Freigaben* (shares) tab of the package has *Organisation freigeben* (share with organization). That one is also open to admins and maintainers of the operator organization who are not super admins. Both ask for:
+On the customer's *Lizenzen* tab, choose *Paket lizenzieren* (license package). From the package side, the *Freigaben* (shares) tab of the package has *Organisation freigeben* (share with organization). It also works for people who administer the operator organization without being super admins (its maintainers, or admins through *Weitere Organisationen*, further organizations), but only for customers they also administer. The customer pages themselves are for super admins only. Both entry points ask for:
 
 - *Verfügbar bis* (available until): empty means no end.
 - *Version ab (inkl.)* (version from, inclusive) and *Version bis (exkl.)* (version to, exclusive), both optional.
@@ -87,4 +87,4 @@ An invitation mails a link with which the person sets their own password. The li
 
 On a user's edit page, *Weitere Organisationen* (further organizations) gives the person access to more organizations, with a role for each. Changes there apply at once.
 
-Customers sign in with a password and two-factor, with a passkey, or with single sign-on if you set it up (see [Sign-in with OIDC](/kontorfix/admin/configuration/oidc/)). The Customer portal section of this documentation is written for them, so you can send them straight there.
+Customers sign in with a password and two-factor, with a passkey, or with single sign-on if you set it up (see [Sign-in with OIDC](/kontorfix/admin/configuration/oidc/)). The [Customer portal](/kontorfix/portal/signing-in/) section of this documentation is written for them, so you can send them straight there.

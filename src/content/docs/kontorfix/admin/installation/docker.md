@@ -33,7 +33,7 @@ The file is commented. These values need your attention before the first start:
 
 | Variable | Set it to |
 |---|---|
-| `APP_URL` | The public address, with scheme, for example `https://packages.example.com`. Every link Kontorfix generates is built from it, and requests for unknown hostnames are refused. |
+| `APP_URL` | The public address, with scheme, for example `https://packages.example.com`. Every link Kontorfix generates is built from it. Kontorfix answers only requests for this hostname, its subdomains, `localhost`, `127.0.0.1` and the [custom domains](/kontorfix/guide/registries/#paths-and-domains) of your registries. |
 | `APP_KEY` | A new random key. Generate one with `echo "base64:$(openssl rand -base64 32)"`. Keep it safe: see [Backups](/kontorfix/admin/backups/). |
 | `DB_PASSWORD` | A strong password. The database container is created with the same value. |
 | `TRUSTED_PROXIES` | The IP address of your reverse proxy. The shipped value covers all private networks and is too broad for production. The [status page](/kontorfix/admin/operations/#status-page) shows a warning until you narrow it. |

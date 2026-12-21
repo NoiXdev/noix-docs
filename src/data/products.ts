@@ -214,6 +214,7 @@ export const products: Product[] = [
       { label: 'Administration', href: '/kontorfix/admin/introduction/' },
       { label: 'Handbook', href: '/kontorfix/guide/getting-started/' },
       { label: 'Customer portal', href: '/kontorfix/portal/signing-in/' },
+      { label: 'Reference', href: '/kontorfix/reference/rest-api/' },
     ],
     repo: 'https://github.com/NoiXdev/kontorfix',
     site: `${SITE}/en/projects/kontorfix`,

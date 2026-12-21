@@ -15,7 +15,7 @@ Kontorfix has no backup function of its own. You back up three things with the t
 | Package storage | The `artifacts` volume, and the bucket if you use [object storage](/kontorfix/admin/configuration/storage/) | The package files themselves, and the Git mirrors. |
 | The app key | `APP_KEY` in `.env` | Stored secrets are encrypted with it. |
 
-Keep a copy of `.env` and `compose.yaml` as well. They hold your configuration.
+Keep a copy of `compose.yaml` with the backups. Store `.env` apart from them, like the app key, for example in a password manager or a vault: it holds `APP_KEY` and the other secrets (`DB_PASSWORD`, `REVERB_APP_SECRET`), so anyone who has the dump and `.env` together can read every secret stored in it.
 
 ### Why the app key matters
 
@@ -35,7 +35,7 @@ Run these in the directory with `compose.yaml`. The database dump works while Ko
 docker compose exec -T postgres pg_dump -U kontorfix -Fc kontorfix > kontorfix.dump
 ```
 
-For the `artifacts` volume, copy it with a short-lived container. Replace `<project>` with your Compose project name (by default the name of the directory):
+For the `artifacts` volume, copy it with a short-lived container. Replace `<project>` with your Compose project name: the name of the directory, in lower case and without characters other than letters, digits, `-` and `_`, unless you set `COMPOSE_PROJECT_NAME` or `-p`:
 
 ```bash
 docker run --rm -v <project>_artifacts:/data:ro -v "$PWD":/backup alpine \
@@ -48,21 +48,41 @@ Take the database dump and the file copy close together, so the two match.
 
 ## Restore
 
-1. Put `.env` (with the original `APP_KEY`) and `compose.yaml` in place.
-2. Start only the database: `docker compose up -d postgres`.
-3. Restore the dump:
+Run these in the directory with `compose.yaml`. The restore goes into empty volumes, so the dump and the file copy are the only data. Compose names the volumes `<project>_pgdata` and `<project>_artifacts`, as in the backup above. `docker volume ls` shows the names on your host.
+
+1. Put `compose.yaml` and `.env` (with the original `APP_KEY`) in place.
+2. Stop the stack and remove its containers. The volumes stay:
 
    ```bash
-   docker compose exec -T postgres pg_restore -U kontorfix -d kontorfix --clean --if-exists < kontorfix.dump
+   docker compose down
    ```
 
-4. Restore the files and give them to the user the containers run as (uid 33):
+3. Remove the old database and package volumes. Docker cannot rename a volume, so if you want to keep the old data, back it up first as described above. On a new server there is nothing to remove.
+
+   ```bash
+   docker volume rm <project>_pgdata <project>_artifacts
+   ```
+
+4. Create the containers and empty volumes without starting anything, then start only the database and wait until it is ready:
+
+   ```bash
+   docker compose create
+   docker compose up -d --wait postgres
+   ```
+
+5. Restore the dump:
+
+   ```bash
+   docker compose exec -T postgres pg_restore -U kontorfix -d kontorfix < kontorfix.dump
+   ```
+
+6. Restore the files and give them to the user the containers run as (uid 33):
 
    ```bash
    docker run --rm -v <project>_artifacts:/data -v "$PWD":/backup alpine \
      sh -c 'tar xzf /backup/artifacts.tar.gz -C /data && chown -R 33:33 /data'
    ```
 
-5. Start everything: `docker compose up -d`.
+7. Start everything: `docker compose up -d`.
 
 Then open the [status page](/kontorfix/admin/operations/#status-page) and check that the database and storage checks are green.

@@ -13,7 +13,7 @@ Kontorfix reads its settings from the `.env` file next to `compose.yaml`. Start 
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `APP_URL` | `http://localhost` | The public address, with scheme. Links are built from it, and requests for other hostnames are refused. Required. |
+| `APP_URL` | `http://localhost` | The public address, with scheme. Links are built from it. Requests are answered only for this hostname, its subdomains, `localhost`, `127.0.0.1` and registry custom domains. Required. |
 | `APP_KEY` | none | Encrypts stored secrets. Required. Generate it once and keep it, see [Backups](/kontorfix/admin/backups/#why-the-app-key-matters). |
 | `APP_PREVIOUS_KEYS` | empty | Earlier app keys, comma separated, still accepted when reading data encrypted with them. |
 | `APP_ENV` | `production` | Leave it at `production`. |
@@ -41,7 +41,7 @@ These are read by Docker Compose itself, not by Kontorfix.
 | `DB_HOST` | `127.0.0.1` | The template sets `postgres`, the Compose service. |
 | `DB_PORT` | `5432` | |
 | `DB_DATABASE`, `DB_USERNAME` | — | The template sets `kontorfix` for both. Keep them: the `postgres` service in `compose.yaml` creates the database and user with exactly that name. |
-| `DB_PASSWORD` | empty | The database password. The `postgres` container is created with the same value, so set it before the first start. |
+| `DB_PASSWORD` | empty | The database password. The `postgres` container is created with the same value, so set it before the first start. Left unset, the app connects with an empty password while `postgres` falls back to `change-me`, and the two do not match. |
 
 ## Cache, queue and sessions
 
@@ -74,7 +74,7 @@ These are read by Docker Compose itself, not by Kontorfix.
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `KONTORFIX_REGISTRY_TOKEN_TTL_DAYS` | `0` | Lifetime in days for registry tokens created without an expiry. `0`: no expiry. |
+| `KONTORFIX_REGISTRY_TOKEN_TTL_DAYS` | `0` | Default lifetime in days for registry tokens created without an expiry. `0`: no expiry. |
 | `KONTORFIX_API_KEY_MAX_TTL_DAYS` | `0` | Longest lifetime in days an API key may be given. `0`: no limit. |
 | `KONTORFIX_API_KEY_SUCCESSOR_MAX_TTL_DAYS` | `90` | Longest lifetime of a key created with another key. `0`: no limit. |
 

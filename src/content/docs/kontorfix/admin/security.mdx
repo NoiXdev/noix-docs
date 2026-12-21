@@ -16,7 +16,7 @@ Each person manages their own sign-in under *Einstellungen* (settings), in the *
 
 ## Two-factor
 
-*Zwei-Faktor* turns on a time-based code from an authenticator app, asked at every sign-in with a password.
+*Zwei-Faktor* (two-factor) turns on a time-based code from an authenticator app, asked at every sign-in with a password.
 
 1. Choose *Zwei-Faktor aktivieren* (turn on two-factor).
 2. Scan the QR code, or type in the *Einrichtungsschlüssel* (setup key) by hand.
@@ -43,25 +43,11 @@ Changing the password signs out every other session of that account. It does not
 
 ## Tokens and API keys
 
-Kontorfix has two kinds of credentials:
-
-| | Registry tokens | API keys |
-|---|---|---|
-| Used by | Composer, npm, pip and Docker | Scripts and integrations using the REST API |
-| Starts with | `kfx_` | `kfxapi_` |
-| Permission | read, or read and publish | read, or read and write |
+Kontorfix has two kinds of credentials: registry tokens for Composer, npm, pip and Docker, and API keys for the REST API. [Tokens and API keys](/kontorfix/guide/tokens-and-api-keys/) in the Handbook compares them.
 
 Both are shown once, when they are created. Kontorfix stores only a hash, so a lost token cannot be shown again: create a new one and revoke the old one.
 
-Expiry limits are set in `.env`:
-
-| Variable | Default | Meaning |
-|---|---|---|
-| `KONTORFIX_REGISTRY_TOKEN_TTL_DAYS` | `0` | Default lifetime in days for registry tokens created without an expiry. `0` means no expiry. |
-| `KONTORFIX_API_KEY_MAX_TTL_DAYS` | `0` | Longest lifetime in days an API key may be given. `0` means no limit. |
-| `KONTORFIX_API_KEY_SUCCESSOR_MAX_TTL_DAYS` | `90` | Longest lifetime of a key created by presenting another key (rotation). |
-
-Changes apply only to tokens and keys created afterwards.
+Three variables in `.env` set a default lifetime for registry tokens and the longest lifetime of API keys. See [Tokens and API keys](/kontorfix/reference/environment-variables/#tokens-and-api-keys) in the environment variables reference. Changes apply only to tokens and keys created afterwards.
 
 ## Sign-in attempts
 

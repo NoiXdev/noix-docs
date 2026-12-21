@@ -47,7 +47,7 @@ The *Einrichtung* area at the top of the portal gives you one address for all re
 
 1. Choose *Token erstellen* (create token). Kontorfix asks for your password if you have not entered it in the last 15 minutes.
 2. Enter a *Name*, for example `ci-shop` or `laptop-anna`.
-3. Choose when it *Läuft ab* (expires): *Nie* (never), *30 Tage*, *90 Tage* or *365 Tage* (days). On some instances your provider has set a maximum lifetime, so a token without a date still expires after that many days.
+3. Choose when it *Läuft ab* (expires): *Nie* (never), *30 Tage*, *90 Tage* or *365 Tage* (days). Your provider can set a default lifetime: a token without a date then still expires after that many days.
 4. Choose *Erstellen & einsetzen* (create and insert).
 
 The new token is now selected under *Token für die Snippets* (token for the snippets), and every block below contains it instead of `<token>`. Copy each block with the button in its corner. The token stays in the chooser under *In dieser Sitzung erstellt (einsatzbereit)* (created in this session, ready to use) until you leave the page.
@@ -71,7 +71,7 @@ Your initials in the top right corner → *Einstellungen* → *Zugriffstokens* �
 - *Name*
 - *Geltungsbereich* (scope): all registries of your organization, or one registry
 - *Recht*: *Veröffentlichen* is greyed out if you may not publish
-- *Gültig bis* (valid until): a date, tomorrow at the earliest. Leave it empty for a token that does not expire, unless your provider has set a maximum lifetime.
+- *Gültig bis* (valid until): a date, tomorrow at the earliest. Leave it empty for a token that does not expire, unless your provider has set a default lifetime: a token without a date then still expires after that many days.
 
 The list there shows all your tokens with *Geltungsbereich*, *Recht*, *Gültig bis* and *Zuletzt genutzt*, and marks expired ones *abgelaufen* (expired).
 

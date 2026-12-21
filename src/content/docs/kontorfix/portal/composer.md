@@ -74,4 +74,4 @@ Every package page in the portal shows this command for that package under *Pake
 - Composer asks for a user name and password: `auth.json` is missing, or its host does not match the host in the `url`.
 - `401`: Composer sent no token, or the token was revoked, has expired or was copied incompletely. Create a new one.
 - `403` with *Dieses Token gilt nur für eine einzelne Registry* (this token is valid for a single registry only): the `/o/acme` address needs an organization-wide token. Create one on the *Einrichtung* page at the top of the portal.
-- `404` for a package you had before: your access to it has ended. The package list marks it *abgelaufen* (expired). Ask your provider to extend your licence for that package.
+- `404` for a package you had before: your access to it has ended. The package list marks it *abgelaufen* (expired). Ask your provider to extend your access to that package.

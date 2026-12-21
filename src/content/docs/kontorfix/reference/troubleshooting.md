@@ -50,7 +50,7 @@ A registry token never works for the REST API, and an API key never works for in
 
 | Status | Message | Meaning |
 |---|---|---|
-| `403` | — | The token has only the right *Lesen* (read). Publishing needs *Veröffentlichen* (publish). |
+| `403` | — | The token has only the right *Lesen* (read), or it belongs to another organization or to another registry. Publishing needs *Veröffentlichen* (publish) and a token for this registry or for its whole organization. |
 | `404` | `Unknown project for this registry.` (pip), — (npm) | The package does not exist in this registry. An admin creates it first with *Publish (Push)*. |
 | `409` | `This package mirrors a git repository or a foreign registry and cannot be published to.` | The package is synced from Git or another registry, so uploads are refused. pip says *project* and *uploaded*. |
 | `409` | `Version already exists.` (npm), `This distribution file already exists.` (pip) | A published version cannot be replaced. Raise the version number. |
