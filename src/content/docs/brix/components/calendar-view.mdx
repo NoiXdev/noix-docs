@@ -2,9 +2,17 @@
 title: Calendar view
 description: "A read-only display of the caller's events: a month grid, a week of hours, or an agenda of the week's days."
 sidebar:
-  order: 67
+  order: 73
 ---
 
 import BrixApi from '../../../../components/brix/BrixApi.astro';
 
 <BrixApi family="calendar-view" />
+
+## Notes
+
+With `layout="auto"`, the default, the two packages read the viewport at different times. The Vue package draws the full presentation in the first client frame, also in an application that is not rendered on a server, and turns compact on mount where the viewport is narrower than `compactBelow`. A phone therefore hears `range-change` twice: once for the full view's range and once for the strip's week. The React package reads the viewport while it renders, so only a server render and the hydration of its markup draw full first. In an application that is not rendered on a server, a phone draws compact from the first render and hears `onRangeChange` once.
+
+In both packages `layout="compact"` draws the compact presentation from the first frame, and the Vue package renders it on a server too. If you know the device is a phone, pass `layout="compact"` and the range is reported once.
+
+An event's `tone` also takes a colour, `{ colour: '#f97316' }`, or a tone made ahead of time with `toneFromColour` from `@noix-dev/brix-tokens/tone`. The event's bar, block and dot are drawn in an ink and a mark derived from that colour, which read 4.5:1 and 3:1 against the shipped themes in light and in dark. The colour itself is never announced: put the category's word in the event's `status`, which is read as part of its name. A near-black or saturated blue wash is almost invisible on a dark ground (1.00–1.03), so there the event is read by its ink and its start edge. In noix light, the focus ring on some colours' washes is under 3:1 (2.68–2.99). A colour that cannot be used is drawn in the neutral tone, with a one-time warning in development.

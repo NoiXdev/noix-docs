@@ -18,6 +18,7 @@
       "@tiptap/extension-table",
       "@tiptap/pm",
       "@tiptap/starter-kit",
+      "@tiptap/suggestion",
       "@tiptap/vue-3"
     ],
     "components": [
@@ -31,6 +32,7 @@
           "@tiptap/extension-table",
           "@tiptap/pm",
           "@tiptap/starter-kit",
+          "@tiptap/suggestion",
           "@tiptap/vue-3"
         ],
         "description": "A rich text editor: six actions on a toolbar over an editable area, two-way bound to `modelValue` as HTML.",
@@ -74,10 +76,10 @@
           },
           {
             "name": "toolbarActions",
-            "type": "readonly RichEditorAction[]",
+            "type": "readonly (RichEditorAction | RichEditorMenuAction)[]",
             "required": false,
             "default": null,
-            "description": "The consumer's own toolbar buttons, drawn after the built-in ones behind one separator, in array order, with the toolbar's look. Live. A press calls `run` with the running editor and does not focus it first: an action that wants the caret back chains `.focus()` itself. `isActive` makes the button a toggle; `isDisabled` disables it. Both are read again after every transaction.",
+            "description": "The consumer's own toolbar buttons, drawn after the built-in ones behind one separator, in array order, with the toolbar's look. Live. A press calls `run` with the running editor and does not focus it first: an action that wants the caret back chains `.focus()` itself. `isActive` makes the button a toggle; `isDisabled` disables it. Both are read again after every transaction. An action with `items` (`RichEditorMenuAction`) opens a menu of its own rows instead of running, and its module is loaded the first time one is given.",
             "kind": "prop",
             "source": "brix"
           },
@@ -105,6 +107,15 @@
             "required": false,
             "default": "false",
             "description": "A \"Table\" menu on the toolbar, and tables in the schema. Read once.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "mergeFields",
+            "type": "RichEditorMergeFields",
+            "required": false,
+            "default": null,
+            "description": "Merge fields: each `{{token}}` of the value, outside code, is drawn as a chip with its field's label (a token the list does not hold is marked unknown) and is written back as `{{token}}`; typing `{{name}}` through its closing braces and pasting one make a chip too. The preset is read once; its `fields` are read live.",
             "kind": "prop",
             "source": "brix"
           },
@@ -143,6 +154,15 @@
             "description": "The text cannot be edited but can be selected and copied; the toolbar is disabled, as the editor's locked state disables it, and nothing is emitted: no `update:modelValue`, no `escape`, no `submit` (the library hands no key to an area that is not editable). Live, both ways. A value the presets' failure locked stays locked whatever this says.",
             "kind": "prop",
             "source": "brix"
+          },
+          {
+            "name": "submitKey",
+            "type": "'mod-enter' | 'enter'",
+            "required": false,
+            "default": null,
+            "description": "The key that sends. `mod-enter` (the default): Ctrl+Enter or Cmd+Enter, and a plain Enter breaks the paragraph. `enter`: a plain Enter sends as well, except in a code block (a new line) or a list (a new item, and on an empty item, leaving the list), Shift+Enter breaks the line (in a code block, a new line in the block), and Ctrl+Enter or Cmd+Enter still sends; a code block is left by pressing Enter three times at its end. Either way, not during a composition and not while the mention list is open. Live.",
+            "kind": "prop",
+            "source": "brix"
           }
         ],
         "models": ["v-model"],
@@ -156,7 +176,7 @@
           {
             "name": "submit",
             "payload": "event: KeyboardEvent",
-            "description": "Ctrl+Enter or Cmd+Enter (without Alt or Shift) in the editable area: the key is cancelled and nothing is inserted. Plain Enter is unchanged. Not during a composition, not while the mention list is open (its Enter inserts the active option), and not while `readonly`.",
+            "description": "Ctrl+Enter or Cmd+Enter (without Alt or Shift) in the editable area, and with `submitKey` `enter` a plain Enter too, except in a code block or a list, where it stays a new line or a new item: the key is cancelled and nothing is inserted. Otherwise a plain Enter is unchanged. Not during a composition, not while the mention list is open (its Enter inserts the active option), and not while `readonly`.",
             "source": "brix"
           },
           {
@@ -219,14 +239,22 @@
             "name": "insertFiles",
             "type": "(files: readonly File[]) => void",
             "description": "Uploads files to the caret, as a paste would: a consumer's own toolbar action with a file input reaches the upload this way from the keyboard. Does nothing without `upload`, before the editor is built and once it is destroyed."
+          },
+          {
+            "name": "insertMergeField",
+            "type": "(token: string) => boolean",
+            "description": "Inserts a merge field's chip for `token` over the selection, leaves the caret after it, focuses the editor and announces it, as the menu does; a token the list does not hold is inserted as an unknown chip. Returns whether it inserted the chip. Refuses, and returns `false`, for a token of the wrong shape, without `mergeFields`, before its run time has arrived, while the editor is not editable, while the selection sits in code, and before it is built or once destroyed."
           }
         ]
       }
     ],
     "types": [
       "RichEditorAction",
+      "RichEditorMenuAction",
+      "RichEditorMenuItem",
       "RichEditorMentionItem",
       "RichEditorMentions",
+      "RichEditorMergeFields",
       "RichEditorUpload"
     ],
     "example": "<script setup lang=\"ts\">\nimport { RichEditor } from '@noix-dev/brix-vue/rich-editor';\nimport { ref } from 'vue';\n\nconst note = ref('<p>New rear tyre, 28 inch.</p>');\n</script>\n\n<template>\n    <RichEditor v-model=\"note\" :content-attributes=\"{ 'aria-label': 'Job notes' }\" />\n</template>\n"
@@ -241,7 +269,8 @@
       "@tiptap/extension-mention",
       "@tiptap/extension-table",
       "@tiptap/pm",
-      "@tiptap/starter-kit"
+      "@tiptap/starter-kit",
+      "@tiptap/suggestion"
     ],
     "components": [
       {
@@ -254,7 +283,8 @@
           "@tiptap/extension-mention",
           "@tiptap/extension-table",
           "@tiptap/pm",
-          "@tiptap/starter-kit"
+          "@tiptap/starter-kit",
+          "@tiptap/suggestion"
         ],
         "description": "A rich text editor: six actions on a toolbar over an editable area, two-way bound to `value` as HTML.",
         "domTarget": null,
@@ -315,7 +345,7 @@
           },
           {
             "name": "toolbarActions",
-            "type": "readonly RichEditorAction[]",
+            "type": "readonly (RichEditorAction | RichEditorMenuAction)[]",
             "required": false,
             "default": null,
             "description": "The consumer's own toolbar buttons, drawn after the built-in ones behind one separator, in array order, with the toolbar's look. Live. A press calls `run` with the running editor and does not focus it first: an action that wants the caret back chains `.focus()` itself. `isActive` makes the button a toggle; `isDisabled` disables it. Both are read again after every transaction.",
@@ -346,6 +376,15 @@
             "required": false,
             "default": "false",
             "description": "A \"Table\" menu on the toolbar, and tables in the schema. Read once.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "mergeFields",
+            "type": "RichEditorMergeFields",
+            "required": false,
+            "default": null,
+            "description": "Merge fields: each `{{token}}` of the value, outside code, is drawn as a chip with its field's label (a token the list does not hold is marked unknown) and is written back as `{{token}}`; typing `{{name}}` through its closing braces and pasting one make a chip too. The preset is read once; its `fields` are read live.",
             "kind": "prop",
             "source": "brix"
           },
@@ -408,8 +447,17 @@
             "type": "(event: KeyboardEvent) => void",
             "required": false,
             "default": null,
-            "description": "Ctrl+Enter or Cmd+Enter (without Alt or Shift) in the editable area: the key is cancelled and nothing is inserted. Plain Enter is unchanged. Not during a composition, not while the mention list is open (its Enter inserts the active option), and not while `readonly`.",
+            "description": "Ctrl+Enter or Cmd+Enter (without Alt or Shift) in the editable area, and with `submitKey` `enter` a plain Enter too, except in a code block or a list, where it stays a new line or a new item: the key is cancelled and nothing is inserted. Otherwise a plain Enter is unchanged. Not during a composition, not while the mention list is open (its Enter inserts the active option), and not while `readonly`.",
             "kind": "callback",
+            "source": "brix"
+          },
+          {
+            "name": "submitKey",
+            "type": "'mod-enter' | 'enter'",
+            "required": false,
+            "default": "'mod-enter'",
+            "description": "The key that sends. `mod-enter` (the default): Ctrl+Enter or Cmd+Enter, and a plain Enter breaks the paragraph. `enter`: a plain Enter sends as well, except in a code block (a new line) or a list (a new item, and on an empty item, leaving the list), Shift+Enter breaks the line (in a code block, a new line in the block), and Ctrl+Enter or Cmd+Enter still sends; a code block is left by pressing Enter three times at its end. Either way, not during a composition and not while the mention list is open. Live.",
+            "kind": "prop",
             "source": "brix"
           },
           {
@@ -471,7 +519,7 @@
             "type": "Ref<RichEditorHandle>",
             "required": false,
             "default": null,
-            "description": "Reaches the running `editor`, `insertText` and `insertFiles`.",
+            "description": "Reaches the running `editor`, `insertText`, `insertFiles` and `insertMergeField`.",
             "kind": "prop",
             "source": "brix"
           }
@@ -494,14 +542,22 @@
             "name": "insertFiles",
             "type": "(files: readonly File[]) => void",
             "description": "Uploads files to the caret, as a paste would: a consumer's own toolbar action with a file input reaches the upload this way from the keyboard. Does nothing without `upload`, before the editor is built and once it is destroyed."
+          },
+          {
+            "name": "insertMergeField",
+            "type": "(token: string) => boolean",
+            "description": "Inserts a merge field's chip for `token` over the selection, leaves the caret after it, focuses the editor and announces it, as the menu does; a token the list does not hold is inserted as an unknown chip. Returns whether it inserted the chip. Refuses, and returns `false`, for a token of the wrong shape, without `mergeFields`, before its run time has arrived, while the editor is not editable, while the selection sits in code, and before it is built or once destroyed."
           }
         ]
       }
     ],
     "types": [
       "RichEditorAction",
+      "RichEditorMenuAction",
+      "RichEditorMenuItem",
       "RichEditorMentionItem",
       "RichEditorMentions",
+      "RichEditorMergeFields",
       "RichEditorUpload"
     ],
     "example": "import { RichEditor } from '@noix-dev/brix-react/rich-editor';\nimport { useState } from 'react';\n\nexport function Example() {\n    const [note, setNote] = useState('<p>New rear tyre, 28 inch.</p>');\n    return (\n        <RichEditor\n            value={note}\n            onValueChange={setNote}\n            contentAttributes={{ 'aria-label': 'Job notes' }}\n        />\n    );\n}\n"

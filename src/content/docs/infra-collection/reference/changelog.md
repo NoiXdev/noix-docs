@@ -9,6 +9,45 @@ This page mirrors `CHANGELOG.md` of the [collection repository](https://github.c
 
 ## Unreleased
 
+## 0.12.0 — 2026-12-18
+
+- `varnish`: a first install with Varnish Software's 9.1.1 failed: its package starts varnish
+  when it is installed, before the role has written the VCL, until systemd's start limit stops
+  the unit, and the role's own start was then refused. The role clears that failed state before
+  it starts Varnish.
+- `mailcow`: with Anubis, a browser without Anubis's cookie got a bare 401 on /SOGo of mailcow
+  2026-12 and later: mailcow's /SOGo sends a request without a mailcow login to its login page
+  /user with an error_page of its own, which the server's error_page for Anubis's challenge does
+  not reach. On such a mailcow (read from its running nginx) the challenge for /SOGo now takes
+  mailcow's redirect, and the browser gets the challenge on /user. Older releases keep the
+  challenge at /SOGo. A run that updates mailcow writes the nginx files again afterwards, so a
+  run across that release ends on the right ones.
+- `mailcow`: `mailcow_roundcube_composer_ignore_advisories` (`PKSA-cnsr-z4mf-dxg5`,
+  `PKSA-hwqc-tm2g-7g35`): Packagist advisories `composer update` may ignore for Roundcube, set
+  only for the update. Roundcube 1.6 requires `masterminds/html5 ~2.7.0`, and every 2.7.x carries
+  these two advisories, so composer refused the update to 1.6.21 and the run left the marker of a
+  failed update. Every other advisory still stops the update.
+- `hortix` (new): Hortix, backups of labelled Docker containers, in Docker Compose as `hub`,
+  `agent`, `all-in-one` or `standalone` (`hortix_mode`, default `all-in-one`). `hortix_version`
+  (`1.0.0-rc.1`; a lower version than the installed one is refused), `hortix_image`
+  (`noixdev/hortix`), `hortix_dir` (`/opt/hortix`), `hortix_project` (`hortix`, data volume
+  `<project>-data`). `hortix_config` (`{}`) is Hortix's configuration file as it is, with secrets
+  only as files of `hortix_secrets` (`{}`, `/run/secrets/<name>`) or `${NAME}` from `hortix_env`
+  (`{}`, not the `HORTIX_*` names the role sets); every run has Hortix validate the staged files,
+  with the same environment and secrets, before they replace the installed ones. `hub.data_dir`
+  and `agent.data_dir` other than `/var/lib/hortix` (the data volume) are refused. Changes Hortix
+  takes over running are reloaded (`SIGHUP`, and the run waits for Hortix to confirm it), others
+  recreate the container and the run names them; agents stop with a two-minute grace period. `hortix_timezone` (`""`),
+  `hortix_start_timeout` (`120`). Hub and all-in-one: `hortix_secret_key` (required, 64 hex; a
+  changed key is refused, checked against a recorded fingerprint or the hub's data),
+  `hortix_host` (`""`), `hortix_traefik_network` (`proxy`), `hortix_traefik_entrypoint`
+  (required with a host), `hortix_traefik_middlewares` (`[]`), `hortix_traefik_name`
+  (`hortix_project`), `hortix_public_url` (`https://<hortix_host>`), `hortix_bind` (`[]`),
+  `hortix_grpc_bind` (`[]`, required for a hub) and `hortix_grpc_public_addr` (`""`). Agents:
+  `hortix_agent_name` (`inventory_hostname`), `hortix_hub_url` (`""`), and enrollment once by
+  `hortix_enroll_token` (`""`) or a token the role makes on `hortix_enroll_hub` (`""`), a hub of
+  the same inventory; the token is used for the first start only and never printed.
+
 ## 0.11.1 — 2026-12-12
 
 - `traefik`: `traefik_network_ipv6_subnet: auto` takes the shared network as Docker made it. A

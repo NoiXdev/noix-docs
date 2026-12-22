@@ -95,9 +95,12 @@ is preselected to the plugin's key when the host runs that check, otherwise to t
 host's first check of that type, and you pick another when the item belongs to a check
 under a different key.
 
-Between two groups, the one with the higher priority wins, and between equal
-priorities the older group does — the same order monitoring groups already use for
-check definitions.
+Between two groups, a child group beats its parent groups; between groups that are not
+above or below each other, the higher priority wins, and between equal priorities the
+older group does — the same order monitoring groups use for check definitions. A rule
+for a specific probing point beats one for every probing point, and a disabled rule in a
+nested group switches the rule off for its hosts. [Nested
+groups](/pulsix/user/monitoring/#nested-groups) explains the full order.
 
 A host's **effective rules** view (open a host and look at its Checks section) shows,
 for every reading, which rule decided its state, where that rule came from, and every
@@ -173,7 +176,7 @@ them off, or delete them like any other rule, all from the row's **⋯** menu.
 ## The fleet overview
 
 **Fleet** in the sidebar lists every host, worst state first, with counts per
-severity. Filter by zone, monitoring group or tag; the counts shown always describe
+severity. Filter by zone, monitoring group (a parent group includes the hosts of its child groups) or tag; the counts shown always describe
 the filtered list, not the whole organization. The tag filter takes a single `key` or
 `key=value` — it is not the full [tag selector](/pulsix/reference/selector-syntax/)
 language that monitoring groups use.

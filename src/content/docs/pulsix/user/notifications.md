@@ -299,7 +299,7 @@ scope, or after a run that already reported its failure, sends nothing.
 Operators (and above) edit a schedule's notifications; everyone who can see the
 schedule sees them.
 
-### Webhook and manual runs
+### Webhook and template runs
 
 Runs a schedule did not start have notifications of their own, with the same events
 *on failure*, *on change* and *on success*:
@@ -307,20 +307,50 @@ Runs a schedule did not start have notifications of their own, with the same eve
 - **Webhook runs** — each webhook trigger that runs a template has *Notifications for
   this trigger's runs*. They cover the runs the trigger starts and their follow-ups.
   A trigger that syncs a repository has none.
-- **Manual runs** — each job template has *Notifications for manual runs* on its
-  *Settings* tab. They cover runs started by hand, runs started by an approved run
-  request, *Retry failed* runs, and the follow-ups of runs started by hand or by a
-  request.
+- **Template runs** — each job template has a **Notifications** tab. Every channel row
+  has **Applies to**:
+  - **All runs** covers every run of the template: manual, scheduled, webhook and
+    follow-up runs.
+  - **Manual runs only** covers runs started by hand, runs started by an approved run
+    request, *Retry failed* runs, and the follow-ups of runs started by hand or by a
+    request.
 
-Every run is reported under exactly one of these: a scheduled run under its schedule,
-a webhook run under its trigger, anything else under its template. The template's
-notifications never add to the schedule's or the trigger's, so no channel hears about
-the same run twice. A *Retry failed* run itself follows the template, but its
-follow-ups keep the notifications of the run it retried — the trigger's for a webhook
-run, the schedule's for a scheduled one. Dry runs notify nobody.
+  A rule you add starts on *All runs*. Rules that existed before this option came in
+  stay on *Manual runs only*, so nothing gets noisier without you changing it.
+
+Below the rules, the tab lists, read-only, the organization's run rules that also
+apply (see [Organization run rules](#organization-run-rules)). Members who may see
+notification channels can read them.
+
+A *Retry failed* run itself follows the template, but its follow-ups keep the
+notifications of the run it retried — the trigger's for a webhook run, the schedule's
+for a scheduled one. Dry runs notify nobody.
 
 Changing these notifications needs the right to change the trigger or template and to
 see notification channels (operators and above); viewers see them as text.
+
+### Organization run rules
+
+*Settings → Notifications* has a **Run rules** card. Its rules apply to every run of a
+job template in the organization, on *failure*, *change* or *success*, in addition to
+the template, schedule and trigger notifications. System jobs and repository syncs
+have no template and are not covered. A typical use is one rule that sends every
+failed run to your ops channel, so you hear about a failed cron or webhook run without
+setting anything up per schedule. Administrators who may edit channels change them.
+
+### Rules add up
+
+A finished run notifies, together:
+
+- its schedule's or its trigger's rules, as before,
+- its template's *All runs* rules (for a follow-up, those of the follow-up's own
+  template), and
+- the organization's run rules.
+
+Each channel gets **at most one message per run**, however many of these name it, and
+the message lists every event the run matched. A run that has no schedule or trigger
+(a follow-up of a run the system started, say) is still reported through the other two.
+Dry runs notify nobody.
 
 ## Alert routes
 
@@ -379,7 +409,7 @@ A host can be covered by more than one route at the same time — its own, its
 monitoring group's, and the whole organization's — and every matching route
 contributes its channels. There is no single route that wins or overrides the
 others: if an organization-wide route sends critical alerts to one channel and a
-route for the host's own monitoring group sends the same alert to a second channel,
+route for the host's own monitoring group (or for a group above it) sends the same alert to a second channel,
 both channels hear about it.
 
 A channel reached by more than one matching route for the same alert still only
@@ -583,4 +613,5 @@ schedules, and see alert routes and on-call rotations. **Admins** add, edit, tes
 delete channels, and add, edit, enable, disable and delete alert routes and on-call
 rotations — a route or a rotation decides where alert data leaves the organization,
 which carries the same weight as the channel itself. The same goes for the run request
-notifications: operators see the setting, admins change it.
+notifications: operators see the setting, admins change it. Organization run rules are
+the same: operators read them, admins change them.

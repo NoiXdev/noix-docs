@@ -1,0 +1,14 @@
+---
+title: Availability grid
+description: Free and busy time of people and resources side by side, with a proposed meeting to move.
+sidebar:
+  order: 75
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="availability-grid" />
+
+## Notes
+
+The two packages treat a draft given without a change listener differently. In the Vue package, a grid bound with `v-model:draft` and no `update:draft` listener holds the draft itself, and the reader can move it. In the React package, a grid given `draft` and no `onDraftChange` is controlled: the range stays where you put it. To let a React grid hold the draft itself, pass `defaultDraft` instead. In both packages a grid with no draft draws no range and is read-only.

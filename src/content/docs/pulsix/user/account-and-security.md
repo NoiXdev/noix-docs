@@ -65,8 +65,11 @@ in effect and where it comes from: the installation's default and your organizat
 something for, the group with the highest priority decides; if two such groups have the
 same priority and disagree, you are notified.
 
-Out of the box, run requests, devices and critical alerts are on in the app; everything
-else is off, and e-mail is off, until you or your organization turn it on.
+Out of the box, run requests, devices, critical alerts and *Run failed* are on in the app
+(*Run failed* only for members who can see runs; its browser and e-mail columns are off);
+everything else is off, and e-mail is off, until you or your organization turn it on. To stop hearing about failed runs, set
+*Run failed* to *Off*; an *Off* default set by an administrator still applies unless you
+choose otherwise.
 
 They arrive in the **bell** at the top: it shows how many unread notifications you have
 in the organization you are in, and a small dot when other organizations have unread
