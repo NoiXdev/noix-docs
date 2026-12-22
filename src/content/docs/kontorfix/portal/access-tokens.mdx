@@ -1,0 +1,90 @@
+---
+title: Access tokens
+description: Create the token your tools use to install packages, insert it into the setup snippets, choose its reach and expiry, and revoke it.
+sidebar:
+  order: 3
+---
+
+import { Image } from 'astro:assets';
+import portalSetup from '../../../../assets/kontorfix/portal-setup.png';
+
+Composer, npm, pip and Docker do not sign in with your email and password. They use an **access token**, a long string that starts with `kfx_`. You create it in the portal, put it into your tool's configuration once, and revoke it when it is no longer needed.
+
+A token is shown **once**, right after you create it. Kontorfix cannot show it again. If you lose it, create a new one and revoke the old one.
+
+## Which token you need
+
+A token has a *Recht* (right):
+
+- *Lesen* (read): install packages and pull images. This is all you need to install.
+- *Veröffentlichen* (publish): also upload new versions with `npm publish`, `twine upload` or `docker push`.
+
+Only admins and maintainers of your organization can create a token with *Veröffentlichen*. Everyone else sees *Recht: Lesen* (right: read) next to the form instead of a choice.
+
+A token also has a reach. Where you create it decides which registries it opens:
+
+| Where you create it | It works for |
+|---|---|
+| The *Einrichtung* (setup) area at the top of the portal | Every registry of your organization, also those the portal does not show |
+| The *Einrichtung* or *Zugriffstokens* (access tokens) tab of one registry | That one registry |
+| *Einstellungen* (settings) → *Zugriffstokens* | All registries of your organization, or one, as you choose |
+
+The organization-wide address `/o/<org>` on the *Einrichtung* page accepts only a token that works for every registry. A token for one registry gets a `403` there.
+
+Use a token per machine or build pipeline, with a name that says where it is used, so you can revoke one without breaking the others.
+
+### If you need to publish
+
+Ask your provider for a token with the right *Veröffentlichen* for the registry you publish to. Your provider can create it for you.
+
+If you want to create publish tokens yourself, ask your provider for the *Maintainer* role in your organization instead. That role also opens your provider's admin area for your organization.
+
+## Create a token on the setup page
+
+The *Einrichtung* area at the top of the portal gives you one address for all registries of your organization, and the configuration for every tool your organization may use. Its subtitle reads *Eine Quelle für alle Registries der Organisation — nur Lesen; veröffentlicht wird je Registry.* (one source for all registries of the organization, read only; publishing is done per registry).
+
+<Image src={portalSetup} alt="The Einrichtung page: the box Token für die Snippets with Platzhalter (<token>), the warning Gilt für alle Registries der Organisation, auch nicht im Portal sichtbare, the form Name, Läuft ab and Erstellen & einsetzen with Recht: Lesen, then the blocks Composer einrichten, Composer-Zugang (auth.json), npm einrichten, pip einrichten and Docker einrichten, and the empty list Ihre organisationsweiten Tokens." width={460} densities={[1, 2]} />
+
+1. Choose *Token erstellen* (create token). Kontorfix asks for your password if you have not entered it in the last 15 minutes.
+2. Enter a *Name*, for example `ci-shop` or `laptop-anna`.
+3. Choose when it *Läuft ab* (expires): *Nie* (never), *30 Tage*, *90 Tage* or *365 Tage* (days). Your provider can set a default lifetime: a token without a date then still expires after that many days.
+4. Choose *Erstellen & einsetzen* (create and insert).
+
+The new token is now selected under *Token für die Snippets* (token for the snippets), and every block below contains it instead of `<token>`. Copy each block with the button in its corner. The token stays in the chooser under *In dieser Sitzung erstellt (einsatzbereit)* (created in this session, ready to use) until you leave the page.
+
+Older tokens are listed under *Vorhandene Tokens (Wert verborgen)* (existing tokens, value hidden), but you cannot choose them: their value is never sent again. *Platzhalter (&lt;token&gt;)* (placeholder) shows the blocks with `<token>`, for you to replace by hand.
+
+The note *Gilt für alle Registries der Organisation, auch nicht im Portal sichtbare.* (applies to all registries of the organization, including those not visible in the portal) is a reminder of the token's reach.
+
+*Ihre organisationsweiten Tokens* (your organization-wide tokens) below lists the tokens you created here, with *Recht* and *Zuletzt genutzt* (last used).
+
+## Create a token for one registry
+
+On a registry's page, the *Einrichtung* tab has the same chooser and the same *Erstellen & einsetzen* form. The token then works for that registry only.
+
+The *Zugriffstokens* tab has the form too: *Name*, *Läuft ab*, *Recht* if you may choose, and *Token erstellen*. The token appears in a box *Neuer Token erstellt* (new token created) with a copy button. Copy it, then close the box with *Schließen* (close).
+
+## Create a token in your settings
+
+Your initials in the top right corner → *Einstellungen* → *Zugriffstokens* → *Token erstellen* asks for:
+
+- *Name*
+- *Geltungsbereich* (scope): all registries of your organization, or one registry
+- *Recht*: *Veröffentlichen* is greyed out if you may not publish
+- *Gültig bis* (valid until): a date, tomorrow at the earliest. Leave it empty for a token that does not expire, unless your provider has set a default lifetime: a token without a date then still expires after that many days.
+
+The list there shows all your tokens with *Geltungsbereich*, *Recht*, *Gültig bis* and *Zuletzt genutzt*, and marks expired ones *abgelaufen* (expired).
+
+*API-Keys* in the settings are a different credential, for scripts that use the Kontorfix REST API. They do not work for installing packages.
+
+## Revoke a token
+
+Revoke a token as soon as it may have leaked, or when the machine or pipeline that used it is gone. Choose the bin icon in its row and confirm *Token wirklich widerrufen?* (really revoke token?) with *Widerrufen* (revoke). The token stops working at once, and builds that use it fail. Revoking never asks for your password.
+
+Where to find a token's row:
+
+- organization-wide tokens: *Einrichtung* → *Ihre organisationsweiten Tokens*
+- tokens for one registry: that registry's *Zugriffstokens* tab
+- all your tokens: *Einstellungen* → *Zugriffstokens*
+
+You only see your own tokens. A token a colleague created can be revoked by them, or by your provider.

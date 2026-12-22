@@ -124,6 +124,26 @@ const topics = [
     ],
   },
   {
+    label: 'Kontorfix',
+    link: '/kontorfix/admin/introduction/',
+    items: [
+      {
+        label: 'Administration',
+        items: [
+          { slug: 'kontorfix/admin/introduction' },
+          { label: 'Installation', items: [{ autogenerate: { directory: 'kontorfix/admin/installation' } }] },
+          { label: 'Configuration', items: [{ autogenerate: { directory: 'kontorfix/admin/configuration' } }] },
+          { slug: 'kontorfix/admin/operations' },
+          { slug: 'kontorfix/admin/backups' },
+          { slug: 'kontorfix/admin/security' },
+        ],
+      },
+      { label: 'Handbook', items: [{ autogenerate: { directory: 'kontorfix/guide' } }] },
+      { label: 'Customer portal', items: [{ autogenerate: { directory: 'kontorfix/portal' } }] },
+      { label: 'Reference', items: [{ autogenerate: { directory: 'kontorfix/reference' } }] },
+    ],
+  },
+  {
     label: 'S3Manager',
     link: '/s3manager/getting-started/introduction/',
     items: [

@@ -1,0 +1,73 @@
+---
+title: Signing in
+description: How you get your Kontorfix account, sign in with a password or a passkey, and protect it with two-factor authentication.
+sidebar:
+  order: 1
+---
+
+import { Image } from 'astro:assets';
+import login from '../../../../assets/kontorfix/login.png';
+
+Kontorfix is where your provider keeps the private packages they make available to you. This section of the documentation is written for you as their customer: how to sign in, find your packages, get a token, and set up Composer, npm, pip or Docker.
+
+The Kontorfix interface is in German. A label on screen is quoted as shown, in italics, with an English translation the first time it appears on a page.
+
+## Your account
+
+Your provider creates your account. You then get an email with the subject *Ihr Zugang zu …* (your access to …). Choose *Passwort setzen* (set password) in it and pick your password. The link is valid for 60 minutes. If it has expired, ask your provider to send the invitation again, or use *Passwort vergessen?* (forgot password?) on the sign-in page with the same email address.
+
+Some instances also let you register yourself. A new account belongs to no organization yet, so the portal shows no packages until your provider adds you to your organization.
+
+## Sign in
+
+Open the address your provider gave you. The sign-in page is *Anmelden* (sign in).
+
+<Image src={login} alt="The Anmelden page with the fields E-Mail and Passwort, the link Passwort vergessen?, the checkbox Angemeldet bleiben, the button Anmelden and, below oder, the button Mit Passkey anmelden." width={460} densities={[1, 2]} />
+
+- **Password:** enter your *E-Mail* and *Passwort* (password) and choose *Anmelden*. Tick *Angemeldet bleiben* (stay signed in) on a computer only you use.
+- **Passkey:** choose *Mit Passkey anmelden* (sign in with passkey). Your browser or device asks for your fingerprint, face or PIN. You need to have added a passkey first, see [Passkeys](#passkeys) below.
+- **Single sign-on:** if your provider has connected a sign-in service, the page shows a button *Mit … anmelden* (sign in with …) for it.
+
+After signing in you land on the package list of your portal, see [Packages and registries](/kontorfix/portal/packages-and-registries/).
+
+### Forgot your password
+
+Choose *Passwort vergessen?* on the sign-in page, enter your *E-Mail* and choose *Link senden* (send link). The email contains a link to the page *Neues Passwort* (new password). Enter the new password twice and choose *Passwort speichern* (save password).
+
+### If the portal is empty
+
+Two messages mean that the problem is on your provider's side, not yours:
+
+- *Dieses Konto gehört noch zu keiner Organisation.* (this account does not belong to an organization yet): ask your provider to add your account to your company's organization.
+- *Das Portal von … ist derzeit deaktiviert.* (the portal of … is currently disabled): ask your provider to turn the customer portal back on for your organization. Your registries keep working in the meantime, so builds are not affected.
+
+## Settings
+
+Your initials in the top right corner open a menu with *Einstellungen* (settings) and *Abmelden* (sign out). The settings have *Profil* (profile), *Passwort* (password), *Erscheinungsbild* (appearance), *Zwei-Faktor* (two-factor), *Passkeys*, *Zugriffstokens* (access tokens) and *API-Keys*.
+
+Pages marked with a lock ask for your password again if you have not entered it for 15 minutes. That page is called *Kurz bestätigen* (quick confirmation). If you have a passkey, *Mit Passkey bestätigen* (confirm with passkey) works too. An account without its own password, for example one that only signs in with a passkey, gets *Link zum Setzen schicken* (send a link to set one) there instead.
+
+## Two-factor authentication
+
+With two-factor authentication, signing in with your password also asks for a six-digit code from an authenticator app on your phone.
+
+1. Open *Einstellungen* → *Zwei-Faktor* and choose *Zwei-Faktor aktivieren* (enable two-factor).
+2. Scan the *QR-Code* with your authenticator app. If your app cannot scan, type in the *Einrichtungsschlüssel (manuelle Eingabe)* (setup key, manual entry) instead.
+3. Keep the *Wiederherstellungscodes* (recovery codes) somewhere safe: *Alle kopieren* (copy all) or *Als Textdatei speichern* (save as text file). Each code works once and lets you sign in without your phone. You only see them until you finish the setup.
+4. Enter the six digits from the app under *Bestätigungscode* (confirmation code) and choose *Bestätigen* (confirm).
+
+The badge next to the title then reads *Aktiv* (active). *Einrichtung abbrechen* (cancel setup) discards the key and codes before you confirm.
+
+From now on, after your password Kontorfix shows *Bestätigungscode*. Enter the *App-Code* (app code), or switch to *Wiederherstellungscode* (recovery code) if you do not have your phone, and choose *Bestätigen*.
+
+To switch it off, choose *Zwei-Faktor deaktivieren* (disable two-factor) and enter your password.
+
+## Passkeys
+
+A passkey signs you in without a password, using Touch ID, Windows Hello or a security key. It replaces both the password and the two-factor code.
+
+1. Open *Einstellungen* → *Passkeys*.
+2. Give the passkey a name under *Neuer Passkey* (new passkey), for example the device it is on.
+3. Choose *Passkey hinzufügen* (add passkey) and confirm with your fingerprint, face or PIN.
+
+Remove a passkey you no longer use with *Entfernen* (remove).

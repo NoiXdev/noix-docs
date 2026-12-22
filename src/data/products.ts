@@ -205,6 +205,21 @@ export const products: Product[] = [
     site: `${SITE}/en/projects/pulsix`,
   },
   {
+    slug: 'kontorfix',
+    name: 'Kontorfix',
+    tagline: 'Your private packages, your customers, one place. On your server.',
+    category: 'selfhosted',
+    runsOn: 'Your own server with Docker · Composer, npm, pip, Docker',
+    links: [
+      { label: 'Administration', href: '/kontorfix/admin/introduction/' },
+      { label: 'Handbook', href: '/kontorfix/guide/getting-started/' },
+      { label: 'Customer portal', href: '/kontorfix/portal/signing-in/' },
+      { label: 'Reference', href: '/kontorfix/reference/rest-api/' },
+    ],
+    repo: 'https://github.com/NoiXdev/kontorfix',
+    site: `${SITE}/en/projects/kontorfix`,
+  },
+  {
     slug: 'ddev-sync',
     name: 'ddev-sync',
     tagline: 'Bring production home, without the real customer data.',
