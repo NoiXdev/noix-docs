@@ -344,6 +344,11 @@ the *Variables* link in its dialog. It holds the template's extra variables as a
 form — the fields — and the values a run receives. The fields can come from the
 playbook itself, so the form follows the playbook as it changes.
 
+Extra variables may not set the connection settings the worker controls, such as
+`ansible_connection`, the SSH argument lists, `ansible_ssh_executable`,
+`ansible_sftp_executable`, `ansible_scp_executable` and `ansible_ssh_pkcs11_provider`;
+a save that sets one is refused.
+
 The page has three parts:
 
 - **Playbook source**: the playbook's path (or *Inline playbook*), the commit and
