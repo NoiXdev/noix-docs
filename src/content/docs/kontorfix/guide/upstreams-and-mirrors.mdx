@@ -1,0 +1,76 @@
+---
+title: Upstreams and mirrors
+description: Let a registry proxy and cache public packages from an upstream, limit it to an allowlist, and mirror packages from other registries with mirror sources.
+sidebar:
+  order: 6
+---
+
+import { Image } from 'astro:assets';
+import upstreams from '../../../../assets/kontorfix/upstreams.png';
+import mirrorSources from '../../../../assets/kontorfix/mirror-sources.png';
+
+Kontorfix can serve packages it does not host itself, in two ways:
+
+| | Upstream | Mirror source |
+|---|---|---|
+| What it is | A public or private registry a registry asks for packages it does not have | A foreign registry that one of your packages copies its versions from |
+| Belongs to | One registry | One organization, reusable for many packages |
+| When it fetches | When a client asks for a package | On every sync of the package |
+| Result | Proxied and cached files | A package of your own, which you assign like any other |
+| Types | Composer, npm, Python | Composer, npm, Python |
+
+Docker images are neither proxied nor mirrored.
+
+## Upstreams
+
+An upstream lets a customer's build install public packages, such as those from Packagist, npmjs or PyPI, through the same registry and token as your private ones.
+
+*Upstreams* in the sidebar lists the upstreams of every registry in scope. The *Upstreams* tab of a registry shows and adds that registry's own.
+
+<Image src={upstreams} alt="The Upstreams list with three upstreams of the registry Nordlicht Intern: PyPI, npmjs and Packagist, each with its type, URL, the policy Proxy, a priority and whether it is active." width={460} densities={[1, 2]} />
+
+*Upstream hinzufügen* (add upstream) asks for:
+
+- *Registry* and *Typ* (type).
+- *URL*, for example `https://repo.packagist.org`.
+- *Policy*: *Proxy* or *Strict*. See below.
+- *Auth-Token*, optional, for a private upstream. Put credentials here, not in the URL: a URL with a user name and password works, but nobody can see or edit it afterwards, not even the admin who entered it.
+- *Priorität* (priority): a number, 0 or higher.
+- *Aktiv* (active): an inactive upstream is not asked, and keeps its settings.
+
+For each type, a registry asks one upstream: the active one with the lowest *Priorität*. A second upstream of the same type is a stand-by you can switch to by turning the first off or changing the numbers.
+
+### Proxy or strict
+
+- *Proxy* passes every package through and caches it.
+- *Strict* fetches only the packages on its *Allowlist (ein Paket pro Zeile)* (allowlist, one package per line), for metadata and downloads alike.
+
+*Strict* protects against dependency confusion: someone publishing a public package under the name of one of yours, hoping a build picks it up.
+
+Your own package names are protected either way. A name that the registry serves, or served until an [end date](/kontorfix/guide/registries/#availability-windows) passed, is never passed on to the upstream. Only removing the assignment frees it.
+
+### The cache
+
+Package metadata from an upstream is cached for five minutes. Downloaded files are kept in the package storage and removed by a daily job once nobody has fetched them for 30 days. The cache has a size limit for the whole instance: past it, files are passed through from the upstream without being stored, so a full cache costs speed, not availability. The operator sets these values with the `KONTORFIX_UPSTREAM_CACHE_*` variables in `.env`.
+
+The status page lists every upstream and whether it answers (see [Status page](/kontorfix/admin/operations/#status-page)).
+
+## Mirror sources
+
+A mirror source is a pointer to a foreign Composer, npm or Python registry. A package with the source *Mirror (fremde Registry)* (foreign registry) copies its versions from there on every sync. The package is then yours: it has its own versions, shows in the package list, and you assign it to registries, give it version ranges and end dates as for any other package.
+
+The files are downloaded and stored in Kontorfix. A version that the foreign registry removes later stays in your copy. Use a mirror when customers need packages from another registry that must not depend on it staying online.
+
+<Image src={mirrorSources} alt="The Mirror-Quellen list with one source, Packagist, of type composer, with its URL, the organization Nordlicht Webagentur, no stored token, the number of packages using it and when it was last used." width={460} densities={[1, 2]} />
+
+*Mirror-Quellen* (mirror sources) in the sidebar → *Quelle anlegen* (create source) asks for:
+
+- *Name*.
+- *Organisation* (organization), if you administer more than one.
+- *Typ*: Composer, npm or Python. It cannot be changed while packages use the source.
+- *Registry-URL*: the address of the foreign registry.
+- *Token (optional)*: for a registry that needs one. It is stored encrypted, and *Gespeicherten Token entfernen* (remove stored token) deletes it later.
+
+Then create the package: see [Mirror from another registry](/kontorfix/guide/packages/#mirror-from-another-registry). Mirror packages sync like Git packages: right after creation, every hour, and on *Jetzt synchronisieren* (sync now). A source with an unencrypted `http://` address does not get its token sent, and *Prüfen* (check) warns about it before the package is saved.
+
+Deleting a mirror source makes every package that uses it fail at its next sync until it gets a new source. The package page then shows that its source was deleted.

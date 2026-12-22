@@ -1,0 +1,51 @@
+---
+title: System settings
+description: The instance-wide settings for self-registration, allowed package types, Docker push, retention defaults and package sharing.
+sidebar:
+  order: 1
+---
+
+import { Image } from 'astro:assets';
+import system from '../../../../../assets/kontorfix/admin-system.png';
+
+The system settings apply to the whole instance and to every organization. Only administrators of the operator organization (super admins) see them. Open *System* → *Allgemein* (General) in the sidebar.
+
+<Image src={system} alt="The page Allgemeine Einstellungen with the cards Zugang, Registry-Typen, Container-Registry, Aufbewahrung & Speicherbereinigung and Pakete freigeben, and links to E-Mail, Speicher and Speicherbereinigung below." width={460} densities={[1, 2]} />
+
+The page is one form with five cards. A card you changed shows *Geändert* (changed). A bar at the bottom saves or discards all changes together.
+
+## Self-registration
+
+In the card *Zugang* (access), *Selbst-Registrierung erlauben* (allow self-registration) is off on a new instance. Then only administrators create accounts, and the public `/register` page is closed.
+
+## Package types
+
+In the card *Registry-Typen* (registry types), *Erlaubte Typen* (allowed types) lists Composer, npm, Python and Docker. All four are on by default. A type you turn off is off everywhere: its endpoints stop answering pulls and pushes, also for packages that exist, and it disappears from the create dialogs. Organizations can restrict their types further, but only within the types allowed here.
+
+## Docker push
+
+In the card *Container-Registry*, *Repositories beim Push anlegen* (create repositories on push) is off by default. Then a `docker push` to an unknown name is refused, and the repository has to be created in the admin UI first. Turned on, a push creates the repository in the organization it addresses. A name that belongs to another organization is still refused.
+
+The repository is created with the first upload request, not with the finished image. An aborted push therefore leaves an empty repository, which shows up in package lists and in the customer portal until the storage clean-up removes it.
+
+## Retention and clean-up
+
+The card *Aufbewahrung & Speicherbereinigung* (retention and storage clean-up) has two fields:
+
+- *Instanz-Vorgabe* (instance default): the retention policy for every Docker repository that has no policy of its own. The default is *Keine Vorgabe — alles behalten* (no default, keep everything).
+- *Schonfrist (Stunden)* (grace period in hours): 24 by default. The storage clean-up only removes unreferenced data older than this. A push uploads every layer first and writes the manifest last, so the grace period must outlast your longest push.
+
+Policies and the clean-up are explained in [Retention and clean-up](/kontorfix/admin/configuration/retention/).
+
+## Package sharing
+
+In the card *Pakete freigeben* (share packages), *Berechtigung zum Freigeben* (permission to share) decides who may share a package of the operator organization with other organizations. A shared package can be assigned to any registry on the instance.
+
+- *Nur Super-Admins (Admins der Betreiber-Organisation sind das bereits)*: only super admins, which includes every admin of the operator organization. This is the default.
+- *Zusätzlich Maintainer der Betreiber-Organisation*: maintainers of the operator organization may share as well.
+
+Only a super admin can change this setting.
+
+## Saving changes that affect everyone
+
+Two changes ask before they are saved: turning off a package type that was on, and widening who may share. The dialog names each consequence. *Trotzdem speichern* (save anyway) saves all changes, *Abbrechen* (cancel) saves nothing and keeps your edits in the form.

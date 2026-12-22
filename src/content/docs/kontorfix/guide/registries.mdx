@@ -1,0 +1,89 @@
+---
+title: Registries
+description: Create registries with their own path or domain, assign packages to them with version ranges and end dates, and stop serving vulnerable Docker images.
+sidebar:
+  order: 3
+---
+
+import { Image } from 'astro:assets';
+import registries from '../../../../assets/kontorfix/registries.png';
+import registryEdit from '../../../../assets/kontorfix/registry-packages.png';
+
+A registry is what Composer, npm, pip and Docker talk to. It belongs to one organization, groups the packages assigned to it, and has its own address and its own tokens. One customer can have several registries, for example one per project.
+
+## Paths and domains
+
+Every registry is reachable under `/r/<organization>/<slug>` on your instance, for example `https://packages.example.com/r/acme/shop`. The organization part is the customer's slug (see [Customers](/kontorfix/guide/customers/#organizations)), the second part the registry's own.
+
+<Image src={registries} alt="The Registries list with the columns Name, URL, Kunde / Org, Domains, Pakete and Sichtbarkeit. Each registry has a /r/ address, one has its own domain, and one is public." width={460} densities={[1, 2]} />
+
+A registry can also have its own hostname, for example `packages.acme.example`. It is then reachable at `https://<hostname>/` as soon as DNS and your reverse proxy point that host at Kontorfix, and its `/r/` address keeps working too. The setup instructions shown for the registry use the hostname.
+
+Only super admins add hostnames, because a hostname applies to the whole instance: on the registry's *Domains* tab, enter it under *Hostname* and choose *Hinzufügen* (add), or use *Domain hinzufügen* (add domain) on the *Domains* page in the sidebar. Admins of other organizations see the hostnames of their registries and can remove them. After removal, the registry no longer answers under that hostname.
+
+## Create a registry
+
+In *Registries*, choose *Neue Registry* (new registry):
+
+- *Name*, and *Slug*: the last part of the address. The form shows the resulting address under *Erreichbar unter* (reachable at).
+- *Kunde / Organisation* (customer / organization): who owns the registry. Without a choice, it belongs to the operator.
+- *Öffentlich zugänglich* (publicly accessible): anyone can read the registry without a token. Off by default.
+- *Im Kundenportal als Registry anzeigen* (show as a registry in the customer portal): on by default. Turn it off for a registry that is only a collection of packages you assign onward to other registries of the same organization. The list then marks it *Sammlung* (collection).
+- *Pakete* (packages): optional, to assign packages right away.
+
+## The registry page
+
+Open a registry to see its downloads, storage and package count, and these tabs:
+
+<Image src={registryEdit} alt="The page of the registry Bergmann Kundenbereich, marked Privat, reachable under /r/bergmann/kundenbereich. The Bearbeiten tab shows Name, the switches Öffentlich and Im Kundenportal als Registry anzeigen, the Slug with the full address, Speichern, and below the card Auslieferung bei Schwachstellen blockieren." width={460} densities={[1, 2]} />
+
+- *Bearbeiten* (edit): name, public access, portal display, slug, and [scan blocking](#scan-blocking).
+- *Pakete*: the assigned packages. See [Assign packages](#assign-packages).
+- *Domains*: its hostnames.
+- *Upstreams*: where it fetches packages it does not have. See [Upstreams and mirrors](/kontorfix/guide/upstreams-and-mirrors/).
+- *Tokens*: tokens that work for this registry only. See [Tokens and API keys](/kontorfix/guide/tokens-and-api-keys/).
+- *Einrichtung* (setup): the client configuration for each package type, as customers see it in the portal, with a way to create a token right there.
+- *Aktivität* (activity): who changed what.
+
+### Change the slug
+
+Changing the slug changes the address. Kontorfix asks before it saves: the old address stops answering at once, and there is no redirect. Every `composer.json`, `.npmrc`, `pip.conf` and CI variable that uses it has to be updated. A registry on its own hostname stays reachable there.
+
+### Delete a registry
+
+The bin icon in the list deletes a registry. Its package assignments go with it (the packages stay), and so do its hostnames, its upstreams and the tokens that apply only to it. Clients that use it then get a 404. A registry that carries packages whose assignment the operator decides cannot be deleted by a customer's admin.
+
+## Assign packages
+
+On the registry's *Pakete* tab, *Pakete zuweisen* (assign packages) searches existing packages, or creates a new one, and adds them. The list shows each package's type, sync status and *Verfügbarkeit* (availability). From the package side, the *Freigaben* (shares) tab of a package does the same with *Registry freigeben* (share with a registry).
+
+A package can be assigned to a registry of its own organization. A [shared package](/kontorfix/guide/packages/#sharing) of the operator can be assigned to any registry.
+
+### Version ranges
+
+An assignment made from the package's *Freigaben* tab can limit which versions the registry serves, under *Versionen* (versions):
+
+- *Alle Versionen* (all versions);
+- *Nur eine Hauptversion* (one major version only), for example `3.x`;
+- *Eigener Bereich* (own range): *ab (inkl.)* (from, inclusive) and *bis (exkl.)* (to, exclusive).
+
+The dialog shows the highest version the range admits, and warns when it admits none. Docker packages take no version range. A [licence](/kontorfix/guide/customers/#licences) can narrow a range further.
+
+### Availability windows
+
+*Verfügbar bis* (available until) sets an end date. Leave it empty for no end. The registry serves the package until the end of that day.
+
+After the end date, the registry answers requests for the package with a 404. It does not pass the name on to an upstream such as Packagist, so no foreign package with the same name can take its place unnoticed. To serve the package again, move the date forward. A date in the past stops delivery at once and is the safe way to end it.
+
+Removing the assignment is different: it frees the name, and requests for it go to the registry's upstream again. The remove button explains this before it acts. A name that a package of the registry's own organization carries stays taken either way.
+
+## Scan blocking
+
+With the vulnerability scanner turned on ([Turning on the vulnerability scanner](/kontorfix/admin/installation/docker/#turning-on-the-vulnerability-scanner)), a registry can refuse to serve Docker images with known vulnerabilities. The card *Auslieferung bei Schwachstellen blockieren* (block delivery on vulnerabilities) is on the *Bearbeiten* tab:
+
+- *Ab Schweregrad* (from severity): the lowest severity that blocks, with everything above it. From low to high: *Unbekannt* (unknown), *Niedrig* (low), *Mittel* (medium), *Hoch* (high), *Kritisch* (critical). The default is *Nicht blockieren (nur melden)* (do not block, only report).
+- *Schonfrist in Tagen* (grace period in days): how long a new finding is only reported before it blocks. The default is 7, the maximum 365.
+
+Before you save with *Blockierung speichern* (save blocking), the card previews which images would be blocked at once and which from a later date. A blocked image cannot be pulled from this registry. It is served again when a new scan no longer reports the finding, or when you raise the threshold.
+
+Without the scanner, the card says that no scans run.
