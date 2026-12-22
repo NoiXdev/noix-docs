@@ -40,9 +40,10 @@ On the *Ausgehend* tab, choose *Webhook hinzufügen* (add webhook):
 - *Events*:
   - *Paket synchronisiert* (package synced): a sync succeeded.
   - *Sync fehlgeschlagen* (sync failed): a sync failed for good, after its retries.
-  - *Version veröffentlicht* (version released) can be ticked, but the current version of Kontorfix does not send it yet.
 - *Organisation* (organization): who owns the webhook. It cannot be changed later.
 - *Aktiv* (active).
+
+Before 0.16.0 the form also offered *Version veröffentlicht* (version released), which Kontorfix never sent. A webhook that still has it shows a warning when you edit it, and saving removes the event.
 
 Every active webhook receives the events of all organizations on the instance. The *Organisation* column only says who owns it.
 
