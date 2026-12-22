@@ -11,6 +11,7 @@
       "time-zone-select",
       "multi-select",
       "tag-input",
+      "recipient-field",
       "search-field",
       "morph-select",
       "checkbox",
@@ -18,10 +19,13 @@
       "segmented-choice",
       "radio-group",
       "rating",
+      "slider",
       "file-preview",
       "form-field",
       "repeatable-rows",
       "duration-field",
+      "location-field",
+      "location-map",
       "money-field",
       "cron-field",
       "settings",
@@ -46,6 +50,7 @@
       "qr-code",
       "relative-time",
       "spinner",
+      "progress-bar",
       "timeline"
     ]
   },
@@ -69,6 +74,7 @@
       "frames",
       "containers",
       "nav",
+      "tree-nav",
       "breadcrumbs",
       "stepper",
       "section-nav",
@@ -83,13 +89,18 @@
       "date-range-picker",
       "date-time-picker",
       "time-picker",
-      "calendar-view"
+      "calendar-view",
+      "month-navigator",
+      "availability-grid",
+      "timeline-rows",
+      "recurrence-field"
     ]
   },
   {
     "label": "Files & media",
     "items": [
       "file-upload",
+      "drop-area",
       "image-upload",
       "image-crop-dialog"
     ]
@@ -107,6 +118,7 @@
       "colour-picker",
       "icon-picker",
       "pin-field",
+      "numeric-keypad",
       "address-field"
     ]
   },
@@ -116,6 +128,7 @@
       "data-table",
       "chart",
       "segmented-bar",
+      "meter",
       "sparkline",
       "stat-tile",
       "json-viewer",
@@ -124,7 +137,10 @@
       "filter-check-menu",
       "sortable-list",
       "board",
-      "filter-bar"
+      "dashboard-grid",
+      "filter-bar",
+      "message-list",
+      "message-reader"
     ]
   },
   {
@@ -134,10 +150,13 @@
       "timer-chip",
       "user-menu",
       "notification-list",
+      "task-list",
       "comments",
+      "chat",
       "result-window",
       "build-stamp",
       "status-dot",
+      "presence",
       "update-notice",
       "autofill",
       "blocking-screen"

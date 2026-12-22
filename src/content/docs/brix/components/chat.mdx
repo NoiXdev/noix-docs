@@ -1,0 +1,14 @@
+---
+title: Chat
+description: "Chat: a list of conversations, the stream of one conversation's messages, as rows with the face and the name once per group, and one message with its reactions, its quote, its delivery state and its toolbar."
+sidebar:
+  order: 111
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="chat" />
+
+## Notes
+
+A message's More button opens its menu on the press of the pointer in the React package, and on the click in the Vue package. In both packages Enter, Space and ArrowDown open it too, and so do Shift+F10 and the ContextMenu key on the message itself. A test that opens the React menu has to fire a pointer down, because a click alone opens nothing.

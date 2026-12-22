@@ -55,6 +55,15 @@
             "description": "Lets the visible columns be put in order, by a handle on each row; implies `keepOrder`. The table draws that order only with `columnOrder=\"visibleKeys\"`.",
             "kind": "prop",
             "source": "brix"
+          },
+          {
+            "name": "compact",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Draws the trigger as its glyph alone, named by `tableColumns`, with `data-slot=\"column-menu-trigger\"`, which the touch size grows to 48 x 48. A data table's card list (`cardsBelow`) draws it so.",
+            "kind": "prop",
+            "source": "brix"
           }
         ],
         "models": ["v-model:visibleKeys"],
@@ -367,6 +376,141 @@
             "description": "How many indent steps a tree draws at most; a deeper row keeps the last.",
             "kind": "prop",
             "source": "brix"
+          },
+          {
+            "name": "cardsBelow",
+            "type": "BreakpointName | string",
+            "required": false,
+            "default": "undefined",
+            "description": "Draws the rows as cards while the viewport is narrower than this breakpoint, or while this media query (a string in parentheses) matches. Unset: always the table.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "cardTitleColumn",
+            "type": "string",
+            "required": false,
+            "default": "undefined",
+            "description": "The column whose cell is a card's title and carries the row link.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "cardStatusColumn",
+            "type": "string",
+            "required": false,
+            "default": "undefined",
+            "description": "The column whose cell is drawn at a card's top end. Unset: no status.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "virtual",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Draws only the rows in view, for tables of thousands of rows. A flat table only; see the docblock.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "virtualHeight",
+            "type": "string",
+            "required": false,
+            "default": "'min(70vh, 40rem)'",
+            "description": "The most the windowed table's box is tall, a CSS length; it scrolls inside.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "rowCount",
+            "type": "number",
+            "required": false,
+            "default": "undefined",
+            "description": "The number of rows the whole list holds, when the caller knows it; announced as the row count of a windowed table.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "loadingMore",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "The next page is on its way: the loading row is drawn after the last row.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "stickySurface",
+            "type": "'page' | 'card'",
+            "required": false,
+            "default": "'page'",
+            "description": "The surface a windowed table that is not `flush` sits on, which its stuck head takes as its ground: `'page'` (`--background`) or `'card'` (`--card`).",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "selectionCount",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Prints \"Selected: {count} of {total}\" and a Clear selection button at the head of the toolbar while rows are chosen, and announces the count once the selection has rested. Read with `selectedKeys`.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "backToTop",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "With `virtual`, draws a Back to top pill at the box's foot once the box has scrolled more than its own height. It does nothing while the cards are drawn, where `virtual` is ignored: the cards' pill waits for the windowed card list.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "reserveRows",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "With `virtual` and a `rowCount` above `rows.length`, reserves the scroll height of `rowCount` rows and draws the reserved rows in view as placeholder rows.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "rowDraggable",
+            "type": "RowDraggable<T>",
+            "required": false,
+            "default": "false",
+            "description": "Rows as drag sources: `true` for every body row, or a function of the row, as `rowActivatable` is spelled. Never on a card.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "dragItems",
+            "type": "(keys: (string | number)[]) => DraggedItem[]",
+            "required": false,
+            "default": "undefined",
+            "description": "What the dragged keys are in the payload, asked with the keys in the selection's order; core's `defaultDragItems` when left out.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "dragId",
+            "type": "string",
+            "required": false,
+            "default": "undefined",
+            "description": "The payload's source; an id of the table's own when left out.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "canDrop",
+            "type": "(row: T, event: DragEvent) => boolean",
+            "required": false,
+            "default": "undefined",
+            "description": "Rows as drop targets: whether this row takes what is dragged over it, asked on every `dragenter` and `dragover` with the row and the native event. Without it no row is a target.",
+            "kind": "prop",
+            "source": "brix"
           }
         ],
         "models": [
@@ -419,6 +563,24 @@
             "payload": "keys: (string | number)[]",
             "description": "Asked for with the new keys, after a tree row's caret or a side arrow opens or closes it.",
             "source": "brix"
+          },
+          {
+            "name": "endReached",
+            "payload": "",
+            "description": "The windowed rows reached near the last row.",
+            "source": "brix"
+          },
+          {
+            "name": "rowDrop",
+            "payload": "payload: { key: string | number; event: DragEvent }",
+            "description": "Something was dropped on a row `canDrop` took it for: the row's key and the drop's event.",
+            "source": "brix"
+          },
+          {
+            "name": "rowDragStart",
+            "payload": "payload: { keys: (string | number)[]; event: DragEvent }",
+            "description": "A drag of rows began, after its payload was written: the keys it carries.",
+            "source": "brix"
           }
         ],
         "slots": [
@@ -463,6 +625,11 @@
             "description": "The column menu's search glyph."
           },
           {
+            "name": "sort-icon",
+            "props": "",
+            "description": "The card list's sort control's leading glyph. Defaults to up and down chevrons."
+          },
+          {
             "name": "empty",
             "props": "",
             "description": "What the empty row says, in place of `emptyText`: an `EmptyState` (`size=\"block\"`) is its usual content. Drawn inside the empty row's cell, which then lets it wrap."
@@ -474,8 +641,8 @@
           },
           {
             "name": "cell:<key>",
-            "props": "{ row: T }",
-            "description": "The body of the cell in the column with that key. A key without one draws an empty cell."
+            "props": "{ row: T, layout: 'table' | 'card' }",
+            "description": "The body of the cell in the column with that key, in the table and on a card (a title, a status or a field's value). A key without one draws an empty cell, and an empty field on a card."
           }
         ],
         "exposed": []
@@ -872,6 +1039,15 @@
             "source": "brix"
           },
           {
+            "name": "compact",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Draws the trigger as its glyph alone, named by `tableColumns`, with `data-slot=\"column-menu-trigger\"`, which the touch size grows to 48 x 48. A data table's card list (`cardsBelow`) draws it so.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
             "name": "columnsIcon",
             "type": "ReactNode",
             "required": false,
@@ -1111,10 +1287,10 @@
           },
           {
             "name": "cells",
-            "type": "Partial<Record<string, (state: { row: T }) => ReactNode>>",
+            "type": "Partial<Record<string, (state: { row: T; layout: 'table' | 'card' }) => ReactNode>>",
             "required": false,
             "default": null,
-            "description": "One render function per column key: the body of that column's cell. A key without one draws an empty cell.",
+            "description": "One render function per column key: the body of that column's cell, in the table and on a card (a title, a status or a field's value), told which (`layout`). A key without one draws an empty cell, and an empty field on a card.",
             "kind": "prop",
             "source": "brix"
           },
@@ -1187,6 +1363,15 @@
             "required": false,
             "default": null,
             "description": "The column menu's search glyph.",
+            "kind": "render",
+            "source": "brix"
+          },
+          {
+            "name": "sortIcon",
+            "type": "ReactNode",
+            "required": false,
+            "default": null,
+            "description": "The card list's sort control's leading glyph. Defaults to up and down chevrons.",
             "kind": "render",
             "source": "brix"
           },
@@ -1335,6 +1520,114 @@
             "source": "brix"
           },
           {
+            "name": "cardsBelow",
+            "type": "BreakpointName | string",
+            "required": false,
+            "default": null,
+            "description": "Draws the rows as cards while the viewport is narrower than this breakpoint, or while this media query (a string in parentheses) matches. Unset: always the table.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "cardTitleColumn",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "The column whose cell is a card's title and carries the row link.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "cardStatusColumn",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "The column whose cell is drawn at a card's top end. Unset: no status.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "virtual",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Draws only the rows in view, for tables of thousands of rows. A flat table only; see the docblock.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "virtualHeight",
+            "type": "string",
+            "required": false,
+            "default": "'min(70vh, 40rem)'",
+            "description": "The most the windowed table's box is tall, a CSS length; it scrolls inside.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "rowCount",
+            "type": "number",
+            "required": false,
+            "default": null,
+            "description": "The number of rows the whole list holds, when the caller knows it; announced as the row count of a windowed table.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "loadingMore",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "The next page is on its way: the loading row is drawn after the last row.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "stickySurface",
+            "type": "'page' | 'card'",
+            "required": false,
+            "default": "'page'",
+            "description": "The surface a windowed table that is not `flush` sits on, which its stuck head takes as its ground: `'page'` (`--background`) or `'card'` (`--card`).",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "selectionCount",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Prints \"Selected: {count} of {total}\" and a Clear selection button at the head of the toolbar while rows are chosen, and announces the count once the selection has rested. Read with `selectedKeys`.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "backToTop",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "With `virtual`, draws a Back to top pill at the box's foot once the box has scrolled more than its own height. It does nothing while the cards are drawn, where `virtual` is ignored: the cards' pill waits for the windowed card list.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "reserveRows",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "With `virtual` and a `rowCount` above `rows.length`, reserves the scroll height of `rowCount` rows and draws the reserved rows in view as placeholder rows.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "onEndReached",
+            "type": "() => void",
+            "required": false,
+            "default": null,
+            "description": "Called when the windowed rows reach near the last row.",
+            "kind": "callback",
+            "source": "brix"
+          },
+          {
             "name": "onNavigate",
             "type": "LinkNavigate",
             "required": false,
@@ -1359,6 +1652,60 @@
             "default": null,
             "description": "The table's footer: one row inside the table, across every column, drawn in every state. A `Pagination` is its usual content.",
             "kind": "render",
+            "source": "brix"
+          },
+          {
+            "name": "rowDraggable",
+            "type": "RowDraggable<T>",
+            "required": false,
+            "default": "false",
+            "description": "Rows as drag sources: `true` for every body row, or a function of the row, as `rowActivatable` is spelled. Never on a card.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "dragItems",
+            "type": "(keys: (string | number)[]) => DraggedItem[]",
+            "required": false,
+            "default": null,
+            "description": "What the dragged keys are in the payload, asked with the keys in the selection's order; core's `defaultDragItems` when left out.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "dragId",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "The payload's source; an id of the table's own when left out.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "canDrop",
+            "type": "(row: T, event: DragEvent) => boolean",
+            "required": false,
+            "default": null,
+            "description": "Rows as drop targets: whether this row takes what is dragged over it, asked on every `dragenter` and `dragover` with the row and the native event. Without it no row is a target.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "onRowDrop",
+            "type": "(payload: { key: string | number; event: DragEvent }) => void",
+            "required": false,
+            "default": null,
+            "description": "Called when something was dropped on a row `canDrop` took it for: its key and the drop's event.",
+            "kind": "callback",
+            "source": "brix"
+          },
+          {
+            "name": "onRowDragStart",
+            "type": "(payload: { keys: (string | number)[]; event: DragEvent }) => void",
+            "required": false,
+            "default": null,
+            "description": "Called when a drag of rows began, after its payload was written: the keys it carries.",
+            "kind": "callback",
             "source": "brix"
           }
         ],

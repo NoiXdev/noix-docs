@@ -14,10 +14,6 @@ An organization can have as many status pages as it needs, for example one per c
 Every member sees the pages; operators and above create and edit them (see
 [Team and roles](/pulsix/user/team-and-roles/#roles)).
 
-:::note[Coming later]
-E-mail subscriptions and custom domains are not in the app yet.
-:::
-
 ## Creating a page
 
 Open **Status pages** in the sidebar and choose **New status page**:
@@ -47,6 +43,35 @@ page could take the old address.
 A new page is not published. Until you switch **Published** on, its URL answers
 exactly as if no such page existed. **Open page** in the editor opens the public page.
 
+### Custom domain
+
+A page can also be reached at your own address, such as `status.example.com`. In the page
+editor's **Custom domain** section:
+
+1. Enter the domain and save.
+2. At your DNS provider, create the TXT record the page shows: name
+   `_pulsix-status.<your domain>`, value the code shown.
+3. Point the domain at the status pages: a CNAME record to the host the page names, or
+   A/AAAA records with that host's addresses.
+4. Choose **Verify now**.
+
+The domain is served only once it is verified, and it is checked again every 6 hours.
+If the record is missing for three checks over at least 24 hours, the domain stops being
+served until the record is back and a check succeeds. The editor shows the state
+(*Waiting for verification*, *Verified*, *Verified, last checks failed*, *No longer
+verified*) and the last check's result.
+
+- A domain can serve only one status page in the whole installation.
+- Changing or removing the domain stops the old one at once; a new domain needs its own
+  record.
+- Not allowed: names with accents or other non-Latin letters, IP addresses, the
+  installation's own addresses, and names under the installation's status domain.
+- Visitors need a certificate for the domain; your administrator sets that up (see
+  [Environment variables → Status pages](/pulsix/admin/configuration/environment-variables/#status-pages)).
+
+Anyone who can view status pages sees the domain and its record; changing it, removing it
+or running **Verify now** needs permission to edit status pages.
+
 ### Appearance
 
 The page editor's **Appearance** section changes how a page looks; the preview shows
@@ -72,7 +97,7 @@ A component is one line on the page. It is one of:
 | Kind | Its state is |
 |---|---|
 | **Server** | The server's overall state |
-| **Monitoring group** | The worst state among the group's servers. Client devices in the group do not count, and neither do servers without data |
+| **Monitoring group** | The worst state among the group's servers, including those of its child groups. Client devices in the group do not count, and neither do servers without data |
 | **Check** | The worst state of one check on one server, or of one item of it (one disk, one service) |
 
 Client devices cannot be added: a laptop that is switched off is not an outage.
@@ -180,6 +205,10 @@ public text. A repeating window shows only its current or next occurrence. Finis
 maintenance drops off the list and stays visible as blue time in the bars. The section
 is hidden when nothing is announced.
 
+At the bottom of the page, a small form lets visitors subscribe to updates by e-mail,
+with your privacy link under it when you set one. It appears only while
+[e-mail subscriptions](#e-mail-subscriptions) are switched on for the page.
+
 The page is in English or German, following the visitor's browser and otherwise the
 page's language. It works on phones and in dark mode and needs no scripts. Search
 engines are asked not to index it.
@@ -197,6 +226,86 @@ browser, for example to show your state on a support page. It refreshes at most 
 An address with no published page, whether it does not exist or is not published, shows
 the same "Page not found". Changes, publishing and unpublishing included, show within
 30 seconds. Each visitor address can open about 120 pages a minute.
+
+## E-mail subscriptions
+
+Visitors can ask to be e-mailed when something changes on a page. Subscriptions are off
+by default and set per page, in the page editor's **E-mail subscriptions** section.
+
+### Turning them on
+
+Switch on **Visitors can subscribe by e-mail** and save. The switch is available only
+when:
+
+- the installation can send e-mail: an administrator has set up outgoing mail under
+  *Settings* (see [Mail](/pulsix/admin/configuration/mail/)); and
+- status pages have a public address, because the e-mails link back to the page (see
+  [The page's URL](#the-pages-url)).
+
+Otherwise the editor tells you which of the two is missing. The optional **Privacy
+link** (an https or http address, up to 500 characters) is shown under the visitors'
+form, for example your privacy policy.
+
+Turning subscriptions off hides the form and stops all e-mail, but keeps the
+subscribers; turn them on again and they are still there.
+
+### What visitors do
+
+1. A visitor enters an e-mail address in the form at the bottom of the page.
+2. They always see the same answer, "Check your inbox", whether the address is new, still
+   waiting or already subscribed. The form never reveals who is subscribed.
+3. Pulsix sends a confirmation e-mail. Its link works for 48 hours; the visitor opens it
+   and confirms with a button, once. An address that is not confirmed within 48 hours is
+   deleted.
+4. Subscribing again later sends a fresh link and ends the old one, but no more than one
+   confirmation e-mail every 10 minutes for the same address.
+
+Only confirmed addresses receive updates. Each visitor address and each e-mail address can
+subscribe only a few times an hour; further tries get the same answer and send nothing.
+
+### What subscribers receive
+
+Plain-text e-mails in the page's language, from the installation's sender address, with
+a link to the page. They contain only what the page shows publicly.
+
+| When | E-mail |
+|---|---|
+| An incident on the page is opened, gets an update or is resolved | One e-mail per update. Several updates to the same incident within about a minute arrive as one |
+| Maintenance appears on the page (up to 14 days ahead) | An announcement |
+| The public title, text or times of that maintenance change | A "changed" e-mail |
+| A one-off maintenance window starts | A "started" e-mail |
+
+A **repeating** maintenance window sends one announcement when it first appears on the
+page and one e-mail when its text or schedule changes. It sends nothing at each start.
+
+Nothing from before the page could send is mailed. Switching subscriptions on,
+publishing the page again or adding an incident to the page sends nothing about what has
+already happened; only later updates are mailed, and only to people who had confirmed by
+then. Maintenance the page already listed at that moment is not announced again. A
+subscriber gets at most one e-mail per event.
+
+### Unsubscribing
+
+Every e-mail about an incident or maintenance carries an unsubscribe link. The visitor
+opens it and confirms with a button, and the address is deleted. Mail programs that
+support it also offer a one-click unsubscribe next to the message. Everyone can always
+unsubscribe, however many people do so at once, and the answer is the same for a link
+that no longer matches anyone. Opening a link without pressing the button changes
+nothing, so mail scanners cannot subscribe or unsubscribe anyone.
+
+### Counts and the subscriber list
+
+The editor shows how many subscribers are confirmed and how many are waiting for
+confirmation. Operators and above also see the list of addresses, newest first (up to
+1 000), and can **Remove** one; that address then receives nothing more from the page.
+Viewers see the counts only.
+
+### Where addresses appear
+
+E-mail addresses are personal data. They are shown only in that list, to operators and
+above. They are not in the activity log, which records only counts and that a subscriber
+was removed, and they are not in the installation's logs. They are included in backups.
+Plan for this when you write your privacy policy and link it from the page.
 
 ## Deleting a page
 

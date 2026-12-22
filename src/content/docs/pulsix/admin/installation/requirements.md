@@ -45,6 +45,14 @@ the host or the runtime is changed.
   repositories' requirements files name, unless every source is vendored into the
   repository. Plan disk for up to three installs per repository on each worker.
 
+## Time
+
+Keep the clocks of the manager host and the database host in sync, with a time
+service such as NTP. The manager judges by its own clock when a sign-in expires and
+how long the five minutes after a second factor last. A manager whose clock runs a few
+minutes behind keeps those open longer by that much; one that runs ahead asks for the
+second factor again sooner.
+
 ## Agent hosts
 
 The agent is a single static binary with no dependencies.

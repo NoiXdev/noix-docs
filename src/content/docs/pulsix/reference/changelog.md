@@ -9,6 +9,36 @@ sidebar:
 
 New and changed:
 
+- **Batch file values ending in a backslash.** On Windows, a value for a `.bat` or
+  `.cmd` command that contains a space and ends in `\` is now refused, because it
+  reached the batch file with the backslash doubled. A check sending such a value shows
+  the command as `unknown`; a `default:` of that shape makes the agent refuse its
+  `agent.yaml` when it loads it, so remove the trailing backslash before updating the agent. See
+  [`agent.yaml`](/pulsix/reference/agent-configuration/#commands-that-take-values).
+- **Jobs survive a brief database outage while they are prepared.** A run, connection
+  test, command, bootstrap, key rotation or repository sync that Pulsix cannot prepare
+  because its database is briefly unavailable goes back into the queue instead of
+  failing, within `PULSIX_JOB_MAX_ATTEMPTS`, and waits 30 seconds (then longer) before
+  the next try, so a database failover no longer ends it. See
+  [Operations](/pulsix/admin/operations/#high-availability).
+- **Mail settings after a master key change.** When the stored mail server password
+  can no longer be read, the *Outgoing mail* page still shows the other settings and
+  asks for the password again, instead of failing. See
+  [Mail](/pulsix/admin/configuration/mail/).
+- **Folder backups no longer depend on an old storage secret.** Backups to a folder
+  keep working when a storage secret saved earlier for an S3 destination can no
+  longer be read.
+- **Run failure notifications.** Job templates have a *Notifications* tab, and each
+  rule there covers *All runs* (manual, scheduled, webhook and follow-up) or *Manual
+  runs only*; existing rules stay on manual runs. Administrators can add organization
+  *Run rules* under *Settings → Notifications* for every run in the organization. The
+  rules add up, and a channel gets one message per run. The in-app *Run failed* notice
+  is now on by default for members who can see runs. See
+  [Notifications](/pulsix/user/notifications/#webhook-and-template-runs).
+- **Nested monitoring groups.** A group can have a parent, up to five levels deep.
+  Checks, rules, maintenance windows, alert routes and the other things bound to a
+  group reach the hosts of its child groups, and a child's own rule overrides its
+  parents'. See [Monitoring groups](/pulsix/user/monitoring/#nested-groups).
 - **Alerts for Proxmox VE clusters.** Eleven ready-made rules watch quorum,
   offline nodes, storages, guests that should run, backup age, high
   availability, Ceph and replication. A cluster-wide problem alerts once for

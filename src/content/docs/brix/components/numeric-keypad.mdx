@@ -1,0 +1,14 @@
+---
+title: Numeric keypad
+description: "An on-screen number pad: twelve keys that type a string of digits, for a touch screen with no keyboard."
+sidebar:
+  order: 87
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="numeric-keypad" />
+
+## Notes
+
+In Vue the component exposes `focus()`: take a template ref on `NumericKeypad` and call it. In React `ref` reaches only that handle, an object carrying `focus()`, and never the pad's group element. Type the ref with `ComponentProps<typeof NumericKeypad>['ref']`: the package exports no name for the handle. In both packages `focus()` puts the focus on the pad's tab stop, the key focused last or `1` at first, and does nothing while the pad is disabled.

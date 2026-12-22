@@ -866,6 +866,37 @@ Garage, an S3-compatible object store, as a single node in Docker Compose behind
 | `garage_backups_keep` | int | `3` | Number of backups (the metadata, compose file and `garage.toml`, taken before every update) kept in `<garage_dir>/backups`. |
 | `garage_health_timeout` | int | `120` | Seconds to wait for the admin API and for Garage's `/health`. |
 
+## hortix
+
+Hortix, backups of labelled Docker containers, as hub, agent, all-in-one or standalone agent in Docker Compose. See the [hortix guide](/infra-collection/guide/hortix/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `hortix_mode` | str | `"all-in-one"` | `hub`, `agent`, `all-in-one` or `standalone`. |
+| `hortix_version` | str | `"1.0.0-rc.1"` | Hortix image tag, `X.Y.Z` or `X.Y.Z-<pre>` (no `latest`, no `v`). A lower version than the installed one is refused before anything changes. |
+| `hortix_image` | str | `"noixdev/hortix"` | Hortix image without its tag. |
+| `hortix_dir` | path | `"/opt/hortix"` | Directory of the compose project: compose file, `hortix.yml`, `hortix.env` and `secrets/` (root, 0600). |
+| `hortix_project` | str | `"hortix"` | Compose project name; the data volume is `<project>-data`. |
+| `hortix_config` | dict | `{}` | Hortix's configuration file, written as it is. Secrets only as `<field>_file: /run/secrets/<name>` (from `hortix_secrets`) or `${NAME}` (from `hortix_env`). `hub.data_dir` and `agent.data_dir` must be `/var/lib/hortix` or unset. |
+| `hortix_secrets` | dict | `{}` | Name to value; each one the file `/run/secrets/<name>` in the container. Names of `a-z0-9_.-`. Keep the values in a vault. |
+| `hortix_env` | dict | `{}` | Name to value; the container's environment, for `${NAME}` in `hortix_config`. Not the `HORTIX_*` names the role sets itself (secret key, enrollment token, hub address, agent name, time zone, public addresses, `HORTIX_DATA_DIR`). |
+| `hortix_timezone` | str | `""` | Time zone of the schedules (not on a hub). Empty: `agent.timezone` of `hortix_config`, else UTC. |
+| `hortix_start_timeout` | int | `120` | Seconds a start may take until a hub answers or an agent keeps running (and an agent enrolls). |
+| `hortix_secret_key` | str | `""` | hub and all-in-one, required: 64 hex characters (`openssl rand -hex 32`) that seal what the hub stores. A different key is refused. |
+| `hortix_host` | str | `""` | Host name of the web interface through Traefik; empty: no route. |
+| `hortix_traefik_network` | str | `"proxy"` | Traefik's Docker network. |
+| `hortix_traefik_entrypoint` | str | `""` | Entrypoint of the web interface's router; required with `hortix_host`. |
+| `hortix_traefik_middlewares` | list of str | `[]` | Traefik middlewares of the router. |
+| `hortix_traefik_name` | str | `hortix_project` | Name of the Traefik router and service. |
+| `hortix_public_url` | str | `"https://<hortix_host>"` | The address browsers use; empty without `hortix_host`. |
+| `hortix_bind` | list of str | `[]` | Host addresses the web interface is published on: an address (port 8080) or `address:port`, IPv6 in brackets. |
+| `hortix_grpc_bind` | list of str | `[]` | Host addresses the agent gateway is published on, in the same forms (port 8443). Required for a hub; on all-in-one only for agents of other hosts. Never behind a proxy that terminates TLS. |
+| `hortix_grpc_public_addr` | str | `""` | `host:port` the agents dial; the hub's certificate names that host. Required with `hortix_grpc_bind`. |
+| `hortix_agent_name` | str | `inventory_hostname` | agent and standalone: how the hub lists the host. |
+| `hortix_hub_url` | str | `""` | agent, required: the hub's `hortix_grpc_public_addr`. |
+| `hortix_enroll_token` | str | `""` | agent: a token from `hortix token create` on the hub, used for the first start only. |
+| `hortix_enroll_hub` | str | `""` | agent: a hub or all-in-one host of the same inventory, set up by this role, where the role makes a token for the first start. |
+
 ## vaultwarden
 
 Vaultwarden, a password vault for the official Bitwarden apps, in Docker Compose behind Traefik. See the [vaultwarden guide](/infra-collection/guide/vaultwarden/).

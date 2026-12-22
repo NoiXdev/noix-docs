@@ -2,7 +2,7 @@
 title: Chart
 description: "Bar and stacked column charts and a time-series line chart, drawn in the theme's colour roles."
 sidebar:
-  order: 78
+  order: 90
 ---
 
 import BrixApi from '../../../../components/brix/BrixApi.astro';
@@ -16,3 +16,5 @@ The React door needs `chart.js` only. The Vue door also needs `vue-chartjs`, the
 In both packages a chart throws when a colour role it names is not declared, for example a `color` or a line's `role` that no active theme declares, or a page whose stylesheet has not applied yet. In React the error is thrown while the chart renders, so it reaches the nearest error boundary. Without one, React removes the whole tree. A stacked chart has five series roles, so in both packages a sixth series that names no `color` throws as well.
 
 In React, a new `labels`, `values` or `datasets` array redraws a bar chart, even when it holds the same entries. The line chart is redrawn the same way by a new `timestamps`, `series`, `thresholds`, `ticks` or `yDomain` array and by a new `formatTime` or `formatValue` function. Pass the same arrays and functions from one render to the next, for example from `useMemo` and `useCallback`, so the chart redraws only when the data changes.
+
+In React the canvas itself carries `role="img"`, with an empty fallback paragraph inside the plot box. With `tooltip="column"` on a `StackedBarChart`, the plot box is the named image in both packages, and it needs `label` to be reachable by keyboard: without one, both packages warn once in development.

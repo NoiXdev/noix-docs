@@ -18,7 +18,7 @@ sidebar:
 | `PULSIX_GRPC_SERVER_NAME` | no | `pulsix-manager` (or the host part of `PULSIX_GRPC_LISTEN`, if it names one) | The name the certificate of the worker and agent endpoint is issued for. Every worker must set its `PULSIX_MANAGER_SERVER_NAME` to this value; the agent install command passes it on for you |
 | `PULSIX_GRPC_PUBLIC_ADDR` | no | the host of `PULSIX_PUBLIC_URL` with the port of `PULSIX_GRPC_LISTEN` | `host:port` remote workers and agents connect to, as printed in the "Add worker" snippets and the agent install command. Set it when they reach the manager under another name or port than the browser does (for example through a separate load balancer). Only used with `PULSIX_GRPC_LISTEN` |
 | `PULSIX_EMBEDDED_WORKER` | no | `0` | Run a built-in worker inside the manager for the `default` zone. Only for trusted single-tenant setups: its playbooks run next to the master key and database credentials. Connection tests only in the standard image. Requires `PULSIX_GRPC_LISTEN` |
-| `PULSIX_JOB_MAX_ATTEMPTS` | no | `3` | How often a job is handed to a worker before it fails, when its worker keeps disappearing without reporting a result |
+| `PULSIX_JOB_MAX_ATTEMPTS` | no | `3` | How often a job is handed to a worker before it fails, when its worker keeps disappearing without reporting a result or Pulsix cannot prepare it because its database is briefly unavailable. Both count against the same limit. After a database failure Pulsix waits 30 seconds before the next attempt, doubling each time up to 5 minutes, so 3 attempts ride out about a minute and a half of database trouble |
 | `PULSIX_RETEST_INTERVAL` | no | `1h` | How often the daily connection re-test scheduler checks for hosts due a test (the 24-hour cadence itself does not change) |
 | `PULSIX_ITEM_EXPIRY` | no | `168h` | How long an item may deliver nothing, while its host keeps reporting, before it is forgotten: its current values, rule states and state history are removed and its open alerts close as *forgotten*. The same period also forgets a single value an item stopped sending while its other values keep arriving (shown as *No longer reported*), counted from the item's newest real reading. A host whose agent is offline keeps its values, even when checks from the Pulsix server keep running against it. Checked hourly, on one server only. At least `48h` (a shorter value stops the server from starting); `0` turns it off. The first check after an upgrade can forget many items at once and close many open alerts, each sending a close notification where closes are notified |
 | `PULSIX_SAMPLE_RETENTION` | no | `90` | The longest time, in whole days (7 to 365), that measurements and state history are kept. Organizations can choose a shorter time, never a longer one; see [Retention](/pulsix/admin/configuration/retention/). A value outside the range stops the server from starting. The value is applied at every start and after a restore (give `restore` the same value; the Compose file passes it to both), and a failure to apply it stops the start. **Lowering it deletes the older data** right after the next start, at the latest within a day. If you changed the 90-day retention by hand in the database, set this to that value before upgrading, or the first start resets it to 90 and the older data is dropped. Every Pulsix server instance must use the same value |
@@ -51,6 +51,25 @@ from the internet. Each visitor address can open about 120 pages a minute. Behin
 reverse proxy, list it in `PULSIX_TRUSTED_PROXIES` so the limit counts visitors, not the
 proxy. With `PULSIX_STATUS_DOMAIN` set, the web interface's own address is never taken
 for a page.
+
+**E-mail subscriptions.** Visitors can subscribe to a page by e-mail once
+[outgoing mail](/pulsix/admin/configuration/mail/) is set up; the switch in the page editor
+stays unavailable until then, and also without a public status address. Behind a reverse
+proxy, pass on the `Host` header exactly as the visitor's browser sent it. A visitor's form
+can be submitted only at the status pages' public address or the web interface's address
+(`PULSIX_STATUS_PUBLIC_URL`, `PULSIX_PUBLIC_URL`) and at a page's own host name; on any
+other address, such as an internal host name, the form is blocked. Host-name pages need the
+same header. Limits on subscribing are counted per manager instance.
+
+**Custom domains.** Organizations can give a status page their own domain, verified by a
+DNS TXT record. Visitors need a certificate for each such domain: put a reverse proxy in
+front of the status pages that obtains certificates automatically (ACME), or give the
+status port a certificate that covers the domain. Editors are told to point their domain
+at the host of `PULSIX_STATUS_PUBLIC_URL` (or `PULSIX_PUBLIC_URL`), so set it to an address
+visitors reach. The server needs outgoing DNS to check the records. With
+`PULSIX_STATUS_LISTEN` set, the main address answers page addresses (`<page
+address>.<status domain>` and verified custom domains) with "page not found" instead of the
+web interface.
 
 ### Rollout links
 

@@ -399,8 +399,17 @@ commands:
 - A value starting with `-` (on Windows also `/`) is refused unless the rule sets
   `allow_leading_dash: true`, so a value cannot turn into an option. A value with a `..`
   path step is refused unless the rule sets `allow_dotdot: true`.
-- Values for batch files (`.bat`, `.cmd`) may not contain `" % ^ & | < > ! ( ) , ; =`.
-  On Windows the program path may not contain `:` after the drive letter.
+- Values for batch files (`.bat`, `.cmd`) may not contain `" % ^ & | < > ! ( ) , ; =`,
+  and may not end in `\` when they contain a space (`C:\Program Files\App\`): Windows
+  would hand such a value to the batch file with the backslash doubled. Drop the trailing
+  backslash, which a folder path does not need. The same holds for an argument you write
+  yourself in `run:`: it is not refused, but reaches a batch file with its trailing
+  backslash doubled. On Windows the program path may not contain `:` after the drive
+  letter.
+- In a batch file, read a value with `%~1` rather than `%1`: a value that contains a
+  space arrives in quotes, and `%~1` removes them. Start the batch file directly in
+  `run:`, not through `cmd.exe /c` with a quoted path, which breaks on a value that
+  contains a space.
 - A value that is an absolute path has to pass the same safety check as a path written
   in this file.
 - A mistake in `args:` makes the agent refuse the whole file, like any other mistake.
