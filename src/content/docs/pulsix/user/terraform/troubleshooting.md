@@ -32,3 +32,11 @@ The workspace's zone has no worker that passes the Terraform check. Open the Wor
 ## A plan that cannot be applied, an apply that was refused
 
 "Plan again" is always the way out: see the list in [Plans and applies](/pulsix/user/terraform/plans-and-applies/). "Nothing was applied" means that the apply was refused before OpenTofu started.
+
+## A run of a template that reads a workspace never starts
+
+If its status is "Waiting for apply", the workspace has changes that are not applied, or was never planned: apply the plan the run page links, or ask one of the people it names under "Can apply". A run waits at most 24 h. If the run is simply queued, no worker of the workspace's zone can read a state: see [Workers for Terraform](/pulsix/user/terraform/workers/).
+
+## A run of a template that reads a workspace fails before Ansible starts
+
+The run's error names the reason and at most a resource address: no state yet ("the workspace has no state yet; apply it first"), no `ansible_host` resource, an encrypted state, a state over 512 MiB, a bucket that did not answer, a provider schema Pulsix does not read, or a name, address or variable that Pulsix does not accept from a state. See [Workspace as inventory](/pulsix/user/terraform/inventory/).

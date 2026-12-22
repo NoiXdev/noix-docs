@@ -272,6 +272,8 @@ manager first, then workers, then agents.
 
 The Workers page has a Terraform column. A worker that can run Terraform jobs shows "Can run Terraform jobs (OpenTofu …)"; any other worker shows why: "Play-uid separation off", "The play-uid helper did not answer", "No usable OpenTofu, or a version other than the manager's", "Terraform turned off on this worker" or "Runs more than one job at a time; keep PULSIX_MAX_CONCURRENT at 1". See [Workers for Terraform](/pulsix/user/terraform/workers/).
 
+A run of a job template that takes its hosts from a Terraform workspace goes only to a worker that announces it can read a workspace's state: a worker of this release whose play-uid separation is on (`PULSIX_WORKER_PLAY_UID` set, and its setuid helper answering). A worker without the separation never gets such a run, and the run stays queued until a worker of the workspace's zone can take it. See [Workers for Terraform](/pulsix/user/terraform/workers/).
+
 ### After a restore
 
 Workers reconnect on their own after the manager is

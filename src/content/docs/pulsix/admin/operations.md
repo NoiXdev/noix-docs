@@ -77,6 +77,8 @@ Update in that order: manager, then workers, then agents. A worker or agent at t
 manager's version or one minor version behind it is fine; anything else shows a badge
 (see [Version badges](/pulsix/admin/configuration/workers-and-zones/#version-badges)).
 
+When you upgrade to the release that lets a job template take its hosts from a Terraform workspace, stop every manager of the older release before the first manager of the new release starts, and do not run the two side by side. An older manager does not know that a template reads a workspace: if it starts a run of such a template, the run plays on every managed host of the organization instead of the hosts of the workspace's state. Upgrade the workers of each zone as well: a run that reads a workspace's state goes only to a worker of the new release with the play-uid separation in place (see [Workers for Terraform](/pulsix/user/terraform/workers/)), and stays queued until the zone has one.
+
 ### No downgrade
 
 There is no downgrade in place. A manager that finds the database at a newer version

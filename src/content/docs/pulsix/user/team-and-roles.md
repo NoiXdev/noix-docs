@@ -157,6 +157,8 @@ the app has no page for them yet.
 
 Turning a workspace's automatic apply on or off is recorded in the activity log as `PUT setWorkspaceAutoApply`, and an automatic apply is recorded as `workspace.auto_apply` with the schedule or the webhook as its actor. An apply that an approved request started is recorded on the workspace too, as `POST applyWorkspacePlan` with the approver as its actor and "(approved request …)" in its summary.
 
+Starting a waiting run anyway is recorded as `POST startJobAnyway` with the note. Turning a workspace's "Allow follow-ups" on or off is recorded as `PATCH updateWorkspace` with the switch's old and new value and, when it was turned off, how many queued follow-up runs it cancelled.
+
 ## Instance administrators
 
 The person running the installation is an instance administrator. Only instance

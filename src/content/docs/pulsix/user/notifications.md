@@ -571,9 +571,21 @@ Each alert route's row menu has *Enable* or *Disable* next to *Edit* and *Delete
 
 ## Terraform workspace notices
 
-Personal notifications gain two events that a member can switch per channel in the notification matrix: "Terraform plan waits for an apply" ("A plan of a Terraform workspace that no automatic apply took, for example because it deletes something.") and "Automatic apply corrected drift" ("An automatic apply put a workspace back to what its repository says."). The second is off by default. Channels of the organization gain the events `workspace.apply_waiting` and `workspace.drift`, chosen per workspace on its Notifications card, with the placeholders `workspace.*` and `plan.*`, a plan section in a webhook body and `run.trigger` value `auto_apply`.
+Personal notifications gain three events that a member can switch per channel in the notification matrix: "Terraform plan waits for an apply" ("A plan of a Terraform workspace that no automatic apply took, for example because it deletes something.") and "Automatic apply corrected drift" ("An automatic apply put a workspace back to what its repository says.") and "Terraform run failed" ("A plan or an apply of a Terraform workspace failed."). The second is off by default. Channels of the organization gain the events `workspace.apply_waiting`, `workspace.drift` and `workspace.run_failed`, chosen per workspace on its Notifications card, with the placeholders `workspace.*` and `plan.*`, a plan section in a webhook body and `run.trigger` value `auto_apply`; the finished event of a Terraform run carries `run.kind` (`plan` or `apply`).
 Terraform runs send no generic "run failed" notice; see [Automation](/pulsix/user/terraform/automation/).
 A workspace notice is mailed or pushed only while the member still may act on some workspace: one whose role or grants no longer allow it gets the mail or push no more.
+
+### Runs that wait for a Terraform workspace
+
+Personal notifications gain two events that a member can switch per channel in the notification matrix: "Run waits for an apply" ("A run you started, asked for, approved, scheduled or set a webhook up for, or a follow-up of such a run, waits until a Terraform workspace has been planned and its changes applied.") and "Run did not start" ("A run you started, asked for, approved, scheduled or set a webhook up for, or a follow-up of such a run, ended without starting: a newer run replaced it, it was skipped, or it waited 24 h for an apply."). Both are on in the app by default and off for e-mail and push. They are sent for dry runs too.
+
+The notification rules of a job template gain the category "not started", beside "on failure", "on change" and "on success": a run of the template that ended without starting, because a newer run replaced it, it was skipped while its workspace had unapplied changes, or it waited 24 h for an apply. The rule's choice of manual runs or every run applies. Dry runs send no channel message, and a run that waits is never told on a channel.
+
+A schedule occurrence that a template skips while its workspace has unapplied changes is recorded as `skipped_not_in_sync` and reaches the schedule's "skipped / missed" rules. A webhook call it skips is answered skipped and logged as `skipped_not_in_sync` in the delivery log.
+
+The workspace notice "Terraform plan waits for an apply" can name the reason "Ansible runs wait for this plan to be applied"; the channel event's `plan.stopped` is then `runs_waiting`.
+
+See [Workspace as inventory](/pulsix/user/terraform/inventory/#what-a-person-is-told).
 
 ## Run requests
 

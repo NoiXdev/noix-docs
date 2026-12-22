@@ -87,6 +87,10 @@ the schedule's own setting; if that schedule has since been deleted, the follow-
 anyway. A run started by hand or by a webhook, and everything
 chained to it, ignores windows.
 
+## Terraform workspaces
+
+Maintenance windows hold runs on hosts of the Pulsix inventory. A job template that takes its hosts from a Terraform workspace has none, so no window holds its runs or its schedules, a window for the whole organization included. See [Workspace as inventory](/pulsix/user/terraform/inventory/#maintenance-windows).
+
 ## Who may do what
 
 Everyone in the organization sees maintenance windows; **operators** (and above)

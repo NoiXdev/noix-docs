@@ -28,6 +28,10 @@ After a change, restart the workers (`docker compose up -d`, or restart the cont
 
 A workspace whose zone has no ready worker says "No worker in zone … can run Terraform jobs: turn on the play-uid separation, and keep each such worker to one job at a time." A plan waits for a worker. If workers exist but none has the version a pending plan was made with, the plan page says "No worker with OpenTofu … is online".
 
+## Runs that read a workspace's state
+
+A job template that takes its hosts from a workspace runs on a worker of the workspace's zone that reads the state itself. Such a worker needs this release and the play-uid separation (requirement 1 above); it needs neither OpenTofu nor `PULSIX_MAX_CONCURRENT` at 1. A worker whose Terraform column reads "Play-uid separation off" or "The play-uid helper did not answer" takes no such run, and neither does a worker of an older release. The column shows one reason only: "Terraform turned off on this worker" and "Runs more than one job at a time; keep PULSIX_MAX_CONCURRENT at 1" say nothing about whether the worker can take such a run. The run stays queued until a worker of the zone can take it, so upgrade the zone's workers together with the manager. See [Workspace as inventory](/pulsix/user/terraform/inventory/#workers).
+
 ## Provider downloads, caches and mirrors
 
 - **The plugin cache is per worker.** Providers are downloaded once per worker and shared by the runs on that worker (`PULSIX_WORKER_TOFU_PLUGIN_CACHE`, by default a folder in the worker's data directory). Every worker downloads for itself.

@@ -262,7 +262,13 @@ for the full list of changes and how reviews work.
 
 ## Terraform workspaces
 
-A schedule or webhook can target a Terraform workspace instead of a job template: the schedule "Plans workspace …", and a call to the webhook plans the workspace. They are listed on the workspace's Automation card. A workspace schedule's "Run now" starts a plan and has no dry run. A webhook of a workspace skips pushes to other branches (`skipped_branch`); see [Automation](/pulsix/user/terraform/automation/).
+A schedule or webhook can target a Terraform workspace instead of a job template: the schedule "Plans workspace …", and a call to the webhook plans the workspace. They are listed on the workspace's Automation card. The Notifications section of a workspace schedule offers "on failure" (a plan it could not start, or a plan it started that failed) and "skipped / missed". A workspace schedule's "Run now" starts a plan and has no dry run. A webhook of a workspace skips pushes to other branches (`skipped_branch`); see [Automation](/pulsix/user/terraform/automation/).
+
+A webhook of a job template that takes its hosts from a Terraform workspace:
+
+- A run that waits for the workspace's apply counts as active. With "If a run is active" set to "skip", every call is skipped while a run waits; set it to "queue another run" so that each call replaces the waiting run under "Only the newest run waits".
+- A call that the template skips while the workspace has unapplied changes is answered skipped and logged as `skipped_not_in_sync`. A collected run dropped for that reason says "The template skips runs while its Terraform workspace has unapplied changes; the collected run was dropped.", with the workspace and its plan linked.
+- The payload mapping is checked against the secrets of the playbook and its repository, not against the values the state marks sensitive; a mapped variable with the name of such a variable replaces it for the run.
 
 ## Who may do what
 

@@ -21,6 +21,10 @@ An administrator creates a workspace with "New workspace" on the Terraform page.
 
 The list and the header show one status per workspace: Unchecked, In sync, Changes pending, Applying, Apply failed or Locked. "In sync" counts resource changes only: a plan whose only difference is an output does not make the workspace "Changes pending". "Locked" means the last run ended without confirming that it released the state (its worker was lost, or a cancel was not confirmed), so the state may still hold a lock; see [Troubleshooting](/pulsix/user/terraform/troubleshooting/).
 
+## Waiting runs
+
+A workspace that job templates use as their inventory has a tab "Waiting runs" with the runs that wait for its apply ("Runs of templates that take their hosts from this workspace wait here while it has unapplied changes."), oldest first, with "Run", "Template", "Started by" (how the run was started, with its schedule or webhook), "Waiting since" and "Policy". It needs read access to the workspace and the right to see runs. While runs wait, the callout at the top counts them ("1 Ansible run is waiting.", "2 Ansible runs are waiting.") and links the tab with "Show waiting runs".
+
 ## The settings
 
 The Settings tab is a stack of cards. Everybody who can read a workspace sees them; "You can read these settings but not change them" appears when you cannot save.
@@ -32,7 +36,7 @@ The Settings tab is a stack of cards. Everybody who can read a workspace sees th
 | Secrets | The "Environment variables" credentials passed to every run. | Admins |
 | Input variables | Values passed to the code as input variables. They are not secret and everybody who can read the workspace sees them. | Admins |
 | Plan overview | "Show names only". | Members who can write to the workspace may turn it on; only admins turn it off. |
-| Automation | Schedules, webhooks and "Allow automatic apply". | See [Automation](/pulsix/user/terraform/automation/). |
+| Automation | Schedules, webhooks, "Allow automatic apply" and "Allow follow-ups" (admins). | See [Automation](/pulsix/user/terraform/automation/). |
 | Timeouts | "Plan timeout (minutes)" and "Apply timeout (minutes)", whole minutes from 1 to 1440. A new workspace starts with 30 minutes for a plan and 2 hours for an apply. | Members who can write to the workspace |
 | Notifications | The channels that hear about the workspace. | Members who can write to the workspace |
 | Who can plan and apply | A read-only table. | Nobody; see below. |
@@ -64,4 +68,4 @@ Starting and stopping runs follows the same rules: whoever may plan may stop a p
 
 ## Deleting a workspace
 
-An admin deletes a workspace under "Danger zone" with "Delete workspace…". Its plans, runs, schedules, webhooks and notification rules go with it. The state in the bucket stays: nothing deletes it. The button is refused with "A Terraform run of this workspace is queued or running" while a run is active. A repository that a workspace uses cannot be deleted before the workspace.
+An admin deletes a workspace under "Danger zone" with "Delete workspace…". Its plans, runs, schedules, webhooks and notification rules go with it. The state in the bucket stays: nothing deletes it. The button is refused with "A Terraform run of this workspace is queued or running" while a run is active. A workspace that a job template takes its hosts from cannot be deleted ("… templates take their hosts from this workspace; switch them to Pulsix inventory first"), nor one that queued or running Ansible runs read, waiting runs included ("… runs that read this workspace are queued or running; cancel them first"). A repository that a workspace uses cannot be deleted before the workspace.
