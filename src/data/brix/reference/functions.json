@@ -1558,9 +1558,16 @@
           {
             "name": "calendarAgenda",
             "kind": "function",
-            "signature": "<E extends CalendarEventLike>(date: string, weekStart: number, events: readonly E[], timeZone?: string) => { day: string; events: E[]; }[]",
+            "signature": null,
             "value": null,
-            "description": "The agenda of `date`'s week: each day that has events, with its events (all-day and multi-day ones first, on every day they cover, then the timed ones in start order). Days without events are left out. A timed event across midnight is one item on its first day, or on the week's first day when it began before it, so every view shows the part in range. The compact list and the components' agenda print a day's parts with `calendarDayPieces`, which also lists a short night job on its second day."
+            "description": "The agenda of `date`'s week, or of its month with `agendaRange: 'month'`: each day that has events, with its events (all-day and multi-day ones first, on every day they cover, then the timed ones in start order). Days without events are left out. A timed event across midnight is one item on its first day, or on the range's first day when it began before it, so every view shows the part in range. The compact list and the components' agenda print a day's parts with `calendarDayPieces`, which also lists a short night job on its second day."
+          },
+          {
+            "name": "calendarCellGround",
+            "kind": "function",
+            "signature": "(cell: Element, target: EventTarget | null) => boolean",
+            "value": null,
+            "description": "Whether a press on a month cell landed on the cell's own ground: the cell itself, or its first row (the day number, and the day header beside it). A press on an event, on \"+n more\" or inside a panel the cell holds is not, and neither is one whose target the cell does not contain (a portalled panel's, which a framework may still deliver to the cell)."
           },
           {
             "name": "calendarDate",
@@ -1607,9 +1614,9 @@
           {
             "name": "calendarMonth",
             "kind": "function",
-            "signature": "<E extends CalendarEventLike>(date: string, weekStart: number, events: readonly E[], timeZone?: string, rows?: number, lines?: 1 | 2) => MonthWeek<E>[]",
+            "signature": "<E extends CalendarEventLike>(date: string, weekStart: number, events: readonly E[], timeZone?: string, rows?: number, lines?: 1 | 2 | 3) => MonthWeek<E>[]",
             "value": null,
-            "description": "The month view of `date`: the weeks that cover its month, from `weekStart` (0 is Sunday). Per week, the bars of all-day and multi-day events in lanes (an event across weeks is a bar in each, with `continuesBefore` and `continuesAfter`), and per day its timed events in start order (equal starts in the order given) and what fits `rows` rows: when the day holds more, the last row is left for \"+n more\". A timed event of 24 hours or more across days is a bar; a shorter one that crosses midnight is one item on its first day, or on the grid's first day when it began before. `rows` is `Infinity` for no limit: every event of a day gets a row and no day keeps one for '+n more'. With `lines` 2, `rows` counts lanes: a bar keeps its week's lane and a timed row takes two free lanes in a row (`lanes: 2`), and \"+n more\" takes the last lane when the rest does not fit; a single free lane between bars is left empty."
+            "description": "The month view of `date`: the weeks that cover its month, from `weekStart` (0 is Sunday). Per week, the bars of all-day and multi-day events in lanes (an event across weeks is a bar in each, with `continuesBefore` and `continuesAfter`), and per day its timed events in start order (equal starts in the order given) and what fits `rows` rows: when the day holds more, the last row is left for \"+n more\". A timed event of 24 hours or more across days is a bar; a shorter one that crosses midnight is one item on its first day, or on the grid's first day when it began before. `rows` is `Infinity` for no limit: every event of a day gets a row and no day keeps one for '+n more'. With `lines` 2 or 3, `rows` counts lanes: a bar keeps its week's lane and a timed row takes that many free lanes in a row (`lanes`), and \"+n more\" takes the last lane when the rest does not fit; free lanes between bars too few for a row are left empty."
           },
           {
             "name": "calendarMoved",
@@ -1628,9 +1635,9 @@
           {
             "name": "calendarRange",
             "kind": "function",
-            "signature": "(view: CalendarViewKind, given: string, givenWeekStart: number, workDays?: readonly number[]) => { start: string; end: string; }",
+            "signature": "(view: CalendarViewKind, given: string, givenWeekStart: number, workDays?: readonly number[], options?: CalendarRangeOptions) => { start: string; end: string; }",
             "value": null,
-            "description": "The first and last day a view shows for `date`: the weeks that cover its month, its week from `weekStart` (0 is Sunday) for the week and the agenda, the first and the last of its week's `workDays` for the work week, and the day itself for the day view."
+            "description": "The first and last day a view shows for `date`: the weeks that cover its month, its week from `weekStart` (0 is Sunday) for the week and the agenda, the first and the last of its week's `workDays` for the work week, the day itself for the day view, and `days` days from it for the `days` view, whatever the week start. With `agendaRange: 'month'` the agenda spans the month of `date`, its first day to its last."
           },
           {
             "name": "calendarResized",
@@ -1642,9 +1649,9 @@
           {
             "name": "calendarShownDays",
             "kind": "function",
-            "signature": "(view: CalendarViewKind, given: string, weekStart: number, workDays?: readonly number[]) => string[]",
+            "signature": "(view: CalendarViewKind, given: string, weekStart: number, workDays?: readonly number[], options?: CalendarRangeOptions) => string[]",
             "value": null,
-            "description": "The days a view shows for `date`, in order: the day itself for `day`, the work days of its week (from `weekStart`, 0 is Sunday) for `workweek`, the seven days of its week for `week` and `agenda`, and every day of the weeks that cover its month for `month`. `workDays` are ISO weekdays, 1 (Monday) to 7, Monday to Friday by default; invalid and repeated ones are dropped."
+            "description": "The days a view shows for `date`, in order: the day itself for `day`, `days` days from it for `days` (`calendarSpanDays`), the work days of its week (from `weekStart`, 0 is Sunday) for `workweek`, the seven days of its week for `week` and `agenda`, and every day of the weeks that cover its month for `month`. `workDays` are ISO weekdays, 1 (Monday) to 7, Monday to Friday by default; invalid and repeated ones are dropped."
           },
           {
             "name": "calendarSnap",
@@ -1654,11 +1661,18 @@
             "description": "`minutes` rounded to the nearest whole `step` (a step under 1 leaves them as they are)."
           },
           {
+            "name": "calendarSpanDays",
+            "kind": "function",
+            "signature": "(given?: number) => number",
+            "value": null,
+            "description": "How many days the `days` view shows for `given`: a whole number from 1 to 14, cut to a whole number and clamped into that range, and 3 when it is not a finite number."
+          },
+          {
             "name": "calendarStep",
             "kind": "function",
-            "signature": "(view: CalendarViewKind, date: string, n: number, workDays?: readonly number[], weekStart?: number) => string",
+            "signature": "(view: CalendarViewKind, date: string, n: number, workDays?: readonly number[], weekStart?: number, options?: CalendarRangeOptions) => string",
             "value": null,
-            "description": "The `date` `n` ranges away: the same day `n` months on for the month view (the month's last day when it has fewer), `n` weeks on for the week and the agenda, `n` days on for the day view, and for the work week `n` weeks on and then the first work day of that week (from `weekStart`, 0 is Sunday, Monday when it is not given)."
+            "description": "The `date` `n` ranges away: the same day `n` months on for the month view (the month's last day when it has fewer), `n` weeks on for the week and the agenda, `n` days on for the day view, and for the work week `n` weeks on and then the first work day of that week (from `weekStart`, 0 is Sunday, Monday when it is not given). An agenda over a month (`agendaRange: 'month'`) steps by months, as the month view does, and the `days` view by its count of days."
           },
           {
             "name": "calendarText",
@@ -1704,12 +1718,14 @@
           }
         ],
         "types": [
+          "CalendarAgendaRange",
           "CalendarBar",
           "CalendarDay",
           "CalendarDayPiece",
           "CalendarDayRow",
           "CalendarEventLike",
           "CalendarNameWords",
+          "CalendarRangeOptions",
           "CalendarText",
           "CalendarTimedBlock",
           "CalendarViewKind",
@@ -1935,21 +1951,28 @@
             "kind": "function",
             "signature": "<L extends RecurrenceDescribeLabels>(rule: RecurrenceRule, options?: RecurrenceStartOptions & { locale?: string; labels?: L; weekStart?: Weekday; }) => string",
             "value": null,
-            "description": "The rule in plain words, built from the label contract's templates (`labels`, the English defaults when not given) in three steps, each wrapping the last: the frequency and interval, what it falls on, how it ends. Weekday names and dates come from `Intl` in `locale` (the document's language when not given); a weekly rule's weekdays are listed in the week's order from `weekStart` (Monday, 1, when not given), joined as a list. A rule that leaves its day to the start, and a yearly rule, name the start's; with no readable `start` that part is left out."
+            "description": "The rule in plain words, built from the label contract's templates (`labels`, the English defaults when not given) in three steps, each wrapping the last: the frequency and interval, what it falls on, how it ends. Weekday names and dates come from `Intl` in `locale` (the document's language when not given); a weekly rule's weekdays are listed in the week's order from `weekStart` (Monday, 1, when not given), joined as a list. A rule that leaves its day to the start, and a yearly rule on the start's date, name the start's; with no readable `start` that part is left out. A yearly rule on a place in a month names the place and the month."
+          },
+          {
+            "name": "expandRecurrence",
+            "kind": "function",
+            "signature": "(rule: RecurrenceRule, options: RecurrenceExpandOptions) => RecurrenceExpansion",
+            "value": null,
+            "description": "The dates a rule falls on, from its start (`DTSTART`), in order: every date the rule makes, the excluded ones (`EXDATE`) included and marked, so that a list can show them struck through."
           },
           {
             "name": "followStart",
             "kind": "function",
             "signature": "(text: string, from: string, to: string, options?: { timeZone?: string; weekStart?: Weekday; }) => string",
             "value": null,
-            "description": "The rule rewritten for a start moved from `from` to `to` (decision 7 of the approved page): a weekly rule whose only day is `from`'s weekday takes `to`'s; a monthly rule on `from`'s day takes `to`'s day, on `from`'s place in the month takes `to`'s, and on the last working day keeps it when `to` is one and takes `to`'s place otherwise. A yearly rule, and a rule that leaves its day to the start, follow by themselves. A last date is rewritten in the new start's kind when the start gains or loses a time. Anything else, a kept rule and `''` come back as given, the same string."
+            "description": "The rule rewritten for a start moved from `from` to `to` (decision 7 of the approved page): a weekly rule whose only day is `from`'s weekday takes `to`'s; a monthly rule on `from`'s day takes `to`'s day, on `from`'s place in the month takes `to`'s, and on the last working day keeps it when `to` is one and takes `to`'s place otherwise; a yearly rule on a place in a month takes `to`'s month and place by the same rule. A yearly rule on the start's date, and a rule that leaves its day to the start, follow by themselves. A last date is rewritten in the new start's kind when the start gains or loses a time. Anything else, a kept rule and `''` come back as given, the same string."
           },
           {
             "name": "formatRecurrence",
             "kind": "function",
             "signature": "(rule: RecurrenceRule, options?: RecurrenceStartOptions & { weekStart?: Weekday; }) => string",
             "value": null,
-            "description": "The rule's text, its parts in a fixed order (`FREQ`, `INTERVAL` only over 1, `BYDAY`, `BYMONTHDAY`, `BYSETPOS`, `COUNT` or `UNTIL`, `WKST`), so the same rule is always the same text. `UNTIL` takes the start's kind: a date for a start that is a date (or none), else the last second of the chosen day in `timeZone`, as UTC. `WKST` is the rule's own when it has one, else it is written when `weekStart` (Monday, 1, when not given) is not Monday and a weekly rule has an interval over 1 and more than one day, where it changes which weeks are hit."
+            "description": "The rule's text, its parts in a fixed order (`FREQ`, `INTERVAL` only over 1, `BYMONTH`, `BYDAY`, `BYMONTHDAY`, `BYSETPOS`, `COUNT` or `UNTIL`, `WKST`), so the same rule is always the same text. `UNTIL` takes the start's kind: a date for a start that is a date (or none), else the last second of the chosen day in `timeZone`, as UTC. `WKST` is the rule's own when it has one, else it is written when `weekStart` (Monday, 1, when not given) is not Monday and a weekly rule has an interval over 1 and more than one day, where it changes which weeks are hit."
           },
           {
             "name": "formatRecurrenceDate",
@@ -1957,6 +1980,13 @@
             "signature": "(date: string, options?: { locale?: string; year?: boolean; }) => string",
             "value": null,
             "description": "A day as `describeRecurrence` names it, from `'YYYY-MM-DD'`: in full (`'30 June 2027'` in `en-GB`) or, with `year: false`, its day and month only. The text as given when it is no date."
+          },
+          {
+            "name": "formatRecurrenceOccurrence",
+            "kind": "function",
+            "signature": "(occurrence: Pick<RecurrenceOccurrence, \"date\" | \"time\">, options?: { locale?: string; }) => string",
+            "value": null,
+            "description": "A date as a list of dates names it, from its wall date and time: the weekday, the day, the month and the year, and the time when it has one (`'Tue, 19 Jan 2027, 18:00'` in `en-GB`). The zone plays no part, so a server and a browser in different zones word it alike."
           },
           {
             "name": "parseRecurrence",
@@ -1978,6 +2008,27 @@
             "signature": "number",
             "value": "99",
             "description": "The largest interval the field edits: every 99 days, weeks, months or years."
+          },
+          {
+            "name": "RECURRENCE_OCCURRENCE_LIMIT",
+            "kind": "constant",
+            "signature": "number",
+            "value": "100",
+            "description": "The most dates `expandRecurrence` lists when no `limit` is given, and the field's preview."
+          },
+          {
+            "name": "recurrenceExcludes",
+            "kind": "function",
+            "signature": "(exdate: string, occurrence: Pick<RecurrenceOccurrence, \"date\" | \"time\" | \"instant\">) => boolean",
+            "value": null,
+            "description": "Whether an excluded date (`EXDATE`), in any form `expandRecurrence` reads, names `occurrence`: what a list of dates asks to take an exclusion back out, whatever form it was written in."
+          },
+          {
+            "name": "recurrenceMonthName",
+            "kind": "function",
+            "signature": "(month: number, options?: { locale?: string; }) => string",
+            "value": null,
+            "description": "A month's name in `locale`, from its number (1 to 12): `'March'` for 3 in `en`."
           },
           {
             "name": "recurrenceOffStart",
@@ -2020,18 +2071,31 @@
             "signature": "(weekday: Weekday, options?: { locale?: string; width?: \"long\" | \"short\"; }) => string",
             "value": null,
             "description": "A weekday's name in `locale`, `long` or `short`; 7 January 2001 was a Sunday."
+          },
+          {
+            "name": "recurrenceWithin",
+            "kind": "function",
+            "signature": "(rule: RecurrenceRule, limits?: RecurrenceLimits) => boolean",
+            "value": null,
+            "description": "Whether a rule is within `limits`: its frequency among `frequencies` and its end's kind among `ends`. A list not given, or given empty, limits nothing."
           }
         ],
         "types": [
           "RecurrenceDescribeLabels",
           "RecurrenceEnd",
+          "RecurrenceExpandOptions",
+          "RecurrenceExpansion",
           "RecurrenceFrequency",
+          "RecurrenceLimits",
           "RecurrenceMonthly",
+          "RecurrenceOccurrence",
           "RecurrencePosition",
           "RecurrencePreset",
           "RecurrenceReading",
           "RecurrenceRule",
-          "RecurrenceStartOptions"
+          "RecurrenceStartOptions",
+          "RecurrenceStop",
+          "RecurrenceYearly"
         ]
       },
       {
@@ -2748,6 +2812,57 @@
         "types": []
       },
       {
+        "id": "frame-inspector",
+        "title": "Frame inspector",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "clampFrameInspectorWidth",
+            "kind": "function",
+            "signature": "(width: number, frameWidth?: number) => number",
+            "value": null,
+            "description": "`width` held into `frameInspectorBounds(frameWidth)` and rounded to a whole pixel. A width that is not a number (`NaN`, `undefined` read as one) is the minimum."
+          },
+          {
+            "name": "FRAME_INSPECTOR_MAIN_MIN_WIDTH",
+            "kind": "constant",
+            "signature": "number",
+            "value": "360",
+            "description": "The width a resizable panel always leaves the main region, in CSS pixels."
+          },
+          {
+            "name": "FRAME_INSPECTOR_MAX_WIDTH",
+            "kind": "constant",
+            "signature": "number",
+            "value": "560",
+            "description": "The widest a resizable panel is drawn, in CSS pixels."
+          },
+          {
+            "name": "FRAME_INSPECTOR_MIN_WIDTH",
+            "kind": "constant",
+            "signature": "number",
+            "value": "280",
+            "description": "The narrowest a resizable panel is drawn, in CSS pixels."
+          },
+          {
+            "name": "FRAME_INSPECTOR_SIZES",
+            "kind": "constant",
+            "signature": "Readonly<{ sm: 320; md: 380; lg: 440 }>",
+            "value": null,
+            "description": "The panel's named widths, in CSS pixels. Frozen."
+          },
+          {
+            "name": "frameInspectorBounds",
+            "kind": "function",
+            "signature": "(frameWidth?: number) => FrameInspectorBounds",
+            "value": null,
+            "description": "The range a resizable panel's width is held to in a frame `frameWidth` pixels wide: `FRAME_INSPECTOR_MIN_WIDTH` to `FRAME_INSPECTOR_MAX_WIDTH`, and never so wide that the main region drops under `FRAME_INSPECTOR_MAIN_MIN_WIDTH`. Where the frame is narrower than both minimums together the panel keeps its minimum and `max` equals `min`. A width that is not known yet (the server, a first render before any measuring) leaves the upper bound at `FRAME_INSPECTOR_MAX_WIDTH`."
+          }
+        ],
+        "types": ["FrameInspectorBounds", "FrameInspectorSize"]
+      },
+      {
         "id": "frame-list-detail",
         "title": "Frame list detail",
         "family": null,
@@ -2812,19 +2927,19 @@
           {
             "name": "frameSeparatorDrag",
             "kind": "function",
-            "signature": "(startWidth: number, dx: number, bounds: FrameListBounds, direction?: \"ltr\" | \"rtl\") => number",
+            "signature": "(startWidth: number, dx: number, bounds: FrameListBounds, direction?: \"ltr\" | \"rtl\", side?: FrameSeparatorSide) => number",
             "value": null,
-            "description": "The list's width while a pointer drags the separator: the width it had when the drag began, moved by the pointer's horizontal travel `dx` in the reading direction, clamped."
+            "description": "The pane's width while a pointer drags the separator: the width it had when the drag began, moved by the pointer's horizontal travel `dx` in the reading direction, clamped. A pane at the end (`side` `'end'`) grows as the pointer travels towards the start."
           },
           {
             "name": "frameSeparatorStep",
             "kind": "function",
-            "signature": "(press: FrameSeparatorKey, width: number, bounds: FrameListBounds, direction?: \"ltr\" | \"rtl\") => number | null",
+            "signature": "(press: FrameSeparatorKey, width: number, bounds: FrameListBounds, direction?: \"ltr\" | \"rtl\", side?: FrameSeparatorSide) => number | null",
             "value": null,
-            "description": "The list's width after a key press on the separator, or `null` for a key the separator does not take. ArrowLeft and ArrowRight move it `FRAME_LIST_STEP` pixels, `FRAME_LIST_STEP_LARGE` with Shift, following the reading direction: the list is at the start, so the arrow that points away from it widens it (ArrowRight in a left-to-right page, ArrowLeft in a right-to-left one). Home goes to the minimum and End to the maximum. The result is clamped, so at either end a further press answers the same width: the separator clamps, it never wraps. A key pressed with Alt, Ctrl or Meta is the browser's (Alt with ArrowLeft goes back in the history), so it answers `null` too; Shift is the large step."
+            "description": "The pane's width after a key press on the separator, or `null` for a key the separator does not take. ArrowLeft and ArrowRight move it `FRAME_LIST_STEP` pixels, `FRAME_LIST_STEP_LARGE` with Shift, following the reading direction: the arrow that points away from the pane widens it. A list is at the start (`side` `'start'`, the default), so ArrowRight widens it in a left-to-right page and ArrowLeft in a right-to-left one; an inspector's panel is at the end (`'end'`), so the same arrows narrow it there. Home goes to the minimum and End to the maximum. The result is clamped, so at either end a further press answers the same width: the separator clamps, it never wraps. A key pressed with Alt, Ctrl or Meta is the browser's (Alt with ArrowLeft goes back in the history), so it answers `null` too; Shift is the large step."
           }
         ],
-        "types": ["FrameListBounds", "FrameListSize", "FrameSeparatorKey"]
+        "types": ["FrameListBounds", "FrameListSize", "FrameSeparatorKey", "FrameSeparatorSide"]
       },
       {
         "id": "group-text",
@@ -3841,6 +3956,13 @@
             "description": "The labels the timeline family reads, with their English defaults."
           },
           {
+            "name": "TIMELINE_ROWS_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the timeline rows family reads, with their English defaults."
+          },
+          {
             "name": "TIMER_CHIP_LABELS",
             "kind": "constant",
             "signature": null,
@@ -3962,6 +4084,7 @@
           "TaskListLabels",
           "TextareaLabels",
           "TimelineLabels",
+          "TimelineRowsLabels",
           "TimePickerLabels",
           "TimerChipLabels",
           "TimeZoneSelectLabels",
@@ -4768,6 +4891,34 @@
             "description": "The axis of `days` days (1 to 7; anything else is read as the nearest) from `date`, each from `hours[0]` to `hours[1]` (whole hours, 07:00 to 19:00 when they cannot be drawn), in `timeZone` (the runtime's own when none is given). `date` is read as the calendar view reads it."
           },
           {
+            "name": "availabilityCellMove",
+            "kind": "function",
+            "signature": "(cell: { row: number; column: number; }, key: AvailabilityCellKey, rows: number, columns: number) => { row: number; column: number; }",
+            "value": null,
+            "description": "A cell after a key in a day-columns grid of `rows` by `columns`: `back` and `on` move a day (the caller maps ArrowLeft and ArrowRight in the reading direction), `up` and `down` a row, `first` and `last` to the row's first and last day. Every move clamps at the grid's edges: at an edge nothing moves."
+          },
+          {
+            "name": "availabilityConflicts",
+            "kind": "function",
+            "signature": "(rows: readonly AvailabilityRowLike[], draft: AvailabilitySpan | null | undefined) => AvailabilityConflict[]",
+            "value": null,
+            "description": "What `draft` overlaps that makes its row busy, in row order and within a row the blocks before the closures: a `busy` or `out-of-office` block (the grid rings it) and a closure (the grid rings only the range), as `availabilitySummary` counts them. A tentative block, time outside the working hours and a row that does not show its calendar are none, and a span that only touches the range does not overlap it."
+          },
+          {
+            "name": "availabilityDayColumns",
+            "kind": "function",
+            "signature": "(date: string, count: \"month\" | number) => string[]",
+            "value": null,
+            "description": "The days a day-columns grid shows: every day of the month `date` falls in for `'month'`, else `count` days from `date` (a whole number from 1 to 62; anything else is read as the nearest, and a value that is no number as the month)."
+          },
+          {
+            "name": "availabilityDays",
+            "kind": "function",
+            "signature": "(row: AvailabilityRowLike, days: readonly string[], hours: readonly [number, number] | undefined, timeZone?: string) => AvailabilityDay[]",
+            "value": null,
+            "description": "A row's days in a day-columns grid, one per `days` entry. A day's working window is the part of its shown `hours` (whole hours, 07:00 to 19:00 when they cannot be drawn) that the row's working hours cover, or all of it when the row gives none; its taken time is what its busy and out-of-office blocks and its closures cover of that window. A tentative block takes nothing. A row that does not show its calendar has no days."
+          },
+          {
             "name": "availabilityDrag",
             "kind": "function",
             "signature": "(axis: AvailabilityAxis, range: AvailabilityAxisRange, kind: \"move\" | \"start\" | \"end\", by: number, givenSnap: number) => AvailabilityAxisRange",
@@ -4821,7 +4972,7 @@
             "kind": "function",
             "signature": "(row: AvailabilityRowLike, axis?: AvailabilityAxis) => AvailabilityEntry[]",
             "value": null,
-            "description": "What a row's cell says, in time order: its blocks and its working hours, a block before the hours that start with it. Nothing for a row that does not show its calendar, or for a span that cannot be read. Given the `axis`, only what it draws, each with the shown day it is first drawn on (`day`)."
+            "description": "What a row's cell says, in time order: its blocks, its closures (a closure's `label` as its `title`) and its working hours, a block before a closure and a closure before the hours that start with it. Nothing for a row that does not show its calendar, or for a span that cannot be read. Given the `axis`, only what it draws, each with the shown day it is first drawn on (`day`)."
           },
           {
             "name": "availabilityShift",
@@ -4829,6 +4980,13 @@
             "signature": "<T extends AvailabilitySpan>(range: T, days: number, timeZone?: string) => T | { start: string; end: string; }",
             "value": null,
             "description": "A range moved by `days` whole days in `timeZone`, each end keeping its wall time (a day the clocks change on keeps 15:00 at 15:00): ISO strings with the zone's offset. A range that cannot be read is returned as it is."
+          },
+          {
+            "name": "availabilitySlot",
+            "kind": "function",
+            "signature": "(axis: AvailabilityAxis, row: AvailabilityRowLike, at: number, givenSnap: number) => AvailabilitySlot | null",
+            "value": null,
+            "description": "The slot a press at `at` (minutes on the axis) on `row` stands for: the `snap` grid point at or before it, as `availabilityPlace` starts a range there, written as the instant and the day it falls on, and never earlier than the end of a block or closure that grid point falls in (a press at 09:25 just after a block that ends at 09:20 is 09:20 on a 15-minute grid). `null` where nothing may be created: a row that does not show its calendar, and a press on an instant inside a block of any kind or a closure. Time outside the working hours is empty time."
           },
           {
             "name": "availabilitySnap",
@@ -4842,7 +5000,7 @@
             "kind": "function",
             "signature": "(rows: readonly AvailabilityRowLike[], draft: AvailabilitySpan | null | undefined) => AvailabilitySummary",
             "value": null,
-            "description": "Who is free over `draft`: a row that does not show its calendar (`access` other than `shown`) is not shown; a row with a busy or out-of-office block overlapping the range is busy; a row whose every overlapping block is tentative is tentative; every other row is free. Time outside a row's working hours does not make it busy. A block that only touches the range does not overlap it."
+            "description": "Who is free over `draft`: a row that does not show its calendar (`access` other than `shown`) is not shown; a row with a busy or out-of-office block or a closure overlapping the range is busy (a closed row is not free); a row whose every overlapping block is tentative is tentative; every other row is free. Time outside a row's working hours does not make it busy. A block that only touches the range does not overlap it."
           },
           {
             "name": "availabilityZoneName",
@@ -4858,11 +5016,17 @@
           "AvailabilityAxisRange",
           "AvailabilityBlockKind",
           "AvailabilityBlockLike",
+          "AvailabilityCellKey",
+          "AvailabilityClosure",
+          "AvailabilityConflict",
+          "AvailabilityDay",
+          "AvailabilityDayState",
           "AvailabilityEntry",
           "AvailabilityHourMark",
           "AvailabilityKey",
           "AvailabilityPiece",
           "AvailabilityRowLike",
+          "AvailabilitySlot",
           "AvailabilitySpan",
           "AvailabilityState",
           "AvailabilitySummary"
@@ -6355,6 +6519,164 @@
           }
         ],
         "types": ["TimelineDay", "TimelineDayHeadingOptions"]
+      },
+      {
+        "id": "timeline-rows",
+        "title": "Timeline rows",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "TIMELINE_ROWS_STEP",
+            "kind": "constant",
+            "signature": "number",
+            "value": "15",
+            "description": "The step a move snaps to when none is given, or the given one cannot be used: 15 minutes."
+          },
+          {
+            "name": "timelineAxis",
+            "kind": "function",
+            "signature": "(rows: readonly TimelineRowWindow[], given?: TimelineSpan | null) => TimelineSpan",
+            "value": null,
+            "description": "The shown axis: `given` when it reads as a span, else the whole hours round every row's window (the earliest start rounded down, the latest end rounded up), else 08:00 to 18:00 when there is no row."
+          },
+          {
+            "name": "timelineCarryKey",
+            "kind": "function",
+            "signature": "(event: Pick<KeyboardEvent, \"key\" | \"shiftKey\" | \"altKey\" | \"ctrlKey\" | \"metaKey\">, rtl: boolean) => TimelineCarryKey | null",
+            "value": null,
+            "description": "The carry key a key press is, or `null`: ArrowLeft and ArrowRight move a step in the reading direction (`rtl` turns them), with Shift they move the end, and ArrowUp and ArrowDown change the row. An arrow with Alt, Ctrl or Meta, Shift with Up or Down, and every other key are `null`."
+          },
+          {
+            "name": "timelineCarryStep",
+            "kind": "function",
+            "signature": "(rows: readonly TimelineRowWindow[], place: TimelinePlace, key: TimelineCarryKey, step: number) => TimelinePlace",
+            "value": null,
+            "description": "The place a carry key moves a block to, clamped. A step moves the start to the next multiple of `step` either way (a block off the step snaps onto it first) and keeps the length, inside the row's window; an end step moves the end the same way, never closer than one step to the start (or the length the block has, when shorter) and never past the window. A row key goes to the nearest row that way whose window can hold the block's length, skipping rows that cannot, the span clamped into its window; with none that way the place is unchanged. The place is returned as it was when nothing moves."
+          },
+          {
+            "name": "timelineClamp",
+            "kind": "function",
+            "signature": "(span: TimelineSpan, window: TimelineSpan) => TimelineSpan",
+            "value": null,
+            "description": "A span moved into a window, its length kept: pushed in from whichever side it overhangs. A span longer than the window is cut to the window, which is the only change to a length it makes."
+          },
+          {
+            "name": "timelineClock",
+            "kind": "function",
+            "signature": "(minutes: number) => string",
+            "value": null,
+            "description": "Minutes from midnight as `'HH:MM'`; 1440 is `'24:00'`. Clamped to the day, rounded."
+          },
+          {
+            "name": "timelineDrag",
+            "kind": "function",
+            "signature": "(span: TimelineSpan, kind: TimelineDragKind, delta: number, window: TimelineSpan, step: number) => TimelineSpan",
+            "value": null,
+            "description": "A span after a pointer drag of `delta` minutes, snapped to `step` and clamped to `window`. A move keeps the length; an edge moves alone and never comes closer than one step to the other (or the span's own length, when that is shorter)."
+          },
+          {
+            "name": "timelineFits",
+            "kind": "function",
+            "signature": "(window: TimelineSpan, length: number) => boolean",
+            "value": null,
+            "description": "Whether a window can hold a span of `length` minutes."
+          },
+          {
+            "name": "timelineFocusKey",
+            "kind": "function",
+            "signature": "(event: Pick<KeyboardEvent, \"key\" | \"shiftKey\" | \"altKey\" | \"ctrlKey\" | \"metaKey\">, rtl: boolean) => TimelineFocusKey | null",
+            "value": null,
+            "description": "The focus key a key press is, or `null`: ArrowLeft and ArrowRight in the reading direction, ArrowUp and ArrowDown, Home and End; with Alt, Ctrl, Meta or Shift it is `null`."
+          },
+          {
+            "name": "timelineFocusMove",
+            "kind": "function",
+            "signature": "(rowIds: readonly string[], blocks: readonly TimelineFocusBlock[], id: string, key: TimelineFocusKey) => string | null",
+            "value": null,
+            "description": "The block the focus moves to from `id`, clamped: `previous` and `next` the block before or after it in its row (by start, then in the order given), `first` and `last` its row's first and last, and `up` and `down` the nearest row that way holding a block, at the block whose start is closest to this one's (the earlier on a tie). `id` itself at an end, and `null` when `id` is no block. `rowIds` is the rows' order."
+          },
+          {
+            "name": "timelineFreeLane",
+            "kind": "function",
+            "signature": "(placed: readonly { start: number; end: number; lane: number; }[], span: { start: number; end: number; }) => number",
+            "value": null,
+            "description": "The lane a moving span takes among spans that keep their lanes: the lowest lane in which it overlaps none of them (two spans that only touch do not overlap). A carried block takes it, so the blocks around it stay where they are at rest while it moves; the lanes are worked out anew with `timelineLanes` once the move is settled. A placed span that is not usable takes no room."
+          },
+          {
+            "name": "timelineHourMarks",
+            "kind": "function",
+            "signature": "(axis: TimelineSpan) => number[]",
+            "value": null,
+            "description": "Every whole hour on the axis, its ends included, in minutes."
+          },
+          {
+            "name": "timelineLanes",
+            "kind": "function",
+            "signature": "<T extends { start: number; end: number; }>(spans: readonly T[], key?: (span: T, index: number) => string) => { lanes: Map<string, number>; count: number; }",
+            "value": null,
+            "description": "Lanes for spans that overlap: each span's lane (0 first) and how many lanes there are. Spans are taken by start, a longer one first on a tie, then in the order given, and each goes into the first lane whose last span has ended by its start, so two spans that only touch share a lane. The result is the fewest lanes the spans need. `key` names a span in the result (its index by default); a span whose start or end is not a finite number, or whose end is not after its start, is given lane 0 and takes no room."
+          },
+          {
+            "name": "timelineMinutes",
+            "kind": "function",
+            "signature": "(time: unknown) => number | null",
+            "value": null,
+            "description": "Minutes from midnight of an `'HH:MM'` time, or `null` for anything else. `'24:00'` is read as 1440, the end of the day; any other hour past 23 and a minute past 59 are refused."
+          },
+          {
+            "name": "timelineRowPlace",
+            "kind": "function",
+            "signature": "(rows: readonly TimelineRowWindow[], place: TimelinePlace, targetRowId: string | null) => TimelinePlace",
+            "value": null,
+            "description": "Where a block lands when a pointer carries it over `targetRowId`: in that row when its window can hold the block's length, else in the row it is in now (`place.rowId`), clamped to that row's window either way. A row it does not know is no target."
+          },
+          {
+            "name": "timelineShare",
+            "kind": "function",
+            "signature": "(minutes: number, axis: TimelineSpan) => number",
+            "value": null,
+            "description": "Where a time stands on the axis, as a share from 0 to 1 of its length."
+          },
+          {
+            "name": "timelineSnap",
+            "kind": "function",
+            "signature": "(minutes: number, step: number) => number",
+            "value": null,
+            "description": "`minutes` snapped to the nearest multiple of `step`."
+          },
+          {
+            "name": "timelineSpan",
+            "kind": "function",
+            "signature": "(start: unknown, end: unknown) => TimelineSpan | null",
+            "value": null,
+            "description": "A span read from two `'HH:MM'` times, or `null` when either is unreadable or the end is not after the start."
+          },
+          {
+            "name": "timelineStep",
+            "kind": "function",
+            "signature": "(given?: number) => number",
+            "value": null,
+            "description": "The step to snap to: a whole number of minutes from 1 to 1440, else `TIMELINE_ROWS_STEP`."
+          },
+          {
+            "name": "timelineWords",
+            "kind": "function",
+            "signature": "(title: string, row: string, span: TimelineSpan) => TimelineWords",
+            "value": null,
+            "description": "The words of a block at a place, its times as `'HH:MM'`."
+          }
+        ],
+        "types": [
+          "TimelineCarryKey",
+          "TimelineDragKind",
+          "TimelineFocusBlock",
+          "TimelineFocusKey",
+          "TimelinePlace",
+          "TimelineRowWindow",
+          "TimelineSpan",
+          "TimelineWords"
+        ]
       },
       {
         "id": "time-of-day",

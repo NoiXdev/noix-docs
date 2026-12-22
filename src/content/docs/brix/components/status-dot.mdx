@@ -2,9 +2,13 @@
 title: Status dot
 description: A dot in a tone beside a label, for the state of something the application depends on.
 sidebar:
-  order: 113
+  order: 114
 ---
 
 import BrixApi from '../../../../components/brix/BrixApi.astro';
 
 <BrixApi family="status-dot" />
+
+## Notes
+
+A dot with a colour tone, `{ colour: '#7c3aed' }` or a tone made with `toneFromColour`, says no state word, so `label` is its name. The two packages hold that rule in different places. In the React package `label` is required by the type unless the dot is `decorative`, so a colour dot without a name does not compile. The Vue package cannot express that in its props: a colour dot without `label` renders with no name and warns once in development, after it is mounted, so a server render stays quiet. In both packages a colour that cannot be used draws the unknown state's hollow ring and warns once in development.

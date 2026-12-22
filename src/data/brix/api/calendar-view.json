@@ -43,7 +43,25 @@
             "type": "CalendarViewName[]",
             "required": false,
             "default": "() => ['month', 'week', 'agenda']",
-            "description": "The views the switch offers, drawn in the order Day, Work week, Week, Month, Agenda; one view hides the switch.",
+            "description": "The views the switch offers, drawn in the order Day, Days, Work week, Week, Month, Agenda; one view hides the switch.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "agendaRange",
+            "type": "'week' | 'month'",
+            "required": false,
+            "default": "'week'",
+            "description": "How far the agenda reaches: the week of `date`, or with `'month'` its month, day by day, with Previous and Next a month back or on.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "days",
+            "type": "number",
+            "required": false,
+            "default": "3",
+            "description": "How many days the `days` view shows from `date`, whatever the week start: 1 to 14, a whole number; 3 when not given.",
             "kind": "prop",
             "source": "brix"
           },
@@ -139,10 +157,10 @@
           },
           {
             "name": "eventLines",
-            "type": "1 | 2",
+            "type": "1 | 2 | 3",
             "required": false,
             "default": "1",
-            "description": "The lines of a month's timed row: `2` draws the time range and the `detail` under the title, in six lanes of a day (a bar and \"+n more\" take one).",
+            "description": "The lines of a month's timed row: `2` draws the time range and the `detail` under the title, in six lanes of a day (a bar and \"+n more\" take one); `3` adds a third line `event-content` fills, to rows and hour blocks, and the month's cells grow to every row.",
             "kind": "prop",
             "source": "brix"
           },
@@ -239,7 +257,7 @@
           {
             "name": "day-open",
             "payload": "day: string",
-            "description": "Enter on a day; only offered when something listens.",
+            "description": "Enter on a day, or a press on a month cell's empty area; only offered when something listens.",
             "source": "brix"
           },
           {
@@ -264,7 +282,7 @@
           {
             "name": "event-content",
             "props": "CalendarEventScope",
-            "description": "In place of an event's title, in every view, in the compact day list (`kind` `day`) and in the \"+n more\" list, inside the title's box: one line, cut with an ellipsis. Not read: give `eventLabel` its words. Drawn again when its event, the reactive state it reads or the slot's function changes, not for a plain value changed in place. Rendering nothing draws an empty title."
+            "description": "In place of an event's title, in every view, in the compact day list (`kind` `day`) and in the \"+n more\" list, inside the title's box: one line, cut with an ellipsis. With `eventLines` 3 a month row and a block draw their own title and ask it for the third line instead, with `area: 'note'`. Not read: give `eventLabel` its words. Drawn again when its event, the reactive state it reads or the slot's function changes, not for a plain value changed in place. Rendering nothing draws an empty title."
           },
           {
             "name": "day-header",
@@ -334,7 +352,25 @@
             "type": "CalendarViewName[]",
             "required": false,
             "default": "DEFAULT_VIEWS",
-            "description": "The views the switch offers, drawn in the order Day, Work week, Week, Month, Agenda; one view hides the switch.",
+            "description": "The views the switch offers, drawn in the order Day, Days, Work week, Week, Month, Agenda; one view hides the switch.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "agendaRange",
+            "type": "'week' | 'month'",
+            "required": false,
+            "default": "'week'",
+            "description": "How far the agenda reaches: the week of `date`, or with `'month'` its month, day by day, with Previous and Next a month back or on.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "days",
+            "type": "number",
+            "required": false,
+            "default": "3",
+            "description": "How many days the `days` view shows from `date`, whatever the week start: 1 to 14, a whole number; 3 when not given.",
             "kind": "prop",
             "source": "brix"
           },
@@ -469,7 +505,7 @@
             "type": "(day: string) => void",
             "required": false,
             "default": null,
-            "description": "Called with a day on Enter; the day takes Enter only when this is given. Never in the compact presentation.",
+            "description": "Called with a day on Enter, or on a press on a month cell's empty area; the day takes Enter and the press only when this is given. Never in the compact presentation.",
             "kind": "callback",
             "source": "brix"
           },
@@ -538,10 +574,10 @@
           },
           {
             "name": "eventLines",
-            "type": "1 | 2",
+            "type": "1 | 2 | 3",
             "required": false,
             "default": "1",
-            "description": "The lines of a month's timed row: `2` draws the time range and the `detail` under the title, in six lanes of a day (a bar and \"+n more\" take one).",
+            "description": "The lines of a month's timed row: `2` draws the time range and the `detail` under the title, in six lanes of a day (a bar and \"+n more\" take one); `3` adds a third line `eventContent` fills, to rows and hour blocks, and the month's cells grow to every row.",
             "kind": "prop",
             "source": "brix"
           },
@@ -550,7 +586,7 @@
             "type": "ReactNode | ((scope: CalendarEventScope) => ReactNode)",
             "required": false,
             "default": null,
-            "description": "In place of an event's title wherever it is drawn, inside the title's own box: one line, cut with an ellipsis. A node, or a function of the event, the view, the day and the kind. The event's name is still built from the event (time, title, `status`), so what this draws is not read: give `eventLabel` the words it adds, and put nothing interactive in it (it is inside the event's button or link). An inline function or element is new on each render of the calendar and draws every event again; `useCallback`, `useMemo` or a value outside the component keeps them. A function that returns `null` or `undefined` draws the event's title; the Vue package's slot that renders nothing draws an empty title instead.",
+            "description": "In place of an event's title wherever it is drawn, inside the title's own box: one line, cut with an ellipsis. A node, or a function of the event, the view, the day and the kind. The event's name is still built from the event (time, title, `status`), so what this draws is not read: give `eventLabel` the words it adds, and put nothing interactive in it (it is inside the event's button or link). An inline function or element is new on each render of the calendar and draws every event again; `useCallback`, `useMemo` or a value outside the component keeps them. A function that returns `null` or `undefined` draws the event's title; the Vue package's slot that renders nothing draws an empty title instead. With `eventLines` 3 a month row and a block draw their own title and ask it for the third line instead, with `area: 'note'` in its scope; `null` or `undefined` there leaves the third line out.",
             "kind": "render",
             "source": "brix"
           },
