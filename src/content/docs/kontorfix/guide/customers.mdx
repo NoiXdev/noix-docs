@@ -1,0 +1,90 @@
+---
+title: Customers
+description: Create customer organizations, license packages to them, turn their portal on or off, and invite the people who use it.
+sidebar:
+  order: 4
+---
+
+import { Image } from 'astro:assets';
+import orgSettings from '../../../../assets/kontorfix/organization-settings.png';
+import orgLicences from '../../../../assets/kontorfix/organization-licences.png';
+
+In Kontorfix a customer is an organization. Each customer has its own registries, tokens and people, and sees only what is assigned to it. One organization is the operator: yours. Everything on this page is for super admins, unless it says otherwise.
+
+## Organizations
+
+*Kunden* (customers) in the sidebar lists every organization with its slug, its type (*Betreiber* (operator) or *Kunde* (customer)), and how many registries and users it has.
+
+*Kunde anlegen* (create customer) asks for a *Name* and a *Slug*. The slug is the customer's namespace: it is the first part of every registry address, `/r/<slug>/<registry>`, and of the portal address, `/c/<slug>`.
+
+A customer can be deleted only once it has no registries, users, robots and packages left. The operator organization cannot be deleted.
+
+Open a customer to see the tabs *Einstellungen* (settings), *Lizenzen* (licences), *Registries*, *Mitglieder* (members) and *Tokens*. *Kundenportal öffnen* (open customer portal) opens this customer's portal.
+
+## Settings
+
+<Image src={orgSettings} alt="The Einstellungen tab of the customer Bergmann Schreinerei with the cards Name und Adresse (Name, Slug), Benachrichtigung und Portal (Ausfall-Digest set to Stündlich, the switch Kundenportal turned on) and Repositories beim Push anlegen (Erben, An, Aus)." width={460} densities={[1, 2]} />
+
+### Name and slug
+
+Changing the slug changes all of the customer's addresses at once: every registry's `/r/` address and the portal address. Kontorfix shows the old and new addresses and asks before it saves. There are no redirects, so client configurations and saved portal links must be updated. Registries on their own hostname stay reachable there. Only the old one-part `/r/<registry>` addresses without the organization still follow the rename.
+
+### Failure digest and portal
+
+- *Ausfall-Digest* (failure digest): how often this customer's [notification recipients](/kontorfix/guide/webhooks-and-notifications/#notifications) get a summary mail of failed background runs. *Stündlich* (hourly, the default), *Täglich* (daily) or *Aus* (off).
+- *Kundenportal* (customer portal): on by default.
+
+### Enable or disable the portal
+
+Turn *Kundenportal* off and the portal address `/c/<slug>` answers with a 404. The customer's registries keep serving packages, so builds are not affected.
+
+### Docker push and package types
+
+- *Repositories beim Push anlegen* (create repositories on push): *Erben* (inherit) follows the [system setting](/kontorfix/admin/configuration/system/#docker-push), *An* (on) or *Aus*. A customer can only narrow it: if it is off for the instance, *An* here has no effect.
+- *Registry-Typen* (registry types): by default the customer gets every type the instance allows, including types turned on later. Untick types to restrict it. A type that is off serves nothing from this customer's registries.
+
+## Licences
+
+A licence gives a customer a [shared package](/kontorfix/guide/packages/#sharing) of the operator, with a version window and an end date. The package must be shared first.
+
+<Image src={orgLicences} alt="The Lizenzen tab of the customer Krämer und Söhne Elektrotechnik with the explanation of licences and one licensed package, nordlicht/shop-theme, with the version window 3.0.0 and an end date." width={460} densities={[1, 2]} />
+
+On the customer's *Lizenzen* tab, choose *Paket lizenzieren* (license package). From the package side, the *Freigaben* (shares) tab of the package has *Organisation freigeben* (share with organization). It also works for people who administer the operator organization without being super admins (its maintainers, or admins through *Weitere Organisationen*, further organizations), but only for customers they also administer. The customer pages themselves are for super admins only. Both entry points ask for:
+
+- *Verfügbar bis* (available until): empty means no end.
+- *Version ab (inkl.)* (version from, inclusive) and *Version bis (exkl.)* (version to, exclusive), both optional.
+
+Before you save, the dialog shows how the licence affects the customer's existing registry assignments: which ones it narrows, and which would then serve no version at all.
+
+A licence does two things:
+
+- The customer gets the package through its organization-wide address, `/o/<slug>`, without it being assigned to one of its registries.
+- It is the ceiling for every registry of the customer. A registry assignment never serves more versions than the licence allows.
+
+Expiry and removal are not the same:
+
+- When a licence **expires**, no registry of the customer serves the package any more.
+- When you **remove** a licence, only the ceiling goes. The customer's registry assignments stay as they are.
+
+## Members
+
+The *Mitglieder* tab has two parts:
+
+- *Nutzer* (users): people whose home organization is this customer. New ones are created under *Nutzer* in the sidebar (see below).
+- *Weitere Mitglieder* (further members): people of other organizations who also get access to this customer's registries, each with their own *Rolle* (role). Add them by name and choose *Hinzufügen* (add).
+
+## Inviting users
+
+*Nutzer* in the sidebar lists every account. *Nutzer anlegen* (create user) asks for:
+
+- *Name* and *E-Mail*.
+- *Organisation* (organization): the user's home organization.
+- *Rolle*: *Member*, *Maintainer* or *Admin*. A member uses the customer portal only. Maintainers and admins also get the admin UI for that organization. See [Who sees what](/kontorfix/guide/getting-started/#who-sees-what).
+- *Super-Admin*: full access to every organization and the instance settings. Leave it off for customers.
+- *Zugang* (access): *Einladung per E-Mail senden* (send an invitation by email), the default, or *Passwort direkt setzen* (set the password directly, at least 8 characters).
+
+An invitation mails a link with which the person sets their own password. The link is valid for 60 minutes. Until it is used, the list marks the user *Einladung offen* (invitation pending), and the row menu has *Einladung erneut senden* (send invitation again). Invitations need working mail: see [Mail](/kontorfix/admin/configuration/mail/).
+
+On a user's edit page, *Weitere Organisationen* (further organizations) gives the person access to more organizations, with a role for each. Changes there apply at once.
+
+Customers sign in with a password and two-factor, with a passkey, or with single sign-on if you set it up (see [Sign-in with OIDC](/kontorfix/admin/configuration/oidc/)). The [Customer portal](/kontorfix/portal/signing-in/) section of this documentation is written for them, so you can send them straight there.

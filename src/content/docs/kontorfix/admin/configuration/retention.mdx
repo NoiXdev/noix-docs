@@ -1,0 +1,52 @@
+---
+title: Retention and clean-up
+description: Decide which Docker image tags are kept with retention policies, and how the storage clean-up frees the space afterwards.
+sidebar:
+  order: 5
+---
+
+import { Image } from 'astro:assets';
+import retention from '../../../../../assets/kontorfix/retention.png';
+
+Docker repositories grow with every push. Two things keep them in check: **retention policies** decide which tags stay, and the **storage clean-up** removes data no tag needs anymore. A new instance removes nothing until you pick a policy.
+
+## Retention policies
+
+Open *Retention* in the sidebar. The page *Aufbewahrungsrichtlinien* (retention policies) lists the named rule sets.
+
+<Image src={retention} alt="The page Aufbewahrungsrichtlinien with the button Neue Richtlinie and one published policy, Letzte 10 Versionen behalten, with the rule Letzte 10 behalten and icons for dry run, edit and delete." width={460} densities={[1, 2]} />
+
+Choose *Neue Richtlinie* (new policy), give it a *Name* and add rules:
+
+| Rule | Effect |
+|---|---|
+| *Letzte N behalten* (keep the last N) | Keeps the newest N tags. |
+| *Jünger als N Tage* (newer than N days) | Keeps tags younger than N days. |
+| *Passend zu Muster* (matching a pattern) | Keeps tags that match a pattern with `*`, for example `v*` or `release-*`. |
+| *Nie löschen* (never delete) | A shield, not a keep rule: matching tags are never removed and do not count towards *Letzte N behalten*. |
+| *Ungetaggte behalten (Tage)* (keep untagged, days) | Images pushed by digest without a tag are kept this many days instead of only the grace period. |
+
+Keep rules are combined with OR: a tag stays if at least one rule keeps it. Adding a rule never removes more. A policy needs at least one keep rule or the untagged rule. A shield never selects tags; it only adds protection to a policy that has keep rules.
+
+*Für alle Organisationen veröffentlichen* (publish for all organizations) lets every organization assign the policy to its own repositories. They can use it, but only the operator can edit it.
+
+## Where a policy applies
+
+- The instance default is set in the [system settings](/kontorfix/admin/configuration/system/#retention-and-clean-up) under *Instanz-Vorgabe*. It applies to every repository without a policy of its own.
+- A repository can have its own policy or its own rules. Its own rules always win over a policy.
+
+A policy that is the instance default cannot be deleted. Remove it from the system settings first. Deleting any other policy leaves its repositories keeping all their tags.
+
+## Dry run
+
+Each policy has a dry-run icon in its row. The dry run (*Probelauf*) removes nothing. Pick a repository, start it with *Probelauf starten* (start dry run), and Kontorfix lists for each tag whether it would be removed and which rule keeps it. From there you can apply the policy right away with *Anwenden* (apply).
+
+Otherwise policies are applied automatically every night at 03:10 (UTC).
+
+## Storage clean-up
+
+Removing a tag does not free space yet. The storage clean-up (*Speicherbereinigung* in the sidebar) removes what no tag reaches anymore: orphaned manifests and layers, expired upload sessions, and empty repositories left behind by aborted pushes. It knows no rules; which tags live is decided only by retention.
+
+It only removes data older than the grace period (*Schonfrist*, 24 hours by default, set in the system settings). This protects pushes that are still running, whose layers are not referenced until the manifest arrives. The page shows how much the grace period currently holds back. A number above zero is not an error.
+
+The clean-up runs every night at 03:40 (UTC). *Jetzt bereinigen* (clean up now) starts a run in the background.

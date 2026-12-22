@@ -1,0 +1,43 @@
+---
+title: Storage
+description: Choose whether package files live on the server or in S3-compatible object storage, and test the connection before you switch.
+sidebar:
+  order: 3
+---
+
+import { Image } from 'astro:assets';
+import storage from '../../../../../assets/kontorfix/admin-storage.png';
+
+Package files (archives, tarballs, Python distributions, image layers) are stored either on the server or in an S3-compatible bucket. You choose in the admin UI under *System* → *Speicher* (storage).
+
+<Image src={storage} alt="The Speicher page with the card Ablage der Paket-Artefakte, the driver set to Lokal, and the card Verbindungstest with the button Verbindung testen." width={460} densities={[1, 2]} />
+
+## Driver
+
+Under *Ablage der Paket-Artefakte* (where package files are stored), *Treiber* (driver) has two choices:
+
+- *Lokal* (local): the server's file system. In the Docker setup this is the `artifacts` volume, so the volume must persist.
+- *S3-kompatibel* (S3-compatible): S3 or a compatible service such as MinIO.
+
+For S3, fill in:
+
+| Field | Meaning |
+|---|---|
+| *Access-Key*, *Secret-Key* | The credentials. The secret is stored encrypted and shows *Gesetzt* (set) once saved. |
+| *Region* | For example `eu-central-1`. |
+| *Bucket* | The bucket name. |
+| *Endpoint* | Optional, for S3-compatible services, for example `https://minio.example.com`. |
+| *Öffentliche URL* (public URL) | Optional. |
+| *Path-Style-Endpoint verwenden* (use path-style endpoint) | Turn on if your service needs path-style addresses. |
+
+The endpoint may be an internal address, such as a MinIO container on the same Docker network.
+
+Git mirrors of packages synced from Git stay in the `artifacts` volume with either driver.
+
+## Connection test
+
+Before you save, choose *Verbindung testen* (test connection) under *Verbindungstest* (connection test). It writes, reads and deletes a test file with the values in the form, even unsaved ones. A broken storage configuration stops package downloads, so test first.
+
+## Switching storage
+
+When you switch the target, Kontorfix asks *Speicher wechseln?* (switch storage?). New files go to the new target from then on. Files that are already stored are **not** copied. Anything that only exists in the old storage is missing until you copy it over yourself. Confirm with *Wechseln und speichern* (switch and save).

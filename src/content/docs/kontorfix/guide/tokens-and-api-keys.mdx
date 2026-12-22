@@ -1,0 +1,77 @@
+---
+title: Tokens and API keys
+description: The difference between registry tokens and personal API keys, read versus publish rights, creating them, and revoking them.
+sidebar:
+  order: 5
+---
+
+import { Image } from 'astro:assets';
+import tokens from '../../../../assets/kontorfix/tokens.png';
+import accessTokens from '../../../../assets/kontorfix/settings-access-tokens.png';
+
+Kontorfix has two kinds of credentials, for two different jobs:
+
+| | Registry token | API key |
+|---|---|---|
+| Used by | Composer, npm, pip and Docker | Scripts and integrations that call the REST API |
+| Starts with | `kfx_` | `kfxapi_` |
+| Belongs to | An organization, for all its registries or one | A person or a robot account |
+| Rights | *Lesen* (read) or *Veröffentlichen* (publish) | *Lesen* or *Schreiben* (write) |
+
+A registry token does not work for the REST API, and an API key does not work for installing packages.
+
+Both are shown once, right after they are created, with a button to copy them. Kontorfix keeps only a hash, so a lost token cannot be shown again: create a new one and revoke the old one. Expiry limits for the whole instance are set by the operator, see [Tokens and API keys](/kontorfix/admin/security/#tokens-and-api-keys) in the Security section.
+
+## Read versus publish
+
+- *Lesen*: install and download packages, and `docker pull`.
+- *Veröffentlichen*: also upload new versions with `npm publish`, `twine upload` or `docker push`.
+
+Only admins and maintainers of an organization can create a token that may publish for it. Everyone else gets read tokens only. Give build servers that only install a read token.
+
+## Registry tokens
+
+*Tokens* in the sidebar lists the registry tokens of every organization in scope. Filter by organization, registry, right and status: *Aktiv* (active), *Abgelaufen* (expired) or *Widerrufen* (revoked). A token that a person created for themselves carries the badge *Persönlich* (personal) and its owner's name.
+
+<Image src={tokens} alt="The Tokens list with two personal tokens, CI publish and Deployment server, each with its organization, registry, the right Veröffentlichen or Lesen, when it was last used and when it expires." width={460} densities={[1, 2]} />
+
+### Create a registry token
+
+1. Choose *Token erstellen* (create token). Kontorfix asks for your password if you have not confirmed it recently.
+2. Enter a *Name* that says where the token is used, for example `ci-shop`.
+3. Choose the *Organisation* (organization) and the *Registry*. *Alle Registries* (all registries) makes the token work for every registry of that organization.
+4. Choose the *Recht* (right) and when it *Läuft ab* (expires): *Nie* (never), *30 Tage*, *90 Tage* or *365 Tage* (days).
+5. Choose *Erstellen* (create), and copy the token from *Neuer Token erstellt* (new token created).
+
+The *Tokens* tab of a registry creates tokens for that registry the same way.
+
+### Personal access tokens
+
+Everyone whose account belongs to an organization can create tokens for themselves: your name at the bottom of the sidebar → *Einstellungen* (settings) → *Zugriffstokens* (access tokens). Customers do the same in their portal.
+
+<Image src={accessTokens} alt="The settings page Zugriffstokens with one personal token, CI publish, scoped to Nordlicht Webagentur and the registry Nordlicht Intern, with the right Veröffentlichen, valid until a date, and last used yesterday." width={460} densities={[1, 2]} />
+
+*Token erstellen* asks for a *Name*, a *Geltungsbereich* (scope: all registries of your organization, or one registry), the *Recht* and *Gültig bis* (valid until). Leave the date empty for a token that does not expire. The earliest date is tomorrow.
+
+These tokens also appear in the admin *Tokens* list, marked *Persönlich*, so you can revoke them there.
+
+## API keys
+
+API keys are for the REST API, which can do everything the admin UI does. A key has exactly the rights of the account it belongs to, and on top of that:
+
+- *Lesen* keys may only read. A change with a read key is refused.
+- *Schreiben* keys may also create, change and delete.
+
+Create a key for yourself under *Einstellungen* → *API-Keys* → *API-Key erstellen* (create API key). Choose a *Berechtigung* (permission) and an expiry.
+
+For automation, use a robot account instead of a person's key, so that the key does not depend on someone who may leave. Super admins create robots under *Robots* in the sidebar: *Robot anlegen* (create robot) with a *Name*, an *Organisation* and a *Rolle* (role). *Global (Super-Admin)* gives the robot full access to every organization and the instance settings. Then *Key ausstellen* (issue key) creates a key with a *Key-Name* and a *Recht*.
+
+Super admins find the API reference under *API-Browser* at the bottom of the sidebar, at `/docs/api` on your instance.
+
+Creating a key or a personal token, and opening the pages that list them, asks for your password if you have not confirmed it recently.
+
+## Revoking
+
+Revoke a token or key from its row (the bin icon, or *Widerrufen* for a robot's key), and confirm with *Widerrufen*. It stops working at once, and builds that use it fail. It stays in the list as *widerrufen*, so you can still see what it was. Revoking never asks for your password, so you can always do it quickly.
+
+Revoke a token as soon as it may have leaked, and when the person or server that used it no longer needs it.

@@ -1,0 +1,48 @@
+---
+title: Mail
+description: Set how Kontorfix sends invitations, password links and notifications, and check it with a test mail.
+sidebar:
+  order: 2
+---
+
+import { Image } from 'astro:assets';
+import mail from '../../../../../assets/kontorfix/admin-mail.png';
+
+Kontorfix sends invitations, password-reset links, email confirmations and notifications. You set up sending in the admin UI under *System* → *E-Mail*. The setup wizard writes the same settings.
+
+<Image src={mail} alt="The E-Mail page with the driver set to SMTP, the sender address and name, the SMTP card with host, port 587 and STARTTLS, and the Testmail card at the bottom." width={460} densities={[1, 2]} />
+
+## Sending
+
+In the card *Versand* (sending), *Treiber* (driver) has three choices:
+
+- *Log*: no mail leaves the server. Messages are only written to the log. While this is set, the page shows the warning *Es werden keine E-Mails versendet* (no mail is being sent): invitations and password links do not arrive.
+- *SMTP*: sends through a mail server.
+- *Postal*: sends through the API of a Postal mail server.
+
+For every driver, set *Absender-Adresse* (sender address) and *Absender-Name* (sender name).
+
+## SMTP
+
+| Field | Meaning |
+|---|---|
+| *Host* | The mail server, for example `smtp.example.com`. |
+| *Port* | 587 by default. |
+| *Verschlüsselung* (encryption) | *STARTTLS (Port 587)*, *Implizites TLS (Port 465)* (implicit TLS) or *Automatisch (STARTTLS, wenn angeboten)* (automatic, STARTTLS when offered). |
+| *Benutzername*, *Passwort* | User name and password, if the server needs them. |
+
+## Postal
+
+Enter *Postal-Server-URL* (for example `https://postal.example.com`) and *API-Credential*. The sender domain must be allowed for this credential on the Postal server.
+
+## Stored passwords
+
+The SMTP password and the Postal credential are stored encrypted. Once one is set, the page shows *Gesetzt* (set) instead of the value. Leave the field empty to keep it (*unverändert lassen*, leave unchanged), or type a new value to replace it.
+
+## Test mail
+
+Under *Testmail* (test mail), enter an address in *Testmail an* (send test mail to) and choose *Testmail senden*. The test uses the values in the form, even unsaved ones, so you can check a change before you save it.
+
+## Settings in `.env`
+
+The `MAIL_*` and `POSTAL_*` variables in `.env` are only the fallback before mail is set up. Once settings are saved in the admin UI, those take precedence.

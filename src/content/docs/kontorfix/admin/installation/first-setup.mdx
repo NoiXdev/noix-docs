@@ -1,0 +1,58 @@
+---
+title: First setup
+description: Unlock the setup wizard with the token from the container log, then create the administrator, the first registry, mail and storage.
+sidebar:
+  order: 3
+---
+
+import { Image } from 'astro:assets';
+import wizard from '../../../../../assets/kontorfix/setup-wizard.png';
+
+A new instance has no user account. The setup wizard at `/setup` creates the first one, together with your organization and a first registry. It is only open until that account exists.
+
+## Unlock the wizard
+
+Open `APP_URL` plus `/setup`, for example `https://packages.example.com/setup`. The wizard first shows *Setup-Token erforderlich* (setup token required).
+
+Copy the token from the container log (`docker compose logs app`, block `FIRST-RUN SETUP TOKEN`), paste it into the *Token* field and choose *Entsperren* (Unlock). Do not add the token to the address: the address ends up in proxy logs and browser history.
+
+The token changes each time the `app` container starts, so after a restart use the newest one. Only someone who can read the server's logs can claim the instance this way.
+
+<Image src={wizard} alt="The setup wizard, titled Kontorfix einrichten, on its first step Administrator, with the four steps Administrator, Organisation & Registry, E-Mail and Speicher above the form." width={460} densities={[1, 2]} />
+
+The wizard has four steps. *Weiter* (Next) checks the step's fields before it moves on, and *Zurück* (Back) returns to an earlier step.
+
+## 1. Administrator
+
+In the step *Administrator*, enter *Name*, *E-Mail*, *Passwort* (password) and *Passwort bestätigen* (confirm password). This account becomes the administrator of the instance. Its email address counts as confirmed, so you can sign in even before mail works.
+
+## 2. Organization and registry
+
+The step *Organisation & Registry*:
+
+- *Organisation*: the name of your own company. This is the operator organization. Its administrators manage the whole instance. Customers get organizations of their own later.
+- *Erste Registry* (first registry) and *Slug*: the name of the first registry and its path segment. The slug follows the name until you edit it. Below the fields, the wizard shows the address the registry will have. Its first segment is derived from the organization name.
+- *Öffentlich lesbar (ohne Token)* (publicly readable, without token): leave this off for private packages.
+
+## 3. Mail
+
+In the step *E-Mail*, choose how Kontorfix sends mail under *Versand* (sending):
+
+- *Log*: sends nothing and only writes mail to the log. You can set up mail later.
+- *SMTP*: *Host*, *Port* (587 by default), *Verschlüsselung* (encryption), *Benutzername* (user name) and *Passwort*.
+- *Postal*: *Postal-Server-URL* and *API-Credential*.
+
+Set *Absender-Adresse* (sender address) and *Absender-Name* (sender name) for every method. To check the settings before you finish, enter an address in *Testmail an (optional)* (send test mail to) and choose *Testmail senden* (send test mail).
+
+## 4. Storage
+
+In the step *Speicher* (storage), choose where package files are stored under *Treiber* (driver):
+
+- *Lokal (Server-Dateisystem)* (local file system): files go to the `artifacts` volume.
+- *S3 / S3-kompatibel (z. B. MinIO)* (S3 or S3-compatible): enter *Access-Key*, *Secret-Key*, *Region* and *Bucket*. *Endpoint (optional)* is for S3-compatible services. *Öffentliche URL (optional)* (public URL) and *Path-Style-Endpoint verwenden* (use path-style endpoint) depend on your provider.
+
+## Finish
+
+Choose *Einrichtung abschließen* (finish setup). Kontorfix creates the account, the organization and the registry, saves mail and storage, signs you in and opens the dashboard. The setup token is deleted, and `/setup` stays closed from now on.
+
+Mail and storage can be changed at any time: see [Mail](/kontorfix/admin/configuration/mail/) and [Storage](/kontorfix/admin/configuration/storage/). Next, look at the [system settings](/kontorfix/admin/configuration/system/) and the [security notes](/kontorfix/admin/security/).
