@@ -1,0 +1,82 @@
+---
+title: Sync
+description: Copy objects between two S3 buckets or between a local folder and a bucket using the Sync screen in S3 Manager.
+sidebar:
+  order: 10
+---
+
+import { Image } from 'astro:assets';
+import syncPreview from '../../../../assets/s3manager/sync-preview.png';
+
+The **Sync** screen lets you copy objects from a source to a destination in one direction. There are two tabs: **Bucket → Bucket** (copy between two S3 locations) and **Local ↔ Bucket** (upload from a local folder to a bucket, or download from a bucket to a local folder).
+
+:::note
+Sync is additive and one-way. It copies objects that are missing on the destination or differ in size. It does not delete objects that exist only on the destination, and it does not synchronise in both directions simultaneously.
+:::
+
+## Bucket → Bucket sync
+
+Select the **Bucket → Bucket** tab on the Sync screen.
+
+### Choosing source and destination
+
+**Source** and **Destination** each have three fields:
+
+| Field | What to enter |
+|---|---|
+| Account | Select the account that owns the bucket |
+| Bucket | Select the bucket within that account |
+| Prefix | Optional folder prefix to scope the sync (for example `backups/`) |
+
+The source starts with the account and bucket you were browsing. You can sync between different accounts, including accounts on different providers.
+
+S3 Manager does not let you run a sync if *Source and destination are the same.*, or if the *Destination overlaps the source prefix in the same bucket.*
+
+### Planning and running
+
+1. Click **Preview** to compute a sync plan. S3 Manager lists both sides and compares them (*Computing plan…*). The plan shows how many objects need to be copied, how many are already up to date, and the total size to transfer. A sample of up to 100 objects to be copied is listed with the reason: *new* or *size differs*. If nothing needs copying, it says *Already in sync — nothing to copy*.
+2. If the plan shows objects to copy, click **Run sync** to start the transfer.
+3. During the run, progress is shown as copied / total objects and the size transferred. The run also appears in the [task tray](/s3manager/guide/object-operations/#the-task-tray). While it runs, the tabs and fields are locked.
+4. Click **Cancel** at any time to stop. Objects already transferred are not rolled back.
+
+<Image src={syncPreview} alt="The Sync screen on the Bucket → Bucket tab: Source and Destination each with account, bucket and prefix, the Preview and Run sync buttons, and a plan reading 24 to copy, 9 up-to-date, 77.8 MB to transfer, with a list of files marked new or size differs." width={720} densities={[1, 2]} />
+
+After the sync finishes, a summary shows how many objects were copied and their total size, plus how many failed. A cancelled run says *Canceled* before the summary.
+
+### Leaving the screen during a sync
+
+A sync keeps running when you go to another screen. Follow it in the task tray, where you can also cancel it. When you come back to Sync, the progress, or the result once it is done, is still shown. The fields themselves start over.
+
+Only one sync runs at a time. Starting a second one while another runs shows *Another sync is running*.
+
+### How objects are compared
+
+Two objects with the same relative key are considered up to date if their sizes match. If a destination object has a different size it is overwritten. Metadata and ETag differences are not compared; only size is used.
+
+### Same-account vs cross-account
+
+When source and destination are in the same account, S3 Manager uses the S3 server-side copy API so no data transits your machine. When they are in different accounts the object is downloaded from the source and uploaded to the destination through your local connection.
+
+## Local ↔ Bucket sync
+
+Select the **Local ↔ Bucket** tab on the Sync screen.
+
+### Direction
+
+Choose a direction:
+
+- **Upload (local → bucket)**: copies files from your local folder to the bucket. Files on the bucket that are not present locally are left alone.
+- **Download (bucket → local)**: copies objects from the bucket to your local folder. Files on disk that are not present in the bucket are left alone.
+
+### Choosing locations
+
+- **Local folder**: click **Choose folder…** to open a system folder picker and select the directory to use as the local side. Until then it reads *No folder chosen*.
+- **Bucket**: select an account, a bucket, and an optional prefix, the same way as in bucket-to-bucket sync.
+
+### Planning and running
+
+The **Preview** → **Run sync** workflow is the same as for bucket-to-bucket sync. The comparison logic is identical: objects are matched by relative key, and only size is compared.
+
+During an upload, S3 Manager sets the `Content-Type` header from the file extension for common types (HTML, CSS, JavaScript, JSON, images, video, PDF, and others). Extensions that are not recognised get no `Content-Type`.
+
+Downloads are written to the chosen local folder, preserving the object's relative key as a file path. S3 Manager refuses to write any object whose key would resolve outside the chosen folder (path traversal protection).

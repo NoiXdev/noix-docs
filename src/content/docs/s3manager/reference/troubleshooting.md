@@ -26,7 +26,7 @@ If the connection test passes but the bucket list is empty, the credentials may 
 
 **Symptom:** A browser upload using a presigned upload URL fails with a CORS error.
 
-Browsers enforce CORS on cross-origin requests. The bucket must have a CORS rule that allows `PUT` from the page's origin. Use the CORS Editor ([CORS Editor](/s3manager/guide/cors-editor/)) to add or update the bucket's CORS configuration.
+Browsers enforce CORS on cross-origin requests. The bucket must have a CORS rule that allows `PUT` from the page's origin. Use the **CORS configuration** tab of the bucket settings ([CORS Editor](/s3manager/guide/cors-editor/)) to add or update the bucket's CORS configuration.
 
 A minimal rule for browser uploads:
 
@@ -40,11 +40,23 @@ A minimal rule for browser uploads:
 ]
 ```
 
+## A move or rename says "already exists"
+
+**Symptom:** Moving or renaming shows *&lt;name&gt; already exists*, or *N of M not moved*.
+
+S3 Manager never overwrites an object or folder on a move or rename. If the destination already has an entry with that name, that entry is left where it was. Rename or delete the entry at the destination first, or choose another name. See [Object operations](/s3manager/guide/object-operations/#moving-objects-and-folders).
+
+## Some files of an upload were not uploaded
+
+**Symptom:** After picking or dropping files, a message says *N files could not be read*.
+
+S3 Manager could not read those files on your disk, usually because your user lacks read permission, or the file was moved or deleted while the upload started. The other files are uploaded as usual. Fix the permissions and upload the missing files again.
+
 ## Presigned link expired or invalid
 
 **Symptom:** A presigned GET or PUT URL returns `403 Access Denied` or `Request has expired`.
 
-Presigned URLs embed an expiry timestamp. Once that time passes, the URL is invalid. Check and adjust the default expiry in [Presigned Links](/s3manager/guide/presigned-links/) settings. For PUT upload links the expiry is set when the link is generated; generate a new one if needed.
+Presigned URLs embed an expiry timestamp. Once that time passes, the URL is invalid. Check and adjust **Default link expiry** in [Settings](/s3manager/guide/settings/#default-link-expiry). For PUT upload links the expiry is set when the link is generated; generate a new one if needed.
 
 Other causes: the credentials used to generate the link were revoked, or the system clock of the signing machine was significantly wrong at generation time.
 
@@ -81,4 +93,4 @@ Builds downloaded from GitHub Releases may show this warning if they are not not
 
 **Symptom:** Windows Defender SmartScreen shows a blue warning before the installer runs.
 
-This appears for executables that have not yet accumulated enough download reputation. Click **More info** → **Run anyway** to proceed. The installer is the official Squirrel-based setup produced by Electron Forge.
+This appears for executables that have not yet accumulated enough download reputation. Click **More info** → **Run anyway** to proceed. The installer is the official setup from the GitHub release page.

@@ -1,0 +1,45 @@
+---
+title: Dashboard
+description: The S3 Manager Dashboard gives a scan-free overview of your accounts, bucket counts, and providers, with click-through navigation to any bucket.
+sidebar:
+  order: 11
+---
+
+import { Image } from 'astro:assets';
+import dashboard from '../../../../assets/s3manager/dashboard.png';
+
+The **Dashboard** shows a high-level overview of all your configured accounts. Open it with **Dashboard** in the sidebar. It does not scan object storage or count objects, so it opens quickly regardless of how many objects you have.
+
+<Image src={dashboard} alt="The Dashboard: the totals Accounts 3, Buckets 6 and Providers 3, and below them three accounts, each with its label, provider badge, bucket count and bucket names." width={720} densities={[1, 2]} />
+
+## Totals
+
+Three numbers appear at the top of the Dashboard:
+
+| Total | What it shows |
+|---|---|
+| **Accounts** | Number of configured storage accounts |
+| **Buckets** | Number of buckets across all accounts (from each account's bucket list) |
+| **Providers** | Number of different providers in use |
+
+The Buckets total comes from fetching the bucket list of each account. This is a lightweight call: no objects are listed or scanned.
+
+## Accounts
+
+Below the totals, each account is listed with:
+
+- Its label and its provider badge.
+- The number of buckets in that account.
+- The names of its buckets. Click a bucket to open it on the **Files** screen.
+
+Clicking the account label makes it the current account and opens the **Files** screen.
+
+While an account's bucket list is loading, its row says *Loading buckets…*. If the list cannot be fetched, the row says *Couldn't load buckets*.
+
+## When there are no accounts
+
+If you have not added any accounts yet, the Dashboard says *No accounts yet* and offers **Add account**. See [Accounts and Providers](/s3manager/guide/accounts-and-providers/) to get started.
+
+## Keeping it current
+
+The Dashboard fills in from the accounts you have added; there is nothing to configure. Add or remove accounts and the Dashboard follows. Press **F5** to fetch the bucket lists again.

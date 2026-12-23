@@ -1,0 +1,78 @@
+---
+title: CORS Editor
+description: View and edit a bucket's CORS configuration on the bucket settings page of S3 Manager, as a form or as raw JSON.
+sidebar:
+  order: 6
+---
+
+import { Image } from 'astro:assets';
+import bucketSettingsCors from '../../../../assets/s3manager/bucket-settings-cors.png';
+
+The **CORS configuration** tab of a bucket's settings lets you view and edit the Cross-Origin Resource Sharing (CORS) policy for that bucket. CORS rules control which browser origins are allowed to make requests to your bucket, typically needed when a web app in one domain reads objects from S3 directly.
+
+## The bucket settings page
+
+Each bucket has a settings page with three tabs: **CORS configuration**, **Versioning** and **Object Lock**. Open it in one of two ways:
+
+- On the Files screen, click **Bucket settings** in the toolbar. It opens the settings of the bucket you are browsing.
+- In the sidebar tree, open a bucket's menu and choose **Bucket settings**.
+
+The page is titled *&lt;bucket&gt; settings*. **Back to files** returns to the Files screen. The page opens on the **CORS configuration** tab.
+
+For the other tabs, see [Versioning](/s3manager/guide/create-bucket/#versioning-on-an-existing-bucket) and [Object Lock](/s3manager/guide/object-lock/).
+
+<Image src={bucketSettingsCors} alt="The settings page of the bucket prod-assets on the CORS configuration tab: a Form/JSON switch and two rules with allowed origins, allowed methods as checkboxes, allowed headers, expose headers and max age." width={720} densities={[1, 2]} />
+
+If the bucket has no CORS configuration, the tab says *No CORS rules. Add one to allow browsers to access this bucket from other origins.*
+
+## CORS rule fields
+
+Each rule has the following fields:
+
+| Field | Description |
+|---|---|
+| Allowed origins | Origins allowed to make cross-origin requests (e.g. `https://example.com` or `*`) |
+| Allowed methods | HTTP methods the rule permits: any combination of `GET`, `PUT`, `POST`, `DELETE`, `HEAD` |
+| Allowed headers | Request headers the browser is permitted to send (e.g. `Content-Type`, `Authorization`) |
+| Expose headers | Response headers that browsers are allowed to read (e.g. `ETag`, `x-amz-request-id`) |
+| Max age (seconds) | How long browsers may cache the preflight response. Leave blank to omit. |
+
+## Form mode
+
+By default the tab shows each rule as a block titled **Rule 1**, **Rule 2** and so on. Within a rule:
+
+- In **Allowed origins**, **Allowed headers** and **Expose headers**, type a value and press Enter (or type a comma) to add it. Click the **×** on a value to remove it.
+- Tick the **Allowed methods** checkboxes to enable or disable `GET`, `PUT`, `POST`, `DELETE`, and `HEAD` for that rule.
+- Enter a number in **Max age (seconds)** to set the preflight cache duration, or leave it blank.
+- Click the trash icon next to the rule's title to remove the rule.
+
+Click **+ Add rule** to append a new rule. New rules default to `GET` on `*` with no headers.
+
+## JSON mode
+
+Click **JSON** in the **Form**/**JSON** switch to edit the rules as raw JSON. The editor shows the current rules as a JSON array, using the S3 API field names:
+
+```json
+[
+  {
+    "AllowedMethods": ["GET"],
+    "AllowedOrigins": ["https://example.com"],
+    "AllowedHeaders": ["Authorization"],
+    "ExposeHeaders": ["ETag"],
+    "MaxAgeSeconds": 3600
+  }
+]
+```
+
+Edit the JSON directly. S3 Manager checks it as you type and says what is wrong, for example *Invalid JSON: …* or *CORS config must be a JSON array of rules.* While the JSON contains an error, switching back to **Form** and **Save** are disabled.
+
+The required fields per rule are `AllowedMethods` (array of strings) and `AllowedOrigins` (array of strings). All other fields are optional. The optional `ID` field (string) is also accepted for rule identification.
+
+## Saving and clearing
+
+- Click **Save** to write the current rules to the bucket. *CORS saved* confirms it.
+- Click **Clear all** to remove the entire CORS configuration from the bucket. The confirmation *Remove all CORS rules from this bucket?* is shown before the rules are deleted.
+
+:::caution
+Saving overwrites the entire CORS configuration for the bucket. Any rules you did not include in the current editor session will be removed.
+:::

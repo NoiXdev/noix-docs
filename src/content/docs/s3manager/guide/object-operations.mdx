@@ -1,0 +1,126 @@
+---
+title: Object Operations
+description: Upload, download, delete, move, rename, create folders, follow transfers in the task tray, and work with object versions in S3 Manager.
+sidebar:
+  order: 3
+---
+
+import { Image } from 'astro:assets';
+import objectDetail from '../../../../assets/s3manager/object-detail.png';
+import objectDetailVersions from '../../../../assets/s3manager/object-detail-versions.png';
+import taskTray from '../../../../assets/s3manager/task-tray.png';
+
+S3 Manager supports the common object operations (upload, download, delete, move, rename, create folder, and copy a presigned URL) directly from the Files screen and the detail panel.
+
+## Where to find the actions
+
+- **Toolbar** at the top of the Files screen: **Upload files** (its arrow offers **Upload folder**), **New folder**, **Upload link…**, **Refresh** and **Bucket settings**.
+- **Row menu**: every row has a menu (the **⋮** button, or right-click the row) with **Open**, **Download**, **Rename**, **Move…** and **Delete**.
+- **Selection bar**: tick several rows and the bar above the table offers **Download**, **Move…** and **Delete** for all of them.
+- **Detail panel**: click a file row to open its panel on the right, with **Download** and **Copy URL** and the tabs **Details**, **Versions**, **Permissions**, **Metadata** and **Retention**. The **×** button closes it.
+
+<Image src={objectDetail} alt="The Files screen with the detail panel of archive.tar.gz open on the right: the Download and Copy URL buttons, the tabs Details, Versions, Permissions, Metadata and Retention, and the object's key, size, content type, last-modified date, storage class, ETag and a Public access switch." width={720} densities={[1, 2]} />
+
+## Uploading files
+
+- **Upload files**: choose one or more files; they upload into the current folder.
+- **Upload folder** (the arrow next to **Upload files**): choose a folder; it uploads with all its subfolders into the current folder, keeping the folder structure.
+- **Drag and drop**: drag files or folders from your desktop or file manager onto the file list to upload them into the current folder. Drop them on a folder row, a breadcrumb, or a folder in the sidebar tree to upload them into that folder instead.
+
+Every upload appears in the [task tray](#the-task-tray). Up to four files upload at the same time; the rest wait their turn. The file list reloads when the uploads are done.
+
+If some of the files you picked or dropped cannot be read (for example because your user lacks permission to read them), S3 Manager uploads the rest and tells you how many files could not be read, naming the first one.
+
+## Downloading files
+
+- **One file**: choose **Download** in its row menu or in the detail panel. A save dialog lets you choose where the file goes.
+- **Several entries or a folder**: select them and click **Download** in the selection bar, or choose **Download** in a folder's row menu. The *Download to a folder* dialog asks what to do **If a file already exists** in the target folder: **Skip**, **Overwrite**, or **Keep both** (which saves the download as “name (1).ext”). Click **Choose folder…** and pick the folder. Folders are downloaded with their structure.
+
+Downloads also appear in the [task tray](#the-task-tray).
+
+## The task tray
+
+The task tray at the bottom of the sidebar follows every upload, download and sync, whichever screen you are on. While something runs, it shows how many tasks are running, a progress bar and, if any failed, how many failed. Click it to open the **Transfers** list.
+
+<Image src={taskTray} alt="The task tray opened over the Files screen: the Transfers list with the groups Needs attention (a failed upload with Try again and remove buttons), Running (two downloads with progress), Waiting (a queued upload) and Finished, and Clear finished at the top." width={720} densities={[1, 2]} />
+
+The list groups tasks into **Needs attention** (failed), **Running**, **Waiting** and **Finished**. Each task shows its name, its progress and, for a failed task, the error. A folder download is one task that counts its files.
+
+- **Cancel** a running or waiting task with the button at the end of its row.
+- **Try again** a failed or cancelled task with the circular-arrow button, or remove it from the list with the **×** button.
+  If only some files of a download failed, trying again fetches just those files, into the same folder and with the same choice for files that already exist.
+- **Clear finished** removes all finished tasks at once. Finished tasks also disappear on their own after 10 seconds.
+
+When a download of several files is tried again, files that already arrived are skipped, so you do not get second copies.
+
+## Deleting objects
+
+Choose **Delete** in a row menu, or select several entries and click **Delete** in the selection bar, then confirm.
+
+- For a file, the confirmation reads *Delete &lt;key&gt;?*.
+- For a folder, it reads *Delete folder &lt;name&gt; and all its contents?*. Confirming deletes every object under that folder, including nested ones.
+
+If some entries of a bulk delete fail, S3 Manager tells you how many were not deleted.
+
+## Moving objects and folders
+
+1. Choose **Move…** in a row menu, or select several entries and click **Move…** in the selection bar.
+2. A dialog *Move “&lt;name&gt;” to…* (or *Move N items to…*) opens with a folder picker. Open folders to reach the destination.
+3. Click **Move here**.
+
+You can also drag rows onto a folder row, a breadcrumb, or a folder or bucket in the sidebar tree. Moves stay inside the current bucket.
+
+Moving a folder moves every object under it. A folder cannot be moved into itself or into one of its own subfolders; those destinations are disabled.
+
+S3 Manager never overwrites on a move: if an entry with the same name already exists at the destination, that entry is not moved and you see *&lt;name&gt; already exists*. For a bulk move, the message says how many entries were not moved.
+
+## Renaming objects and folders
+
+1. Choose **Rename** in the row menu.
+2. Enter the new name in the *Rename &lt;name&gt;* dialog. The name cannot be empty or contain `/`.
+3. Click **Rename**.
+
+Renaming a folder renames every object under it. As with moves, a rename onto a name that already exists in the same folder is refused with *&lt;name&gt; already exists*.
+
+:::note
+S3 has no native rename operation. Rename and move are a server-side copy followed by deletion of the original object(s). For large folders this can take a moment.
+:::
+
+## Creating a folder
+
+Click **New folder** in the toolbar. Enter a name (no `/` allowed) and click **Create**. S3 Manager creates a zero-byte placeholder object at `<current folder><name>/` to represent the folder.
+
+## Copying a presigned URL
+
+Open a file's detail panel and click **Copy URL**. S3 Manager generates a time-limited presigned download URL and copies it to your clipboard. The URL is valid for the duration set in **Settings → Default link expiry** (1 hour by default).
+
+For details, and for upload links, see [Presigned links](/s3manager/guide/presigned-links/).
+
+## Object details
+
+The **Details** tab shows the object's **Key**, **Size**, **Content type**, **Last modified**, **Storage class**, **ETag** and **Visibility**, and the **Public access** switch (see [Visibility and ACLs](/s3manager/guide/visibility-and-acls/)). The key and the ETag have a copy button.
+
+The other tabs:
+
+- **Versions**: see [Versions](#versions) below.
+- **Permissions**: the object's access control list. See [Visibility and ACLs](/s3manager/guide/visibility-and-acls/).
+- **Metadata**: Content-Type, Cache-Control, Content-Disposition and custom metadata. See [Metadata editor](/s3manager/guide/metadata-editor/).
+- **Retention**: retention date and legal hold on buckets with Object Lock. See [Object Lock](/s3manager/guide/object-lock/).
+
+The panel remembers the tab you chose when you open another file.
+
+## Versions
+
+On a bucket with versioning, the **Versions** tab lists every version of the object, newest first, with its date and size. The current version is marked *latest*; a version that is a delete marker is marked *deleted*.
+
+<Image src={objectDetailVersions} alt="The Versions tab of the file spec.pdf: a list of versions with the newest marked latest, each with its version ID, date and size and a row menu." width={720} densities={[1, 2]} />
+
+Each version has a menu with:
+
+- **Download**: save that version to your disk.
+- **Restore**: make that version the current one again. Not offered on the current version.
+- **Delete**: permanently delete that version, after the confirmation *Permanently delete this version? This cannot be undone.*
+
+A delete marker offers **Remove marker** instead, which restores the previous version as current.
+
+If the bucket has no versioning, the tab says *No versions found. Versioning may not be enabled for this bucket.* To turn versioning on, see [Versioning](/s3manager/guide/create-bucket/#versioning-on-an-existing-bucket).

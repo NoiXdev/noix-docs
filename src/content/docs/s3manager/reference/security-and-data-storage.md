@@ -11,13 +11,13 @@ S3 Manager stores all data on your device. No credentials, account metadata, or 
 
 | What | Mechanism | Location |
 |---|---|---|
-| Secret access keys | Electron `safeStorage` (OS credential store) — ciphertext stored in SQLite | `s3manager.db` in the app data directory (see below) |
-| Account metadata | SQLite (`accounts` table) | `s3manager.db` |
-| App settings | SQLite (`app_settings` table) | `s3manager.db` |
+| Secret access keys | Encrypted with the OS credential store; the encrypted value is stored in the local database | `s3manager.db` in the app data directory (see below) |
+| Account metadata | Local database (`accounts` table) | `s3manager.db` |
+| App settings | Local database (`app_settings` table) | `s3manager.db` |
 
 ### Secret access keys
 
-Secret access keys are encrypted with **Electron `safeStorage`** before being written to disk. `safeStorage` delegates to the operating-system credential facility:
+Secret access keys are encrypted with the operating-system credential facility before being written to disk:
 
 | Platform | Backing store |
 |---|---|
@@ -25,11 +25,11 @@ Secret access keys are encrypted with **Electron `safeStorage`** before being wr
 | Windows | DPAPI (Data Protection API) |
 | Linux | libsecret / KWallet (saving is refused if unavailable — no plaintext fallback) |
 
-The ciphertext blob is stored in the `account_secrets` table of the local SQLite database. The plaintext key is never written to disk unencrypted. If `safeStorage` is unavailable on a given system, S3 Manager refuses to save the secret and raises an error.
+The ciphertext is stored in the `account_secrets` table of the local database. The plaintext key is never written to disk unencrypted. If encryption is unavailable on a given system (Settings shows **Secrets encryption** as *Unavailable*), S3 Manager refuses to save the secret and raises an error.
 
-### SQLite database location
+### Database location
 
-The database file is named `s3manager.db` and lives in Electron's `userData` directory for the app:
+The database file is named `s3manager.db` and lives in the app's data directory:
 
 | Platform | Path |
 |---|---|
@@ -75,4 +75,4 @@ Include where possible: a description of the vulnerability and its impact, steps
 
 Acknowledgement target: within **5 business days**. Once a fix is released, reporters are credited in the release notes unless they prefer anonymity.
 
-Reports are especially welcome for: credential handling, IPC boundaries between the main and renderer processes, presigned-URL generation, and the auto-update/release pipeline.
+Reports are especially welcome for: credential handling, the boundary between the app window and its background process, presigned-URL generation, and the auto-update/release pipeline.
