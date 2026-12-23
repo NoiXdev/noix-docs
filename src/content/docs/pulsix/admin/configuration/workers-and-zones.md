@@ -103,6 +103,12 @@ PULSIX_ENROLL_TOKEN=pxw1.… docker compose up -d
    after every helper process a run leaves behind, and those stay as defunct entries
    until the container restarts. The bundled worker service does the same, and the
    certificate-bundle command below includes it.
+
+   The official worker image runs playbooks with ansible-core 2.22. Playbook authors
+   should read Ansible's
+   [2.22 porting guide](https://docs.ansible.com/ansible/latest/porting_guides/porting_guide_core_2.22.html),
+   for example for secret masking: a task that prints a secret with `debug` now shows
+   `$REDACTED$`.
 4. Make the manager's worker port reachable from the worker machine, if it is not
    already. It is not published by default; see
    [Workers on other machines](/pulsix/admin/installation/docker-compose/#workers-on-other-machines).
