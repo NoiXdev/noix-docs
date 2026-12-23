@@ -107,8 +107,13 @@ PULSIX_ENROLL_TOKEN=pxw1.… docker compose up -d
    The official worker image runs playbooks with ansible-core 2.22. Playbook authors
    should read Ansible's
    [2.22 porting guide](https://docs.ansible.com/ansible/latest/porting_guides/porting_guide_core_2.22.html),
-   for example for secret masking: a task that prints a secret with `debug` now shows
-   `$REDACTED$`.
+   for example for secret masking: Ansible now shows `$REDACTED$` for vault values and for
+   connection and become passwords. Pulsix's own secret variables still show Pulsix's
+   `[redacted]`.
+   Ansible 2.22 itself masks every value that comes from a vaulted file, wherever it appears
+   in the output and however short it is. A short vaulted value, such as `7`, can therefore
+   also mask part of a host name or a number in a task line or the recap. This masking is
+   Ansible's own, not Pulsix's; host attribution and run statistics are unaffected.
 4. Make the manager's worker port reachable from the worker machine, if it is not
    already. It is not published by default; see
    [Workers on other machines](/pulsix/admin/installation/docker-compose/#workers-on-other-machines).

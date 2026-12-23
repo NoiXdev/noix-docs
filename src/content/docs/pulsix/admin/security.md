@@ -205,6 +205,9 @@ passwords and tokens of credentials, become passwords, template variables of typ
 *secret*, inventory variables of type *secret* and one-time bootstrap logins — and
 shows `[redacted]` in their place.
 
+Ansible itself masks the values it treats as secret, vault values and connection and become
+passwords, as `$REDACTED$` before the line reaches Pulsix.
+
 A secret does not always reach the log as itself. Base64 is the common case — reading
 a file with `slurp`, or passing a value through `b64encode`, prints it encoded — so
 Pulsix removes the base64 spelling of every secret as well, in all four alphabets,

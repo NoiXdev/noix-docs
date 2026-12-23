@@ -547,7 +547,8 @@ follows the role alone. The page is split into sections:
   each,
 - **Event log**: the live log, colour-coded for ok, changed, failed and skipped, with
   every secret the run used replaced by `[redacted]`
-  ([details](/pulsix/admin/security/#run-logs)); it comes last because it grows.
+  ([details](/pulsix/admin/security/#run-logs); values Ansible itself masks, such as vault
+  values, show as `$REDACTED$`); it comes last because it grows.
   While the run is live the page follows the newest event; scroll up to read back and
   following stops, or turn it off with the **Follow** switch above the log. Your browser
   remembers the switch for the next run,
