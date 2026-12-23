@@ -1496,9 +1496,9 @@
           {
             "name": "blockDocument",
             "kind": "function",
-            "signature": "(panel: HTMLElement, keep?: readonly Element[], layer?: HTMLElement) => BlockedDocument",
+            "signature": "(panel: HTMLElement, keep?: readonly Element[], layer?: HTMLElement, opening?: HTMLElement | null) => BlockedDocument",
             "value": null,
-            "description": "Hold the document under `panel`, which must already be in it. `layer` is the element the panel's overlay is drawn in (its scrim and the panel), an ancestor of `panel` or `panel` itself; left out, it is the direct child of `body` that holds the panel (a portal's container or the layer itself), which is all it ever was while overlays went to `body`. `keep` names further elements beside the layer, or beside one of its ancestors, that stay reachable, such as a live region that has to outlive the panel. The panel should carry `tabindex=\"-1\"`, so it can take the focus when it holds no control."
+            "description": "Hold the document under `panel`, which must already be in it. `layer` is the element the panel's overlay is drawn in (its scrim and the panel), an ancestor of `panel` or `panel` itself; left out, it is the direct child of `body` that holds the panel (a portal's container or the layer itself), which is all it ever was while overlays went to `body`. `keep` names further elements beside the layer, or beside one of its ancestors, that stay reachable, such as a live region that has to outlive the panel. The panel should carry `tabindex=\"-1\"`, so it can take the focus when it holds no control. The opening focus goes to the panel's first control, or, given `opening`, to that element's first control, else to the panel."
           }
         ],
         "types": ["BlockedDocument"]
@@ -5213,6 +5213,29 @@
           }
         ],
         "types": []
+      },
+      {
+        "id": "panel-tab-loop",
+        "title": "Panel tab loop",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "panelTabTarget",
+            "kind": "function",
+            "signature": "(loop: PanelTabLoop) => HTMLElement | null",
+            "value": null,
+            "description": "The element Tab (or Shift+Tab) moves the focus to inside such a panel, or `null` when the panel has no stop at all. The caller cancels the key and focuses what this returns."
+          },
+          {
+            "name": "tabStops",
+            "kind": "function",
+            "signature": "(root: HTMLElement | null) => HTMLElement[]",
+            "value": null,
+            "description": "The elements Tab stops on inside `root`, in document order: links with an address, buttons, inputs, selects and text areas, a disclosure's summary, and anything with a `tabindex` of zero or more. Left out, as the browser leaves them out:"
+          }
+        ],
+        "types": ["PanelTabLoop"]
       },
       {
         "id": "pin-code",
