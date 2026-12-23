@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-S3Manager ships as a pre-built desktop app. You do not need Node.js or any development tools to run it.
+S3Manager ships as a pre-built desktop app. You do not need any development tools to run it.
 
 ## Downloading S3Manager
 
@@ -34,7 +34,7 @@ Both commands should report acceptance on a signed and notarized build.
 
 ## Windows
 
-Download the `.exe` installer from the release page and run it. The installer is built with Squirrel and sets up the app automatically. It installs to your user profile and creates a Start Menu shortcut.
+Download the `.exe` installer from the release page and run it. The installer sets up the app automatically. It installs to your user profile and creates a Start Menu shortcut.
 
 :::caution
 If Windows SmartScreen shows a warning, this means the release is not yet signed with a Windows code-signing certificate. Click **More info** and then **Run anyway** to continue. The app itself is safe — you can verify it by checking its source against the [GitHub repository](https://github.com/NoiXdev/s3Manager).
@@ -67,4 +67,4 @@ S3Manager runs on any reasonably modern desktop:
 - **Windows** — Windows 10 or later, x64.
 - **Linux** — A desktop environment with a secret service (for keychain support); x64.
 
-No runtime dependencies (Node.js, etc.) are required for the packaged app — everything is bundled inside the Electron binary.
+No other software is required: everything the app needs is included in the download.

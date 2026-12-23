@@ -1,0 +1,103 @@
+---
+title: Accounts and Providers
+description: Add, edit, and manage S3 accounts in S3 Manager, including provider selection, credential storage, and account import/export.
+sidebar:
+  order: 1
+---
+
+import { Image } from 'astro:assets';
+import accounts from '../../../../assets/s3manager/accounts.png';
+import importAccounts from '../../../../assets/s3manager/import-accounts.png';
+
+S3 Manager lets you work with multiple storage accounts. Each account stores a provider type, region, access credentials, and an optional endpoint URL.
+
+## Supported providers
+
+When you add an account you choose one of three providers:
+
+| Provider | Label | Addressing | Endpoint |
+|---|---|---|---|
+| Amazon S3 | Amazon S3 | Virtual-hosted style | Derived from the region |
+| Hetzner Object Storage | Hetzner Object Storage | Path-style | `https://<region>.your-objectstorage.com` |
+| Custom (S3-compatible) | Custom (S3-compatible) | Path-style (default, changeable) | You supply the URL |
+
+For **Amazon S3** you enter a region (e.g. `us-east-1`, `eu-west-1`); the endpoint follows from it.
+
+For **Hetzner Object Storage** you enter the region identifier (e.g. `fsn1`, `nbg1`, `hel1`); S3 Manager builds the endpoint from it.
+
+For **Custom (S3-compatible)** (MinIO, Garage, Wasabi, Backblaze B2, etc.) you supply the full endpoint URL and can switch **Path-style addressing** on or off. The region field is still required; `us-east-1` is a safe default for services that ignore it.
+
+## The Accounts screen
+
+Click **Accounts** in the sidebar. The screen lists every account with its **Label**, a **Provider** badge, the **Endpoint URL** and the **Region**. Use **Columns** to hide or show columns.
+
+<Image src={accounts} alt="The Accounts screen: Add account and Import at the top, and a table of three accounts with label, provider badge, endpoint URL and region, each with a row menu." width={720} densities={[1, 2]} />
+
+Each row has a menu (the **⋮** button, or right-click the row) with **Edit**, **Export** and **Remove**.
+
+## Adding an account
+
+1. Click **Add account** on the Accounts screen, or choose **+ Add account** at the bottom of the account picker in the sidebar.
+2. Fill in the fields:
+   - **Label**: a name you choose to identify this account.
+   - **Provider**: Amazon S3, Hetzner Object Storage, or Custom (S3-compatible).
+   - **Endpoint URL** *(Custom only)*: the full `https://…` URL of your endpoint.
+   - **Path-style addressing** *(Custom only)*: on if your endpoint needs path-style bucket addressing (default: on).
+   - **Region**: the storage region. Required for all providers.
+   - **Access key ID**: your access key.
+   - **Secret access key**: your secret key.
+3. Click **Test connection** to check the credentials before saving.
+4. Click **Add account**.
+
+See [First connection](/s3manager/getting-started/first-connection/) for the fields in detail.
+
+:::note
+The secret access key is encrypted with your operating system's credential store (Keychain on macOS, the secret service on Linux, the Data Protection API on Windows) before it is written to disk. The **Settings** screen shows whether encryption is available on your system.
+:::
+
+## Editing an account
+
+On the Accounts screen, choose **Edit** in the account's row menu. The **Edit account** dialog opens with the stored values.
+
+The **Secret access key** field shows `••••• (unchanged)`. Leave it empty to keep the stored secret; enter a new value to replace it. Click **Save changes**.
+
+## Removing an account
+
+Choose **Remove** in the account's row menu and confirm with **Remove account**. Its saved keys are deleted from this device. Removing an account does not delete anything in its buckets.
+
+## Switching the active account
+
+The account picker at the top of the sidebar lists your accounts by label. Choose one to switch: the bucket tree below shows that account's buckets, and the Files screen starts over with no bucket open.
+
+## Provider badge
+
+Wherever an account is listed (the Accounts screen, the Dashboard, the import preview) a small badge shows the provider name (e.g. *Amazon S3*, *Hetzner Object Storage*, *Custom (S3-compatible)*).
+
+## Importing and exporting accounts
+
+You can move accounts between machines or back them up with export and import.
+
+### Exporting accounts
+
+1. On the Accounts screen, choose **Export** in an account's row menu. To export several accounts at once, tick them in the table and click **Export selected**.
+2. Optionally enter a **Password (optional)**. Without a password the dialog warns that the secret keys are not encrypted; keep such an export private.
+3. Click **Generate export**. S3 Manager produces an export string.
+4. Click **Copy** to copy it to the clipboard, or **Download** to save it as a file (`s3manager-accounts.txt` by default).
+
+**What is included in the export:** label, provider, region, access key ID, secret access key, and (for custom providers) the endpoint URL and path-style setting.
+
+**Encryption detail:** with a password, the export is encrypted with AES-256-GCM, with the key derived from the password with scrypt. The export is still plain text, so it is safe to paste.
+
+### Importing accounts
+
+1. On the Accounts screen, click **Import**.
+2. Paste the export string into the text area, or click **Load file** to open a file from disk.
+3. If the export is password-protected, a **Password** field appears and the dialog reads *Encrypted — enter the password to preview*. Enter the password.
+4. S3 Manager previews the accounts it found, with label and provider, and says how many will be imported.
+5. If an imported account has the same name as one you already have, its row is marked *name exists* and you choose under **Existing names** what happens to those:
+   - **Skip**: the incoming account is not imported.
+   - **Import as copies**: the incoming account is added with a changed name.
+   - **Replace existing**: the existing account is overwritten.
+6. Click **Import** to finish.
+
+<Image src={importAccounts} alt="The Import accounts dialog with a pasted export, a preview of three accounts of which two are marked name exists, the warning 2 names already exist and the choice Skip, Import as copies or Replace existing." width={720} densities={[1, 2]} />

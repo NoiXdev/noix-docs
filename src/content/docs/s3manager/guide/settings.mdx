@@ -1,0 +1,80 @@
+---
+title: Settings
+description: Configure S3 Manager appearance, language, default presigned-link expiry, and update checks from the Settings screen.
+sidebar:
+  order: 12
+---
+
+import { Image } from 'astro:assets';
+import settings from '../../../../assets/s3manager/settings.png';
+import settingsDark from '../../../../assets/s3manager/settings-dark.png';
+
+The **Settings** screen lets you customise how S3 Manager looks and behaves, and shows app information, update checks, and open-source license attributions. Open it with **Settings** in the sidebar. Changes are saved as you make them.
+
+<Image src={settings} alt="The Settings screen with the sections Appearance (Mode: Light, Dark, System), General (Language and Default link expiry), Updates (Check for updates on startup and Check for updates) and About." width={720} densities={[1, 2]} />
+
+## Appearance
+
+Choose the **Mode** of the interface:
+
+| Option | Effect |
+|---|---|
+| **Light** | Forces light mode |
+| **Dark** | Forces dark mode |
+| **System** (default) | Follows your operating system's light/dark preference |
+
+The change takes effect immediately.
+
+<Image src={settingsDark} alt="The Settings screen in dark mode, with Dark selected under Appearance." width={720} densities={[1, 2]} />
+
+## Language
+
+Under **General**, choose the interface **Language**. **System** (default) uses the language your operating system reports. You can also pick a language explicitly:
+
+| Option | Language |
+|---|---|
+| System | Follow OS language (default) |
+| English | English |
+| Deutsch | German |
+| Français | French |
+| Polski | Polish |
+| Nederlands | Dutch |
+| Română | Romanian |
+
+## Default link expiry
+
+Also under **General**, **Default link expiry** sets how long the links made with **Copy URL** in the detail panel stay valid. See [Presigned Links](/s3manager/guide/presigned-links/) for how presigned links work.
+
+| Option | Duration |
+|---|---|
+| 1 hour (default) | 3 600 seconds |
+| 24 hours | 86 400 seconds |
+| 7 days | 604 800 seconds |
+
+The 7-day limit matches the maximum that Amazon S3 allows for presigned URLs signed with IAM credentials.
+
+## Updates
+
+**Check for updates on startup** (on by default) lets S3 Manager look for a new version when it starts, at most once per day. When it finds one, a message *Update available: &lt;version&gt;* appears.
+
+Click **Check for updates** to check right away. S3 Manager reports one of the following:
+
+- *You're on the latest version*.
+- *Version x.y.z available*, with **Download & install** (when an installer for your system is published) and **Download**. **Download & install** downloads the installer and opens it (*Installer opened — follow the steps to finish.*); **Download** opens the release page in your browser.
+- *Update check failed* if the check could not reach the release server.
+
+See [Updating](/s3manager/getting-started/updating/) for more detail on the update process.
+
+## About
+
+The **About** section shows read-only information about this installation:
+
+| Field | What it shows |
+|---|---|
+| **Version** | The installed app version |
+| **Secrets encryption** | Whether the OS keychain is available to encrypt stored credentials: *Enabled* or *Unavailable*. |
+| **Accounts** | The number of accounts currently configured |
+
+## Open-source licenses
+
+At the bottom of the Settings screen, **Open source licenses** lists the open-source packages bundled with S3 Manager with their **Package**, **Version** and **License**. Type in **Filter packages** to narrow the list.

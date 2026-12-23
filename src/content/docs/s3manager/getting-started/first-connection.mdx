@@ -1,0 +1,66 @@
+---
+title: First Connection
+description: Add your first S3 account in S3Manager and start browsing your buckets.
+sidebar:
+  order: 4
+---
+
+import { Image } from 'astro:assets';
+import accountDialog from '../../../../assets/s3manager/account-dialog.png';
+
+When you launch S3Manager for the first time there are no accounts yet. This page shows you how to add your first connection so you can start browsing buckets.
+
+## Opening the account form
+
+There are two ways to open the form:
+
+- In the sidebar, open the account picker at the top and choose **+ Add account**.
+- Click **Accounts** in the sidebar, then **Add account**. While no accounts exist, the screen says *No accounts yet* and offers the same button.
+- On the **Dashboard**, while no accounts exist, click **Add account**.
+
+Both open the **Add account** dialog.
+
+<Image src={accountDialog} alt="The account dialog for a custom S3-compatible provider: Label, Provider, Endpoint URL, a Path-style addressing switch, Region, Access key ID, Secret access key and the Test connection button." width={720} densities={[1, 2]} />
+
+## Account form fields
+
+| Field | Description |
+|-------|-------------|
+| **Label** | A display name for this connection: any text you choose, for example "My S3 bucket" or "Hetzner production". |
+| **Provider** | The storage provider: **Amazon S3**, **Hetzner Object Storage**, or **Custom (S3-compatible)**. |
+| **Endpoint URL** | The base URL of your storage endpoint. Only shown when **Custom (S3-compatible)** is selected. |
+| **Path-style addressing** | A switch that forces `endpoint/bucket/key` URL style instead of `bucket.endpoint/key`. Only shown for Custom providers, and on by default. |
+| **Region** | The AWS region or equivalent identifier for your provider (for example `us-east-1`, `eu-central`, or `fsn1`). |
+| **Access key ID** | Your access key identifier. |
+| **Secret access key** | Your secret access key. Encrypted with your operating system's credential store before it is saved. |
+
+### Provider-specific notes
+
+**Amazon S3**: enter your AWS region (e.g. `us-east-1`, `eu-west-1`). No endpoint URL is needed; it follows from the region.
+
+**Hetzner Object Storage**: enter the Hetzner region code as the region (e.g. `fsn1`, `nbg1`, `hel1`). The app builds the endpoint URL (`https://<region>.your-objectstorage.com`) itself, so no Endpoint URL field is shown.
+
+**Custom (S3-compatible)**: enter the full endpoint URL for your provider (e.g. `https://minio.example.com:9000`). The region is still required; when you pick this provider with an empty region, S3Manager fills in `us-east-1`, which most self-hosted services accept. Path-style addressing is on by default because virtual-hosted style needs wildcard DNS.
+
+## Testing and saving
+
+Click **Test connection** before saving to check that S3Manager can reach the endpoint with the credentials you entered. The button reads **Testing…** while it runs, then *Connection OK* appears, or the error the provider returned.
+
+When you are satisfied, click **Add account**. A message confirms *Account saved*. If you opened the form from the account picker or the Dashboard, the new account is selected right away and its buckets appear in the sidebar tree. From the **Accounts** screen, the account is added to the list; choose it in the account picker to work in it.
+
+## Where your data is stored
+
+- **Secret access key**: encrypted with your operating system's credential store (Keychain on macOS, the Data Protection API on Windows, the secret service on Linux) before it is saved. It is never written to disk in plain text.
+- **Everything else** (label, provider, region, endpoint, access key ID): stored in a local database on your machine.
+
+Nothing is sent to any cloud service. For details see [Security and data storage](/s3manager/reference/security-and-data-storage/).
+
+## After connecting
+
+Click a bucket in the sidebar tree. The **Files** screen lists its contents and you can start browsing. See [Browsing storage](/s3manager/guide/browsing/).
+
+The **Dashboard** gives you an overview of all your accounts and their buckets, without reading any objects.
+
+## Import and export
+
+To move accounts between machines, or share a set of connections with a colleague, export and import them on the **Accounts** screen: **Import** sits next to **Add account**, and **Export** is in each account's row menu. The export can be encrypted with a password so the secret keys are protected in transit. See [Importing and exporting accounts](/s3manager/guide/accounts-and-providers/#importing-and-exporting-accounts).

@@ -1,0 +1,92 @@
+---
+title: Browsing Storage
+description: Navigate buckets and objects in S3 Manager with the bucket tree in the sidebar, the file list, and the breadcrumbs.
+sidebar:
+  order: 2
+---
+
+import { Image } from 'astro:assets';
+import files from '../../../../assets/s3manager/files.png';
+
+The **Files** screen is the main workspace for browsing your object storage. S3 Manager opens on it. It shows the contents of one folder of one bucket as a table, with a detail panel on the right when you open a file.
+
+<Image src={files} alt="The Files screen for the bucket prod-assets: breadcrumbs and the buttons Upload files, New folder, Upload link…, Refresh and Bucket settings at the top, and a table of folders and files with name, size and last-modified date." width={720} densities={[1, 2]} />
+
+## Choosing a bucket
+
+The sidebar shows the buckets of the account chosen in the account picker, under **Buckets**. Click a bucket to open it in Files. Click the arrow next to a bucket to expand it and see its folders; click a folder to open it directly. The current bucket or folder is highlighted.
+
+Each bucket in the tree also has a menu with **Bucket settings**. See [CORS editor](/s3manager/guide/cors-editor/) for the bucket settings page.
+
+**+ Create bucket** below the tree creates a new bucket in the current account. See [Create a bucket](/s3manager/guide/create-bucket/).
+
+:::note
+While no bucket is open, the Files screen says *Select a bucket*. Switching to another account in the account picker closes the open bucket.
+:::
+
+## The file list
+
+The table lists the contents of the current folder (the bucket root at first):
+
+- **Folders**: prefixes that act as virtual directories, shown with a folder icon and a trailing `/`. Click a folder row to open it.
+- **Files (objects)**: shown with a file icon, their **Size** and their **Last modified** time. Click a file row to open its detail panel on the right. See [Object operations](/s3manager/guide/object-operations/).
+
+Use **Columns** above the table to hide or show the **Size** and **Last modified** columns.
+
+An empty folder says *This folder is empty* and offers **Upload files**.
+
+### Sorting
+
+Click a column header to sort by **Name**, **Size** or **Last modified**; click again to reverse the order.
+
+Without a sort, entries appear in the order the storage provider returns them: folders first, then files, by key. Sorting by size or last-modified time first loads the rest of the folder, so the whole folder is sorted, not only the part you have scrolled through. In very large folders this takes a moment; a progress row shows while it loads. The sort is kept while you move between folders of the same bucket and resets for another bucket.
+
+### Large folders
+
+The list loads more entries as you scroll. If loading more fails, the list says *Could not load more entries*.
+
+### Selecting entries
+
+Tick the box at the start of a row to select it, or the box in the header to select every loaded entry. With a selection, the bar above the table shows how many entries are selected and offers **Download**, **Move…** and **Delete** for all of them, plus **Clear selection**. If you select all while more entries are still to load, the bar reminds you that only the loaded entries are selected.
+
+### The row menu
+
+Every row has a menu (the **⋮** button at the end of the row, or right-click the row) with **Open**, **Download**, **Rename**, **Move…** and **Delete**.
+
+## Breadcrumb navigation
+
+The breadcrumbs above the folder name show where you are. The first crumb is the bucket itself; each further crumb is a folder. Click a crumb to go straight to that folder.
+
+For example, inside `photos/2024/January/` of the bucket `media` the breadcrumbs read:
+
+```
+media › photos › 2024 › January
+```
+
+Clicking **photos** takes you back to the `photos/` folder; clicking **media** returns to the bucket root. The breadcrumbs also take dragged files and entries; see [Moving objects and folders](/s3manager/guide/object-operations/#moving-objects-and-folders).
+
+## How objects and folders are listed
+
+S3 has no real directories: folders in S3 Manager are the common prefixes of the keys, split at `/`. The listing shows:
+
+- one folder entry for every prefix at the current level;
+- every object at the current level as a file;
+- not the zero-byte placeholder object that marks the current folder itself.
+
+Names are shown relative to the current folder, so only the last part of the key appears.
+
+## Refreshing
+
+Click **Refresh** in the toolbar, or press **F5**, to reload the current folder. F5 reloads the data of whichever screen you are on, not the whole window: on Files it reloads the listing, the bucket tree and, if a file is open, its detail panel. While a dialog is open, F5 does nothing.
+
+The listing also reloads by itself after an upload, move, rename or delete in S3 Manager.
+
+## Toolbar buttons
+
+The buttons at the top right of the Files screen:
+
+- **Upload files**: choose files to upload into the current folder. Its arrow offers **Upload folder**. See [Uploading files](/s3manager/guide/object-operations/#uploading-files).
+- **New folder**: creates a new virtual folder (zero-byte placeholder object) in the current folder.
+- **Upload link…**: generates a presigned upload URL so someone else can upload a file to the current folder. See [Presigned links](/s3manager/guide/presigned-links/).
+- **Refresh**: reloads the current folder.
+- **Bucket settings**: opens the settings page of this bucket (CORS, versioning, Object Lock).

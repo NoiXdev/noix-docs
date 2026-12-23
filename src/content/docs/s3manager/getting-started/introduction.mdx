@@ -1,0 +1,52 @@
+---
+title: Introduction
+description: What S3Manager is, how it protects your credentials, and a tour of its features.
+sidebar:
+  order: 1
+---
+
+import { Image } from 'astro:assets';
+import files from '../../../../assets/s3manager/files.png';
+
+S3Manager is a native-feeling desktop application for browsing and managing buckets and objects across Amazon S3, Hetzner Object Storage, and any S3-compatible provider.
+
+<Image src={files} alt="The S3Manager window: a sidebar with the account picker, the bucket tree and the sections Dashboard, Files, Sync, Accounts and Settings, and the Files screen listing the folders and files of the bucket prod-assets." width={720} densities={[1, 2]} />
+
+## The window
+
+Everything starts from the sidebar on the left:
+
+- **Account picker** at the top: choose the account you work in, or add one with **+ Add account**.
+- **Buckets**: the buckets of that account as a tree. Expand a bucket to see its folders, and click a bucket or folder to show it in **Files**. **+ Create bucket** sits below the tree.
+- **Sections**: **Dashboard**, **Files**, **Sync**, **Accounts** and **Settings**.
+- **Task tray** at the bottom: uploads, downloads and syncs that are running, waiting or finished. See [The task tray](/s3manager/guide/object-operations/#the-task-tray).
+
+Press **F5** to reload the data of the screen you are on, for example the file list after someone else changed the bucket.
+
+## Privacy and data storage
+
+S3Manager encrypts your secret access keys with the operating system's credential store (Keychain on macOS, the Data Protection API on Windows, the secret service on Linux) before saving them. Everything else (account names, regions, and app settings) is stored in a local database on your machine. There is no cloud account to create, no sign-in, and no telemetry.
+
+## Features
+
+| Feature | Description |
+|---------|-------------|
+| **Multiple accounts and providers** | Manage credentials for Amazon S3, Hetzner Object Storage, or any custom S3-compatible endpoint, each with its own region and access keys. |
+| **File browsing** | Navigate buckets and folders from the sidebar tree or the breadcrumbs. Large folders load more entries as you scroll. |
+| **Object operations** | Upload files and whole folders, download, delete, move, rename, and create folders, for one item or a selection. |
+| **Task tray** | Follow every upload, download and sync from any screen, and cancel or retry it. |
+| **Object details** | One panel per file with tabs for details, versions, permissions, metadata, and retention. |
+| **Presigned links** | Copy a time-limited download URL, or generate an upload link for someone else. |
+| **Bucket settings** | One page per bucket for CORS (as a form or as JSON), versioning, and Object Lock. |
+| **Create bucket** | Create buckets with Object Lock and versioning options, in the account's region. |
+| **Sync** | Copy bucket to bucket, or between a local folder and a bucket, with a preview first. |
+| **Dashboard** | An overview of all your accounts and their buckets without reading any objects. |
+
+## UI languages
+
+The interface is available in English, German (Deutsch), French (Français), Dutch (Nederlands), Polish (Polski), and Romanian (Română). You can choose a language in Settings, or let the app follow your OS language.
+
+## Next steps
+
+- [Install S3Manager](/s3manager/getting-started/installation/) on macOS, Windows, or Linux.
+- [Add your first connection](/s3manager/getting-started/first-connection/) and start browsing your buckets.

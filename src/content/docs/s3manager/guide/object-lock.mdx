@@ -1,0 +1,68 @@
+---
+title: Object Lock
+description: Use Object Lock in S3 Manager to set bucket-level default retention and per-object retention and legal hold to protect objects from deletion or modification.
+sidebar:
+  order: 7
+---
+
+import { Image } from 'astro:assets';
+import bucketSettingsObjectLock from '../../../../assets/s3manager/bucket-settings-object-lock.png';
+
+Object Lock prevents objects from being deleted or overwritten for a defined period. S3 Manager lets you configure the bucket-level default retention on the bucket settings page, and view and update per-object retention and legal hold in the detail panel.
+
+:::note
+Object Lock can only be enabled at bucket creation time. It also requires versioning, which S3 Manager enables automatically when you turn on the Object Lock option. See [Create a Bucket](/s3manager/guide/create-bucket/) for details.
+:::
+
+## Bucket-level default retention
+
+Open the bucket's settings (the **Bucket settings** button on the Files screen, or **Bucket settings** in the bucket's menu in the sidebar tree) and click the **Object Lock** tab. It shows the default retention applied to new objects. When a default is set, every new object uploaded to the bucket inherits it, so you do not need to set retention on each upload.
+
+<Image src={bucketSettingsObjectLock} alt="The Object Lock tab of the bucket prod-backups: Mode with Governance and Compliance, a Period field, Unit with Days and Years, and the Save and Remove default buttons." width={720} densities={[1, 2]} />
+
+If Object Lock was not enabled when the bucket was created, the tab says *Object Lock is not enabled on this bucket. It can only be enabled when a bucket is created.* and no settings are available.
+
+### Retention mode
+
+Choose the **Mode**:
+
+| Mode | What it means |
+|---|---|
+| **Governance** | Protects objects from most users, but privileged accounts with the right IAM permission can shorten or remove the retention period. |
+| **Compliance** | No one, including the root account, can shorten or remove the retention date before it expires. Use this for regulatory requirements. |
+
+:::caution
+Objects locked in Compliance mode cannot be unlocked early. Choose Compliance only when you are certain of the required duration.
+:::
+
+### Retention period
+
+Set how long new objects are protected. Enter a positive whole number as the **Period** and choose the **Unit**:
+
+- **Days**: retention period in days.
+- **Years**: retention period in years.
+
+Click **Save** to apply; *Object Lock saved* confirms it. Click **Remove default** to clear the bucket default after the confirmation *Remove the default retention from this bucket? Object Lock stays enabled.* This does not affect objects that already have retention set on them.
+
+## Per-object retention and legal hold
+
+Per-object settings are on the **Retention** tab of the detail panel (the panel that opens when you click a file on the [Files screen](/s3manager/guide/browsing/)). On a bucket without Object Lock, the tab says that retention and legal hold are not available.
+
+### Per-object retention
+
+**Current retention** shows the retention mode and retain-until date of the object, or *None*.
+
+- To set or extend the retention, pick a date under **Retain until** and click **Apply**. The earliest date you can pick is tomorrow, or the current retain-until date if that is later. Dates are in UTC. A confirmation asks *Lock this object from deletion until &lt;date&gt;? You won't be able to shorten this here.*; confirm with **Apply retention**.
+- If the object has **Compliance** retention, the date field is hidden: the retain-until date cannot be changed.
+
+:::note
+Per-object retention applied through S3 Manager always uses the **Governance** mode. If the tab shows Compliance, it was set outside S3 Manager or inherited from a Compliance bucket default.
+:::
+
+### Legal hold
+
+Legal hold is a separate on/off flag that blocks deletion regardless of any retention date. It has no expiry: it stays on until you turn it off.
+
+Under **Legal hold**, click **On** or **Off**. The change takes effect immediately, and *Legal hold on* or *Legal hold off* confirms it.
+
+Legal hold and retention are independent: an object can have both, either, or neither.
