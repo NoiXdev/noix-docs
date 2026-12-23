@@ -354,7 +354,7 @@ export default defineConfig({
           attrs: {
             defer: true,
             'data-site': '6dppykguj2l2a9qi',
-            src: 'https://marketix.dginx-hosting.de/mx.js',
+            src: 'https://marketix.cloud.dginx-hosting.de/mx.js',
           },
         },
       ],
