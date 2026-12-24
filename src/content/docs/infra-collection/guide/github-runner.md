@@ -52,7 +52,9 @@ GitHub warns against self-hosted runners for public repositories: anyone can ope
 
 ## Container mode
 
-Each slot `<n>` of an instance is a systemd service, `github-runner-<instance>@<n>.service`. Its supervisor mints a token, asks GitHub for a just-in-time runner configuration and starts a runner container that takes one job and exits. Then it starts the next. The configuration reaches the container through a `0600` file, never its command line. When GitHub cannot be reached, the slot waits 5 seconds, doubling to 5 minutes, and recovers by itself.
+Each slot `<n>` of an instance is a systemd service, `github-runner-<instance>@<n>.service`. Its supervisor mints a token, asks GitHub for a just-in-time runner configuration and starts a runner container that takes one job and exits. Then it starts the next. The configuration reaches the container through a `0600` file, never its command line. When GitHub cannot be reached, or a runner ends within a minute without taking a job (an outdated version, say; its last lines go to the journal), the slot waits 5 seconds, doubling to 5 minutes, and recovers by itself.
+
+The supervisor sees from the runner container itself whether it is running a job, so it does not poll GitHub. Many slots on many hosts can share one credential without running into GitHub's rate limit. When a slot stops, it also asks GitHub and waits for a job that is still running, even if GitHub does not answer.
 
 ### The network
 
@@ -62,7 +64,7 @@ Every slot has a Docker network of its own. The role's network rules (in the `DO
 - DNS at the resolvers the host's Docker uses,
 - the networks in `github_runner_allowed_networks`.
 
-Everything else is dropped: the host itself, every private, link-local and shared address range (with the cloud metadata address), the other slots and IPv6. A slot does not start its runner while these rules are missing.
+Everything else is dropped: the host itself, every private, link-local and shared address range (with the cloud metadata address), the other slots and IPv6. A slot does not start its runner while these rules are missing. The rules are loaded in one step: a change, or a rule that does not load, never leaves running jobs unfiltered.
 
 Each entry of `github_runner_allowed_networks` opens that network to every job of every instance on the host. Add the smallest range that works: a package mirror's address as `/32`, not its whole LAN. A registry mirror on a private address needs its entry here too.
 
@@ -82,7 +84,11 @@ A change of the image, labels, group, limits or credential applies to idle slots
 
 ## Host mode
 
-Each runner `<n>` lives in `/opt/github-runner/<instance>/<n>` and runs as the system user `github-runner-<instance>`. The role downloads the release tarball, checks its sha256 before it unpacks anything, registers the runner once with `config.sh` and installs its service. A later run does not register it again; new labels are set through GitHub's API.
+Each runner `<n>` lives in `/opt/github-runner/<instance>/<n>` and runs as the system user `github-runner-<instance>`, whose home is `/opt/github-runner/<instance>/home`. The role downloads the release tarball, checks its sha256 before it unpacks anything, registers the runner once with `config.sh` and writes its systemd service. A later run does not register it again; new labels are set through GitHub's API.
+
+Jobs run as the runner user and can change their runner's files. The role therefore never runs anything from there as root: it reads and unpacks as the runner user and writes the service itself instead of using the runner's `svc.sh`. Tokens reach `config.sh` without ever appearing in a command line, also when the role runs with `become`.
+
+An update (a new version, or settings that need a new registration) leaves a runner that GitHub reports busy alone. The run waits up to `github_runner_update_wait` for it, then reports it pending; the next run updates it.
 
 - `github_runner_docker: host` adds the runner user to the `docker` group. That is root on the host for every job.
 - `github_runner_sudo: true` writes `/etc/sudoers.d/github-runner-<instance>` with passwordless `sudo` for the runner user (checked with `visudo` first); `false` removes it. Every job can then become root on a persistent host, and what one job leaves behind, the next one runs with. If your jobs need `sudo`, prefer container mode.
@@ -99,6 +105,8 @@ With `false` the runner stays at exactly the pinned version. GitHub assigns no j
 A lower `github_runner_count` removes the slots or runners above it. A busy one gets `github_runner_stop_timeout` (1 hour) to finish its job. Then it is deleted at GitHub and its files, containers or service are removed.
 
 `github_runner_state: absent` removes the whole instance: every runner at GitHub (also runners of this host and instance whose records here were lost, when they are offline; online ones are reported, never deleted), its services, files, user and images. The network rules go with the last instance on the host.
+
+If GitHub refuses the credential (because it was revoked before the host was taken down, say), `absent` still cleans up the host. It warns and names the runners you then delete at GitHub by hand.
 
 ## Key variables
 
