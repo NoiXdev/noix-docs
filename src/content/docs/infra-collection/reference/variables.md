@@ -897,6 +897,45 @@ Hortix, backups of labelled Docker containers, as hub, agent, all-in-one or stan
 | `hortix_enroll_token` | str | `""` | agent: a token from `hortix token create` on the hub, used for the first start only. |
 | `hortix_enroll_hub` | str | `""` | agent: a hub or all-in-one host of the same inventory, set up by this role, where the role makes a token for the first start. |
 
+## github_runner
+
+Self-hosted GitHub Actions runners for an organization or a repository, as a fresh container per job or as persistent runners on the host. See the [github_runner guide](/infra-collection/guide/github-runner/).
+
+| Variable | Type | Default | Description |
+|---|---|---|---|
+| `github_runner_mode` | str | `"container"` | `container` (a fresh runner container per job) or `host` (persistent runners as systemd services). |
+| `github_runner_state` | str | `"present"` | `absent` deletes this instance's runners at GitHub and removes everything the role put on the host for it. |
+| `github_runner_instance` | str | `"default"` | Name of one runner set on the host, in every unit, path, container and network of it. Lowercase letters, digits and `-`. |
+| `github_runner_scope` | str | `"org"` | `org` or `repo`. |
+| `github_runner_org` | str | `""` | The organization, with `org`. |
+| `github_runner_repo` | str | `""` | The repository as `owner/name`, with `repo`. |
+| `github_runner_count` | int | `1` | Slots (container mode) or runners (host mode), 1 to 64. A lower count removes the ones above it. |
+| `github_runner_name_prefix` | str | `"runner"` | Start of the runner names: `<prefix>-<inventory_hostname>-<instance>-<n>`, in container mode with a random suffix. |
+| `github_runner_labels` | list of str | `[]` | Labels besides `self-hosted`, `linux` and `x64` or `arm64`, which the role always sets. Duplicates are dropped; at most 100 in total. |
+| `github_runner_group` | str | `"Default"` | Runner group by name; it must exist at GitHub. At repo scope only `Default`. |
+| `github_runner_url` | str | `"https://github.com"` | GitHub, or a GitHub Enterprise Server. |
+| `github_runner_api_url` | str | `"https://api.github.com"` | Its REST API (`https://<server>/api/v3` on a GitHub Enterprise Server). |
+| `github_runner_version` | str | `"2.339.1"` | Runner release: the image tag in container mode, the release tarball in host mode. A lower version than the installed one is refused. |
+| `github_runner_image` | str | `"ghcr.io/actions/actions-runner"` | Runner image without its tag; a derived image with more tools can be named here. |
+| `github_runner_docker` | str | `"none"` | `dind` (container mode: a Docker-in-Docker sidecar per slot) or `host` (host mode: the runner user in the `docker` group, root on the host). |
+| `github_runner_dind_image` | str | `"docker:29.10.2-dind"` | Image of the sidecars. |
+| `github_runner_dind_registry_mirrors` | list of str | `[]` | Registry mirrors of the sidecars; `http://` ones are also insecure registries. A mirror on a private address also needs `github_runner_allowed_networks`. |
+| `github_runner_dind_address_pool` | str | `"198.18.0.0/15"` | The sidecars' own networks, a CIDR from /8 to /22. Must not overlap `github_runner_allowed_networks`. |
+| `github_runner_allowed_networks` | list of str | `[]` | Container mode: CIDRs every job of every instance on the host may reach besides the internet and DNS. |
+| `github_runner_stop_timeout` | str | `"1h"` | How long a busy runner gets to finish its job before it is removed: `<n>s`, `<n>m` or `<n>h`. |
+| `github_runner_update_wait` | str | `"30m"` | How long a change waits for busy slots before it leaves them pending for the next run. |
+| `github_runner_allow_downgrade` | bool | `false` | Allow a lower `github_runner_version` than the installed one. |
+| `github_runner_self_update` | bool | `true` | Host mode: the runner updates itself and the pin is a minimum; `false` keeps it at exactly the pin (`--disableupdate`). |
+| `github_runner_sudo` | bool | `false` | Host mode: passwordless `sudo` for the runner user; every job is then root on the host. |
+| `github_runner_download_url` | str | GitHub's release URL | Host mode: where the release tarball is downloaded. |
+| `github_runner_checksum` | str | `""` | Host mode: `sha256:<hex>` of the tarball; empty uses the checksum the role knows for its pinned version. |
+| `github_runner_app_id` | str | `""` | GitHub App id. |
+| `github_runner_app_private_key` | str | `""` | The App's private key (PEM). A secret: keep it in a vault. |
+| `github_runner_app_installation_id` | str | `""` | The App's installation; looked up when empty. |
+| `github_runner_token` | str | `""` | Instead of an App: a fine-grained personal access token. A secret: keep it in a vault. |
+| `github_runner_cpus` | str | `""` | Container mode: CPU limit per runner container (and its sidecar); empty is none. |
+| `github_runner_memory` | str | `""` | Container mode: memory limit per runner container (and its sidecar), such as `4g`; empty is none. |
+
 ## vaultwarden
 
 Vaultwarden, a password vault for the official Bitwarden apps, in Docker Compose behind Traefik. See the [vaultwarden guide](/infra-collection/guide/vaultwarden/).

@@ -9,6 +9,18 @@ This page mirrors `CHANGELOG.md` of the [collection repository](https://github.c
 
 ## Unreleased
 
+- `github_runner` (new): GitHub Actions self-hosted runners for an organization or a repository,
+  registered by the role with a GitHub App or a fine-grained personal access token.
+  `github_runner_mode: container` (default) runs one fresh runner container per job, registered
+  just in time and thrown away after it; the jobs' network reaches the internet and DNS but not
+  the host, private ranges or other slots, plus `github_runner_allowed_networks`, and
+  `github_runner_docker: dind` gives each slot a Docker-in-Docker sidecar of its own.
+  `github_runner_mode: host` runs persistent runners from the release tarball (checksum checked)
+  as systemd services, with `github_runner_docker: host` and `github_runner_sudo` as opt-ins and
+  self-update on by default. Changes apply to idle runners at once and to busy ones after their
+  job; a lower count or `state: absent` waits for busy runners and deletes the runners at GitHub.
+  The role warns when GitHub reports the pinned runner version as deprecated.
+
 ## 0.12.0 — 2026-12-18
 
 - `varnish`: a first install with Varnish Software's 9.1.1 failed: its package starts varnish
