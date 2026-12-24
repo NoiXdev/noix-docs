@@ -180,7 +180,7 @@ A run waits at most 24 hours, counted from when it was created (the "Waiting sin
 
 ## Host keys
 
-The hosts of a state have no host records in Pulsix, so their SSH host keys are not pinned: each key is accepted for that one run, as for a Pulsix host whose key is not pinned yet, and nothing is kept for the next run. The zone's jump host keeps its pinned key. Give the hosts a network path that you trust, for example behind the zone's jump host.
+Runs of a template that takes its hosts from a workspace do not pin SSH host keys: each key is accepted for that one run, as for a Pulsix host whose key is not pinned yet, and nothing is kept for the next run. This holds for a host that Pulsix also monitors or manages as a [host from Terraform](/pulsix/user/terraform/hosts/) too: its pinned key is used by runs of templates that use the Pulsix inventory, not by workspace-inventory runs. The zone's jump host keeps its pinned key. Give the hosts a network path that you trust, for example behind the zone's jump host.
 
 ## Retrying failed hosts
 
@@ -200,7 +200,7 @@ Maintenance windows apply to hosts of the Pulsix inventory. A template that read
 
 ## Deleting a workspace
 
-A workspace that a template reads cannot be deleted: "… templates take their hosts from this workspace; switch them to Pulsix inventory first". Nor can a workspace that queued or running Ansible runs read, waiting runs included: "… runs that read this workspace are queued or running; cancel them first". Switch the templates to the Pulsix inventory and cancel those runs, or let them finish, before you delete the workspace.
+A workspace that a template reads cannot be deleted: "… templates take their hosts from this workspace; switch them to Pulsix inventory first". Nor can a workspace that queued or running Ansible runs read, waiting runs included: "… runs that read this workspace are queued or running; cancel them first". Switch the templates to the Pulsix inventory and cancel those runs, or let them finish, before you delete the workspace. A workspace that has hosts from Terraform that are not marked removed cannot be deleted either; see [Hosts from Terraform](/pulsix/user/terraform/hosts/#deleting-a-workspace-with-hosts).
 
 ## The Waiting runs tab
 

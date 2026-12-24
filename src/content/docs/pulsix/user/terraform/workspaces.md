@@ -25,6 +25,10 @@ The list and the header show one status per workspace: Unchecked, In sync, Chang
 
 A workspace that job templates use as their inventory has a tab "Waiting runs" with the runs that wait for its apply ("Runs of templates that take their hosts from this workspace wait here while it has unapplied changes."), oldest first, with "Run", "Template", "Started by" (how the run was started, with its schedule or webhook), "Waiting since" and "Policy". It needs read access to the workspace and the right to see runs. While runs wait, the callout at the top counts them ("1 Ansible run is waiting.", "2 Ansible runs are waiting.") and links the tab with "Show waiting runs".
 
+## Hosts
+
+Every workspace has a tab "Hosts" with the hosts its state lists, each with whether Pulsix monitors it, manages it or why it cannot. Pick hosts there and press "Monitor" to make them Pulsix hosts. See [Hosts from Terraform](/pulsix/user/terraform/hosts/).
+
 ## The settings
 
 The Settings tab is a stack of cards. Everybody who can read a workspace sees them; "You can read these settings but not change them" appears when you cannot save.
@@ -37,6 +41,7 @@ The Settings tab is a stack of cards. Everybody who can read a workspace sees th
 | Input variables | Values passed to the code as input variables. They are not secret and everybody who can read the workspace sees them. | Admins |
 | Plan overview | "Show names only". | Members who can write to the workspace may turn it on; only admins turn it off. |
 | Automation | Schedules, webhooks, "Allow automatic apply" and "Allow follow-ups" (admins). | See [Automation](/pulsix/user/terraform/automation/). |
+| Hosts | "Delete removed hosts after (days)": how long a host that the state no longer lists is kept before it is deleted, from 0 to 365 days, 7 for a new workspace. See [The deletion window](/pulsix/user/terraform/hosts/#the-deletion-window). | Admins |
 | Timeouts | "Plan timeout (minutes)" and "Apply timeout (minutes)", whole minutes from 1 to 1440. A new workspace starts with 30 minutes for a plan and 2 hours for an apply. | Members who can write to the workspace |
 | Notifications | The channels that hear about the workspace. | Members who can write to the workspace |
 | Who can plan and apply | A read-only table. | Nobody; see below. |
@@ -68,4 +73,4 @@ Starting and stopping runs follows the same rules: whoever may plan may stop a p
 
 ## Deleting a workspace
 
-An admin deletes a workspace under "Danger zone" with "Delete workspace…". Its plans, runs, schedules, webhooks and notification rules go with it. The state in the bucket stays: nothing deletes it. The button is refused with "A Terraform run of this workspace is queued or running" while a run is active. A workspace that a job template takes its hosts from cannot be deleted ("… templates take their hosts from this workspace; switch them to Pulsix inventory first"), nor one that queued or running Ansible runs read, waiting runs included ("… runs that read this workspace are queued or running; cancel them first"). A repository that a workspace uses cannot be deleted before the workspace.
+An admin deletes a workspace under "Danger zone" with "Delete workspace…". Its plans, runs, schedules, webhooks and notification rules go with it. The state in the bucket stays: nothing deletes it. The button is refused with "A Terraform run of this workspace is queued or running" while a run is active. A workspace that a job template takes its hosts from cannot be deleted ("… templates take their hosts from this workspace; switch them to Pulsix inventory first"), nor one that queued or running Ansible runs read, waiting runs included ("… runs that read this workspace are queued or running; cancel them first"). A workspace that has hosts from Terraform that are not marked removed cannot be deleted either, whether or not they are monitored: "This workspace has 2 hosts from Terraform. Detach them from Terraform or delete them first.", with "Show the hosts", which opens its Hosts tab. Hosts that the state no longer lists and that wait for their deletion window are deleted together with the workspace. A repository that a workspace uses cannot be deleted before the workspace.

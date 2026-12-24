@@ -242,6 +242,16 @@ enrolled machine is covered as soon as it is tagged. The selector may also be le
 empty, for a group of hand-picked hosts only. Each row's **⋯** menu has *Hosts*,
 *Edit* and *Delete…*.
 
+A selector can also pick [hosts from Terraform](/pulsix/user/terraform/hosts/), by their
+origin or by the groups the state gives them: `host.source = terraform`, `host.tf_group = web`.
+A host from Terraform that the state no longer lists leaves monitoring, whatever its
+Monitored switch says: no group measures it any more, its open alerts close as *removed
+from Terraform*, and the group's *Hosts* list shows it as not monitored. It is monitored
+again only if the state lists it again before it is deleted, or once it is detached from
+Terraform. While an apply that deletes or replaces something runs, the alerts of the
+workspace's hosts are muted; see [While an apply
+runs](/pulsix/user/terraform/hosts/#while-an-apply-runs).
+
 *Hosts* lists every host of the group with why it is there — *via selector*, *added*
 or *excluded* — and lets you add any host, exclude one the selector matches, remove an
 added one, or include an excluded one again. Changes apply at once and are recorded in

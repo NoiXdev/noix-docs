@@ -32,6 +32,10 @@ A workspace whose zone has no ready worker says "No worker in zone … can run T
 
 A job template that takes its hosts from a workspace runs on a worker of the workspace's zone that reads the state itself. Such a worker needs this release and the play-uid separation (requirement 1 above); it needs neither OpenTofu nor `PULSIX_MAX_CONCURRENT` at 1. A worker whose Terraform column reads "Play-uid separation off" or "The play-uid helper did not answer" takes no such run, and neither does a worker of an older release. The column shows one reason only: "Terraform turned off on this worker" and "Runs more than one job at a time; keep PULSIX_MAX_CONCURRENT at 1" say nothing about whether the worker can take such a run. The run stays queued until a worker of the zone can take it, so upgrade the zone's workers together with the manager. See [Workspace as inventory](/pulsix/user/terraform/inventory/#workers).
 
+## Hosts the state lists
+
+The worker that runs a plan or an apply also lists the hosts of the state for the workspace's [Hosts tab](/pulsix/user/terraform/hosts/). A worker of an older release lists none: the workspace keeps its last listing, nothing changes on its hosts, and the tab says "The worker that ran the last plan does not report hosts; update it." Upgrade the zone's workers to the manager's release.
+
 ## Provider downloads, caches and mirrors
 
 - **The plugin cache is per worker.** Providers are downloaded once per worker and shared by the runs on that worker (`PULSIX_WORKER_TOFU_PLUGIN_CACHE`, by default a folder in the worker's data directory). Every worker downloads for itself.

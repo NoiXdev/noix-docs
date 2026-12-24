@@ -28,12 +28,13 @@ Pulsix runs your code with OpenTofu. Terraform runs as far as OpenTofu is compat
 - Be told, in the notification channels and in the inbox, that a plan waits for an apply.
 - Let the assistant ask for plans and applies, which a person still approves.
 - Let a job template take its hosts from a workspace's state, with runs that wait while the workspace has changes that are not applied.
+- Monitor and manage the hosts a workspace's state describes, keep their address and groups current, and delete them after a window when the state drops them.
 
 What it does not do yet:
 
 - Only S3 or S3-compatible storage can hold the state. There is no other backend and no separate lock table: the lock is a lock file next to the state.
 - Terraform runs on workers, in the zone of the workspace.
-- Hosts that a workspace creates are not added to the Pulsix inventory or to monitoring. A job template can play on them by taking its hosts from the workspace; see [Workspace as inventory](/pulsix/user/terraform/inventory/).
+- Hosts that a workspace creates become Pulsix hosts only when someone chooses to monitor them; see [Hosts from Terraform](/pulsix/user/terraform/hosts/). Runs of a template that takes its hosts from the workspace do not pin their host keys, and such a template cannot be chained with one that uses the Pulsix inventory.
 - The engine is OpenTofu. Terraform by HashiCorp itself is not run.
 
 ## The pages
@@ -42,6 +43,7 @@ What it does not do yet:
 - [Plans and applies](/pulsix/user/terraform/plans-and-applies/): reading a plan, applying it, stopping it.
 - [Automation](/pulsix/user/terraform/automation/): schedules, webhooks, automatic apply, notices and the assistant.
 - [Workspace as inventory](/pulsix/user/terraform/inventory/): a job template that plays on the hosts of a workspace's state, and its runs that wait for an apply.
+- [Hosts from Terraform](/pulsix/user/terraform/hosts/): the Hosts tab, monitoring and managing the state's hosts, and what happens when the state drops one.
 - [State and secrets](/pulsix/user/terraform/state-and-secrets/): the S3 backend, provider credentials and what a plan can reveal.
 - [Workers](/pulsix/user/terraform/workers/): what a worker needs before it takes Terraform jobs.
 - [Troubleshooting](/pulsix/user/terraform/troubleshooting/): locks, vanished commits and other things you may meet.

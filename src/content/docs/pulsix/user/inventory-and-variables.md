@@ -23,7 +23,9 @@ At the top of a group's page, a **header** shows its name with *Complete* or
 *Incomplete*, its description, the parent group, the number of hosts and subgroups, and
 the jump host. **Edit** opens the *Edit group* dialog (name, description, parent and jump
 host); **Manage fields …** opens the field editor described below; the **⋯** menu has
-*Delete group…*, which asks first and takes you back to the list.
+*Delete group…*, which asks first and takes you back to the list. A group that holds
+memberships from Terraform cannot be deleted; see [Hosts from
+Terraform](/pulsix/user/terraform/hosts/#terraform-groups-become-inventory-groups).
 
 Below the header are five tabs: **Variables**, **Members**, **Subgroups**,
 **Inheritance** and **Inventory**. The open tab is part of the address, so a link or a
@@ -139,6 +141,11 @@ each group the host is directly in.
 A member row opens the host. Its **⋯** menu has *Open host*, *Edit values* (the same
 form) and *Remove from group…*, which asks first and deletes the host's values for
 this group.
+
+A managed [host from Terraform](/pulsix/user/terraform/hosts/#terraform-groups-become-inventory-groups)
+joins the groups its Terraform state gives it by itself. Such a membership is marked
+*Terraform* and cannot be removed by hand while the host comes from Terraform; its values
+can still be edited.
 
 A secret value, once saved, shows only as "stored" — it is never displayed again, and
 reordering the entries of a repeater keeps each secret attached to its own row.

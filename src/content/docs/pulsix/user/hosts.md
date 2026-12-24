@@ -22,7 +22,8 @@ lets you filter on them.
 *Hosts* lists every host with its zone, tags, capabilities, how many runs are active
 on it and when it was last seen; *Agent version* and *Operating system* can be added as
 columns. *Add zone* and *Add host* sit at the top. Filter the list with the search (it
-matches the name or the address), the zone choice, the chips (*Managed*, *Monitored*,
+matches the name or the address), the zone choice, the source choice (*All sources*,
+*Manual* or *Terraform*), the chips (*Managed*, *Monitored*,
 *With active runs*, *Group by zone*) or with a tag selector such as `role = db` and its
 *Run* button; a selector Pulsix cannot read is refused below the box with the reason.
 While anything is filtered, the active filters appear as pills with *Reset filters* and the
@@ -45,7 +46,8 @@ the address, so Back and reload keep them.
   change anything by accident.
 - **The ⋯ menu** at the end of a row, or a right-click elsewhere on the row, offers *Open*,
   *Edit*, *Run command*, *Run template…*, *View active runs* (when the host has some),
-  *Switch monitoring on/off*, *Switch management on/off* and *Delete…*. *Open* is a link:
+  *Switch monitoring on/off*, *Switch management on/off*, *Detach from Terraform…* (on a
+  host from Terraform) and *Delete…*. *Open* is a link:
   the browser's own menu on it opens the host in a new tab or copies the link. Opening
   the menu does not open the host. *Run command* opens the *Run command* dialog, which
   runs one shell command, with this host already selected. *Run template…* starts a job
@@ -88,6 +90,20 @@ keyboard, Space to pick it up, the arrow keys to move it and Space to drop it). 
 you turn back on returns at the end. Columns that are hidden by default are marked *off*.
 *Show all*, *Reset order* and *Reset* sit at the foot of the menu. Your choice is saved
 with your account, like the grouping.
+
+## Hosts from Terraform
+
+A host can also come from a Terraform workspace: someone picked it in the workspace's
+*Hosts* tab and pressed *Monitor*. Such a host carries a **Terraform** badge in the list
+and in its page's header; to people who can read workspaces, the badge also names the
+workspace and the resource address, and the page links the workspace. The workspace's
+state keeps its name, address and groups current, its monitoring stops when the state
+no longer lists it, and it is deleted after the workspace's window. The host page shows
+that under *Where this host comes from*.
+
+*Detach from Terraform…* in the ⋯ menu makes it a manual host. It keeps its host key
+pin, its group memberships, which become manual ones, and its history. See [Hosts from
+Terraform](/pulsix/user/terraform/hosts/) for the whole flow.
 
 ## Servers and clients
 
@@ -161,6 +177,10 @@ the dialog says so when you change it.
 
 If someone else changed the host while the dialog was open, saving tells you so and
 offers to reload the host, so no one's change is overwritten without notice.
+
+The **name** and the **address** of a [host from Terraform](#hosts-from-terraform) are
+read-only, with *Comes from Terraform; detach it from Terraform to change it.*; the
+other fields stay editable.
 
 ### Installing the agent
 
@@ -254,7 +274,7 @@ card below it.
   read only.
 - **Run command** (offered on managed hosts to roles that may run commands) and
   **Run template…**, and a **⋯** menu with *Edit…*, *SSH access…*, *Start connection
-  test*, *Bootstrap…* and *Delete…*. Entries your role may not use are hidden.
+  test*, *Bootstrap…*, *Detach from Terraform…* (on a host from Terraform) and *Delete…*. Entries your role may not use are hidden.
 - The **summary strip**: *State*, *Seen* (how long since the host was last seen), *Open
   alerts* (with how many are critical; *Monitoring is off* while it is), which opens the
   *Alerts* tab, and *Agent* with the last connection test, which opens the *Connection*
@@ -297,7 +317,8 @@ scrolls sideways. Each tab is one column and grows with its content.
    right to change the inventory you can manage the memberships here: **Add to group…**
    picks a group the host is not yet in and shows that group's form for this host, **Edit
    values…** changes the host's values in a group, and **Remove from group…** takes it out
-   after asking; the values for that group are deleted, and a refusal shows in the
+   after asking (not a membership marked *Terraform*, which follows the state; see
+   [Hosts from Terraform](/pulsix/user/terraform/hosts/#terraform-groups-become-inventory-groups)); the values for that group are deleted, and a refusal shows in the
    question. Groups the host is in only through a subgroup are listed below, greyed
    out with *via <subgroup>*; change those on the subgroup. See [Assigning
    hosts](/pulsix/user/inventory-and-variables/#assigning-hosts).
@@ -364,3 +385,6 @@ This cannot be undone.* If the deletion is refused, the reason shows in that que
 which stays open. Otherwise it removes the host with its agent (whose certificate is no longer accepted), its group
 memberships, its alerts — open and closed — and its maintenance windows; from the host's
 page you are taken back to the list. The activity feed keeps the record that it happened.
+
+Deleting a host from Terraform does not change the state: while the state still lists the
+host, the workspace's *Hosts* tab offers it for monitoring again.

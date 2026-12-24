@@ -132,6 +132,12 @@ Two different ways to stop an alert bothering you, shown the same way on the lis
   are independent: a maintenance window does not silence alerts, and a silence does
   not pause scheduled runs.
 
+The alerts of a [host from Terraform](/pulsix/user/terraform/hosts/#while-an-apply-runs)
+can also be muted for the reason **Terraform apply**: while an apply of its workspace runs whose plan deletes or
+replaces something, its alerts show "Muted — Terraform apply, until … at the latest". It
+mutes like a maintenance window and ends when the apply ends. Nobody sets it; it is not a
+maintenance window and does not appear under Maintenance windows.
+
 A silence on a monitoring group follows the group: it covers the hosts in it at the
 moment an alert comes up, so a host tagged or added into the group later is silenced
 too.
@@ -150,7 +156,7 @@ route is set to deliver at any hour.
 
 ## When an alert closes
 
-An open alert closes one of three ways, and the timeline says which:
+An open alert closes one of four ways, and the timeline says which:
 
 - **Resolved** — the check is back to *ok* and, for one that was flapping, has settled
   down. Deleting the rule that was judging a check also closes its alert resolved:
@@ -172,6 +178,11 @@ An open alert closes one of three ways, and the timeline says which:
 - **Forgotten** — the item the alert was about was [forgotten](/pulsix/user/items/#forgetting-an-item),
   by hand or because it delivered nothing for seven days by default. Like *stale*,
   this is not a resolution; notifications handle it as a resolve.
+- **Removed from Terraform** — the host is a [host from
+  Terraform](/pulsix/user/terraform/hosts/) and the workspace's state no longer lists it.
+  Its alerts close with this reason, the timeline says "Closed — removed from Terraform
+  (the state no longer lists the host)", and no alert opens for the host again unless the
+  state lists it again or the host is detached from Terraform.
 
 Deleting a host is different: its alerts, open and closed, are deleted with it.
 

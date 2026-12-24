@@ -91,6 +91,8 @@ chained to it, ignores windows.
 
 Maintenance windows hold runs on hosts of the Pulsix inventory. A job template that takes its hosts from a Terraform workspace has none, so no window holds its runs or its schedules, a window for the whole organization included. See [Workspace as inventory](/pulsix/user/terraform/inventory/#maintenance-windows).
 
+While an apply that deletes or replaces something runs, the alerts of the workspace's [hosts from Terraform](/pulsix/user/terraform/hosts/#while-an-apply-runs) are muted with the reason "Terraform apply". That mute is not a maintenance window: it is not listed here, nobody sets it, and it holds no runs. It counts like a window for alert routes and escalations, and it ends when the apply ends.
+
 ## Who may do what
 
 Everyone in the organization sees maintenance windows; **operators** (and above)
