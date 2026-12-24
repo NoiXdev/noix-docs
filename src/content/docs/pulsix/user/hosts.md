@@ -52,7 +52,8 @@ the address, so Back and reload keep them.
   the menu does not open the host. *Run command* opens the *Run command* dialog, which
   runs one shell command, with this host already selected. *Run template…* starts a job
   template on this host only (see [Running a template on one
-  host](#running-a-template-on-one-host)). Both are offered only on managed hosts, and
+  host](#running-a-template-on-one-host)). Both are offered only on managed hosts (on a
+  host that its Terraform state no longer lists they are disabled, with why), and
   entries your role may not use are hidden. *Delete…* asks first (see [Removing a
   host](#removing-a-host)).
 
@@ -99,7 +100,7 @@ and in its page's header; to people who can read workspaces, the badge also name
 workspace and the resource address, and the page links the workspace. The workspace's
 state keeps its name, address and groups current, its monitoring stops when the state
 no longer lists it, and it is deleted after the workspace's window. The host page shows
-that under *Where this host comes from*.
+that in callouts under the host's title.
 
 *Detach from Terraform…* in the ⋯ menu makes it a manual host. It keeps its host key
 pin, its group memberships, which become manual ones, and its history. See [Hosts from
@@ -207,7 +208,8 @@ the route comes from (for example *zone default*). Change any of it with **Edit�
 or with *SSH access…* in the host's ⋯ menu; both open the same **SSH access** dialog:
 
 - **Address**, **user**, **port** and **credential**. Typing a credential name that does
-  not exist offers *Create "name"*, with permission to manage credentials.
+  not exist offers *Create "name"*, with permission to manage credentials. The address of a
+  [host from Terraform](#hosts-from-terraform) is read-only here too.
 - **Jump host** as three cards: **Inherit** (from the host's inventory group, then the
   zone default; the card shows what that resolves to now), **Direct** (the worker
   connects to the host itself) or **Specific** (always through the jump host you pick

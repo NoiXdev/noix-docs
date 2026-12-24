@@ -9,7 +9,7 @@ Nothing becomes a Pulsix host by itself: a host of the state stays a row of the 
 
 ## The Hosts tab
 
-Every workspace has a "Hosts" tab, before "Settings", and everybody who can read the workspace sees it. It lists the hosts that the state named when it was last read, in the state's order, and then the hosts of this workspace that the state no longer lists. Above the table a line gives the count, the state's serial and the age of the listing, for example "6 hosts · state serial 42 · read 3 hours ago".
+Every workspace has a "Hosts" tab, before "Settings", and everybody who can read the workspace sees it. It lists the hosts that the state named when it was last read, sorted by name and then by resource address, and then the hosts of this workspace that the state no longer lists. Above the table a line gives the count, the state's serial and the age of the listing, for example "6 hosts · state serial 42 · read 3 hours ago".
 
 | Column | What it shows |
 |---|---|
@@ -28,11 +28,11 @@ Pulsix lists the name, the address, the groups and the resource address of each 
 
 - **Not monitored**: the state lists the host and Pulsix has no host for it yet. You can pick it and monitor it.
 - **Monitored**: Pulsix monitors the host. **Monitoring off** when someone switched its monitoring off.
-- **Managed**: the host is monitored and managed.
+- **Managed**: the host is managed. **Monitoring off** shows next to it when its monitoring is switched off.
 - **Removed**, with "Removed since" and a date: the state no longer lists the host, so Pulsix does not monitor it any more, and it waits for its deletion. A row whose host the state no longer lists says "No longer in the state".
 - A reason why the host **cannot be monitored**:
   - "cannot be monitored: its name is not a valid host name". A Pulsix host name has lower-case letters, digits, dots and hyphens; a state also allows upper-case letters, `_` and `:`. Pulsix does not convert a name: change it in your code.
-  - "A host of this name already exists; rename or delete that host." Host names are unique in an organization. Only people who can see hosts are told this reason.
+  - "cannot be monitored: a host of this name already exists; rename or delete that host". Host names are unique in an organization. Only people who can see hosts are told this reason.
   - "cannot be monitored: the state lists its resource address twice". Pulsix never matches such a resource address to a host.
   - "cannot be monitored: the state marks its name, address or groups as sensitive". The values the state marks sensitive show as "(sensitive)" and are never stored or shown.
   - "cannot be monitored: its address is not a valid address", "cannot be monitored: another host in the state has the same name" and "cannot be monitored: its variables cannot be read".
@@ -55,7 +55,7 @@ While a listing is missing, nothing changes on the hosts: Pulsix only acts on a 
 
 ## Monitoring a host
 
-Tick the hosts you want in the Hosts tab and press "Monitor" ("Monitor 3" with three picked). Only rows that can be monitored can be picked. Pulsix creates one host for each, in the workspace's zone, as a server that is **monitored and not managed**, with the name and the address from the state. "3 hosts monitored" confirms it. Hosts it could not create are listed by resource address with their reasons, for example "ansible_host.web[0]: A host of this name already exists; rename or delete that host.", and the others still go through.
+Tick the hosts you want in the Hosts tab and press "Monitor" ("Monitor 3" with three picked). Only rows that can be monitored can be picked. Pulsix creates one host for each, in the workspace's zone, as a server that is **monitored and not managed**, with the name and the address from the state. "3 hosts monitored" confirms it. Hosts it could not create are listed by resource address with their reasons, for example "ansible_host.web[0]: cannot be monitored: a host of this name already exists; rename or delete that host", and the others still go through.
 
 A monitored host gets its readings from an agent like any other host: enrol the agent on the machine from the host's Connection tab, or with your provisioning; see [Installing the agent](/pulsix/user/hosts/#installing-the-agent).
 
@@ -72,8 +72,8 @@ For a managed host, Pulsix keeps the host's inventory group memberships in line 
 - A state group whose name is not a valid inventory group name (lower-case letters, digits and `_`, not starting with a digit, and not `all`, `ungrouped` or `_meta`) is skipped. The host page lists it under "Not mirrored": "These Terraform groups have no valid inventory group name, so the host does not join them."
 - When a group leaves the host's state groups, the host leaves that inventory group. Pulsix never deletes a group.
 - A membership that someone added by hand is never touched. If the host is already in a group by hand, Pulsix adds nothing for that group.
-- Memberships from Terraform are marked "Terraform" on the host's Inventory & facts tab and in the group's Members tab ("Comes from Terraform; detach the host from Terraform to remove it."). They cannot be removed by hand. Their values for the group can be edited, and they go with the membership when the state drops the group.
-- An inventory group that holds memberships from Terraform cannot be deleted. Detach or delete those hosts first.
+- Memberships from Terraform are marked "Terraform" on the host's Inventory & facts tab and in the group's Members tab. They cannot be removed by hand: their removal is shown disabled, with "Comes from Terraform; detach the host from Terraform to remove it." Their values for the group can be edited, and they go with the membership when the state drops the group.
+- An inventory group that holds memberships from Terraform cannot be deleted: "this group has 2 hosts from Terraform; detach them from Terraform or delete them first".
 - A host that is not managed has no memberships, because only managed hosts can join a group. "Manage" adds the memberships at once. Switching management off leaves them as they are.
 
 ## What the state keeps current
@@ -86,15 +86,15 @@ On every listing, for each host the workspace monitors:
 - **A host the state marks sensitive** is left exactly as it is: neither updated nor marked removed.
 - **A host listed again** before its deletion is back: its removal is lifted and it is monitored again.
 
-**On the host's page and in the host dialog, the name and the address are read-only**, with "Comes from Terraform; detach it from Terraform to change it." Changing them, in the host dialog or in the SSH access dialog, is refused until the host is detached. Everything else stays yours to change: the kind, the tags, monitoring, management, the zone and the SSH access. Pulsix never writes a host's tags.
+**On the host's page and in the host dialog, the name and the address are read-only**, with "Comes from Terraform; detach it from Terraform to change it." In the SSH access dialog the address is read-only too. Both stay so until the host is detached. Everything else stays yours to change: the kind, the tags, monitoring, management, the zone and the SSH access. Pulsix never writes a host's tags.
 
 ## When a host leaves the state
 
 When a listing no longer names a monitored host, Pulsix marks the host removed:
 
-- Its monitoring stops at once, whatever its Monitored switch says. The host list's Monitored column reads "Removed from Terraform", and the switch is disabled with "The state no longer lists this host, so it is not monitored until the state lists it again or it is detached from Terraform."
-- Its open alerts close with the reason "removed from Terraform", and none opens for it again. See [When an alert closes](/pulsix/user/alerting/#when-an-alert-closes).
-- It is out of every run, even if it is managed: templates leave it out of their hosts, and commands, connection tests and other jobs on the host are refused ("was removed from Terraform"). The daily connection test skips it.
+- Its monitoring stops at once, whatever its Monitored switch says. The host list's Monitored column reads "Removed from Terraform", the list's *Monitored* filter leaves it out, and the switch is disabled with "The state no longer lists this host, so it is not monitored until the state lists it again or it is detached from Terraform."
+- Its open alerts close with the reason "removed from Terraform", and none opens for it again. For a node of a virtualization cluster this includes the alert its peers raise when it goes offline. See [When an alert closes](/pulsix/user/alerting/#when-an-alert-closes).
+- It is out of every run, even if it is managed: templates leave it out of their hosts, and commands, connection tests and other jobs on the host are refused ("was removed from Terraform"). The daily connection test skips it. Its *Run command*, *Run template…*, *Start connection test* and *Bootstrap…* entries are disabled, with "The state no longer lists this host, so no run or connection test reaches it until the state lists it again or it is detached from Terraform.", and the *Run command* dialog shows it disabled, marked "Removed from Terraform".
 - Its page shows "Removed from Terraform since …" with the date it will be deleted, and "The state no longer lists this host, so Pulsix does not monitor it. Detach it from Terraform to keep it."
 
 ### The deletion window
@@ -130,13 +130,13 @@ If Terraform replaces the server of a managed host whose host key is pinned, or 
 
 Afterwards the host's name and address can be changed again, and its memberships can be removed. Detaching a host that the state no longer lists keeps it for good, and its monitoring follows its switch again. Detaching needs the right to change hosts.
 
-The workspace does not pick the host up again: its row in the Hosts tab reads "A host of this name already exists; rename or delete that host." while the state still lists it.
+The workspace does not pick the host up again: its row in the Hosts tab reads "cannot be monitored: a host of this name already exists; rename or delete that host" while the state still lists it.
 
 ## The host list and the host page
 
 - A host from Terraform carries a "Terraform" badge in the host list and in its page's header. Its title names the workspace and the resource address, for example "From Terraform workspace prod, ansible_host.web[0]". On the host page the workspace links to its Hosts tab.
 - The host list's "Filter by source" chooses "All sources", "Manual" or "Terraform".
-- The host page's callouts under "Where this host comes from" show the removal, the pause during an apply, a replaced server, a name it could not take and the groups it does not join.
+- The callouts under the host's title on its page show the removal, the pause during an apply, a replaced server, a name it could not take and the groups it does not join.
 
 The workspace's name and the resource address are shown only to people who can read workspaces; everyone else sees the badge alone.
 
@@ -148,8 +148,9 @@ A monitoring group's selector can name the host's origin and its state groups: `
 
 | Action | Who |
 |---|---|
-| See the Hosts tab | Everyone who can read the workspace. Whether a row is monitored, the hosts no longer listed and the reason "A host of this name already exists" need the right to see hosts too; without it the tab says "You cannot read hosts, so whether these hosts are monitored is not shown." |
-| Monitor, Manage | Members who can read the workspace and change hosts |
+| See the Hosts tab | Everyone who can read the workspace. Whether a row is monitored, the hosts no longer listed and the reason "a host of this name already exists" need the right to see hosts too; without it the tab says "You cannot read hosts, so whether these hosts are monitored is not shown." |
+| Monitor | Members who can read the workspace and change hosts |
+| Manage (also the Managed switch) | Members who can change hosts; Manage in the Hosts tab also needs read access to the workspace |
 | Detach from Terraform | Members who can change hosts |
 | Change the deletion window | Admins |
 | The "Hosts removed from Terraform" notice | Members who can see hosts |
