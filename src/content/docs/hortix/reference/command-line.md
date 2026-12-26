@@ -184,4 +184,4 @@ Turns off two-factor sign-in for a user, for the case that no admin can sign in.
 
 ## openapi and version
 
-`hortix openapi` prints the hub's API description as JSON. `hortix version` prints the version, for the release candidate `hortix v1.0.0-rc.2`.
+`hortix openapi` prints the hub's API description as JSON. `hortix version` prints the version, for example `hortix v1.0.0`.
