@@ -1,11 +1,11 @@
 ---
 title: Known limitations
-description: What Hortix 1.0.0-rc.2 does not do yet or does in a surprising way, with a workaround where there is one.
+description: What Hortix 1.0.0 does not do yet or does in a surprising way, with a workaround where there is one.
 sidebar:
   order: 5
 ---
 
-This is the list of things you can run into in the release candidate `1.0.0-rc.2`. Each item says what happens and, where there is one, what to do about it. Some of these will change in a later release.
+This is the list of things you can run into in `1.0.0`. Each item says what happens and, where there is one, what to do about it. Some of these will change in a later release.
 
 ## Backups
 
@@ -71,6 +71,6 @@ This is the list of things you can run into in the release candidate `1.0.0-rc.2
 - **`hortix archive list` checks little.** It does not check the job name, and when one target fails to list, the whole command fails.
 - **The command-line S3 target needs `HORTIX_S3_ENDPOINT`.** Without it, `backup`, `restore` and `archive` have no target at all. See the [Configuration reference](/hortix/reference/configuration/#other-variables).
 
-## Release candidate
+## Reporting problems
 
-Hortix `1.0.0-rc.2` is a release candidate. It may change between candidates, and behaviour that may change is marked on the page that describes it. Report anything missing or wrong on [GitHub](https://github.com/NoiXdev/hortix/issues).
+Behaviour that may change is marked on the page that describes it. Report anything missing or wrong on [GitHub](https://github.com/NoiXdev/hortix/issues).

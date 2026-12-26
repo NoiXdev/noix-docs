@@ -5,7 +5,7 @@ sidebar:
   order: 11
 ---
 
-This page says what Hortix protects, with which keys, and what you have to look after yourself. Hortix is a release candidate. It has not had an independent security review.
+This page says what Hortix protects, with which keys, and what you have to look after yourself. Hortix has not had an independent security review.
 
 ## Encryption of archives
 
@@ -66,7 +66,7 @@ It is the key that opens your archives. The web interface shows it **once**, to 
 A key **of your own** is the better long-term answer. Create one on a machine you trust, add its recipient to `encryption.recipients`, and keep the identity offline. Every new archive then opens with your key, with or without the hub. The old archives stay readable only with the key they were made for.
 
 ```sh
-docker run --rm --user "$(id -u):$(id -g)" -v "$PWD":/keys noixdev/hortix:1.0.0-rc.2 keygen --out /keys/offsite.txt
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD":/keys noixdev/hortix:1.0.0 keygen --out /keys/offsite.txt
 ```
 
 A standalone agent has no hub key. It needs at least one recipient of your own.
