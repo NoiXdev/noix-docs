@@ -101,7 +101,8 @@ draw through `active` and `failed`.
 
 Where a rule judges the reading against a limit (`>`, `>=`, `<` or `<=`), the
 graph draws it as a dashed line, *warn* in amber and *crit* in red, with the bad side
-shaded; a rule's *clears at* value is a thin solid line named in the legend. Rules
+shaded; a rule's *clears at* value is a thin grey line, labelled on the graph. Screen
+readers hear the lines and their values as one sentence after the graph. Rules
 written as an expression, or that compare for equality, draw no line. A check measured
 from several probing points gets a **Probing point** choice, *Combined* or one point;
 those graphs, and the all-items chart, draw no limits. Where the agent recently had to

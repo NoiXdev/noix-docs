@@ -12,8 +12,9 @@ zone's network. Agents do not connect to a worker: every agent connects to the m
 directly.
 
 Every organization starts with a `default` zone. Further zones are created from a zone
-picker with **New zone…**: in a host's form, in the **Add worker** dialog or in the
-**Enrol agent** dialog on the Agents page.
+picker: in a host's form, type the new zone's name and choose the entry that creates it;
+in the **Add worker** dialog or in the **Enrol agent** dialog on the Agents page, choose
+**New zone…**.
 
 A standard installation already runs one worker for the first organization's
 `default` zone, in its own container, enrolled automatically once the first setup is

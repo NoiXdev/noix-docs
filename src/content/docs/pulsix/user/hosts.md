@@ -271,8 +271,9 @@ card below it.
   empty field removes one. Only the tags you set yourself are changed. Tags that come
   from facts carry a lock (*From the host's facts*) and keep following the facts; a tag of
   yours that is the same as one from the facts shows once, locked, and can be removed
-  again once the fact changes. A malformed tag is refused right there, and a tag that the
-  server refuses has to be typed again. Without the right to change hosts the tags are
+  again once the fact changes. A malformed tag is refused right there. A tag that the
+  server refuses stays in the field, with the reason under it, so you can correct it.
+  Without the right to change hosts the tags are
   read only.
 - **Run command** (offered on managed hosts to roles that may run commands) and
   **Run template…**, and a **⋯** menu with *Edit…*, *SSH access…*, *Start connection
