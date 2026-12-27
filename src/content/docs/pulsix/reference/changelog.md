@@ -55,6 +55,37 @@ New and changed:
   item and removing a host from a group ask in a question that also shows a refusal.
   See [Hosts](/pulsix/user/hosts/), [Graphs](/pulsix/user/monitoring/#graphs) and the
   [API reference](/pulsix/reference/api/#conventions).
+- **Redesigned Checks and Alerts pages.** The four pages under *Checks* (checks,
+  monitoring groups, rules and item decisions) and the Alerts list have the new look, in
+  light and dark mode. The *Checks* head names the four pages as links, with the open
+  page's summary under the title and its *New …* button at the head's end (right under
+  the title on a phone). Every list has the new filter
+  bar, a columns menu and page sizes, and on a phone shows its rows as cards with a sort
+  control. Monitoring groups are a tree with arrows, paged by top-level groups; a search
+  lists them flat with their path, and a viewer opens a group's *Hosts* with a press on
+  its row. In the check dialog the plugin is found by typing, the parameters follow the
+  plugin's own order (a web check's URL first), the interval reads back as minutes or
+  hours beside it (*= 5 min*), and probing points are a switch and a group picker.
+  Assertions have a *Rows* | *Text* switch instead of *Edit as text*, a count, and a
+  refusal shown on the assertion it names; text that does not follow the syntax is not
+  saved until it is corrected. A rule's metric is found by typing, *For (seconds)* reads
+  back the same way, and the expression editor marks a refusal where it is and lists it
+  under the editor. The item decisions show
+  a host decision's host by name, and the check is picked from the reported keys or typed.
+  On the Alerts list an alert's timeline unfolds in a panel under its row (a press on the
+  row, *Show timeline* / *Hide timeline*, Escape folds it) instead of a dialog, and every
+  filter shows as a removable pill. Deleting a check, group, rule or decision, and
+  removing a server from a status page, ask in a question that stays open while it runs
+  and shows a refusal inside it. See [Monitoring](/pulsix/user/monitoring/#changing-what-is-measured),
+  [Rules and states](/pulsix/user/rules-and-states/), [Items](/pulsix/user/items/),
+  [Alerting](/pulsix/user/alerting/#where-to-find-alerts) and [Working with
+  lists](/pulsix/user/working-with-lists/).
+- **Host names on item decisions in the API.** The item decision answers carry
+  `host_name` for a host decision, only for a caller who may read hosts; an assistant
+  token with *Monitoring & alerts: read* but without *Inventory: read* gets the decisions
+  without it. While servers are upgraded one by one, a decision may show its host by a
+  short id until every server is upgraded. See the [API
+  reference](/pulsix/reference/api/#item-decisions).
 - **Redesigned sign-in, lock screen and first-run setup.** Sign-in is a centred card;
   the second-factor code is six boxes, sent with *Verify* or *Enter* (an incomplete code
   is refused with *Enter all 6 digits.*) and cleared again after a refused code. Notices

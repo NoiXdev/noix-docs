@@ -382,6 +382,31 @@ A body names `target_kind` (`host`, `inventory_group`, `monitoring_group`, `clus
 `target_id`, then either `starts_at` and `ends_at`, or `cron`, `duration` (for example
 `"90m"`) and `timezone`.
 
+## Item decisions
+
+[Item decisions](/pulsix/user/items/#decisions) live under
+`/api/v1/orgs/{slug}/item-decisions`. Everyone who can see checks can read them;
+operators (and above) change them.
+
+| Method | Path | Success |
+|---|---|---|
+| GET | `/item-decisions` | 200 `{decisions: [...]}` |
+| POST | `/item-decisions` | 201 `{decision}` |
+| GET | `/item-decisions/{id}` | 200 `{decision}` |
+| PUT | `/item-decisions/{id}` | 200 `{decision}` |
+| DELETE | `/item-decisions/{id}` | 200 `{}` |
+| POST | `/item-decisions/preview` | 200 `{matches, total, capped}` — what a pattern would match today; `matches` lists at most 200, `total` counts them all |
+
+A decision has `scope` (`org` or `host`), for a host decision `host_id`, then
+`check_key`, `match_kind` (`exact` or `glob`), `pattern`, `decision` (`ignore` or
+`watch`) and `note`. A host decision also carries `host_name`, the host's name, but only
+for a caller who may read hosts: an [assistant token](/pulsix/user/assistant-access/)
+with *Monitoring & alerts: read* but without *Inventory: read* gets the decision without
+it. It is also
+absent while the host cannot be read, and from servers older than this release, so a
+client should fall back to `host_id`. An item's `decided_by` (in the item lists) has the
+same shape and never carries the name.
+
 ## Workers
 
 The Workers page is backed by `/api/v1/orgs/{slug}/workers` and

@@ -62,8 +62,14 @@ timeline, and it is part of notifications. An escalation carries the latest reas
 
 ## Where to find alerts
 
-**Alerts** in the sidebar lists every alert in the organization, newest first, with
-filters for:
+**Alerts** in the sidebar lists every alert in the organization, newest first, as a
+table with the columns *Alert*, *Open*, *Peak*, *Tracked*, *Acknowledged* and *Mute*.
+Click a column heading (all but *Mute*) to sort by it; the columns menu chooses which
+show, and the footer pages through the list, for example *1–25 of 137 alerts*; while a
+filter is on, the filter bar also counts the alerts that match (*12 alerts*). **State**
+and **Severity** sit in the filter bar; **+ Filter** adds
+**Scope**, **Acknowledged** or **Muted**. Every filter in use shows as a pill with a cross
+that removes it, and **Reset** clears them all. The filters are:
 
 | Filter | Narrows to |
 |---|---|
@@ -83,7 +89,12 @@ the alerts clears it. Only the organization open in that tab counts.
 
 A host's own page has an **Alerts** tab listing its currently open alerts; *Full
 history, including closed alerts* opens the full history for that host on the Alerts
-page, and *Who is notified?* unfolds the alert routes that cover the host.
+page, where a pill names the host (*Host: …*) until you remove it, and *Who is
+notified?* unfolds the alert routes that cover the host.
+
+On a phone every alert is a card: the alert and its host at the top with its tracked
+severity at the top end, the other columns as lines below. The filters fold behind a
+**Filter** button, and a sort control replaces the column headings.
 
 ## Acknowledging
 
@@ -108,8 +119,8 @@ reading the old nod as still covering what came after it.
 **Unacknowledge** reverses it by hand, if it was given by mistake.
 
 On the Alerts page these actions are in the row's **…** menu (right-click the row opens
-the same menu): *Acknowledge* or *Unacknowledge*, *Snooze* or *Unsnooze* and *Show
-timeline*. On a host's *Alerts* tab they are buttons on each alert. If an action is
+the same menu): *Acknowledge* or *Unacknowledge*, *Snooze* or *Unsnooze*, *Show
+timeline* or *Hide timeline*. On a host's *Alerts* tab they are buttons on each alert. If an action is
 refused, the reason shows in its dialog.
 
 ## Muting: snooze and silence
@@ -213,7 +224,10 @@ off](/pulsix/user/monitoring/#when-a-client-is-off).
 
 ## The timeline
 
-*Show timeline* in an alert's row menu opens its timeline in a dialog: every severity change the check went through,
+On the Alerts page, a press on an alert's row (or *Show timeline* in its row menu, or the
+arrow at the start of the row) unfolds its timeline in a panel right under the row, and
+the list stays in view; a second press, *Hide timeline* or **Escape** folds it again.
+The timeline lists every severity change the check went through,
 each with the reason it had at that moment, interleaved with everything a person did to the alert — acknowledged, overtaken by a
 worse severity, snoozed, unsnoozed, closed — in the order it actually happened. It is
 the answer to "what happened, and when did someone notice", for one episode start to

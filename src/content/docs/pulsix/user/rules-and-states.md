@@ -35,22 +35,23 @@ A rule judges one metric with one severity. A disk rule at 85 % (warning) and a 
 rule at 95 % (critical) are two separate rules, not one rule with two thresholds.
 
 Open **Checks → Rules**. **New rule** opens an editor with two modes that produce the
-same result; so does *Edit* in a rule's **⋯** menu, next to *Delete…*. Until an agent
-has reported its first metric there is nothing to judge, so **New rule** is disabled and
-a note above the list says why.
+same result; so do a press on a rule's row and *Edit* in its **⋯** menu, next to
+*Delete…*. Until an agent has reported its first metric there is nothing to judge, so
+**New rule** is disabled and a note above the list says why.
 
 The list shows the newest rules first, so a rule you just created is at the top. Click a
-column heading to sort by that column instead.
+column heading to sort by that column instead. It can be searched and filtered by
+severity and state.
 
 ### Form mode
 
 | Field | What it decides |
 |---|---|
-| **Metric** | The reading the rule judges, e.g. `disk.used_pct` or `service.state` |
+| **Metric** | The reading the rule judges, e.g. `disk.used_pct` or `service.state`. Type part of its name to find it; each metric names the check that reports it |
 | **Operator** | `>`, `>=`, `<`, `<=`, `==`, `!=` for a number; `==`, `!=`, `in` for a word such as a service state |
 | **Value** | What the operator compares against |
 | **Clear value** *(optional)* | See [Duration and clear values](#duration-and-clear-values) below |
-| **Duration** *(optional)* | How long the condition must hold before the rule takes effect |
+| **For (seconds)** *(0 for none)* | The duration: how long the condition must hold before the rule takes effect. A whole number of minutes or hours is read back beside it, for example *= 10 min* for `600` |
 | **Severity** | `warn` or `crit` |
 
 ### Expression mode
@@ -68,6 +69,11 @@ Comparisons, `and` / `or` / `not`, arithmetic, the window functions `avg`, `min`
 `max` and `rate` over a time window, and `fact("…")` for a value the agent reported
 about the host (such as its processor count) are all available. The full grammar and
 more examples are in the [expression syntax reference](/pulsix/reference/rule-expression-syntax/).
+
+The expression is checked a moment after you stop typing. When it is refused at a
+particular place, that place is underlined in the editor and the reason is listed under
+it with its line and column, such as `1:27` followed by the reason; a refusal on save
+also puts the cursor on that line. A refusal that names no place shows under the editor.
 
 **Switching from form to expression is one-way.** The editor says so before it
 switches, because the way back only exists for as long as the expression still fits
@@ -117,7 +123,7 @@ and where a decision applies.
 
 Web, port, ping, certificate and name-lookup checks can be [probed from several
 places](/pulsix/reference/checks/vantage-points/). A rule normally judges their
-combined result. Tick **Judge each probing point separately** to judge every probing
+combined result. Switch on **Judge each probing point separately** to judge every probing
 point on its own instead — or pick one: *Pulsix server* or a single agent. For example:
 "response time from the Frankfurt agent above 500 ms".
 
@@ -143,7 +149,9 @@ point table.
 
 A rule with a **duration** only takes effect once its condition has held for that
 long — a single rough minute does not turn a host red. Recovery does not wait: the
-moment a host is healthy again, it stops being red immediately.
+moment a host is healthy again, it stops being red immediately. In the form the duration
+is **For (seconds)**, with its reading beside it for whole minutes or hours (`900`
+reads *= 15 min*); `0` means no duration.
 
 A **clear value** adds hysteresis: a rule that triggers at 90 and clears at 80 stays
 triggered for every value between the two, instead of flipping state back and forth as

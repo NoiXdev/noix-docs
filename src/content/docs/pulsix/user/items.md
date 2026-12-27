@@ -105,7 +105,9 @@ before they dare switch something back on.
 
 A decision names a check key as well as an item, and any check key works: an item of a
 copied disk check under another key can be ignored or watched like one of the default
-check. The Items tab dialog suggests the plugin keys, and you can type any other key.
+check. In the Items tab dialog, **Check** lists the check keys your hosts report; type to
+find one, or type any other key and choose *Create "…"* to use it. A decision for one
+host names that host, found by typing its name.
 
 A decision on a plugin's own key covers every check of that plugin, as rules do: an
 ignore on `disk` also covers the same item of a copy under another key such as
@@ -134,19 +136,21 @@ it must match an item's whole name, not just the start — see the [pattern synt
 reference](/pulsix/reference/item-pattern-syntax/) for the full rules and more
 examples.
 
-Before a pattern decision is saved, Pulsix shows how many items it would match today.
-A pattern that catches more than you meant silently stops watching things somebody
-wanted watched, so above a couple of hundred matches the save asks for a second,
-explicit confirmation.
+Before a pattern decision is saved, the dialog previews how many items it would match
+today and lists them, up to the first 200. A pattern that catches more than you meant
+silently stops watching things somebody wanted watched, so when it matches more than the
+preview lists in full, the save asks for a second, explicit confirmation that names the
+total.
 
 ## Two places to decide
 
 - **From the row on the host page**, where you already are when you notice something
   — this creates a decision for that one item on that one host.
 - **From the Items tab** under *Checks*, for tidying a whole fleet at once — this is
-  also where patterns are written. A decision's row has a **⋯** menu with *Edit* and *Delete…*,
-  and **New decision** is disabled, with a note saying why, until an agent has reported
-  its first metric.
+  also where patterns are written. The list can be filtered by verdict and check. Its
+  *Target* column names the host of a host decision by its name. A press on a decision's
+  row opens it, its **⋯** menu has *Edit* and *Delete…*, and **New decision** is
+  disabled, with a note saying why, until an agent has reported its first metric.
 
 ## What gets refused
 

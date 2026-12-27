@@ -160,18 +160,32 @@ probed from several locations, the chart shows the combined result, not each loc
 
 ## Changing what is measured
 
-Open **Checks**. The list shows every check definition in the organization, what it
-binds to, how often it runs and whether it is on. **New check**, and *Edit* in a
-row's **⋯** menu, open a dialog that takes:
+Open **Checks**. The head of the page names the four parts of the section (*Checks*,
+*Monitoring groups*, *Rules* and *Items*) as links, with the open page's summary under the
+title and its **New …** button at the head's end (right under the title on a phone). The list shows every check definition in the
+organization, what it binds to, how often it runs and whether it is on, and can be
+searched and filtered by plugin and state. **New check**, a press on a row, and *Edit* in
+a row's **⋯** menu open a dialog that takes:
 
 | Field | What it decides |
 |---|---|
-| **Plugin** | What is measured: one of the [checks](/pulsix/reference/checks/), such as `cpu`, `disk` or `http` |
+| **Plugin** | What is measured: one of the [checks](/pulsix/reference/checks/), such as `cpu`, `disk` or `http`. Type part of its name to find it; the plugins that run from the Pulsix server rather than on the host say so under their name |
 | **Key** | The name the check appears under. Defaults to the plugin's name, and this is what makes overriding work — see below |
-| **Parameters** | What the plugin takes, listed on its page; for example `disk` takes a list of mounts (empty means every real filesystem), `service` the list of units, one per line, and `cpu` and `memory` take none |
-| **Interval** | How often, from 10 seconds to 24 hours |
-| **Binds to** | The whole organization, a monitoring group, or one host |
+| **Parameters** | What the plugin takes, in the order its page lists them (for a web check the URL comes first), short fields two to a row; for example `disk` takes a list of mounts (empty means every real filesystem), `service` the list of units, one per line, and `cpu` and `memory` take none |
+| **Interval** | How often, in seconds, from 10 seconds to 24 hours. A whole number of minutes or hours is read back beside it, for example *= 5 min* for `300` |
+| **Binds to** | The whole organization, a monitoring group, or one host. The host is found by typing its name |
 | **Enabled** | Off keeps the definition but stops measuring it wherever it applies |
+
+The checks that run from the Pulsix server (web, port, ping, certificate and name-lookup
+checks) also have **probing points**: a switch for *Probe from the Pulsix server* and a
+picker for the monitoring groups whose agents probe too; see [Vantage
+points](/pulsix/reference/checks/vantage-points/).
+
+While a save runs, the dialog's fields are locked. If the save is refused, the reason
+shows in the dialog, on the field it is about when there is one (an
+[assertion](/pulsix/reference/checks/assertions/) shows it on its own row), and the cursor
+goes back to that field. A viewer sees the list, but its rows open nothing and have no
+menu.
 
 A change reaches the hosts it affects within seconds; a host whose agent is offline
 picks it up when it reconnects.
@@ -241,7 +255,15 @@ the page tells you immediately how many hosts the group has and which ones. A ho
 selector matches joins the moment its tags match and leaves when they stop, so a newly
 enrolled machine is covered as soon as it is tagged. The selector may also be left
 empty, for a group of hand-picked hosts only. Each row's **⋯** menu has *Hosts*,
-*Edit* and *Delete…*.
+*Edit* and *Delete…*; a press on a row opens *Edit*.
+
+The list is a tree: a group with child groups has an arrow before its name that folds
+and unfolds them (with the keyboard, the left and right arrow keys do the same). While
+you search, the matching groups are listed flat, each with its path, such as
+*production / web*. The list is paged by top-level groups: each page holds a number of
+top-level groups with every group under them, and the footer counts them, for example
+*1–25 of 30 top-level groups*. On a phone the tree scrolls sideways; search results
+show as cards.
 
 A selector can also pick [hosts from Terraform](/pulsix/user/terraform/hosts/), by their
 origin or by the groups the state gives them: `host.source = terraform`, `host.tf_group = web`.
@@ -257,7 +279,9 @@ runs](/pulsix/user/terraform/hosts/#while-an-apply-runs).
 or *excluded* — and lets you add any host, exclude one the selector matches, remove an
 added one, or include an excluded one again. Changes apply at once and are recorded in
 the activity log. Excluding wins: an excluded host stays out even if the selector
-matches it later. Deleting a host removes it from every group's hand-made entries;
+matches it later. A host to add or exclude is found by typing its name. A viewer can open
+*Hosts* too, from the row menu or with a press on the row, and sees the list without
+the buttons that change it. Deleting a host removes it from every group's hand-made entries;
 deleting a group removes its entries.
 
 **Priority** matters only when two groups that are not above or below each other bind

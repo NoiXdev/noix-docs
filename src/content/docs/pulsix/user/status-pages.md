@@ -116,7 +116,9 @@ When a server or monitoring group is deleted, its components disappear from ever
 
 The host page has a **Status pages** card listing every page the server appears on.
 Operators can add it to a page there (**Show on status page…**: page, display name,
-section) or remove it. A monitoring group's **Members** dialog has the same card.
+section) or remove it. **Remove** asks first, in a question that names the component and
+the page; it stays open while the removal runs, and if the removal is refused the reason
+shows inside the question. A monitoring group's **Hosts** dialog has the same card.
 
 ### States
 
