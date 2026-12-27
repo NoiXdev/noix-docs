@@ -1,0 +1,18 @@
+---
+title: Gantt chart
+description: "A Gantt chart: tasks in phases over calendar days, with dependencies, to plan and reschedule."
+sidebar:
+  order: 78
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="gantt-chart" />
+
+## Notes
+
+The React door needs `react-aria`, `react-stately` and `@internationalized/date`, because the chart takes its week start from the date picker. The Vue door needs `@internationalized/date` alone.
+
+The two packages treat a model given without its change listener differently. This holds for `open`, `selected`, `scale`, `critical`, `baseline`, `columnWidth` and `columns`. In Vue, a chart given `:scale` and no `update:scale` listener still changes its scale when the reader asks. In React, a chart given `scale` and no `onScaleChange` is controlled: the scale stays where you put it. To let a React chart hold one of these itself, pass its `default…` prop instead.
+
+Ctrl or Meta with the wheel changes the scale in both packages. In Vue your own `@wheel` listener on the chart runs first. In React the chart's step runs before your `onWheel`, so by then the scale has already changed, and nothing your handler does stops it.

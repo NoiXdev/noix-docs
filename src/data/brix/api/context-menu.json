@@ -25,7 +25,7 @@
             "type": "RowMenuAction[]",
             "required": true,
             "default": null,
-            "description": "The menu's actions, in order: commands and links, as on row actions.",
+            "description": "The menu's actions, in order: commands, links and submenus of commands, as on row actions. A submenu's rows report through `select` as a top-level command does.",
             "kind": "prop",
             "source": "brix"
           },
@@ -67,7 +67,7 @@
         "exposed": []
       }
     ],
-    "types": [],
+    "types": ["ContextMenuProps"],
     "example": "<script setup lang=\"ts\">\nimport { ContextMenu } from '@noix-dev/brix-vue';\nimport { ref } from 'vue';\n\nconst name = ref('Front wheel');\nconst actions = [\n    { label: 'Rename', handler: () => (name.value = 'Front wheel, trued') },\n    { label: 'Duplicate', handler: () => (name.value = 'Front wheel (copy)') },\n    { label: 'Remove', danger: true, handler: () => (name.value = 'Removed') },\n];\n</script>\n\n<template>\n    <ContextMenu :actions=\"actions\" label=\"Part actions\">\n        <div tabindex=\"0\">{{ name }}</div>\n    </ContextMenu>\n</template>\n"
   },
   "react": {
@@ -87,7 +87,7 @@
             "type": "RowMenuAction[]",
             "required": true,
             "default": null,
-            "description": "The menu's actions, in order: commands and links, as on row actions.",
+            "description": "The menu's actions, in order: commands, links and submenus of commands, as on row actions. A submenu's rows report through `onSelect` as a top-level command does.",
             "kind": "prop",
             "source": "brix"
           },
@@ -143,7 +143,7 @@
         "exposed": []
       }
     ],
-    "types": [],
+    "types": ["ContextMenuProps"],
     "example": "import { ContextMenu } from '@noix-dev/brix-react';\nimport { useState } from 'react';\n\nexport function Example() {\n    const [name, setName] = useState('Front wheel');\n    const actions = [\n        { label: 'Rename', handler: () => setName('Front wheel, trued') },\n        { label: 'Duplicate', handler: () => setName('Front wheel (copy)') },\n        { label: 'Remove', danger: true, handler: () => setName('Removed') },\n    ];\n    return (\n        <ContextMenu actions={actions} label=\"Part actions\">\n            <div tabIndex={0}>{name}</div>\n        </ContextMenu>\n    );\n}\n"
   }
 }

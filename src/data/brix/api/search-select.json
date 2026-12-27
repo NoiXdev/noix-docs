@@ -187,7 +187,7 @@
             "type": "boolean",
             "required": false,
             "default": "true",
-            "description": "With `creatable`, hides the quick-create row while the term equals an option's label (trimmed, case folded); on by default. Off, the row stays, for a list where two entries may share a name.",
+            "description": "With `creatable`, hides the quick-create row while the term equals an option's label (trimmed, and folded as the search folds: case, accents and `ß`, so `muller` equals `Müller`); on by default. Off, the row stays, for a list where two entries may share a name.",
             "kind": "prop",
             "source": "brix"
           },
@@ -271,7 +271,7 @@
         "exposed": []
       }
     ],
-    "types": ["SearchSelectAction", "SearchSelectOption"],
+    "types": ["SearchSelectAction", "SearchSelectOption", "SearchSelectProps"],
     "example": "<script setup lang=\"ts\">\nimport { Label, SearchSelect } from '@noix-dev/brix-vue';\nimport { ref } from 'vue';\n\nconst part = ref<string | number | null>(null);\nconst parts = [\n    { value: 'chain', label: 'Chain' },\n    { value: 'tube', label: 'Inner tube' },\n    { value: 'brake-pad', label: 'Brake pad' },\n];\n</script>\n\n<template>\n    <Label for=\"part\">Part</Label>\n    <SearchSelect id=\"part\" v-model=\"part\" :options=\"parts\" />\n</template>\n"
   },
   "react": {
@@ -489,7 +489,7 @@
             "type": "boolean",
             "required": false,
             "default": "true",
-            "description": "With `creatable`, hides the quick-create row while the term equals an option's label (trimmed, case folded); on by default. Off, the row stays, for a list where two entries may share a name.",
+            "description": "With `creatable`, hides the quick-create row while the term equals an option's label (trimmed, and folded as the search folds: case, accents and `ß`, so `muller` equals `Müller`); on by default. Off, the row stays, for a list where two entries may share a name.",
             "kind": "prop",
             "source": "brix"
           },
@@ -563,7 +563,7 @@
         "exposed": []
       }
     ],
-    "types": ["SearchSelectAction", "SearchSelectOption"],
+    "types": ["SearchSelectProps", "SearchSelectAction", "SearchSelectOption"],
     "example": "import { Label, SearchSelect } from '@noix-dev/brix-react';\nimport { useState } from 'react';\n\nconst parts = [\n    { value: 'chain', label: 'Chain' },\n    { value: 'tube', label: 'Inner tube' },\n    { value: 'brake-pad', label: 'Brake pad' },\n];\n\nexport function Example() {\n    const [part, setPart] = useState<string | number | null>(null);\n\n    return (\n        <>\n            <Label htmlFor=\"part\">Part</Label>\n            <SearchSelect id=\"part\" value={part} onValueChange={setPart} options={parts} />\n        </>\n    );\n}\n"
   }
 }

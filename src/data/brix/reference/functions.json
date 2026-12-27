@@ -247,6 +247,561 @@
         "types": ["PortalRotation", "PortalTarget", "PortalTargetOptions"]
       },
       {
+        "id": "icons",
+        "title": "Icons",
+        "family": null,
+        "importPath": "@noix-dev/brix-vue/icons",
+        "entries": [
+          {
+            "name": "ArrowDownRightIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "An arrow pointing down and to the right, the glyph of a fall."
+          },
+          {
+            "name": "ArrowDownToLineIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "An arrow pointing down onto a line, the glyph of a jump to the end."
+          },
+          {
+            "name": "ArrowRightIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "An arrow pointing right, the glyph of going on or going to."
+          },
+          {
+            "name": "ArrowUpIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "An arrow pointing up, the glyph of an ascending order or a move up."
+          },
+          {
+            "name": "ArrowUpRightIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "An arrow pointing up and to the right, the glyph of a rise."
+          },
+          {
+            "name": "AtSignIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "An at sign, the glyph of an address or a mention."
+          },
+          {
+            "name": "BanIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A circle struck through, the glyph of something that is refused."
+          },
+          {
+            "name": "BellIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "An outline bell, the glyph of notifications."
+          },
+          {
+            "name": "BoldIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A heavy letter B, the glyph of bold text."
+          },
+          {
+            "name": "BracesIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "Two curly braces, the glyph of a merge field: a placeholder a template fills in later."
+          },
+          {
+            "name": "CalendarDaysIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A calendar page with days on it, the glyph of a date."
+          },
+          {
+            "name": "CheckIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A tick, the glyph of something done or chosen."
+          },
+          {
+            "name": "ChevronDownIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A chevron pointing down, the glyph of opening a list or a section."
+          },
+          {
+            "name": "ChevronLeftIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A chevron pointing left, the glyph of going back or to the previous item."
+          },
+          {
+            "name": "ChevronRightIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A chevron pointing right, the glyph of going on or to the next item."
+          },
+          {
+            "name": "ChevronsUpDownIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "Two chevrons, one up and one down, the glyph of a trigger that opens a list of choices."
+          },
+          {
+            "name": "ChevronUpIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A chevron pointing up, the glyph of closing a section."
+          },
+          {
+            "name": "CircleAlertIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A circle holding an exclamation mark, the glyph beside a message that something could not be done."
+          },
+          {
+            "name": "CircleCheckIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A circle holding a tick, the glyph beside a message that something worked."
+          },
+          {
+            "name": "CircleStopIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A square in a circle, the glyph of stopping a task that is under way."
+          },
+          {
+            "name": "ClockIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A clock face, the glyph of a time."
+          },
+          {
+            "name": "CodeIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "Two angle brackets, the glyph of inline code."
+          },
+          {
+            "name": "Columns3Icon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A box split into three columns, the glyph of choosing columns."
+          },
+          {
+            "name": "CopyIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "Two overlapping pages, the glyph of copying."
+          },
+          {
+            "name": "DownloadIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "An arrow pointing down into a tray, the glyph of a download."
+          },
+          {
+            "name": "EllipsisIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "Three dots in a row, the glyph of a button that opens what did not fit."
+          },
+          {
+            "name": "ExternalLinkIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "An arrow leaving a box, the glyph of a link that opens another site or a new window."
+          },
+          {
+            "name": "EyeIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "An open eye, the glyph of showing something."
+          },
+          {
+            "name": "EyeOffIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "An eye struck through, the glyph of hiding something."
+          },
+          {
+            "name": "FileTextIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A page with a folded corner and two lines of text, the glyph of a document or a note."
+          },
+          {
+            "name": "FilterIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A funnel, the glyph of a control that narrows a list by filters."
+          },
+          {
+            "name": "FlipHorizontalIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "Two arrowheads pointing away from a vertical axis, the glyph of a left-to-right mirror."
+          },
+          {
+            "name": "GripVerticalIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "Two columns of three dots, the glyph of a handle that moves what it sits in."
+          },
+          {
+            "name": "Heading1Icon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A letter H with a 1, the glyph of a first-level heading."
+          },
+          {
+            "name": "Heading2Icon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A letter H with a 2, the glyph of a second-level heading."
+          },
+          {
+            "name": "Heading3Icon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A letter H with a 3, the glyph of a third-level heading."
+          },
+          {
+            "name": "Heading4Icon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A letter H with a 4, the glyph of a fourth-level heading."
+          },
+          {
+            "name": "Heading5Icon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A letter H with a 5, the glyph of a fifth-level heading."
+          },
+          {
+            "name": "Heading6Icon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A letter H with a 6, the glyph of a sixth-level heading."
+          },
+          {
+            "name": "InboxIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A tray with a slot, the glyph of an inbox."
+          },
+          {
+            "name": "InfoIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A circle holding a stem and a dot, the glyph beside a message that informs."
+          },
+          {
+            "name": "ItalicIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A slanted letter I, the glyph of italic text."
+          },
+          {
+            "name": "LinkIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "Two chain links, the glyph of a link."
+          },
+          {
+            "name": "ListIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "Three lines with bullets, the glyph of a bulleted list."
+          },
+          {
+            "name": "ListOrderedIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "Three lines with numbers, the glyph of a numbered list."
+          },
+          {
+            "name": "LoaderCircleIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "An open circle, the glyph of something under way; the caller turns it (`animate-spin`)."
+          },
+          {
+            "name": "LocateIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A ring with a dot in the middle and four ticks on its edge, the glyph of a find-my-position action."
+          },
+          {
+            "name": "LockIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A closed padlock, the glyph of something the reader may not open or change."
+          },
+          {
+            "name": "MailDotIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "An envelope with a dot, the glyph of marking a message unread."
+          },
+          {
+            "name": "MapIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A folded paper map in three panels, the glyph of a map."
+          },
+          {
+            "name": "MenuIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "Three horizontal lines, the glyph of a button that opens a navigation drawer."
+          },
+          {
+            "name": "MessageSquareIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A speech bubble, the glyph of a message or a comment."
+          },
+          {
+            "name": "MinusIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A horizontal bar, the glyph of no change, of taking away or of shrinking."
+          },
+          {
+            "name": "PauseIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "Two upright bars, the glyph of pause."
+          },
+          {
+            "name": "PenLineIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A pen over a line, the glyph of editing."
+          },
+          {
+            "name": "PinIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A push pin, its point down, the glyph of a node held where it was put."
+          },
+          {
+            "name": "PlayIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A right-pointing triangle, the glyph of start and resume."
+          },
+          {
+            "name": "PlusIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A plus, the glyph of an add or pick action."
+          },
+          {
+            "name": "RemoveFormattingIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A letter T struck through, the glyph of clearing text formatting."
+          },
+          {
+            "name": "RotateCcwIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A circular arrow turning counter-clockwise, the glyph of a quarter turn to the left."
+          },
+          {
+            "name": "RotateCwIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A circular arrow turning clockwise, the glyph of a quarter turn to the right."
+          },
+          {
+            "name": "SearchIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A magnifying glass, the glyph of a search."
+          },
+          {
+            "name": "SquareCodeIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "Two angle brackets in a square, the glyph of a code block."
+          },
+          {
+            "name": "SquareIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A rounded square, the glyph of stop."
+          },
+          {
+            "name": "StarIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A five-pointed star, drawn as an outline, the glyph of a rating or a favourite."
+          },
+          {
+            "name": "StrikethroughIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A letter S struck through, the glyph of struck-through text."
+          },
+          {
+            "name": "TableIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A grid of cells, the glyph of a table."
+          },
+          {
+            "name": "TextQuoteIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A bar beside lines of text, the glyph of a quotation."
+          },
+          {
+            "name": "Trash2Icon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A waste bin with two lines on its side, the glyph of removing something."
+          },
+          {
+            "name": "TriangleAlertIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A warning triangle with an exclamation mark, the glyph beside a warning."
+          },
+          {
+            "name": "UnderlineIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A letter U over a line, the glyph of underlined text."
+          },
+          {
+            "name": "Undo2Icon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A bent arrow returning to where it started, the glyph of putting a change back as it was."
+          },
+          {
+            "name": "UploadIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "An arrow pointing up out of a tray, the glyph of an upload."
+          },
+          {
+            "name": "UsersIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "Two heads and shoulders, the glyph of a group of people."
+          },
+          {
+            "name": "WifiOffIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "Signal arcs struck through, the glyph of a lost connection."
+          },
+          {
+            "name": "XIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A cross, the glyph of closing, dismissing or removing."
+          },
+          {
+            "name": "ZoomInIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A magnifying glass with a plus in its lens, the glyph of an enlarge-the-view action."
+          },
+          {
+            "name": "ZoomOutIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A magnifying glass with a minus in its lens, the glyph of a shrink-the-view action."
+          }
+        ],
+        "types": []
+      },
+      {
         "id": "badge",
         "title": "Badge",
         "family": "badge",
@@ -857,6 +1412,561 @@
           }
         ],
         "types": ["PortalRotation", "PortalTarget"]
+      },
+      {
+        "id": "icons",
+        "title": "Icons",
+        "family": null,
+        "importPath": "@noix-dev/brix-react/icons",
+        "entries": [
+          {
+            "name": "ArrowDownRightIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "An arrow pointing down and to the right, the glyph of a fall."
+          },
+          {
+            "name": "ArrowDownToLineIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "An arrow pointing down onto a line, the glyph of a jump to the end."
+          },
+          {
+            "name": "ArrowRightIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "An arrow pointing right, the glyph of going on or going to."
+          },
+          {
+            "name": "ArrowUpIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "An arrow pointing up, the glyph of an ascending order or a move up."
+          },
+          {
+            "name": "ArrowUpRightIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "An arrow pointing up and to the right, the glyph of a rise."
+          },
+          {
+            "name": "AtSignIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "An at sign, the glyph of an address or a mention."
+          },
+          {
+            "name": "BanIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A circle struck through, the glyph of something that is refused."
+          },
+          {
+            "name": "BellIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "An outline bell, the glyph of notifications."
+          },
+          {
+            "name": "BoldIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A heavy letter B, the glyph of bold text."
+          },
+          {
+            "name": "BracesIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "Two curly braces, the glyph of a merge field: a placeholder a template fills in later."
+          },
+          {
+            "name": "CalendarDaysIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A calendar page with days on it, the glyph of a date."
+          },
+          {
+            "name": "CheckIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A tick, the glyph of something done or chosen."
+          },
+          {
+            "name": "ChevronDownIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A chevron pointing down, the glyph of opening a list or a section."
+          },
+          {
+            "name": "ChevronLeftIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A chevron pointing left, the glyph of going back or to the previous item."
+          },
+          {
+            "name": "ChevronRightIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A chevron pointing right, the glyph of going on or to the next item."
+          },
+          {
+            "name": "ChevronsUpDownIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "Two chevrons, one up and one down, the glyph of a trigger that opens a list of choices."
+          },
+          {
+            "name": "ChevronUpIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A chevron pointing up, the glyph of closing a section."
+          },
+          {
+            "name": "CircleAlertIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A circle holding an exclamation mark, the glyph beside a message that something could not be done."
+          },
+          {
+            "name": "CircleCheckIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A circle holding a tick, the glyph beside a message that something worked."
+          },
+          {
+            "name": "CircleStopIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A square in a circle, the glyph of stopping a task that is under way."
+          },
+          {
+            "name": "ClockIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A clock face, the glyph of a time."
+          },
+          {
+            "name": "CodeIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "Two angle brackets, the glyph of inline code."
+          },
+          {
+            "name": "Columns3Icon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A box split into three columns, the glyph of choosing columns."
+          },
+          {
+            "name": "CopyIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "Two overlapping pages, the glyph of copying."
+          },
+          {
+            "name": "DownloadIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "An arrow pointing down into a tray, the glyph of a download."
+          },
+          {
+            "name": "EllipsisIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "Three dots in a row, the glyph of a button that opens what did not fit."
+          },
+          {
+            "name": "ExternalLinkIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "An arrow leaving a box, the glyph of a link that opens another site or a new window."
+          },
+          {
+            "name": "EyeIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "An open eye, the glyph of showing something."
+          },
+          {
+            "name": "EyeOffIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "An eye struck through, the glyph of hiding something."
+          },
+          {
+            "name": "FileTextIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A page with a folded corner and two lines of text, the glyph of a document or a note."
+          },
+          {
+            "name": "FilterIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A funnel, the glyph of a control that narrows a list by filters."
+          },
+          {
+            "name": "FlipHorizontalIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "Two arrowheads pointing away from a vertical axis, the glyph of a left-to-right mirror."
+          },
+          {
+            "name": "GripVerticalIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "Two columns of three dots, the glyph of a handle that moves what it sits in."
+          },
+          {
+            "name": "Heading1Icon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A letter H with a 1, the glyph of a first-level heading."
+          },
+          {
+            "name": "Heading2Icon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A letter H with a 2, the glyph of a second-level heading."
+          },
+          {
+            "name": "Heading3Icon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A letter H with a 3, the glyph of a third-level heading."
+          },
+          {
+            "name": "Heading4Icon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A letter H with a 4, the glyph of a fourth-level heading."
+          },
+          {
+            "name": "Heading5Icon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A letter H with a 5, the glyph of a fifth-level heading."
+          },
+          {
+            "name": "Heading6Icon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A letter H with a 6, the glyph of a sixth-level heading."
+          },
+          {
+            "name": "InboxIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A tray with a slot, the glyph of an inbox."
+          },
+          {
+            "name": "InfoIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A circle holding a stem and a dot, the glyph beside a message that informs."
+          },
+          {
+            "name": "ItalicIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A slanted letter I, the glyph of italic text."
+          },
+          {
+            "name": "LinkIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "Two chain links, the glyph of a link."
+          },
+          {
+            "name": "ListIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "Three lines with bullets, the glyph of a bulleted list."
+          },
+          {
+            "name": "ListOrderedIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "Three lines with numbers, the glyph of a numbered list."
+          },
+          {
+            "name": "LoaderCircleIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "An open circle, the glyph of something under way; the caller turns it (`animate-spin`)."
+          },
+          {
+            "name": "LocateIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A ring with a dot in the middle and four ticks on its edge, the glyph of a find-my-position action."
+          },
+          {
+            "name": "LockIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A closed padlock, the glyph of something the reader may not open or change."
+          },
+          {
+            "name": "MailDotIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "An envelope with a dot, the glyph of marking a message unread."
+          },
+          {
+            "name": "MapIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A folded paper map in three panels, the glyph of a map."
+          },
+          {
+            "name": "MenuIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "Three horizontal lines, the glyph of a button that opens a navigation drawer."
+          },
+          {
+            "name": "MessageSquareIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A speech bubble, the glyph of a message or a comment."
+          },
+          {
+            "name": "MinusIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A horizontal bar, the glyph of no change, of taking away or of shrinking."
+          },
+          {
+            "name": "PauseIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "Two upright bars, the glyph of pause."
+          },
+          {
+            "name": "PenLineIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A pen over a line, the glyph of editing."
+          },
+          {
+            "name": "PinIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A push pin, its point down, the glyph of a node held where it was put."
+          },
+          {
+            "name": "PlayIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A right-pointing triangle, the glyph of start and resume."
+          },
+          {
+            "name": "PlusIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A plus, the glyph of an add or pick action."
+          },
+          {
+            "name": "RemoveFormattingIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A letter T struck through, the glyph of clearing text formatting."
+          },
+          {
+            "name": "RotateCcwIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A circular arrow turning counter-clockwise, the glyph of a quarter turn to the left."
+          },
+          {
+            "name": "RotateCwIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A circular arrow turning clockwise, the glyph of a quarter turn to the right."
+          },
+          {
+            "name": "SearchIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A magnifying glass, the glyph of a search."
+          },
+          {
+            "name": "SquareCodeIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "Two angle brackets in a square, the glyph of a code block."
+          },
+          {
+            "name": "SquareIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A rounded square, the glyph of stop."
+          },
+          {
+            "name": "StarIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A five-pointed star, drawn as an outline, the glyph of a rating or a favourite."
+          },
+          {
+            "name": "StrikethroughIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A letter S struck through, the glyph of struck-through text."
+          },
+          {
+            "name": "TableIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A grid of cells, the glyph of a table."
+          },
+          {
+            "name": "TextQuoteIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A bar beside lines of text, the glyph of a quotation."
+          },
+          {
+            "name": "Trash2Icon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A waste bin with two lines on its side, the glyph of removing something."
+          },
+          {
+            "name": "TriangleAlertIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A warning triangle with an exclamation mark, the glyph beside a warning."
+          },
+          {
+            "name": "UnderlineIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A letter U over a line, the glyph of underlined text."
+          },
+          {
+            "name": "Undo2Icon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A bent arrow returning to where it started, the glyph of putting a change back as it was."
+          },
+          {
+            "name": "UploadIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "An arrow pointing up out of a tray, the glyph of an upload."
+          },
+          {
+            "name": "UsersIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "Two heads and shoulders, the glyph of a group of people."
+          },
+          {
+            "name": "WifiOffIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "Signal arcs struck through, the glyph of a lost connection."
+          },
+          {
+            "name": "XIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A cross, the glyph of closing, dismissing or removing."
+          },
+          {
+            "name": "ZoomInIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A magnifying glass with a plus in its lens, the glyph of an enlarge-the-view action."
+          },
+          {
+            "name": "ZoomOutIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A magnifying glass with a minus in its lens, the glyph of a shrink-the-view action."
+          }
+        ],
+        "types": []
       },
       {
         "id": "badge",
@@ -2106,6 +3216,626 @@
         ]
       },
       {
+        "id": "rule-builder",
+        "title": "Rule builder",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "addRule",
+            "kind": "function",
+            "signature": "(group: RuleGroup, parentKey?: string) => { group: RuleGroup; key: string; }",
+            "value": null,
+            "description": "The group with a new empty rule at the end of the group `parentKey` names (the outer group when not given), and the new rule's key. Unchanged, with the key `''`, when no group holds that key."
+          },
+          {
+            "name": "addRuleGroup",
+            "kind": "function",
+            "signature": "(group: RuleGroup, parentKey?: string, maxDepth?: number) => { group: RuleGroup; key: string; ruleKey: string; }",
+            "value": null,
+            "description": "The group with a nested group at the end of the group `parentKey` names, holding one empty rule, its match the other one of its parent's (\"all of\" under \"any of\", \"any of\" under \"all of\"), and the keys of the group and its rule. Unchanged, with both keys `''`, when no group holds `parentKey` or it is already at `maxDepth`."
+          },
+          {
+            "name": "emptyRule",
+            "kind": "function",
+            "signature": "(key: string) => Rule",
+            "value": null,
+            "description": "A rule with nothing chosen yet."
+          },
+          {
+            "name": "emptyRuleGroup",
+            "kind": "function",
+            "signature": "(key?: string, match?: RuleGroup[\"match\"]) => RuleGroup",
+            "value": null,
+            "description": "An empty group with the given key and match."
+          },
+          {
+            "name": "isRuleGroup",
+            "kind": "function",
+            "signature": "(item: Rule | RuleGroup) => item is RuleGroup",
+            "value": null,
+            "description": "Whether an item of a group's `rules` is a nested group."
+          },
+          {
+            "name": "isRuleOperator",
+            "kind": "function",
+            "signature": "(operator: string) => operator is RuleOperator",
+            "value": null,
+            "description": "Whether `operator` is one of the shipped table's."
+          },
+          {
+            "name": "removeRule",
+            "kind": "function",
+            "signature": "(group: RuleGroup, key: string) => RuleGroup",
+            "value": null,
+            "description": "The group without the rule or nested group `key` names. A nested group left with no rules goes too; the outer group stays, empty."
+          },
+          {
+            "name": "RULE_BUILDER_MAX_DEPTH",
+            "kind": "constant",
+            "signature": "number",
+            "value": "3",
+            "description": "The deepest a group may nest: the outer group is 1."
+          },
+          {
+            "name": "ruleField",
+            "kind": "function",
+            "signature": "(rule: Rule, fields: readonly RuleField[]) => RuleField | undefined",
+            "value": null,
+            "description": "The field a rule names, or `undefined` while none is chosen or the fields do not hold it."
+          },
+          {
+            "name": "ruleFieldName",
+            "kind": "function",
+            "signature": "(field: RuleField, phrase?: boolean) => string",
+            "value": null,
+            "description": "A field's name in a list's trigger and in a sentence: its `phrase`, else `group › label`, else `label`."
+          },
+          {
+            "name": "ruleFocusAfterRemove",
+            "kind": "function",
+            "signature": "(group: RuleGroup, key: string) => string | null",
+            "value": null,
+            "description": "Where the focus goes once the rule `key` is removed: the key of the next rule in reading order that is left, else of the one before, else `null` (the outer group's \"Add a rule\")."
+          },
+          {
+            "name": "ruleGroupDepth",
+            "kind": "function",
+            "signature": "(group: RuleGroup, key: string, depth?: number) => number",
+            "value": null,
+            "description": "The depth of the group `key` names: the outer group is 1; `0` when no group holds that key."
+          },
+          {
+            "name": "ruleKey",
+            "kind": "function",
+            "signature": "(group: RuleGroup, prefix?: string) => string",
+            "value": null,
+            "description": "A key no rule or group of `group` holds, `prefix` and the first free number: `r1`, `r2`, …"
+          },
+          {
+            "name": "ruleLeaves",
+            "kind": "function",
+            "signature": "(group: RuleGroup) => Rule[]",
+            "value": null,
+            "description": "Every rule (not group) of a group, depth first, in reading order."
+          },
+          {
+            "name": "ruleMaxDepth",
+            "kind": "function",
+            "signature": "(maxDepth: number | undefined) => number",
+            "value": null,
+            "description": "`maxDepth` clamped to 1 to `RULE_BUILDER_MAX_DEPTH`, a fraction floored; 2 when not a number."
+          },
+          {
+            "name": "ruleOperators",
+            "kind": "function",
+            "signature": "(type: RuleFieldType) => readonly RuleOperator[]",
+            "value": null,
+            "description": "The operators a field of `type` takes, in the order a list offers them; empty for an unknown type."
+          },
+          {
+            "name": "ruleOperatorTakesValue",
+            "kind": "function",
+            "signature": "(operator: string) => boolean",
+            "value": null,
+            "description": "Whether `operator` takes a value: every operator but `''` (none chosen), `isEmpty` and `isNotEmpty`. An operator the table does not know is taken to, so its value is kept."
+          },
+          {
+            "name": "ruleOperatorWord",
+            "kind": "function",
+            "signature": "(operator: string, labels: RuleWordsLabels) => string",
+            "value": null,
+            "description": "An operator's words from the labels (\"is more than\"); an unknown operator is given as written."
+          },
+          {
+            "name": "ruleProblems",
+            "kind": "function",
+            "signature": "(group: RuleGroup, fields: readonly RuleField[]) => RuleProblem[]",
+            "value": null,
+            "description": "What is wrong with each rule, in reading order, one entry a rule at most: a key an earlier rule or group already holds first, then a missing or unknown field, then a missing or unknown operator, then a missing value (or a choice's value none of its options holds). A rule with a field the caller's fields do not hold is kept by the builder and counted here."
+          },
+          {
+            "name": "ruleValueFits",
+            "kind": "function",
+            "signature": "(value: unknown, type: RuleFieldType) => boolean",
+            "value": null,
+            "description": "Whether a value is one a field of `type` can draw in its control: a text for a choice, a text and a date, a number for a number and an amount, `true` or `false` for a yes or no, and an array of texts for a set. A missing value (`ruleValueMissing`) fits every type. One that does not fit (an object a caller's own control wrote, say) is drawn read only, as it is, and kept."
+          },
+          {
+            "name": "ruleValueMissing",
+            "kind": "function",
+            "signature": "(value: unknown) => boolean",
+            "value": null,
+            "description": "Whether a value is missing: `undefined`, `null`, a text of white space only, an empty array or a number that is not one."
+          },
+          {
+            "name": "ruleWords",
+            "kind": "function",
+            "signature": "(item: Rule | RuleGroup, fields: readonly RuleField[], labels: RuleWordsLabels, options?: RuleWordsOptions) => string",
+            "value": null,
+            "description": "A rule or a group in words: \"Customer wants a text is Yes\", and a group's rules joined by its \"and\" or \"or\", a nested group in parentheses. A part not chosen yet is left out, and a rule with no field reads the field label's word; a field the caller's fields do not hold reads its key."
+          },
+          {
+            "name": "setRuleMatch",
+            "kind": "function",
+            "signature": "(group: RuleGroup, key: string, match: RuleGroup[\"match\"]) => RuleGroup",
+            "value": null,
+            "description": "The group with the match of the group `key` names set."
+          },
+          {
+            "name": "updateRule",
+            "kind": "function",
+            "signature": "(group: RuleGroup, key: string, patch: Partial<Omit<Rule, \"key\">>, fields: readonly RuleField[]) => RuleGroup",
+            "value": null,
+            "description": "The group with the rule `key` names changed. A new `field` always drops the value, because a value is the old field's (a choice's option, an amount in another currency's units); its operator is the patch's when the new field's type takes it, else the rule's when it does, else the first the type takes (`''` for a field the fields do not hold). A new `operator` that takes no value drops the value. Unknown keys of the rule are kept."
+          }
+        ],
+        "types": [
+          "Rule",
+          "RuleField",
+          "RuleFieldOption",
+          "RuleFieldType",
+          "RuleGroup",
+          "RuleOperator",
+          "RuleProblem",
+          "RuleWordsLabels",
+          "RuleWordsOptions"
+        ]
+      },
+      {
+        "id": "workflow",
+        "title": "Workflow",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "applyWorkflowChange",
+            "kind": "function",
+            "signature": "(doc: WorkflowDocument, edit: WorkflowEdit, catalogue?: WorkflowCatalogue<unknown>) => WorkflowEditResult | null",
+            "value": null,
+            "description": "Applies an edit and returns the next object and its change, or `null` when the edit changes nothing (a key no step holds, a branch its slot has no room for). The object given is never changed, and the next object is a copy that changes only the paths the edit touches: an add writes the new steps' positions and those of the blocks that made room, a move the moved steps', a place the one block's, a remove drops the removed steps', and \"Tidy up\" writes every position. Every other edit leaves `canvas` as it was, so a step placed on load stays placed (and badged) until it is moved or placed. A `view` or `collapse` edit touches only `view` and `collapsed`."
+          },
+          {
+            "name": "emptyWorkflow",
+            "kind": "function",
+            "signature": "() => WorkflowDocument",
+            "value": null,
+            "description": "An empty workflow: no trigger, no steps."
+          },
+          {
+            "name": "emptyWorkflowHistory",
+            "kind": "function",
+            "signature": "() => WorkflowHistory",
+            "value": null,
+            "description": "An empty history."
+          },
+          {
+            "name": "isWorkflowData",
+            "kind": "function",
+            "signature": "(value: unknown) => value is WorkflowDataRef",
+            "value": null,
+            "description": "Whether a value is a reference (`{ \"$data\": \"…\" }`)."
+          },
+          {
+            "name": "migrateWorkflow",
+            "kind": "function",
+            "signature": "(input: unknown) => WorkflowDocument",
+            "value": null,
+            "description": "Reads a saved object as this version's shape: version 1 is returned as it is (the same object), a missing version is read as 1, and anything that is not an object is an empty workflow. A newer version is returned as it is too, and the builder draws it read-only (`workflowIsNewer`)."
+          },
+          {
+            "name": "WORKFLOW_BLOCK",
+            "kind": "constant",
+            "signature": "Readonly<{ width: 232; height: 60; }>",
+            "value": null,
+            "description": "A block's size on the canvas at 100%."
+          },
+          {
+            "name": "WORKFLOW_BUILT_IN_KINDS",
+            "kind": "constant",
+            "signature": "readonly string[]",
+            "value": null,
+            "description": "The built-in kinds a person can add, in the order the \"Add a step\" menu lists them."
+          },
+          {
+            "name": "WORKFLOW_HISTORY_LIMIT",
+            "kind": "constant",
+            "signature": "number",
+            "value": "50",
+            "description": "The most changes undo goes back."
+          },
+          {
+            "name": "WORKFLOW_KINDS",
+            "kind": "constant",
+            "signature": "Readonly<Record<string, WorkflowKindSpec>>",
+            "value": null,
+            "description": "The built-in kinds and their slots (section K of the approved page)."
+          },
+          {
+            "name": "WORKFLOW_NUDGE",
+            "kind": "constant",
+            "signature": "Readonly<{ step: 8; far: 40; }>",
+            "value": null,
+            "description": "How far Alt with an arrow moves a block, and Alt with Shift."
+          },
+          {
+            "name": "WORKFLOW_PITCH",
+            "kind": "constant",
+            "signature": "number",
+            "value": "104",
+            "description": "The height a new block makes room by: one block and its gap."
+          },
+          {
+            "name": "WORKFLOW_TRIGGER_KEY",
+            "kind": "constant",
+            "signature": "string",
+            "value": "'trigger'",
+            "description": "What a step's id is in the outline's tree for the trigger."
+          },
+          {
+            "name": "WORKFLOW_VERSION",
+            "kind": "constant",
+            "signature": "number",
+            "value": "1",
+            "description": "The version of the saved object this builder writes."
+          },
+          {
+            "name": "workflowAccepts",
+            "kind": "function",
+            "signature": null,
+            "value": null,
+            "description": "Whether a carried step may go under `parentKey` in the outline's tree: the top list (`null`) or a branch, never a step (a step holds branches, not steps) and never the trigger. On top of the structure, the step's catalogue entry's `accepts` and the caller's `accepts` are asked; a string is the reason a place is refused. Only `true` is a place the carry offers."
+          },
+          {
+            "name": "workflowCanRemoveBranch",
+            "kind": "function",
+            "signature": "(doc: WorkflowDocument, key: string, catalogue?: WorkflowCatalogue<unknown>) => boolean",
+            "value": null,
+            "description": "Whether a branch may be removed: its slot keeps at least its fewest (`min`) without it. A condition's only if, a loop's body and a parallel block's second lane are refused."
+          },
+          {
+            "name": "workflowCarryRows",
+            "kind": "function",
+            "signature": "(rows: readonly WorkflowRow[]) => WorkflowRow[]",
+            "value": null,
+            "description": "The outline's rows a carry walks: the steps and the branches only, never the trigger or an \"Add a step\" row, so a place's index is the step's index in its list."
+          },
+          {
+            "name": "workflowConnectors",
+            "kind": "function",
+            "signature": "(doc: WorkflowDocument, positions: Record<string, WorkflowPoint>, catalogue?: WorkflowCatalogue<unknown>) => WorkflowConnector[]",
+            "value": null,
+            "description": "The connectors the structure draws between the positions: from each step to the next in its list, from a step to the first step of each branch (or the branch's empty place), from the last of each branch back to the join, and from a join on to the next step. A connector with a stored bend runs through its points."
+          },
+          {
+            "name": "workflowDataRefs",
+            "kind": "function",
+            "signature": "(value: unknown) => string[]",
+            "value": null,
+            "description": "Every reference a value holds, at any depth."
+          },
+          {
+            "name": "workflowDuplicateKeys",
+            "kind": "function",
+            "signature": "(doc: WorkflowDocument) => string[]",
+            "value": null,
+            "description": "The keys two or more steps or branches hold, each once."
+          },
+          {
+            "name": "workflowEntry",
+            "kind": "function",
+            "signature": "<Form>(step: WorkflowStep, catalogue: WorkflowCatalogue<Form> | undefined) => WorkflowKindEntry<Form> | undefined",
+            "value": null,
+            "description": "The catalogue entry a step is drawn from: its trigger, action, event or kind."
+          },
+          {
+            "name": "workflowFind",
+            "kind": "function",
+            "signature": "(doc: WorkflowDocument, key: string) => WorkflowFound | undefined",
+            "value": null,
+            "description": "Finds a step or a branch by its key (the first, if two hold it)."
+          },
+          {
+            "name": "workflowHistoryRecord",
+            "kind": "function",
+            "signature": "(history: WorkflowHistory, before: WorkflowDocument, change: WorkflowChange, limit?: number) => WorkflowHistory",
+            "value": null,
+            "description": "The history after a change: an undoable change remembers the object before it (at most `limit`) and clears what redo had; a `view` or `collapse` change is skipped."
+          },
+          {
+            "name": "workflowIsNewer",
+            "kind": "function",
+            "signature": "(doc: WorkflowDocument) => boolean",
+            "value": null,
+            "description": "Whether a newer builder wrote the object, which this one draws read-only."
+          },
+          {
+            "name": "workflowKeys",
+            "kind": "function",
+            "signature": "(doc: WorkflowDocument) => Set<string>",
+            "value": null,
+            "description": "Every key a step or a branch holds, the trigger's included."
+          },
+          {
+            "name": "workflowKnows",
+            "kind": "function",
+            "signature": "(step: WorkflowStep, catalogue?: WorkflowCatalogue<unknown>) => boolean",
+            "value": null,
+            "description": "Whether the builder knows a step: a built-in kind (a trigger and an action whose type the catalogue lists, when one is given), or a kind of the catalogue's."
+          },
+          {
+            "name": "workflowLayout",
+            "kind": "function",
+            "signature": "(doc: WorkflowDocument, catalogue?: WorkflowCatalogue<unknown>) => WorkflowLayout",
+            "value": null,
+            "description": "The series-parallel layout (W-6 A): a list is a column; a fork's branches stand side by side under it and join again below; a body stands under its loop; an aside branch leaves to the inline end and the main path goes straight on. Pure, and the same on a server: it places a step that has no position, makes room for an added one, and is all of \"Tidy up\"."
+          },
+          {
+            "name": "workflowLayoutOf",
+            "kind": "function",
+            "signature": "(step: WorkflowStep, catalogue?: WorkflowCatalogue<unknown>) => WorkflowLayoutKind | undefined",
+            "value": null,
+            "description": "How a step's branches are drawn: its kind's layout, `aside` for a lone error branch."
+          },
+          {
+            "name": "workflowLoadReport",
+            "kind": "function",
+            "signature": "(doc: WorkflowDocument, catalogue?: WorkflowCatalogue<unknown>) => WorkflowLoadReport",
+            "value": null,
+            "description": "What a load finds in an object, without changing it."
+          },
+          {
+            "name": "workflowNewKey",
+            "kind": "function",
+            "signature": "(doc: WorkflowDocument, base: string) => string",
+            "value": null,
+            "description": "A key no step or branch holds yet, from `base` made a slug (no dots): `base`, else `base-2`, `base-3`, … `trigger` is never given. A key loaded with a dot keeps working; only new ones are dot-free."
+          },
+          {
+            "name": "workflowNewStep",
+            "kind": "function",
+            "signature": "(doc: WorkflowDocument, kind: string, type?: string, catalogue?: WorkflowCatalogue<unknown>) => WorkflowStep",
+            "value": null,
+            "description": "A new step of a kind, with the branches its slots need (a condition its if and its else, a loop its body, a parallel block two lanes, a try its error), its keys new in `doc`."
+          },
+          {
+            "name": "workflowNudge",
+            "kind": "function",
+            "signature": "(at: WorkflowPoint, pressed: string, shift: boolean, dir?: \"ltr\" | \"rtl\") => WorkflowPoint | null",
+            "value": null,
+            "description": "The position Alt with an arrow nudges a block to (W-12 A): 8px, 40px with Shift, ArrowLeft and ArrowRight in the reading direction, clamped to the canvas's start edges; `null` for any other key. The structure never changes."
+          },
+          {
+            "name": "workflowPositions",
+            "kind": "function",
+            "signature": "(doc: WorkflowDocument, catalogue?: WorkflowCatalogue<unknown>) => Record<string, WorkflowPoint>",
+            "value": null,
+            "description": "The position each step has: the stored one, else placed beside its predecessor."
+          },
+          {
+            "name": "workflowProblems",
+            "kind": "function",
+            "signature": "<Form>(doc: WorkflowDocument, catalogue?: WorkflowCatalogue<Form>, fields?: readonly RuleField[]) => WorkflowProblem[]",
+            "value": null,
+            "description": "Every problem of the workflow, in flow order: from the structure (an unknown step, a duplicate key, a slot under its fewest, a step after an end, a reference out of scope, a rule with a problem) and from the catalogue (an event or a workflow that is gone, a required setting, the caller's `validate`). Nothing is changed."
+          },
+          {
+            "name": "workflowRedo",
+            "kind": "function",
+            "signature": "(history: WorkflowHistory, current: WorkflowDocument) => { history: WorkflowHistory; doc: WorkflowDocument; change: WorkflowChange; } | null",
+            "value": null,
+            "description": "Redo: the object the last undo took back; `null` with none."
+          },
+          {
+            "name": "workflowRefInScope",
+            "kind": "function",
+            "signature": "(groups: readonly WorkflowScopeGroup[], path: string) => boolean",
+            "value": null,
+            "description": "Whether a reference is in a step's scope: it names a field the scope offers (`steps.parts.item`), or a field under one (`steps.parts.item.size`), of a step that runs before the step on its path. It is matched by its path, so a step key with a dot in it is read as written; a reference to a field the step does not output is out of scope, and so is one under a field whose own fields are listed but that names none of them."
+          },
+          {
+            "name": "workflowRefStep",
+            "kind": "function",
+            "signature": "(groups: readonly WorkflowScopeGroup[], path: string) => WorkflowScopeGroup | undefined",
+            "value": null,
+            "description": "The step of the scope a reference names by its head (`trigger`, `steps.<key>`), whether or not the step outputs the field, the longest head first, so a loaded dotted key is read as written."
+          },
+          {
+            "name": "workflowRows",
+            "kind": "function",
+            "signature": "(doc: WorkflowDocument, options?: { label?: (row: Omit<WorkflowRow, \"label\">) => string; adds?: boolean; }) => WorkflowRow[]",
+            "value": null,
+            "description": "The object flattened to the outline's rows, each naming its parent (`parentKey`), in flow order: the trigger first, then each step, its branches under it and their steps under those, and an \"Add a step\" row at the end of every list when `adds` is set. `label` gives a row's words."
+          },
+          {
+            "name": "workflowScope",
+            "kind": "function",
+            "signature": "<Form>(doc: WorkflowDocument, key: string, catalogue?: WorkflowCatalogue<Form>, labels?: { item?: string; index?: string; }) => WorkflowScopeGroup[]",
+            "value": null,
+            "description": "The data a step can pick (W-18 A): the trigger's outputs, every step's before it on its path (the steps before it in its list and in every list above it, never a sibling branch's), a loop's item and index inside its body only, and an event's outputs after it, grouped by step in flow order. A key no step holds reads every step before the end of the top list. A built-in control kind (a delay, a call, a loop after its body), and a step whose entry lists `outputs: []`, offers nothing and has a group with no fields, so a reference to it reads as a field it does not give (`notOutput`) rather than a step that does not run before; a trigger, an action, an event or a caller's kind whose outputs are not known (no catalogue, no entry, or no `outputs`) has an `open` group with no fields."
+          },
+          {
+            "name": "workflowSlots",
+            "kind": "function",
+            "signature": "(step: WorkflowStep, catalogue?: WorkflowCatalogue<unknown>) => readonly WorkflowSlotSpec[]",
+            "value": null,
+            "description": "The slots a step takes: its kind's, and an `error` slot on any step whose `onError` is `branch` or that holds an error branch already. An unknown kind takes the slots its branches name, so nothing under it is hidden."
+          },
+          {
+            "name": "workflowSlotsWithRoom",
+            "kind": "function",
+            "signature": "(step: WorkflowStep, catalogue?: WorkflowCatalogue<unknown>) => WorkflowSlotSpec[]",
+            "value": null,
+            "description": "The slots that could take one more branch of a step."
+          },
+          {
+            "name": "workflowSteps",
+            "kind": "function",
+            "signature": "(doc: WorkflowDocument) => WorkflowStep[]",
+            "value": null,
+            "description": "Every step of the workflow in flow order, the trigger first."
+          },
+          {
+            "name": "workflowTemplateRefs",
+            "kind": "function",
+            "signature": "(text: string) => string[]",
+            "value": null,
+            "description": "The references a template field's plain text holds as `{{path}}` tokens, in order: a token names a path as a `$data` reference does (`trigger…` or `steps.<key>…`); anything else between braces is text."
+          },
+          {
+            "name": "workflowUndo",
+            "kind": "function",
+            "signature": "(history: WorkflowHistory, current: WorkflowDocument) => { history: WorkflowHistory; doc: WorkflowDocument; change: WorkflowChange; } | null",
+            "value": null,
+            "description": "Undo: the object before the last undoable change, with the current view; `null` with none."
+          }
+        ],
+        "types": [
+          "WorkflowBranch",
+          "WorkflowCanvas",
+          "WorkflowChange",
+          "WorkflowConnector",
+          "WorkflowDataRef",
+          "WorkflowDocument",
+          "WorkflowDuration",
+          "WorkflowEdit",
+          "WorkflowEditResult",
+          "WorkflowFound",
+          "WorkflowHistory",
+          "WorkflowKindSpec",
+          "WorkflowLayout",
+          "WorkflowLoadReport",
+          "WorkflowPoint",
+          "WorkflowProblem",
+          "WorkflowRow",
+          "WorkflowRun",
+          "WorkflowRunStatus",
+          "WorkflowScopeField",
+          "WorkflowScopeGroup",
+          "WorkflowStep",
+          "WorkflowView"
+        ]
+      },
+      {
+        "id": "workflow-catalogue",
+        "title": "Workflow catalogue",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "defineWorkflowCatalogue",
+            "kind": "function",
+            "signature": "<Form = unknown>(entries: WorkflowCatalogueEntries<Form>) => WorkflowCatalogue<Form>",
+            "value": null,
+            "description": "Checks a catalogue (a type listed once per list, a kind once, a kind's slots once each, one `last` slot at most) and returns it frozen, every list present. Throws a `TypeError` naming the entry that is wrong."
+          }
+        ],
+        "types": [
+          "WorkflowCatalogue",
+          "WorkflowCatalogueEntries",
+          "WorkflowDataField",
+          "WorkflowKindEntry",
+          "WorkflowLayoutKind",
+          "WorkflowPlace",
+          "WorkflowReference",
+          "WorkflowScopeGroupLike",
+          "WorkflowSettingField",
+          "WorkflowSlotSpec"
+        ]
+      },
+      {
+        "id": "workflow-words",
+        "title": "Workflow words",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "workflowBranchBadge",
+            "kind": "function",
+            "signature": "<Form>(branch: WorkflowBranch, owner: WorkflowStep | undefined, catalogue: WorkflowCatalogue<Form> | undefined, labels: WorkflowBuilderLabels) => string",
+            "value": null,
+            "description": "A branch's badge: its slot's words (\"If\", \"Else\"), the caller's slot label, or its own label."
+          },
+          {
+            "name": "workflowBranchText",
+            "kind": "function",
+            "signature": "<Form>(doc: WorkflowDocument, branch: WorkflowBranch, catalogue: WorkflowCatalogue<Form> | undefined, labels: WorkflowWordsLabels) => string",
+            "value": null,
+            "description": "A branch's text after its badge: its rules in words, its case value, or its own label."
+          },
+          {
+            "name": "workflowDataWords",
+            "kind": "function",
+            "signature": "<Form>(doc: WorkflowDocument, key: string, value: unknown, catalogue?: WorkflowCatalogue<Form>) => string",
+            "value": null,
+            "description": "A reference's words: the picked field's name in the step's scope, else its path's last part."
+          },
+          {
+            "name": "workflowDurationWords",
+            "kind": "function",
+            "signature": "(duration: unknown, labels: WorkflowBuilderLabels) => string",
+            "value": null,
+            "description": "A duration in words: \"Days: 3\"."
+          },
+          {
+            "name": "workflowProblemWords",
+            "kind": "function",
+            "signature": "<Form>(doc: WorkflowDocument, problem: WorkflowProblem, catalogue: WorkflowCatalogue<Form> | undefined, labels: WorkflowBuilderLabels) => string",
+            "value": null,
+            "description": "A problem's sentence, which the row's second line and the callout draw."
+          },
+          {
+            "name": "workflowRunWords",
+            "kind": "function",
+            "signature": "(status: { status: WorkflowRunStatus; at?: string; message?: string; }, labels: WorkflowBuilderLabels) => string",
+            "value": null,
+            "description": "A run's word for a step's status: \"Done 10:42\", \"Waiting until 13 Dec\", \"Failed: …\"."
+          },
+          {
+            "name": "workflowSettingFields",
+            "kind": "function",
+            "signature": "<Form>(doc: WorkflowDocument, step: WorkflowStep, catalogue: WorkflowCatalogue<Form> | undefined, labels: WorkflowBuilderLabels) => WorkflowSettingField[]",
+            "value": null,
+            "description": "The settings the side panel draws for a step: its entry's `settings`, or the builder's own for a built-in kind. A field keyed `$type` is the step's catalogue type (a trigger's, an event's), written with the step and never into `settings`."
+          },
+          {
+            "name": "workflowStepSummary",
+            "kind": "function",
+            "signature": "<Form>(doc: WorkflowDocument, step: WorkflowStep | null | undefined, catalogue: WorkflowCatalogue<Form> | undefined, labels: WorkflowWordsLabels) => string",
+            "value": null,
+            "description": "A step's summary line: the caller's `summary` for its entry, or the builder's words."
+          },
+          {
+            "name": "workflowStepTitle",
+            "kind": "function",
+            "signature": "<Form>(doc: WorkflowDocument, step: WorkflowStep | null | undefined, catalogue: WorkflowCatalogue<Form> | undefined, labels: WorkflowBuilderLabels) => string",
+            "value": null,
+            "description": "A step's title: its entry's name, or the builder's words for its own kinds."
+          }
+        ],
+        "types": ["WorkflowWordsLabels"]
+      },
+      {
         "id": "crop-variant",
         "title": "Crop variant",
         "family": null,
@@ -2949,6 +4679,383 @@
         "types": ["FrameListBounds", "FrameListSize", "FrameSeparatorKey", "FrameSeparatorSide"]
       },
       {
+        "id": "gantt-chart",
+        "title": "Gantt chart",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "GANTT_ROUTE_STUB",
+            "kind": "constant",
+            "signature": "number",
+            "value": "8",
+            "description": "How far a connector leaves a bar before it turns, in px."
+          },
+          {
+            "name": "GANTT_SCALES",
+            "kind": "constant",
+            "signature": "readonly GanttScale[]",
+            "value": null,
+            "description": "The scales in order, the widest first: what the zoom steps through."
+          },
+          {
+            "name": "GANTT_WORK_WEEK",
+            "kind": "constant",
+            "signature": "readonly number[]",
+            "value": null,
+            "description": "Monday to Friday."
+          },
+          {
+            "name": "ganttAddWorkDays",
+            "kind": "function",
+            "signature": "(date: string, count: number, calendar?: GanttCalendar) => string",
+            "value": null,
+            "description": "`date` moved by `count` working days, as 'YYYY-MM-DD'; `date` itself when it does not read."
+          },
+          {
+            "name": "ganttCarryKey",
+            "kind": "function",
+            "signature": "(event: Pick<KeyboardEvent, \"key\" | \"shiftKey\" | \"altKey\" | \"ctrlKey\" | \"metaKey\">, rtl: boolean) => GanttCarryKey | null",
+            "value": null,
+            "description": "A carry key from a keydown: ArrowLeft and ArrowRight in the reading direction, Shift with them for the end, PageUp and PageDown, Home and End, ArrowUp and ArrowDown. A key with Alt, Ctrl or Meta is the browser's (`null`)."
+          },
+          {
+            "name": "ganttClampProgress",
+            "kind": "function",
+            "signature": "(progress: unknown) => number",
+            "value": null,
+            "description": "A progress clamped to 0..1, or 0 when it does not read."
+          },
+          {
+            "name": "ganttDate",
+            "kind": "function",
+            "signature": "(day: number) => string",
+            "value": null,
+            "description": "The 'YYYY-MM-DD' date of a day number."
+          },
+          {
+            "name": "ganttDatesChange",
+            "kind": "function",
+            "signature": "(tasks: readonly GanttTaskLike[], key: string, part: GanttPart, moved: Pick<GanttMoved, \"place\" | \"places\" | \"pushed\">, by: \"pointer\" | \"key\") => GanttChange",
+            "value": null,
+            "description": "The change a dates drop asks for: the carried task's dates (a phase's span) and every other task it moved, a phase's own tasks first and then the successors it pushed, so the caller can write every date it moved."
+          },
+          {
+            "name": "ganttDatesStep",
+            "kind": "function",
+            "signature": null,
+            "value": null,
+            "description": "Where a dates carry goes for `key`: the whole task moves a working day, a week (five working days of a Monday-to-Friday week; seven calendar days rounded to the next open day otherwise) or to the first and last place `limits` allow, keeping its length in working days; `part` `'start'` or `'end'` (or a `-end` key) moves one end alone, never past the other (a task keeps one working day). Every place lands on open days and inside `limits`. A milestone moves its one day."
+          },
+          {
+            "name": "ganttDayAt",
+            "kind": "function",
+            "signature": "(offset: number, rangeStart: number, scale: GanttScale, weekStart?: number, calendar?: GanttCalendar) => number",
+            "value": null,
+            "description": "The day a pointer is over, snapped: a day at the day, week and month scales, and at the quarter scale the nearest week's first open day, its week starting on `weekStart` (0 Sunday to 6 Saturday, Monday when unset). `offset` is px from the time's inline start."
+          },
+          {
+            "name": "ganttDayNumber",
+            "kind": "function",
+            "signature": "(date: unknown) => number | null",
+            "value": null,
+            "description": "The day number of a 'YYYY-MM-DD' date, or `null` when it does not read as a real date."
+          },
+          {
+            "name": "ganttDays",
+            "kind": "function",
+            "signature": "(calendar?: GanttCalendar) => GanttDays",
+            "value": null,
+            "description": "The calendar as the maths reads it; a work week with no open day falls back to Monday to Friday."
+          },
+          {
+            "name": "ganttDescendants",
+            "kind": "function",
+            "signature": "(tasks: readonly GanttTaskLike[], key: string) => Set<string>",
+            "value": null,
+            "description": "Every key under `key`, its children's children included, not `key` itself."
+          },
+          {
+            "name": "ganttLeafGraph",
+            "kind": "function",
+            "signature": "(tasks: readonly GanttTaskLike[]) => Map<string, GanttEdge[]>",
+            "value": null,
+            "description": "The successor graph the push, the loop check and the critical path share: every link from a task or a phase to a task or a phase, with each phase expanded to its leaves on both sides, keyed by the predecessor leaf. A phase that depends on a task makes each of its tasks a successor of it, and a task that depends on a phase is a successor of each of that phase's tasks. A link inside one branch (a phase on its own task, a task on itself) is no edge: it holds nothing, so it never freezes a carry as a loop would."
+          },
+          {
+            "name": "ganttLinkEnds",
+            "kind": "function",
+            "signature": "(kind: GanttLinkKind) => { from: \"start\" | \"end\"; to: \"start\" | \"end\"; }",
+            "value": null,
+            "description": "The ends of a link's kind: which end of the predecessor and of the successor it joins."
+          },
+          {
+            "name": "ganttLinkFloor",
+            "kind": "function",
+            "signature": "(tasks: readonly GanttTaskLike[], key: string, calendar?: GanttCalendar, places?: ReadonlyMap<string, GanttPlace>) => GanttFloor",
+            "value": null,
+            "description": "How early a task may be placed by its own links and its phases' links, read against `places` (the drawn places, `ganttPlaces` when unset): finish to start and start to start hold its start, finish to finish and start to finish its end. A phase's links hold the start of every task under it; its end-holding links hold the phase's span, which `ganttMoveDates` reads (`phaseEndNeed`). A link from inside the task's own branch, or the phase's, holds nothing, because it moves with it."
+          },
+          {
+            "name": "ganttLinkKind",
+            "kind": "function",
+            "signature": "(fromEnd: \"start\" | \"end\", toEnd: \"start\" | \"end\") => GanttLinkKind",
+            "value": null,
+            "description": "The link a link carry or a pointer would make, and the kind its two ends give."
+          },
+          {
+            "name": "ganttLinkPush",
+            "kind": "function",
+            "signature": null,
+            "value": null,
+            "description": "The successors a new or changed link pushes, read as if the link were in place: `ganttPush` over the tasks with `to`'s dependencies set (`ganttWithLink`), refused as `ganttMoveDates` refuses a place: when a pushed task is locked (`readonly` or `disabled`), would leave `limits`, or the link loops."
+          },
+          {
+            "name": "ganttLinks",
+            "kind": "function",
+            "signature": "(task: GanttTaskLike) => GanttResolvedLink[]",
+            "value": null,
+            "description": "A task's dependencies with their kind and lag read; a malformed entry is left out."
+          },
+          {
+            "name": "ganttLinkTargets",
+            "kind": "function",
+            "signature": "(tasks: readonly GanttTaskLike[], from: string, order: readonly string[]) => { key: string; loop: boolean; }[]",
+            "value": null,
+            "description": "The tasks a link carry from `from` may land on, in `order` (the drawn rows): every other task that is planned, not read-only or disabled, and not one the link would loop through."
+          },
+          {
+            "name": "ganttLinkWords",
+            "kind": "function",
+            "signature": "(link: GanttResolvedLink, predecessor: string, labels: GanttLinkWordsLabels) => string",
+            "value": null,
+            "description": "A dependency in words: \"After Order chains and cassettes finishes\", and with a lag its working days after a comma."
+          },
+          {
+            "name": "ganttLocked",
+            "kind": "function",
+            "signature": "(tasks: readonly GanttTaskLike[], key: string) => string | null",
+            "value": null,
+            "description": "Why a task may not be moved: the key of the task that locks it, the task's own when it is `readonly` or `disabled`, else the nearest phase above it that is, or `null` when it may be moved. A read-only phase is never moved, so neither is anything under it. Each call builds its lookup again: to ask for many tasks, as a loop over the rows does, build one with `ganttLocks`."
+          },
+          {
+            "name": "ganttLocks",
+            "kind": "function",
+            "signature": "(tasks: readonly GanttTaskLike[]) => (key: string) => string | null",
+            "value": null,
+            "description": "`ganttLocked` for every task of one list: a lookup built once, to ask for each row in a render. It reads each task's `readonly` and `disabled` when it is asked, and knows the tasks the list held when it was built, so a family builds it again when the list changes."
+          },
+          {
+            "name": "ganttLoop",
+            "kind": "function",
+            "signature": "(tasks: readonly GanttTaskLike[], from: string, to: string) => string[] | null",
+            "value": null,
+            "description": "The loop a new link would close, or `null`: the keys from `to` round to `from` when `to` (which would come after `from`) is already before it, `[from]` for a task linked to itself. A link to or from a phase's own branch counts as a loop too, because a phase follows its tasks, and a loop through a phase's tasks is found on the successor graph (`ganttLeafGraph`)."
+          },
+          {
+            "name": "ganttMoveDates",
+            "kind": "function",
+            "signature": "(tasks: readonly GanttTaskLike[], key: string, place: GanttPlace, part?: GanttPart, calendar?: GanttCalendar, options?: GanttMoveOptions) => GanttMoved",
+            "value": null,
+            "description": "Where a dates change of `key` to `place` puts every task: a phase moves each task under it by the same working days; with `scheduling` `'push'` the task is first clamped to the earliest place its own links (and its phases' links) allow, then its successors are pushed (`ganttPush`, with the moved tasks fixed). A place that would take the task or a pushed task outside `limits`, or move a locked task (`readonly` or `disabled`, or under such a phase: the task itself, one it pushes, or one under a phase it carries; `ganttLocked`), is refused, and so is any place while the links loop."
+          },
+          {
+            "name": "ganttMoveTo",
+            "kind": "function",
+            "signature": "(place: GanttPlace, start: number, days: GanttDays) => GanttPlace",
+            "value": null,
+            "description": "`place` moved to start on the open day `start`, keeping its length in open days."
+          },
+          {
+            "name": "ganttOpenDay",
+            "kind": "function",
+            "signature": "(day: number, days: GanttDays, direction?: 1 | -1) => number",
+            "value": null,
+            "description": "The first open day on or after `day` (`direction` 1) or on or before it (-1)."
+          },
+          {
+            "name": "ganttOwnPlace",
+            "kind": "function",
+            "signature": "(task: GanttTaskLike) => GanttPlace | null",
+            "value": null,
+            "description": "A leaf task's own place from its dates, or `null` when it is not planned."
+          },
+          {
+            "name": "ganttPhases",
+            "kind": "function",
+            "signature": "(tasks: readonly GanttTaskLike[]) => Set<string>",
+            "value": null,
+            "description": "Whether a task is a phase: some task is drawn under it, and it is not a milestone."
+          },
+          {
+            "name": "ganttPlaces",
+            "kind": "function",
+            "signature": "(tasks: readonly GanttTaskLike[], override?: ReadonlyMap<string, GanttPlace>) => Map<string, GanttPlace>",
+            "value": null,
+            "description": "Where every task is: a leaf's (and a milestone's) from its dates, a phase's from its first child's start to its last child's end, worked out from the leaves up. A task not planned, and a phase with no planned child, has none. `override` replaces the dates of the leaves it names."
+          },
+          {
+            "name": "ganttProgress",
+            "kind": "function",
+            "signature": "(tasks: readonly GanttTaskLike[], calendar?: GanttCalendar, places?: ReadonlyMap<string, GanttPlace>) => Map<string, number>",
+            "value": null,
+            "description": "Every task's progress, 0 to 1: a leaf's own, a phase's its children's weighted by their working days (a milestone weighs one day)."
+          },
+          {
+            "name": "ganttProgressAt",
+            "kind": "function",
+            "signature": "(share: number) => number",
+            "value": null,
+            "description": "A pointer's progress over a bar, snapped to 5%."
+          },
+          {
+            "name": "ganttProgressStep",
+            "kind": "function",
+            "signature": "(progress: number, key: GanttCarryKey) => number",
+            "value": null,
+            "description": "A progress carry's next value: ArrowLeft and ArrowRight by 5% in the reading direction, PageUp and PageDown by 25%, Home 0 and End 1, snapped to 5% and clamped."
+          },
+          {
+            "name": "ganttPush",
+            "kind": "function",
+            "signature": "(tasks: readonly GanttTaskLike[], changed: ReadonlyMap<string, GanttPlace>, calendar?: GanttCalendar) => GanttPushed[] | null",
+            "value": null,
+            "description": "The successors a change pushes forward, in the order they were pushed: every task whose link would no longer hold with the `changed` places is moved later, as little as the link allows and keeping its length in working days, and its own successors after it; nothing is ever pulled earlier. A phase with links of its own is moved whole, every task under it by the same working days. The keys in `changed` are fixed: the push never moves them (a carry clamps them to their own links first, `ganttLinkFloor`). `null` when the links hold a loop."
+          },
+          {
+            "name": "ganttRange",
+            "kind": "function",
+            "signature": "(places: Iterable<GanttPlace>, given?: { start?: string; end?: string; }, today?: string | null) => GanttPlace",
+            "value": null,
+            "description": "The days a range shows: the given one where both ends read (widened to hold every place), else the tasks' span with a week either side (a given start or end widened to any task beyond it), else four weeks from a given start (or up to a given end), else the four weeks round `today`. With no tasks, no range and no `today` it reads the clock, unless `today` is `null`, which says the day is not known yet (a server's render): the range then starts on day 0 until the caller knows today."
+          },
+          {
+            "name": "ganttRoute",
+            "kind": "function",
+            "signature": "(from: GanttBox, to: GanttBox, kind: GanttLinkKind, rowHeight: number) => GanttPoint[]",
+            "value": null,
+            "description": "A connector's elbows, from the predecessor's end (finish) or start to the successor's start or end, orthogonal, measured from the inline start so a right-to-left chart mirrors them. It leaves the bar by a stub, turns down (or up) to the line between the rows when it has to come back, runs across, and enters the successor's anchor from outside. `rowHeight` is a row's height and the anchors sit at each row's middle."
+          },
+          {
+            "name": "ganttRoutePath",
+            "kind": "function",
+            "signature": "(points: readonly GanttPoint[]) => string",
+            "value": null,
+            "description": "A route as an svg path's `d`, in the order its points are given."
+          },
+          {
+            "name": "ganttScaleWidth",
+            "kind": "function",
+            "signature": "(scale: GanttScale) => number",
+            "value": null,
+            "description": "The width of a day at each scale, in px."
+          },
+          {
+            "name": "ganttSchedule",
+            "kind": "function",
+            "signature": "(tasks: readonly GanttTaskLike[], calendar?: GanttCalendar, places?: ReadonlyMap<string, GanttPlace>) => GanttSchedule",
+            "value": null,
+            "description": "The critical path over the tasks as they are drawn: a leaf's late finish is the latest its successors allow (the plan's last day when it has none), and a leaf with no working day of slack between its end and its late finish is critical. A phase is critical when one of its tasks is. The links are read on the successor graph `ganttPush` reads; a loop leaves nothing critical."
+          },
+          {
+            "name": "ganttShiftDays",
+            "kind": "function",
+            "signature": "(day: number, count: number, days: GanttDays, direction?: 1 | -1) => number",
+            "value": null,
+            "description": "The day `count` open days after `day` (before it when negative). From a closed day the count starts at the next open day in that direction, so a count of 0 is the nearest open day on or after `day` (on or before it when `direction` is -1)."
+          },
+          {
+            "name": "ganttSnap",
+            "kind": "function",
+            "signature": "(scale: GanttScale, by?: \"pointer\" | \"key\") => \"day\" | \"week\"",
+            "value": null,
+            "description": "What a change snaps to: a pointer to a day, or to a week at the quarter scale; the keys always step a working day."
+          },
+          {
+            "name": "ganttToday",
+            "kind": "function",
+            "signature": "(timeZone?: string, now?: number) => string",
+            "value": null,
+            "description": "Today in `timeZone` (the runtime's when unset), as 'YYYY-MM-DD'."
+          },
+          {
+            "name": "ganttWeekday",
+            "kind": "function",
+            "signature": "(day: number) => number",
+            "value": null,
+            "description": "The weekday of a day number, 0 Sunday to 6 Saturday."
+          },
+          {
+            "name": "ganttWithLink",
+            "kind": "function",
+            "signature": "(dependsOn: readonly (string | GanttLink)[] | undefined, link: GanttLink, action: \"add\" | \"change\" | \"remove\") => GanttLink[]",
+            "value": null,
+            "description": "A task's dependencies with a new link set (`add`, `change`) or taken out (`remove`)."
+          },
+          {
+            "name": "ganttWords",
+            "kind": "function",
+            "signature": "(task: Pick<GanttTaskLike, \"label\" | \"milestone\">, facts: GanttWordsFacts, labels: GanttWordsLabels) => string",
+            "value": null,
+            "description": "A row's name: what its bar shows, in words. \"Wait for delivery, 9 to 16 December, working days: 6, 60% done, Mara Linden, …\". A task with no dates says it is not planned; a milestone says its one date. Each part is left out when its fact is."
+          },
+          {
+            "name": "ganttWorkDayCount",
+            "kind": "function",
+            "signature": "(start: number, end: number, days: GanttDays) => number",
+            "value": null,
+            "description": "How many open days lie from `start` to `end`, both inclusive; 0 when `end` is before `start`."
+          },
+          {
+            "name": "ganttWorkDays",
+            "kind": "function",
+            "signature": "(start: string, end: string, calendar?: GanttCalendar) => number",
+            "value": null,
+            "description": "The working days from `start` to `end`, both 'YYYY-MM-DD' and inclusive; 0 when either does not read or `end` is before `start`."
+          },
+          {
+            "name": "ganttZoom",
+            "kind": "function",
+            "signature": "(scale: GanttScale, by: 1 | -1) => GanttScale",
+            "value": null,
+            "description": "The scale one step narrower (`by` 1, zooming out) or wider (-1), clamped at the ends."
+          },
+          {
+            "name": "isGanttScale",
+            "kind": "function",
+            "signature": "(scale: unknown) => scale is GanttScale",
+            "value": null,
+            "description": "Whether `scale` is one of the four scales."
+          }
+        ],
+        "types": [
+          "GanttBox",
+          "GanttCalendar",
+          "GanttCarryKey",
+          "GanttChange",
+          "GanttDatesStep",
+          "GanttDays",
+          "GanttEdge",
+          "GanttFloor",
+          "GanttLink",
+          "GanttLinkKind",
+          "GanttLinkPushed",
+          "GanttLinkWordsLabels",
+          "GanttMoved",
+          "GanttMoveOptions",
+          "GanttPart",
+          "GanttPlace",
+          "GanttPoint",
+          "GanttPushed",
+          "GanttResolvedLink",
+          "GanttScale",
+          "GanttSchedule",
+          "GanttTaskLike",
+          "GanttWordsFacts",
+          "GanttWordsLabels"
+        ]
+      },
+      {
         "id": "group-text",
         "title": "Group text",
         "family": null,
@@ -3589,6 +5696,13 @@
             "description": "The labels the diff view family reads, with their English defaults."
           },
           {
+            "name": "DISTRIBUTION_CHART_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the distribution chart family reads, with their English defaults."
+          },
+          {
             "name": "DROP_AREA_LABELS",
             "kind": "constant",
             "signature": null,
@@ -3650,6 +5764,27 @@
             "signature": null,
             "value": null,
             "description": "The labels the frames family reads, with their English defaults."
+          },
+          {
+            "name": "FUNNEL_CHART_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the funnel chart family reads, with their English defaults."
+          },
+          {
+            "name": "GANTT_CHART_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the Gantt chart family reads, with their English defaults."
+          },
+          {
+            "name": "HEATMAP_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the heatmap family reads, with their English defaults."
           },
           {
             "name": "ICON_PICKER_LABELS",
@@ -3771,6 +5906,13 @@
             "description": "The labels the navigation family reads, with their English defaults."
           },
           {
+            "name": "NETWORK_GRAPH_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the network graph family reads, with their English defaults."
+          },
+          {
             "name": "NOTIFICATION_LIST_LABELS",
             "kind": "constant",
             "signature": null,
@@ -3790,6 +5932,13 @@
             "signature": null,
             "value": null,
             "description": "The labels the pagination family reads, with their English defaults."
+          },
+          {
+            "name": "PIE_CHART_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the pie chart family reads, with their English defaults."
           },
           {
             "name": "PIN_FIELD_LABELS",
@@ -3834,6 +5983,13 @@
             "description": "The labels the QR code family reads, with their English defaults."
           },
           {
+            "name": "RADAR_CHART_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the radar chart family reads, with their English defaults."
+          },
+          {
             "name": "RECIPIENT_FIELD_LABELS",
             "kind": "constant",
             "signature": null,
@@ -3874,6 +6030,20 @@
             "signature": "Readonly<{ moreActions: string; }>",
             "value": null,
             "description": "The labels the row actions family reads, with their English defaults."
+          },
+          {
+            "name": "RULE_BUILDER_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the rule builder family reads, with their English defaults."
+          },
+          {
+            "name": "SANKEY_CHART_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the sankey family reads, with their English defaults."
           },
           {
             "name": "SAVE_BAR_LABELS",
@@ -3927,7 +6097,7 @@
           {
             "name": "SLIDER_LABELS",
             "kind": "constant",
-            "signature": "Readonly<{ sliderFrom: string; sliderTo: string; }>",
+            "signature": "Readonly<{ sliderFrom: string; sliderTo: string; sliderNotANumber: string; }>",
             "value": null,
             "description": "The labels the slider family reads, with their English defaults."
           },
@@ -4051,11 +6221,25 @@
             "description": "The labels the toast family reads, with their English defaults."
           },
           {
+            "name": "TREE_DIAGRAM_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the tree diagram family reads, with their English defaults."
+          },
+          {
             "name": "TREE_NAV_LABELS",
             "kind": "constant",
             "signature": null,
             "value": null,
             "description": "The labels the tree navigation family reads, with their English defaults."
+          },
+          {
+            "name": "TREEMAP_CHART_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the treemap chart family reads, with their English defaults."
           },
           {
             "name": "UPDATE_NOTICE_LABELS",
@@ -4070,6 +6254,20 @@
             "signature": "Readonly<{ menuLinkNewTab: string; }>",
             "value": null,
             "description": "The labels the user menu family reads, with their English defaults."
+          },
+          {
+            "name": "WATERFALL_CHART_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the waterfall chart family reads, with their English defaults."
+          },
+          {
+            "name": "WORKFLOW_BUILDER_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the workflow builder family reads, with their English defaults."
           }
         ],
         "types": [
@@ -4102,6 +6300,7 @@
           "DescriptionListLabels",
           "DialogLabels",
           "DiffViewLabels",
+          "DistributionChartLabels",
           "DropAreaLabels",
           "DurationFieldLabels",
           "EmptyStateLabels",
@@ -4110,6 +6309,9 @@
           "FilterCheckMenuLabels",
           "FormFieldLabels",
           "FramesLabels",
+          "FunnelChartLabels",
+          "GanttChartLabels",
+          "HeatmapLabels",
           "IconPickerLabels",
           "ImageCropDialogUiLabels",
           "ImageUploadUiLabels",
@@ -4125,21 +6327,26 @@
           "MorphSelectLabels",
           "MultiSelectLabels",
           "NavLabels",
+          "NetworkGraphLabels",
           "NotificationListLabels",
           "NumericKeypadLabels",
           "PaginationLabels",
+          "PieChartLabels",
           "PinFieldLabels",
           "PointMapLabels",
           "PresenceLabels",
           "ProgressBarLabels",
           "ProseLabels",
           "QrCodeLabels",
+          "RadarChartLabels",
           "RecipientFieldLabels",
           "RecurrenceFieldLabels",
           "RepeatableRowsLabels",
           "ResultWindowLabels",
           "RichEditorLabels",
           "RowActionsLabels",
+          "RuleBuilderLabels",
+          "SankeyChartLabels",
           "SaveBarLabels",
           "SearchFieldLabels",
           "SearchSelectLabels",
@@ -4165,10 +6372,14 @@
           "TimerChipLabels",
           "TimeZoneSelectLabels",
           "ToastLabels",
+          "TreeDiagramLabels",
+          "TreemapChartLabels",
           "TreeNavLabels",
           "UiLabels",
           "UpdateNoticeLabels",
-          "UserMenuLabels"
+          "UserMenuLabels",
+          "WaterfallChartLabels",
+          "WorkflowBuilderLabels"
         ]
       },
       {
@@ -4990,6 +7201,13 @@
         "importPath": "@noix-dev/brix-core",
         "entries": [
           {
+            "name": "AVAILABILITY_TAP_SLOP",
+            "kind": "constant",
+            "signature": "number",
+            "value": "20",
+            "description": "How far a tap beside a block still takes it, in px, where no gap is narrower."
+          },
+          {
             "name": "availabilityAxis",
             "kind": "function",
             "signature": "(date: string, days: number, hours: readonly [number, number] | undefined, timeZone?: string) => AvailabilityAxis",
@@ -5016,6 +7234,13 @@
             "signature": "(axis: AvailabilityAxis, position: number, side?: \"start\" | \"end\") => number",
             "value": null,
             "description": "The shown day a position on the axis falls in: a `start` (the default) in the day it begins, an `end` on a day's boundary in the day before. Clamped to the first and the last day."
+          },
+          {
+            "name": "availabilityDayBlocks",
+            "kind": "function",
+            "signature": "(row: AvailabilityRowLike, days: readonly string[], hours: readonly [number, number] | undefined, timeZone?: string) => AvailabilityDayBlocks[]",
+            "value": null,
+            "description": "A row's blocks per day of a day-columns grid, one per `days` entry: each block that lies on the day's shown `hours` (whole hours, 07:00 to 19:00 when they cannot be drawn), of any kind, in time order (a tie by its end, then by its index). A block over several days is on each of them. A cell draws two entries and no more: a day with three or more draws its first and leaves the rest to its \"+n\". A row that does not show its calendar has none."
           },
           {
             "name": "availabilityDayColumns",
@@ -5130,6 +7355,13 @@
             "description": "Who is free over `draft`: a row that does not show its calendar (`access` other than `shown`) is not shown; a row with a busy or out-of-office block or a closure overlapping the range is busy (a closed row is not free); a row whose every overlapping block is tentative is tentative; every other row is free. Time outside a row's working hours does not make it busy. A block that only touches the range does not overlap it."
           },
           {
+            "name": "availabilityTapBlock",
+            "kind": "function",
+            "signature": "(at: number, boxes: readonly AvailabilityTapBox[], width: number, slop?: number) => number | null",
+            "value": null,
+            "description": "The block a tap on a phone's bar takes, as its index in `boxes`, or `null` for a tap on free time. `at` and the boxes are px from the bar's inline start, in its own reading direction, and `width` is the bar's. The block whose box holds the tap wins (of two that overlap, the one that starts later, which is drawn over the other). Else each block reaches `slop` px past each edge, but never more than a third of the free gap to the next block, or to the bar's end, on that side, so the middle third of every gap still books; of the blocks that reach the tap the nearest edge wins, and at an equal distance the block that starts first."
+          },
+          {
             "name": "availabilityZoneName",
             "kind": "function",
             "signature": "(locale: string, timeZone: string | undefined, at: string | number) => string",
@@ -5154,6 +7386,7 @@
           "AvailabilityClosure",
           "AvailabilityConflict",
           "AvailabilityDay",
+          "AvailabilityDayBlocks",
           "AvailabilityDayState",
           "AvailabilityEntry",
           "AvailabilityHourMark",
@@ -5163,7 +7396,8 @@
           "AvailabilitySlot",
           "AvailabilitySpan",
           "AvailabilityState",
-          "AvailabilitySummary"
+          "AvailabilitySummary",
+          "AvailabilityTapBox"
         ]
       },
       {
@@ -6323,6 +8557,13 @@
         "importPath": "@noix-dev/brix-core",
         "entries": [
           {
+            "name": "parseSliderNumber",
+            "kind": "function",
+            "signature": "(text: string, locale: string | undefined) => number | null",
+            "value": null,
+            "description": "The number a person typed into a slider's number field, or `null` where the text is not one. The text is read in `locale`'s numbers: digits (Latin, or `locale`'s own, as Arabic-Indic), an optional leading minus (`-`, `−` or `locale`'s own) and at most one decimal separator, `locale`'s own, with spaces and direction marks ignored, so whatever `writeSliderNumber` writes is read back. A group separator makes the text not a number, so \"6,5\" in English is refused rather than read as 65; an empty text, a unit (\"6.5 bar\") and anything else are not numbers either."
+          },
+          {
             "name": "placeRangeThumb",
             "kind": "function",
             "signature": "(drawn: readonly [number, number], index: 0 | 1, value: number) => [number, number]",
@@ -6358,6 +8599,20 @@
             "description": "The values a slider draws for `value`: one number, or a range's two ends in order, each clamped into `min`..`max`. A value outside the bounds is drawn at the nearer bound; the caller's value is not changed by drawing it."
           },
           {
+            "name": "sliderFieldChars",
+            "kind": "function",
+            "signature": "(min: number, max: number, step: number) => number",
+            "value": null,
+            "description": "The characters a slider's number field is sized for: the longest number the slider can take at its step, a minus sign included where `min` is below zero. The field is that many `ch` wide, so the width follows the field's type at every control size."
+          },
+          {
+            "name": "sliderPlaces",
+            "kind": "function",
+            "signature": "(min: number, step: number) => number",
+            "value": null,
+            "description": "The fraction digits a slider's values are written with: as many as `min` or `step` has, so a value the thumb can take is written exactly (\"6.5\" at a step of 0.5, \"0.75\" at 0.05)."
+          },
+          {
             "name": "sliderPosition",
             "kind": "function",
             "signature": "(value: number, min: number, max: number) => number",
@@ -6384,6 +8639,20 @@
             "signature": "(min: number, max: number, step: number) => number[]",
             "value": null,
             "description": "Every stop from `min` to `max` at `step`, ends included, or none when there are more than `SLIDER_MAX_TICKS` of them, when `step` is not positive or when `max` is not above `min`."
+          },
+          {
+            "name": "snapSliderValue",
+            "kind": "function",
+            "signature": "(value: number, min: number, max: number, step: number) => number",
+            "value": null,
+            "description": "`value` as a thumb can take it: clamped into `min`..`max`, then rounded to the nearest step from `min`, the slider engine's own rule, and written with `sliderPlaces` digits so a decimal step stays exact. A value at or past an end is that end, as Home and End take a thumb there, even where the step does not land on `max`. A step that is not positive leaves it unrounded."
+          },
+          {
+            "name": "writeSliderNumber",
+            "kind": "function",
+            "signature": "(value: number, locale: string | undefined, places: number) => string",
+            "value": null,
+            "description": "`value` as a slider's number field writes it, in `locale`'s numbers (the runtime's where `locale` is left out or empty): no grouping, and at most `places` fraction digits, with no trailing zeros (\"4\", \"6.5\", \"6,5\" in German)."
           }
         ],
         "types": ["SliderCaptionAlign", "SliderSpan"]
@@ -6565,6 +8834,1008 @@
           }
         ],
         "types": []
+      },
+      {
+        "id": "chart-marks",
+        "title": "Chart marks",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "CHART_SERIES_COLOURS",
+            "kind": "constant",
+            "signature": "number",
+            "value": "5",
+            "description": "The categorical palette's colours: the five series roles, `--series-1` to `--series-5`."
+          },
+          {
+            "name": "chartMarkKey",
+            "kind": "function",
+            "signature": "(event: ChartMarkKeyEvent, index: number, count: number) => ChartMarkAction | null",
+            "value": null,
+            "description": "What a key does on a chart whose marks are a list (a pie's slices, a funnel's steps): the listbox rule of \"Keyboard ends\" (stage 25, X-7 A). `index` is the mark the keyboard holds, `-1` for none, and `count` how many marks there are."
+          },
+          {
+            "name": "foldOther",
+            "kind": "function",
+            "signature": "<T>(items: readonly T[], max: number, valueOf: (item: T) => number) => FoldedParts<T>",
+            "value": null,
+            "description": "The parts of a whole, split into those drawn in their own colour and those folded into one \"Other\" mark (stage 25, X-2 A)."
+          },
+          {
+            "name": "onNextKeydown",
+            "kind": "function",
+            "signature": "(onKey: () => void) => () => void",
+            "value": null,
+            "description": "Calls `onKey` once, on the next keydown anywhere in the document, seen in the capture phase before any listener of the page. A chart arms it as a pointer goes down on its marks, so the ring it hides for that pointer comes back for the next key, a Tab into the chart included, and a press that never moved the focus leaves no stale state behind. Returns the call that disarms it, for the next press and for unmounting. Without a document (a server) it does nothing."
+          }
+        ],
+        "types": ["ChartMarkAction", "ChartMarkKeyEvent", "FoldedParts"]
+      },
+      {
+        "id": "pie-chart",
+        "title": "Pie chart",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "PIE_CHART_HOLE",
+            "kind": "constant",
+            "signature": "number",
+            "value": "0.62",
+            "description": "The hole's share of the radius when `hole` is `true`."
+          },
+          {
+            "name": "PIE_CHART_LIFT",
+            "kind": "constant",
+            "signature": "number",
+            "value": "4",
+            "description": "How far a focused slice moves out along its middle."
+          },
+          {
+            "name": "PIE_CHART_OTHER_INSET",
+            "kind": "constant",
+            "signature": "number",
+            "value": "2.25",
+            "description": "How far inside the \"Other\" slice its 1.5px ring is drawn."
+          },
+          {
+            "name": "PIE_CHART_RADIUS",
+            "kind": "constant",
+            "signature": "number",
+            "value": "92",
+            "description": "The radius of a slice: room is left round it for the 4px lift and the focus ring."
+          },
+          {
+            "name": "PIE_CHART_RING_OFFSET",
+            "kind": "constant",
+            "signature": "number",
+            "value": "2",
+            "description": "The focus ring's middle, past a slice's edge: the 1px gap and half of the 2px ring."
+          },
+          {
+            "name": "PIE_CHART_SIZE",
+            "kind": "constant",
+            "signature": "number",
+            "value": "200",
+            "description": "The side of a pie's square drawing, in its own units: the `viewBox` is `0 0 200 200`."
+          },
+          {
+            "name": "pieChartLayout",
+            "kind": "function",
+            "signature": "<T extends { value: number; }>(slices: readonly T[], maxCategories?: number) => PieChartLayout<T>",
+            "value": null,
+            "description": "The slices of a pie: the caller's parts above 0 in their own order, the largest five (by default) in their own colour and the rest folded into one \"Other\", always last (`foldOther`), with their shares by `segmentShares`, so the printed shares add up to 100 %. A part whose value is 0 or under, or not a finite number, is left out and listed in `left`. With nothing above 0 there are no slices."
+          },
+          {
+            "name": "pieHoleRadius",
+            "kind": "function",
+            "signature": "(hole: boolean | number | undefined) => number",
+            "value": null,
+            "description": "The hole's radius for `hole`: `true` is 62 % of the radius, a share between 0.2 and 0.85 its own."
+          },
+          {
+            "name": "pieReadoutAnchor",
+            "kind": "function",
+            "signature": "(start: number, end: number, gap?: number) => { x: number; y: number; side: \"start\" | \"end\"; }",
+            "value": null,
+            "description": "Where a readout sits beside a slice, as shares of the drawing's side: the point `gap` past the outer edge on the slice's middle, and the side it opens to, `end` when the point is on the inline-end half (or the middle), `start` otherwise."
+          },
+          {
+            "name": "pieSliceLift",
+            "kind": "function",
+            "signature": "(start: number, end: number, lift?: number) => { dx: number; dy: number; }",
+            "value": null,
+            "description": "How far a focused slice moves, as `dx` and `dy`; none for a slice that is the whole circle."
+          },
+          {
+            "name": "pieSlicePath",
+            "kind": "function",
+            "signature": "(shape: PieSliceShape, offset?: number) => string | null",
+            "value": null,
+            "description": "A slice's outline as an SVG path, moved out by `offset` on every side (in by a negative one): the outer arc and the hole's arc by `offset` in radius, and each straight edge by `offset` along its normal. `0` is the slice itself; `PIE_CHART_RING_OFFSET` is where the focus ring runs, past the 1px gap of the ground the slice's own stroke leaves; `-PIE_CHART_OTHER_INSET` is the ring inside \"Other\". A slice that is the whole circle is a circle (or a ring). An outline moved in past what the slice can hold is `null`, so a thin \"Other\" draws no inner ring."
+          }
+        ],
+        "types": ["PieChartLayout", "PieChartPart", "PieSliceShape"]
+      },
+      {
+        "id": "treemap-chart",
+        "title": "Treemap chart",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "shareKeyAction",
+            "kind": "function",
+            "signature": "(event: ChartMarkKeyEvent, index: number, marks: readonly ShareMark[], rtl?: boolean, canUp?: boolean) => ShareKeyAction | null",
+            "value": null,
+            "description": "What a key does on a treemap's tiles or a sunburst's arcs, the tree view pattern over the shown level (stage 25, T-5 A; \"Keyboard ends\"). `index` is the focused mark, `-1` for none; `marks` are in the order the keys walk; `rtl` turns ArrowLeft and ArrowRight round; `canUp` says the shown node is not the root."
+          },
+          {
+            "name": "shareTree",
+            "kind": "function",
+            "signature": "<T extends ShareTreeSource>(root: T, maxCategories?: number) => ShareTreeNode<T>",
+            "value": null,
+            "description": "The tree of shares under `root` (stage 25, T-1 A): a leaf keeps its value when it is above 0 and a finite number, a branch's value is the sum of its children's, and a node whose value is then 0 is left out. Each level keeps its children in the caller's order and folds the smallest into one \"Other\", always last, by `foldOther` with `maxCategories` (six marks by default, five colours and \"Other\"). \"Other\" is a leaf: it holds the folded nodes and draws none of them. The top-level groups take the series roles by their place, a node's valid `role` replaces its colour for it and its children, and a node with no colour of its own takes its group's."
+          },
+          {
+            "name": "shareTreeShown",
+            "kind": "function",
+            "signature": "<T>(root: ShareTreeNode<T>, path: readonly string[] | undefined) => ShareTreeShown<T>",
+            "value": null,
+            "description": "The node a path of ids shows (T-3 A): each id is a child of the node before it, starting below the root, that has children of its own. The path is followed as far as it can be, so an id that names nothing, a leaf or an \"Other\" ends it there and the rest is dropped."
+          },
+          {
+            "name": "squarify",
+            "kind": "function",
+            "signature": "(values: readonly number[], width: number, height: number) => ShareRect[]",
+            "value": null,
+            "description": "The squarified layout of Bruls, Huizing and van Wijk: `values`, largest first, laid out in rows along the shorter side of what is left of the rectangle, a value joining the current row while it does not make the row's worst aspect ratio worse. The rectangles are in the order of `values`, filling `width` by `height` from the top-left corner, their figures to two decimals. A value at 0 or under, or not a finite number, takes no room."
+          },
+          {
+            "name": "SUNBURST_CENTRE_ROOM",
+            "kind": "constant",
+            "signature": "number",
+            "value": null,
+            "description": "The width the hole's words are fitted to: its diameter, 4 in from each side."
+          },
+          {
+            "name": "SUNBURST_HOLE",
+            "kind": "constant",
+            "signature": "number",
+            "value": "46",
+            "description": "The radius of the sunburst's hole, where its inner ring starts."
+          },
+          {
+            "name": "SUNBURST_MIDDLE",
+            "kind": "constant",
+            "signature": "number",
+            "value": "78",
+            "description": "The radius where the sunburst's inner ring ends and its outer ring starts."
+          },
+          {
+            "name": "SUNBURST_RADIUS",
+            "kind": "constant",
+            "signature": "number",
+            "value": "110",
+            "description": "The radius where the sunburst's outer ring ends."
+          },
+          {
+            "name": "SUNBURST_SIZE",
+            "kind": "constant",
+            "signature": "number",
+            "value": "240",
+            "description": "The side of the sunburst's square drawing, in its own units."
+          },
+          {
+            "name": "sunburstArcs",
+            "kind": "function",
+            "signature": "<T>(shown: ShareTreeNode<T>) => SunburstArc<T>[]",
+            "value": null,
+            "description": "The arcs of a sunburst (stage 25, T): the shown node's children on the first ring and their children on the second, clockwise from twelve in the caller's order, \"Other\" last, each child inside its parent's angle. The list is in depth-first order (a first-ring arc, then its own children), which is the order the keys walk. Each ring's shares add up to its part of 1 000: a first-ring leaf leaves its share of the second ring empty."
+          },
+          {
+            "name": "sunburstCentreFit",
+            "kind": "function",
+            "signature": "(text: string, size: number) => string",
+            "value": null,
+            "description": "The hole's words fitted to the hole: `text` as it is when it fits `SUNBURST_CENTRE_ROOM` at `size`, by the same estimate from its characters as a tile's words (X-10 A), and otherwise cut short with an ellipsis. The full name is in the mark's name and the readout, never only here."
+          },
+          {
+            "name": "TREEMAP_CHART_HEIGHT",
+            "kind": "constant",
+            "signature": "number",
+            "value": "360",
+            "description": "A treemap's height, in its own units."
+          },
+          {
+            "name": "TREEMAP_CHART_WIDTH",
+            "kind": "constant",
+            "signature": "number",
+            "value": "640",
+            "description": "A treemap's width before its box is measured, and on a server, in its own units."
+          },
+          {
+            "name": "TREEMAP_GAP",
+            "kind": "constant",
+            "signature": "number",
+            "value": "2",
+            "description": "The space between two tiles: each tile is drawn 1 in from its share of the drawing."
+          },
+          {
+            "name": "TREEMAP_MIN_SIDE",
+            "kind": "constant",
+            "signature": "number",
+            "value": "6",
+            "description": "A tile under this on either side is folded into \"Other\" (T-4 A)."
+          },
+          {
+            "name": "TREEMAP_NAME_SIZE",
+            "kind": "constant",
+            "signature": "number",
+            "value": "12.5",
+            "description": "The name's font size, which the words' fit is estimated at."
+          },
+          {
+            "name": "TREEMAP_RING_OFFSET",
+            "kind": "constant",
+            "signature": "number",
+            "value": "2",
+            "description": "The focus ring's middle, past a tile's edge: the 1px gap and half of the 2px ring."
+          },
+          {
+            "name": "TREEMAP_VALUE_SIZE",
+            "kind": "constant",
+            "signature": "number",
+            "value": "11.5",
+            "description": "The value's font size, which the words' fit is estimated at."
+          },
+          {
+            "name": "TREEMAP_WORDS_HEIGHT",
+            "kind": "constant",
+            "signature": "number",
+            "value": "34",
+            "description": "A tile under this height draws no words (T-4 A)."
+          },
+          {
+            "name": "TREEMAP_WORDS_INSET",
+            "kind": "constant",
+            "signature": "number",
+            "value": "10",
+            "description": "How far in from a tile's start the words sit, past the 3px edge."
+          },
+          {
+            "name": "TREEMAP_WORDS_WIDTH",
+            "kind": "constant",
+            "signature": "number",
+            "value": "56",
+            "description": "A tile under this width draws no words (T-4 A)."
+          },
+          {
+            "name": "treemapTiles",
+            "kind": "function",
+            "signature": "<T extends ShareTreeSource>(shown: ShareTreeNode<T>, width?: number, height?: number) => TreemapTile<T>[]",
+            "value": null,
+            "description": "The tiles of a treemap's shown level (T-2 A, T-4 A): the children of `shown`, largest first and \"Other\" last (a tie keeps the caller's order), squarified over `width` by `height`, each drawn `TREEMAP_GAP / 2` in from its share so two tiles stand 2 apart. A tile of the caller's that would be drawn under `TREEMAP_MIN_SIDE` on either side is folded into the level's \"Other\", which is made when there is none, and the level is laid out again; an \"Other\" that is itself under the side is given more room than its value, up to a tenth of the level, so every tile stays a target. The tiles are in the drawing's reading order, which is the order the keys walk."
+          },
+          {
+            "name": "treemapTileWords",
+            "kind": "function",
+            "signature": "(width: number, height: number, name: string, value: string) => boolean",
+            "value": null,
+            "description": "Whether a tile draws its words (T-4 A): it is at least `TREEMAP_WORDS_WIDTH` by `TREEMAP_WORDS_HEIGHT`, and its name and its value fit beside the 3px edge, by an estimate of their width from their characters (never measured, so a server and a client agree, X-10 A)."
+          }
+        ],
+        "types": [
+          "ShareKeyAction",
+          "ShareMark",
+          "ShareRect",
+          "ShareTreeNode",
+          "ShareTreeShown",
+          "ShareTreeSource",
+          "SunburstArc",
+          "TreemapTile"
+        ]
+      },
+      {
+        "id": "heatmap",
+        "title": "Heatmap",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "calendarHeatmapKeyAction",
+            "kind": "function",
+            "signature": "(event: ChartMarkKeyEvent, index: number, layout: CalendarHeatmapLayout, rtl?: boolean) => ChartMarkAction | null",
+            "value": null,
+            "description": "What a key does on a calendar heatmap, a grid of weeks by weekdays that clamps on both axes (stage 25, H; \"Keyboard ends\"): ArrowUp and ArrowDown move a day within its week and stay at the week's first and last row; ArrowLeft and ArrowRight move a week in the reading direction (`rtl`) and stay where the next week has no such day; PageUp and PageDown move to the same date a month before or after, the month's last day when it is shorter, and to the range's first or last day past it; Home and End go to the range's first and last day. A key at an end still moves, to the day it is on. Escape, Enter and Space as on the matrix (`heatmapKeyAction`). `index` is the held day's place in the range, `-1` for none, from which every key starts at the last day. Any key with Alt, Ctrl or Meta is the browser's (`null`)."
+          },
+          {
+            "name": "calendarHeatmapWeeks",
+            "kind": "function",
+            "signature": "(start: string, end: string, weekStart?: number) => CalendarHeatmapLayout | null",
+            "value": null,
+            "description": "A calendar heatmap's days from `start` to `end`, both 'YYYY-MM-DD' and both inclusive, as weeks (the columns) of weekdays (the rows), the first row at `weekStart` (0 Sunday to 6 Saturday, 1 when not a whole number in that range). A month is named above the week its first day falls in, and the range's own first month above the first week, unless the next month's name would start within three weeks of it. `null` when either end does not read as a real date or `start` is after `end`. Day numbers are UTC, so a day is the same on every server and every client."
+          },
+          {
+            "name": "HEATMAP_CELL_HEIGHT",
+            "kind": "constant",
+            "signature": "number",
+            "value": "26",
+            "description": "A matrix cell's height."
+          },
+          {
+            "name": "HEATMAP_CELL_RADIUS",
+            "kind": "constant",
+            "signature": "number",
+            "value": "3",
+            "description": "The corner radius of a matrix cell."
+          },
+          {
+            "name": "HEATMAP_CELL_WIDTH",
+            "kind": "constant",
+            "signature": "number",
+            "value": "34",
+            "description": "A matrix cell's width."
+          },
+          {
+            "name": "HEATMAP_DAY_RADIUS",
+            "kind": "constant",
+            "signature": "number",
+            "value": "2",
+            "description": "The corner radius of a calendar day."
+          },
+          {
+            "name": "HEATMAP_DAY_SIZE",
+            "kind": "constant",
+            "signature": "number",
+            "value": "12",
+            "description": "A calendar day's side."
+          },
+          {
+            "name": "HEATMAP_EDGE",
+            "kind": "constant",
+            "signature": "number",
+            "value": "3",
+            "description": "The room round the cells for the focus ring: its 1px gap and its 2px stroke."
+          },
+          {
+            "name": "HEATMAP_GAP",
+            "kind": "constant",
+            "signature": "number",
+            "value": "3",
+            "description": "The ground left between two cells."
+          },
+          {
+            "name": "HEATMAP_RING_OFFSET",
+            "kind": "constant",
+            "signature": "number",
+            "value": "2",
+            "description": "The focus ring's middle, past a cell's edge: the 1px gap and half of the 2px ring."
+          },
+          {
+            "name": "HEATMAP_STEPS",
+            "kind": "constant",
+            "signature": "number",
+            "value": "4",
+            "description": "The steps of the sequential scale above zero, the contract's `sequential` ramp."
+          },
+          {
+            "name": "HEATMAP_TOP",
+            "kind": "constant",
+            "signature": "number",
+            "value": "18",
+            "description": "The room above the cells for the month or the column names."
+          },
+          {
+            "name": "heatmapKeyAction",
+            "kind": "function",
+            "signature": "(event: ChartMarkKeyEvent, index: number, grid: { rows: number; columns: number; }, rtl?: boolean) => ChartMarkAction | null",
+            "value": null,
+            "description": "What a key does on a matrix heatmap, a grid that clamps on both axes (stage 25, H; \"Keyboard ends\"): the arrows move a cell, ArrowLeft and ArrowRight in the reading direction (`rtl`), and stay at an edge; Home and End go to the row's ends, and with Ctrl to the first and the last cell, the numeric keypad's keys. A key at an edge still moves, to the cell it is on, so the caller can prevent its default. Escape lets go of the cell it holds; Enter or Space presses it, once however long it is held (a repeat is `held`). `index` is the held cell, row-major, `-1` for none, from which every key starts at the first cell. An arrow with Ctrl, and any key with Alt or Meta, is the browser's (`null`), and so is any key on an empty grid and Escape with nothing held."
+          },
+          {
+            "name": "heatmapStep",
+            "kind": "function",
+            "signature": "(value: HeatmapValue, scale: HeatmapScale) => number",
+            "value": null,
+            "description": "A value's step on `scale`: `-1` for no data (`null`, or anything not a finite number), `0` for zero and under, and 1 to 4 above it, the first step whose bound the value does not pass."
+          },
+          {
+            "name": "heatmapStepRange",
+            "kind": "function",
+            "signature": "(step: number, scale: HeatmapScale) => { from: number; to: number; } | null",
+            "value": null,
+            "description": "The values a step holds, as the readout prints them (\"Step: 5 to 6 of 9\"): above the bound below it, up to its own. With whole numbers both ends are whole (the next number above the bound below, and its own bound rounded down), so equal ranges of 9 read 1 to 2, 3 to 4, 5 to 6 and 7 to 9; otherwise they are the bounds themselves. Neither end passes the largest value, so a threshold above the data reads up to it (\"Step: 1 to 1 of 1\"). `null` for a step outside 1 to 4."
+          },
+          {
+            "name": "heatmapSteps",
+            "kind": "function",
+            "signature": "(values: Iterable<HeatmapValue>, thresholds?: readonly number[]) => HeatmapScale",
+            "value": null,
+            "description": "The scale's steps for `values` (stage 25, H-3 A). Zero stands apart; above it are four steps, equal ranges of the largest value (with a largest value of 9: up to 2.25, 4.5, 6.75 and 9), or, with `thresholds`, the caller's three upper bounds and then the largest value. Thresholds are used only when there are exactly three, finite, above 0 and rising; otherwise the ranges are equal. A bound is inclusive: with thresholds `[2, 4, 6]` a 2 is the first step and a 7 the fourth."
+          },
+          {
+            "name": "matrixHeatmapCells",
+            "kind": "function",
+            "signature": "(rows: number, columns: number) => MatrixHeatmapLayout",
+            "value": null,
+            "description": "A matrix heatmap's cells, `rows` by `columns`, row-major, and the drawing's size."
+          },
+          {
+            "name": "matrixHeatmapLabelEvery",
+            "kind": "function",
+            "signature": "(labels: readonly string[], fontSize?: number) => number",
+            "value": null,
+            "description": "Every how many columns a matrix names one, so that its names do not run into each other: the longest name's width estimated from its characters (never measured, so a server and a client agree) against a column's pitch."
+          }
+        ],
+        "types": [
+          "CalendarHeatmapDay",
+          "CalendarHeatmapLayout",
+          "CalendarHeatmapMonth",
+          "HeatmapPlace",
+          "HeatmapScale",
+          "HeatmapValue",
+          "MatrixHeatmapCell",
+          "MatrixHeatmapLayout"
+        ]
+      },
+      {
+        "id": "sankey-chart",
+        "title": "Sankey chart",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "SANKEY_CHART_HEIGHT",
+            "kind": "constant",
+            "signature": "number",
+            "value": "280",
+            "description": "The height of a sankey's drawing, when the caller names none."
+          },
+          {
+            "name": "SANKEY_CHART_WIDTH",
+            "kind": "constant",
+            "signature": "number",
+            "value": "640",
+            "description": "The width a sankey is laid out at before its box is measured, and on a server."
+          },
+          {
+            "name": "SANKEY_HIT_MIN",
+            "kind": "constant",
+            "signature": "number",
+            "value": "24",
+            "description": "The least side of a node's hit area, a pointer's target (stage 25, X-12: 24px square)."
+          },
+          {
+            "name": "SANKEY_NODE_GAP",
+            "kind": "constant",
+            "signature": "number",
+            "value": "10",
+            "description": "The room between two nodes of one column, which a crowded column narrows."
+          },
+          {
+            "name": "SANKEY_NODE_GAP_MIN",
+            "kind": "constant",
+            "signature": "number",
+            "value": "2",
+            "description": "The least room between two nodes of a crowded column."
+          },
+          {
+            "name": "SANKEY_NODE_MIN",
+            "kind": "constant",
+            "signature": "number",
+            "value": "2",
+            "description": "The fewest units a node with flow is drawn tall, so the smallest still takes a ring."
+          },
+          {
+            "name": "SANKEY_NODE_WIDTH",
+            "kind": "constant",
+            "signature": "number",
+            "value": "10",
+            "description": "The width of a node's bar."
+          },
+          {
+            "name": "SANKEY_RING_OFFSET",
+            "kind": "constant",
+            "signature": "number",
+            "value": "2",
+            "description": "The focus ring's middle, past a bar's edge: the 1px gap and half of the 2px ring."
+          },
+          {
+            "name": "SANKEY_UNGROUPED",
+            "kind": "constant",
+            "signature": "string",
+            "value": "'\u0000ungrouped'",
+            "description": "The colour key of every node that names no group: they share one colour (X-2 A)."
+          },
+          {
+            "name": "sankeyKeyAction",
+            "kind": "function",
+            "signature": null,
+            "value": null,
+            "description": "What a key does on a sankey, whose nodes stand in columns, clamping on both axes in the drawn plane (stage 25, K-4 A; \"Keyboard ends\"). `index` is the held node's place in the layout's `nodes`, `-1` for none, and `columns` the layout's columns."
+          },
+          {
+            "name": "sankeyLayout",
+            "kind": "function",
+            "signature": "<N extends SankeyNodeInput, L extends SankeyLinkInput>(nodes: readonly N[], links: readonly L[], options?: SankeyLayoutOptions) => SankeyLayout<N, L>",
+            "value": null,
+            "description": "The sankey of `nodes` and `links`, laid out for `width` by `height`."
+          },
+          {
+            "name": "sankeyNamed",
+            "kind": "function",
+            "signature": null,
+            "value": null,
+            "description": "Which nodes of a sankey draw their name beside the bar, where names stand `space` units tall: in each column the nodes are taken by flow, largest first (the upper one on a tie), and a node keeps its name only where its middle is at least `space` from the middle of every name kept before it. A node whose name is not drawn is still named by its bar, the readout, the status line and the table."
+          }
+        ],
+        "types": [
+          "SankeyColour",
+          "SankeyGroupInput",
+          "SankeyLayout",
+          "SankeyLayoutLink",
+          "SankeyLayoutNode",
+          "SankeyLayoutOptions",
+          "SankeyLinkInput",
+          "SankeyNodeInput"
+        ]
+      },
+      {
+        "id": "series-shapes",
+        "title": "Series shapes",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "SERIES_SHAPES",
+            "kind": "constant",
+            "signature": "readonly [\"circle\", \"square\", \"triangle\", \"diamond\", \"cross\"]",
+            "value": null,
+            "description": "The five shapes, in the order the series take them: the first series a circle, and so on."
+          },
+          {
+            "name": "seriesShape",
+            "kind": "function",
+            "signature": "(index: number) => SeriesShape",
+            "value": null,
+            "description": "The shape of the series at `index`: the five in turn, from the sixth series round again."
+          },
+          {
+            "name": "seriesShapePath",
+            "kind": "function",
+            "signature": "(shape: SeriesShape, x: number, y: number, size: number) => SeriesShapePath",
+            "value": null,
+            "description": "A point of `shape` centred on `x` and `y`, `size` its half-width (the circle's radius): a square of 1.7 times `size` a side, a triangle and a diamond reaching a little past it, so the five read as one size, and a cross of two diagonals `size` from the centre each way."
+          }
+        ],
+        "types": ["SeriesShape", "SeriesShapePath"]
+      },
+      {
+        "id": "radar-chart",
+        "title": "Radar chart",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "RADAR_CHART_HEIGHT",
+            "kind": "constant",
+            "signature": "number",
+            "value": "244",
+            "description": "The drawing's height, in its own units."
+          },
+          {
+            "name": "RADAR_CHART_LABEL_RADIUS",
+            "kind": "constant",
+            "signature": "number",
+            "value": "118",
+            "description": "The radius the axis names are placed on, past the outer ring."
+          },
+          {
+            "name": "RADAR_CHART_MAX_SERIES",
+            "kind": "constant",
+            "signature": "number",
+            "value": null,
+            "description": "The most series drawn (Y-2 A): one per series colour."
+          },
+          {
+            "name": "RADAR_CHART_RADIUS",
+            "kind": "constant",
+            "signature": "number",
+            "value": "100",
+            "description": "The outer ring's radius, round the drawing's middle."
+          },
+          {
+            "name": "RADAR_CHART_RINGS",
+            "kind": "constant",
+            "signature": "number",
+            "value": "5",
+            "description": "How many rings are drawn: the outer one is the scale's top, the others at equal steps in."
+          },
+          {
+            "name": "RADAR_CHART_WIDTH",
+            "kind": "constant",
+            "signature": "number",
+            "value": "300",
+            "description": "The drawing's width, in its own units: the `viewBox` is `0 0 300 244`."
+          },
+          {
+            "name": "radarChartLayout",
+            "kind": "function",
+            "signature": "<A extends RadarChartAxisInput, S extends RadarChartSeriesInput>(axes: readonly A[], series: readonly S[]) => RadarChartLayout<A, S>",
+            "value": null,
+            "description": "The radar's rings, spokes, axis names and lines: `axes` clockwise from twelve, and the first five of `series` (Y-2 A), each with its slot's shape, on the shared scale of `radarScaleTop`. Fewer than three axes draw no radar: the caller says it is empty."
+          },
+          {
+            "name": "radarPoints",
+            "kind": "function",
+            "signature": "(values: readonly number[], count: number, top: number) => RadarChartPoint[]",
+            "value": null,
+            "description": "A series' points on `count` axes at a scale's `top`: each value as far out as its share of the top. A value under 0, one that is not a finite number, and one the series does not give, are drawn at the middle; one over the top at the outer ring."
+          },
+          {
+            "name": "radarReadoutPlace",
+            "kind": "function",
+            "signature": "(label: RadarChartLabelPlace) => RadarChartReadoutPlace",
+            "value": null,
+            "description": "The readout's corner while the axis whose name is at `label` is held, by the keys or the pointer (`RadarChartReadoutPlace`). It keeps clear of that name's box, the 2px gap and the 2px focus ring round it, for every axis of three to twelve and a readout five rows tall: one 170px wide (the panel's least) in a drawing at least 220px wide, and one grown to 260px in the full 300px."
+          },
+          {
+            "name": "radarScaleTop",
+            "kind": "function",
+            "signature": "(axes: readonly RadarChartAxisInput[], series: readonly RadarChartSeriesInput[]) => number",
+            "value": null,
+            "description": "The scale's top: the largest `max` an axis names and the largest value of any series, so no point is drawn past the outer ring. A scale with nothing above 0 reads as 1."
+          }
+        ],
+        "types": [
+          "RadarChartAxisInput",
+          "RadarChartAxisLayout",
+          "RadarChartLabelPlace",
+          "RadarChartLayout",
+          "RadarChartPoint",
+          "RadarChartReadoutPlace",
+          "RadarChartSeriesInput",
+          "RadarChartSeriesLayout"
+        ]
+      },
+      {
+        "id": "scatter-chart",
+        "title": "Scatter chart",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "bubbleRadius",
+            "kind": "function",
+            "signature": "(size: number | undefined, largest: number) => number",
+            "value": null,
+            "description": "A bubble's radius: its area in proportion to its size against the largest size drawn, never under `SCATTER_BUBBLE_MIN_RADIUS`. A size that is not a number above 0 is drawn at the smallest."
+          },
+          {
+            "name": "SCATTER_BUBBLE_MIN_RADIUS",
+            "kind": "constant",
+            "signature": "number",
+            "value": "3",
+            "description": "The smallest bubble's radius, so a bubble of a tiny size can still be seen and pointed at."
+          },
+          {
+            "name": "SCATTER_BUBBLE_RADIUS",
+            "kind": "constant",
+            "signature": "number",
+            "value": "20",
+            "description": "The largest bubble's radius, in CSS pixels."
+          },
+          {
+            "name": "SCATTER_POINT_SIZE",
+            "kind": "constant",
+            "signature": "number",
+            "value": "3.6",
+            "description": "A plain scatter point's size, the radius of its shape."
+          },
+          {
+            "name": "scatterKeyAction",
+            "kind": "function",
+            "signature": null,
+            "value": null,
+            "description": "What a key does on a scatter's plot. `series` is the list the chart draws, `shown` says which of them are shown, and `active` is the point held, or `null`."
+          },
+          {
+            "name": "scatterOrder",
+            "kind": "function",
+            "signature": "(series: readonly { points: readonly ScatterWalkPoint[]; }[]) => number[][]",
+            "value": null,
+            "description": "Each series' points in the order the keys walk them: by `x`, a tie kept in the caller's order. The result holds the points' positions in their series; a point whose `x` or `y` is not a finite number is skipped."
+          }
+        ],
+        "types": ["ScatterKeyAction", "ScatterPlace", "ScatterWalkPoint"]
+      },
+      {
+        "id": "bar-chart-scale",
+        "title": "Bar chart scale",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "BAR_CHART_NARROW",
+            "kind": "constant",
+            "signature": "number",
+            "value": "480",
+            "description": "Under this width the funnel and the waterfall draw their phone layout (F-3 A, V)."
+          },
+          {
+            "name": "BAR_CHART_WIDTH",
+            "kind": "constant",
+            "signature": "number",
+            "value": "640",
+            "description": "The width a bar-shaped chart is laid out at before its box is measured, and on a server."
+          },
+          {
+            "name": "chartListKey",
+            "kind": "function",
+            "signature": "(event: ChartMarkKeyEvent, index: number, count: number, axis: ChartListAxis, rtl?: boolean) => ChartMarkAction | null",
+            "value": null,
+            "description": "What a key does on a chart whose marks are a list laid along one axis (the listbox rule of \"Keyboard ends\", stage 25, X-7 A): along `inline` (a histogram's bins, a waterfall's steps, a box plot's groups) ArrowRight goes to the next mark and ArrowLeft to the one before in the reading direction, so right to left ArrowLeft goes on; along `block` (a funnel's steps, a horizontal box plot) ArrowDown goes on and ArrowUp back. The arrows of the other axis are the page's. Home, End, Escape, Enter and Space, the clamping at the ends and the modifiers are `chartMarkKey`'s."
+          },
+          {
+            "name": "chartValueScale",
+            "kind": "function",
+            "signature": "(low: number, high: number, count?: number, whole?: boolean, zero?: boolean) => ChartValueScale",
+            "value": null,
+            "description": "A value axis over `low` to `high` in about `count` round steps (`roundStep`), its ends on a step. It holds 0 unless `zero` is false, which a chart that encodes position rather than length asks (the box plot). With nothing between the ends, the axis runs from the value to one step past it; values that are not finite read as 0. `whole` keeps the step a whole number, for counts."
+          },
+          {
+            "name": "fitLabel",
+            "kind": "function",
+            "signature": "(text: string, width: number, size?: number) => string",
+            "value": null,
+            "description": "A label kept to one line of `width` by an estimate from its characters, never a measurement, so a server and a client cut it alike: a character is taken at `labelWidth`'s 0.6 of the size, and a wide one (an East Asian wide or fullwidth glyph, an emoji) at the whole size. `text` comes back as it is when it fits, and otherwise cut short with an ellipsis, between user-perceived characters (`Intl.Segmenter` where it exists), so no accent, flag or joined emoji is split. A cut label whose first strong character reads right to left is isolated (U+2067 to U+2069), so its ellipsis sits at its reading end inside a left-to-right drawing too. The full label belongs in the mark's name, the readout and the table, never only here."
+          },
+          {
+            "name": "labelWidth",
+            "kind": "function",
+            "signature": "(text: string, size?: number) => number",
+            "value": null,
+            "description": "An estimate of a label's width in pixels at a font size, from its length, never a measurement, so a server and a client agree: a character is taken at 0.6 of the size."
+          },
+          {
+            "name": "minusSign",
+            "kind": "function",
+            "signature": "(text: string) => string",
+            "value": null,
+            "description": "A formatted number with its hyphen-minus written as the minus sign (U+2212), so a chart's ticks, totals and changes carry one sign for \"less than zero\" whichever locale formatted them."
+          },
+          {
+            "name": "mirrorBox",
+            "kind": "function",
+            "signature": "<T extends ChartBox>(box: T, width: number, rtl: boolean) => T",
+            "value": null,
+            "description": "A box mirrored right to left round the drawing's middle."
+          },
+          {
+            "name": "mirrorLine",
+            "kind": "function",
+            "signature": "(line: ChartLine, width: number, rtl: boolean) => ChartLine",
+            "value": null,
+            "description": "A line mirrored right to left round the drawing's middle."
+          },
+          {
+            "name": "mirrorText",
+            "kind": "function",
+            "signature": "<T extends ChartTextPlace>(place: T, width: number, rtl: boolean) => T",
+            "value": null,
+            "description": "A text's place mirrored right to left: its `x` moves and a start or an end anchor turns over."
+          },
+          {
+            "name": "mirrorX",
+            "kind": "function",
+            "signature": "(x: number, width: number, rtl: boolean) => number",
+            "value": null,
+            "description": "A place across the drawing, mirrored right to left round the drawing's middle."
+          },
+          {
+            "name": "ringAround",
+            "kind": "function",
+            "signature": "(box: ChartBox, by: number, radius: number) => ChartRing",
+            "value": null,
+            "description": "A box grown by `by` on every side, with a corner."
+          },
+          {
+            "name": "roundStep",
+            "kind": "function",
+            "signature": "(raw: number) => number",
+            "value": null,
+            "description": "The smallest round step at or above `raw`: 1, 2, 2.5 or 5 times a power of ten. A step that is not a finite number above 0 reads as 1."
+          },
+          {
+            "name": "scaleShare",
+            "kind": "function",
+            "signature": "(scale: Pick<ChartValueScale, \"min\" | \"max\">, value: number) => number",
+            "value": null,
+            "description": "Where a value falls between two ends of a scale, as a share from 0 to 1."
+          },
+          {
+            "name": "tenth",
+            "kind": "function",
+            "signature": "(value: number) => number",
+            "value": null,
+            "description": "A number rounded to a tenth, so the drawing's attributes stay short and agree everywhere."
+          },
+          {
+            "name": "wrapLabel",
+            "kind": "function",
+            "signature": "(text: string, width: number, size?: number, lines?: number) => string[]",
+            "value": null,
+            "description": "A label broken into at most `lines` lines that fit `width` by the estimate (`labelWidth`), at its spaces; what is left past the last line stays on it. A word longer than the width keeps a line of its own."
+          }
+        ],
+        "types": [
+          "ChartAnchor",
+          "ChartBox",
+          "ChartLine",
+          "ChartListAxis",
+          "ChartRing",
+          "ChartTextPlace",
+          "ChartTick",
+          "ChartValueScale"
+        ]
+      },
+      {
+        "id": "distribution",
+        "title": "Distribution",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "BOX_PLOT_OUTLIER_RADIUS",
+            "kind": "constant",
+            "signature": "number",
+            "value": "3.5",
+            "description": "The radius of an outlier's hollow circle: 7px across."
+          },
+          {
+            "name": "BOX_PLOT_RING_OFFSET",
+            "kind": "constant",
+            "signature": "number",
+            "value": "6",
+            "description": "How far a box plot's focus ring stands past its box and whiskers (the page's Q-2 drawing)."
+          },
+          {
+            "name": "boxPlotLayout",
+            "kind": "function",
+            "signature": "(groups: readonly (BoxSummary | null)[], options: BoxPlotLayoutOptions) => BoxPlotLayout",
+            "value": null,
+            "description": "A box plot's layout: a column per group with the value axis up its inline start, or a row per group with the axis along its foot, each group's box from the first to the third quartile, its median across it, its whiskers and caps, and its outliers. A group with no summary keeps its place and draws nothing. The axis holds every group's whiskers and outliers, and not 0 unless the values reach it: a box plot says where values lie, not how long a bar is."
+          },
+          {
+            "name": "boxSummary",
+            "kind": "function",
+            "signature": "(values: readonly number[]) => BoxSummary | null",
+            "value": null,
+            "description": "The box plot's figures of a group of values: the quartiles by the inclusive method, the whiskers at the furthest values within 1.5 times the middle half of the box, and the values beyond them as outliers. Values that are not finite numbers are left out; with none left there is no summary."
+          },
+          {
+            "name": "HISTOGRAM_MAX_BINS",
+            "kind": "constant",
+            "signature": "number",
+            "value": "60",
+            "description": "The most bins the rule of a round width makes; a wider bin is taken past it."
+          },
+          {
+            "name": "HISTOGRAM_RING_OFFSET",
+            "kind": "constant",
+            "signature": "number",
+            "value": "2",
+            "description": "How far a histogram bin's focus ring stands past its bar: a 1px gap and half the 2px ring."
+          },
+          {
+            "name": "histogramBins",
+            "kind": "function",
+            "signature": "(values: readonly number[], bins?: number | readonly number[]) => HistogramBin[]",
+            "value": null,
+            "description": "A histogram's bins of `values`: of a round width by default (Freedman and Diaconis's rule, rounded to 1, 2, 2.5 or 5 times a power of ten, starting on a multiple of it), or `bins` of equal width from the lowest value to the highest when it is a count, or between the given edges when it is a list. A value at an edge falls in the bin it starts; the last bin holds its upper edge too. A value outside the given edges, or not a finite number, is not counted. With no value there are no bins."
+          },
+          {
+            "name": "histogramLayout",
+            "kind": "function",
+            "signature": "(bins: readonly HistogramBin[], options: HistogramLayoutOptions) => HistogramLayout",
+            "value": null,
+            "description": "A histogram's layout: a bar per bin, 1px apart, from the count axis up its inline start, in the reading direction, and the bins' edges under them, every one or every few, so that no two touch."
+          },
+          {
+            "name": "orderedSummary",
+            "kind": "function",
+            "signature": "(summary: BoxSummary) => BoxSummary",
+            "value": null,
+            "description": "A caller's five figures in their order: `low`, `q1`, `median`, `q3` and `high` sorted ascending, and the outliers lowest first, so a summary given out of order never draws a box of negative width. A summary already in order comes back equal."
+          }
+        ],
+        "types": [
+          "BoxPlotLayout",
+          "BoxPlotLayoutOptions",
+          "BoxPlotMark",
+          "BoxSummary",
+          "DistributionLayoutOptions",
+          "HistogramBin",
+          "HistogramLayout",
+          "HistogramLayoutOptions",
+          "HistogramMark"
+        ]
+      },
+      {
+        "id": "funnel-chart",
+        "title": "Funnel chart",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "funnelChartLayout",
+            "kind": "function",
+            "signature": "(rows: readonly FunnelRow[]) => FunnelMark[]",
+            "value": null,
+            "description": "A funnel's geometry (F-1 A): each step's bar as wide as its share of the largest step (the first, in a funnel that narrows), centred in its track, and the band from the bar before down to it. A phone's bar (F-3 A) keeps the width and starts at the track's inline start; the CSS places it."
+          },
+          {
+            "name": "funnelRows",
+            "kind": "function",
+            "signature": "(steps: readonly { value: number; }[]) => FunnelRow[]",
+            "value": null,
+            "description": "A funnel's rows, in the caller's order: each step's share of the step before and of the first, in tenths of a percent (F-2 A), the share of the step before rounded once to the whole percent a row prints, and whether it is larger than the step before. A value under 0, or not a finite number, counts as 0."
+          }
+        ],
+        "types": ["FunnelMark", "FunnelRow"]
+      },
+      {
+        "id": "waterfall-chart",
+        "title": "Waterfall chart",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "WATERFALL_RING_OFFSET",
+            "kind": "constant",
+            "signature": "number",
+            "value": "3",
+            "description": "How far a waterfall bar's focus ring stands past the bar (the page's V-1 drawing)."
+          },
+          {
+            "name": "waterfallBars",
+            "kind": "function",
+            "signature": "(steps: readonly { value?: number; kind?: WaterfallKind; }[], start?: number) => WaterfallBar[]",
+            "value": null,
+            "description": "A waterfall's bars (V-1 A, V-2 A): each change floats from the running total, a rise when it is 0 or more and a fall below that; a `total` step draws the running total at that point from zero, so a subtotal and the end are the same kind, and its own value is not read. `start` is the opening level. A change that is not a finite number, or has none, counts as 0."
+          },
+          {
+            "name": "waterfallChartLayout",
+            "kind": "function",
+            "signature": "(bars: readonly WaterfallBar[], options: WaterfallLayoutOptions) => WaterfallLayout",
+            "value": null,
+            "description": "A waterfall's layout: a column per step with the value axis up its inline start, each bar from its `from` to its `to` (at least 2 high, so a change of 0 still shows its level), its value above it and its name under it, and a dashed line from each bar's level to the next. Under `BAR_CHART_NARROW` the steps are rows, their bars running in the reading direction over an axis along the foot, the name at the inline start and the value at the inline end."
+          },
+          {
+            "name": "waterfallGlyph",
+            "kind": "function",
+            "signature": "(bar: WaterfallBar) => string",
+            "value": null,
+            "description": "The glyph a change carries beside its sign (V-1 A): ▲ for a rise, ▼ for a fall."
+          },
+          {
+            "name": "waterfallSign",
+            "kind": "function",
+            "signature": "(bar: WaterfallBar) => string",
+            "value": null,
+            "description": "A change's sign as it is written: `+` for a rise (0 included), the minus sign for a fall."
+          }
+        ],
+        "types": [
+          "WaterfallBar",
+          "WaterfallKind",
+          "WaterfallLayout",
+          "WaterfallLayoutOptions",
+          "WaterfallMark"
+        ]
       },
       {
         "id": "meter",
@@ -6810,6 +10081,13 @@
             "signature": "(placed: readonly { start: number; end: number; lane: number; }[], span: { start: number; end: number; }) => number",
             "value": null,
             "description": "The lane a moving span takes among spans that keep their lanes: the lowest lane in which it overlaps none of them (two spans that only touch do not overlap). A carried block takes it, so the blocks around it stay where they are at rest while it moves; the lanes are worked out anew with `timelineLanes` once the move is settled. A placed span that is not usable takes no room."
+          },
+          {
+            "name": "timelineHitBounds",
+            "kind": "function",
+            "signature": "(placed: readonly { start: number; end: number; lane: number; }[], span: { start: number; end: number; lane: number; }, window: TimelineSpan) => TimelineSpan",
+            "value": null,
+            "description": "The stretch of time a block's hit area may take, for a hit area wider than a narrow block: the block's row window, cut halfway across the gap to the nearest block before and after it in the same lane, so of two neighbours the nearer one takes a press in the empty time between them, and no hit area reaches a neighbour or leaves the window. It always holds the block itself. Spans in other lanes, spans that are not usable and spans that overlap it are left out."
           },
           {
             "name": "timelineHourMarks",
@@ -7189,7 +10467,7 @@
           {
             "name": "treeCarryKey",
             "kind": "function",
-            "signature": "(rows: readonly TreeMoveNode[], open: Iterable<string>, key: string, place: TreeCarryPlace, pressed: string, dir?: \"ltr\" | \"rtl\") => TreeCarryStep | null",
+            "signature": null,
             "value": null,
             "description": "Where a carried row goes for `pressed` (a `KeyboardEvent.key`); `null` for a key that is not a carry key. The places are the gaps of the drawn tree with the carried row and its sub-tree left out, each at a depth from the depth of the row below it (1 at the end) to one deeper than the row above it. ArrowUp and ArrowDown go to the next gap and keep the depth, clamped into it, but never nest under a row that does not already show children. Home goes to the first place and End to the last place of the top level, where a pointer below the last row lands. ArrowRight (ArrowLeft in a right-to-left page) goes one deeper, into the folder above, and opens it when it is shut; ArrowLeft goes one level out. A folder that waits for its children (`unloaded`, with no row under it) is never gone into. A key at an end gives the same place."
           },
@@ -7223,6 +10501,7 @@
           }
         ],
         "types": [
+          "TreeCarryAccepts",
           "TreeCarryPlace",
           "TreeCarryStep",
           "TreeCarryWords",
@@ -7230,6 +10509,517 @@
           "TreeMoveNode",
           "TreePointerTarget"
         ]
+      },
+      {
+        "id": "tree-diagram",
+        "title": "Tree diagram",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "TREE_DIAGRAM_CARD",
+            "kind": "constant",
+            "signature": "Readonly<{ width: 200; height: 64; }>",
+            "value": null,
+            "description": "The card's box: 200×64."
+          },
+          {
+            "name": "TREE_DIAGRAM_MARGIN",
+            "kind": "constant",
+            "signature": "number",
+            "value": "24",
+            "description": "The room kept round a node that takes the focus, and round a fitted tree."
+          },
+          {
+            "name": "TREE_DIAGRAM_PILL",
+            "kind": "constant",
+            "signature": "Readonly<{ width: 150; height: 32; }>",
+            "value": null,
+            "description": "The pill's box: 150×32."
+          },
+          {
+            "name": "TREE_DIAGRAM_VIRTUAL_ABOVE",
+            "kind": "constant",
+            "signature": "number",
+            "value": "200",
+            "description": "Above this many drawn nodes the diagram draws only those in view, unless told otherwise."
+          },
+          {
+            "name": "TREE_DIAGRAM_ZOOM_MAX",
+            "kind": "constant",
+            "signature": "number",
+            "value": "2",
+            "description": "The greatest zoom: 200%."
+          },
+          {
+            "name": "TREE_DIAGRAM_ZOOM_MIN",
+            "kind": "constant",
+            "signature": "number",
+            "value": "0.25",
+            "description": "The least zoom: 25%."
+          },
+          {
+            "name": "TREE_DIAGRAM_ZOOM_STEP",
+            "kind": "constant",
+            "signature": "number",
+            "value": "0.25",
+            "description": "The step `+`, `-` and the plate's buttons zoom by: 25%."
+          },
+          {
+            "name": "treeDiagramBelow",
+            "kind": "function",
+            "signature": "(rows: readonly TreeDiagramLayoutRow[]) => Map<string, number>",
+            "value": null,
+            "description": "Each node's count of the nodes under it in `rows`, at any depth. Iterative, so a chain of any depth is counted."
+          },
+          {
+            "name": "treeDiagramBranch",
+            "kind": "function",
+            "signature": "(rows: readonly TreeDiagramLayoutRow[], key: string) => string[]",
+            "value": null,
+            "description": "The keys of `key` and every node under it in `rows`, depth first; empty for a key no node has."
+          },
+          {
+            "name": "treeDiagramClampZoom",
+            "kind": "function",
+            "signature": "(zoom: number) => number",
+            "value": null,
+            "description": "`zoom` held between the bounds, to two decimals."
+          },
+          {
+            "name": "treeDiagramDepth",
+            "kind": "function",
+            "signature": "(rows: readonly TreeDiagramLayoutRow[]) => number",
+            "value": null,
+            "description": "How deep the tree in `rows` goes with every node open: 1 for top nodes only, 0 for none."
+          },
+          {
+            "name": "treeDiagramDrawn",
+            "kind": "function",
+            "signature": "<T extends TreeDiagramLayoutRow>(rows: readonly T[], open?: Iterable<string>) => TreeRow<T>[]",
+            "value": null,
+            "description": "The drawn nodes of `rows`: each node followed by its children when it is open, as the tree navigation draws them (`treeRows`, cycles broken and drawn, an `unloaded` node a parent)."
+          },
+          {
+            "name": "treeDiagramFit",
+            "kind": "function",
+            "signature": "(places: readonly TreeDiagramPlace[], box: { width: number; height: number; }, key?: string, margin?: number) => TreeDiagramView",
+            "value": null,
+            "description": "The zoom that fits the whole tree, or the branch under `key`, into `box` with `margin` round it (held between the bounds, never above 1 for the whole tree), and the scroll offsets that centre it there."
+          },
+          {
+            "name": "treeDiagramInView",
+            "kind": "function",
+            "signature": "(places: readonly TreeDiagramPlace[], view: TreeDiagramRect, margin?: number) => string[]",
+            "value": null,
+            "description": "The keys of the places that touch `view` grown by `margin` on every side, in order."
+          },
+          {
+            "name": "treeDiagramLayout",
+            "kind": "function",
+            "signature": "(rows: readonly TreeDiagramLayoutRow[], options?: TreeDiagramLayoutOptions) => TreeDiagramLayout",
+            "value": null,
+            "description": "Where every drawn node of `rows` goes, and the connectors between them. The places come in depth-first order; `up` and `across-reverse` mirror the depth axis, and right to left mirrors the inline axis, so `across` puts the root at the inline start in both reading directions. `compact` (down and up only: across, siblings already stand in a column) stacks the children of a node whose drawn children are all leaves in one column under it, 12px apart, indented 24px from its start, joined by a spine down their start side; it widens every unit by that indent."
+          },
+          {
+            "name": "treeDiagramMarks",
+            "kind": "function",
+            "signature": "(text: string, query: string) => TreeDiagramMark[]",
+            "value": null,
+            "description": "`text` cut into the stretches that match `query` (ignoring case) and those that do not."
+          },
+          {
+            "name": "treeDiagramMatches",
+            "kind": "function",
+            "signature": "(rows: readonly TreeDiagramSearchRow[], query: string, fields?: readonly (\"label\" | \"detail\")[]) => TreeDiagramMatches",
+            "value": null,
+            "description": "The nodes whose title or second line (`fields`) holds `query`, ignoring case, in the order the whole tree draws them, and the nodes above them, top first, that have to be open for them to be drawn. A query of only spaces finds nothing."
+          },
+          {
+            "name": "treeDiagramOpenTo",
+            "kind": "function",
+            "signature": "(rows: readonly TreeDiagramLayoutRow[], depth: number) => string[]",
+            "value": null,
+            "description": "The nodes `openDepth` levels deep that have children: the default open set."
+          },
+          {
+            "name": "treeDiagramPath",
+            "kind": "function",
+            "signature": "(rows: readonly TreeDiagramLayoutRow[], key: string) => string[]",
+            "value": null,
+            "description": "The keys from the top node down to `key`, `key` included; empty for a key no node has."
+          },
+          {
+            "name": "treeDiagramPathSet",
+            "kind": "function",
+            "signature": "(rows: readonly TreeDiagramLayoutRow[], keys: Iterable<string>) => Set<string>",
+            "value": null,
+            "description": "The keys on the paths from the top nodes down to each of `keys`, theirs included."
+          },
+          {
+            "name": "treeDiagramPointerPlace",
+            "kind": "function",
+            "signature": null,
+            "value": null,
+            "description": "The pointer's target at the canvas point `at` (zoom 1) while `key` is dragged, over the drawn `places` of the layout that drew them. Over a node, the first and the last quarter of its breadth (along its siblings, in the order they read) is the place before and after it, with a line drawn in the gap; the middle half takes the dragged node into it, the last of its children. In the gap between two siblings it is the place between them. A node in `refuse` (locked, or waiting for its children) takes nothing into it: its halves are the places beside it. Over the dragged node, its branch or nothing, `null`: a release there puts it back."
+          },
+          {
+            "name": "treeDiagramReveal",
+            "kind": "function",
+            "signature": null,
+            "value": null,
+            "description": "The scroll offsets that bring `place` into a box of `view` size scrolled to `scroll`, at `zoom`, with `margin` to spare; the offsets unchanged when it is in view already."
+          },
+          {
+            "name": "treeDiagramScope",
+            "kind": "function",
+            "signature": "<T extends TreeDiagramLayoutRow>(rows: readonly T[], root: string | null) => T[]",
+            "value": null,
+            "description": "The rows under `root` (itself included, drawn as a top node), in their order; every row when `root` is `null` or a key no row has. One walk over the rows, so a deep tree costs what it holds."
+          },
+          {
+            "name": "treeDiagramZoomAt",
+            "kind": "function",
+            "signature": "(scroll: { x: number; y: number; }, at: { x: number; y: number; }, from: number, to: number) => { x: number; y: number; }",
+            "value": null,
+            "description": "The scroll offsets that keep the canvas point under `at` (a point of the box, from its padding edge) where it is while the zoom goes from `from` to `to`."
+          }
+        ],
+        "types": [
+          "TreeDiagramLayout",
+          "TreeDiagramLayoutOptions",
+          "TreeDiagramLayoutRow",
+          "TreeDiagramLink",
+          "TreeDiagramMark",
+          "TreeDiagramMatches",
+          "TreeDiagramOrientation",
+          "TreeDiagramPlace",
+          "TreeDiagramPointerTarget",
+          "TreeDiagramRect",
+          "TreeDiagramSearchRow",
+          "TreeDiagramView"
+        ]
+      },
+      {
+        "id": "network-graph",
+        "title": "Network graph",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "GRAPH_ARROW_SHARE",
+            "kind": "constant",
+            "signature": "number",
+            "value": "0.4",
+            "description": "The largest share of its link an arrowhead may take, however far the canvas is zoomed out."
+          },
+          {
+            "name": "GRAPH_FORCE_DENSE",
+            "kind": "constant",
+            "signature": "number",
+            "value": "170",
+            "description": "Up to this many nodes a force layout's median link is its full `length`; past it, shorter."
+          },
+          {
+            "name": "GRAPH_FORCE_LIMIT",
+            "kind": "constant",
+            "signature": "number",
+            "value": "500",
+            "description": "Above this many nodes the force layout is off and the layered one places the rest."
+          },
+          {
+            "name": "GRAPH_FORCE_STEPS",
+            "kind": "constant",
+            "signature": "number",
+            "value": "300",
+            "description": "The force layout's number of steps."
+          },
+          {
+            "name": "GRAPH_GROUP_ROLES",
+            "kind": "constant",
+            "signature": "number",
+            "value": "5",
+            "description": "How many groups take a series role; the rest are drawn as \"Other\", the hollow dot."
+          },
+          {
+            "name": "GRAPH_NODE",
+            "kind": "constant",
+            "signature": "Readonly<{ width: 150; height: 32; }>",
+            "value": null,
+            "description": "A node's pill at zoom 1: stage 23's."
+          },
+          {
+            "name": "graphAdjacency",
+            "kind": "function",
+            "signature": "(edges: readonly Pick<GraphEdge, \"from\" | \"to\">[]) => Map<string, string[]>",
+            "value": null,
+            "description": "Every node's neighbours, built once per drawn graph: the keys linked to it, each once, in edge order, a link to itself left out, so `graphNeighbours` for every node costs one walk of the edges."
+          },
+          {
+            "name": "graphArrowDirection",
+            "kind": "function",
+            "signature": "(key: string, dir?: \"ltr\" | \"rtl\") => GraphDirection | null",
+            "value": null,
+            "description": "The logical direction an arrow key moves in, in the page's reading direction."
+          },
+          {
+            "name": "graphArrowPath",
+            "kind": "function",
+            "signature": "(tip: GraphArrowTip, width: number, scale?: number) => string",
+            "value": null,
+            "description": "An arrowhead's path at its tip, for a link `width` wide, its size multiplied by `scale`: a canvas drawn at a zoom passes `1 / zoom`, so the arrowhead keeps its size on screen at every zoom. Its length never passes `GRAPH_ARROW_SHARE` of the tip's `reach`, so a short link zoomed far out is not covered by its own arrowhead."
+          },
+          {
+            "name": "graphCentres",
+            "kind": "function",
+            "signature": "(nodes: readonly Pick<GraphNode, \"key\">[], edges: readonly Pick<GraphEdge, \"from\" | \"to\">[], options?: GraphCentresOptions) => Record<string, GraphPoint>",
+            "value": null,
+            "description": "Every node's centre, by the layout `layout` names: the expensive half of `graphLayout`, which a component runs once per document and never again for a change of reading direction."
+          },
+          {
+            "name": "graphDraw",
+            "kind": "function",
+            "signature": "(nodes: readonly GraphNode[], edges: readonly GraphEdge[], centres: Readonly<Record<string, GraphPoint>>, options?: GraphDrawPlacedOptions) => GraphLayoutResult",
+            "value": null,
+            "description": "The graph as drawn from its centres (`graphCentres`): every node placed, the canvas moved so the drawing starts `margin` from its top and inline start and mirrored for `rtl`, and every link between two drawn nodes as a straight line cut at both boxes, parallel links bowed apart by 24px each, a link to itself as a loop above its node. Cheap: no layout runs here."
+          },
+          {
+            "name": "graphDrawn",
+            "kind": "function",
+            "signature": "(document: Pick<GraphDocument, \"nodes\" | \"edges\">) => { nodes: GraphNode[]; edges: GraphEdge[]; }",
+            "value": null,
+            "description": "The nodes and the edges a document draws: the first of each key, edges whose ends exist."
+          },
+          {
+            "name": "graphFilter",
+            "kind": "function",
+            "signature": null,
+            "value": null,
+            "description": "The filter: the nodes whose label holds `query` (ignoring case) and, with `neighbours`, every node linked to one, less the nodes of `hiddenGroups`. A query of only spaces shows everything. With `around`, the key-based mode \"Show its neighbours\" sets, the query is not read: the node `around` names and the nodes linked to it are shown, and `around` is the one hit. The node `around` names stays shown while its own group is hidden, because it is the node that was asked for; a node linked to it in a hidden group is not shown."
+          },
+          {
+            "name": "graphFit",
+            "kind": "function",
+            "signature": null,
+            "value": null,
+            "description": "The zoom that fits every place, or the places of `keys`, into `box` with `margin` round them (held between the bounds, never above 1), and the scroll offsets that centre them there."
+          },
+          {
+            "name": "graphForceLayout",
+            "kind": "function",
+            "signature": "(nodes: readonly Pick<GraphNode, \"key\">[], edges: readonly Pick<GraphEdge, \"from\" | \"to\">[], options?: GraphForceOptions) => Record<string, GraphPoint>",
+            "value": null,
+            "description": "The force layout: a fixed number of steps of spring and charge with a cooling schedule, over at most 500 nodes, with no quadtree. Every node with a stored position stays where it is; the rest start from a hash of their key and the seed. The result is every node's centre, rounded to the pixel. Above `GRAPH_FORCE_LIMIT` nodes the layered layout places the free nodes instead."
+          },
+          {
+            "name": "graphGroupRole",
+            "kind": "function",
+            "signature": "(groups: readonly string[], group: string | undefined) => string | null",
+            "value": null,
+            "description": "A group's series role (`--series-1` … `--series-5`), or `null` past the fifth: \"Other\"."
+          },
+          {
+            "name": "graphGroups",
+            "kind": "function",
+            "signature": "(nodes: readonly Pick<GraphNode, \"group\">[]) => string[]",
+            "value": null,
+            "description": "The groups in the order their first node gives them."
+          },
+          {
+            "name": "graphLayeredLayout",
+            "kind": "function",
+            "signature": "(nodes: readonly Pick<GraphNode, \"key\">[], edges: readonly Pick<GraphEdge, \"from\" | \"to\">[], options?: GraphLayeredOptions) => Record<string, GraphPoint>",
+            "value": null,
+            "description": "The layered layout: layers by the longest path (a link that closes a loop is turned round, in node order, and an undirected link is read from `from` to `to`), crossings lowered by barycentres over four sweeps, down or across. Every node with a stored position stays where it is; the rest take their layer's place. The result is every node's centre."
+          },
+          {
+            "name": "graphLayout",
+            "kind": "function",
+            "signature": "(nodes: readonly GraphNode[], edges: readonly GraphEdge[], options?: GraphDrawOptions) => GraphLayoutResult",
+            "value": null,
+            "description": "The graph as drawn: `graphDraw` over `graphCentres`, for a caller that needs both at once."
+          },
+          {
+            "name": "graphLinkWidths",
+            "kind": "function",
+            "signature": "(edges: readonly Pick<GraphEdge, \"key\" | \"weight\">[]) => Map<string, number>",
+            "value": null,
+            "description": "The stroke width of each edge's weight band: 1.5, 2.5 or 4, all 1.5 when every weight is one."
+          },
+          {
+            "name": "graphLoadReport",
+            "kind": "function",
+            "signature": "(document: Pick<GraphDocument, \"nodes\" | \"edges\">) => GraphLoadReport",
+            "value": null,
+            "description": "What `document` holds that is drawn nowhere: missing ends and duplicate keys, in order."
+          },
+          {
+            "name": "graphNearest",
+            "kind": "function",
+            "signature": "(centres: readonly { key: string; x: number; y: number; }[], from: string, direction: GraphDirection) => string | undefined",
+            "value": null,
+            "description": "The node nearest to `from` whose centre lies within 45° of `direction` (the edge of the cone included), or `undefined` when none does: the arrow clamps. Nearer wins; of two as near, the one nearer the direction's own line, then the earlier in `centres`."
+          },
+          {
+            "name": "graphNeighbours",
+            "kind": "function",
+            "signature": "(edges: readonly Pick<GraphEdge, \"from\" | \"to\">[], key: string) => string[]",
+            "value": null,
+            "description": "The keys of the nodes linked to `key`, each once, in edge order."
+          },
+          {
+            "name": "graphPath",
+            "kind": "function",
+            "signature": "(edges: readonly Pick<GraphEdge, \"key\" | \"from\" | \"to\" | \"weight\" | \"directed\">[], from: string, to: string, by?: \"links\" | \"weight\") => GraphPathResult | null",
+            "value": null,
+            "description": "The fewest-links path from `from` to `to` (`by: 'links'`, the default), or the lightest (`by: 'weight'`, Dijkstra over each edge's weight, one where none is given, a negative one read as zero), or `null` when there is none. A directed edge is walked from `from` to `to` only, every other edge both ways; of two equal paths the one through the earlier edges wins."
+          },
+          {
+            "name": "graphReadingOrder",
+            "kind": "function",
+            "signature": "(centres: readonly { key: string; x: number; y: number; }[], tolerance?: number) => string[]",
+            "value": null,
+            "description": "The keys in reading order: by row from the top, then from the inline start. Centres within `tolerance` of the row's first one (half a pill's height, 16) share its row, so a node 3px lower than its neighbour is still read after it."
+          },
+          {
+            "name": "graphReportEmpty",
+            "kind": "function",
+            "signature": "(report: GraphLoadReport) => boolean",
+            "value": null,
+            "description": "Whether a report holds anything."
+          },
+          {
+            "name": "graphUsablePositions",
+            "kind": "function",
+            "signature": "(positions: Readonly<Record<string, GraphPosition>> | undefined) => Record<string, GraphPosition>",
+            "value": null,
+            "description": "The stored positions a layout may use: those with a finite `x` and `y`; the rest are ignored."
+          },
+          {
+            "name": "isGraphDocument",
+            "kind": "function",
+            "signature": "(value: unknown) => value is GraphDocument",
+            "value": null,
+            "description": "Whether `value` has the shape of a version 1 document: nodes with a string key and label, edges with a string key, from and to, and positions with finite numbers. Unknown keys are allowed."
+          }
+        ],
+        "types": [
+          "GraphArrowTip",
+          "GraphCentresOptions",
+          "GraphChange",
+          "GraphDirection",
+          "GraphDocument",
+          "GraphDrawOptions",
+          "GraphDrawPlacedOptions",
+          "GraphEdge",
+          "GraphFilterResult",
+          "GraphForceOptions",
+          "GraphLayeredOptions",
+          "GraphLayoutName",
+          "GraphLayoutOptions",
+          "GraphLayoutResult",
+          "GraphLinkDrawing",
+          "GraphLoadReport",
+          "GraphNode",
+          "GraphPathResult",
+          "GraphPlace",
+          "GraphPoint",
+          "GraphPosition",
+          "GraphView"
+        ]
+      },
+      {
+        "id": "network-graph-edit",
+        "title": "Network graph edit",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "applyGraphEdit",
+            "kind": "function",
+            "signature": "(doc: GraphDocument, edit: GraphEdit, centres?: Readonly<Record<string, GraphPoint>>) => { doc: GraphDocument; change: GraphChange; } | null",
+            "value": null,
+            "description": "The document after `edit`, and the change it made; `null` for an edit that changes nothing: a node or a link that is not there, a move to where a pinned node stands, a label it has, a pin it has, a link from a node to itself or between two nodes linked already, an add whose key is taken. `centres` are the drawn centres under `free`, written for every node without a stored position."
+          },
+          {
+            "name": "emptyGraphHistory",
+            "kind": "function",
+            "signature": "() => GraphHistory",
+            "value": null,
+            "description": "An empty history."
+          },
+          {
+            "name": "GRAPH_CARRY_STEP",
+            "kind": "constant",
+            "signature": "Readonly<{ step: 16; fine: 4; }>",
+            "value": null,
+            "description": "A carry's step: 16px, 4px with Shift (N-9 A)."
+          },
+          {
+            "name": "GRAPH_HISTORY_LIMIT",
+            "kind": "constant",
+            "signature": "number",
+            "value": "50",
+            "description": "The most changes undo goes back (stage 24's W-14 A)."
+          },
+          {
+            "name": "graphCarryStep",
+            "kind": "function",
+            "signature": "(at: GraphPoint, direction: GraphDirection, fine?: boolean) => GraphPoint",
+            "value": null,
+            "description": "A carried node's centre after one arrow: `GRAPH_CARRY_STEP.step` that way, `fine` with Shift, in stored coordinates (`start` and `end` are the reading direction's, as `graphArrowDirection` says)."
+          },
+          {
+            "name": "graphFreeKey",
+            "kind": "function",
+            "signature": "(taken: Iterable<string>, prefix: \"node\" | \"link\") => string",
+            "value": null,
+            "description": "The first key of the form `<prefix>-<n>` that `taken` does not hold, from 1."
+          },
+          {
+            "name": "graphHistoryRecord",
+            "kind": "function",
+            "signature": "(history: GraphHistory, before: GraphDocument, change: GraphChange, limit?: number) => GraphHistory",
+            "value": null,
+            "description": "The history after a change: it remembers the document before it (at most `limit`) and clears what redo had. A `view` or `layout` change is not remembered."
+          },
+          {
+            "name": "graphInverseChange",
+            "kind": "function",
+            "signature": "(change: GraphChange) => GraphChange",
+            "value": null,
+            "description": "What taking `change` back changes: an add becomes a remove, a link an unlink, and so on."
+          },
+          {
+            "name": "graphLinked",
+            "kind": "function",
+            "signature": "(edges: readonly Pick<GraphEdge, \"from\" | \"to\">[], a: string, b: string) => boolean",
+            "value": null,
+            "description": "Whether two nodes are linked already, in either direction."
+          },
+          {
+            "name": "graphRedo",
+            "kind": "function",
+            "signature": "(history: GraphHistory, current: GraphDocument) => { history: GraphHistory; doc: GraphDocument; change: GraphChange; } | null",
+            "value": null,
+            "description": "Redo: the document the last undo took back, and the change it makes again; `null` with none."
+          },
+          {
+            "name": "graphStoredPoint",
+            "kind": "function",
+            "signature": "(drawing: Pick<GraphLayoutResult, \"places\" | \"width\">, centres: Readonly<Record<string, GraphPoint>>, point: GraphPoint, dir?: \"ltr\" | \"rtl\") => GraphPoint",
+            "value": null,
+            "description": "The stored point under a physical point of the drawn canvas at zoom 1 (from its left and top), read off the drawing's first node: the inverse of `graphDraw`'s shift and mirror."
+          },
+          {
+            "name": "graphUndo",
+            "kind": "function",
+            "signature": "(history: GraphHistory, current: GraphDocument) => { history: GraphHistory; doc: GraphDocument; change: GraphChange; } | null",
+            "value": null,
+            "description": "Undo: the document before the last change, with the current view, and the change that takes it back (`graphInverseChange`); `null` with nothing to undo."
+          }
+        ],
+        "types": ["GraphEdit", "GraphHistory", "GraphHistoryEntry"]
       },
       {
         "id": "tree-nav-move",
@@ -7254,7 +11044,7 @@
           {
             "name": "treeNavCarryKey",
             "kind": "function",
-            "signature": "(rows: readonly TreeMoveNode[], open: Iterable<string>, key: string, place: TreeCarryPlace, pressed: string, dir?: \"ltr\" | \"rtl\") => TreeCarryStep | null",
+            "signature": null,
             "value": null,
             "description": "Where a carried row goes for `pressed` (a `KeyboardEvent.key`); `null` for a key that is not a carry key. The places are the gaps of the drawn tree with the carried row and its sub-tree left out, each at a depth from the depth of the row below it (1 at the end) to one deeper than the row above it. ArrowUp and ArrowDown go to the next gap and keep the depth, clamped into it, but never nest under a row that does not already show children. Home goes to the first place and End to the last place of the top level, where a pointer below the last row lands. ArrowRight (ArrowLeft in a right-to-left page) goes one deeper, into the folder above, and opens it when it is shut; ArrowLeft goes one level out. A folder that waits for its children (`unloaded`, with no row under it) is never gone into. A key at an end gives the same place."
           },

@@ -31,7 +31,7 @@
           },
           {
             "name": "options",
-            "type": "readonly Option[]",
+            "type": "readonly { id: T; label: string }[]",
             "required": true,
             "default": null,
             "description": "The options to show for the current search, each an `id` (a number or a string) and a `label`; the caller supplies them.",
@@ -88,7 +88,16 @@
             "type": "boolean",
             "required": false,
             "default": "false",
-            "description": "Offers a quick-create row for a typed term that matches no option exactly.",
+            "description": "Offers a quick-create row for a typed term that matches no option's label exactly, compared trimmed and folded as the search folds (case, accents and `ß`).",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "clearable",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "Draws the clear button while a value is chosen; `true` by default. `false` is for a field that always holds a value: no clear button and no Tab stop for one, nothing reports `null`, and a chevron at the field's end shows that it opens a list.",
             "kind": "prop",
             "source": "brix"
           }
@@ -104,7 +113,7 @@
           {
             "name": "search",
             "payload": "term: string",
-            "description": "The text typed, debounced by a quarter of a second.",
+            "description": "The text typed, debounced by a quarter of a second. A pick, a create or a clear drops the one still waiting, which is for text the field no longer shows. A search reported before that stays the last one sent, so a caller that filters its options by the term resets them on `update:modelValue` and `create`.",
             "source": "brix"
           },
           {
@@ -119,12 +128,17 @@
             "name": "clear-icon",
             "props": "",
             "description": "The glyph on the clear button. Defaults to the package's own cross."
+          },
+          {
+            "name": "chevron-icon",
+            "props": "",
+            "description": "The glyph on the chevron drawn with `clearable` off. Defaults to the package's own."
           }
         ],
         "exposed": []
       }
     ],
-    "types": [],
+    "types": ["ComboboxProps"],
     "example": "<script setup lang=\"ts\">\nimport { Combobox } from '@noix-dev/brix-vue';\nimport { ref } from 'vue';\n\nconst customer = ref<number | null>(null);\nconst customers = [\n    { id: 1, label: 'Ines Carvalho' },\n    { id: 2, label: 'Tomas Weber' },\n];\n</script>\n\n<template>\n    <Combobox v-model=\"customer\" :options=\"customers\" label=\"Customer\" />\n</template>\n"
   },
   "react": {
@@ -189,7 +203,7 @@
             "type": "(term: string) => void",
             "required": false,
             "default": null,
-            "description": "The text typed, debounced by a quarter of a second.",
+            "description": "The text typed, debounced by a quarter of a second. A pick, a create or a clear drops the one still waiting, which is for text the field no longer shows. A search reported before that stays the last one sent, so a caller that filters its options by the term resets them on `onValueChange` and `onCreate`.",
             "kind": "callback",
             "source": "brix"
           },
@@ -243,7 +257,16 @@
             "type": "boolean",
             "required": false,
             "default": "false",
-            "description": "Offers a quick-create row for a typed term that matches no option exactly.",
+            "description": "Offers a quick-create row for a typed term that matches no option's label exactly, compared trimmed and folded as the search folds (case, accents and `ß`).",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "clearable",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "Draws the clear button while a value is chosen; `true` by default. `false` is for a field that always holds a value: no clear button and no Tab stop for one, nothing reports `null`, and a chevron at the field's end shows that it opens a list.",
             "kind": "prop",
             "source": "brix"
           },
@@ -255,6 +278,15 @@
             "description": "The glyph on the clear button. Anything that draws nothing (`undefined`, `null`, `false`, `true`, an empty or whitespace-only string, an empty fragment) draws the package's own cross, as a Vue slot that renders nothing falls back to its default; `0` is content.",
             "kind": "render",
             "source": "brix"
+          },
+          {
+            "name": "chevronIcon",
+            "type": "ReactNode",
+            "required": false,
+            "default": null,
+            "description": "The glyph on the chevron drawn with `clearable` off. Anything that draws nothing falls back to the package's own chevron, as `clearIcon` does.",
+            "kind": "render",
+            "source": "brix"
           }
         ],
         "models": [],
@@ -263,7 +295,7 @@
         "exposed": []
       }
     ],
-    "types": [],
+    "types": ["ComboboxProps"],
     "example": "import { Combobox } from '@noix-dev/brix-react';\nimport { useState } from 'react';\n\nconst customers = [\n    { id: 1, label: 'Ines Carvalho' },\n    { id: 2, label: 'Tomas Weber' },\n];\n\nexport function Example() {\n    const [customer, setCustomer] = useState<number | null>(null);\n\n    return (\n        <Combobox\n            value={customer}\n            onValueChange={setCustomer}\n            options={customers}\n            label=\"Customer\"\n        />\n    );\n}\n"
   }
 }

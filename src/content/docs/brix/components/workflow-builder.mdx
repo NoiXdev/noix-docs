@@ -1,0 +1,18 @@
+---
+title: Workflow builder
+description: "A workflow builder: a trigger and its steps, with conditions, loops, waits, parallel paths and an end, edited in an outline and on a canvas over one serialisable object that holds the positions too."
+sidebar:
+  order: 117
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="workflow-builder" />
+
+## Notes
+
+The React door needs `react-aria`, `react-stately` and `@internationalized/date`, because a condition's rules are drawn by the [rule builder](/brix/components/rule-builder/), which draws the date picker. The Vue door needs `@internationalized/date` alone.
+
+The two packages report a loaded workflow at different times. The Vue builder emits `problems` while it is set up, before it mounts and on a server too, and `load-report` once it has mounted. The React builder calls both after it mounts, `onLoadReport` first and then `onProblems`. Under React's StrictMode in development, `onLoadReport` is called twice on mount.
+
+With `storeView` set to `false`, the two packages treat `view` and `collapsed` given without their change listeners differently. In Vue, a builder given `:view` and no `update:view` listener still changes its view when the reader zooms or pans. In React, a builder given `view` and no `onViewChange` is controlled: the view stays where you put it. To let a React builder hold the view itself, pass `defaultView` instead.

@@ -79,7 +79,7 @@
             "type": "(value: number) => string",
             "required": false,
             "default": "undefined",
-            "description": "Writes a value with its unit: the value shown, the end labels and `aria-valuetext`.",
+            "description": "Writes a value with its unit: the value shown, the end labels (unless `minLabel` or `maxLabel` names one) and `aria-valuetext`.",
             "kind": "prop",
             "source": "brix"
           },
@@ -102,6 +102,24 @@
             "source": "brix"
           },
           {
+            "name": "minLabel",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Words of its own for the label under the track's start, in place of `format(min)`. The value shown and `aria-valuetext` keep `format`. The words describe each thumb (`aria-describedby`), and an empty string draws no words at that end.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "maxLabel",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Words of its own for the label under the track's end, in place of `format(max)`. The words describe each thumb (`aria-describedby`), and an empty string draws no words at that end.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
             "name": "marker",
             "type": "{ value: number; label?: string }",
             "required": false,
@@ -116,6 +134,24 @@
             "required": false,
             "default": "false",
             "description": "Draws a tick under the track at every step, up to 21 stops.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "editable",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Draws a number field at the end of the track's row, in place of the value shown, where the value can be typed; a range draws two, \"From\" before the track and \"To\" after it. Without `format`, the end labels are written in the page's language, as the field writes the value.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "unit",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "A unit drawn after the number inside the number field, and named in its description. Without `format`, the end labels, the value shown and `aria-valuetext` write it too.",
             "kind": "prop",
             "source": "brix"
           }
@@ -139,7 +175,7 @@
         "exposed": []
       }
     ],
-    "types": [],
+    "types": ["SliderProps"],
     "example": "<script setup lang=\"ts\">\nimport { FormField, Slider } from '@noix-dev/brix-vue';\nimport { ref } from 'vue';\n\nconst tubes = ref(6);\n</script>\n\n<template>\n    <FormField v-slot=\"{ attrs }\" label=\"Spare tubes to keep\">\n        <Slider v-bind=\"attrs\" v-model=\"tubes\" :max=\"20\" />\n    </FormField>\n</template>\n"
   },
   "react": {
@@ -240,7 +276,7 @@
             "type": "(value: number) => string",
             "required": false,
             "default": null,
-            "description": "Writes a value with its unit: the value shown, the end labels and `aria-valuetext`.",
+            "description": "Writes a value with its unit: the value shown, the end labels (unless `minLabel` or `maxLabel` names one) and `aria-valuetext`.",
             "kind": "prop",
             "source": "brix"
           },
@@ -263,6 +299,24 @@
             "source": "brix"
           },
           {
+            "name": "minLabel",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Words of its own for the label under the track's start, in place of `format(min)`. The value shown and `aria-valuetext` keep `format`. The words describe each thumb (`aria-describedby`), and an empty string draws no words at that end.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "maxLabel",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "Words of its own for the label under the track's end, in place of `format(max)`. The words describe each thumb (`aria-describedby`), and an empty string draws no words at that end.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
             "name": "marker",
             "type": "{ value: number; label?: string }",
             "required": false,
@@ -279,6 +333,24 @@
             "description": "Draws a tick under the track at every step, up to 21 stops.",
             "kind": "prop",
             "source": "brix"
+          },
+          {
+            "name": "editable",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Draws a number field at the end of the track's row, in place of the value shown, where the value can be typed; a range draws two, \"From\" before the track and \"To\" after it. Without `format`, the end labels are written in the page's language, as the field writes the value.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "unit",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "A unit drawn after the number inside the number field, and named in its description. Without `format`, the end labels, the value shown and `aria-valuetext` write it too.",
+            "kind": "prop",
+            "source": "brix"
           }
         ],
         "models": [],
@@ -287,7 +359,7 @@
         "exposed": []
       }
     ],
-    "types": [],
+    "types": ["SliderProps"],
     "example": "import { FormField, Slider } from '@noix-dev/brix-react';\nimport { useState } from 'react';\n\nexport function Example() {\n    const [tubes, setTubes] = useState(6);\n\n    return (\n        <FormField label=\"Spare tubes to keep\">\n            {(field) => <Slider {...field.attrs} value={tubes} onValueChange={setTubes} max={20} />}\n        </FormField>\n    );\n}\n"
   }
 }
