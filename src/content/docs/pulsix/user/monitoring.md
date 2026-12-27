@@ -162,10 +162,11 @@ probed from several locations, the chart shows the combined result, not each loc
 
 Open **Checks**. The head of the page names the four parts of the section (*Checks*,
 *Monitoring groups*, *Rules* and *Items*) as links, with the open page's summary under the
-title and its **New …** button at the head's end (right under the title on a phone). The list shows every check definition in the
-organization, what it binds to, how often it runs and whether it is on, and can be
-searched and filtered by plugin and state. **New check**, a press on a row, and *Edit* in
-a row's **⋯** menu open a dialog that takes:
+title and its **New …** button at the head's end (right under the title on a phone). The
+list shows every check definition in the organization by key, what it binds to, how often
+it runs and whether it is on, and can be searched and filtered by plugin and state.
+**New check**, a press on a row, and *Edit* in a row's **⋯** menu open a dialog that
+takes:
 
 | Field | What it decides |
 |---|---|
@@ -173,7 +174,7 @@ a row's **⋯** menu open a dialog that takes:
 | **Key** | The name the check appears under. Defaults to the plugin's name, and this is what makes overriding work — see below |
 | **Parameters** | What the plugin takes, in the order its page lists them (for a web check the URL comes first), short fields two to a row; for example `disk` takes a list of mounts (empty means every real filesystem), `service` the list of units, one per line, and `cpu` and `memory` take none |
 | **Interval** | How often, in seconds, from 10 seconds to 24 hours. A whole number of minutes or hours is read back beside it, for example *= 5 min* for `300` |
-| **Binds to** | The whole organization, a monitoring group, or one host. The host is found by typing its name |
+| **Binds to** | The whole organization, a monitoring group, or one host. The host is found by typing its name; the cross in the field clears it, and the dialog asks for one before it saves |
 | **Enabled** | Off keeps the definition but stops measuring it wherever it applies |
 
 The checks that run from the Pulsix server (web, port, ping, certificate and name-lookup

@@ -14,6 +14,12 @@ Click a column name to sort by it. The first click sorts ascending, the second
 descending, and the third goes back to the list's default order. The arrow next to the
 name shows the current direction. Columns without an arrow cannot be sorted.
 
+Where the default order is a column's own, that column shows its arrow while you have
+chosen no other: the checks by key, the monitoring groups in their tree order, and the
+alerts newest first under *Open*. A first click on that column turns its direction. On
+the Alerts list a click on a heading only turns its direction; the newest-first order
+comes back with a click on *Open* that turns it down again.
+
 The sort is part of the address (`?sort=name&order=desc`), so you can bookmark or share
 it, and the Back button returns to it. Changing a filter keeps the sort.
 
@@ -88,6 +94,11 @@ it, tick it to show it, and use the arrows (or drag a row) to change the order. 
 first column, the one that names the row, is always shown. *Restore defaults* brings back
 the columns a list starts with.
 
+On the Checks pages and the Alerts list a long value wraps between its words inside its
+column. A long note or an alert's reason shows two lines; point at it for the whole text,
+or open the row. In a narrow window a list that does not fit scrolls sideways to its last
+columns and the row menu.
+
 Your choice is saved with your account, so it applies in every browser, and a tab that
 comes back to the foreground picks up a change made in another tab. When a later version
 of Pulsix adds a column that a list shows by default, it appears in your list too; the
@@ -136,8 +147,8 @@ destroy something still ask for confirmation.
 
 On the Checks pages and for a server's status pages, *Delete…* (or *Remove*) asks in a
 question that names what goes. While the deletion runs, the question stays open and
-shows that it is busy; if it is refused, the reason shows inside the question, which
-stays open so you can read it or cancel. When the deletion succeeds the question closes
+shows that it is busy; if it is refused, the reason shows inside the question (on the
+Checks pages after *Deleting failed:*), which stays open so you can read it or cancel. When the deletion succeeds the question closes
 and the row is gone.
 
 **Right-click** a row for the same menu at the pointer. When the row opens a page, it

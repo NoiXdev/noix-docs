@@ -63,8 +63,9 @@ timeline, and it is part of notifications. An escalation carries the latest reas
 ## Where to find alerts
 
 **Alerts** in the sidebar lists every alert in the organization, newest first, as a
-table with the columns *Alert*, *Open*, *Peak*, *Tracked*, *Acknowledged* and *Mute*.
-Click a column heading (all but *Mute*) to sort by it; the columns menu chooses which
+table with the columns *Alert*, *Open*, *Peak*, *Tracked*, *Acknowledged* and *Mute*;
+the arrow on *Open* says so. Click a column heading (all but *Mute*) to sort by it, and
+again to turn the direction; the columns menu chooses which
 show, and the footer pages through the list, for example *1–25 of 137 alerts*; while a
 filter is on, the filter bar also counts the alerts that match (*12 alerts*). **State**
 and **Severity** sit in the filter bar; **+ Filter** adds

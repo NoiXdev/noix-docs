@@ -74,7 +74,9 @@ New and changed:
   a host decision's host by name, and the check is picked from the reported keys or typed.
   On the Alerts list an alert's timeline unfolds in a panel under its row (a press on the
   row, *Show timeline* / *Hide timeline*, Escape folds it) instead of a dialog, and every
-  filter shows as a removable pill. Deleting a check, group, rule or decision, and
+  filter shows as a removable pill. Long values wrap inside their column instead of
+  widening the table, the checks, monitoring groups and alerts mark the order they start
+  in, and *Applies to* names a rule's monitoring group by its path. Deleting a check, group, rule or decision, and
   removing a server from a status page, ask in a question that stays open while it runs
   and shows a refusal inside it. See [Monitoring](/pulsix/user/monitoring/#changing-what-is-measured),
   [Rules and states](/pulsix/user/rules-and-states/), [Items](/pulsix/user/items/),

@@ -40,8 +40,9 @@ same result; so do a press on a rule's row and *Edit* in its **⋯** menu, next 
 **New rule** is disabled and a note above the list says why.
 
 The list shows the newest rules first, so a rule you just created is at the top. Click a
-column heading to sort by that column instead. It can be searched and filtered by
-severity and state.
+column heading to sort by that column instead. *Applies to* names a monitoring group by
+its path, such as *Linux servers / Build machines*, as the rule's dialog does. The list
+can be searched and filtered by severity and state.
 
 ### Form mode
 
@@ -80,7 +81,9 @@ switches, because the way back only exists for as long as the expression still f
 what the form can say — add an `or` or a second metric and it no longer does. If the
 rule has a clear value, switching removes it as well: an expression has no way to
 carry one, so the editor names the clear condition it is about to drop and asks you
-to confirm before it does.
+to confirm before it does. If the form cannot be turned into an expression (a rule
+without a name, say), the dialog stays in form mode and says why at its top; correct
+the form and switch again.
 
 ## Where a rule applies
 
