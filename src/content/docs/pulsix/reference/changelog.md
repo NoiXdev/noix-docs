@@ -96,10 +96,13 @@ New and changed:
   line's time in UTC, scrolls in its own box, and follows the newest line with *Follow*
   and *Jump to latest* (the *Follow* switch is no longer remembered by the browser); a
   changed task's line is amber. A link to a section, such as `#log` or `#vars`, opens
-  the page at that section. *Run command* finds hosts by typing their name. On a
+  the page at that section. *Run command* finds hosts by typing their name and says
+  beside the dry run's flask icon why it has no dry run. On a
   request's page **Approve** and **Reject** sit in the header, with every notice above
   the picture. *Reject*, *Do not start follow-ups* and stopping an apply ask in a
-  question that stays open while it runs and shows a refusal inside it. Fixed: *Cancel
+  question that stays open while it runs and shows a refusal inside it. Fixed: while such
+  a question runs, and while a delete question runs, the keyboard focus stays in the
+  question instead of falling back to the page behind it. Fixed: *Cancel
   run* in the runs list's **⋯** menu now asks before it stops a Terraform apply, as the
   run page does, and the *Start this run anyway?* dialog now shows that the note goes
   into the audit log (before, only screen readers read it). See [Running and following a

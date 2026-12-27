@@ -524,8 +524,9 @@ that get an agent, and the follow-ups. Choose:
   the collected run waiting, and it still starts at its time.
 - **Cancel** — preselected, so pressing Enter never starts anything.
 
-Ad-hoc commands have no dry run: a command would simply be skipped. Repository-sync
-triggers have none either.
+Ad-hoc commands have no dry run: a command would simply be skipped, and *Run command*
+says so above its buttons, beside the dry run's flask icon. Repository-sync triggers have
+none either.
 
 After *Start run* the run page opens. Its header names the run by its short id, with
 its status beside it and the kind and template under it. The actions sit at the
@@ -561,10 +562,12 @@ listed under **Changes**. The sections are:
 - **Run group**, when the run has siblings started by the same trigger, with a link to
   each,
 - **Event log**: the live log, one line per event with its line number, its time and
-  the state, host and task. The time is in UTC, like the *Started* and *Finished*
-  facts. The whole line takes the colour of its state: green for ok, amber for changed,
-  red for failed and unreachable, muted for skipped. Output follows as indented muted
-  lines, and a run that was handed out again shows each attempt under its own heading.
+  the state, host and task, the task two spaces after the host. The time is in UTC, like
+  the *Started* and *Finished* facts. The whole line takes the colour of its state: green
+  for ok, amber for changed, red for failed and unreachable, muted for skipped. Output
+  follows as muted lines indented under the host, and a run that was handed out again
+  shows each attempt under its own heading. Until the first event arrives, the section
+  says *No events yet.*
   Every secret the run used is replaced by `[redacted]`
   ([details](/pulsix/admin/security/#run-logs); values Ansible itself masks, such as vault
   values, show as `$REDACTED$`). The log scrolls in its own box on a dark background in
