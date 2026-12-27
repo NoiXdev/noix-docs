@@ -94,6 +94,7 @@
       "month-navigator",
       "availability-grid",
       "timeline-rows",
+      "gantt-chart",
       "recurrence-field"
     ]
   },
@@ -129,6 +130,14 @@
       "data-table",
       "chart",
       "segmented-bar",
+      "pie-chart",
+      "heatmap",
+      "treemap-chart",
+      "sankey-chart",
+      "radar-chart",
+      "distribution-chart",
+      "funnel-chart",
+      "waterfall-chart",
       "meter",
       "sparkline",
       "stat-tile",
@@ -138,9 +147,13 @@
       "filter-check-menu",
       "sortable-list",
       "sortable-tree",
+      "tree-diagram",
+      "network-graph",
       "board",
       "dashboard-grid",
       "filter-bar",
+      "rule-builder",
+      "workflow-builder",
       "message-list",
       "message-reader"
     ]

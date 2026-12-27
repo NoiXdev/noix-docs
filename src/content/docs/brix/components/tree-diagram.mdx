@@ -1,0 +1,16 @@
+---
+title: Tree diagram
+description: "A tree drawn as a diagram: an organisation chart, a breakdown, a family of parts."
+sidebar:
+  order: 111
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="tree-diagram" />
+
+## Notes
+
+The two packages treat a model given without its change listener differently. This holds for `open`, `root`, `query` and `zoom`. In Vue, a diagram given `:zoom` and no `update:zoom` listener still zooms when the reader asks. In React, a diagram given `zoom` and no `onZoomChange` is controlled: the zoom stays where you put it. To let a React diagram hold one of these itself, pass its `default…` prop instead. `selected` behaves the same in both: a given `selected` stays where you put it.
+
+With a `query` given when the diagram mounts, the Vue diagram emits `match-change`, and `update:open` for the paths the filter opens, while it is set up, before it mounts and on a server too. The React diagram calls `onMatchChange` and `onOpenChange` after it mounts. Under React's StrictMode in development, `onMatchChange` is called twice on mount.
