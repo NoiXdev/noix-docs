@@ -13,14 +13,17 @@ organization you came from, then your name and role, and the pages *Security*,
 *Appearance*, *Notifications*, *Profile*, *API tokens* and *My activity*. They belong to you, not to an
 organization, and they look the same in every organization. The organization's and the
 instance's settings have a sidebar of their own, see [Settings](/pulsix/user/team-and-roles/#settings).
+The top bar with the bell, and the version at the foot of the sidebar, are there too, and
+the pages follow your colour mode, light or dark. The breadcrumb reads, for example,
+*My account > Notifications*.
 Your pages open even while you belong to no organization yet; the sidebar then has no
 way back to an organization.
 
 - **Security:** password, second factor, passkeys, recovery codes and the lock PIN,
   described below.
 - **Appearance:** see [Appearance](#appearance).
-- **Profile:** your name, e-mail address and organizations, read only; an administrator
-  changes your name and e-mail address.
+- **Profile:** your name, e-mail address and organizations, read only, with your roles as
+  badges; an administrator changes your name and e-mail address.
 - **API tokens:** your personal tokens, see [Personal tokens](#personal-tokens).
 - **My activity:** everything you did, across every organization you belong to, with
   the time, the organization, the action and the object. It is a list like any other;
@@ -49,41 +52,61 @@ what concerns you. *Notifications* in your settings lists the events:
 | Event | Offered when |
 |---|---|
 | Run request waiting for your approval | you may approve runs |
-| Device waiting for approval | you may [approve devices](/pulsix/user/team-and-roles/#extra-permissions) |
+| Device waiting for approval | you may [approve devices](/pulsix/user/access-groups/#the-permissions) |
 | Alert opened or worse — critical | you can see alerts |
 | Alert opened or worse — warning | you can see alerts |
 | Host or agent unreachable | you can see alerts |
 | Alert resolved | you can see alerts; only for alerts you were told about |
 | Run failed | you can see runs |
+| Your run request was decided | you can see runs |
 
-Each event has a column per way of telling you: *In app* (the bell), *E-mail* and
-*Browser*. For
+The events are the rows of a table, with a column per way of telling you: *In app* (the
+bell), *E-mail* and *Browser*. For
 each you choose *On*, *Off* or *Inherit* — for all your organizations, for one
-organization, or (alerts only) for one monitoring group of it. The page shows what is
+organization, or (alerts only) for one monitoring group of it; choose the group in the
+select above the table, where *Whole organization* can be picked again after a group.
+Under each choice the table shows what is
 in effect and where it comes from: the installation's default and your organization's
 [notification defaults](/pulsix/user/team-and-roles/#settings), or your own setting. When a host is in several monitoring groups you set
 something for, the group with the highest priority decides; if two such groups have the
 same priority and disagree, you are notified.
 
-Out of the box, run requests, devices, critical alerts and *Run failed* are on in the app
-(*Run failed* only for members who can see runs; its browser and e-mail columns are off);
+Out of the box, run requests, devices, critical alerts, *Run failed* and *Your run request
+was decided* are on in the app (*Run failed* only for members who can see runs; its browser and e-mail columns are off);
 everything else is off, and e-mail is off, until you or your organization turn it on. To stop hearing about failed runs, set
 *Run failed* to *Off*; an *Off* default set by an administrator still applies unless you
-choose otherwise.
+choose otherwise. *Your run request was decided* is off for e-mail and for browsers.
+
+*Your run request was decided* tells you, when you asked for a run or for a retry of
+failed hosts, that someone else approved or rejected the request.
 
 They arrive in the **bell** at the top: it shows how many unread notifications you have
 in the organization you are in, and a small dot when other organizations have unread
-ones (listed in its panel). Opening one marks it read and takes you to it; *Mark all
+ones (listed in its panel under *Unread in other organizations*). The panel is titled
+*Notifications* and links to your notification *Settings*; it says *Nothing new here.*
+when there is nothing to read. Opening one marks it read and takes you to it; *Mark all
 read* clears the organization's list. Several notifications of one kind within a minute
 are grouped ("37 critical alerts") and the group opens to its entries. Notifications are
 kept for 30 days.
+
+### Live updates
+
+You do not have to reload for any of this. The bell and its counts update by
+themselves, and so does the first page of the **Runs** and **Run requests** lists in
+their default order. On any other page or sort order of those lists, a **Runs changed –
+Refresh** or **Run requests changed – Refresh** button appears when something changed;
+it reloads the list when you choose.
+
+A new notification also shows briefly as a message in the tab you have open. Several
+within a few seconds are combined into one message, such as "3 new notifications".
+Turning off a notification's *In app* setting stops this message as well.
 
 - A muted alert — snoozed, silenced or in a maintenance window — does not notify you;
   if it opens or gets worse while muted, you are told once the mute ends.
 - Once an alert is acknowledged you hear nothing more about it until it gets worse than
   the acknowledgement covered, or resolves. If you were told about an alert, you hear
   that it resolved even while it is muted.
-- You never hear about your own run requests, and only about organizations and things
+- You never hear about waiting run requests you asked for yourself, nor about your own decisions, and only about organizations and things
   you can still see. Leaving an organization removes its notifications and your
   settings there.
 
@@ -118,16 +141,23 @@ values, reasons or output. *Recent browser notifications* lists what was sent.
 
 ## Appearance
 
-*Settings → Appearance* sets how lists look. Everything on it is saved with your account,
-so it follows you to every browser and device.
+*Settings → Appearance* sets how Pulsix and its lists look. Everything on it is saved with
+your account, so it follows you to every browser and device.
 
-- **Density:** *Comfortable*, *Standard* or *Compact*; it changes the row height and the
-  type size of every list.
+- **Colour mode:** *Light*, *Dark* or *System*. *Dark* is the default until you choose.
+  *System* follows the setting of your device and changes with it. The account menu at
+  the foot of the sidebar offers the same choice; it is the same saved setting. The card carries a
+  *Preview* badge: light mode is new, and pages that have not been redesigned yet may
+  still show colours meant for dark mode. If your saved settings cannot be loaded, the
+  card says so and the mode cannot be changed until you reload the page.
+- **Density:** *Comfortable*, *Standard* or *Compact*, three cards (without a preview);
+  it changes the row height and the type size of every list.
 - **Page size:** how many rows a list shows per page (10, 25, 50 or 100).
 - **Language:** see [Language](#language).
 - **Saved column choices:** every list with the columns you chose, for example *2 of 9
   columns*, and a *Reset* that brings back its default columns. A list you never changed
-  reads *Standard*.
+  reads *Standard*. *Reset* leaves the host list's grouping by zone as it is; a list
+  whose only saved choice is its grouping shows no *Reset*.
 
 A list uses the columns you saved as they are. If a later version adds a column to a
 list you already customized, you add it yourself through *Columns* or *Reset*.
@@ -167,7 +197,7 @@ Use *Forgot password?* on the sign-in page.
 On the page the link opens, enter the new password twice. Setting it ends every
 session of your account and does **not** sign you in: go to the sign-in page and
 sign in with the new password and your second factor. A link that has expired or
-was already used says so and offers to request a new one.
+was already used shows one message and a way to request a new link.
 
 ### Temporary password
 
@@ -176,7 +206,10 @@ confirm your second factor. Pulsix then shows *Choose a new password* and nothin
 else: enter the temporary password and a new password of your own, which must be
 different from the temporary one. Afterwards you continue into the app. Until you
 have done this, every other page leads back to this screen, also when you sign in
-with a passkey. *Sign out* on that screen leaves without changing anything.
+with a passkey. Like the other pages without the app navigation (the second-factor setup and the
+offer to set a lock PIN), it has a bar with the logo and *Sign out* at the top, which
+leaves without changing anything. Fields are locked while the change is saved, also in
+the password dialog under *Settings → Security*.
 
 A temporary password works for 24 hours. Once it has expired, signing in with it
 fails just like a wrong password, so ask an instance administrator for a new one.
@@ -199,13 +232,30 @@ code or a passkey. If you lost your second factor as well, see below.
 
 Every account needs at least one second factor. Under *Settings → Security*:
 
-- **Authenticator app**: scan the QR code with any TOTP app, confirm with a code,
-  and store the eight recovery codes shown once. Setting it up, like regenerating the
-  recovery codes, happens in a dialog; the codes stay on screen until you select
-  *I have saved these*.
+- **Authenticator app**: scan the QR code with any TOTP app, or copy the secret with its
+  copy button, enter the code in six boxes and select *Confirm*, and store the eight
+  recovery codes shown once (they have a copy button too). Setting it up, like
+  regenerating the recovery codes, happens in a dialog; the codes stay on screen until you
+  select *I have saved these*.
 - **Passkeys**: register a passkey (platform authenticator, security key or password
-  manager), in a dialog. Passkeys log you in without a password and count as a completed second
+  manager), in a dialog that cannot be closed while the browser's prompt is open. Passkeys
+  log you in without a password and count as a completed second
   factor. You can register several and name them.
+
+Changing your sign-in methods asks you to confirm it is you first, with a code from your
+second factor (or, on a demo instance, your password), also on the administrators' pages.
+Regenerating the recovery codes asks the same when needed; the question stays open while
+the new codes are made, and if it fails, the message says that your current codes still
+work.
+
+If your account had only a password, its first second factor **revokes your API tokens**.
+A warning says so: in the recovery-codes dialog after an authenticator app, and, after a
+passkey, in the passkey dialog, which then stays open until you select *Done*.
+
+At sign-in the code is entered in six boxes (an authenticator app's autofill fills them
+at once) and sent with *Verify* or *Enter*; it is not sent by the sixth digit, and an
+incomplete code is refused with *Enter all 6 digits.* After a refused code the boxes
+are cleared and focused again. The recovery code and passkey options work as before.
 
 Lost your authenticator? Use a recovery code at the second-factor prompt, then
 re-enrol. Without recovery codes an instance administrator has to reset your second
@@ -228,7 +278,8 @@ The *Language* card on *Settings → Appearance* sets the language of the interf
 your account. The choices are *Instance default* (the language the administrators
 chose for the installation), *English* and *Deutsch*. The choice is stored with your
 account, so it follows you to every browser and device, and it applies as soon as
-you select it. Dates and numbers are formatted the way that language expects.
+you select it, and the cursor stays where it was. Dates and numbers are formatted the way
+that language expects.
 
 Messages that come from the server, such as error texts, e-mails and webhook
 notifications, and this documentation are in English whatever you choose. The
@@ -268,7 +319,8 @@ Pulsix offers to set a new one after your next sign-in, or you set one under
 ### Locking your session
 
 Select the lock icon (*Lock session*) at the top of the page. If you have no PIN yet,
-Pulsix asks you to set one first (*Set PIN and lock*) and then locks the session.
+Pulsix asks you to set one first, entering it twice (*New PIN* and *Repeat PIN*), and
+then locks the session.
 
 A locked session shows only *Session locked* and the four PIN boxes; the page you
 were on is not displayed behind it. The lock belongs to the session, not to the
@@ -278,12 +330,12 @@ only unlock, sign out and show which account it belongs to; Pulsix refuses every
 else, including API requests made with that session.
 
 - **Unlock** with the PIN. The session unlocks as soon as you enter the fourth digit;
-  there is no *Unlock* button. A wrong PIN clears the boxes and says how many attempts
-  are left. If your PIN is an older one with more than 4 digits, the lock screen shows a
+  there is no *Unlock* button. A wrong PIN clears the boxes and is shown at the field with
+  the attempts left; the field does not shake. If your PIN is an older one with more than 4 digits, the lock screen shows a
   single field with an *Unlock* button instead, and a note that you can set a new 4-digit
   PIN under *Settings → Security*.
 - After **five wrong PINs in a row** the session ends. Pulsix takes you to the
-  sign-in page and says so; sign in again with your password and second factor.
+  sign-in page, which says so in a notice above the button; sign in again with your password and second factor.
 - **Sign out** on the lock screen ends the session without unlocking it.
 - A locked session still ends at its normal 12-hour end. After that, the PIN no
   longer helps: Pulsix takes you to the sign-in page, and you sign in again with your
@@ -299,19 +351,37 @@ your password and a code from your authenticator app (or a recovery code) and se
 stays as it is. Renewing replaces the session, so any other copy of the old session
 stops working.
 
-*Later* (or Escape) closes the dialog and leaves a strip below the top bar with
-the time left and a *Renew* button, so you can finish what you are doing first. When
-the time runs out and the session has not been renewed, Pulsix takes you to the
-sign-in page and says that your session has expired.
+*Later* (or Escape) closes the dialog and leaves a strip across the full width under the
+top bar with the time left and a *Renew* button, so you can finish what you are doing
+first. When the time runs out and the session has not been renewed, Pulsix asks you to
+sign in again, see below.
+
+### When your session has ended
+
+When the session ends, Pulsix no longer sends you to the sign-in page. A dialog says
+*Your session has expired. Sign in again.* (or *Your session has ended. Sign in again
+to continue.* when it ended another way, for example by an administrator or from another
+browser) and asks you to sign in again in place: with your password and a code from your
+authenticator app, or with a passkey.
+
+- The page behind the dialog is hidden until you have signed in, so nothing on it can be
+  read from an unattended screen. It is not closed: what you had typed and not saved is
+  still there once you sign in as the same account.
+- **Sign out** in the dialog signs you out and takes you to the sign-in page.
+- If a different account signs in, Pulsix does not return to the old page. It opens
+  that account's start page instead.
 
 ### When Pulsix has been updated
 
 If an administrator updates Pulsix while one of your tabs stays open, the tab
 notices within a few minutes, or when you return to it, and shows *Pulsix was updated
 to vX* with a link to the release notes. *Reload* loads the new version. *Later*
-turns the message into a strip below the top bar with a *Reload* button, so it never
+turns the message into a strip across the full width under the top bar with a *Reload* button, so it never
 covers what you are working on; it stays until you reload. Until you do, parts of the
 page may no longer match the server.
+
+The notice about demo mode (the second factor is optional on that instance) appears as a
+strip in the same place.
 
 ## API tokens
 
@@ -340,13 +410,28 @@ member all need you signed in, whatever the token's role. A token can still list
   demoted, the token follows; if you leave an organization, its grant disappears;
 - an optional **expiry date**; leave it empty for a token that never expires.
 
-The token value, which starts with `pxp_`, is shown once. Copy it before you press
-*Done*. A list shows each token with its organizations (for example `acme: Operator`),
-when it was last used, when it expires and when it was created.
+The token value, which starts with `pxp_`, is shown once, with a copy button, and only
+*Done* closes it; copy it first. The kind is chosen on two cards and the expiry with a date
+picker. The list is a table, newest first, showing each token with its organizations (for
+example `acme: Operator`), when it was last used, when it expires and when it was created.
+Search and filters sit in a bar above it with their active filters and *Reset*; a *Columns*
+menu, the page size and the row menu (also on right click) work as on other lists, see
+[Working with lists](/pulsix/user/working-with-lists/#columns). With no tokens, or none
+matching, the list says so.
 
 Use *…* → *Edit* to change the name, the organizations and their roles or the expiry,
-and *Revoke…* to end the token in every organization at once. You can have 50 tokens, and a
+and *Revoke…* to end the token in every organization at once (it asks first). You can have 50 tokens, and a
 token can hold grants in 50 organizations.
+
+Permissions you hold on top of your role in an organization, personally or through an
+[access group](/pulsix/user/access-groups/), go with a personal **API token** whose role
+there is your own: with *Run templates* such a token runs the templates you may run. A
+token limited to a lower role carries none, and organization tokens never do. A personal
+**assistant token** never runs anything: with *Run templates* it can hold the area *Jobs:
+request runs*, which is then offered when you create or edit it, and asks for runs of the
+templates your permission covers (see [Through the
+assistant](/pulsix/user/access-groups/#through-the-assistant)). Only personal assistant
+tokens ask for runs through a permission.
 
 A request outside the grants is refused. A personal token that has no grant in an
 organization gets `403` with *token is scoped to another organization*, the same answer

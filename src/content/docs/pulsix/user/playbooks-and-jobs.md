@@ -84,6 +84,10 @@ Nothing changes for you except that its name, URL, branch and subfolder become
 read-only and it can no longer be deleted here; your templates, schedules, runs and
 credential stay as they are.
 
+### Repositories used by a Terraform workspace
+
+A repository that a Terraform workspace uses: only an admin changes its url, branch, subpath or credential or removes its git server key pin, and nobody deletes it before the workspace. An operator gets "a Terraform workspace uses this repository, so only an admin changes its url, branch, subpath or credential".
+
 ## Playbook pages
 
 Every playbook has a page of its own: click its row under *Playbooks*. The header
@@ -193,6 +197,8 @@ and the tab says so while the dry run waits. A dry run cannot be retried, starts
 follow-up templates and sends no run notifications. While it runs, a schedule of the
 same template that skips overlapping runs skips.
 
+The playbook page's Dry run tab works through a job template. For a template that takes its hosts from a Terraform workspace, the form offers no host choice: it says "Runs on the hosts of workspace …'s state; the template's limit still applies." instead. The form asks before the start whether the dry run would wait, and shows the same warning as the run dialog when the workspace is not in sync: the plan to review, who can apply it, and, under "Only the newest run waits", "A dry run started now replaces the older waiting dry run of this template." Under "Skip runs" the warning says the run is skipped and "Start dry run" is disabled. A start the workspace's state refuses meanwhile reads the workspace again and shows what holds now. A dry run waits like any run.
+
 ## Job templates
 
 A job template combines a playbook with everything a run needs: the inventory scope
@@ -202,12 +208,20 @@ SSH credential for hosts that do not carry their own. A template is started with
 *Run* in its row on the *Templates* page, or on one host with *Run template…* on the
 host's page or in its row of the host list.
 
+*Run* appears in a template's row only when you may run that template: through your role
+(operator and above), or through a [permission](/pulsix/user/access-groups/) for all
+templates or for that one. If you may run only some templates through a permission, the
+*Templates* page has the filter chip **I can run**, which lists just those; *Run
+template…* on a host likewise offers only the templates you may run (*No template you
+may run.* when there is none).
+
 Each template has its own page: open it from its name on the *Templates* page. The
 header shows its playbook, repository and branch, the commit of the last sync and the
 hosts it targets, with **Run**, **Dry run** and **Edit**. Its tabs:
 
-- **Overview** — recent runs, the schedules, triggers and follow-ups it starts, and
-  run requests waiting for it.
+- **Overview** — recent runs, the schedules, triggers and follow-ups it starts, run
+  requests waiting for it, and who can run it (see [Who can run a
+  template](#who-can-run-a-template)).
 - **Variables** — the template's variables (see [Template
   variables](#template-variables)).
 - **Schedules** and **Triggers** — the template's schedules and webhook triggers, to
@@ -217,9 +231,34 @@ hosts it targets, with **Run**, **Dry run** and **Edit**. Its tabs:
   for *All runs* or *Manual runs only*, plus the organization's run rules that also
   apply. See [Webhook and template runs](/pulsix/user/notifications/#webhook-and-template-runs).
 - **Settings** — the template's form; **Edit** makes it editable, **Save** or
-  **Cancel** ends it. Leaving with unsaved changes asks first.
+  **Cancel** ends it. Leaving with unsaved changes asks first. Below it, the card
+  **Follow-up runs for people with a run grant**, with its own *Save*: *Run as configured*
+  or *Only those they may run* (see [Follow-up runs](/pulsix/user/access-groups/#follow-up-runs)
+  under access groups). Operators, admins and owners change it; for everyone else it is
+  read only.
 
 A new template is still created from *New template* on the *Templates* page.
+
+**Run** and **Dry run** in the header appear when you may run the template. Someone who
+runs it through a permission starts a dry run from the run question, asked as a dry run.
+
+### Who can run a template
+
+The *Overview* tab tells everyone who opens the template, while signed in, who may run it:
+
+- **Owners and admins** see the card **Who can run this**. Its first row is *By role*, for
+  example *Owners, admins and operators (5 people)*; below it each access group and person
+  with a permission that covers the template, whether it is personal or through a group,
+  and whether it applies to all templates or selected ones. **Give run permission…** lets
+  a person or an access group run this template: it adds the template to their *Run
+  templates*, or gives them that permission for this template. People whose role runs
+  every template already are not listed. *Remove from it* takes the template out of a
+  selection; when the selection holds only this template, it asks to remove the
+  permission. A permission for all templates is changed on its group's or member's page.
+- **Everyone else** reads one line: *You can run this template.*, or *You can't run this
+  template.* followed by who can, for example *Who can: Alex, Sam (and 3 more) · access
+  group Deployers.* Names only, never e-mail addresses. For a template that enrols agents
+  a permission holder reads *You can dry-run this template.* with the reason.
 
 ### Enrolling agents in a run
 
@@ -294,12 +333,21 @@ template shared by the installation cannot be deleted from inside an
 organization; only the **scope** and **SSH credential** you added are yours to
 remove.
 
+### Taking the hosts from a Terraform workspace
+
+A template has an Inventory card: "Where this template's runs take their hosts from." The "Inventory source" is "Pulsix inventory" (the hosts and groups of the organization, as before) or "Terraform workspace": the run then plays on "All hosts of the workspace's state; the limit still narrows." "Only admins choose a Terraform workspace", and only an admin switches a template back to the Pulsix inventory. Such a template targets all hosts of the state, enrols no agents, and cannot be a template shared by the installation ("A template shared by the installation takes its hosts from the Pulsix inventory."). The card's "While the workspace has unapplied changes" chooses "Only the newest run waits", "All runs wait and start in order" or "Skip runs". The templates list shows the scope as "all hosts of workspace …", and the scope filter offers "A Terraform workspace". See [Workspace as inventory](/pulsix/user/terraform/inventory/).
+
 ## Template variables
 
 Every job template has a **variables page**: *Variables* in the template's row, or
 the *Variables* link in its dialog. It holds the template's extra variables as a
 form — the fields — and the values a run receives. The fields can come from the
 playbook itself, so the form follows the playbook as it changes.
+
+Extra variables may not set the connection settings the worker controls, such as
+`ansible_connection`, the SSH argument lists, `ansible_ssh_executable`,
+`ansible_sftp_executable`, `ansible_scp_executable` and `ansible_ssh_pkcs11_provider`;
+a save that sets one is refused.
 
 The page has three parts:
 
@@ -482,8 +530,11 @@ triggers have none either.
 After *Start run* the run page opens. Its
 sidebar shows the run's status, the actions, and the facts: zone, worker, what
 triggered it (a schedule links to it), and when it started and finished. The actions are
-*Cancel run* while the run is live and *Retry failed* once it has ended; the page
-is split into sections:
+*Cancel run* while the run is live and *Retry failed* once it has ended. *Retry failed*
+appears for whoever may run the run's template; *Cancel run* and *Do not start follow-ups*
+for operators and above, and for someone who started the run through a
+[permission](/pulsix/user/access-groups/) on its template. A run without a template
+follows the role alone. The page is split into sections:
 
 - **Result**: progress by play and task, the state of each host, and a card for every
   failed task with the error and, where Pulsix can tell, a hint such as a missing
@@ -496,7 +547,8 @@ is split into sections:
   each,
 - **Event log**: the live log, colour-coded for ok, changed, failed and skipped, with
   every secret the run used replaced by `[redacted]`
-  ([details](/pulsix/admin/security/#run-logs)); it comes last because it grows.
+  ([details](/pulsix/admin/security/#run-logs); values Ansible itself masks, such as vault
+  values, show as `$REDACTED$`); it comes last because it grows.
   While the run is live the page follows the newest event; scroll up to read back and
   following stops, or turn it off with the **Follow** switch above the log. Your browser
   remembers the switch for the next run,
@@ -564,6 +616,10 @@ task in flight can still have been only partly changed. Starting the playbook ag
 while a command from the first run is still finishing means two runs changing the
 same host at the same time, which is usually worse than the situation you cancelled.
 
+### Runs that wait for a Terraform workspace
+
+A run of a template that takes its hosts from a Terraform workspace can wait for that workspace's apply. The run dialog says so before the start ("This run waits until the open changes of workspace … are applied.", with "Open plan" and "Can apply: …"), and its start button reads "Start and wait". A waiting run shows the status "Waiting for apply"; a run that ended without starting shows "Not started" and the reason ("replaced by a newer run", "skipped while the workspace had unapplied changes" or "waited 24 h for an apply"), and its status is cancelled underneath. The status filter of the runs list offers "waiting for apply" and "not started". An admin can start a waiting run with "Start anyway…" and a note. The run page shows under "Inventory" the workspace and, once the run read it, the state serial. "Retry failed" on such a run starts a new run of the template limited to the failed hosts' names. See [Workspace as inventory](/pulsix/user/terraform/inventory/).
+
 ## Ad-hoc commands
 
 *Run command* — on the *Runs* page, or on a managed host's page and in its row of the
@@ -614,6 +670,14 @@ list, and editing a template does not change the follow-ups of a run already und
 
 A run that an assistant requested starts follow-ups when you approve it only if your organization allows that; see [Assistant access](/pulsix/user/assistant-access/).
 
+Someone who runs a template through a [permission](/pulsix/user/access-groups/) rather
+than their role may change the follow-ups in the run dialog, but each one left must be a
+template they may run, or the run is refused. Whether the template's own follow-ups
+start for them is the template's setting *Follow-up runs for people with a run grant*;
+see [Follow-up runs](/pulsix/user/access-groups/#follow-up-runs) under access groups.
+Under *Only those they may run*, *Run without follow-ups* starts the run, or the retry,
+without any.
+
 On the run page, a follow-up's own run says *Follow-up of* and links to the run that
 started it, and its trigger is *Follow-up*. The **Follow-ups** section of the first
 run lists each follow-up with its state — *Waiting* until the run ends, then *Started*
@@ -634,6 +698,18 @@ A follow-up of a scheduled run follows that schedule's
 started by hand or by a webhook ignores maintenance windows, as it does without
 follow-ups.
 
+### Templates that take their hosts from a Terraform workspace
+
+A template that takes its hosts from a Terraform workspace chains only with templates of the same workspace, and only while that workspace allows follow-ups (its "Allow follow-ups" switch, which an admin turns on). Such a follow-up runs on the hosts the run before it played on, by their names in the state, as far as they are still in the state. A template of the Pulsix inventory never chains with one that reads a workspace, in either direction, and templates of two workspaces never chain.
+
+The follow-up picker offers only templates that may be chained, and says why:
+
+- on a template of the Pulsix inventory: "Templates that take their hosts from a Terraform workspace cannot be chained with this one.";
+- on a template of a workspace that allows follow-ups: "Follow-ups run on the hosts this template played on, as named in the workspace's state.";
+- on a template of a workspace that does not: "Workspace … does not allow follow-ups. An admin turns this on in the workspace's Automation settings."
+
+A follow-up set before is kept and marked "Inactive while the workspace does not allow follow-ups" while the switch is off, or "Cannot be chained with this template's inventory" when the template's inventory changed. A save or a start with a follow-up that may not be chained is refused, for example with "… and … cannot be chained: one takes its hosts from a Terraform workspace and the other from Pulsix's inventory". The same picker of the run dialog follows the same rule. See [Workspace as inventory](/pulsix/user/terraform/inventory/#follow-ups).
+
 ## Automating a run
 
 Besides starting a run by hand, a job template can run on its own timetable — see
@@ -647,3 +723,9 @@ the success of another, see [Follow-up runs](#follow-up-runs).
 Repositories, templates, live runs, ad-hoc commands, schedules and webhook triggers
 ship with v0.2.
 :::
+
+## Terraform run requests
+
+A request has two new kinds, "Terraform plan" and "Terraform apply", which an assistant asks for. The request page shows the workspace, the plan and what an approval does: "Approving starts a plan of this workspace. A plan changes nothing; it shows what an apply would do." or "Approving applies the plan below to the real infrastructure." The approver needs the right to run jobs, and for a plan that deletes or replaces also the permission to apply such plans on that workspace. An approval is refused when the plan changed since the page was opened ("The plan changed since you opened this page. Reload to see the current plan, then decide again."), when a Terraform run of the workspace is queued or in progress, or when the workspace no longer exists. A viewer who holds only a plan grant cannot approve a request of their own assistant; a person with the right to run jobs approves it.
+
+A request for a run of a template that takes its hosts from a Terraform workspace shows the section "Inventory", with the "Workspace" and its "State", in place of a host list: "The run takes its hosts from the workspace's state when it starts." The workspace is part of what the approver approves; its state is shown as it is now. Approving a run of a template that skips runs while its workspace is not in sync is refused as long as it is not, with the workspace and its plan linked. An approved run may wait for the apply like any run, and the approver and the person behind the requesting assistant are told when it waits or does not start.

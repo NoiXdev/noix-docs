@@ -147,6 +147,16 @@ an upcoming one to open its schedule. A schedule that fires very often (every
 minute, say) is shown only in part, and the calendar says so. Times are shown in
 your browser's time zone.
 
+## Terraform workspaces
+
+A schedule or webhook can target a Terraform workspace instead of a job template: the schedule "Plans workspace …", and a call to the webhook plans the workspace. They are listed on the workspace's Automation card. The Notifications section of a workspace schedule offers "on failure" (a plan it could not start, or a plan it started that failed) and "skipped / missed". A workspace schedule's "Run now" starts a plan and has no dry run. A webhook of a workspace skips pushes to other branches (`skipped_branch`); see [Automation](/pulsix/user/terraform/automation/).
+
+A schedule of a job template that takes its hosts from a Terraform workspace:
+
+- "This template takes its hosts from a Terraform workspace; maintenance windows do not apply to them." The maintenance setting has no effect: "Skip the run" never skips and "Leave those hosts out" leaves none out.
+- A run that waits for the workspace's apply counts as active. With "Skip when a run of this template is still active" every occurrence is skipped while a run waits; leave it unticked so that each occurrence replaces the waiting run under "Only the newest run waits".
+- An occurrence skipped because the template skips runs while the workspace has unapplied changes is recorded as `skipped_not_in_sync` and reaches the "skipped / missed" rules.
+
 ## Who may do what
 
 Anyone who can see the organization's job templates can also see its schedules. An

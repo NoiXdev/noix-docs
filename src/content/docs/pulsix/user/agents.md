@@ -274,9 +274,10 @@ probing vantage point.
 - **Reject** disconnects the agent and removes the device, its certificate and the host.
   A rejected device still counts against the link's limit.
 
-Operators, admins and owners can decide, and so can a member with the extra permission
-**Approve devices**, for example a viewer who is the customer's IT contact (see [Extra
-permissions](/pulsix/user/team-and-roles/#extra-permissions)). They decide signed in, or
+Operators, admins and owners can decide, and so can a member who holds the permission
+**Approve waiting devices**, personally or through an access group, for example a viewer
+who is the customer's IT contact (see [Access groups and
+permissions](/pulsix/user/access-groups/)). They decide signed in, or
 with their own personal API token, unless that token is limited to a role below their
 own, or through their personal assistant token with the area *Waiting devices: approve*
 (see [Assistant access](/pulsix/user/assistant-access/#create-an-assistant-token)).

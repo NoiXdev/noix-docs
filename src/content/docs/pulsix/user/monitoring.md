@@ -44,10 +44,11 @@ what is planned.
 
 ## Reading a host
 
-Open a host and look at its **Checks** section. Each check is one block:
+Open a host and look at its **Checks** tab. Each check is one row of a table, with its
+key, what kind of check it is, **where it comes from** (the organization, a monitoring
+group by name, or this host), how often it runs, its status and its key value. The
+arrow at the start of the row opens a panel below it (Escape closes it) with:
 
-- the check's **name**, what it measures, **where it comes from** (the organization,
-  a monitoring group by name, or this host) and how often it runs;
 - one line per reading. A whole-host reading is named by the metric alone
   (`cpu.used_pct`); a reading that belongs to a mount or a unit is named by both
   (`/var disk.used_pct`, `sshd service.state`). Every mount or unit a check names
@@ -56,7 +57,7 @@ Open a host and look at its **Checks** section. Each check is one block:
 Each reading also carries a state — *ok*, *warn*, *crit* or *unknown* — decided by
 whichever [rule](/pulsix/user/rules-and-states/) applies to it. A reading no rule has
 judged yet reads **not yet evaluated**; a host with nothing measured at all reads **no
-data**. Opening a reading shows the *effective rules* behind its state: which rule
+data**. *Rules* on a reading unfolds the *effective rules* behind its state: which rule
 decided it, where that rule came from, and the rules it outranked.
 
 Things a reading can say instead of a number:
@@ -69,8 +70,8 @@ Things a reading can say instead of a number:
 | **value is not a finite number** / **value is out of range** | The check produced a number Pulsix cannot keep (infinite, undefined, or beyond ±10¹⁰⁰). That is a fault in the check, not a reading; it is shown in place of the number like a failed collection. |
 | **No reading yet** | The check is known but has not reported for the first time — normal for the first minutes after an agent is installed, and for a disk check for its first five minutes. |
 
-If the host is not **monitored**, the Checks section is replaced by a *Monitoring is
-off* card and nothing is measured. Turn the Monitored capability on, with an agent
+If the host is not **monitored**, the Checks tab shows a *Monitoring is off* notice
+instead and nothing is measured. Turn the Monitored capability on, with an agent
 installed, and the readings start arriving.
 
 ### Local checks
@@ -91,12 +92,22 @@ the readings are stored but neither judged nor shown.
 
 ### Graphs
 
-Every numeric reading has a **Graph** button. It opens a chart over the **last
-hour**, the **last 24 hours** or the **last 7 days**, and it keeps updating while
-open. The **last 30 days** and **last 90 days** are offered when the organization keeps
+Every numeric reading has a **Graph** button. It opens a chart over the last hour; the
+**Range** choice switches between **1 h**, **24 h** and **7 d**, and it keeps updating
+while open. Only one graph is open at a time. The **last 30 days** and **last 90 days** are offered when the organization keeps
 measurements that long (see [How long readings are kept](#how-long-readings-are-kept));
 they show about 168 points, so one point stands for several hours. Discrete readings such as a service's state have no graph — there is no line to
 draw through `active` and `failed`.
+
+Where a rule judges the reading against a limit (`>`, `>=`, `<` or `<=`), the
+graph draws it as a dashed line, *warn* in amber and *crit* in red, with the bad side
+shaded; a rule's *clears at* value is a thin grey line, labelled on the graph. Screen
+readers hear the lines and their values as one sentence after the graph. Rules
+written as an expression, or that compare for equality, draw no line. A check measured
+from several probing points gets a **Probing point** choice, *Combined* or one point;
+those graphs, and the all-items chart, draw no limits. Where the agent recently had to
+drop results, the line breaks at the start of that gap. If a chart cannot be loaded, it
+says so and the rest of the page stays usable.
 
 Graphs are per host and per reading. The [fleet
 overview](/pulsix/user/rules-and-states/#the-fleet-overview) lists every host's state,
@@ -149,18 +160,33 @@ probed from several locations, the chart shows the combined result, not each loc
 
 ## Changing what is measured
 
-Open **Checks**. The list shows every check definition in the organization, what it
-binds to, how often it runs and whether it is on. **New check**, and *Edit* in a
-row's **⋯** menu, open a dialog that takes:
+Open **Checks**. The head of the page names the four parts of the section (*Checks*,
+*Monitoring groups*, *Rules* and *Items*) as links, with the open page's summary under the
+title and its **New …** button at the head's end (right under the title on a phone). The
+list shows every check definition in the organization by key, what it binds to, how often
+it runs and whether it is on, and can be searched and filtered by plugin and state.
+**New check**, a press on a row, and *Edit* in a row's **⋯** menu open a dialog that
+takes:
 
 | Field | What it decides |
 |---|---|
-| **Plugin** | What is measured: one of the [checks](/pulsix/reference/checks/), such as `cpu`, `disk` or `http` |
+| **Plugin** | What is measured: one of the [checks](/pulsix/reference/checks/), such as `cpu`, `disk` or `http`. Type part of its name to find it; the plugins that run from the Pulsix server rather than on the host say so under their name |
 | **Key** | The name the check appears under. Defaults to the plugin's name, and this is what makes overriding work — see below |
-| **Parameters** | What the plugin takes, listed on its page; for example `disk` takes a list of mounts (empty means every real filesystem), `service` the list of units, one per line, and `cpu` and `memory` take none |
-| **Interval** | How often, from 10 seconds to 24 hours |
-| **Binds to** | The whole organization, a monitoring group, or one host |
+| **Parameters** | What the plugin takes, in the order its page lists them (for a web check the URL comes first), short fields two to a row; for example `disk` takes a list of mounts (empty means every real filesystem), `service` the list of units, one per line, and `cpu` and `memory` take none |
+| **Interval** | How often, in seconds, from 10 seconds to 24 hours. A whole number of minutes or hours is read back beside it, for example *= 5 min* for `300` |
+| **Binds to** | The whole organization, a monitoring group, or one host. The host is found by typing its name; the cross in the field clears it, and the dialog asks for one before it saves |
 | **Enabled** | Off keeps the definition but stops measuring it wherever it applies |
+
+The checks that run from the Pulsix server (web, port, ping, certificate and name-lookup
+checks) also have **probing points**: a switch for *Probe from the Pulsix server* and a
+picker for the monitoring groups whose agents probe too; see [Vantage
+points](/pulsix/reference/checks/vantage-points/).
+
+While a save runs, the dialog's fields are locked. If the save is refused, the reason
+shows in the dialog, on the field it is about when there is one (an
+[assertion](/pulsix/reference/checks/assertions/) shows it on its own row), and the cursor
+goes back to that field. A viewer sees the list, but its rows open nothing and have no
+menu.
 
 A change reaches the hosts it affects within seconds; a host whose agent is offline
 picks it up when it reconnects.
@@ -230,13 +256,33 @@ the page tells you immediately how many hosts the group has and which ones. A ho
 selector matches joins the moment its tags match and leaves when they stop, so a newly
 enrolled machine is covered as soon as it is tagged. The selector may also be left
 empty, for a group of hand-picked hosts only. Each row's **⋯** menu has *Hosts*,
-*Edit* and *Delete…*.
+*Edit* and *Delete…*; a press on a row opens *Edit*.
+
+The list is a tree: a group with child groups has an arrow before its name that folds
+and unfolds them (with the keyboard, the left and right arrow keys do the same). While
+you search, the matching groups are listed flat, each with its path, such as
+*production / web*. The list is paged by top-level groups: each page holds a number of
+top-level groups with every group under them, and the footer counts them, for example
+*1–25 of 30 top-level groups*. On a phone the tree scrolls sideways; search results
+show as cards.
+
+A selector can also pick [hosts from Terraform](/pulsix/user/terraform/hosts/), by their
+origin or by the groups the state gives them: `host.source = terraform`, `host.tf_group = web`.
+A host from Terraform that the state no longer lists leaves monitoring, whatever its
+Monitored switch says: no group measures it any more, its open alerts close as *removed
+from Terraform*, and the group's *Hosts* list shows it as not monitored. It is monitored
+again only if the state lists it again before it is deleted, or once it is detached from
+Terraform. While an apply that deletes or replaces something runs, the alerts of the
+workspace's hosts are muted; see [While an apply
+runs](/pulsix/user/terraform/hosts/#while-an-apply-runs).
 
 *Hosts* lists every host of the group with why it is there — *via selector*, *added*
 or *excluded* — and lets you add any host, exclude one the selector matches, remove an
 added one, or include an excluded one again. Changes apply at once and are recorded in
 the activity log. Excluding wins: an excluded host stays out even if the selector
-matches it later. Deleting a host removes it from every group's hand-made entries;
+matches it later. A host to add or exclude is found by typing its name. A viewer can open
+*Hosts* too, from the row menu or with a press on the row, and sees the list without
+the buttons that change it. Deleting a host removes it from every group's hand-made entries;
 deleting a group removes its entries.
 
 **Priority** matters only when two groups that are not above or below each other bind
@@ -346,7 +392,7 @@ If it stays cut off for longer, the oldest readings are dropped, and Pulsix tell
   *Not reported* means the agent is too old to report this, or has not checked in yet —
   update the agent to see it.
 - When the agent recently dropped check results, the host's *Checks* tab says how many
-  and from when to when. The graphs have a gap in exactly that span. The note disappears
+  and from when to when. The graphs break their line where that span starts. The note disappears
   30 days after the loss.
 
 Readings older than three of the check's intervals are marked *stale*. A host that

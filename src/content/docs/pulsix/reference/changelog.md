@@ -9,6 +9,140 @@ sidebar:
 
 New and changed:
 
+- **Access groups and run permissions.** Owners and admins can give a member single
+  permissions on top of their role, personally or through an **access group** (*Settings →
+  Organization → Access groups*), a named set of members. **Run templates** lets, for
+  example, a viewer start runs, dry runs and retries of all templates or of selected ones,
+  and cancel the runs they started; it never lets them edit templates, run ad-hoc commands
+  or approve run requests. *All templates* includes templates created later. The member
+  page's *Extra permissions* card is now the **Access** card, the member list has an
+  *Access* column, and an extra permission a member had is now their personal permission
+  *Approve waiting devices*. A template's *Overview* tab says who can run it (with **Give
+  run permission…** for owners and admins), *Run* appears only on templates you may run,
+  and the *Templates* page has an *I can run* filter. A new template setting, *Follow-up
+  runs for people with a run grant*, decides whether such a run starts the template's
+  follow-ups as configured (the default) or only those its starter may run, with *Run
+  without follow-ups*. A holder's personal assistant token can ask for runs of the
+  templates they may run; an operator or above still approves them. See [Access groups and
+  permissions](/pulsix/user/access-groups/) and the [API
+  reference](/pulsix/reference/api/#access-groups-and-permissions).
+- **Upgrading with access groups.** Stop every manager before the new version starts.
+  Extra permissions are carried over as personal permissions, but one added on a manager
+  that was not upgraded yet while the upgrade ran is not: give it again afterwards. In the
+  activity feed, a role change that drops permissions the new role includes now records
+  them under the key `dropped_permissions` (it was `dropped_extra_permissions`, so a
+  script or filter that reads the old key from activity entries finds nothing from now on), and its
+  summary reads *changed member role to …; dropped permissions now in the role: …*. A
+  member removal that took access with it reads *removed member and N access group
+  memberships, M permissions*.
+- **Redesigned host pages.** The host list and a host's page have the new look, in light
+  and dark mode. With more than one zone the list is grouped by zone, each zone with its
+  count and the health of its hosts; a zone folds and unfolds with a click, and the
+  *Group by zone* chip, remembered per person, turns it off. The list has a new filter
+  bar, a columns menu with drag handles, and *Open* in the row menu is a link the
+  browser's own menu can open in a new tab or copy; a press anywhere on a host's row, or Enter on it, opens the host.
+  The host page's header is a card with the facts, tags edited in place (Enter or a comma
+  adds one, tags from facts are locked) and a summary strip whose *Open alerts* and
+  *Agent* open their tabs; the tabs sit on its edge and show counts. Checks are a table
+  whose rows open with an arrow (on a phone only the check and its status show), graphs
+  draw the rules' warn and crit limits as dashed lines and break where results were
+  dropped, and the alert timeline unfolds under the alert. Snoozing offers *1 hour*, *4
+  hours*, *24 hours*, *Until a time* and *Until the alert's severity next changes*, also on
+  the Alerts page. In the host, SSH access and credential dialogs a new zone, jump host
+  or credential is created by typing its name and choosing *Create "name"*; the jump
+  host is chosen on three cards and the key snippets are tabs with copy buttons. The SSH
+  access dialog asks before discarding unsaved changes. Deleting a host, forgetting an
+  item and removing a host from a group ask in a question that also shows a refusal.
+  See [Hosts](/pulsix/user/hosts/), [Graphs](/pulsix/user/monitoring/#graphs) and the
+  [API reference](/pulsix/reference/api/#conventions).
+- **Redesigned Checks and Alerts pages.** The four pages under *Checks* (checks,
+  monitoring groups, rules and item decisions) and the Alerts list have the new look, in
+  light and dark mode. The *Checks* head names the four pages as links, with the open
+  page's summary under the title and its *New …* button at the head's end (right under
+  the title on a phone). Every list has the new filter
+  bar, a columns menu and page sizes, and on a phone shows its rows as cards with a sort
+  control. Monitoring groups are a tree with arrows, paged by top-level groups; a search
+  lists them flat with their path, and a viewer opens a group's *Hosts* with a press on
+  its row. In the check dialog the plugin is found by typing, the parameters follow the
+  plugin's own order (a web check's URL first), the interval reads back as minutes or
+  hours beside it (*= 5 min*), and probing points are a switch and a group picker.
+  Assertions have a *Rows* | *Text* switch instead of *Edit as text*, a count, and a
+  refusal shown on the assertion it names; text that does not follow the syntax is not
+  saved until it is corrected. A rule's metric is found by typing, *For (seconds)* reads
+  back the same way, and the expression editor marks a refusal where it is and lists it
+  under the editor. The item decisions show
+  a host decision's host by name, and the check is picked from the reported keys or typed.
+  On the Alerts list an alert's timeline unfolds in a panel under its row (a press on the
+  row, *Show timeline* / *Hide timeline*, Escape folds it) instead of a dialog, and every
+  filter shows as a removable pill. Long values wrap inside their column instead of
+  widening the table, the checks, monitoring groups and alerts mark the order they start
+  in, and *Applies to* names a rule's monitoring group by its path. Deleting a check, group, rule or decision, and
+  removing a server from a status page, ask in a question that stays open while it runs
+  and shows a refusal inside it. See [Monitoring](/pulsix/user/monitoring/#changing-what-is-measured),
+  [Rules and states](/pulsix/user/rules-and-states/), [Items](/pulsix/user/items/),
+  [Alerting](/pulsix/user/alerting/#where-to-find-alerts) and [Working with
+  lists](/pulsix/user/working-with-lists/).
+- **Host names on item decisions in the API.** The item decision answers carry
+  `host_name` for a host decision, only for a caller who may read hosts; an assistant
+  token with *Monitoring & alerts: read* but without *Inventory: read* gets the decisions
+  without it. While servers are upgraded one by one, a decision may show its host by a
+  short id until every server is upgraded. See the [API
+  reference](/pulsix/reference/api/#item-decisions).
+- **Redesigned sign-in, lock screen and first-run setup.** Sign-in is a centred card;
+  the second-factor code is six boxes, sent with *Verify* or *Enter* (an incomplete code
+  is refused with *Enter all 6 digits.*) and cleared again after a refused code. Notices
+  and errors appear as boxes above the button. Forgotten password, reset, invitation and
+  the pages without the app navigation (temporary password, second-factor setup, the
+  offer to set a lock PIN) have the new look, the latter with a bar carrying the logo and
+  *Sign out*, and fields lock while saving. The lock PIN is four boxes, asked for twice
+  when set; a wrong PIN no longer shakes but is shown at the field with the attempts
+  left. The first-run setup is a split page with the step list, a copy button for the
+  setup-token command and a button that derives the organization's slug from its name. All
+  of them follow the colour mode. An expired or used invitation link now says *This
+  invitation is invalid or has expired. Ask for a new one.* See
+  [Logging in](/pulsix/user/getting-started/#logging-in) and
+  [First setup](/pulsix/admin/installation/first-setup/).
+- **Redesigned personal account area.** *Security*, *Appearance*, *Notifications*,
+  *Profile*, *API tokens* and *My activity* have the new look, with the bell and the
+  version in the shell and light mode. Notifications are a table (events down, *In app* /
+  *E-mail* / *Browser* across) showing what is in effect and where it comes from; density
+  is three cards; the authenticator code is six boxes confirmed with *Confirm*, and the
+  secret and recovery codes have copy buttons. Changing sign-in methods, and regenerating
+  recovery codes, ask you to confirm it is you first; a refused regeneration says your
+  current codes still work. A first second factor on a password-only account warns that
+  API tokens were revoked, in the recovery-codes dialog or, for a passkey, in the passkey
+  dialog with *Done*. Tokens and *My activity* are tables with a filter bar and a columns
+  menu; a token secret is shown once and closed only with *Done*. See
+  [Account and security](/pulsix/user/account-and-security/).
+- **A redesigned app shell.** The top bar now carries breadcrumbs, the host search
+  (`⌘K` / `Ctrl+K`; *Enter* opens the host list filtered) and the bell. The account menu
+  at the foot of the sidebar shows your name, with *My account*, *API explorer*, a colour
+  mode choice (*Light*, *Dark*, *System*) and *Log out*, and the version above it.
+  Instance administrators find *+ New organization* in the organization switcher. On a
+  narrow screen a menu button opens the navigation as a drawer. See
+  [The interface](/pulsix/user/getting-started/#the-interface).
+- **Sign in again in place.** When your session ends, Pulsix no longer takes you to the
+  sign-in page. A dialog asks for your password and second factor, or a passkey; the page
+  behind it is hidden, and unsaved input survives signing in as the same account. A
+  different account lands on its own start page. See
+  [When your session has ended](/pulsix/user/account-and-security/#when-your-session-has-ended).
+- **Notices across the full width.** Notices about your session, a new version or demo
+  mode appear as strips under the top bar.
+- **Colour mode in the account menu.** It is the same saved choice as
+  *Settings → Appearance*.
+- **Light mode, as a preview.** *Settings → Appearance* has a *Colour mode* card with
+  *Light*, *Dark* and *System*; *Dark* stays the default. Pages that have not been
+  redesigned yet may still show colours meant for dark mode. See
+  [Appearance](/pulsix/user/account-and-security/#appearance).
+- **Error notifications stay until closed.** Warnings currently show the same way, as
+  errors.
+- **Dark mode contrast.** Secondary text is a little lighter, and chart lines have new
+  colours that are easier to tell apart for people with colour blindness.
+- **Some outlines now show their intended colour:** the underline of the selected tab,
+  focused fields and error panels.
+- **Upgrading.** Keep the managers and the web app on the same version. While managers are
+  upgraded one by one, a chosen colour mode may not save and may show dark until every
+  manager is upgraded.
 - **Batch file values ending in a backslash.** On Windows, a value for a `.bat` or
   `.cmd` command that contains a space and ends in `\` is now refused, because it
   reached the batch file with the backslash doubled. A check sending such a value shows

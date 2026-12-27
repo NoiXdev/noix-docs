@@ -429,7 +429,8 @@ one message naming all of them, not a flood of separate ones.
 
 An alert route never works around [muting](/pulsix/user/alerting/#muting-snooze-and-silence):
 nothing is sent for an alert while it is snoozed, or while its host is covered by a
-silence or a maintenance window. If the alert is still open once that mute ends, it
+silence or a maintenance window, or is a [host from Terraform](/pulsix/user/terraform/hosts/#while-an-apply-runs)
+whose workspace is applying a plan that deletes or replaces something. If the alert is still open once that mute ends, it
 is reported then — delayed until there is someone to usefully tell, not lost.
 
 ### Delivery windows
@@ -520,7 +521,8 @@ Everything else that interrupts a chain only **pauses** it, and it picks back up
 once the interruption ends — but not every pause costs the same wait:
 
 - The alert is [muted](/pulsix/user/alerting/#muting-snooze-and-silence) — snoozed,
-  covered by a silence, or inside a maintenance window. This is real silence: nobody
+  covered by a silence, inside a maintenance window, or muted while its host's Terraform
+  workspace applies. This is real silence: nobody
   was told anything while it lasted. The next step gets its full delay again once
   the mute actually ends, counted from that moment, not from wherever the clock
   would otherwise have reached. This holds for short windows too, even one that
@@ -568,6 +570,28 @@ long as that is within a day; a digest more than a day late is skipped, and the 
 one follows on schedule. Admins change the digest; operators see it.
 
 Each alert route's row menu has *Enable* or *Disable* next to *Edit* and *Delete*.
+
+## Terraform workspace notices
+
+Personal notifications gain three events that a member can switch per channel in the notification matrix: "Terraform plan waits for an apply" ("A plan of a Terraform workspace that no automatic apply took, for example because it deletes something.") and "Automatic apply corrected drift" ("An automatic apply put a workspace back to what its repository says.") and "Terraform run failed" ("A plan or an apply of a Terraform workspace failed."). The second is off by default. Channels of the organization gain the events `workspace.apply_waiting`, `workspace.drift` and `workspace.run_failed`, chosen per workspace on its Notifications card, with the placeholders `workspace.*` and `plan.*`, a plan section in a webhook body and `run.trigger` value `auto_apply`; the finished event of a Terraform run carries `run.kind` (`plan` or `apply`).
+Terraform runs send no generic "run failed" notice; see [Automation](/pulsix/user/terraform/automation/).
+A workspace notice is mailed or pushed only while the member still may act on some workspace: one whose role or grants no longer allow it gets the mail or push no more.
+
+### Runs that wait for a Terraform workspace
+
+Personal notifications gain two events that a member can switch per channel in the notification matrix: "Run waits for an apply" ("A run you started, asked for, approved, scheduled or set a webhook up for, or a follow-up of such a run, waits until a Terraform workspace has been planned and its changes applied.") and "Run did not start" ("A run you started, asked for, approved, scheduled or set a webhook up for, or a follow-up of such a run, ended without starting: a newer run replaced it, it was skipped, or it waited 24 h for an apply."). Both are on in the app by default and off for e-mail and push. They are sent for dry runs too.
+
+The notification rules of a job template gain the category "not started", beside "on failure", "on change" and "on success": a run of the template that ended without starting, because a newer run replaced it, it was skipped while its workspace had unapplied changes, or it waited 24 h for an apply. The rule's choice of manual runs or every run applies. Dry runs send no channel message, and a run that waits is never told on a channel.
+
+A schedule occurrence that a template skips while its workspace has unapplied changes is recorded as `skipped_not_in_sync` and reaches the schedule's "skipped / missed" rules. A webhook call it skips is answered skipped and logged as `skipped_not_in_sync` in the delivery log.
+
+The workspace notice "Terraform plan waits for an apply" can name the reason "Ansible runs wait for this plan to be applied"; the channel event's `plan.stopped` is then `runs_waiting`.
+
+See [Workspace as inventory](/pulsix/user/terraform/inventory/#what-a-person-is-told).
+
+### Hosts removed from Terraform
+
+Personal notifications gain the event "Hosts removed from Terraform" ("Hosts a Terraform state no longer lists: when they stop being monitored, and when they are deleted after the workspace's window."). It reaches the members who can see hosts, and is on in the app by default and off for e-mail and push. It comes once for each plan or apply whose listing marks hosts removed ("Hosts removed from Terraform: web-1, web-2") and once each time hosts are deleted after their window ("Hosts deleted after their removal from Terraform: web-1, web-2"). It names at most 20 hosts and counts the rest ("and 3 more"), and its link opens the host list. Notification channels have no such event. See [Hosts from Terraform](/pulsix/user/terraform/hosts/#when-a-host-leaves-the-state).
 
 ## Run requests
 

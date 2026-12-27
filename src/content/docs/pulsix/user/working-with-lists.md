@@ -14,6 +14,12 @@ Click a column name to sort by it. The first click sorts ascending, the second
 descending, and the third goes back to the list's default order. The arrow next to the
 name shows the current direction. Columns without an arrow cannot be sorted.
 
+Where the default order is a column's own, that column shows its arrow while you have
+chosen no other: the checks by key, the monitoring groups in their tree order, and the
+alerts newest first under *Open*. A first click on that column turns its direction. On
+the Alerts list a click on a heading only turns its direction; the newest-first order
+comes back with a click on *Open* that turns it down again.
+
 The sort is part of the address (`?sort=name&order=desc`), so you can bookmark or share
 it, and the Back button returns to it. Changing a filter keeps the sort.
 
@@ -30,6 +36,17 @@ Every list has the same toolbar above it:
 - **Reset** clears the search and every filter at once.
 - While anything is filtered, the toolbar shows *N of M*, for example *3 of 6 agents*.
 
+The [host list](/pulsix/user/hosts/#the-host-list) already has the redesigned filter bar:
+the filters sit in one row with the *Columns* menu at its end, *Reset filters* clears them,
+the count reads *N hosts* (the number that match, not *N of M*), and on a narrow screen
+everything but the search folds behind a **Filter** button. Its footer reads *25 per page*
+and *Page 1 / 2*.
+
+The four pages under *Checks* (checks, monitoring groups, rules and item decisions) and the
+Alerts list have the same filter bar. On the Checks pages the count shows while a search
+or filter is on and reads *N of M*, for example *3 of 16 checks*; on the Alerts list it
+reads *N alerts*, because the list is paged by the server.
+
 The search, the filters, the sort and the page are all part of the address. Reload the
 page, press Back, or share the link, and the list comes back exactly as it was.
 Changing a filter or the search goes back to page 1.
@@ -40,11 +57,13 @@ Which filters a list offers follows what its rows contain:
 |---|---|
 | Hosts | search, zone, *Managed*, *Monitored*, *With active runs* |
 | Runs | status, kind, trigger, template, schedule, host |
-| Alerts | state, severity, host; scope, acknowledged and muted under **+ Filter** |
+| Alerts | state, severity, host (from a host's page); scope, acknowledged and muted under **+ Filter** |
 | Fleet | host search, state, zone, monitoring group, tag |
 | Agents | search, status, *Outdated*; enrolment tokens: *Expired* |
 | Credentials | search, kind, *Expiring soon*, *Expired*, *Unused* |
 | Checks | search, plugin, state |
+| Monitoring groups | search |
+| Item decisions | verdict, check |
 | Maintenance | search, status (active now, upcoming, past) |
 | Rules | search, severity, state |
 | Templates | search, playbook, scope |
@@ -75,20 +94,34 @@ it, tick it to show it, and use the arrows (or drag a row) to change the order. 
 first column, the one that names the row, is always shown. *Restore defaults* brings back
 the columns a list starts with.
 
+On the Checks pages and the Alerts list a long value wraps between its words inside its
+column. A long note or an alert's reason shows two lines; point at it for the whole text,
+or open the row. In a narrow window a list that does not fit scrolls sideways to its last
+columns and the row menu.
+
 Your choice is saved with your account, so it applies in every browser, and a tab that
 comes back to the foreground picks up a change made in another tab. When a later version
 of Pulsix adds a column that a list shows by default, it appears in your list too; the
 columns you hid stay hidden. The *Appearance* settings page lists every list with its
 saved columns and a *Reset*.
 
+Your personal token list, *My activity* (under *My account*), the host list and a host's
+*Runs* tab use a different columns menu: it has a search, you move a column by dragging
+its handle (or with Space and the arrow keys), and a column you turn back on returns at
+the end rather than at its old place. *Show all*, *Reset order* and *Reset* sit at its
+foot. *My activity* has a filter bar with the time range and object type
+chips, the columns menu and the page size.
+
 ## Opening a row
 
-Click anywhere in a row to open it. A row that has a page of its own — a host, a
+Click anywhere in a row to open it (on the host list, click the host's name). A row that has a page of its own — a host, a
 group, a run, a playbook — opens that page; **Ctrl**-click (**⌘**-click on a Mac) or a
 middle click on its name opens it in a new tab. A row without a page opens the dialog
 you would otherwise reach through *Edit* in the row menu: checks, rules, maintenance
 windows, alert routes, channels, rotations, repositories, job templates, secrets,
-jump hosts and tokens. Alerts open their timeline, credentials their details.
+jump hosts, tokens, monitoring groups and item decisions. Alerts unfold their timeline
+under the row, credentials open their details. A viewer's press on a monitoring group
+opens its *Hosts*.
 Links and buttons inside a row keep doing their own thing, and with the keyboard
 **Tab** reaches each row's name and **Enter** opens it.
 
@@ -101,19 +134,48 @@ The **…** button at the end of a row opens the actions for that row. Actions t
 to be buttons inside a row are here now:
 
 - **Alerts:** *Acknowledge* and *Unacknowledge*, *Snooze* and *Unsnooze*, and *Show
-  timeline*, which opens the alert's history in a dialog.
+  timeline* or *Hide timeline*, which unfolds or folds the alert's history under its row.
 - **Jump hosts:** *Pin host key* and *Unpin host key*.
 - **Repositories, job templates and schedules:** their run, sync, edit and delete
   actions.
 - **Alert routes:** *Enable* and *Disable*.
-- **Hosts:** the capability switches, *Run template*, *View active runs* (when the
-  host has any) and *Delete*.
+- **Hosts:** *Open*, *Edit*, *Run command*, *Run template…*, *View active runs* (when
+  the host has any), the capability switches and *Delete…*.
 
 You only see the actions your role may use; a viewer's menu is shorter. Actions that
 destroy something still ask for confirmation.
 
+On the Checks pages and for a server's status pages, *Delete…* (or *Remove*) asks in a
+question that names what goes. While the deletion runs, the question stays open and
+shows that it is busy; if it is refused, the reason shows inside the question (on the
+Checks pages after *Deleting failed:*), which stays open so you can read it or cancel. When the deletion succeeds the question closes
+and the row is gone.
+
 **Right-click** a row for the same menu at the pointer. When the row opens a page, it
-also offers *Open in new tab* and *Copy link*.
+also offers *Open in new tab* and *Copy link*. On the host list, *Open* is itself a link
+instead: the browser's own menu on it opens the host in a new tab or copies the link.
+
+## On a phone
+
+On a narrow screen the lists under *Checks* (except the tree of monitoring groups) and
+the Alerts list show every row as a card: the row's name at the top, its state or
+severity at the top end, and the other columns as label and value lines below. The
+filters fold behind a **Filter** button, and a sort control above the cards replaces the
+column headings. The tree of monitoring groups
+scrolls sideways instead; its search results show as cards.
+
+## Trees
+
+The monitoring groups list is a tree. A group with child groups has an arrow before
+its name: press it to fold or unfold the groups under it, or use the left and right
+arrow keys on the row. A search lists the matching groups flat, each with its path.
+
+## Grouping
+
+The host list can group its rows by zone, each zone under a header row that folds and
+unfolds, with its count and the health of its hosts. It is on by default when the
+organization has more than one zone, and your choice is saved with your account. See
+[Grouped by zone](/pulsix/user/hosts/#grouped-by-zone).
 
 ## Density
 

@@ -12,8 +12,9 @@ zone's network. Agents do not connect to a worker: every agent connects to the m
 directly.
 
 Every organization starts with a `default` zone. Further zones are created from a zone
-picker with **New zone…**: in a host's form, in the **Add worker** dialog or in the
-**Enrol agent** dialog on the Agents page.
+picker: in a host's form, type the new zone's name and choose the entry that creates it;
+in the **Add worker** dialog or in the **Enrol agent** dialog on the Agents page, choose
+**New zone…**.
 
 A standard installation already runs one worker for the first organization's
 `default` zone, in its own container, enrolled automatically once the first setup is
@@ -103,6 +104,17 @@ PULSIX_ENROLL_TOKEN=pxw1.… docker compose up -d
    after every helper process a run leaves behind, and those stay as defunct entries
    until the container restarts. The bundled worker service does the same, and the
    certificate-bundle command below includes it.
+
+   The official worker image runs playbooks with ansible-core 2.22. Playbook authors
+   should read Ansible's
+   [2.22 porting guide](https://docs.ansible.com/ansible/latest/porting_guides/porting_guide_core_2.22.html),
+   for example for secret masking: Ansible now shows `$REDACTED$` for vault values and for
+   connection and become passwords. Pulsix's own secret variables still show Pulsix's
+   `[redacted]`.
+   Ansible 2.22 itself masks every value that comes from a vaulted file, wherever it appears
+   in the output and however short it is. A short vaulted value, such as `7`, can therefore
+   also mask part of a host name or a number in a task line or the recap. This masking is
+   Ansible's own, not Pulsix's; host attribution and run statistics are unaffected.
 4. Make the manager's worker port reachable from the worker machine, if it is not
    already. It is not published by default; see
    [Workers on other machines](/pulsix/admin/installation/docker-compose/#workers-on-other-machines).
@@ -267,6 +279,12 @@ keeps working either way:
 
 The same badges appear on the *Agents* page and on a host's **Agent** card. Update the
 manager first, then workers, then agents.
+
+### The Terraform column
+
+The Workers page has a Terraform column. A worker that can run Terraform jobs shows "Can run Terraform jobs (OpenTofu …)"; any other worker shows why: "Play-uid separation off", "The play-uid helper did not answer", "No usable OpenTofu, or a version other than the manager's", "Terraform turned off on this worker" or "Runs more than one job at a time; keep PULSIX_MAX_CONCURRENT at 1". See [Workers for Terraform](/pulsix/user/terraform/workers/).
+
+A run of a job template that takes its hosts from a Terraform workspace goes only to a worker that announces it can read a workspace's state: a worker of this release whose play-uid separation is on (`PULSIX_WORKER_PLAY_UID` set, and its setuid helper answering). A worker without the separation never gets such a run, and the run stays queued until a worker of the workspace's zone can take it. See [Workers for Terraform](/pulsix/user/terraform/workers/).
 
 ### After a restore
 

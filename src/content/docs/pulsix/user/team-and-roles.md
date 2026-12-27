@@ -17,6 +17,10 @@ sidebar:
 An organization always keeps at least one owner. Only owners can grant or revoke the
 owner role.
 
+Owners and admins can give a member single permissions on top of their role, for example
+running selected job templates as a viewer, personally or through an access group. See
+[Access groups and permissions](/pulsix/user/access-groups/).
+
 ## Settings
 
 Opening *Settings* in the organization's sidebar switches the left sidebar to the
@@ -46,6 +50,8 @@ group holds the pages of the organization you are in:
   it, owners and admins can change it. See [Assistant access](/pulsix/user/assistant-access/).
 - **Members**: the members and invitations, described below (owners and
   admins).
+- **Access groups**: named sets of members that get the same permissions (owners and
+  admins); see [Access groups and permissions](/pulsix/user/access-groups/#access-groups).
 - **Activity**: the activity feed (operators and above).
 - **API tokens**: see [Account and security](/pulsix/user/account-and-security/#api-tokens).
 - **Secrets**: the credentials of devices that checks from the Pulsix server read, such as
@@ -70,7 +76,10 @@ invitee receives a link that is valid for seven days, chooses a display name and
 password of at least 12 characters, and is asked to enrol a second factor. People
 who already have a Pulsix account (in another organization, for example) sign in to that account first and then open the link: the invitation shows
 which account they are signed in as and joins it with one click. Opening the link
-without signing in asks them to sign in; the invitation stays valid until then.
+without signing in asks them to sign in; the invitation stays valid until then. An
+expired or already used link says *This invitation is invalid or has expired. Ask for a
+new one.* (in German, *Diese Einladung ist ungültig oder abgelaufen. Bitte um eine neue.*),
+and the fields are locked while the request runs.
 
 Invitations are listed under the member table with the address, role, who sent
 them and when they expire. *Revoke* withdraws one, and its link stops working.
@@ -102,20 +111,41 @@ member page, it also shows the account's *Sign-in* and *Actions* sections; see
 [Users and organizations](/pulsix/admin/users-and-organizations/#account-actions).
 If you have lost your password or second factor, ask an instance administrator.
 
-### Extra permissions
+The member list has an **Access** column: how many access groups the member is in and
+how many permissions they hold personally, for example *2 groups · 1 permission*, or
+*None*.
 
-A member keeps their role and can be given single permissions on top of it, under
-*Extra permissions* on the member page. Today there is one: **Approve devices** —
-approving or rejecting devices that wait after connecting through a rollout link.
-Operators, admins and owners can do that through their role already, so it is meant
-for a viewer, for example a customer's IT contact; a permission the role already holds
-is not offered. The member list shows *+1* next to the role of a member with extras.
+### Access
 
-Extras apply while the member is signed in, and to their personal tokens unless a
-token is limited to a role below the member's own; that includes a personal assistant
-token holding the matching area. They never apply to organization tokens. Only owners and admins change them; each change appears in the
-activity feed. Removing a member removes their extras; changing the role to one that
-already includes an extra drops it.
+The **Access** card on the member page shows what the member may do on top of their role.
+Its top row lists the [access groups](/pulsix/user/access-groups/#access-groups) they are
+in, each a link to the group, with **Change groups** to tick or untick groups. Below, a
+table lists every permission they hold: the permission, what it applies to (*All
+templates* or the template names) and where it comes from, *Personal* or the group's
+name, which links to the group. Only personal rows are changed here, with *Edit* and
+*Remove*; a group's permissions are changed on the group's page. **Add permission** gives
+the member a personal permission (see [Giving a
+permission](/pulsix/user/access-groups/#giving-a-permission)). For an admin or owner the
+card says *Admins and owners can do everything below by role* instead of the table.
+
+Personal permissions replace what earlier versions called extra permissions: a member
+who had **Approve devices** now holds *Approve waiting devices* as a personal permission
+for everything, and nothing else changes for them. An extra permission added on a server
+that was not upgraded yet while the upgrade ran is not carried over: give it again
+afterwards. A permission the member's role already
+includes is not offered: today's permissions are both included from the operator role up,
+so the card offers them to viewers only.
+
+Permissions apply while the member is signed in, and to their personal tokens unless a
+token is limited to a role below the member's own. A personal assistant token uses them
+only through its areas, and with *Run templates* it only asks for runs (see [Through the
+assistant](/pulsix/user/access-groups/#through-the-assistant)).
+They never apply to organization tokens. Only owners and admins change them; each change
+appears in the activity feed. Removing a member removes their personal permissions and
+group memberships; changing the role to one that already includes a personal permission
+drops it.
+
+The permissions for Terraform workspaces are listed on [Access groups and permissions](/pulsix/user/access-groups/#terraform-workspace-permissions).
 
 ## Activity feed
 
@@ -124,6 +154,10 @@ who did what to which object, when, with a short summary. Filter by person or ob
 type; the [API](/pulsix/reference/api/) can also filter by time. Your own actions
 across all organizations are available through the API (`GET /api/v1/me/activity`);
 the app has no page for them yet.
+
+Turning a workspace's automatic apply on or off is recorded in the activity log as `PUT setWorkspaceAutoApply`, and an automatic apply is recorded as `workspace.auto_apply` with the schedule or the webhook as its actor. An apply that an approved request started is recorded on the workspace too, as `POST applyWorkspacePlan` with the approver as its actor and "(approved request …)" in its summary.
+
+Starting a waiting run anyway is recorded as `POST startJobAnyway` with the note. Turning a workspace's "Allow follow-ups" on or off is recorded as `PATCH updateWorkspace` with the switch's old and new value and, when it was turned off, how many queued follow-up runs it cancelled.
 
 ## Instance administrators
 

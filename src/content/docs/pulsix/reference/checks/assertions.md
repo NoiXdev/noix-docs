@@ -61,8 +61,18 @@ or `\n` instead. A line that does not follow the syntax is refused when you save
 check, with the reason.
 
 In the check form, assertions are edited as rows with the columns *Name*, *Subject*,
-*Operator*, *Value* and *Severity*; *Add assertion* adds a row. *Edit as text* switches
-to one line per assertion as above, *Edit as rows* back.
+*Operator*, *Value* and *Severity*. *Add assertion* adds a row, the remove button at a
+row's end removes it, and a count says how many there are of the most allowed, for
+example *2 of 32*. The **Rows** | **Text** switch shows the same list as text, one line
+per assertion as above, and back. Text that does not follow the syntax stays in the
+text view, which names the line to correct, and the check is not saved until it is
+corrected, so nothing is lost. A stored list that cannot be read as rows (for example
+one written by a newer version) opens as plain text with the reason under it; it, too,
+must be corrected before the check is saved, and *Edit as rows* appears once it can be
+read.
+
+When a save is refused because of one assertion, the reason shows on that assertion's
+row and the cursor goes to it.
 
 ## Operators
 

@@ -99,7 +99,7 @@ Under **Checks → New check**:
 - **Record type:** `A`
 - **Expected answer:** `192.0.2.10`
 
-Assertions are edited as rows or, with *Edit as text*, one entry per line.
+Assertions are edited as rows or, with the **Rows** | **Text** switch, one entry per line.
 
 ### In agent.yaml
 

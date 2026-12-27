@@ -73,8 +73,9 @@ directory, and all of them are stripped out of everything the run reports.
 Either way, the dialog then shows the **public key** once, with a comment
 `pulsix:<org>:<credential name>` (renaming the credential later updates the comment
 on every read), and three ready-made snippets to install it on the target: an
-`authorized_keys` line, a cloud-init snippet, and a Terraform snippet. Copy whichever
-fits how you provision the host. The private key itself is never shown, downloaded or
+`authorized_keys` line, a cloud-init snippet, and a Terraform snippet, each on its own
+tab with a copy button. Copy whichever fits how you provision the host. A host's SSH
+access dialog shows the same under *Install this key on the host*. The private key itself is never shown, downloaded or
 returned by the API.
 
 ## Expiry
@@ -120,6 +121,16 @@ A credential that nothing references yet re-keys immediately — no jobs.
 Rotation keeps the usage links intact: hosts and jump hosts keep pointing at the
 credential, and deleting it still requires clearing those references first.
 
+## Credentials for Terraform workspaces
+
+Two kinds serve Terraform workspaces.
+
+**S3 state backend** holds where a workspace keeps its state: Endpoint (empty for AWS), Region, Bucket, Key prefix, Path-style addressing, Server-side encryption and Skip S3 compatibility checks, plus the Access key ID and Secret access key, which are write-only ("Leave both empty to keep the stored keys."). "Test" checks the stored settings; it needs a saved credential, and while the form holds unsaved changes it waits with "Save the changes first: the test uses the stored settings and keys." Saving changes only the settings you touched, so a rename keeps a change another admin saved meanwhile. One credential serves one workspace, and two credentials may not overlap: a location inside a prefix of another credential's, or one that contains it, is refused. The list shows how many workspaces use each credential. See [State and secrets](/pulsix/user/terraform/state-and-secrets/).
+
+**Environment variables** holds provider credentials as name and value pairs. Values are write-only: "Values are never shown again. Saving new variables replaces the whole set; leave the rows closed to keep the stored ones." Names that steer the run (`PATH`, `TF_LOG*`, proxy and endpoint names and the others listed under State and secrets) are refused with "This name is one the run itself uses and cannot be set here." Use `TF_VAR_<name>` for a secret input variable.
+
+A credential that a workspace uses cannot be deleted, and a change of an S3 state backend's location that a workspace's state key no longer fits is refused.
+
 ## Usage and deletion
 
 Each credential's row shows what uses it — how many hosts and how many jump hosts.
@@ -145,8 +156,8 @@ Which jump host a managed host actually uses is resolved in this order:
 
 In the host dialog, the **Jump host** field offers three choices: **Inherited** (the
 default, which follows steps 2 to 4 and shows what it currently resolves to),
-**Direct, no jump host**, and a specific jump host from this list. *Create jump
-host…* in the same field adds a new one on the spot. Changing the field needs
+**Direct, no jump host**, and a specific jump host from this list. Typing a name that
+is not in the list offers *Create "name"*, which adds a new one on the spot. Changing the field needs
 permission to change the inventory, and creating a jump host needs permission to
 manage credentials.
 

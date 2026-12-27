@@ -60,6 +60,17 @@ factor.
 - The host list reads given hosts by id: `?id=…&id=…` (at most 500 ids; ids of
   other organizations or of deleted hosts are left out). Without `page`, all of them
   come in one answer and `limit` does not apply.
+- The host list groups by zone with `?group=zone` (page mode only; without `page` it
+  answers `422`): the hosts come ordered by zone name, then by the chosen sort. `folded`
+  names zones whose hosts are left out of the page and out of `total`; repeat it
+  (`?folded=…&folded=…`, or separate ids with commas). An id that names no zone of the
+  organization is ignored, a malformed one answers `400`, and `folded` without
+  `group=zone` answers `422`. The answer then carries `zones`, one entry per zone with a
+  matching host, folded ones included, in page order: `{zone_id, total, crit, warn, ok,
+  unknown}`. `total` counts the zone's hosts that match the filters, folded or not; the
+  four health counts add up to it and are present only for callers who may see checks
+  (`crit`: an open critical alert, `warn`: another open alert, `unknown`: not monitored
+  or a client whose agent is offline). Without `group`, nothing changes.
 - Errors are `application/problem+json` with `status`, `title`, `detail` and, for
   validation errors, an `errors` array with field locations.
 - Config objects support `If-Match` with the `ETag` returned on read, so concurrent
@@ -80,6 +91,31 @@ organization in the second form. Every request is checked again, so a revoked or
 token, a changed role or a switched-off organization takes effect on the next call. See
 [Account and security](/pulsix/user/account-and-security/#assistant-tokens).
 
+## Your preferences
+
+The appearance settings of the signed-in person live at `/api/v1/auth/me/preferences`.
+They are personal, so the endpoint needs a signed-in browser session; a token gets `403`.
+
+| Method | Path | Success |
+|---|---|---|
+| GET | `/auth/me/preferences` | 200 `{density, page_size, lists, color_mode?}` |
+| PUT | `/auth/me/preferences` `{density, page_size, lists, color_mode?}` | 200, the stored document |
+
+- `density` is `comfortable`, `standard` or `compact`; `page_size` is 10, 25, 50 or 100;
+  `lists` holds, per list, the chosen `columns` (with `known`) and an optional `group`.
+- `group` is the list's grouping; the host list uses `zone` or `none`, and an entry
+  without it means the list's default (grouped by zone when the organization has more
+  than one zone). A value that is not a short lower-case name answers `422`.
+- A `PUT` replaces the whole `lists` map, but an entry **without `columns`** keeps that
+  list's stored columns (and `known`), so a client can save a grouping alone;
+  `columns: null` clears them back to the list's defaults. `group` is taken as sent, so
+  leaving it out resets the grouping. A `GET` leaves `columns` out of an entry that has
+  none stored, for example `{"group": "zone"}`.
+- `color_mode` is optional and is `light`, `dark` or `system`. It is left out of the answer
+  while the person has never chosen one, and the app then shows dark. A PUT without it
+  (or with `null`) keeps the stored value, so a client that does not know the field never
+  wipes the choice. Any other value is refused with `422`.
+
 ## Members and invitations
 
 Member management lives under `/api/v1/orgs/{slug}/members` and `/invites`. Owners and
@@ -97,6 +133,81 @@ signed-in browser session (a token gets `403`).
 
 An invitation also stops working once the person who sent it can no longer manage
 members of the organization.
+
+Each member in `GET /members` carries `access_group_count` (the access groups they are
+in) and `grant_count` (the permissions granted to them personally). `GET /orgs/{slug}`
+carries `grants`: the permissions the caller holds there beyond the role with the
+credential used, each `{permission, all}`, where `all` is `false` when they hold it for
+some templates only.
+
+## Access groups and permissions
+
+[Access groups and permissions](/pulsix/user/access-groups/) live under
+`/api/v1/orgs/{slug}`. Every route below needs a signed-in browser session and the owner
+or admin role; any token gets `403`, whatever its role. Changes appear in the activity
+feed.
+
+| Method | Path | Success |
+|---|---|---|
+| GET | `/access/permissions` | 200 `{permissions: [{permission, kind, implies, request?, minimum_role}]}` — what can be granted |
+| GET | `/access-groups` | 200 `{access_groups: [...]}` — each `{id, name, description, member_count, revision, grants, updated_at}` |
+| POST | `/access-groups` `{name, description?}` | 201 the group + `ETag` |
+| GET | `/access-groups/{id}` | 200 the group with `members: [{user_id, display_name, email, role, added_at}]` + `ETag` |
+| PATCH | `/access-groups/{id}` `{name, description}` | 200 + `ETag` — requires `If-Match` |
+| DELETE | `/access-groups/{id}` | 200 `{}` — its memberships and grants go with it |
+| PUT | `/access-groups/{id}/members/{userId}` | 200 `{}` — adds a member; adding one already in the group changes nothing |
+| DELETE | `/access-groups/{id}/members/{userId}` | 200 `{}` — removes a member, likewise idempotent |
+| GET | `/access-grants?subject=&permission=&template=` | 200 `{access_grants: [...]}` |
+| POST | `/access-grants` `{subject: {kind, id}, permission, all, resource_ids?}` | 201 the grant |
+| PATCH | `/access-grants/{id}` `{all?, add?, remove?}` | 200 the grant |
+| DELETE | `/access-grants/{id}` | 200 `{}` |
+| GET | `/members/{userId}/access` | 200 `{user_id, role, groups, grants, effective}` |
+| GET | `/job-templates/{id}/access` | 200 `{roles: [{role, people}], grants}` — who may run the template |
+| GET | `/job-templates/{id}/runners` | 200 `{members, groups, member_total, group_total}` |
+
+- **Permissions.** `permission` is `templates.run` (*Run templates*) or `devices.approve`
+  (*Approve waiting devices*). `kind` is `template` for a permission whose grants select
+  templates and empty for one that always applies to everything; `request` names what a
+  holder's personal assistant token may ask for (`jobs.request` for `templates.run`).
+- **A grant** is `{id, subject: {kind, id, name}, permission, all, resources: [{id,
+  name}], held, updated_at}`. `subject.kind` is `user` or `group`. `all: true` covers every
+  template, including those created later, and `resources` is then empty. `held` is
+  `false` only for a former extra permission an older server removed during an upgrade:
+  it grants nothing until it is saved again or revoked.
+- **Creating.** A subject holds each permission once: a second grant of the same
+  permission answers `409`; edit the existing one. `resource_ids` holds 1 to 500 template
+  ids when `all` is `false`; `devices.approve` is always granted with `all: true` and no
+  `resource_ids`. A permission the
+  person's role already includes answers `422` (a group is never refused for that). An
+  empty or unknown permission, a template of another organization, more than 500 templates
+  or more than 200 groups answer `422`; a duplicate group name answers `409`.
+- **Editing.** `PATCH /access-grants/{id}` adds and removes templates, so two people
+  editing the same grant at once do not undo each other; `all` switches between all
+  templates and the selection. A change that would leave the selection empty answers
+  `422`: delete the grant instead.
+- **Filters.** `subject` is `user:{id}` or `group:{id}`; `template` lists the grants whose
+  selection names that template (grants of all templates are not listed).
+- **A member's access.** `groups` are the member's access groups (`{id, name}`), `grants`
+  their own grants and those of their groups, and `effective` per permission they hold
+  `{permission, by_role, all, resources}`: what is decided, whichever way they hold it.
+- **Runners.** `/job-templates/{id}/runners` is for any member who may see templates, in a
+  signed-in browser session; tokens get `403`. It names up to 20 people (display names
+  only) and up to 20 access groups who may run the template, with the totals.
+- `PUT /members/{userId}/extra-permissions` from earlier releases still works: it replaces
+  the member's personal grants of permissions that always apply to everything.
+
+**Per row.** A job template (list, read, create and `PUT`) carries
+`caller_permissions`: what the caller holds on it with this credential, by role or
+grant: `templates.run`, and `jobs.request` where the credential may ask for its runs. A
+job carries `caller_permissions` from its template (for a job without a template, what
+the role holds) and `caller_may_cancel`, which also decides *Do not start follow-ups*.
+On the jobs list both are left out when empty or false. They are hints for showing
+actions; the routes decide. `GET /job-templates?caller_permission=templates.run` lists
+only the templates the caller may run.
+
+A refused run of a template outside the caller's permission answers `403` with a detail
+such as *You may run other templates, not deploy-web. Ask an admin of this
+organization.*
 
 ## Schedules
 
@@ -180,6 +291,15 @@ the right to see templates; everything else the right to change them.
 | GET | `/repos/{id}/playbooks` | 200 `{sources?, playbooks: [...]}` — the playbooks the repository's last sync discovered |
 | POST | `/repos/{id}/playbooks` `{path}` | 200 `{playbook, created}` — registers a discovered path as a playbook, or returns the one already registered |
 
+- **Follow-ups for permission holders.** A template carries `grant_follow_ups`:
+  `as_configured` (the default) or `runnable_only`. A write without it keeps the stored
+  value; setting it needs the right to change templates and to run jobs. For a caller who
+  runs the template through a grant, `runnable_only` refuses a run (`POST
+  /job-templates/{id}/run`) or a retry (`POST /jobs/{id}/retry-failed`) whose follow-ups
+  include a template the caller may not run, with `422` and the problem's `code`
+  `follow_ups_not_runnable` and `templates: [{id, name}]`, the templates refused. Send the
+  run again with `follow_ups: []`, or the retry with `without_follow_ups: true`, to start
+  it without follow-ups. Follow-ups named in a run's body are checked whatever the setting.
 - **Fields.** A field of `extra_vars_schema` may carry `active` (absent means active),
   `origin` (`manual` when absent, `source`, `adjusted`, `gone`), `source` (`kind` —
   `argument_spec`, `vars_prompt`, `marker` or `sidecar` — with `role`, `entry_point`,
@@ -262,6 +382,31 @@ A body names `target_kind` (`host`, `inventory_group`, `monitoring_group`, `clus
 `target_id`, then either `starts_at` and `ends_at`, or `cron`, `duration` (for example
 `"90m"`) and `timezone`.
 
+## Item decisions
+
+[Item decisions](/pulsix/user/items/#decisions) live under
+`/api/v1/orgs/{slug}/item-decisions`. Everyone who can see checks can read them;
+operators (and above) change them.
+
+| Method | Path | Success |
+|---|---|---|
+| GET | `/item-decisions` | 200 `{decisions: [...]}` |
+| POST | `/item-decisions` | 201 `{decision}` |
+| GET | `/item-decisions/{id}` | 200 `{decision}` |
+| PUT | `/item-decisions/{id}` | 200 `{decision}` |
+| DELETE | `/item-decisions/{id}` | 200 `{}` |
+| POST | `/item-decisions/preview` | 200 `{matches, total, capped}` — what a pattern would match today; `matches` lists at most 200, `total` counts them all |
+
+A decision has `scope` (`org` or `host`), for a host decision `host_id`, then
+`check_key`, `match_kind` (`exact` or `glob`), `pattern`, `decision` (`ignore` or
+`watch`) and `note`. A host decision also carries `host_name`, the host's name, but only
+for a caller who may read hosts: an [assistant token](/pulsix/user/assistant-access/)
+with *Monitoring & alerts: read* but without *Inventory: read* gets the decision without
+it. It is also
+absent while the host cannot be read, and from servers older than this release, so a
+client should fall back to `host_id`. An item's `decided_by` (in the item lists) has the
+same shape and never carries the name.
+
 ## Workers
 
 The Workers page is backed by `/api/v1/orgs/{slug}/workers` and
@@ -341,7 +486,7 @@ curl -H "Authorization: Bearer pxt_…" \
 |---|---|---|
 | GET | `/settings/assistant` | 200 `{settings: {assistant_enabled, approved_runs_start_follow_ups}}` |
 | PUT | `/settings/assistant` `{assistant_enabled?, approved_runs_start_follow_ups?}` | Admins, signed-in browser session only. A field left out keeps its value; a body with neither answers 422 |
-| POST | `/job-templates/{id}/run-requests` `{reason, host_id?}` | 201 `{request, picture, fingerprint, approval_path}`; needs the operator role. `422` when `host_id` is outside the template's limit or the template's hosts match nothing; `429` when the token already has 20 requests waiting |
+| POST | `/job-templates/{id}/run-requests` `{reason, host_id?}` | 201 `{request, picture, fingerprint, approval_path}`; needs the operator role, or a personal assistant token of a member whose *Run templates* covers the template. `422` when `host_id` is outside the template's limit or the template's hosts match nothing; `429` when the token already has 20 requests waiting |
 | POST | `/jobs/{id}/retry-requests` `{reason}` | 201, as above, for a failed run's failed hosts; `429` as above |
 | GET | `/run-requests?status=` | 200 `{requests: [...]}`; `pending`, `approved`, `rejected` or `expired` |
 | GET | `/run-requests/pending-count` | 200 `{count}`: the requests waiting for a decision |
@@ -353,3 +498,30 @@ A request expires one hour after it was made. Each request carries
 `requested_by_token_name` and `token_state` (`active`, `revoked`, `expired` or
 `deleted`; `revoked` also when the token can no longer ask in this organization).
 Activity entries made with a token carry `token_name`.
+
+## Terraform workspaces
+
+Opening a plan of a workspace whose settings changed since the plan ran now answers 200 with no fingerprint and a `not_appliable` reason (`settings_moved`, `version_gone`, `expired`, `no_settings` or `not_pending`) instead of the 409 that earlier releases answered. The apply route still refuses with 409 when the plan changed under the caller. Jobs created by an automatic apply have the trigger `auto_apply`. A workspace has `GET` and `PUT /workspaces/{id}/notifications` for the channel rules of its Notifications card (reading needs read access, saving needs write access and the right to see channels). `GET /workspaces/{id}/plans/{plan}/events?run=plan|apply` returns the events of the plan's run or of the run that applied it, under the Terraform read area, so that an assistant that reads workspaces needs no access to jobs. An assistant's request for a job-template schedule without `template_id` answers 400. A 409 of a workspace, its plans, a run request's approval or rejection, or a workspace schedule's run carries a `code` next to its message: `busy`, `changed`, `decided`, `expired`, `name_taken` or `backend_taken`; a client should read the code, not the message, which may change.
+
+A job template can take its hosts from a Terraform workspace:
+
+- A job template has `inventory_source`, with `kind` `pulsix` or `workspace` and, for a workspace, the `workspace` (id and name) it reads; a save sends `{"kind": "workspace", "workspace_id": "…"}` or `{"kind": "pulsix"}`. Beside it, `inventory_wait` is `newest`, `all` or `skip`. A save that omits them keeps them; setting or changing the source needs an admin.
+- `GET /job-templates/{id}/run-preflight` tells, before a start, whether a run would wait: the workspace, its sync state, the pending plan, the policy, `would_wait`, `would_replace`, `skipped`, and who can apply. With `?check_mode=true` it asks about a dry run: `would_replace` then names an older waiting dry run, not a real run.
+- A job has `inventory_workspace`, `waiting_for` (the workspace, its sync state, the plan, `since` and who can apply), `end_reason` (`replaced_by_newer`, `skipped_not_in_sync` or `wait_expired`) with `replaced_by`, and `wait_override` for a run started anyway. The runs list's `status` filter takes `waiting_for_apply` and `not_started`.
+- `POST /jobs/{id}/start-anyway` with a `note` of 3 to 500 characters starts a waiting run; it needs an admin and a signed-in session.
+- `GET /workspaces/{id}/waiting-runs` lists the waiting runs, oldest first, with `total`. A workspace has `waiting_runs` (their count) and `allow_follow_ups`, which `PATCH /workspaces/{id}` sets (admins).
+- A run request's picture has `inventory_workspace`, and its detail `inventory_workspace_sync_state`.
+- New 409 codes: `not_in_sync` (the template skips runs while its workspace has unapplied changes; the answer carries `workspace` and `pending_plan_id`) and `in_use` (a workspace that templates or queued runs read cannot be deleted). `POST /triggers/{id}/pending/run` answers `skipped_not_in_sync` with `workspace` and `pending_plan_id` when the collected run was dropped for that reason.
+- A schedule run and a webhook delivery have the outcome `skipped_not_in_sync`. A job template's notification rules take the category `not_started`. The personal notification events `run_waiting_for_apply` and `run_not_started` are new, and `plan.stopped` can be `runs_waiting`.
+
+Hosts from Terraform (see [Hosts from Terraform](/pulsix/user/terraform/hosts/)):
+
+- `GET /workspaces/{id}/hosts` needs read access to the workspace. It answers `listing` (`at`, `serial`, `count` and a `note`: `no_state`, `encrypted`, `unreadable`, `too_large`, `old_worker` or `sync_failed`; null while there is neither a listing nor a note) and `hosts`: the state's hosts, sorted by name and then by resource address, then the workspace's hosts it no longer lists (`in_state: false`), by resource address. A row has `name`, `address`, `groups`, `resource`, an optional `problem` (`sensitive`, `name`, `address`, `duplicate` or `variables`), `host` (`id`, `managed`, `monitored`, `removed_at`) for a host Pulsix monitors, or `unmonitorable` (`name`, `problem` or `name_taken`). Without the right to see hosts, a row has no `host` and no `name_taken`, and the hosts no longer listed are left out. A value the state marks sensitive is never returned.
+- `POST /workspaces/{id}/hosts/monitor` with `refs` (1 to 500 resource addresses) needs read access to the workspace and the right to change hosts. It answers `created` (`ref`, `host_id`) and `refused` (`ref`, `reason`: `name`, `problem`, `name_taken`, `not_listed` or `already_monitored`); one refused ref does not stop the others.
+- `POST /hosts/{id}/detach` needs the right to change hosts and answers the host, now `manual`. A manual host answers 409.
+- A host has `source` (`manual` or `terraform`) and, for a host from Terraform, `terraform`: `groups`, `not_mirrored`, `removed_at`, `deletes_at`, `replaced_at`, `paused_until`, `listed_name`, and, for a caller who can read workspaces, `workspace` (`id`, `name`) and `ref`. The host list takes `?source=manual` or `?source=terraform`.
+- Changing the name or the address of a host from Terraform answers 409, as does removing an inventory membership with `source` `terraform` (a membership has `source` `manual` or `terraform`) and deleting an inventory group that holds such memberships; each message says to detach the host (or hosts) from Terraform. Deleting a workspace that has hosts from Terraform that are not marked removed answers 409 with the code `terraform_hosts` and `host_count`, how many such hosts it has.
+- The host list's `?monitored=true` leaves out hosts that the state no longer lists, and `?monitored=false` includes them: it filters on whether the host is monitored in effect.
+- A workspace has `removed_host_retention_days` (0 to 365), which `PATCH /workspaces/{id}` sets (admins); saving it alone does not change the workspace's revision, so a pending plan stays appliable.
+- The run preflight has `host_count`, and a run request's detail `inventory_workspace_host_count`: how many hosts the state listed when it was last read.
+- An alert's `closed_reason` can be `removed`, and its `mute_reason` `terraform_apply`. The personal notification event `terraform_host_removed` is new; its inbox item's subject has `hosts` and `hosts_more`. A monitoring group's selector takes `host.source` and `host.tf_group`.

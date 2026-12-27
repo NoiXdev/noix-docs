@@ -60,9 +60,19 @@ connections that are already open.
 role. *Waiting devices: approve* cannot be given to an organization token: create a
 personal assistant token under *My account → API tokens* instead. It works only while you
 hold the permission to approve devices in that organization (operator or above, or the
-extra permission **Approve devices**) and the token's role there is your own. Approving
+permission **Approve waiting devices**, personally or through an [access
+group](/pulsix/user/access-groups/)) and the token's role there is your own. Approving
 turns the device's monitoring on; rejecting removes the device and cannot be undone. The
 activity feed names the token.
+
+A personal assistant token can also hold *Jobs: request runs* below the operator role,
+when you hold **Run templates** in that organization, personally or through an access
+group, and the token's role there is your own (see [Access groups and
+permissions](/pulsix/user/access-groups/#through-the-assistant)). The assistant then asks
+for runs and retries of the templates your permission covers, and only those: a request
+for another template is refused with *You may request runs of other templates, not …*.
+It never runs anything itself, and an operator, admin or owner approves each request, as
+for everyone else. An organization token never gets this.
 
 Every tool an assistant can use, with the area that unlocks it and the role it needs, is
 listed under **Developer → MCP** (see [Developer area](#developer-area)).
@@ -241,6 +251,12 @@ before you approve, or leave the switch off so that approved runs start no follo
 revisions change before you approve, the approval is refused and the page reloads, like
 any other change.
 
+## Terraform workspaces
+
+The token dialog has a row "Terraform" with the areas "Terraform: read" (workspaces, their plans and the output of their runs, never a secret value) and "Terraform: request plans and applies" (also ask for plans and for the apply of a reviewed plan, which a person still has to approve). Six tools belong to them: list workspaces, get a workspace, get a plan, get a run's log, request a plan, request an apply. The assistant never approves, never edits a workspace, its schedules or webhooks, or its repository, and never sees a secret value. An assistant token without the Terraform read area gets "not found" for the schedules and webhooks of a workspace, and for its plan and apply runs and their requests: the runs list and the request list leave them out. In a token list the areas appear as "Terraform: read" and "Terraform: request plans and applies".
+
+The assistant's run list filters by status also with `waiting_for_apply` (runs waiting for their workspace's apply), `not_started` (runs that ended without starting) and `active` (queued, claimed, running or cancelling). The filters `waiting_for_apply` and `not_started` need a token with the area "Terraform: read"; without it they are refused. The assistant's template tools show that a template takes its hosts from a workspace (`kind` `workspace`) but name no workspace to a token without that area; the workspace and its sync state show only with it. When it asks for a run of a template that takes its hosts from a Terraform workspace, the request names the workspace and no hosts: naming hosts is refused, and a limit narrows the template's own. The request detail shows the workspace's sync state, and a run of a template that skips runs while its workspace is not in sync cannot be approved until it is. A retry of such a run cannot be asked for: the assistant asks for a run of the template with a limit that names the failed hosts instead.
+
 ## Connect Claude Code
 
 Keep the token out of every configuration file and out of the conversation: Claude
@@ -387,7 +403,9 @@ pulsix-assistant-customer-a`) and its helper, and revoke the token in that Pulsi
   buttons, and where to create a token. Below, every tool an assistant can use, grouped
   by the area that unlocks it: what it does; whether it only reads, changes something or
   cannot be undone; whether only a personal token gets it; the minimum role and the
-  permissions it needs; and its fields. Tools your role cannot use say what they need.
+  permissions it needs; and its fields. Tools your role cannot use say what they need,
+  for example *Needs Operator or a granted permission: Run templates* for the tools that
+  ask for runs: a grant holder's personal assistant token gets them.
   The list comes straight from the server, so it always matches what assistants get.
   Tool texts are in English on purpose: they are what the assistant reads.
 
