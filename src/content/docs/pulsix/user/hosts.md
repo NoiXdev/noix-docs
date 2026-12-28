@@ -50,7 +50,8 @@ the address, so Back and reload keep them.
   host from Terraform) and *Delete…*. *Open* is a link:
   the browser's own menu on it opens the host in a new tab or copies the link. Opening
   the menu does not open the host. *Run command* opens the *Run command* dialog, which
-  runs one shell command, with this host already selected. *Run template…* starts a job
+  runs one shell command, with this host already picked; more hosts are found by typing
+  their name (see [Ad-hoc commands](/pulsix/user/playbooks-and-jobs/#ad-hoc-commands)). *Run template…* starts a job
   template on this host only (see [Running a template on one
   host](#running-a-template-on-one-host)). Both are offered only on managed hosts (on a
   host that its Terraform state no longer lists they are disabled, with why), and

@@ -524,34 +524,59 @@ that get an agent, and the follow-ups. Choose:
   the collected run waiting, and it still starts at its time.
 - **Cancel** — preselected, so pressing Enter never starts anything.
 
-Ad-hoc commands have no dry run: a command would simply be skipped. Repository-sync
-triggers have none either.
+Ad-hoc commands have no dry run: a command would simply be skipped, and *Run command*
+says so above its buttons, beside the dry run's flask icon. Repository-sync triggers have
+none either.
 
-After *Start run* the run page opens. Its
-sidebar shows the run's status, the actions, and the facts: zone, worker, what
-triggered it (a schedule links to it), and when it started and finished. The actions are
+After *Start run* the run page opens. Its header names the run by its short id, with
+its status beside it and the kind and template under it. The actions sit at the
+header's end (right under the title on a phone), and the facts follow on one line:
+zone, worker, what triggered it (a schedule links to it), when it started and finished,
+the run group and, where the run checks out a fixed commit, that commit with a copy
+button. Notices about the run's start show in the header as well: a run waiting for a
+worker that can check out its commit, a run waiting for a Terraform apply or one that
+did not start, and who started a run anyway. An error and the warnings of a cancelled
+run show under **Result**. The actions are
 *Cancel run* while the run is live and *Retry failed* once it has ended. *Retry failed*
 appears for whoever may run the run's template; *Cancel run* and *Do not start follow-ups*
 for operators and above, and for someone who started the run through a
 [permission](/pulsix/user/access-groups/) on its template. A run without a template
-follows the role alone. The page is split into sections:
+follows the role alone.
 
-- **Result**: progress by play and task, the state of each host, and a card for every
-  failed task with the error and, where Pulsix can tell, a hint such as a missing
-  host variable,
-- for a [dry run](#dry-runs), a **Dry run** banner with the tags it was limited to,
-  whether differences are shown and whether it checked an unsaved draft; the host
-  table then counts each host's *ok*, *changed*, *skipped*, *failed* and *unreachable*
-  tasks, and the event log shows the differences of each change,
+The page is split into sections. A menu beside them lists them and marks the one you
+are reading; in a window narrower than 1280 pixels the page is one column and the menu
+is a single button above the sections. A link to a section, such as one ending in
+`#log` or `#changes`, opens the page at that section. A [dry run](#dry-runs) shows a
+**Dry run** banner above the sections, with the tags it was limited to, whether
+differences are shown and whether it checked an unsaved draft; what it would change is
+listed under **Changes**. The sections are:
+
+- **Result**: a table with one row per host and the number of its *ok*, *changed*,
+  *failed*, *unreachable* and *skipped* tasks (a dot for none). Press a column heading
+  to sort by it; pressing again reverses the order, so the hosts with the most failed
+  tasks come first after two presses,
+- **Changes**, when tasks reported differences (a dry run with *Show differences*, or a
+  task of a real run that reports its differences): one entry per host and task, the first one open, each
+  with a *Unified* | *Split* switch and the unchanged lines folded. The section menu
+  shows how many there are,
 - **Run group**, when the run has siblings started by the same trigger, with a link to
   each,
-- **Event log**: the live log, colour-coded for ok, changed, failed and skipped, with
-  every secret the run used replaced by `[redacted]`
+- **Event log**: the live log, one line per event with its line number, its time and
+  the state, host and task, the task two spaces after the host. The time is in UTC, like
+  the *Started* and *Finished* facts. The whole line takes the colour of its state: green
+  for ok, amber for changed, red for failed and unreachable, muted for skipped. Output
+  follows as muted lines indented under the host, and a run that was handed out again
+  shows each attempt under its own heading. Until the first event arrives, the section
+  says *No events yet.*
+  Every secret the run used is replaced by `[redacted]`
   ([details](/pulsix/admin/security/#run-logs); values Ansible itself masks, such as vault
-  values, show as `$REDACTED$`); it comes last because it grows.
-  While the run is live the page follows the newest event; scroll up to read back and
-  following stops, or turn it off with the **Follow** switch above the log. Your browser
-  remembers the switch for the next run,
+  values, show as `$REDACTED$`). The log scrolls in its own box on a dark background in
+  both colour modes, and it comes last because it grows. Above it, a search field finds
+  text in the log, shows how many lines match and steps to the next and previous one;
+  the buttons beside it copy the whole log and download it as `run-<short id>.log`. While the
+  run is live the log follows the newest line; scroll up to read back and following
+  stops. **Follow** turns it on again, and **Jump to latest**, which counts the lines
+  that arrived meanwhile, takes you to the end,
 - when the playbook's repository or template carries any, a **Vault identities**
   section listing every label the run received and whether it came from the
   repository or the template — the place to check first when a run fails to
@@ -573,15 +598,22 @@ Template variables of type *secret* are stored encrypted and shown only as *stor
 leaving such a field unchanged when you save the variables keeps the stored value.
 
 Runs are kept for the configured [retention](/pulsix/admin/configuration/retention/)
-period and listed under *Runs*. A whole row opens the run, and its **⋯** menu has
-*Open* and, for a run that is queued or still running, *Cancel run*. Filter the list
-by status, kind, template and what started a run — by hand, a schedule (and which one), a
-webhook, a follow-up or Pulsix itself — and by mode: *Dry runs* or *Real runs*. Dry runs carry a
-*Dry run* badge. You can also filter by host: the *Runs* section of a [host's page](/pulsix/user/hosts/#runs-for-a-host)
-links to the runs that targeted that host, shown as a removable *Host: name* chip that
-works together with the other filters. After a host is deleted, filtering by it lists
-nothing; its runs stay in the unfiltered list. Like every list, the runs list keeps its
-filters in the address (see [Working with lists](/pulsix/user/working-with-lists/#search-and-filters)).
+period and listed under *Runs*. The head of the page has two tabs, **Runs** and **Run
+requests**; the second shows how many requests wait for a decision (see [Approve a
+run](/pulsix/user/assistant-access/#approve-a-run)). The list names each run's template
+and zone. A whole row opens the run, and its **⋯** menu has *Open* and, for a run that
+is queued or still running, *Cancel run*; for an admin, a run that waits for a Terraform
+apply also offers *Start anyway…*. *Status* and *Kind* are pickers in the filter bar;
+**+ Filter** adds what started a run — by hand, a schedule (then also which one), a
+webhook, a follow-up or Pulsix itself — the template, and the mode: *Dry runs* or *Real
+runs*. Every filter that is set shows as a pill whose cross removes it, and *Reset filters*
+clears them all. Dry runs carry a *Dry run* badge. You can also filter by host: the
+*Runs* section of a [host's page](/pulsix/user/hosts/#runs-for-a-host) links to the runs
+that targeted that host, shown as a removable *Host: name* pill that works together with
+the other filters. After a host is deleted, filtering by it lists nothing; its runs stay
+in the unfiltered list. Like every list, the runs list keeps its filters in the address
+(see [Working with lists](/pulsix/user/working-with-lists/#search-and-filters)). On a
+phone each run is a card.
 
 ### Cancelling a run
 
@@ -589,6 +621,12 @@ filters in the address (see [Working with lists](/pulsix/user/working-with-lists
 seconds to finish what it is doing; whatever it has not ended by then is ended along
 with everything else the run started on the worker. The job becomes **cancelled**,
 the live log stops, and Pulsix starts nothing new on any host.
+
+Stopping a Terraform apply asks first, because it can leave resources half made and the
+state locked: on the run page while the apply runs, and in the list's **⋯** menu for
+every apply that has not finished yet, since a row's status can be a moment old. The
+question stays open while the stop is sent and shows a refusal inside it. See [Stopping
+an apply](/pulsix/user/terraform/plans-and-applies/#stopping-an-apply).
 
 This needs a worker of this release or newer (see the
 [changelog](/pulsix/reference/changelog/)). A worker you added from the Workers page
@@ -625,8 +663,14 @@ A run of a template that takes its hosts from a Terraform workspace can wait for
 *Run command* — on the *Runs* page, or on a managed host's page and in its row of the
 host list — runs a single shell command against the managed hosts you pick in the
 dialog, without a playbook or a template — useful for a one-off check or
-fix. It streams to the same run page as a template run, with the same per-host
-results. The command is entered in the same code editor as playbooks.
+fix. Find the hosts by typing part of their name: the picked hosts show as chips in the
+field, each host's zone at the end of its line, and the count of picked hosts under it.
+When more hosts match than the list shows, the field says so; type more to narrow it. A
+host that its Terraform state no longer lists is shown but cannot be picked, with
+*Removed from Terraform* under its name. A missing host or command is pointed out at its
+field when you press *Start run*. The run streams to the same run page as a template
+run, with the same per-host results. The command is entered in the same code editor as
+playbooks.
 
 ## Where a job runs
 
@@ -685,8 +729,8 @@ with a link to its run, or *Skipped* or *Dismissed* with the reason, such as *th
 failed*, *none of the hosts is in this template's scope* or *every host is in a
 maintenance window*. If the follow-up's template is still running when the follow-up
 comes due, it shows *Due* with the reason *waiting for the active run of …* until that
-run ends. While a run is live, **Do not start follow-ups** in its sidebar drops the
-ones still waiting; follow-ups already started are ordinary runs and are cancelled
+run ends. While a run is live, **Do not start follow-ups** in its header drops the
+ones still waiting, after asking first; follow-ups already started are ordinary runs and are cancelled
 like any other.
 
 *Retry failed* on a run that had follow-ups starts those follow-ups, once the retry

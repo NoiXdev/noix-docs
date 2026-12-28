@@ -170,7 +170,7 @@ The workspace's "A run failed" event and the personal "Terraform run failed" not
 
 ## Start anyway
 
-An admin can start a waiting run without the apply: "Start anyway…" on the run, signed in to the web interface. The dialog "Start this run anyway?" says "The run starts without waiting for the apply and reads the hosts of the state as it is now. The note goes into the audit log." and asks for a "Note" ("3 to 500 characters: why the run cannot wait for the apply.").
+An admin can start a waiting run without the apply: "Start anyway…" on the run, or in the run's **⋯** menu on the *Runs* list, signed in to the web interface. The dialog "Start this run anyway?" shows, above the note, "The run starts without waiting for the apply and reads the hosts of the state as it is now. The note goes into the audit log." and asks for a "Note" ("3 to 500 characters: why the run cannot wait for the apply.").
 
 The run page then shows "Started anyway by … — …" with the note, and the activity log records `POST startJobAnyway` with the note. A run started anyway is no longer replaced and does not expire. "Start anyway…" is offered only while the run waits; if it stopped waiting meanwhile, the dialog says "This run no longer waits for an apply. The page shows what it does now."
 

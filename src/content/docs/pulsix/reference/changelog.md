@@ -82,6 +82,33 @@ New and changed:
   [Rules and states](/pulsix/user/rules-and-states/), [Items](/pulsix/user/items/),
   [Alerting](/pulsix/user/alerting/#where-to-find-alerts) and [Working with
   lists](/pulsix/user/working-with-lists/).
+- **Redesigned run pages.** The runs list, a run's page, the run requests list and a
+  request's page have the new look, in light and dark mode; the event log and the
+  differences keep their dark background in both. *Runs* and *Run requests* are two tabs
+  of one page head, the second with the number of waiting requests. The runs list has the
+  new filter bar (*Status* and *Kind*, the rest under **+ Filter**, each set filter a
+  removable pill), names each run's template and zone instead of a short id, and shows
+  cards on a phone. A run's page has a header with its status, its actions and the facts
+  on one line, a menu of its sections (in a window narrower than 1280 pixels the page is
+  one column with the menu on top), a host table that sorts by any column, and a new
+  **Changes** section with each task's differences per host, unified or side by side.
+  The event log can be searched, copied and downloaded, numbers its lines, shows each
+  line's time in UTC, scrolls in its own box, and follows the newest line with *Follow*
+  and *Jump to latest* (the *Follow* switch is no longer remembered by the browser); a
+  changed task's line is amber. A link to a section, such as `#log` or `#vars`, opens
+  the page at that section. *Run command* finds hosts by typing their name and says
+  beside the dry run's flask icon why it has no dry run. On a
+  request's page **Approve** and **Reject** sit in the header, with every notice above
+  the picture. *Reject*, *Do not start follow-ups* and stopping an apply ask in a
+  question that stays open while it runs and shows a refusal inside it. Fixed: while such
+  a question runs, and while a delete question runs, the keyboard focus stays in the
+  question instead of falling back to the page behind it. Fixed: *Cancel
+  run* in the runs list's **⋯** menu now asks before it stops a Terraform apply, as the
+  run page does, and the *Start this run anyway?* dialog now shows that the note goes
+  into the audit log (before, only screen readers read it). See [Running and following a
+  job](/pulsix/user/playbooks-and-jobs/#running-and-following-a-job), [Approve a
+  run](/pulsix/user/assistant-access/#approve-a-run) and [Stopping an
+  apply](/pulsix/user/terraform/plans-and-applies/#stopping-an-apply).
 - **Host names on item decisions in the API.** The item decision answers carry
   `host_name` for a host decision, only for a caller who may read hosts; an assistant
   token with *Monitoring & alerts: read* but without *Inventory: read* gets the decisions

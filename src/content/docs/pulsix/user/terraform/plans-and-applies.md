@@ -54,7 +54,7 @@ An apply uses the exact commit the plan was made from. If that commit is no long
 
 ## Stopping an apply
 
-A running plan or apply can be stopped from its run page by the person who started it while they may still plan (for a plan) or apply (for an apply) on the workspace, and by any operator, admin or owner. For an apply the dialog warns: "Stopping an apply can leave resources half made and the state locked. OpenTofu gets up to 15 minutes to stop."
+A running plan or apply can be stopped from its run page by the person who started it while they may still plan (for a plan) or apply (for an apply) on the workspace, and by any operator, admin or owner. For an apply the dialog warns: "Stopping an apply can leave resources half made and the state locked. OpenTofu gets up to 15 minutes to stop." An apply can also be stopped with *Cancel run* in its **⋯** menu on the *Runs* list, which asks the same question. The list asks it for every apply that has not finished, a queued one included, because a row's status can be a moment old; the run page asks while the apply runs. The question stays open while the stop is sent and shows a refusal inside it.
 
 - OpenTofu is asked to stop first and is given up to 15 minutes to write the state it has changed; only then is it killed. A plan is given 60 seconds.
 - Resources that were being created or changed when you stopped may be half made. Look at the apply overview and at the provider, then plan again.

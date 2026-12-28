@@ -83,8 +83,9 @@ templates and read the logs, *Inventory: write*, *Repositories & playbooks: writ
 
 ## Approve a run
 
-When the assistant asks for a run, it gives you a link. The request also appears under
-*Runs → Run requests*, and the navigation shows how many are waiting. If you may approve
+When the assistant asks for a run, it gives you a link. The request also appears on the
+*Run requests* tab of the *Runs* page, whose tab shows how many are waiting, and the
+navigation shows the same number. If you may approve
 runs, the browser tab shows it too: its title starts with the number of waiting
 requests, for example `(2) Pulsix`, and its icon gets a blue dot, both gone once nothing
 waits. Only the organization open in that tab counts, and the number refreshes about
@@ -103,8 +104,19 @@ It also names the token that asked and the person the token belongs to. If that 
 can no longer ask for runs here (it was revoked, expired or deleted, or the
 organization no longer allows it), the page says so; approving still starts the run.
 
+**Approve** and **Reject** sit at the top of the page, in its header (right under the
+title on a phone), with *Approving starts exactly what this page shows.* Every notice
+about the request shows in the header too, above the picture: that it changed since you
+opened it, the zones an earlier attempt already covers, a workspace that is not in sync,
+a wait for the repository's sync or its failure, a token that can no longer ask, a
+Terraform request's refusal (with *Reload* when its plan changed), and the open change
+reviews of a schedule or trigger. A menu lists the picture's sections; in a window narrower than 1280 pixels the page is one
+column with the menu above it, and a link ending in `#vars` opens the page at the extra
+variables.
+
 - **Approve** starts the run, with you as the one who started it.
-- **Reject** refuses it.
+- **Reject** refuses it. It asks first, naming the request's reason; the question stays
+  open while the rejection is sent, and a refusal shows inside it.
 
 Approving needs the operator role or higher and a signed-in browser session; no token
 can approve. If anything the run would use changed after you opened the page, the

@@ -47,6 +47,12 @@ Alerts list have the same filter bar. On the Checks pages the count shows while 
 or filter is on and reads *N of M*, for example *3 of 16 checks*; on the Alerts list it
 reads *N alerts*, because the list is paged by the server.
 
+The two lists under *Runs* (the runs and the run requests) have this filter bar too. On
+the runs list *Status* and *Kind* are pickers and the rest sit behind **+ Filter**; on
+the run requests *Status*, *Kind* and *Template* are pickers. Every filter that is set
+shows as a pill, *Reset filters* clears them all, and while a filter is on the count reads *N
+runs* or *N requests*.
+
 The search, the filters, the sort and the page are all part of the address. Reload the
 page, press Back, or share the link, and the list comes back exactly as it was.
 Changing a filter or the search goes back to page 1.
@@ -56,7 +62,8 @@ Which filters a list offers follows what its rows contain:
 | List | Filters |
 |---|---|
 | Hosts | search, zone, *Managed*, *Monitored*, *With active runs* |
-| Runs | status, kind, trigger, template, schedule, host |
+| Runs | status, kind; trigger, schedule, template and dry or real runs under **+ Filter**; host (from a host's page) |
+| Run requests | status, kind, template |
 | Alerts | state, severity, host (from a host's page); scope, acknowledged and muted under **+ Filter** |
 | Fleet | host search, state, zone, monitoring group, tag |
 | Agents | search, status, *Outdated*; enrolment tokens: *Expired* |
@@ -141,6 +148,9 @@ to be buttons inside a row are here now:
 - **Alert routes:** *Enable* and *Disable*.
 - **Hosts:** *Open*, *Edit*, *Run command*, *Run template…*, *View active runs* (when
   the host has any), the capability switches and *Delete…*.
+- **Runs:** *Open*, *Cancel run* for a run that is queued or running (stopping a
+  Terraform apply that has not finished asks first), and, for an admin, *Start anyway…*
+  on a run that waits for a Terraform apply.
 
 You only see the actions your role may use; a viewer's menu is shorter. Actions that
 destroy something still ask for confirmation.
@@ -157,8 +167,8 @@ instead: the browser's own menu on it opens the host in a new tab or copies the 
 
 ## On a phone
 
-On a narrow screen the lists under *Checks* (except the tree of monitoring groups) and
-the Alerts list show every row as a card: the row's name at the top, its state or
+On a narrow screen the lists under *Checks* (except the tree of monitoring groups), the
+Alerts list and the two lists under *Runs* show every row as a card: the row's name at the top, its state or
 severity at the top end, and the other columns as label and value lines below. The
 filters fold behind a **Filter** button, and a sort control above the cards replaces the
 column headings. The tree of monitoring groups
