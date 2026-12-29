@@ -41,6 +41,27 @@ The consequence is a shape that holds across the package:
 
 So the one line of bundler configuration lives in the application that has the bundler, and a component's state cannot drift from the thing driving it.
 
+## Links go through your router
+
+A component that takes `to` draws its link with your router's link component, once you hand it over. In Vue that is `createLinkDoor`, installed with `app.use`, or `provideLinkDoor` for part of the tree. In React it is `<LinkDoorProvider door={…}>`.
+
+```ts
+const door = { component: Link, prop: 'to' };
+```
+
+The component receives the destination in that one prop. Some routers take a destination apart instead, with the path, the search and the parameters as props of their own. For those, give the door `props`. What it returns for a destination is what your link component receives:
+
+```ts
+const door = {
+  component: Link,
+  props: (target) => (typeof target === 'string' ? { to: target } : target),
+};
+```
+
+A tile with `to: { to: '/jobs', search: { status: ['open'] } }` then draws your `Link` with `to` and `search`.
+
+An address outside the application, a download and a link with a `target` other than `_self` stay plain links. The part's own class, attributes and listeners win over what `props` returns. To give every link a class or a listener, hand the door a component of your own that adds it.
+
 ## Every colour comes from a role
 
 Covered in [Themes and modes](/brix/guide/themes-and-modes/), and restated here because it applies to the code you write beside brix, not only inside it:

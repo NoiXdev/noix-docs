@@ -243,6 +243,15 @@
             "source": "brix"
           },
           {
+            "name": "currentKey",
+            "type": "DataTableCurrentKey",
+            "required": false,
+            "default": null,
+            "description": "The key of the current row: the row whose record is open beside the list, compared with `rowKey`. Set by the caller, never by the table; `null` or unset marks none. The row takes an opaque `--muted` fill and a 3px `--primary` bar at its start, carries `aria-current=\"true\"` (a card too), is the tab stop until a row has taken focus, and is brought into view, without moving focus, on mount and when the key changes. A key that matches no drawn row (a shut parent, a folded group, filtered out, another page) marks nothing, unfolds nothing and scrolls nothing. A row that arrives after its key was set (a list still loading, new rows) is marked but not scrolled to. The comparison is strict: a route parameter is a string, so `'5'` never names the row whose key is `5`. Without `virtual` the table has no scroller of its own, so bringing the row into view moves every scrolling ancestor that needs it, the page included; with it, only the table's own box.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
             "name": "selectable",
             "type": "(row: T) => boolean",
             "required": false,
@@ -649,6 +658,11 @@
             "name": "cell:<key>",
             "props": "{ row: T, layout: 'table' | 'card' }",
             "description": "The body of the cell in the column with that key, in the table and on a card (a title, a status or a field's value). A key without one draws an empty cell, and an empty field on a card."
+          },
+          {
+            "name": "footer-cell:<key>",
+            "props": "",
+            "description": "The cell in the column with that key in the totals row, a row of one cell per drawn column in the table's footer, before the `footer` slot (a total under each column). It is told nothing, as a total belongs to no row. A key without one draws an empty cell, and so do the box, caret and actions columns. Given for at least one key, the row is drawn; the cards draw none."
           }
         ],
         "exposed": []
@@ -1280,6 +1294,15 @@
             "source": "brix"
           },
           {
+            "name": "currentKey",
+            "type": "DataTableCurrentKey",
+            "required": false,
+            "default": null,
+            "description": "The key of the current row: the row whose record is open beside the list, compared with `rowKey`. Set by the caller, never by the table; `null` or unset marks none. The row takes an opaque `--muted` fill and a 3px `--primary` bar at its start, carries `aria-current=\"true\"` (a card too), is the tab stop until a row has taken focus, and is brought into view, without moving focus, on mount and when the key changes. A key that matches no drawn row (a shut parent, a folded group, filtered out, another page) marks nothing, unfolds nothing and scrolls nothing. A row that arrives after its key was set (a list still loading, new rows) is marked but not scrolled to. The comparison is strict: a route parameter is a string, so `'5'` never names the row whose key is `5`. Without `virtual` the table has no scroller of its own, so bringing the row into view moves every scrolling ancestor that needs it, the page included; with it, only the table's own box.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
             "name": "onSelectedKeysChange",
             "type": "(keys: (string | number)[]) => void",
             "required": false,
@@ -1303,6 +1326,15 @@
             "required": false,
             "default": null,
             "description": "One render function per column key: the body of that column's cell, in the table and on a card (a title, a status or a field's value), told which (`layout`). A key without one draws an empty cell, and an empty field on a card.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "footerCells",
+            "type": "Partial<Record<string, () => ReactNode>>",
+            "required": false,
+            "default": null,
+            "description": "One render function per column key: that column's cell in the totals row, a row of one cell per drawn column in the table's footer, before `footer` (a total under each column). It is told nothing, as a total belongs to no row. A key without one draws an empty cell, and so do the box, caret and actions columns. Given with at least one key, the row is drawn; the cards draw none.",
             "kind": "prop",
             "source": "brix"
           },

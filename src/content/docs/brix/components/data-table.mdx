@@ -22,3 +22,5 @@ With `virtual`, the Vue table emits `endReached` and the React table calls `onEn
 On the server and in the first client render, the Vue table with `virtual` draws the first 30 rows and one spacer, and that markup hydrates. The React table draws the same 30 rows on its first render, but the React package makes no promise about server rendering.
 
 Both tables ignore `virtual` with `groupKey`, with a tree (`parentKey` without `treeFlat`) and with expanded panels, draw every row, and warn once in development. In Vue the panels are the `expanded` slot; in React they are the `expanded` render prop. While the table draws cards, both ignore `virtual` without a warning.
+
+A totals row takes one cell per column key in both packages. In Vue each cell is a slot named after its column, `#footer-cell:hours`. In React they are one object, `footerCells={{ hours: total }}`.

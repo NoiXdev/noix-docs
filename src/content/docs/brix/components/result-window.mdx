@@ -8,3 +8,9 @@ sidebar:
 import BrixApi from '../../../../components/brix/BrixApi.astro';
 
 <BrixApi family="result-window" />
+
+## Notes
+
+In the Vue package, a `ResultWindowTrigger` given `compact` or `compact-below` has no single root element, because its tooltip is drawn beside the button. `v-show` does nothing on it, a template ref's `$el` is not the button, and a parent's scoped styles do not reach it. Use `v-if`, or put an element of your own around it. In the React package a `ref` lands on the button in every form.
+
+In both packages, decide from the start whether a trigger can be compact. One that goes from neither prop to either of them is drawn anew and loses the focus. Passing `compact` as `true` or `false` from the first render keeps the button.
