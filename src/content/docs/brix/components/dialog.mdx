@@ -2,7 +2,7 @@
 title: Dialog
 description: "A modal panel over a scrim: a title, a body that scrolls, an optional footer row and a close button."
 sidebar:
-  order: 47
+  order: 48
 ---
 
 import BrixApi from '../../../../components/brix/BrixApi.astro';
@@ -18,3 +18,5 @@ The focus goes back to the element that had it when the dialog opened. A dialog 
 In both packages a `role="alertdialog"` you pass replaces `role="dialog"`. In Vue, pass `role` only when you have one: a `role` bound to `undefined` removes `role="dialog"`. In React a `role` of `undefined` leaves `role="dialog"` in place.
 
 Where the dialog is drawn is set by a portal target (`portal-target` in Vue, `portalTarget` in React, or one provided for the whole application). A selector is the form to use under server rendering in Vue, which writes the overlay into the render's output for that selector. React looks a selector up once the page is drawn, so nothing is drawn on the server. In both packages a selector that matches nothing draws nothing, with a warning in development, and `null` draws the dialog where it is declared.
+
+`initialFocus` also takes an element of yours, such as a button in the footer: a template ref or a function that returns the element in Vue, a ref object or such a function in React. It is read as the dialog opens. If the element is missing, outside the dialog or cannot take the focus, the dialog itself takes it.

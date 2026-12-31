@@ -1,0 +1,18 @@
+---
+title: Panel stack
+description: "Panels side by side at the foot of the page, which stays in use: each to minimise, enlarge and close."
+sidebar:
+  order: 71
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="panel-stack" />
+
+## Notes
+
+A panel's content is the `panel` slot in Vue and the `renderPanel` function in React. Closing is reported by `@close` in Vue and `onClose` in React, both with the panel's `id`. Neither package takes the panel away: remove it from `panels`, or ask about a draft first.
+
+If a panel in Vue opens a dialog of your own, such as a question before closing, declare that dialog after the `PanelStack`, so that it lies over an enlarged panel.
+
+A server draws no panel content in React. In Vue it draws the stack only in place (`:portal-target="null"`); elsewhere the stack appears once the application has mounted.

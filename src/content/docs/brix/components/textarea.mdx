@@ -8,3 +8,9 @@ sidebar:
 import BrixApi from '../../../../components/brix/BrixApi.astro';
 
 <BrixApi family="textarea" />
+
+## Notes
+
+In React, `Textarea` without a `value` keeps its text in the page like a plain `<textarea>`, starting from `defaultValue`. A form library that writes the text through the `ref` works with it: spread what the library gives on the field and leave `value` out. `onValueChange` reports what a person types, not what a script writes. Give `value` from the start or never.
+
+In Vue, bind the text with `v-model`.

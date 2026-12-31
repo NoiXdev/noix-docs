@@ -2,7 +2,7 @@
 title: Rich editor
 description: "A rich text editor: six actions on a toolbar over an editable area, two-way bound to modelValue as HTML, or with format=\"json\" as the editor library's JSON document."
 sidebar:
-  order: 84
+  order: 86
 ---
 
 import BrixApi from '../../../../components/brix/BrixApi.astro';
@@ -28,3 +28,5 @@ With `mergeFields`, the Field menu and a toolbar action with `items` open on dif
 When only the typed trigger's libraries (`@tiptap/suggestion`, `@tiptap/pm`) cannot be loaded, the Vue editor emits `preset-error` and the React editor calls `onPresetError`, once, with the rejected import's reason. The chips, the Field menu and the typed and pasted `{{token}}` rules keep working.
 
 A toolbar action's glyph is a component in Vue (`icon: Component`) and a node in React (`icon: ReactNode`), for `RichEditorAction` and `RichEditorMenuAction` alike.
+
+`richEditorNodeView` draws a node of your own with a component of yours, in both packages. The component gets one prop, `node`, and is drawn inside the editor's tree, so it reads your application's context in React and its plugins and injections in Vue. In Vue the component declares the prop itself: `defineProps<{ node: RichEditorNode<YourAttributes> }>()`. Only nodes without content can be drawn this way.

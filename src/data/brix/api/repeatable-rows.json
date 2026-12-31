@@ -120,6 +120,15 @@
             "source": "brix"
           },
           {
+            "name": "canRemove",
+            "type": "(row: T, index: number) => boolean | string",
+            "required": false,
+            "default": "undefined",
+            "description": "Whether a row may be removed. `false` disables its remove button; a text disables it and says why, on a button that stays focusable. The text view removes whatever row is not in its text: check the value it gives, or refuse the text in `parse`.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
             "name": "parse",
             "type": "(text: string) => RepeatableRowsParse<T>",
             "required": false,
@@ -138,6 +147,33 @@
             "source": "brix"
           },
           {
+            "name": "view",
+            "type": "'rows' | 'text'",
+            "required": false,
+            "default": "undefined",
+            "description": "The view shown, as `v-model:view`; the text view needs both `parse` and `format`.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "defaultView",
+            "type": "'rows' | 'text'",
+            "required": false,
+            "default": "undefined",
+            "description": "The view at first: the rows when not given, or the text when `defaultText` cannot be read.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "defaultText",
+            "type": "string",
+            "required": false,
+            "default": "undefined",
+            "description": "A stored text `parse` cannot read, which the text view opens with, beside its message. Read once, at first; a text that can be read is left for the value, which is the truth.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
             "name": "label",
             "type": "string",
             "required": false,
@@ -147,11 +183,47 @@
             "source": "brix"
           },
           {
+            "name": "showLabel",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Shows `label` over the rows, in the look of a form field's label, and names the group by it. Not for a field inside a `FormField`, whose own label is the visible one.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "stackBelow",
+            "type": "BreakpointName",
+            "required": false,
+            "default": "undefined",
+            "description": "Below this width of the field itself (not the window's), each row is a bordered block: its number, then its fields under one another with their columns' labels, then its buttons. The `row` slot draws exactly one element per column, in the columns' order, and an empty one for a column with nothing to show.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
             "name": "emptyText",
             "type": "string",
             "required": false,
             "default": "undefined",
             "description": "What the empty state says; the label contract's line when not given.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "addLabel",
+            "type": "string",
+            "required": false,
+            "default": "undefined",
+            "description": "What the add button says; the label contract's \"Add a row\" when not given.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "itemLabel",
+            "type": "string",
+            "required": false,
+            "default": "undefined",
+            "description": "The word for one row, \"Part\": it stands in the announcements (\"Part 2 added\") and in a row's default name (\"Part 2 of 3\"). The label contract's \"Row\" when not given.",
             "kind": "prop",
             "source": "brix"
           },
@@ -183,12 +255,18 @@
             "source": "brix"
           }
         ],
-        "models": ["v-model"],
+        "models": ["v-model", "v-model:view"],
         "events": [
           {
             "name": "update:modelValue",
             "payload": "rows: T[]",
             "description": "The rows after every change, without the empty ones unless `keepEmpty`.",
+            "source": "brix"
+          },
+          {
+            "name": "update:view",
+            "payload": "view: 'rows' | 'text'",
+            "description": "The view a person chose, before it is shown while the caller holds `view`.",
             "source": "brix"
           }
         ],
@@ -246,6 +324,42 @@
             "required": false,
             "default": "false",
             "description": "Adds the `name=value` text view.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "maskValues",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Draws the values as password fields. A row is named by its name alone, `rowLabel` is given the row with an empty value, and there is no text view, whatever `textView` and `view` say. `defaultText` is not read then.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "view",
+            "type": "'rows' | 'text'",
+            "required": false,
+            "default": "undefined",
+            "description": "The view shown, as `v-model:view`; the text view needs `textView`.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "defaultView",
+            "type": "'rows' | 'text'",
+            "required": false,
+            "default": "undefined",
+            "description": "The view at first: the rows when not given, or the text when `defaultText` cannot be read.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "defaultText",
+            "type": "string",
+            "required": false,
+            "default": "undefined",
+            "description": "A stored text that is not `name=value` lines, which the text view opens with, beside its message. Read once, at first; a text that can be read is left for the value, which is the truth.",
             "kind": "prop",
             "source": "brix"
           },
@@ -313,11 +427,38 @@
             "source": "brix"
           },
           {
+            "name": "canRemove",
+            "type": "(row: KeyValueRow, index: number) => boolean | string",
+            "required": false,
+            "default": "undefined",
+            "description": "Whether a row may be removed. `false` disables its remove button; a text disables it and says why, on a button that stays focusable. The text view removes whatever row is not in its text: check the value it gives.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
             "name": "label",
             "type": "string",
             "required": false,
             "default": "undefined",
             "description": "The field's name, for the group, the view switch and the text view.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "showLabel",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Shows `label` over the rows, in the look of a form field's label, and names the group by it. Not for a field inside a `FormField`, whose own label is the visible one.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "stackBelow",
+            "type": "BreakpointName",
+            "required": false,
+            "default": "undefined",
+            "description": "Below this width of the field itself (not the window's), each row is a bordered block: its number, then its fields under one another with their columns' labels, then its buttons.",
             "kind": "prop",
             "source": "brix"
           },
@@ -331,6 +472,24 @@
             "source": "brix"
           },
           {
+            "name": "addLabel",
+            "type": "string",
+            "required": false,
+            "default": "undefined",
+            "description": "What the add button says; the label contract's \"Add a row\" when not given.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "itemLabel",
+            "type": "string",
+            "required": false,
+            "default": "undefined",
+            "description": "The word for one row, \"Part\": it stands in the announcements (\"Part 2 added\") and in a row's default name (\"Part 2 of 3\"). The label contract's \"Row\" when not given.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
             "name": "disabled",
             "type": "boolean",
             "required": false,
@@ -340,12 +499,18 @@
             "source": "brix"
           }
         ],
-        "models": ["v-model"],
+        "models": ["v-model", "v-model:view"],
         "events": [
           {
             "name": "update:modelValue",
             "payload": "rows: KeyValueRow[]",
             "description": "The pairs after every change, without the empty ones unless `keepEmpty`.",
+            "source": "brix"
+          },
+          {
+            "name": "update:view",
+            "payload": "view: 'rows' | 'text'",
+            "description": "The view a person chose, before it is shown while the caller holds `view`.",
             "source": "brix"
           }
         ],
@@ -494,6 +659,15 @@
             "source": "brix"
           },
           {
+            "name": "canRemove",
+            "type": "(row: T, index: number) => boolean | string",
+            "required": false,
+            "default": null,
+            "description": "Whether a row may be removed. `false` disables its remove button; a text disables it and says why, on a button that stays focusable. The text view removes whatever row is not in its text: check the value it gives, or refuse the text in `parse`.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
             "name": "parse",
             "type": "(text: string) => RepeatableRowsParse<T>",
             "required": false,
@@ -512,6 +686,42 @@
             "source": "brix"
           },
           {
+            "name": "view",
+            "type": "'rows' | 'text'",
+            "required": false,
+            "default": null,
+            "description": "The view shown, controlled; the text view needs both `parse` and `format`.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "defaultView",
+            "type": "'rows' | 'text'",
+            "required": false,
+            "default": null,
+            "description": "The view at first: the rows when not given, or the text when `defaultText` cannot be read.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "onViewChange",
+            "type": "(view: 'rows' | 'text') => void",
+            "required": false,
+            "default": null,
+            "description": "Called with the view a person chose, before it is shown while the caller holds `view`.",
+            "kind": "callback",
+            "source": "brix"
+          },
+          {
+            "name": "defaultText",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "A stored text `parse` cannot read, which the text view opens with, beside its message. Read once, at first; a text that can be read is left for the value, which is the truth.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
             "name": "label",
             "type": "string",
             "required": false,
@@ -521,11 +731,47 @@
             "source": "brix"
           },
           {
+            "name": "showLabel",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Shows `label` over the rows, in the look of a form field's label, and names the group by it. Not for a field inside a `FormField`, whose own label is the visible one.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "stackBelow",
+            "type": "BreakpointName",
+            "required": false,
+            "default": null,
+            "description": "Below this width of the field itself (not the window's), each row is a bordered block: its number, then its fields under one another with their columns' labels, then its buttons. `renderRow` draws exactly one element per column, in the columns' order, and an empty one for a column with nothing to show.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
             "name": "emptyText",
             "type": "string",
             "required": false,
             "default": null,
             "description": "What the empty state says; the label contract's line when not given.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "addLabel",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "What the add button says; the label contract's \"Add a row\" when not given.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "itemLabel",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "The word for one row, \"Part\": it stands in the announcements (\"Part 2 added\") and in a row's default name (\"Part 2 of 3\"). The label contract's \"Row\" when not given.",
             "kind": "prop",
             "source": "brix"
           },
@@ -593,6 +839,15 @@
             "required": false,
             "default": null,
             "description": "The field's name, for the group, the view switch and the text view.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "view",
+            "type": "'rows' | 'text'",
+            "required": false,
+            "default": null,
+            "description": "The view shown, controlled; the text view needs both `parse` and `format`.",
             "kind": "prop",
             "source": "brix"
           },
@@ -696,11 +951,83 @@
             "source": "brix"
           },
           {
+            "name": "canRemove",
+            "type": "(row: T, index: number) => boolean | string",
+            "required": false,
+            "default": null,
+            "description": "Whether a row may be removed. `false` disables its remove button; a text disables it and says why, on a button that stays focusable. The text view removes whatever row is not in its text: check the value it gives, or refuse the text in `parse`.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "defaultView",
+            "type": "'rows' | 'text'",
+            "required": false,
+            "default": null,
+            "description": "The view at first: the rows when not given, or the text when `defaultText` cannot be read.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "onViewChange",
+            "type": "(view: 'rows' | 'text') => void",
+            "required": false,
+            "default": null,
+            "description": "Called with the view a person chose, before it is shown while the caller holds `view`.",
+            "kind": "callback",
+            "source": "brix"
+          },
+          {
+            "name": "defaultText",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "A stored text `parse` cannot read, which the text view opens with, beside its message. Read once, at first; a text that can be read is left for the value, which is the truth.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "showLabel",
+            "type": "boolean",
+            "required": false,
+            "default": null,
+            "description": "Shows `label` over the rows, in the look of a form field's label, and names the group by it. Not for a field inside a `FormField`, whose own label is the visible one.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "stackBelow",
+            "type": "BreakpointName",
+            "required": false,
+            "default": null,
+            "description": "Below this width of the field itself (not the window's), each row is a bordered block: its number, then its fields under one another with their columns' labels, then its buttons. `renderRow` draws exactly one element per column, in the columns' order, and an empty one for a column with nothing to show.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
             "name": "emptyText",
             "type": "string",
             "required": false,
             "default": null,
             "description": "What the empty state says; the label contract's line when not given.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "addLabel",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "What the add button says; the label contract's \"Add a row\" when not given.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "itemLabel",
+            "type": "string",
+            "required": false,
+            "default": null,
+            "description": "The word for one row, \"Part\": it stands in the announcements (\"Part 2 added\") and in a row's default name (\"Part 2 of 3\"). The label contract's \"Row\" when not given.",
             "kind": "prop",
             "source": "brix"
           },
@@ -728,6 +1055,15 @@
             "required": false,
             "default": "false",
             "description": "Adds the `name=value` text view.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "maskValues",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Draws the values as password fields. A row is named by its name alone, `rowLabel` is given the row with an empty value, and there is no text view, whatever `textView` and `view` say. `defaultText` is not read then.",
             "kind": "prop",
             "source": "brix"
           }
