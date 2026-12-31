@@ -146,9 +146,9 @@
           {
             "name": "sort",
             "type": "TableSort",
-            "required": true,
-            "default": null,
-            "description": "The sort in force: a column and a direction, or `null` for none. Owned by the caller.",
+            "required": false,
+            "default": "undefined",
+            "description": "The sort in force: a column and a direction, or `null` for none. Owned by the caller. A table whose columns do not sort leaves it out, and is unsorted. A column that sorts (`sortable`, `sortChoices`) needs it: without it the head still asks for a sort and never shows one, with one warning in development.",
             "kind": "prop",
             "source": "brix"
           },
@@ -338,6 +338,15 @@
             "required": false,
             "default": "undefined",
             "description": "A row's menu: a kebab in the actions cell, and a right-click on the row.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
+            "name": "actionsWrap",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Lets the text of the `actions` slot take several lines instead of one that forces a sideways scroll. The column is then 12rem wide, or as wide as the widest thing in it that cannot break: a `Button` keeps its one line, and buttons that do not fit side by side wrap onto the next. Every cell of a row sits at its top, as beside a column with `wrap`. On a card the actions take half of the head line at the most and wrap there. Without `actions` it does nothing, and a windowed table (`virtual`) ignores it, with one warning in development.",
             "kind": "prop",
             "source": "brix"
           },
@@ -730,6 +739,15 @@
             "source": "brix"
           },
           {
+            "name": "columns",
+            "type": "readonly DataTableColumn[]",
+            "required": false,
+            "default": null,
+            "description": "Every column of the table, hidden ones included. A `sortChoices` menu reads from them what the column a choice names says about its own sort (`sortFirst`, `sortLabels`); without them, and for a name none of them has, it reads the head's own `column`.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
             "name": "clearable",
             "type": "boolean",
             "required": false,
@@ -834,7 +852,7 @@
       "TableProgressRowProps",
       "DataTableProps"
     ],
-    "example": "<script setup lang=\"ts\">\nimport { DataTable, type DataTableColumn, type TableSort } from '@noix-dev/brix-vue';\nimport { ref } from 'vue';\n\nconst columns: DataTableColumn[] = [\n    { key: 'tag', label: 'Tag' },\n    { key: 'job', label: 'Job' },\n];\nconst rows = [\n    { tag: 'W-1043', job: 'New chain' },\n    { tag: 'W-1044', job: 'Tyre change' },\n];\nconst visibleKeys = ref(['tag', 'job']);\nconst sort = ref<TableSort>(null);\n</script>\n\n<template>\n    <DataTable\n        v-model:visible-keys=\"visibleKeys\"\n        v-model:sort=\"sort\"\n        :columns=\"columns\"\n        :rows=\"rows\"\n        :row-key=\"(row) => row.tag\"\n    >\n        <template #cell:tag=\"{ row }\">{{ row.tag }}</template>\n        <template #cell:job=\"{ row }\">{{ row.job }}</template>\n    </DataTable>\n</template>\n"
+    "example": "<script setup lang=\"ts\">\nimport { DataTable, type DataTableColumn } from '@noix-dev/brix-vue';\nimport { ref } from 'vue';\n\nconst columns: DataTableColumn[] = [\n    { key: 'tag', label: 'Tag' },\n    { key: 'job', label: 'Job' },\n];\nconst rows = [\n    { tag: 'W-1043', job: 'New chain' },\n    { tag: 'W-1044', job: 'Tyre change' },\n];\nconst visibleKeys = ref(['tag', 'job']);\n</script>\n\n<template>\n    <DataTable\n        v-model:visible-keys=\"visibleKeys\"\n        :columns=\"columns\"\n        :rows=\"rows\"\n        :row-key=\"(row) => row.tag\"\n    >\n        <template #cell:tag=\"{ row }\">{{ row.tag }}</template>\n        <template #cell:job=\"{ row }\">{{ row.job }}</template>\n    </DataTable>\n</template>\n"
   },
   "react": {
     "package": "@noix-dev/brix-react",
@@ -1161,9 +1179,9 @@
           {
             "name": "sort",
             "type": "TableSort",
-            "required": true,
+            "required": false,
             "default": null,
-            "description": "The sort in force: a column and a direction, or `null` for none. Owned by the caller.",
+            "description": "The sort in force: a column and a direction, or `null` for none. Owned by the caller. A table whose columns do not sort leaves it out, and is unsorted. A column that sorts (`sortable`, `sortChoices`) needs it: without it the head still asks for a sort and never shows one, with one warning in development.",
             "kind": "prop",
             "source": "brix"
           },
@@ -1345,6 +1363,15 @@
             "default": null,
             "description": "The trailing per-row actions cell. Given, the column is drawn; the column menu never lists it.",
             "kind": "render",
+            "source": "brix"
+          },
+          {
+            "name": "actionsWrap",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Lets the text of the `actions` cell take several lines instead of one that forces a sideways scroll. The column is then 12rem wide, or as wide as the widest thing in it that cannot break: a `Button` keeps its one line, and buttons that do not fit side by side wrap onto the next. Every cell of a row sits at its top, as beside a column with `wrap`. On a card the actions take half of the head line at the most and wrap there. Without `actions` it does nothing, and a windowed table (`virtual`) ignores it, with one warning in development.",
+            "kind": "prop",
             "source": "brix"
           },
           {
@@ -1833,6 +1860,15 @@
             "source": "brix"
           },
           {
+            "name": "columns",
+            "type": "readonly DataTableColumn[]",
+            "required": false,
+            "default": "[]",
+            "description": "Every column of the table, hidden ones included. A `sortChoices` menu reads from them what the column a choice names says about its own sort (`sortFirst`, `sortLabels`); without them, and for a name none of them has, it reads the head's own `column`.",
+            "kind": "prop",
+            "source": "brix"
+          },
+          {
             "name": "onCycle",
             "type": "(key: string) => void",
             "required": false,
@@ -1942,6 +1978,6 @@
       "SortCycle",
       "TableSort"
     ],
-    "example": "import { DataTable, type DataTableColumn, type TableSort } from '@noix-dev/brix-react';\nimport { useState } from 'react';\n\nconst columns: DataTableColumn[] = [\n    { key: 'tag', label: 'Tag' },\n    { key: 'job', label: 'Job' },\n];\nconst rows = [\n    { tag: 'W-1043', job: 'New chain' },\n    { tag: 'W-1044', job: 'Tyre change' },\n];\n\nexport function Example() {\n    const [visibleKeys, setVisibleKeys] = useState(['tag', 'job']);\n    const [sort, setSort] = useState<TableSort>(null);\n\n    return (\n        <DataTable\n            columns={columns}\n            rows={rows}\n            rowKey={(row) => row.tag}\n            visibleKeys={visibleKeys}\n            onVisibleKeysChange={setVisibleKeys}\n            sort={sort}\n            onSortChange={setSort}\n            cells={{\n                tag: ({ row }) => row.tag,\n                job: ({ row }) => row.job,\n            }}\n        />\n    );\n}\n"
+    "example": "import { DataTable, type DataTableColumn } from '@noix-dev/brix-react';\nimport { useState } from 'react';\n\nconst columns: DataTableColumn[] = [\n    { key: 'tag', label: 'Tag' },\n    { key: 'job', label: 'Job' },\n];\nconst rows = [\n    { tag: 'W-1043', job: 'New chain' },\n    { tag: 'W-1044', job: 'Tyre change' },\n];\n\nexport function Example() {\n    const [visibleKeys, setVisibleKeys] = useState(['tag', 'job']);\n\n    return (\n        <DataTable\n            columns={columns}\n            rows={rows}\n            rowKey={(row) => row.tag}\n            visibleKeys={visibleKeys}\n            onVisibleKeysChange={setVisibleKeys}\n            cells={{\n                tag: ({ row }) => row.tag,\n                job: ({ row }) => row.job,\n            }}\n        />\n    );\n}\n"
   }
 }

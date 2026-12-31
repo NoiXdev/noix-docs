@@ -29,7 +29,8 @@
       "money-field",
       "cron-field",
       "settings",
-      "save-bar"
+      "save-bar",
+      "selection-bar"
     ]
   },
   {
@@ -80,7 +81,8 @@
       "stepper",
       "section-nav",
       "detail-layout",
-      "page-header"
+      "page-header",
+      "panel-stack"
     ]
   },
   {
@@ -128,6 +130,7 @@
     "label": "Data",
     "items": [
       "data-table",
+      "tile-grid",
       "chart",
       "segmented-bar",
       "pie-chart",

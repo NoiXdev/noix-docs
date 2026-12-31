@@ -242,6 +242,13 @@
             "signature": "(target: MaybeRefOrGetter<PortalTarget | undefined>, options?: PortalTargetOptions) => void",
             "value": null,
             "description": "Sets where every overlay below the calling component is drawn, in place of the application's: a selector, an element, or `null` for in place (see `PortalTarget`). The dialog, the popover panel and the pickers on it, the menus, the select list, the tooltip, the toast stack, the date field's calendar, the navigation flyout, the blocking screen's overlay and the rich editor's mention list all read it; the shells a consumer places (`Dialog`, `DialogSurface`, `PopoverPanel`, `MenuContent`, `MenuSubContent`, `SelectContent`, `Tooltip`, `ToastHost`) take a `portal-target` prop of their own that wins over it."
+          },
+          {
+            "name": "usePortalTarget",
+            "kind": "hook",
+            "signature": "() => () => PortalTarget | undefined",
+            "value": null,
+            "description": "A getter for the portal target the nearest `providePortalTarget` above names, else the application's (`createPortalTarget`): a selector, an element or `null` (in place), and `undefined` where none names one, so overlays go to `document.body`. For a layer of the application's own that has to go where brix's overlays go, or that hands the target on. Call it in `setup` and the getter while rendering or in a `computed`, so that a target given as a ref is followed. Only the nearest provider is read: one whose target is `undefined` says `undefined`, whatever a provider above it names. A component that provides a target itself reads the one above it."
           }
         ],
         "types": ["PortalRotation", "PortalTarget", "PortalTargetOptions"]
@@ -428,11 +435,25 @@
             "description": "An arrow pointing down into a tray, the glyph of a download."
           },
           {
+            "name": "DriveIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A drive with a closed front and two lights, the glyph of a place that stores files."
+          },
+          {
             "name": "EllipsisIcon",
             "kind": "component",
             "signature": null,
             "value": null,
             "description": "Three dots in a row, the glyph of a button that opens what did not fit."
+          },
+          {
+            "name": "EnlargeIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "Two arrows to opposite corners, the glyph of a part that grows over the page."
           },
           {
             "name": "ExternalLinkIcon",
@@ -456,11 +477,53 @@
             "description": "An eye struck through, the glyph of hiding something."
           },
           {
+            "name": "FileArchiveIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A page with a folded corner and a zip, the glyph of an archive."
+          },
+          {
+            "name": "FileAudioIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A page with a folded corner and a note, the glyph of an audio file."
+          },
+          {
+            "name": "FileImageIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A page with a folded corner and a picture, the glyph of an image file."
+          },
+          {
+            "name": "FilePresentationIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A page with a folded corner and a slide, the glyph of a presentation."
+          },
+          {
+            "name": "FileSpreadsheetIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A page with a folded corner and a grid, the glyph of a spreadsheet."
+          },
+          {
             "name": "FileTextIcon",
             "kind": "component",
             "signature": null,
             "value": null,
             "description": "A page with a folded corner and two lines of text, the glyph of a document or a note."
+          },
+          {
+            "name": "FileVideoIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A page with a folded corner and a play mark, the glyph of a video file."
           },
           {
             "name": "FilterIcon",
@@ -475,6 +538,20 @@
             "signature": null,
             "value": null,
             "description": "Two arrowheads pointing away from a vertical axis, the glyph of a left-to-right mirror."
+          },
+          {
+            "name": "FolderIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A closed folder, the glyph of a place that holds files."
+          },
+          {
+            "name": "FolderOpenIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "An open folder, the glyph of a folder whose contents are shown."
           },
           {
             "name": "GripVerticalIcon",
@@ -685,6 +762,20 @@
             "signature": null,
             "value": null,
             "description": "A magnifying glass, the glyph of a search."
+          },
+          {
+            "name": "SharedDriveIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A drive with a person in front, the glyph of a drive several people share."
+          },
+          {
+            "name": "ShrinkIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "Two arrows to the middle, the glyph of an enlarged part that goes back to its place."
           },
           {
             "name": "SquareCodeIcon",
@@ -946,7 +1037,7 @@
           {
             "name": "levelTone",
             "kind": "function",
-            "signature": "(levels: readonly CommentLevel[], level: CommentLevel) => Tone",
+            "signature": "(levels: readonly CommentLevel[], level: CommentLevel) => CommentTone",
             "value": null,
             "description": "The tone a level's marker draws. A declared `tone` wins. Otherwise it follows position in reach order: the narrowest is `purple`, the widest is `green`, everything between is `blue`, and a single level is `purple` — it is the narrowest, and nothing is wider than it."
           },
@@ -958,9 +1049,16 @@
             "description": "The narrowest level: the lowest `reach`, and on a tie the earliest declared."
           },
           {
+            "name": "toneBadge",
+            "kind": "function",
+            "signature": "(tone: CommentTone | undefined) => { hue: Tone | undefined; } | { tone: StateTone; }",
+            "value": null,
+            "description": "The `Badge` prop that draws a tone: `hue` for a hue and for none, `tone` for a semantic one."
+          },
+          {
             "name": "toneInk",
             "kind": "function",
-            "signature": "(tone: Tone) => string",
+            "signature": "(tone: CommentTone) => string",
             "value": null,
             "description": "A tone's text utilities, so an edge can draw the same ink as the badge beside it with `bg-current` instead of restating a colour."
           }
@@ -1004,9 +1102,9 @@
           {
             "name": "nextSort",
             "kind": "function",
-            "signature": "(sort: TableSort, key: string, cycle?: SortCycle) => TableSort",
+            "signature": "(sort: TableSort, key: string, cycle?: SortCycle, first?: \"asc\" | \"desc\") => TableSort",
             "value": null,
-            "description": "The sort after a click on a sortable header, for the `cycle` event of `SortableHead`: asc -> desc -> none (`null`); a click on any other column, or on an unsorted table, starts that column at asc. `key` is the column's own key; a caller that needs another name for it (`sortKey`) maps it itself. Pure: it returns the next sort and writes nothing, so the caller stores the result, sorts its own rows, and passes it back to the heads as `sort`."
+            "description": "The sort after a click on a sortable header, for the `cycle` event of `SortableHead`: asc -> desc -> none (`null`); a click on any other column, or on an unsorted table, starts that column at asc, or at `first`, the direction the column starts in. `key` is the column's own key; a caller that needs another name for it (`sortKey`) maps it itself. Pure: it returns the next sort and writes nothing, so the caller stores the result, sorts its own rows, and passes it back to the heads as `sort`."
           },
           {
             "name": "opensRowMenu",
@@ -1042,6 +1140,13 @@
             "signature": "string",
             "value": "'[tr[data-state=selected]>&]:bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))]'",
             "description": "The class a pinned body cell adds in a table whose rows can be chosen, so that it takes a chosen row's wash instead of staying card-coloured beside it."
+          },
+          {
+            "name": "PINNED_CELL_START",
+            "kind": "constant",
+            "signature": "string",
+            "value": "'sticky start-0 z-10 bg-card'",
+            "description": "The classes that pin a table cell to the table's start edge while wide columns scroll sideways: a sticky position, an opaque card fill, and a layer over the cells after it."
           },
           {
             "name": "PINNED_CELL_WASH",
@@ -1153,6 +1258,22 @@
             "signature": "string",
             "value": "'text-muted-foreground px-2.5 pt-1.5 pb-1 text-[10px] font-bold tracking-[0.1em] uppercase'",
             "description": "The look of a section heading, for a `MenuLabel` inside a `MenuGroup`: a quiet caps line, indented to the rows' own text and tighter under the heading than over it."
+          }
+        ],
+        "types": []
+      },
+      {
+        "id": "rich-editor",
+        "title": "Rich editor",
+        "family": "rich-editor",
+        "importPath": "@noix-dev/brix-vue/rich-editor",
+        "entries": [
+          {
+            "name": "richEditorNodeView",
+            "kind": "function",
+            "signature": "(component: RichEditorNodeComponent) => (this: { name: string; type: { isLeaf: boolean; }; }) => NodeViewRenderer",
+            "value": null,
+            "description": "Draws a node of your own with a component: give the result to the node's `addNodeView`. The component gets one prop, `node` (`RichEditorNode`), and reads your application's plugins and injections as any child of `RichEditor` does. Read once, with `extensions`."
           }
         ],
         "types": []
@@ -1409,6 +1530,13 @@
             "signature": "({ target, rotation, children }: { target?: PortalTarget; rotation?: PortalRotation; children: ReactNode; }) => ReactElement",
             "value": null,
             "description": "Sets where every overlay below it is drawn, the counterpart of the Vue package's `createPortalTarget` plugin and `providePortalTarget`: `<PortalTargetProvider target=\"#workshop-frame\">`. `target` is a selector, an element, or `null` for in place (see `PortalTarget`); left out, every overlay goes to `document.body`, as before the target existed. Rendered once at the root of the tree it is the install-once form, and a provider further down names a subtree's own. It touches no `window` or `document`, so it renders on a server too."
+          },
+          {
+            "name": "usePortalTarget",
+            "kind": "hook",
+            "signature": "() => PortalTarget | undefined",
+            "value": null,
+            "description": "The portal target the nearest `PortalTargetProvider` above names: a selector, an element or `null` (in place), and `undefined` where none names one, so overlays go to `document.body`. For a layer of the application's own that has to go where brix's overlays go, or that hands the target on. Only the nearest provider is read: one without a `target` says `undefined`, whatever a provider above it names."
           }
         ],
         "types": ["PortalRotation", "PortalTarget"]
@@ -1595,11 +1723,25 @@
             "description": "An arrow pointing down into a tray, the glyph of a download."
           },
           {
+            "name": "DriveIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A drive with a closed front and two lights, the glyph of a place that stores files."
+          },
+          {
             "name": "EllipsisIcon",
             "kind": "component",
             "signature": null,
             "value": null,
             "description": "Three dots in a row, the glyph of a button that opens what did not fit."
+          },
+          {
+            "name": "EnlargeIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "Two arrows to opposite corners, the glyph of a part that grows over the page."
           },
           {
             "name": "ExternalLinkIcon",
@@ -1623,11 +1765,53 @@
             "description": "An eye struck through, the glyph of hiding something."
           },
           {
+            "name": "FileArchiveIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A page with a folded corner and a zip, the glyph of an archive."
+          },
+          {
+            "name": "FileAudioIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A page with a folded corner and a note, the glyph of an audio file."
+          },
+          {
+            "name": "FileImageIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A page with a folded corner and a picture, the glyph of an image file."
+          },
+          {
+            "name": "FilePresentationIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A page with a folded corner and a slide, the glyph of a presentation."
+          },
+          {
+            "name": "FileSpreadsheetIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A page with a folded corner and a grid, the glyph of a spreadsheet."
+          },
+          {
             "name": "FileTextIcon",
             "kind": "component",
             "signature": null,
             "value": null,
             "description": "A page with a folded corner and two lines of text, the glyph of a document or a note."
+          },
+          {
+            "name": "FileVideoIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A page with a folded corner and a play mark, the glyph of a video file."
           },
           {
             "name": "FilterIcon",
@@ -1642,6 +1826,20 @@
             "signature": null,
             "value": null,
             "description": "Two arrowheads pointing away from a vertical axis, the glyph of a left-to-right mirror."
+          },
+          {
+            "name": "FolderIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A closed folder, the glyph of a place that holds files."
+          },
+          {
+            "name": "FolderOpenIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "An open folder, the glyph of a folder whose contents are shown."
           },
           {
             "name": "GripVerticalIcon",
@@ -1852,6 +2050,20 @@
             "signature": null,
             "value": null,
             "description": "A magnifying glass, the glyph of a search."
+          },
+          {
+            "name": "SharedDriveIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "A drive with a person in front, the glyph of a drive several people share."
+          },
+          {
+            "name": "ShrinkIcon",
+            "kind": "component",
+            "signature": null,
+            "value": null,
+            "description": "Two arrows to the middle, the glyph of an enlarged part that goes back to its place."
           },
           {
             "name": "SquareCodeIcon",
@@ -2113,7 +2325,7 @@
           {
             "name": "levelTone",
             "kind": "function",
-            "signature": "(levels: readonly CommentLevel[], level: CommentLevel) => Tone",
+            "signature": "(levels: readonly CommentLevel[], level: CommentLevel) => CommentTone",
             "value": null,
             "description": "The tone a level's marker draws. A declared `tone` wins. Otherwise it follows position in reach order: the narrowest is `purple`, the widest is `green`, everything between is `blue`, and a single level is `purple` — it is the narrowest, and nothing is wider than it."
           },
@@ -2125,9 +2337,16 @@
             "description": "The narrowest level: the lowest `reach`, and on a tie the earliest declared."
           },
           {
+            "name": "toneBadge",
+            "kind": "function",
+            "signature": "(tone: CommentTone | undefined) => { hue: Tone | undefined; } | { tone: StateTone; }",
+            "value": null,
+            "description": "The `Badge` prop that draws a tone: `hue` for a hue and for none, `tone` for a semantic one."
+          },
+          {
             "name": "toneInk",
             "kind": "function",
-            "signature": "(tone: Tone) => string",
+            "signature": "(tone: CommentTone) => string",
             "value": null,
             "description": "A tone's text utilities, so an edge can draw the same ink as the badge beside it with `bg-current` instead of restating a colour."
           }
@@ -2171,9 +2390,9 @@
           {
             "name": "nextSort",
             "kind": "function",
-            "signature": "(sort: TableSort, key: string, cycle?: SortCycle) => TableSort",
+            "signature": "(sort: TableSort, key: string, cycle?: SortCycle, first?: \"asc\" | \"desc\") => TableSort",
             "value": null,
-            "description": "The sort after a click on a sortable header, for the `cycle` event of `SortableHead`: asc -> desc -> none (`null`); a click on any other column, or on an unsorted table, starts that column at asc. `key` is the column's own key; a caller that needs another name for it (`sortKey`) maps it itself. Pure: it returns the next sort and writes nothing, so the caller stores the result, sorts its own rows, and passes it back to the heads as `sort`."
+            "description": "The sort after a click on a sortable header, for the `cycle` event of `SortableHead`: asc -> desc -> none (`null`); a click on any other column, or on an unsorted table, starts that column at asc, or at `first`, the direction the column starts in. `key` is the column's own key; a caller that needs another name for it (`sortKey`) maps it itself. Pure: it returns the next sort and writes nothing, so the caller stores the result, sorts its own rows, and passes it back to the heads as `sort`."
           },
           {
             "name": "opensRowMenu",
@@ -2209,6 +2428,13 @@
             "signature": "string",
             "value": "'[tr[data-state=selected]>&]:bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))]'",
             "description": "The class a pinned body cell adds in a table whose rows can be chosen, so that it takes a chosen row's wash instead of staying card-coloured beside it."
+          },
+          {
+            "name": "PINNED_CELL_START",
+            "kind": "constant",
+            "signature": "string",
+            "value": "'sticky start-0 z-10 bg-card'",
+            "description": "The classes that pin a table cell to the table's start edge while wide columns scroll sideways: a sticky position, an opaque card fill, and a layer over the cells after it."
           },
           {
             "name": "PINNED_CELL_WASH",
@@ -2320,6 +2546,22 @@
             "signature": "string",
             "value": "'text-muted-foreground px-2.5 pt-1.5 pb-1 text-[10px] font-bold tracking-[0.1em] uppercase'",
             "description": "The look of a section heading, for a `MenuLabel` inside a `MenuGroup`: a quiet caps line, indented to the rows' own text and tighter under the heading than over it."
+          }
+        ],
+        "types": []
+      },
+      {
+        "id": "rich-editor",
+        "title": "Rich editor",
+        "family": "rich-editor",
+        "importPath": "@noix-dev/brix-react/rich-editor",
+        "entries": [
+          {
+            "name": "richEditorNodeView",
+            "kind": "function",
+            "signature": "<A extends object = Record<string, unknown>>(component: RichEditorNodeComponent<A>) => (this: { name: string; type: { isLeaf: boolean; }; }) => NodeViewRenderer",
+            "value": null,
+            "description": "Draws a node of your own with a component: give the result to the node's `addNodeView`. The component gets one prop, `node` (`RichEditorNode`), and reads your application's context as any child of `RichEditor` does. Read once, with `extensions`."
           }
         ],
         "types": []
@@ -2555,6 +2797,13 @@
             "signature": "() => ControlSize",
             "value": null,
             "description": "The control size the document root carries now: 'touch' while `data-brix-control-size` says so, 'normal' otherwise, and 'normal' where there is no document (a server render). It reads the attribute, whoever wrote it: `applyControlSize`, the boot script, or the application's own markup. A size set on a subtree is not the root's and reads as 'normal' here. Call it when a layout decision is made (a panel opening), not while rendering: the attribute is not known to a server, so a render that read it would differ between server and client."
+          },
+          {
+            "name": "readThemePreference",
+            "kind": "function",
+            "signature": "(storageKey: string) => ThemePreference",
+            "value": null,
+            "description": "The colour-mode preference in force, for a control that shows it: what is stored under `storageKey`, else 'system' while the page follows the system by its default mode (`initAppearance`'s `defaultMode`), else the colour the `dark` class says. The class alone cannot tell 'system' from the colour it resolves to. Needs a document."
           },
           {
             "name": "setAppearanceStorage",
@@ -2948,9 +3197,9 @@
           {
             "name": "checkCronField",
             "kind": "function",
-            "signature": "(index: number, text: string) => CronError | null",
+            "signature": "(index: number, text: string, options?: CronParseOptions) => CronError | null",
             "value": null,
-            "description": "Checks one field on its own, as the builder's custom rows do: `null` when it reads, else the refusal, with `position` inside `text`. An empty field is refused as `empty`."
+            "description": "Checks one field on its own, as the builder's custom rows do: `null` when it reads, else the refusal, with `position` inside `text`. An empty field is refused as `empty`. `allowAny` takes a `?` in the day fields, as `parseCron` does."
           },
           {
             "name": "CRON_FIELD_RANGES",
@@ -2990,7 +3239,7 @@
           {
             "name": "cronFromPreset",
             "kind": "function",
-            "signature": "(preset: CronPreset) => string",
+            "signature": "(preset: CronPreset, options?: { like?: readonly string[]; }) => string",
             "value": null,
             "description": "A preset as an expression: `{ kind: 'weekly', weekdays: [1, 2, 3, 4, 5], hour: 7, minute: 30 }` is `'30 7 * * 1-5'`. A custom preset joins its fields with single spaces (stars for missing ones). The result is not checked: a weekly preset with no day writes an empty field."
           },
@@ -3004,7 +3253,7 @@
           {
             "name": "cronValidity",
             "kind": "function",
-            "signature": "(text: string) => CronValidity",
+            "signature": "(text: string, options?: CronParseOptions) => CronValidity",
             "value": null,
             "description": "`parseCron` as the field reports it: `{ valid: true, normalized }` or `{ valid: false, error }`."
           },
@@ -3039,9 +3288,9 @@
           {
             "name": "parseCron",
             "kind": "function",
-            "signature": "(text: string) => CronParse",
+            "signature": "(text: string, options?: CronParseOptions) => CronParse",
             "value": null,
-            "description": "Reads a cron expression: five fields, or one of the shorthands. Surrounding and repeated space is ignored; the normalised form is the five fields with single spaces and names in capitals, or the shorthand's five fields. A schedule whose day of the month no month it names has (31 February) is refused as `never-runs`, unless the day of the week is restricted too, which can run it on its own."
+            "description": "Reads a cron expression: five fields, or one of the shorthands. Surrounding and repeated space is ignored; the normalised form is the five fields with single spaces and names in capitals, or the shorthand's five fields. A schedule whose day of the month no month it names has (31 February) is refused as `never-runs`, unless the day of the week is restricted too, which can run it on its own. With `allowAny` a `?` alone in a day field reads as `*` and restricts nothing; `fields` and the normalised form keep it as written."
           }
         ],
         "types": [
@@ -3052,6 +3301,7 @@
           "CronFieldNameLabels",
           "CronFieldRange",
           "CronParse",
+          "CronParseOptions",
           "CronPreset",
           "CronSchedule",
           "CronValidity"
@@ -3996,9 +4246,9 @@
           {
             "name": "nextSort",
             "kind": "function",
-            "signature": "(sort: TableSort, key: string, cycle?: SortCycle) => TableSort",
+            "signature": "(sort: TableSort, key: string, cycle?: SortCycle, first?: \"asc\" | \"desc\") => TableSort",
             "value": null,
-            "description": "The sort after a click on a sortable header, for the `cycle` event of `SortableHead`: asc -> desc -> none (`null`); a click on any other column, or on an unsorted table, starts that column at asc. `key` is the column's own key; a caller that needs another name for it (`sortKey`) maps it itself. Pure: it returns the next sort and writes nothing, so the caller stores the result, sorts its own rows, and passes it back to the heads as `sort`."
+            "description": "The sort after a click on a sortable header, for the `cycle` event of `SortableHead`: asc -> desc -> none (`null`); a click on any other column, or on an unsorted table, starts that column at asc, or at `first`, the direction the column starts in. `key` is the column's own key; a caller that needs another name for it (`sortKey`) maps it itself. Pure: it returns the next sort and writes nothing, so the caller stores the result, sorts its own rows, and passes it back to the heads as `sort`."
           },
           {
             "name": "opensRowMenu",
@@ -4078,6 +4328,20 @@
             "description": "The scrollTop that shows row `index` whole below a sticky header, moving as little as possible."
           },
           {
+            "name": "sortDirectionLabel",
+            "kind": "function",
+            "signature": "(key: string, direction: \"asc\" | \"desc\", columns: readonly DataTableColumn[], owner?: DataTableColumn) => string | undefined",
+            "value": null,
+            "description": "The words a column gives a sort direction in place of the table-wide ones (`sortLabels`), for the sort key `key`, or `undefined` where it gives none and the caller writes the table's. They are looked up as `sortDirections` looks up the first direction: the column of that key among `columns`, else `owner`, the column whose `sortChoices` offer it."
+          },
+          {
+            "name": "sortDirections",
+            "kind": "function",
+            "signature": "(key: string, columns: readonly DataTableColumn[], owner?: DataTableColumn) => (\"asc\" | \"desc\")[]",
+            "value": null,
+            "description": "The two directions a sort menu lists for the sort key `key`, the first one first: the `sortFirst` of the column of that key among `columns`, else of `owner`, the column whose `sortChoices` offer it (without `owner`, the first of `columns` that does), else ascending. `columns` is every column of the table, hidden ones included, because a choice usually names a column that is not drawn."
+          },
+          {
             "name": "sortEntries",
             "kind": "function",
             "signature": "(drawn: readonly DataTableColumn[]) => DataTableSortEntry[]",
@@ -4090,6 +4354,27 @@
             "signature": "(sort: TableSort, entries: readonly DataTableSortEntry[], columns?: readonly DataTableColumn[]) => string | null",
             "value": null,
             "description": "The words a card list's sort control prints for the sort in force: the entry that names its column, else the column of that key among `columns` (one the column menu hides), else the key itself; `null` while nothing is sorted."
+          },
+          {
+            "name": "START_PINS_WIDTH",
+            "kind": "constant",
+            "signature": "string",
+            "value": "'--brix-table-pins'",
+            "description": "The custom property that holds the width the start pins take together."
+          },
+          {
+            "name": "startPinInsets",
+            "kind": "function",
+            "signature": "(widths: readonly number[], boxWidth: number, endWidth?: number) => { insets: string[]; width: string; }",
+            "value": null,
+            "description": "The inset of each column pinned to a table's start edge, in order, and the width they take together. A column sticks where the pinned ones before it end. The pins, with `endWidth` of a cell pinned at the other edge, may take two thirds of the box: past that nothing is left to scroll the other columns through, so every inset is `auto`, which holds nothing, and the width is zero. `boxWidth` is the box's visible width; all are in pixels."
+          },
+          {
+            "name": "startPinProperty",
+            "kind": "function",
+            "signature": "(index: number) => string",
+            "value": null,
+            "description": "The custom property a cell pinned at `index` reads its inset from."
           },
           {
             "name": "treeKeyAction",
@@ -4139,6 +4424,13 @@
             "signature": "(input: VirtualWindowInput) => VirtualWindow",
             "value": null,
             "description": "The rows a windowed table draws for a scroll position: every row whose box meets the view, extended by the overscan on each side, plus every kept index, with a gap for each stretch that is not drawn. A scroll position past the end is read as the furthest one the list allows. The gaps and the rows together are always `count * rowHeight` tall, and no gap is 0 high."
+          },
+          {
+            "name": "watchStartPins",
+            "kind": "function",
+            "signature": "(box: HTMLElement) => () => void",
+            "value": null,
+            "description": "Keeps the insets of a table's start pins on its scroll box, as custom properties, while the box and the pinned heads change size. The heads are the `th[data-pinned=\"start\"]` of the first header row, in order, and `th[data-pinned=\"end\"]` is the cell at the other edge. Returns what stops it and takes the properties off again. Without a `ResizeObserver` it does nothing, and every pin keeps its fallback inset of zero."
           },
           {
             "name": "withPageSelected",
@@ -4465,14 +4757,28 @@
             "description": "Writes whole minutes as `h:mm`: `formatDuration(45)` is `'0:45'`, `formatDuration(1575)` is `'26:15'`. The same in every language. Throws a `RangeError` for anything but a whole number of minutes from 0 up to `Number.MAX_SAFE_INTEGER`, which `parseDuration` never returns."
           },
           {
+            "name": "formatDurationSeconds",
+            "kind": "function",
+            "signature": "(seconds: number) => string",
+            "value": null,
+            "description": "Writes whole seconds with their units, the parts that are zero left out: `formatDurationSeconds(30)` is `'30s'`, `formatDurationSeconds(90)` is `'1m 30s'`, `formatDurationSeconds(300)` is `'5m'`, `formatDurationSeconds(90_000)` is `'1d 1h'`, and zero is `'0s'`. The same in every language, and `parseDurationSeconds` reads it back. Throws a `RangeError` for anything but a whole number of seconds from 0 up to `Number.MAX_SAFE_INTEGER`."
+          },
+          {
             "name": "parseDuration",
             "kind": "function",
             "signature": "(text: string) => DurationReading",
             "value": null,
             "description": "Reads a duration. The forms, with surrounding space ignored and the units in any case:"
+          },
+          {
+            "name": "parseDurationSeconds",
+            "kind": "function",
+            "signature": "(text: string) => DurationSecondsReading",
+            "value": null,
+            "description": "Reads a duration down to the second. Every number carries its unit, `d`, `h`, `m` (or `min`) or `s` (or `sec`), in any case and with or without space around it:"
           }
         ],
-        "types": ["DurationReading"]
+        "types": ["DurationReading", "DurationSecondsReading"]
       },
       {
         "id": "file-type",
@@ -4513,19 +4819,19 @@
           {
             "name": "dialogFocusTarget",
             "kind": "function",
-            "signature": "(mode: DialogInitialFocus, parts: DialogFocusParts) => HTMLElement",
+            "signature": "(mode: DialogInitialFocus | DialogFocusGetter, parts: DialogFocusParts) => HTMLElement",
             "value": null,
             "description": "The element `initialFocus` names in this dialog: never `null`, the panel is the last resort."
           },
           {
             "name": "focusDialogTarget",
             "kind": "function",
-            "signature": "(mode: DialogInitialFocus, parts: DialogFocusParts) => HTMLElement",
+            "signature": "(mode: DialogInitialFocus | DialogFocusGetter, parts: DialogFocusParts) => HTMLElement",
             "value": null,
             "description": "Focuses the element `initialFocus` names and returns the place that took the focus (it may have handed it to a control inside it). A place the browser refuses (CSS hid it, so nothing could tell from its attributes) is passed over for the next one, at most `FOCUS_ATTEMPTS` (5) of them, and the panel ends the list, so the focus is never left behind the dialog."
           }
         ],
-        "types": ["DialogFocusParts", "DialogInitialFocus"]
+        "types": ["DialogFocusGetter", "DialogFocusParts", "DialogInitialFocus"]
       },
       {
         "id": "focus-return",
@@ -4545,7 +4851,14 @@
             "kind": "function",
             "signature": "(targets: readonly (Element | null | undefined)[]) => HTMLElement | null",
             "value": null,
-            "description": "Focuses the first target that is still in the document and takes the focus, and returns it; `null` when none does. A detached element is never focused, and an element that cannot hold the focus (a plain `span`, a disabled button) is passed over for the next."
+            "description": "Focuses the first target that is still in the document and takes the focus, and returns it; `null` when none does. A detached element is never focused; its successor (`setFocusSuccessor`), where it has one, is tried in its place. An element that cannot hold the focus (a plain `span`, a disabled button) is passed over for the next."
+          },
+          {
+            "name": "setFocusSuccessor",
+            "kind": "function",
+            "signature": "(element: Element | null | undefined, successor: () => Element | null | undefined) => void",
+            "value": null,
+            "description": "Names where the focus goes in place of `element` once it has left the document, for a layer that recorded it as the place to return to. A selection bar's buttons are such elements: a dialog opened from one empties the selection, the bar leaves, and the focus belongs in the collection. Asked only when the return happens and only for a detached element. The last one named wins."
           },
           {
             "name": "takeFocusReturn",
@@ -5616,7 +5929,7 @@
           {
             "name": "CONFIRM_DIALOG_LABELS",
             "kind": "constant",
-            "signature": "Readonly<{ cancel: string; confirm: string; }>",
+            "signature": "Readonly<{ cancel: string; confirm: string; confirmPending: string; }>",
             "value": null,
             "description": "The labels the confirm dialog family reads, with their English defaults."
           },
@@ -5943,6 +6256,13 @@
             "description": "The labels the pagination family reads, with their English defaults."
           },
           {
+            "name": "PANEL_STACK_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the panel stack reads, with their English defaults."
+          },
+          {
             "name": "PIE_CHART_LABELS",
             "kind": "constant",
             "signature": null,
@@ -6097,6 +6417,13 @@
             "description": "The labels the select family reads, with their English defaults."
           },
           {
+            "name": "SELECTION_BAR_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the selection bar reads, with their English defaults."
+          },
+          {
             "name": "SESSION_LABELS",
             "kind": "constant",
             "signature": null,
@@ -6186,6 +6513,13 @@
             "signature": "Readonly<{ textLimitReached: string; textLimitOver: string; }>",
             "value": null,
             "description": "The labels the textarea family reads, with their English defaults."
+          },
+          {
+            "name": "TILE_GRID_LABELS",
+            "kind": "constant",
+            "signature": null,
+            "value": null,
+            "description": "The labels the tile grid family reads, with their English defaults."
           },
           {
             "name": "TIME_PICKER_LABELS",
@@ -6340,6 +6674,7 @@
           "NotificationListLabels",
           "NumericKeypadLabels",
           "PaginationLabels",
+          "PanelStackLabels",
           "PieChartLabels",
           "PinFieldLabels",
           "PointMapLabels",
@@ -6361,6 +6696,7 @@
           "SearchSelectLabels",
           "SectionNavLabels",
           "SegmentedBarLabels",
+          "SelectionBarLabels",
           "SelectLabels",
           "SessionLabels",
           "SliderLabels",
@@ -6375,6 +6711,7 @@
           "TagInputLabels",
           "TaskListLabels",
           "TextareaLabels",
+          "TileGridLabels",
           "TimelineLabels",
           "TimelineRowsLabels",
           "TimePickerLabels",
@@ -6742,6 +7079,296 @@
           }
         ],
         "types": ["MessageDateOptions", "MessageListItem", "MessageListKey"]
+      },
+      {
+        "id": "moved-content",
+        "title": "Moved content",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "moveContent",
+            "kind": "function",
+            "signature": "(content: HTMLElement, slot: HTMLElement) => void",
+            "value": null,
+            "description": "Makes `content` the last child of `slot`, keeping its focus and its scroll positions. Does nothing when it is there already."
+          },
+          {
+            "name": "readContentPlace",
+            "kind": "function",
+            "signature": "(content: HTMLElement) => ContentPlace",
+            "value": null,
+            "description": "Reads the focus, a text field's selection and every scroll position inside `content`."
+          },
+          {
+            "name": "restoreContentFocus",
+            "kind": "function",
+            "signature": "(place: ContentPlace) => boolean",
+            "value": null,
+            "description": "Puts the focus and a text field's selection back; false when the focus did not take."
+          },
+          {
+            "name": "restoreContentScroll",
+            "kind": "function",
+            "signature": "(place: ContentPlace) => void",
+            "value": null,
+            "description": "Puts the scroll positions back."
+          }
+        ],
+        "types": ["ContentPlace"]
+      },
+      {
+        "id": "panel-stack",
+        "title": "Panel stack",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "PANEL_STACK_METRICS",
+            "kind": "constant",
+            "signature": "Readonly<PanelStackMetrics>",
+            "value": null,
+            "description": "The approved widths: a 380px panel, bars down to 140px, a 56px \"+N\", 12px apart."
+          },
+          {
+            "name": "panelStackLayout",
+            "kind": "function",
+            "signature": "({ order, minimised, enlarged, room, phone, metrics }: PanelStackInput) => PanelStackLayout",
+            "value": null,
+            "description": "Lays a stack out. As many panels as fit stand, the newest at the end; without room the one open longest folds, never the enlarged one and never the last. Bars take what the panels leave, and the oldest go into the \"+N\" menu. With nothing measured the newest panel stands and the rest are bars."
+          },
+          {
+            "name": "panelStackNext",
+            "kind": "function",
+            "signature": "(layout: PanelStackLayout, id: string) => PanelStackStop[]",
+            "value": null,
+            "description": "Where the focus goes when `id` is closed, best first, read from the layout before it went. From a panel: the next panel towards the end, the one before, the nearest bar, the \"+N\" menu. From a bar: the next bar, the one before, the \"+N\" menu, a panel. A bar in the menu stands for the \"+N\" button. With nothing left the list is empty, and the focus belongs to the opener."
+          },
+          {
+            "name": "panelStackOrder",
+            "kind": "function",
+            "signature": "(order: readonly string[], ids: readonly string[], wasMinimised: readonly string[], minimised: readonly string[]) => string[]",
+            "value": null,
+            "description": "The order after a change: ids that are gone leave, new ones join at the end in the caller's order, and one that was a bar and is asked to be open again moves to the end as the newest."
+          }
+        ],
+        "types": ["PanelStackInput", "PanelStackLayout", "PanelStackMetrics", "PanelStackStop"]
+      },
+      {
+        "id": "panel-stack-session",
+        "title": "Panel stack session",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "createPanelStackSession",
+            "kind": "function",
+            "signature": "() => PanelStackSession",
+            "value": null,
+            "description": "Makes the session of one stack."
+          }
+        ],
+        "types": ["PanelStackSession"]
+      },
+      {
+        "id": "selection-bar",
+        "title": "Selection bar",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "actionsThatFit",
+            "kind": "function",
+            "signature": "(widths: readonly number[], room: number, { more, gap, always }: { more: number; gap?: number; always?: boolean; }) => number",
+            "value": null,
+            "description": "How many of a bar's actions fit in `room`, counted from the first: the caller's order is kept and the last ones fold first. `widths` are the drawn widths of every action, `more` the width of the button that opens the rest and `gap` the space between two of them. While everything fits the button is not needed and takes no room; once one action folds its room is kept free, so 0 is an answer. `always` says the button is drawn whatever fits, because its menu holds a row that is no action (\"Select all\"). Widths are rounded up by the caller or given as measured: a sum within half a pixel of the room counts as fitting, because a browser lays out in fractions of a pixel."
+          },
+          {
+            "name": "collectionStop",
+            "kind": "function",
+            "signature": "(element: Element | null | undefined) => HTMLElement | null",
+            "value": null,
+            "description": "The first tab stop inside a collection, for a bar that hands the focus back: the element itself when it is a stop, else the first control in it that Tab reaches, else the element, which takes the focus with a `tabindex` of -1 where it has none. `null` for no element, or one that has left the document."
+          },
+          {
+            "name": "dockedActions",
+            "kind": "function",
+            "signature": "<T extends { icon?: unknown; }>(actions: readonly T[], count?: number) => { shown: T[]; folded: T[]; }",
+            "value": null,
+            "description": "The actions a docked bar draws as glyphs, and the ones its menu holds: the first `count` that have an `icon` are glyphs, and every other one, an action without an icon included, stays in the menu in the caller's order."
+          },
+          {
+            "name": "selectAllWords",
+            "kind": "function",
+            "signature": "(template: string, total: string | null) => string",
+            "value": null,
+            "description": "The words of \"Select all\" with its number filled in, or, with no total known, the wording without the placeholder and the colon or space before it."
+          },
+          {
+            "name": "SELECTION_BAR_COMPACT",
+            "kind": "constant",
+            "signature": "number",
+            "value": "800",
+            "description": "The bar's own width, in pixels, under which Clear is a glyph and \"Select all\" is in the menu."
+          },
+          {
+            "name": "SELECTION_BAR_DOCKED_ACTIONS",
+            "kind": "constant",
+            "signature": "number",
+            "value": "2",
+            "description": "How many actions a docked bar draws as glyphs."
+          },
+          {
+            "name": "SELECTION_BAR_GAP",
+            "kind": "constant",
+            "signature": "number",
+            "value": "8",
+            "description": "The gap between two parts of the bar, in pixels."
+          },
+          {
+            "name": "SELECTION_BAR_REST_MS",
+            "kind": "constant",
+            "signature": "number",
+            "value": "500",
+            "description": "How long a selection rests before the bar's status line says its count, in milliseconds."
+          },
+          {
+            "name": "tabBarInset",
+            "kind": "function",
+            "signature": "(page: Document) => number",
+            "value": null,
+            "description": "How many pixels of the window's foot a phone's tab bar takes, which a docked bar stands above: the height from the top of the drawn `NavTabBar` that reaches the foot, or 0 with none (it is hidden on a wide screen, or there is no tab bar). Reads the page, so call it once mounted."
+          }
+        ],
+        "types": []
+      },
+      {
+        "id": "tile-grid",
+        "title": "Tile grid",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "extendTiles",
+            "kind": "function",
+            "signature": null,
+            "value": null,
+            "description": "The range from the anchor to `to`, added to what was chosen before it began: the message list's rule (`messageRangeSelection`), so a range that shrinks lets its tiles go again. Without a memory, or when the selection has changed by another hand since, a new range starts at `from`. A tile `allowed` refuses can be an end of the range and is passed over in it."
+          },
+          {
+            "name": "TILE_GRID_ESTIMATED_HEADING",
+            "kind": "constant",
+            "signature": "number",
+            "value": "32",
+            "description": "A heading's height before one is measured."
+          },
+          {
+            "name": "TILE_GRID_ESTIMATED_HEIGHT",
+            "kind": "constant",
+            "signature": "number",
+            "value": "170",
+            "description": "A tile's height before one is measured: a 160px tile's, with a second line."
+          },
+          {
+            "name": "TILE_GRID_GAP",
+            "kind": "constant",
+            "signature": "number",
+            "value": "12",
+            "description": "The gap between two tiles, two lines, and a heading and its first line, in pixels."
+          },
+          {
+            "name": "TILE_GRID_INITIAL_TILES",
+            "kind": "constant",
+            "signature": "number",
+            "value": null,
+            "description": "The tiles a windowed grid draws before anything is measured."
+          },
+          {
+            "name": "TILE_GRID_MIN_WIDTH",
+            "kind": "constant",
+            "signature": "number",
+            "value": "160",
+            "description": "The least width of a tile, in pixels, where the caller sets none."
+          },
+          {
+            "name": "TILE_GRID_OVERSCAN",
+            "kind": "constant",
+            "signature": "number",
+            "value": "2",
+            "description": "How many lines a windowed grid draws beyond each edge of its view."
+          },
+          {
+            "name": "TILE_GRID_SKELETONS",
+            "kind": "constant",
+            "signature": "number",
+            "value": "12",
+            "description": "How many tiles are drawn as shapes while the first page loads."
+          },
+          {
+            "name": "tileColumns",
+            "kind": "function",
+            "signature": "(width: number, minWidth: number, gap?: number) => number",
+            "value": null,
+            "description": "How many tiles stand side by side in a grid `width` wide: what CSS's `repeat(auto-fill, minmax(min, 1fr))` draws, so the keys and the window agree with the screen. At least one, also before anything is measured."
+          },
+          {
+            "name": "tileKeyAction",
+            "kind": "function",
+            "signature": "(event: TileKey, index: number, lines: readonly { start: number; end: number; }[], { page, rtl }: { page: number; rtl?: boolean; }) => number | null",
+            "value": null,
+            "description": "The tile a key goes to from the tile at `index`, or `null` for a key that moves nothing. Two axes, and both clamp: ArrowLeft and ArrowRight follow the reading direction and stop at the line's ends; ArrowUp and ArrowDown keep the column, take the last tile of a shorter line, cross from one group into the next and stop at the first and the last line; PageUp and PageDown do so by `page` lines. Home and End go to the line's ends, and with Ctrl or Meta to the list's. Shift changes nothing here: what it selects is the caller's. A key with Alt, or an arrow or a page key with Ctrl or Meta, is the browser's."
+          },
+          {
+            "name": "tileLines",
+            "kind": "function",
+            "signature": "(sections: readonly TileSection[], columns: number) => { start: number; end: number; }[]",
+            "value": null,
+            "description": "The lines of the sections, from top to bottom: a section's last line can be short."
+          },
+          {
+            "name": "tilePageLines",
+            "kind": "function",
+            "signature": "(viewportHeight: number, tileHeight: number, gap?: number) => number",
+            "value": null,
+            "description": "How many lines PageUp and PageDown move by: the ones that fit in the view, at least one."
+          },
+          {
+            "name": "tileScrollTop",
+            "kind": "function",
+            "signature": "(index: number, input: TileMetrics & { sections: readonly TileSection[]; scrollTop: number; viewportHeight: number; offset?: number; }) => number",
+            "value": null,
+            "description": "The scroll position that brings the tile at `index` into view, moving no further than needed."
+          },
+          {
+            "name": "tileSections",
+            "kind": "function",
+            "signature": "<T>(rows: readonly T[], groupKey?: (row: T) => string | number) => TileSection[]",
+            "value": null,
+            "description": "The sections of a list: each run of neighbours with the same key, as a data table folds its rows under headers. The caller orders the list, so a group that comes back later is a second section."
+          },
+          {
+            "name": "tileWindow",
+            "kind": "function",
+            "signature": "(input: TileWindowInput) => TileSegment[]",
+            "value": null,
+            "description": "What a windowed grid draws for a scroll position: every line that meets the view, two more on each side, and the line of every kept tile. A section with a drawn line, or whose heading meets the view, is drawn with its heading, which names it, however far above the view that stands; the others are gaps. A gap stands for whole lines or whole sections, without the grid's gap on either side of it, so the drawn parts and the gaps in the same grid are as tall as the whole list."
+          },
+          {
+            "name": "toggleTile",
+            "kind": "function",
+            "signature": "(selected: readonly SelectionKey[], key: SelectionKey) => { selected: SelectionKey[]; range: TileRange; }",
+            "value": null,
+            "description": "One tile chosen or let go; the next range starts at it."
+          }
+        ],
+        "types": [
+          "TileKey",
+          "TileMetrics",
+          "TileRange",
+          "TileSection",
+          "TileSegment",
+          "TileWindowInput"
+        ]
       },
       {
         "id": "chat",
@@ -7343,6 +7970,13 @@
             "description": "A mark's tone as drawn: its own where it is one of the five, else `info`."
           },
           {
+            "name": "availabilityDayPlaces",
+            "kind": "function",
+            "signature": "(row: AvailabilityRowLike, days: readonly string[], hours: readonly [number, number] | undefined, timeZone?: string, cap?: number) => number",
+            "value": null,
+            "description": "How many places a row needs in the day columns: what its fullest shown day draws, a day past `cap` counting as `cap`, and never fewer than two. A row with no blocks, or one that does not show its calendar, needs two."
+          },
+          {
             "name": "availabilityDays",
             "kind": "function",
             "signature": "(row: AvailabilityRowLike, days: readonly string[], hours: readonly [number, number] | undefined, timeZone?: string) => AvailabilityDay[]",
@@ -7481,6 +8115,20 @@
             "signature": "(locale: string, timeZone: string | undefined, at: string | number) => string",
             "value": null,
             "description": "The short name of `timeZone` in `locale` at an instant (\"GMT+2\" in English for Berlin in summer time), as `Intl` gives it with `timeZoneName: 'short'`; `''` when it gives none. With no zone, the runtime's own."
+          },
+          {
+            "name": "isWeekendDay",
+            "kind": "function",
+            "signature": "(day: string, weekend: readonly number[]) => boolean",
+            "value": null,
+            "description": "Whether 'YYYY-MM-DD' falls on one of `weekend`'s weekdays (`weekendDays`)."
+          },
+          {
+            "name": "weekendDays",
+            "kind": "function",
+            "signature": "(locale: string | undefined) => readonly number[]",
+            "value": null,
+            "description": "The weekend of a language tag's region, as weekdays (0 is Sunday): the region it names, else the likely one of its language ('he' is Israel's Friday and Saturday). Saturday and Sunday for every other region and for a tag that cannot be read. The table is this module's own, because not every browser says it (`Intl.Locale.prototype.getWeekInfo`), and a server and a browser must agree."
           }
         ],
         "types": [
@@ -8380,7 +9028,7 @@
           {
             "name": "dashboardMoveTarget",
             "kind": "function",
-            "signature": "(items: readonly DashboardItem[], id: string, at: DashboardCell, key: DashboardGridKey, columns: number, dir?: \"ltr\" | \"rtl\") => DashboardCell",
+            "signature": null,
             "value": null,
             "description": "The carried widget's next start cell for `key`. `items` is the layout the carry began from (the carried widget's own place in it is ignored) and `at` the cell it is at now. ArrowLeft and ArrowRight go one column in the reading direction (in `rtl` ArrowLeft goes to the next column), kept so that the widget fits; ArrowUp goes one row up, not above row 0; ArrowDown one row down, not past the lowest bottom of the other widgets, and a widget already below it stays; Home and End go to the first and the last column the widget fits, on the same row."
           },
@@ -8396,28 +9044,28 @@
             "kind": "function",
             "signature": "(items: readonly DashboardItem[], size: DashboardSize, columns: number) => DashboardCell",
             "value": null,
-            "description": "The first cell, by row and then by column, where a widget of `size` overlaps nothing; its width is kept from 1 to the columns. `{ x: 0, y: 0 }` on an empty layout. A caller adds a widget there."
+            "description": "The first cell, by row and then by column, where a widget of `size` overlaps nothing; its width is kept from 1 to the columns. `{ x: 0, y: 0 }` on an empty layout. A caller adds a widget there. For a compact grid pass the layout as it is drawn, `normaliseLayout(items, columns, 'vertical')`: a gap in the caller's own layout is not on the screen."
           },
           {
             "name": "moveTo",
             "kind": "function",
-            "signature": "<T extends DashboardItem>(items: readonly T[], id: string, cell: DashboardCell, columns: number) => T[]",
+            "signature": "<T extends DashboardItem>(items: readonly T[], id: string, cell: DashboardCell, columns: number, compact?: DashboardCompact) => T[]",
             "value": null,
             "description": "The layout with the widget `id` moved to start at `cell`, clamped to the columns and to row 0. The layout is normalised first; the moved widget is placed first, and every other widget, in reading order of its place, keeps it unless it overlaps something already placed, and is then pushed down. Nothing moves up. An unknown `id` returns the normalised layout."
           },
           {
             "name": "normaliseLayout",
             "kind": "function",
-            "signature": "<T extends DashboardItem>(items: readonly T[], columns: number) => T[]",
+            "signature": "<T extends DashboardItem>(items: readonly T[], columns: number, compact?: DashboardCompact) => T[]",
             "value": null,
-            "description": "The layout made valid: every widget's size kept within its limits (`sizeLimits`), its start column so that it fits the columns, its row not under 0, all rounded (a place that is not a finite number reads as 0); then every overlap resolved by placing the widgets one by one in reading order, each pushed down below what it overlaps. A valid layout comes back equal, each item a copy; the input's order and every extra field are kept."
+            "description": "The layout made valid: every widget's size kept within its limits (`sizeLimits`), its start column so that it fits the columns, its row not under 0, all rounded (a place that is not a finite number reads as 0); then every overlap resolved by placing the widgets one by one in reading order, each pushed down below what it overlaps. A valid layout comes back equal, each item a copy; the input's order and every extra field are kept. With `compact` the gaps between the widgets are closed as well (`DashboardCompact`), and a valid layout without gaps comes back equal."
           },
           {
             "name": "pushedCount",
             "kind": "function",
             "signature": "(before: readonly DashboardItem[], after: readonly DashboardItem[], id: string) => number",
             "value": null,
-            "description": "How many widgets other than `id` are on another row in `after` than in `before`, matched by id: the count a step announces as pushed down."
+            "description": "How many widgets other than `id` are on a lower row in `after` than in `before`, matched by id: the count a step announces as pushed down. A widget that rose is not counted."
           },
           {
             "name": "readingOrder",
@@ -8429,9 +9077,9 @@
           {
             "name": "resizeTo",
             "kind": "function",
-            "signature": "<T extends DashboardItem>(items: readonly T[], id: string, size: DashboardSize, columns: number) => T[]",
+            "signature": "<T extends DashboardItem>(items: readonly T[], id: string, size: DashboardSize, columns: number, compact?: DashboardCompact) => T[]",
             "value": null,
-            "description": "The layout with the widget `id` kept at its place and given `size`, within its limits (`clampSize`); what it now overlaps is pushed down as `moveTo` pushes. An unknown `id` returns the normalised layout."
+            "description": "The layout with the widget `id` kept at its place and given `size`, within its limits (`clampSize`); what it now overlaps is pushed down as `moveTo` pushes. An unknown `id` returns the normalised layout. With `compact` the gaps are closed as well: the widget keeps its row unless it was made narrower and nothing it still shares a column with holds it there, and then it rises."
           },
           {
             "name": "sizeLimits",
@@ -8443,6 +9091,7 @@
         ],
         "types": [
           "DashboardCell",
+          "DashboardCompact",
           "DashboardGridKey",
           "DashboardItem",
           "DashboardSize",
@@ -8980,6 +9629,22 @@
           }
         ],
         "types": []
+      },
+      {
+        "id": "chart-fill",
+        "title": "Chart fill",
+        "family": null,
+        "importPath": "@noix-dev/brix-core",
+        "entries": [
+          {
+            "name": "chartFillFloor",
+            "kind": "function",
+            "signature": "(minHeight: number | undefined) => ChartFillFloor | null",
+            "value": null,
+            "description": "The floors a chart with `fill` takes from its `minHeight`, in pixels, or `null` to keep the 160px (and the plot's 96px) its classes draw: with no `minHeight`, and with one that is not a finite number of 0 or more. 0 is no floor. The plot beside a legend keeps 96px, or 72px less than `minHeight` where that is less, so that a legend row and a size key stay inside the box."
+          }
+        ],
+        "types": ["ChartFillFloor"]
       },
       {
         "id": "chart-marks",
@@ -11328,7 +11993,7 @@
           {
             "name": "formatBytes",
             "kind": "function",
-            "signature": "(bytes: number) => string",
+            "signature": "(bytes: number, locale?: string) => string",
             "value": null,
             "description": "A file's size in decimal units, as a reader sees it beside a file's name: `512 B`, `84 kB`, `1.2 MB`, `3.4 GB`. Whole kilobytes, rounded; one decimal from a megabyte up, dropped when it is zero (`2 MB`). A negative or non-finite size reads `0 B`."
           },
@@ -11340,14 +12005,28 @@
             "description": "Whole megabytes, rounded up: a file over the limit never reads as the limit itself."
           },
           {
+            "name": "formatOverLimit",
+            "kind": "function",
+            "signature": "(bytes: number, maxBytes: number, locale?: string) => { size: string; max: string; }",
+            "value": null,
+            "description": "A size over a limit and that limit, both as `formatBytes` writes them, for a refusal that names the two. A size that would round to the limit's own text is written one step above it (`105 MB` over `104.9 MB`), so a file that is refused never reads as one that fits."
+          },
+          {
             "name": "MAX_UPLOAD_BYTES",
             "kind": "constant",
             "signature": "number",
             "value": null,
             "description": "The largest file any upload field takes: 100 MB. Checked before the upload starts, so a too-large file fails at once instead of after a long transfer. This default mirrors the server's own upload limit: keep the two in step, and pass `maxBytes` where yours differs, or the client accepts files the server rejects."
+          },
+          {
+            "name": "uploadRefusal",
+            "kind": "function",
+            "signature": null,
+            "value": null,
+            "description": "Why a field that holds `held` does not take `file`, in the field's own words, or null when it does. The file's own size is judged first, then the number of files, then their sizes together, and only the first limit it breaks is named. Sizes are written by `formatOverLimit`."
           }
         ],
-        "types": []
+        "types": ["UploadHeld", "UploadLimits"]
       },
       {
         "id": "zoned-time",
