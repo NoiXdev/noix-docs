@@ -8,3 +8,9 @@ sidebar:
 import BrixApi from '../../../../components/brix/BrixApi.astro';
 
 <BrixApi family="segmented-choice" />
+
+## Notes
+
+An option's label can hold elements. In Vue that is the `label` slot, which gets `{ option }`, and the option's `label` text stays its accessible name. In React the option's `label` takes a node and its words are the name; give `ariaLabel` when the node has none, such as a glyph alone.
+
+In React `SegmentedOption['label']` is typed as a node, so code that reads it as a string has to check the type first.

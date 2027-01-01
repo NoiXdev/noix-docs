@@ -1,0 +1,16 @@
+---
+title: Web address field
+description: A text field for a domain or a whole web address.
+sidebar:
+  order: 27
+---
+
+import BrixApi from '../../../../components/brix/BrixApi.astro';
+
+<BrixApi family="web-address-field" />
+
+## Notes
+
+In both packages the field keeps its own value until you give it one. In React it then starts from `defaultValue`; in Vue it starts empty.
+
+A refusal's message is reported by `@refusal-change` in Vue and `onRefusalChange` in React, and `null` when the refusal is gone. While the text is refused the value is `''` in both, so save only what the value holds.
