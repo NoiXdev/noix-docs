@@ -31,7 +31,7 @@ restructuring.
 - Single search index spanning every product (Pagefind, offline).
 - English-first; tooling chosen so additional languages are a config/content
   change rather than a migration.
-- Self-hosted on NoiX infrastructure (Docker + nginx + Harbor + watchtower),
+- Self-hosted on NoiX infrastructure (Docker + nginx + Harbor),
   consistent with the existing `noix.dev` deployment.
 - Full, accurate content for both products, verified against the running apps.
 - Easy to extend: a new product is a new top-level section, nothing more.
@@ -72,7 +72,7 @@ restructuring.
 
 - Self-hosted on NoiX infrastructure rather than GitHub Pages, consistent with
   `noix.dev`. Reuses an already-proven, well-documented pattern.
-- Multi-stage build, non-root nginx, Harbor registry, host-level watchtower
+- Multi-stage build, non-root nginx, Harbor registry
   auto-update, reverse proxy in front for TLS.
 
 ## Architecture
@@ -91,9 +91,6 @@ noix-docs/
 ├── tsconfig.json
 ├── Dockerfile                  # node:22 build → nginx-unprivileged runtime (:8080)
 ├── nginx/default.conf          # clean-URL try_files, asset caching, security headers
-├── deploy/
-│   ├── docker-compose.yml      # single-service, loopback bind, watchtower label
-│   └── README.md               # server setup + update flow
 ├── .github/workflows/
 │   ├── ci.yml                  # astro check + build on PRs/main
 │   └── docker.yml              # build & push to Harbor
@@ -151,9 +148,6 @@ sidebar: [
   `harbor.cloud.noidee.dev/noixdev/noix-docs-web` with tags `latest`
   (default branch), short-sha (always), and semver (on `vX.Y.Z` tags);
   `linux/amd64` only (Rolldown native bindings); GHA cache.
-- **Deploy:** `deploy/docker-compose.yml` pulls the `latest` Harbor image, binds
-  `127.0.0.1:8080`, opts into the host watchtower via label; a reverse proxy in
-  front terminates TLS for `docs.noix.dev`.
 
 ### Search & theme
 

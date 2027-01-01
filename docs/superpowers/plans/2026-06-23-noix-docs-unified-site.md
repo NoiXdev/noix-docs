@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Build a single, centralized Astro Starlight documentation site in the `noix-docs` repo covering Inventorix and Marketix, containerized with Docker + nginx and published to docs.noix.dev via the same GitHub Actions → Harbor → watchtower pattern as `noix.dev`.
+**Goal:** Build a single, centralized Astro Starlight documentation site in the `noix-docs` repo covering Inventorix and Marketix, containerized with Docker + nginx and published to docs.noix.dev via the same GitHub Actions → Harbor pattern as `noix.dev`.
 
 **Architecture:** One static Astro Starlight site. Product-first navigation: a landing hub plus one top-level sidebar group per product, each auto-generating an Admin / User / Reference sub-tree from its content directory. The repo skeleton, Dockerfile, nginx config, both GitHub workflows, and the deploy stack are lifted from `noix.dev` and adapted. Inventorix content is seeded from its existing local Starlight site and verified; Marketix content is authored from the running app.
 
@@ -601,83 +601,13 @@ git commit -m "ci: add Astro CI and Docker→Harbor publish workflows"
 ### Task 6: Deploy stack and repo README
 
 **Files:**
-- Create: `deploy/docker-compose.yml`
-- Create: `deploy/README.md`
 - Create: `README.md`
 
 **Interfaces:**
 - Consumes: the published Harbor image `noix-docs-web:latest`.
 - Produces: a server-side compose stack and contributor docs.
 
-- [ ] **Step 1: Create `deploy/docker-compose.yml`** (adapted from noix.dev)
-
-```yaml
-# ─── docs.noix.dev deployment ───────────────────────────────────────────
-# Single-service compose for the static docs site. Auto-updates are handled
-# by the host-level watchtower; this stack opts in via the label below.
-#
-# Setup once on the server:
-#   docker login harbor.cloud.noidee.dev   # if not already logged in
-#   docker compose up -d
-
-services:
-  noix-docs-web:
-    image: harbor.cloud.noidee.dev/noixdev/noix-docs-web:latest
-    container_name: noix-docs-web
-    restart: unless-stopped
-    # Bind to loopback only — a reverse proxy (traefik/caddy/nginx) in front
-    # terminates TLS for docs.noix.dev. Change to "80:8080" to serve directly.
-    ports:
-      - "127.0.0.1:8080:8080"
-    labels:
-      com.centurylinklabs.watchtower.enable: "true"
-    healthcheck:
-      test: ["CMD", "wget", "--spider", "--quiet", "--tries=1", "http://localhost:8080/"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 10s
-```
-
-- [ ] **Step 2: Create `deploy/README.md`**
-
-````markdown
-# docs.noix.dev — server deployment
-
-Single-service compose for the static documentation container. Auto-updates
-are handled by the host-level **watchtower**; this stack opts in via a label.
-
-## One-time setup
-
-```bash
-git clone https://github.com/NoiXdev/noix-docs.git
-cd noix-docs/deploy
-docker login harbor.cloud.noidee.dev   # if not already logged in
-docker compose up -d
-docker compose ps
-```
-
-## How updates flow
-
-A push to `main` triggers GitHub Actions → builds the Docker image → pushes
-`harbor.cloud.noidee.dev/noixdev/noix-docs-web:latest`. The host watchtower
-polls and updates the running container within its poll window (~5 min).
-
-## Manual operations
-
-```bash
-docker compose pull && docker compose up -d   # update now
-docker compose logs --tail=200 -f             # logs
-docker compose ps                             # health
-docker compose restart                        # restart
-```
-
-## Edge / reverse proxy
-
-The container binds to `127.0.0.1:8080`. Put the existing reverse proxy
-(traefik/caddy/nginx) in front for TLS on `docs.noix.dev`. The in-container
-nginx does not handle TLS.
-````
+Steps 1 and 2 described the server's stack. They were removed: deployment details are not kept in this repository.
 
 - [ ] **Step 3: Create `README.md`**
 
@@ -712,7 +642,7 @@ sidebar group in `astro.config.mjs`.
 ## Deployment
 
 Docker image built and pushed to Harbor by `.github/workflows/docker.yml` on
-every push to `main`; served via the compose stack in [`deploy/`](deploy/).
+every push to `main`.
 
 ## Contributing
 
@@ -724,7 +654,7 @@ the docs style guide.
 - [ ] **Step 4: Commit**
 
 ```bash
-git add deploy/docker-compose.yml deploy/README.md README.md
+git add README.md
 git commit -m "docs: add deploy stack and repo README"
 ```
 
@@ -1076,7 +1006,7 @@ git commit -m "docs(marketix): reference section and final site verification"
 - **Docs hub landing** → Task 3. ✔
 - **Docker + nginx (:8080, non-root), mirrors noix.dev** → Task 4. ✔
 - **CI (astro check + build) + Docker→Harbor (latest/sha/semver, amd64)** → Task 5. ✔
-- **deploy/ compose + README + repo README** → Task 6. ✔
+- **Repo README** → Task 6. ✔
 - **Inventorix content (admin/user/reference), seeded + verified** → Tasks 7–9. ✔
 - **Marketix content (admin/user/reference), authored + verified** → Tasks 10–13. ✔
 - **Build/link/container/deploy verification** → Tasks 4, 9, 13. ✔
