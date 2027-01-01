@@ -2,9 +2,15 @@
 title: Confirm dialog
 description: The one question asked before something that is hard to take back.
 sidebar:
-  order: 49
+  order: 51
 ---
 
 import BrixApi from '../../../../components/brix/BrixApi.astro';
 
 <BrixApi family="confirm-dialog" />
+
+## Notes
+
+The title, the subject and the warning can hold elements, such as a break point (`<wbr>`) in a long name. In Vue these are the `title`, `subject` and `warning` slots. In React the props of the same names take a node.
+
+In Vue the `title` prop stays required beside the slot, because its text still names the progress line. In React a title with elements names the progress line itself.

@@ -27,6 +27,8 @@
       "location-field",
       "location-map",
       "money-field",
+      "ip-field",
+      "web-address-field",
       "cron-field",
       "settings",
       "save-bar",

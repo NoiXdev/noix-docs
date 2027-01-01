@@ -97,7 +97,7 @@
             "type": "readonly AnyExtension[]",
             "required": false,
             "default": null,
-            "description": "The consumer's own editor extensions, added after the kit and the link. Read once, when the editor is built. They are outside the `features` allowlist, as the exposed `editor` is: an extension can add back a node the list left out, and the running editor can do anything. `features` bounds the kit, not what a consumer adds to it. To replace one of the kit's (a code block with highlighting, a link with other attributes), leave the kit's out of `features` and pass your own: two extensions of one name are the library's warning, not this family's error. What they render is yours to style; the content styles cover the kit's nodes only.",
+            "description": "The consumer's own editor extensions, added after the kit and the link. Read once, when the editor is built. They are outside the `features` allowlist, as the exposed `editor` is: an extension can add back a node the list left out, and the running editor can do anything. `features` bounds the kit, not what a consumer adds to it. To replace one of the kit's (a code block with highlighting, a link with other attributes), leave the kit's out of `features` and pass your own: two extensions of one name are the library's warning, not this family's error. A node named `image` is the exception: `upload` leaves its own picture out for it, and what a pasted `<img>` becomes is then that node's rule. What they render is yours to style; the content styles cover the kit's nodes only.",
             "kind": "prop",
             "source": "brix"
           },
@@ -151,7 +151,7 @@
             "type": "RichEditorUpload",
             "required": false,
             "default": null,
-            "description": "Uploads pasted and dropped files, and those `insertFiles` is given: a picture (`image/*`) becomes an image, any other file a link named by the file, and an answer that is a node (`{ type, attrs }`) that node. Read once.",
+            "description": "Uploads pasted and dropped files, and those `insertFiles` is given: a picture (`image/*`) becomes an image, any other file a link named by the file, and an answer that is a node (`{ type, attrs }`) that node. A file dropped beside the text goes where a paste would; without `upload` a dropped file is cancelled and nothing happens. Read once.",
             "kind": "prop",
             "source": "brix"
           },
@@ -280,6 +280,11 @@
             "name": "insertMergeField",
             "type": "(token: string) => boolean",
             "description": "Inserts a merge field's chip for `token` over the selection, leaves the caret after it, focuses the editor and announces it, as the menu does; a token the list does not hold is inserted as an unknown chip. Returns whether it inserted the chip. Refuses, and returns `false`, for a token of the wrong shape, without `mergeFields`, before its run time has arrived, while the editor is not editable, while the selection sits in code, and before it is built or once destroyed."
+          },
+          {
+            "name": "closeSuggestions",
+            "type": "() => void",
+            "description": "Closes the list under the caret, whichever it is, and leaves what was typed as text."
           }
         ]
       }
@@ -411,7 +416,7 @@
             "type": "readonly AnyExtension[]",
             "required": false,
             "default": null,
-            "description": "The consumer's own editor extensions, added after the kit and the link. Read once, when the editor is built. They are outside the `features` allowlist, as the `editor` the ref reaches is: an extension can add back a node the list left out, and the running editor can do anything. `features` bounds the kit, not what a consumer adds to it. To replace one of the kit's (a code block with highlighting, a link with other attributes), leave the kit's out of `features` and pass your own: two extensions of one name are the library's warning, not this family's error. What they render is yours to style; the content styles cover the kit's nodes only.",
+            "description": "The consumer's own editor extensions, added after the kit and the link. Read once, when the editor is built. They are outside the `features` allowlist, as the `editor` the ref reaches is: an extension can add back a node the list left out, and the running editor can do anything. `features` bounds the kit, not what a consumer adds to it. To replace one of the kit's (a code block with highlighting, a link with other attributes), leave the kit's out of `features` and pass your own: two extensions of one name are the library's warning, not this family's error. A node named `image` is the exception: `upload` leaves its own picture out for it, and what a pasted `<img>` becomes is then that node's rule. What they render is yours to style; the content styles cover the kit's nodes only.",
             "kind": "prop",
             "source": "brix"
           },
@@ -465,7 +470,7 @@
             "type": "RichEditorUpload",
             "required": false,
             "default": null,
-            "description": "Uploads pasted and dropped files, and those `insertFiles` is given: a picture (`image/*`) becomes an image, any other file a link named by the file, and an answer that is a node (`{ type, attrs }`) that node. Read once.",
+            "description": "Uploads pasted and dropped files, and those `insertFiles` is given: a picture (`image/*`) becomes an image, any other file a link named by the file, and an answer that is a node (`{ type, attrs }`) that node. A file dropped beside the text goes where a paste would; without `upload` a dropped file is cancelled and nothing happens. Read once.",
             "kind": "prop",
             "source": "brix"
           },
@@ -628,6 +633,11 @@
             "name": "insertMergeField",
             "type": "(token: string) => boolean",
             "description": "Inserts a merge field's chip for `token` over the selection, leaves the caret after it, focuses the editor and announces it, as the menu does; a token the list does not hold is inserted as an unknown chip. Returns whether it inserted the chip. Refuses, and returns `false`, for a token of the wrong shape, without `mergeFields`, before its run time has arrived, while the editor is not editable, while the selection sits in code, and before it is built or once destroyed."
+          },
+          {
+            "name": "closeSuggestions",
+            "type": "() => void",
+            "description": "Closes the list under the caret, mentions or merge fields, and leaves what was typed as text, as Escape does; a query still waiting for its answer ends too. It opens again at the next trigger. Moves no focus, and does nothing while no list is open or asked for."
           }
         ]
       }

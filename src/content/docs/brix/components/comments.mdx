@@ -2,7 +2,7 @@
 title: Comments
 description: "Comments and their answers: one message, a thread with a level filter, and a box to write in."
 sidebar:
-  order: 128
+  order: 130
 ---
 
 import BrixApi from '../../../../components/brix/BrixApi.astro';
@@ -26,3 +26,5 @@ In React, if you stop giving the composer's `value` (`undefined` after a string)
 In both packages the composer does not clear the draft after a send. In React, clear it by giving `value` and setting it to `''`. A composer that keeps its own draft is cleared by remounting it with a new `key`.
 
 With `format="json"` the composer binds and sends the editor's JSON document in both packages, and `null` clears it. The editor's own props go in one object, `:editor-props` in Vue and `editorProps` in React. Your controls beside the send button are the `actions` slot in Vue and the `actions` prop in React; both get `{ handle }`, so an attach button can call `handle.insertFiles(files)`.
+
+In both packages a send handler may return a promise, and once it settles the same text can be sent again. In Vue this is an `async` `@submit` listener, and an error it throws goes to your application's error handler. In React it is what `onSubmit` returns, and a rejection you do not handle is reported by the browser as unhandled. A `@submit.once` listener's promise is not heard in Vue.
