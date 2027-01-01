@@ -98,6 +98,13 @@ Mirrors noix.dev. When the brand changes there, update
 `src/styles/noix.css` (tokens), `src/components/brand/Mark.astro`,
 `src/lib/og.ts`, `public/favicon.svg` and `public/apple-touch-icon.png` here.
 
+## No deployment files or server details
+
+This repository is public, so no compose file for a server, no `deploy/` folder, no setup or
+update steps for one, and nothing about the host, its proxy or its registry
+login. What builds and publishes the site (the workflows, the `Dockerfile`)
+stays. How and where it runs is kept privately.
+
 ## Before you commit
 
 ```bash
